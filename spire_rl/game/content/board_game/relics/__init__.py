@@ -2,5 +2,8 @@
 
 from ....definitions import RelicDefinition
 from .anchor import RELIC as ANCHOR
+from .blood_vial import RELIC as BLOOD_VIAL
 
-RELICS: dict[str, RelicDefinition] = {ANCHOR.key: ANCHOR}
+RELICS: dict[str, RelicDefinition] = {
+    relic.key: relic for relic in (ANCHOR, BLOOD_VIAL)
+}
