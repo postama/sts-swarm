@@ -1,6 +1,7 @@
 """Playable card definitions, added only after source and simulation checks."""
 
 from ....definitions import CardDefinition
+from .backflip import CARD as BACKFLIP
 from .bludgeon import CARD as BLUDGEON
 from .dash import CARD as DASH
 from .defend_blue import CARD as DEFEND_BLUE
@@ -25,7 +26,7 @@ from .swift_strike import CARD as SWIFT_STRIKE
 
 CARDS: dict[str, CardDefinition] = {
     card.key: card for card in (
-        BLUDGEON, DASH, DEFEND_BLUE, DEFEND_GREEN, DEFEND_RED, DEFEND_WATCHER,
+        BACKFLIP, BLUDGEON, DASH, DEFEND_BLUE, DEFEND_GREEN, DEFEND_RED, DEFEND_WATCHER,
         FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS, IRON_WAVE, LEAP,
         MASTER_OF_STRATEGY, PROTECT,
         SEEING_RED, SHIV_SURROGATE, SHRUG_IT_OFF, STRIKE_BLUE, STRIKE_GREEN,
