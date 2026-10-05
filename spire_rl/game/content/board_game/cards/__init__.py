@@ -36,6 +36,7 @@ from .strike_green import CARD as STRIKE_GREEN
 from .strike_red import CARD as STRIKE_RED
 from .strike_watcher import CARD as STRIKE_WATCHER
 from .swift_strike import CARD as SWIFT_STRIKE
+from .terror import CARD as TERROR
 from .turbo import CARD as TURBO
 
 CARDS: dict[str, CardDefinition] = {
@@ -49,6 +50,6 @@ CARDS: dict[str, CardDefinition] = {
         SEEING_RED, SHIV_SURROGATE, SHRUG_IT_OFF, SKIM, SLIMED, STRIKE_BLUE,
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
-        SWIFT_STRIKE, TURBO,
+        SWIFT_STRIKE, TERROR, TURBO,
     ) for variant in (card, card.upgrade) if variant is not None
 }
