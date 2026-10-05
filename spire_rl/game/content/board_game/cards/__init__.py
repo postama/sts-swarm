@@ -21,6 +21,7 @@ from .protect import CARD as PROTECT
 from .seeing_red import CARD as SEEING_RED
 from .shiv_surrogate import CARD as SHIV_SURROGATE
 from .shrug_it_off import CARD as SHRUG_IT_OFF
+from .skim import CARD as SKIM
 from .strike_blue import CARD as STRIKE_BLUE
 from .strike_green import CARD as STRIKE_GREEN
 from .strike_red import CARD as STRIKE_RED
@@ -33,7 +34,7 @@ CARDS: dict[str, CardDefinition] = {
         FINESSE, FLASH_OF_STEEL, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS,
         IRON_WAVE, LEAP,
         MASTER_OF_STRATEGY, POMMEL_STRIKE, PROTECT,
-        SEEING_RED, SHIV_SURROGATE, SHRUG_IT_OFF, STRIKE_BLUE, STRIKE_GREEN,
+        SEEING_RED, SHIV_SURROGATE, SHRUG_IT_OFF, SKIM, STRIKE_BLUE, STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
         SWIFT_STRIKE,
     )
