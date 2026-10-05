@@ -8,3 +8,10 @@ def test_strike_watcher():
     assert STRIKE_WATCHER.cost == 1
     assert result.enemy_hp == 29
     assert result.energy == 2
+
+
+def test_upgraded_watcher_strike_deals_two_damage():
+    upgraded = STRIKE_WATCHER.upgraded()
+    state = new_game(deck=(upgraded.key,), cards=CARDS, hand_size=1)
+    result = step(state, PlayCard(0))
+    assert (result.enemy_hp, result.energy) == (28, 2)
