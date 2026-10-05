@@ -1,0 +1,10 @@
+from spire_rl.game import PlayCard, new_game, step
+from spire_rl.game.content.board_game.cards import CARDS, SLIMED
+
+
+def test_slimed_costs_one_energy_to_purge():
+    state = new_game(deck=(SLIMED.key,), cards=CARDS, hand_size=1)
+    result = step(state, PlayCard(0))
+    assert result.energy == 2
+    assert SLIMED.key not in result.hand + result.draw_pile + result.discard_pile
+    assert result.exhaust_pile == []
