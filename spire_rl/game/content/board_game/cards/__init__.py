@@ -4,6 +4,8 @@ from ....definitions import CardDefinition
 from .strike_red import CARD as STRIKE_RED
 
 CARDS: dict[str, CardDefinition] = {STRIKE_RED.key: STRIKE_RED}
+from .defend_green import CARD as DEFEND_GREEN
+CARDS[DEFEND_GREEN.key] = DEFEND_GREEN
 from .defend_red import CARD as DEFEND_RED
 CARDS[DEFEND_RED.key] = DEFEND_RED
 from .strike_watcher import CARD as STRIKE_WATCHER
