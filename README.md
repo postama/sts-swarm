@@ -15,6 +15,12 @@ legal action; card and relic effects pass through one resolver. `spire_rl.encodi
 converts the same rules to typed mechanic tokens and scalar magnitudes for a
 small PyTorch Transformer. Entity names are never tensorized.
 
+`spire_rl.assets.board_game_mod` contains the upstream board-game mod's raw
+English card, monster, relic, potion, event, power, orb, character, keyword,
+and UI records plus runtime images. These are reference assets only; they are
+not executable definitions and do not alter the small combat simulator. See
+the [asset notes](spire_rl/assets/README.md) for provenance and refresh steps.
+
 ```bash
 uv sync --extra test
 uv run pytest -q
@@ -30,6 +36,10 @@ next_state = step(state, legal_actions(state)[0])
 encoder = SemanticEntityEncoder()
 card_embedding = encoder(CARDS["strike"])       # shape: (64,)
 relic_embedding = encoder(LUCKY_SHIELD)           # shape: (64,)
+
+from spire_rl.assets import load_catalog
+raw_card_strings = load_catalog("cards")
+raw_bestiary = load_catalog("monsters")
 ```
 
 The encoder is untrained. The next milestone is a supervised mechanics sanity

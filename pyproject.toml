@@ -15,5 +15,8 @@ test = ["pytest>=8"]
 [tool.setuptools.packages.find]
 include = ["spire_rl*"]
 
+[tool.setuptools.package-data]
+"spire_rl.assets" = ["board_game_mod/**/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
