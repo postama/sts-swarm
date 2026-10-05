@@ -27,6 +27,10 @@ def _resolve(state: GameState, effect: Effect) -> None:
         state.no_draw = True
     elif effect.type == EffectType.LOSE_HP and effect.target == Target.SELF:
         state.player_hp = max(0, state.player_hp - effect.amount)
+    elif effect.type == EffectType.ADD_TO_DISCARD and effect.target == Target.SELF:
+        assert effect.card is not None
+        state.cards[effect.card.key] = effect.card
+        state.discard_pile.extend([effect.card.key] * effect.amount)
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -100,7 +104,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         return ()
     return tuple(
         PlayCard(i) for i, key in enumerate(state.hand)
-        if state.cards[key].cost <= state.energy
+        if state.cards[key].playable and state.cards[key].cost <= state.energy
     ) + (EndTurn(),)
 
 
@@ -114,11 +118,19 @@ def step(state: GameState, action: Action) -> GameState:
         result.energy -= card.cost
         for effect in card.effects:
             _resolve(result, effect)
-        (result.exhaust_pile if card.exhaust else result.discard_pile).append(key)
+        if card.exhaust:
+            if not card.purge_on_exhaust:
+                result.exhaust_pile.append(key)
+        else:
+            result.discard_pile.append(key)
     else:
         retained = []
         for key in result.hand:
-            if result.cards[key].retain:
+            card = result.cards[key]
+            if card.ethereal:
+                if not card.purge_on_exhaust:
+                    result.exhaust_pile.append(key)
+            elif card.retain:
                 retained.append(key)
             else:
                 result.discard_pile.append(key)

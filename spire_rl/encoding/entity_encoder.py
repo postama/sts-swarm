@@ -29,20 +29,41 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          amount=math.log1p(effect.amount))
 
 
+def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[MechanicToken, ...]:
+    tokens = [MechanicToken(1), MechanicToken(2, entity_type=1),
+              MechanicToken(3, amount=math.log1p(card.cost), resource=int(Resource.ENERGY))]
+    for effect in card.effects:
+        tokens.append(_effect_token(effect))
+        if include_generated and effect.card is not None:
+            tokens.append(MechanicToken(12))
+            tokens.extend(_card_tokens(effect.card, include_generated=False))
+    if card.exhaust:
+        tokens.append(MechanicToken(7))
+    if card.retain:
+        tokens.append(MechanicToken(8))
+    if card.ethereal:
+        tokens.append(MechanicToken(9))
+    if not card.playable:
+        tokens.append(MechanicToken(10))
+    if card.purge_on_exhaust:
+        tokens.append(MechanicToken(11))
+    return tuple(tokens)
+
+
 def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     """No display key or entity ID enters the representation."""
     if isinstance(entity, CardDefinition):
-        return (MechanicToken(1), MechanicToken(2, entity_type=1),
-                MechanicToken(3, amount=math.log1p(entity.cost), resource=int(Resource.ENERGY)),
-                *(_effect_token(effect) for effect in entity.effects),
-                *((MechanicToken(7),) if entity.exhaust else ()),
-                *((MechanicToken(8),) if entity.retain else ()))
+        return _card_tokens(entity)
     if isinstance(entity, RelicDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=2)]
         for triggered in entity.triggered_effects:
             tokens.append(MechanicToken(4, trigger=int(triggered.trigger),
                                         probability=triggered.probability))
-            tokens.extend(_effect_token(effect) for effect in triggered.effects)
+            for effect in triggered.effects:
+                tokens.append(_effect_token(effect))
+                if effect.card is not None:
+                    tokens.append(MechanicToken(12))
+                    tokens.extend(_card_tokens(effect.card, include_generated=False))
         return tuple(tokens)
     if isinstance(entity, EnemyDefinition):
         return (MechanicToken(1), MechanicToken(2, entity_type=3),
@@ -60,7 +81,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(9, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(13, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(4, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

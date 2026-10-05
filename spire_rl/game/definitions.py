@@ -14,6 +14,7 @@ class EffectType(IntEnum):
     DRAW_CARDS = 5
     LOSE_HP = 6
     PREVENT_DRAW = 7
+    ADD_TO_DISCARD = 8
 
 
 class Target(IntEnum):
@@ -37,10 +38,13 @@ class Effect:
     type: EffectType
     amount: int
     target: Target
+    card: CardDefinition | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.type == EffectType.ADD_TO_DISCARD) != (self.card is not None):
+            raise ValueError("generated card is required only for add-to-discard effects")
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +66,9 @@ class CardDefinition:
     exhaust: bool = False
     retain: bool = False
     upgrade: CardDefinition | None = None
+    playable: bool = True
+    ethereal: bool = False
+    purge_on_exhaust: bool = False
 
     def __post_init__(self) -> None:
         if self.cost < 0:
