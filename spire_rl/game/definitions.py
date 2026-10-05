@@ -8,6 +8,7 @@ class EffectType(IntEnum):
     DEAL_DAMAGE = 1
     GAIN_BLOCK = 2
     HEAL = 3
+    GAIN_ENERGY = 4
 
 
 class Target(IntEnum):
@@ -19,6 +20,7 @@ class Target(IntEnum):
 class Trigger(IntEnum):
     TURN_START = 1
     COMBAT_START = 2
+    FIRST_TURN_START = 3
 
 
 class Resource(IntEnum):

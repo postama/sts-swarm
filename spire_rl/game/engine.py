@@ -19,6 +19,8 @@ def _resolve(state: GameState, effect: Effect) -> None:
         state.block += effect.amount
     elif effect.type == EffectType.HEAL and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
+    elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
+        state.energy += effect.amount
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -47,6 +49,8 @@ def _start_turn(state: GameState) -> None:
     state.energy = state.max_energy
     state.block = 0
     _trigger(state, Trigger.TURN_START)
+    if state.turn == 1:
+        _trigger(state, Trigger.FIRST_TURN_START)
     _draw(state)
 
 
