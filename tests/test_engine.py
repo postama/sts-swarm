@@ -3,7 +3,7 @@ from collections import Counter
 import pytest
 
 from spire_rl.game import (
-    CARDS, LUCKY_SHIELD, CardDefinition, Effect, EffectType, EndTurn,
+    CARDS, LUCKY_SHIELD, CardDefinition, Effect, EffectType, EnemyDefinition, EndTurn,
     IllegalAction, PlayCard, RelicDefinition, Target, Trigger, TriggeredEffect,
     legal_actions, new_game, step,
 )
@@ -109,3 +109,17 @@ def test_invalid_definitions_and_deck():
         TriggeredEffect(Trigger.TURN_START, 1.1, ())
     with pytest.raises(ValueError):
         new_game(deck=("unknown",))
+
+
+def test_generic_combat_start_heal_and_enemy_definition():
+    healing = RelicDefinition("healing", (
+        TriggeredEffect(Trigger.COMBAT_START, 1.0,
+                        (Effect(EffectType.HEAL, 2, Target.SELF),)),
+    ))
+    enemy = EnemyDefinition("test_enemy", hp=4, attack=1)
+    state = new_game(deck=("strike",), hand_size=1, relics=(healing,),
+                     player_hp=3, player_max_hp=5, enemy=enemy)
+    assert (state.player_hp, state.enemy_hp, state.enemy_attack) == (5, 4, 1)
+    assert state.clone().enemy_definition == enemy
+    with pytest.raises(ValueError):
+        EnemyDefinition("invalid", hp=0, attack=1)

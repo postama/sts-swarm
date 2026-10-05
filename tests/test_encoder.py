@@ -3,7 +3,7 @@ import torch
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (
-    CARDS, LUCKY_SHIELD, CardDefinition, Effect, EffectType, RelicDefinition,
+    CARDS, LUCKY_SHIELD, CardDefinition, Effect, EffectType, EnemyDefinition, RelicDefinition,
     Target, Trigger, TriggeredEffect,
 )
 
@@ -69,3 +69,11 @@ def test_empty_batch_and_overlong_entity_are_rejected():
         model([])
     with pytest.raises(ValueError):
         model(CARDS["strike"])
+
+
+def test_enemy_mechanics_have_semantic_tokens_and_fixed_width():
+    enemy = EnemyDefinition("example", hp=9, attack=1)
+    tokens = mechanic_tokens(enemy)
+    assert tokens[2].amount > tokens[3].amount
+    model = SemanticEntityEncoder(embedding_dim=16, layers=1)
+    assert model(enemy).shape == (16,)

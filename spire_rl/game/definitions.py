@@ -7,15 +7,18 @@ from enum import IntEnum
 class EffectType(IntEnum):
     DEAL_DAMAGE = 1
     GAIN_BLOCK = 2
+    HEAL = 3
 
 
 class Target(IntEnum):
     SELF = 1
     ENEMY = 2
+    PLAYER = 3
 
 
 class Trigger(IntEnum):
     TURN_START = 1
+    COMBAT_START = 2
 
 
 class Resource(IntEnum):
@@ -59,6 +62,19 @@ class CardDefinition:
 class RelicDefinition:
     key: str
     triggered_effects: tuple[TriggeredEffect, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class EnemyDefinition:
+    """A deterministic attack enemy for the current combat engine."""
+
+    key: str
+    hp: int
+    attack: int
+
+    def __post_init__(self) -> None:
+        if self.hp <= 0 or self.attack < 0:
+            raise ValueError("invalid enemy HP or attack")
 
 
 @dataclass(frozen=True, slots=True)

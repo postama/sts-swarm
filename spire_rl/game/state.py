@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from .definitions import CardDefinition, RelicDefinition
+from .definitions import CardDefinition, EnemyDefinition, RelicDefinition
 from .rng import RNG
 
 
@@ -22,6 +22,7 @@ class GameState:
     discard_pile: list[str]
     cards: dict[str, CardDefinition] = field(repr=False)
     relics: tuple[RelicDefinition, ...] = ()
+    enemy_definition: EnemyDefinition | None = None
     rng: RNG = field(default_factory=lambda: RNG(0))
     hand_size: int = 3
 
@@ -42,5 +43,6 @@ class GameState:
             self.player_hp, self.player_max_hp, self.enemy_hp, self.enemy_max_hp,
             self.enemy_attack, self.energy, self.max_energy, self.block, self.turn,
             self.hand.copy(), self.draw_pile.copy(), self.discard_pile.copy(),
-            self.cards.copy(), self.relics, RNG(self.rng.state), self.hand_size,
+            self.cards.copy(), self.relics, self.enemy_definition,
+            RNG(self.rng.state), self.hand_size,
         )

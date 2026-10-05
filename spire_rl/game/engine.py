@@ -3,7 +3,7 @@
 from .actions import Action, EndTurn, PlayCard
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import CardDefinition, Effect, EffectType, RelicDefinition, Target, Trigger
+from .definitions import CardDefinition, Effect, EffectType, EnemyDefinition, RelicDefinition, Target, Trigger
 from .rng import RNG
 from .state import GameState
 
@@ -17,6 +17,8 @@ def _resolve(state: GameState, effect: Effect) -> None:
         state.enemy_hp = max(0, state.enemy_hp - effect.amount)
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.SELF:
         state.block += effect.amount
+    elif effect.type == EffectType.HEAL and effect.target == Target.SELF:
+        state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -58,17 +60,25 @@ def new_game(
     enemy_attack: int = STARTER_COMBAT.enemy_attack,
     max_energy: int = STARTER_COMBAT.max_energy,
     hand_size: int = STARTER_COMBAT.hand_size,
+    enemy: EnemyDefinition | None = None,
+    player_max_hp: int | None = None,
 ) -> GameState:
+    if enemy is not None:
+        enemy_hp, enemy_attack = enemy.hp, enemy.attack
+    if player_max_hp is None:
+        player_max_hp = player_hp
     definitions = dict(CARDS if cards is None else cards)
     if any(key not in definitions for key in deck):
         raise ValueError("deck contains undefined card")
-    if min(player_hp, enemy_hp, max_energy, hand_size) <= 0 or enemy_attack < 0:
+    if (min(player_hp, enemy_hp, max_energy, hand_size) <= 0
+            or enemy_attack < 0 or player_max_hp < player_hp):
         raise ValueError("invalid initial game values")
-    state = GameState(player_hp, player_hp, enemy_hp, enemy_hp, enemy_attack,
+    state = GameState(player_hp, player_max_hp, enemy_hp, enemy_hp, enemy_attack,
                       max_energy, max_energy, 0, 0, [], list(deck), [],
-                      definitions, relics, RNG(seed), hand_size)
+                      definitions, relics, enemy, RNG(seed), hand_size)
     state.rng.shuffle(state.draw_pile)
     _start_turn(state)
+    _trigger(state, Trigger.COMBAT_START)
     return state
 
 
