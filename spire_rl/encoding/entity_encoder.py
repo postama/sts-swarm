@@ -1,0 +1,100 @@
+"""Shared mechanic tokens for cards and relics, with scalar magnitudes."""
+
+import math
+from dataclasses import dataclass
+from typing import Sequence
+
+import torch
+from torch import Tensor, nn
+
+from spire_rl.game.definitions import CardDefinition, Effect, RelicDefinition, Resource
+
+Entity = CardDefinition | RelicDefinition
+
+
+@dataclass(frozen=True)
+class MechanicToken:
+    kind: int
+    entity_type: int = 0
+    effect_type: int = 0
+    target: int = 0
+    trigger: int = 0
+    resource: int = 0
+    amount: float = 0.0
+    probability: float = 0.0
+
+
+def _effect_token(effect: Effect) -> MechanicToken:
+    return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
+                         amount=math.log1p(effect.amount))
+
+
+def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
+    """No display key or entity ID enters the representation."""
+    if isinstance(entity, CardDefinition):
+        return (MechanicToken(1), MechanicToken(2, entity_type=1),
+                MechanicToken(3, amount=math.log1p(entity.cost), resource=int(Resource.ENERGY)),
+                *(_effect_token(effect) for effect in entity.effects))
+    if isinstance(entity, RelicDefinition):
+        tokens = [MechanicToken(1), MechanicToken(2, entity_type=2)]
+        for triggered in entity.triggered_effects:
+            tokens.append(MechanicToken(4, trigger=int(triggered.trigger),
+                                        probability=triggered.probability))
+            tokens.extend(_effect_token(effect) for effect in triggered.effects)
+        return tuple(tokens)
+    raise TypeError(f"unsupported entity: {type(entity)}")
+
+
+class SemanticEntityEncoder(nn.Module):
+    """Maps variable length structured mechanics to one fixed width vector."""
+
+    def __init__(self, embedding_dim: int = 64, heads: int = 4, layers: int = 2,
+                 max_tokens: int = 64) -> None:
+        super().__init__()
+        if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
+            raise ValueError("invalid Transformer dimensions")
+        self.max_tokens = max_tokens
+        self.kind_embedding = nn.Embedding(6, embedding_dim, padding_idx=0)
+        self.entity_embedding = nn.Embedding(3, embedding_dim, padding_idx=0)
+        self.effect_embedding = nn.Embedding(3, embedding_dim, padding_idx=0)
+        self.target_embedding = nn.Embedding(3, embedding_dim, padding_idx=0)
+        self.trigger_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
+        self.resource_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
+        self.position_embedding = nn.Embedding(max_tokens, embedding_dim)
+        self.numeric = nn.Linear(2, embedding_dim, bias=False)
+        layer = nn.TransformerEncoderLayer(embedding_dim, heads, embedding_dim * 2,
+                                           dropout=0.0, batch_first=True, norm_first=True)
+        self.transformer = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
+        self.output_norm = nn.LayerNorm(embedding_dim)
+
+    def forward(self, entities: Entity | Sequence[Entity]) -> Tensor:
+        single = isinstance(entities, (CardDefinition, RelicDefinition))
+        batch = [entities] if single else list(entities)
+        if not batch:
+            raise ValueError("at least one entity is required")
+        sequences = [mechanic_tokens(entity) for entity in batch]
+        width = max(map(len, sequences))
+        if width > self.max_tokens:
+            raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
+        device = self.kind_embedding.weight.device
+        categories = torch.zeros((len(batch), width, 6), dtype=torch.long, device=device)
+        numbers = torch.zeros((len(batch), width, 2), dtype=torch.float32, device=device)
+        padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
+        for row, sequence in enumerate(sequences):
+            for col, token in enumerate(sequence):
+                categories[row, col] = torch.tensor(
+                    [token.kind, token.entity_type, token.effect_type,
+                     token.target, token.trigger, token.resource], device=device)
+                numbers[row, col] = torch.tensor([token.amount, token.probability], device=device)
+            padding[row, :len(sequence)] = False
+        positions = torch.arange(width, device=device).unsqueeze(0)
+        x = (self.kind_embedding(categories[..., 0]) +
+             self.entity_embedding(categories[..., 1]) +
+             self.effect_embedding(categories[..., 2]) +
+             self.target_embedding(categories[..., 3]) +
+             self.trigger_embedding(categories[..., 4]) +
+             self.resource_embedding(categories[..., 5]) +
+             self.position_embedding(positions) + self.numeric(numbers))
+        x = self.transformer(x, src_key_padding_mask=padding)
+        result = self.output_norm(x[:, 0])
+        return result[0] if single else result

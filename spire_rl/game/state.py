@@ -1,0 +1,46 @@
+"""Mutable runtime values; definitions live outside this module."""
+
+from dataclasses import dataclass, field
+
+from .definitions import CardDefinition, RelicDefinition
+from .rng import RNG
+
+
+@dataclass(slots=True)
+class GameState:
+    player_hp: int
+    player_max_hp: int
+    enemy_hp: int
+    enemy_max_hp: int
+    enemy_attack: int
+    energy: int
+    max_energy: int
+    block: int
+    turn: int
+    hand: list[str]
+    draw_pile: list[str]
+    discard_pile: list[str]
+    cards: dict[str, CardDefinition] = field(repr=False)
+    relics: tuple[RelicDefinition, ...] = ()
+    rng: RNG = field(default_factory=lambda: RNG(0))
+    hand_size: int = 3
+
+    @property
+    def terminal(self) -> bool:
+        return self.player_hp <= 0 or self.enemy_hp <= 0
+
+    @property
+    def winner(self) -> str | None:
+        if self.enemy_hp <= 0:
+            return "player"
+        if self.player_hp <= 0:
+            return "enemy"
+        return None
+
+    def clone(self) -> "GameState":
+        return GameState(
+            self.player_hp, self.player_max_hp, self.enemy_hp, self.enemy_max_hp,
+            self.enemy_attack, self.energy, self.max_energy, self.block, self.turn,
+            self.hand.copy(), self.draw_pile.copy(), self.discard_pile.copy(),
+            self.cards.copy(), self.relics, RNG(self.rng.state), self.hand_size,
+        )

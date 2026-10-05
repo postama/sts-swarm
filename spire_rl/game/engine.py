@@ -1,0 +1,99 @@
+"""Pure step API: actions return a new state and never alter their input."""
+
+from .actions import Action, EndTurn, PlayCard
+from .definitions import CARDS, CardDefinition, Effect, EffectType, RelicDefinition, Target, Trigger
+from .rng import RNG
+from .state import GameState
+
+
+class IllegalAction(ValueError):
+    pass
+
+
+def _resolve(state: GameState, effect: Effect) -> None:
+    if effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.ENEMY:
+        state.enemy_hp = max(0, state.enemy_hp - effect.amount)
+    elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.SELF:
+        state.block += effect.amount
+    else:
+        raise ValueError(f"unsupported effect and target: {effect}")
+
+
+def _trigger(state: GameState, trigger: Trigger) -> None:
+    for relic in state.relics:
+        for triggered in relic.triggered_effects:
+            if triggered.trigger == trigger and state.rng.random() < triggered.probability:
+                for effect in triggered.effects:
+                    _resolve(state, effect)
+
+
+def _draw(state: GameState) -> None:
+    for _ in range(state.hand_size):
+        if not state.draw_pile:
+            if not state.discard_pile:
+                break
+            state.draw_pile = state.discard_pile
+            state.discard_pile = []
+            state.rng.shuffle(state.draw_pile)
+        state.hand.append(state.draw_pile.pop())
+
+
+def _start_turn(state: GameState) -> None:
+    state.turn += 1
+    state.energy = state.max_energy
+    state.block = 0
+    _trigger(state, Trigger.TURN_START)
+    _draw(state)
+
+
+def new_game(
+    seed: int = 0,
+    deck: tuple[str, ...] = ("strike", "strike", "defend", "defend", "heavy_strike"),
+    cards: dict[str, CardDefinition] | None = None,
+    relics: tuple[RelicDefinition, ...] = (),
+    player_hp: int = 30,
+    enemy_hp: int = 30,
+    enemy_attack: int = 7,
+    max_energy: int = 3,
+    hand_size: int = 3,
+) -> GameState:
+    definitions = dict(CARDS if cards is None else cards)
+    if any(key not in definitions for key in deck):
+        raise ValueError("deck contains undefined card")
+    if min(player_hp, enemy_hp, max_energy, hand_size) <= 0 or enemy_attack < 0:
+        raise ValueError("invalid initial game values")
+    state = GameState(player_hp, player_hp, enemy_hp, enemy_hp, enemy_attack,
+                      max_energy, max_energy, 0, 0, [], list(deck), [],
+                      definitions, relics, RNG(seed), hand_size)
+    state.rng.shuffle(state.draw_pile)
+    _start_turn(state)
+    return state
+
+
+def legal_actions(state: GameState) -> tuple[Action, ...]:
+    if state.terminal:
+        return ()
+    return tuple(
+        PlayCard(i) for i, key in enumerate(state.hand)
+        if state.cards[key].cost <= state.energy
+    ) + (EndTurn(),)
+
+
+def step(state: GameState, action: Action) -> GameState:
+    if action not in legal_actions(state):
+        raise IllegalAction(f"illegal action: {action}")
+    result = state.clone()
+    if isinstance(action, PlayCard):
+        key = result.hand.pop(action.hand_index)
+        card = result.cards[key]
+        result.energy -= card.cost
+        for effect in card.effects:
+            _resolve(result, effect)
+        result.discard_pile.append(key)
+    else:
+        result.discard_pile.extend(result.hand)
+        result.hand.clear()
+        result.player_hp = max(0, result.player_hp - max(0, result.enemy_attack - result.block))
+        if not result.terminal:
+            _start_turn(result)
+    return result

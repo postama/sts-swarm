@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spire-rl"
+version = "0.1.0"
+description = "A small, deterministic Slay the Spire board game research simulator"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.1", "torch>=2.4"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["spire_rl*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
