@@ -5,6 +5,7 @@ from .defend_blue import CARD as DEFEND_BLUE
 from .defend_green import CARD as DEFEND_GREEN
 from .defend_red import CARD as DEFEND_RED
 from .defend_watcher import CARD as DEFEND_WATCHER
+from .good_instincts import CARD as GOOD_INSTINCTS
 from .iron_wave import CARD as IRON_WAVE
 from .leap import CARD as LEAP
 from .strike_blue import CARD as STRIKE_BLUE
@@ -14,7 +15,8 @@ from .strike_watcher import CARD as STRIKE_WATCHER
 
 CARDS: dict[str, CardDefinition] = {
     card.key: card for card in (
-        DEFEND_BLUE, DEFEND_GREEN, DEFEND_RED, DEFEND_WATCHER, IRON_WAVE, LEAP,
+        DEFEND_BLUE, DEFEND_GREEN, DEFEND_RED, DEFEND_WATCHER, GOOD_INSTINCTS,
+        IRON_WAVE, LEAP,
         STRIKE_BLUE, STRIKE_GREEN, STRIKE_RED, STRIKE_WATCHER,
     )
 }
