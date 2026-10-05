@@ -52,6 +52,8 @@ class CardDefinition:
     key: str
     cost: int
     effects: tuple[Effect, ...]
+    exhaust: bool = False
+    retain: bool = False
 
     def __post_init__(self) -> None:
         if self.cost < 0:

@@ -34,7 +34,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     if isinstance(entity, CardDefinition):
         return (MechanicToken(1), MechanicToken(2, entity_type=1),
                 MechanicToken(3, amount=math.log1p(entity.cost), resource=int(Resource.ENERGY)),
-                *(_effect_token(effect) for effect in entity.effects))
+                *(_effect_token(effect) for effect in entity.effects),
+                *((MechanicToken(7),) if entity.exhaust else ()),
+                *((MechanicToken(8),) if entity.retain else ()))
     if isinstance(entity, RelicDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=2)]
         for triggered in entity.triggered_effects:
@@ -58,7 +60,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(9, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(4, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

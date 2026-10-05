@@ -101,10 +101,15 @@ def step(state: GameState, action: Action) -> GameState:
         result.energy -= card.cost
         for effect in card.effects:
             _resolve(result, effect)
-        result.discard_pile.append(key)
+        (result.exhaust_pile if card.exhaust else result.discard_pile).append(key)
     else:
-        result.discard_pile.extend(result.hand)
-        result.hand.clear()
+        retained = []
+        for key in result.hand:
+            if result.cards[key].retain:
+                retained.append(key)
+            else:
+                result.discard_pile.append(key)
+        result.hand = retained
         result.player_hp = max(0, result.player_hp - max(0, result.enemy_attack - result.block))
         if not result.terminal:
             _start_turn(result)
