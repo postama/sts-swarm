@@ -23,6 +23,8 @@ def _resolve(state: GameState, effect: Effect) -> None:
         state.energy += effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
+    elif effect.type == EffectType.PREVENT_DRAW and effect.target == Target.SELF:
+        state.no_draw = True
     elif effect.type == EffectType.LOSE_HP and effect.target == Target.SELF:
         state.player_hp = max(0, state.player_hp - effect.amount)
     else:
@@ -38,6 +40,8 @@ def _trigger(state: GameState, trigger: Trigger) -> None:
 
 
 def _draw(state: GameState, count: int) -> None:
+    if state.no_draw:
+        return
     for _ in range(count):
         if not state.draw_pile:
             if not state.discard_pile:
@@ -52,6 +56,7 @@ def _start_turn(state: GameState) -> None:
     state.turn += 1
     state.energy = state.max_energy
     state.block = 0
+    state.no_draw = False
     _trigger(state, Trigger.TURN_START)
     if state.turn == 1:
         _trigger(state, Trigger.FIRST_TURN_START)

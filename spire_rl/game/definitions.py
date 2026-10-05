@@ -13,6 +13,7 @@ class EffectType(IntEnum):
     GAIN_ENERGY = 4
     DRAW_CARDS = 5
     LOSE_HP = 6
+    PREVENT_DRAW = 7
 
 
 class Target(IntEnum):
