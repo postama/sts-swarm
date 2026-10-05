@@ -3,7 +3,8 @@
 from ....definitions import RelicDefinition
 from .anchor import RELIC as ANCHOR
 from .blood_vial import RELIC as BLOOD_VIAL
+from .lantern import RELIC as LANTERN
 
 RELICS: dict[str, RelicDefinition] = {
-    relic.key: relic for relic in (ANCHOR, BLOOD_VIAL)
+    relic.key: relic for relic in (ANCHOR, BLOOD_VIAL, LANTERN)
 }
