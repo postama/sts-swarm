@@ -138,6 +138,6 @@ def step(state: GameState, action: Action) -> GameState:
         result.player_hp = max(0, result.player_hp - max(0, result.enemy_attack - result.block))
         if not result.terminal:
             _start_turn(result)
-    if state.winner is None and result.winner == "player":
+    if state.winner is None and result.winner == "player" and result.player_hp > 0:
         _trigger(result, Trigger.VICTORY)
     return result
