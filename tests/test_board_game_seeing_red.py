@@ -7,3 +7,11 @@ def test_seeing_red_gains_two_energy_then_exhausts():
     result = step(state, PlayCard(0))
     assert result.energy == 4
     assert result.exhaust_pile == [SEEING_RED.key]
+
+
+def test_upgraded_seeing_red_costs_zero_and_still_exhausts():
+    upgraded = SEEING_RED.upgraded()
+    state = new_game(deck=(upgraded.key,), cards=CARDS, hand_size=1)
+    result = step(state, PlayCard(0))
+    assert result.energy == 5
+    assert result.exhaust_pile == [upgraded.key]
