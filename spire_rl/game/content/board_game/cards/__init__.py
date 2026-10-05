@@ -5,6 +5,7 @@ from .adrenaline import CARD as ADRENALINE
 from .backflip import CARD as BACKFLIP
 from .battle_trance import CARD as BATTLE_TRANCE
 from .bludgeon import CARD as BLUDGEON
+from .burn import CARD as BURN
 from .dash import CARD as DASH
 from .dazed import CARD as DAZED
 from .defend_blue import CARD as DEFEND_BLUE
@@ -37,7 +38,7 @@ from .turbo import CARD as TURBO
 
 CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
-        ADRENALINE, BACKFLIP, BATTLE_TRANCE, BLUDGEON, DASH, DAZED,
+        ADRENALINE, BACKFLIP, BATTLE_TRANCE, BLUDGEON, BURN, DASH, DAZED,
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER,
         FINESSE, FLASH_OF_STEEL, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS,
