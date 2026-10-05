@@ -1,7 +1,9 @@
 """Pure step API: actions return a new state and never alter their input."""
 
 from .actions import Action, EndTurn, PlayCard
-from .definitions import CARDS, CardDefinition, Effect, EffectType, RelicDefinition, Target, Trigger
+from .content.cards import CARDS
+from .content.scenarios import STARTER_COMBAT
+from .definitions import CardDefinition, Effect, EffectType, RelicDefinition, Target, Trigger
 from .rng import RNG
 from .state import GameState
 
@@ -48,14 +50,14 @@ def _start_turn(state: GameState) -> None:
 
 def new_game(
     seed: int = 0,
-    deck: tuple[str, ...] = ("strike", "strike", "defend", "defend", "heavy_strike"),
+    deck: tuple[str, ...] = STARTER_COMBAT.deck,
     cards: dict[str, CardDefinition] | None = None,
     relics: tuple[RelicDefinition, ...] = (),
-    player_hp: int = 30,
-    enemy_hp: int = 30,
-    enemy_attack: int = 7,
-    max_energy: int = 3,
-    hand_size: int = 3,
+    player_hp: int = STARTER_COMBAT.player_hp,
+    enemy_hp: int = STARTER_COMBAT.enemy_hp,
+    enemy_attack: int = STARTER_COMBAT.enemy_attack,
+    max_energy: int = STARTER_COMBAT.max_energy,
+    hand_size: int = STARTER_COMBAT.hand_size,
 ) -> GameState:
     definitions = dict(CARDS if cards is None else cards)
     if any(key not in definitions for key in deck):

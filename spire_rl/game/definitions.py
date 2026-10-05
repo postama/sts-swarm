@@ -61,13 +61,11 @@ class RelicDefinition:
     triggered_effects: tuple[TriggeredEffect, ...]
 
 
-CARDS = {
-    "strike": CardDefinition("strike", 1, (Effect(EffectType.DEAL_DAMAGE, 6, Target.ENEMY),)),
-    "defend": CardDefinition("defend", 1, (Effect(EffectType.GAIN_BLOCK, 5, Target.SELF),)),
-    "heavy_strike": CardDefinition("heavy_strike", 2, (Effect(EffectType.DEAL_DAMAGE, 14, Target.ENEMY),)),
-}
-
-LUCKY_SHIELD = RelicDefinition(
-    "lucky_shield",
-    (TriggeredEffect(Trigger.TURN_START, 1 / 6, (Effect(EffectType.GAIN_BLOCK, 3, Target.SELF),)),),
-)
+@dataclass(frozen=True, slots=True)
+class ScenarioDefinition:
+    deck: tuple[str, ...]
+    player_hp: int
+    enemy_hp: int
+    enemy_attack: int
+    max_energy: int
+    hand_size: int

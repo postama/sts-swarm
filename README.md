@@ -4,10 +4,14 @@ A small deterministic combat simulator and shared semantic Transformer encoder f
 Slay the Spire board game research. This is a mechanics experiment, not a full
 implementation of the board game.
 
-`spire_rl.game.definitions` contains immutable card, relic, trigger, and effect
-rules. `spire_rl.game.state` stores mutable combat values, card zones, and an
-explicit RNG state. `spire_rl.game.engine` returns a cloned state for every legal
-action; card and relic effects pass through one resolver. `spire_rl.encoding`
+`spire_rl.game.definitions` contains the immutable types for cards, relics,
+triggers, and effects. The built-in data lives in separate
+`spire_rl.game.content.cards`, `spire_rl.game.content.relics`, and
+`spire_rl.game.content.scenarios` modules. Add new content there using the
+shared types, or pass custom definitions to `new_game`. `spire_rl.game.state`
+stores mutable combat values, card zones, and
+an explicit RNG state. `spire_rl.game.engine` returns a cloned state for every
+legal action; card and relic effects pass through one resolver. `spire_rl.encoding`
 converts the same rules to typed mechanic tokens and scalar magnitudes for a
 small PyTorch Transformer. Entity names are never tensorized.
 
