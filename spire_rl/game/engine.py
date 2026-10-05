@@ -15,6 +15,10 @@ class IllegalAction(ValueError):
 def _resolve(state: GameState, effect: Effect) -> None:
     if effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.ENEMY:
         state.enemy_hp = max(0, state.enemy_hp - effect.amount)
+    elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
+        damage = max(0, effect.amount - state.block)
+        state.block = max(0, state.block - effect.amount)
+        state.player_hp = max(0, state.player_hp - damage)
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.SELF:
         state.block += effect.amount
     elif effect.type == EffectType.HEAL and effect.target == Target.SELF:
@@ -124,6 +128,10 @@ def step(state: GameState, action: Action) -> GameState:
         else:
             result.discard_pile.append(key)
     else:
+        for key in result.hand:
+            for effect in result.cards[key].end_turn_effects:
+                _resolve(result, effect)
+        _trigger(result, Trigger.END_TURN)
         retained = []
         for key in result.hand:
             card = result.cards[key]
@@ -135,7 +143,8 @@ def step(state: GameState, action: Action) -> GameState:
             else:
                 result.discard_pile.append(key)
         result.hand = retained
-        result.player_hp = max(0, result.player_hp - max(0, result.enemy_attack - result.block))
+        if not result.terminal:
+            _resolve(result, Effect(EffectType.DEAL_DAMAGE, result.enemy_attack, Target.PLAYER))
         if not result.terminal:
             _start_turn(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:

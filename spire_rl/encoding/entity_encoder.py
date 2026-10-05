@@ -37,6 +37,9 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
         if include_generated and effect.card is not None:
             tokens.append(MechanicToken(12))
             tokens.extend(_card_tokens(effect.card, include_generated=False))
+    if card.end_turn_effects:
+        tokens.append(MechanicToken(4, trigger=int(Trigger.END_TURN), probability=1.0))
+        tokens.extend(_effect_token(effect) for effect in card.end_turn_effects)
     if card.exhaust:
         tokens.append(MechanicToken(7))
     if card.retain:

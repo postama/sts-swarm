@@ -28,6 +28,7 @@ class Trigger(IntEnum):
     COMBAT_START = 2
     FIRST_TURN_START = 3
     VICTORY = 4
+    END_TURN = 5
 
 
 class Resource(IntEnum):
@@ -70,6 +71,7 @@ class CardDefinition:
     playable: bool = True
     ethereal: bool = False
     purge_on_exhaust: bool = False
+    end_turn_effects: tuple[Effect, ...] = ()
 
     def __post_init__(self) -> None:
         if self.cost < 0:
