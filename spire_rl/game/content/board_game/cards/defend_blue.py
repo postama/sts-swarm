@@ -2,4 +2,6 @@
 
 from ....definitions import CardDefinition, Effect, EffectType, Target
 
-CARD = CardDefinition("BGDefend_B", 1, (Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),))
+UPGRADED = CardDefinition("BGDefend_B+", 1, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),))
+CARD = CardDefinition("BGDefend_B", 1, (Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),),
+                      upgrade=UPGRADED)
