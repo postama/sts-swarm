@@ -7,6 +7,7 @@ from .defend_blue import CARD as DEFEND_BLUE
 from .defend_green import CARD as DEFEND_GREEN
 from .defend_red import CARD as DEFEND_RED
 from .defend_watcher import CARD as DEFEND_WATCHER
+from .foreign_influence import CARD as FOREIGN_INFLUENCE
 from .good_instincts import CARD as GOOD_INSTINCTS
 from .impervious import CARD as IMPERVIOUS
 from .iron_wave import CARD as IRON_WAVE
@@ -21,7 +22,7 @@ from .swift_strike import CARD as SWIFT_STRIKE
 CARDS: dict[str, CardDefinition] = {
     card.key: card for card in (
         BLUDGEON, DASH, DEFEND_BLUE, DEFEND_GREEN, DEFEND_RED, DEFEND_WATCHER,
-        GOOD_INSTINCTS, IMPERVIOUS, IRON_WAVE, LEAP, PROTECT,
+        FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS, IRON_WAVE, LEAP, PROTECT,
         STRIKE_BLUE, STRIKE_GREEN, STRIKE_RED, STRIKE_WATCHER, SWIFT_STRIKE,
     )
 }
