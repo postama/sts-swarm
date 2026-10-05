@@ -1,5 +1,7 @@
 """Immutable rules shared by the simulator and neural tensorization."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from enum import IntEnum
 
@@ -57,10 +59,18 @@ class CardDefinition:
     effects: tuple[Effect, ...]
     exhaust: bool = False
     retain: bool = False
+    upgrade: CardDefinition | None = None
 
     def __post_init__(self) -> None:
         if self.cost < 0:
             raise ValueError("card cost must be nonnegative")
+        if self.upgrade is not None and self.upgrade.key == self.key:
+            raise ValueError("upgraded card needs a distinct key")
+
+    def upgraded(self) -> CardDefinition:
+        if self.upgrade is None:
+            raise ValueError(f"card has no upgraded definition: {self.key}")
+        return self.upgrade
 
 
 @dataclass(frozen=True, slots=True)

@@ -29,7 +29,7 @@ from .strike_watcher import CARD as STRIKE_WATCHER
 from .swift_strike import CARD as SWIFT_STRIKE
 
 CARDS: dict[str, CardDefinition] = {
-    card.key: card for card in (
+    variant.key: variant for card in (
         BACKFLIP, BLUDGEON, DASH, DEFEND_BLUE, DEFEND_GREEN, DEFEND_RED, DEFEND_WATCHER,
         FINESSE, FLASH_OF_STEEL, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS,
         IRON_WAVE, LEAP,
@@ -37,5 +37,5 @@ CARDS: dict[str, CardDefinition] = {
         SEEING_RED, SHIV_SURROGATE, SHRUG_IT_OFF, SKIM, STRIKE_BLUE, STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
         SWIFT_STRIKE,
-    )
+    ) for variant in (card, card.upgrade) if variant is not None
 }
