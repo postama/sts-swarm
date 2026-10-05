@@ -12,11 +12,12 @@ from .strike_blue import CARD as STRIKE_BLUE
 from .strike_green import CARD as STRIKE_GREEN
 from .strike_red import CARD as STRIKE_RED
 from .strike_watcher import CARD as STRIKE_WATCHER
+from .swift_strike import CARD as SWIFT_STRIKE
 
 CARDS: dict[str, CardDefinition] = {
     card.key: card for card in (
         DEFEND_BLUE, DEFEND_GREEN, DEFEND_RED, DEFEND_WATCHER, GOOD_INSTINCTS,
         IRON_WAVE, LEAP,
-        STRIKE_BLUE, STRIKE_GREEN, STRIKE_RED, STRIKE_WATCHER,
+        STRIKE_BLUE, STRIKE_GREEN, STRIKE_RED, STRIKE_WATCHER, SWIFT_STRIKE,
     )
 }
