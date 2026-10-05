@@ -9,6 +9,7 @@ class EffectType(IntEnum):
     GAIN_BLOCK = 2
     HEAL = 3
     GAIN_ENERGY = 4
+    DRAW_CARDS = 5
 
 
 class Target(IntEnum):

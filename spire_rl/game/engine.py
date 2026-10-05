@@ -21,6 +21,8 @@ def _resolve(state: GameState, effect: Effect) -> None:
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
         state.energy += effect.amount
+    elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
+        _draw(state, effect.amount)
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -33,8 +35,8 @@ def _trigger(state: GameState, trigger: Trigger) -> None:
                     _resolve(state, effect)
 
 
-def _draw(state: GameState) -> None:
-    for _ in range(state.hand_size):
+def _draw(state: GameState, count: int) -> None:
+    for _ in range(count):
         if not state.draw_pile:
             if not state.discard_pile:
                 break
@@ -51,7 +53,7 @@ def _start_turn(state: GameState) -> None:
     _trigger(state, Trigger.TURN_START)
     if state.turn == 1:
         _trigger(state, Trigger.FIRST_TURN_START)
-    _draw(state)
+    _draw(state, state.hand_size)
 
 
 def new_game(
