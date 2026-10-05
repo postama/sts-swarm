@@ -8,3 +8,10 @@ def test_strike_blue():
     assert STRIKE_BLUE.cost == 1
     assert result.enemy_hp == 29
     assert result.energy == 2
+
+
+def test_upgraded_strike_blue_is_free():
+    upgraded = STRIKE_BLUE.upgraded()
+    state = new_game(deck=(upgraded.key,), cards=CARDS, hand_size=1)
+    result = step(state, PlayCard(0))
+    assert (result.enemy_hp, result.energy) == (29, 3)
