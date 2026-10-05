@@ -1,6 +1,7 @@
 """Playable card definitions, added only after source and simulation checks."""
 
 from ....definitions import CardDefinition
+from .adrenaline import CARD as ADRENALINE
 from .backflip import CARD as BACKFLIP
 from .battle_trance import CARD as BATTLE_TRANCE
 from .bludgeon import CARD as BLUDGEON
@@ -35,7 +36,8 @@ from .turbo import CARD as TURBO
 
 CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
-        BACKFLIP, BATTLE_TRANCE, BLUDGEON, DASH, DAZED, DEFEND_BLUE, DEFEND_GREEN,
+        ADRENALINE, BACKFLIP, BATTLE_TRANCE, BLUDGEON, DASH, DAZED,
+        DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER,
         FINESSE, FLASH_OF_STEEL, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS,
         IRON_WAVE, LEAP,
