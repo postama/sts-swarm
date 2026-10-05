@@ -27,6 +27,8 @@ class GameState:
     hand_size: int = 3
     exhaust_pile: list[str] = field(default_factory=list)
     no_draw: bool = False
+    enemy_weak: int = 0
+    enemy_vulnerable: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -47,5 +49,5 @@ class GameState:
             self.hand.copy(), self.draw_pile.copy(), self.discard_pile.copy(),
             self.cards.copy(), self.relics, self.enemy_definition,
             RNG(self.rng.state), self.hand_size, self.exhaust_pile.copy(),
-            self.no_draw,
+            self.no_draw, self.enemy_weak, self.enemy_vulnerable,
         )

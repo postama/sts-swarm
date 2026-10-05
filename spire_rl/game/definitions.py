@@ -15,6 +15,8 @@ class EffectType(IntEnum):
     LOSE_HP = 6
     PREVENT_DRAW = 7
     ADD_TO_DISCARD = 8
+    APPLY_WEAK = 9
+    APPLY_VULNERABLE = 10
 
 
 class Target(IntEnum):
@@ -83,6 +85,11 @@ class CardDefinition:
         if self.upgrade is None:
             raise ValueError(f"card has no upgraded definition: {self.key}")
         return self.upgrade
+
+    @property
+    def is_attack(self) -> bool:
+        return any(effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.ENEMY
+                   for effect in self.effects)
 
 
 @dataclass(frozen=True, slots=True)

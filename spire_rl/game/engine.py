@@ -12,9 +12,10 @@ class IllegalAction(ValueError):
     pass
 
 
-def _resolve(state: GameState, effect: Effect) -> None:
+def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
     if effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.ENEMY:
-        state.enemy_hp = max(0, state.enemy_hp - effect.amount)
+        damage = effect.amount * (2 if attack and state.enemy_vulnerable else 1)
+        state.enemy_hp = max(0, state.enemy_hp - damage)
     elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
         damage = max(0, effect.amount - state.block)
         state.block = max(0, state.block - effect.amount)
@@ -35,6 +36,10 @@ def _resolve(state: GameState, effect: Effect) -> None:
         assert effect.card is not None
         state.cards[effect.card.key] = effect.card
         state.discard_pile.extend([effect.card.key] * effect.amount)
+    elif effect.type == EffectType.APPLY_WEAK and effect.target == Target.ENEMY:
+        state.enemy_weak = min(3, state.enemy_weak + effect.amount)
+    elif effect.type == EffectType.APPLY_VULNERABLE and effect.target == Target.ENEMY:
+        state.enemy_vulnerable = min(3, state.enemy_vulnerable + effect.amount)
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -120,8 +125,14 @@ def step(state: GameState, action: Action) -> GameState:
         key = result.hand.pop(action.hand_index)
         card = result.cards[key]
         result.energy -= card.cost
+        vulnerable_used = False
         for effect in card.effects:
-            _resolve(result, effect)
+            if (card.is_attack and effect.type == EffectType.DEAL_DAMAGE
+                    and effect.target == Target.ENEMY and result.enemy_vulnerable):
+                vulnerable_used = True
+            _resolve(result, effect, attack=card.is_attack)
+        if vulnerable_used:
+            result.enemy_vulnerable -= 1
         if card.exhaust:
             if not card.purge_on_exhaust:
                 result.exhaust_pile.append(key)
@@ -144,7 +155,9 @@ def step(state: GameState, action: Action) -> GameState:
                 result.discard_pile.append(key)
         result.hand = retained
         if not result.terminal:
-            _resolve(result, Effect(EffectType.DEAL_DAMAGE, result.enemy_attack, Target.PLAYER))
+            attack = max(0, result.enemy_attack - int(result.enemy_weak > 0))
+            _resolve(result, Effect(EffectType.DEAL_DAMAGE, attack, Target.PLAYER))
+            result.enemy_weak = max(0, result.enemy_weak - 1)
         if not result.terminal:
             _start_turn(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:
