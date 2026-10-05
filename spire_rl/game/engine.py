@@ -23,6 +23,8 @@ def _resolve(state: GameState, effect: Effect) -> None:
         state.energy += effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
+    elif effect.type == EffectType.LOSE_HP and effect.target == Target.SELF:
+        state.player_hp = max(0, state.player_hp - effect.amount)
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 

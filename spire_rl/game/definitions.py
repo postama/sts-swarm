@@ -12,6 +12,7 @@ class EffectType(IntEnum):
     HEAL = 3
     GAIN_ENERGY = 4
     DRAW_CARDS = 5
+    LOSE_HP = 6
 
 
 class Target(IntEnum):
