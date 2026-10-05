@@ -21,6 +21,10 @@ and UI records plus runtime images. These are reference assets only; they are
 not executable definitions and do not alter the small combat simulator. See
 the [asset notes](spire_rl/assets/README.md) for provenance and refresh steps.
 
+The first verified playable conversions from those assets live in
+[`spire_rl.game.content.board_game`](spire_rl/game/content/board_game/README.md).
+They can be passed to `new_game` independently of the prototype content.
+
 ```bash
 uv sync --extra test
 uv run pytest -q
