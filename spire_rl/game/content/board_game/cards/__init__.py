@@ -5,6 +5,7 @@ from .backflip import CARD as BACKFLIP
 from .battle_trance import CARD as BATTLE_TRANCE
 from .bludgeon import CARD as BLUDGEON
 from .dash import CARD as DASH
+from .dazed import CARD as DAZED
 from .defend_blue import CARD as DEFEND_BLUE
 from .defend_green import CARD as DEFEND_GREEN
 from .defend_red import CARD as DEFEND_RED
@@ -32,7 +33,7 @@ from .swift_strike import CARD as SWIFT_STRIKE
 
 CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
-        BACKFLIP, BATTLE_TRANCE, BLUDGEON, DASH, DEFEND_BLUE, DEFEND_GREEN,
+        BACKFLIP, BATTLE_TRANCE, BLUDGEON, DASH, DAZED, DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER,
         FINESSE, FLASH_OF_STEEL, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS,
         IRON_WAVE, LEAP,
