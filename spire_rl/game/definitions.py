@@ -27,6 +27,7 @@ class Trigger(IntEnum):
     TURN_START = 1
     COMBAT_START = 2
     FIRST_TURN_START = 3
+    VICTORY = 4
 
 
 class Resource(IntEnum):
