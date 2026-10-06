@@ -14,6 +14,7 @@ from .carnage import CARD as CARNAGE
 from .catalyst import CARD as CATALYST
 from .cleave import CARD as CLEAVE
 from .clothesline import CARD as CLOTHESLINE
+from .crippling_cloud import CARD as CRIPPLING_CLOUD
 from .dagger_spray import CARD as DAGGER_SPRAY
 from .dash import CARD as DASH
 from .dazed import CARD as DAZED
@@ -73,7 +74,8 @@ CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
         ADRENALINE, BACKFLIP, BARRICADE, BASH, BATTLE_TRANCE, BLIND, BLUDGEON, BODY_SLAM,
         BURN, CARNAGE, CATALYST,
-        CLEAVE, CLOTHESLINE, DAGGER_SPRAY, DASH, DAZED, DEADLY_POISON,
+        CLEAVE, CLOTHESLINE, CRIPPLING_CLOUD, DAGGER_SPRAY, DASH, DAZED,
+        DEADLY_POISON,
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER, DEMON_FORM, DIE_DIE_DIE, DISARM, ENTRENCH,
         FINESSE, FLASH_OF_STEEL, FLEX, FOREIGN_INFLUENCE, GHOSTLY_ARMOR,
