@@ -76,6 +76,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.player_vulnerable = min(3, state.player_vulnerable + effect.amount)
     elif effect.type == EffectType.APPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         state.enemy_poison = min(30, state.enemy_poison + effect.amount)
+    elif effect.type == EffectType.MULTIPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
+        state.enemy_poison = min(30, state.enemy_poison * effect.amount)
     elif effect.type == EffectType.CLEAR_WEAK and effect.target == Target.PLAYER:
         state.player_weak = 0
     elif effect.type == EffectType.CLEAR_VULNERABLE and effect.target == Target.PLAYER:

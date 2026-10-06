@@ -31,6 +31,7 @@ class EffectType(IntEnum):
     GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO = 22
     GAIN_BLOCK_IF_NO_BLOCK = 23
     APPLY_POISON = 24
+    MULTIPLY_POISON = 25
 
 
 class Target(IntEnum):
