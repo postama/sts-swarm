@@ -32,6 +32,7 @@ from .overclock import CARD as OVERCLOCK
 from .piercing_wail import CARD as PIERCING_WAIL
 from .pommel_strike import CARD as POMMEL_STRIKE
 from .protect import CARD as PROTECT
+from .rupture import CARD as RUPTURE
 from .seeing_red import CARD as SEEING_RED
 from .shiv_surrogate import CARD as SHIV_SURROGATE
 from .shrug_it_off import CARD as SHRUG_IT_OFF
@@ -57,7 +58,7 @@ CARDS: dict[str, CardDefinition] = {
         FINESSE, FLASH_OF_STEEL, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS, INFLAME,
         IRON_WAVE, LEAP, LEG_SWEEP,
         MASTER_OF_STRATEGY, NEUTRALIZE, OFFERING, OVERCLOCK, PIERCING_WAIL,
-        POMMEL_STRIKE, PROTECT,
+        POMMEL_STRIKE, PROTECT, RUPTURE,
         SEEING_RED, SHIV_SURROGATE, SHRUG_IT_OFF, SKIM, SLIMED, STRIKE_BLUE,
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
