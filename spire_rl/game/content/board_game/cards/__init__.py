@@ -49,6 +49,7 @@ from .neutralize import CARD as NEUTRALIZE
 from .noxious_fumes import CARD as NOXIOUS_FUMES
 from .offering import CARD as OFFERING
 from .overclock import CARD as OVERCLOCK
+from .perfected_strike import CARD as PERFECTED_STRIKE
 from .piercing_wail import CARD as PIERCING_WAIL
 from .pommel_strike import CARD as POMMEL_STRIKE
 from .poisoned_stab import CARD as POISONED_STAB
@@ -89,7 +90,7 @@ CARDS: dict[str, CardDefinition] = {
         GOOD_INSTINCTS, HEAVY_BLADE, IMPERVIOUS, INFLAME,
         IRON_WAVE, LEAP, LEG_SWEEP, LIMIT_BREAK,
         MASTER_OF_STRATEGY, METALLICIZE, NEUTRALIZE, NOXIOUS_FUMES,
-        OFFERING, OVERCLOCK, PIERCING_WAIL,
+        OFFERING, OVERCLOCK, PERFECTED_STRIKE, PIERCING_WAIL,
         POMMEL_STRIKE, POISONED_STAB, PREDATOR, PROTECT, RAGE, RUPTURE,
         SEEING_RED, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF, SKIM, SLIMED,
         STEAM_BARRIER, STRIKE_BLUE,
