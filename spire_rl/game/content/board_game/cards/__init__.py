@@ -30,6 +30,7 @@ from .inflame import CARD as INFLAME
 from .iron_wave import CARD as IRON_WAVE
 from .leap import CARD as LEAP
 from .leg_sweep import CARD as LEG_SWEEP
+from .limit_break import CARD as LIMIT_BREAK
 from .master_of_strategy import CARD as MASTER_OF_STRATEGY
 from .neutralize import CARD as NEUTRALIZE
 from .offering import CARD as OFFERING
@@ -64,7 +65,7 @@ CARDS: dict[str, CardDefinition] = {
         DEFEND_RED, DEFEND_WATCHER, DISARM,
         FINESSE, FLASH_OF_STEEL, FLEX, FOREIGN_INFLUENCE, GHOSTLY_ARMOR,
         GOOD_INSTINCTS, IMPERVIOUS, INFLAME,
-        IRON_WAVE, LEAP, LEG_SWEEP,
+        IRON_WAVE, LEAP, LEG_SWEEP, LIMIT_BREAK,
         MASTER_OF_STRATEGY, NEUTRALIZE, OFFERING, OVERCLOCK, PIERCING_WAIL,
         POMMEL_STRIKE, PROTECT, RUPTURE,
         SEEING_RED, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF, SKIM, SLIMED, STRIKE_BLUE,
