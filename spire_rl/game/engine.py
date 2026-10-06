@@ -16,6 +16,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
     if effect.type == EffectType.DEAL_DAMAGE and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         damage = effect.amount
         if attack:
+            damage += state.player_strength
             if state.player_weak and state.enemy_vulnerable:
                 pass  # The two statuses cancel for this attack.
             elif state.player_weak:
@@ -63,6 +64,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.player_weak = 0
     elif effect.type == EffectType.CLEAR_VULNERABLE and effect.target == Target.PLAYER:
         state.player_vulnerable = 0
+    elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.SELF:
+        state.player_strength = min(8, state.player_strength + effect.amount)
+    elif effect.type == EffectType.GAIN_TEMP_STRENGTH and effect.target == Target.SELF:
+        gained = min(effect.amount, 8 - state.player_strength)
+        state.player_strength += gained
+        state.temporary_strength += gained
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -175,6 +182,8 @@ def step(state: GameState, action: Action) -> GameState:
             for effect in result.cards[key].end_turn_effects:
                 _resolve(result, effect)
         _trigger(result, Trigger.END_TURN)
+        result.player_strength -= result.temporary_strength
+        result.temporary_strength = 0
         retained = []
         for key in result.hand:
             card = result.cards[key]

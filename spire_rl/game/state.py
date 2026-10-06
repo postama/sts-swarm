@@ -32,6 +32,8 @@ class GameState:
     potions: list[PotionDefinition] = field(default_factory=list)
     player_weak: int = 0
     player_vulnerable: int = 0
+    player_strength: int = 0
+    temporary_strength: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -54,4 +56,5 @@ class GameState:
             RNG(self.rng.state), self.hand_size, self.exhaust_pile.copy(),
             self.no_draw, self.enemy_weak, self.enemy_vulnerable,
             self.potions.copy(), self.player_weak, self.player_vulnerable,
+            self.player_strength, self.temporary_strength,
         )

@@ -19,6 +19,8 @@ class EffectType(IntEnum):
     APPLY_VULNERABLE = 10
     CLEAR_WEAK = 11
     CLEAR_VULNERABLE = 12
+    GAIN_STRENGTH = 13
+    GAIN_TEMP_STRENGTH = 14
 
 
 class Target(IntEnum):
