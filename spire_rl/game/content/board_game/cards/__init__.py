@@ -52,6 +52,7 @@ from .shiv_surrogate import CARD as SHIV_SURROGATE
 from .shrug_it_off import CARD as SHRUG_IT_OFF
 from .skim import CARD as SKIM
 from .slimed import CARD as SLIMED
+from .steam_barrier import CARD as STEAM_BARRIER
 from .strike_blue import CARD as STRIKE_BLUE
 from .strike_green import CARD as STRIKE_GREEN
 from .strike_red import CARD as STRIKE_RED
@@ -76,7 +77,8 @@ CARDS: dict[str, CardDefinition] = {
         IRON_WAVE, LEAP, LEG_SWEEP, LIMIT_BREAK,
         MASTER_OF_STRATEGY, METALLICIZE, NEUTRALIZE, OFFERING, OVERCLOCK, PIERCING_WAIL,
         POMMEL_STRIKE, PREDATOR, PROTECT, RAGE, RUPTURE,
-        SEEING_RED, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF, SKIM, SLIMED, STRIKE_BLUE,
+        SEEING_RED, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF, SKIM, SLIMED,
+        STEAM_BARRIER, STRIKE_BLUE,
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
         SWEEPING_BEAM, SWIFT_STRIKE, TERROR, TRIP, TURBO, TWIN_STRIKE, UPPERCUT,
