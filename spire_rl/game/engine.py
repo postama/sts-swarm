@@ -13,7 +13,7 @@ class IllegalAction(ValueError):
 
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
-    if effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.ENEMY:
+    if effect.type == EffectType.DEAL_DAMAGE and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         damage = effect.amount * (2 if attack and state.enemy_vulnerable else 1)
         state.enemy_hp = max(0, state.enemy_hp - damage)
     elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
@@ -36,9 +36,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         assert effect.card is not None
         state.cards[effect.card.key] = effect.card
         state.discard_pile.extend([effect.card.key] * effect.amount)
-    elif effect.type == EffectType.APPLY_WEAK and effect.target == Target.ENEMY:
+    elif effect.type == EffectType.APPLY_WEAK and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         state.enemy_weak = min(3, state.enemy_weak + effect.amount)
-    elif effect.type == EffectType.APPLY_VULNERABLE and effect.target == Target.ENEMY:
+    elif effect.type == EffectType.APPLY_VULNERABLE and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         state.enemy_vulnerable = min(3, state.enemy_vulnerable + effect.amount)
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
@@ -128,7 +128,8 @@ def step(state: GameState, action: Action) -> GameState:
         vulnerable_used = False
         for effect in card.effects:
             if (card.is_attack and effect.type == EffectType.DEAL_DAMAGE
-                    and effect.target == Target.ENEMY and result.enemy_vulnerable):
+                    and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
+                    and result.enemy_vulnerable):
                 vulnerable_used = True
             _resolve(result, effect, attack=card.is_attack)
         if vulnerable_used:

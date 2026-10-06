@@ -23,6 +23,7 @@ class Target(IntEnum):
     SELF = 1
     ENEMY = 2
     PLAYER = 3
+    ALL_ENEMIES = 4
 
 
 class Trigger(IntEnum):
@@ -88,7 +89,8 @@ class CardDefinition:
 
     @property
     def is_attack(self) -> bool:
-        return any(effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.ENEMY
+        return any(effect.type == EffectType.DEAL_DAMAGE
+                   and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                    for effect in self.effects)
 
 
