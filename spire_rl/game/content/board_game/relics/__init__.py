@@ -9,9 +9,10 @@ from .burning_blood import RELIC as BURNING_BLOOD
 from .frozen_core import RELIC as FROZEN_CORE
 from .lantern import RELIC as LANTERN
 from .mutagenic_strength import RELIC as MUTAGENIC_STRENGTH
+from .orichalcum import RELIC as ORICHALCUM
 
 RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (ANCHOR, BAG_OF_PREPARATION, BLACK_BLOOD, BLOOD_VIAL,
                                    BURNING_BLOOD, FROZEN_CORE,
-                                   LANTERN, MUTAGENIC_STRENGTH)
+                                   LANTERN, MUTAGENIC_STRENGTH, ORICHALCUM)
 }
