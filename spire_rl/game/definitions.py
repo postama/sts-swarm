@@ -35,6 +35,7 @@ class EffectType(IntEnum):
     GAIN_NOXIOUS_FUMES = 26
     INCREASE_HAND_SIZE = 27
     GAIN_DEXTERITY = 28
+    REMOVE_BLOCK = 29
 
 
 class Target(IntEnum):
