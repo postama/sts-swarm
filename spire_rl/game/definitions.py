@@ -27,6 +27,7 @@ class EffectType(IntEnum):
     GAIN_BARRICADE = 18
     GAIN_DEMON_FORM = 19
     DEAL_DAMAGE_EQUAL_BLOCK = 20
+    GAIN_BLOCK_PER_ATTACK_IN_HAND = 21
 
 
 class Target(IntEnum):
