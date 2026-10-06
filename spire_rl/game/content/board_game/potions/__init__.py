@@ -7,12 +7,13 @@ from .blood_potion import POTION as BLOOD_POTION
 from .energy_potion import POTION as ENERGY_POTION
 from .fear_potion import POTION as FEAR_POTION
 from .fire_potion import POTION as FIRE_POTION
+from .steroid_potion import POTION as STEROID_POTION
 from .swift_potion import POTION as SWIFT_POTION
 from .weak_potion import POTION as WEAK_POTION
 
 POTIONS: dict[str, PotionDefinition] = {
     potion.key: potion for potion in (
         ANCIENT_POTION, BLOCK_POTION, BLOOD_POTION, ENERGY_POTION, FEAR_POTION,
-        FIRE_POTION, SWIFT_POTION, WEAK_POTION,
+        FIRE_POTION, STEROID_POTION, SWIFT_POTION, WEAK_POTION,
     )
 }
