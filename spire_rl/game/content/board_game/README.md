@@ -11,3 +11,12 @@ The other imported localization records are reference assets, not playable
 definitions. Many omit costs, HP, timing, targeting, and stateful behavior;
 their Java implementations need individual conversion and tests. The
 prototype examples in the parent `content` package are separate.
+
+`source_inventory.json` records every Java file under the pinned source's
+card, relic, potion, monster, and power directories. Run
+`uv run python -m scripts.catalog_coverage` from the repository root to see which
+source files have a cited module in the playable registry; add `--missing` to
+list gaps. The
+inventory includes support classes that need triage. A cited module is a
+representation count, not proof that every interaction is implemented. Review
+the source and behavior tests before calling an entity complete.
