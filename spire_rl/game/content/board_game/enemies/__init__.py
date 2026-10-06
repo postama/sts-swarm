@@ -3,7 +3,8 @@
 from ....definitions import EnemyDefinition
 from .torch_head import ENEMY as TORCH_HEAD
 from .spike_slime_small import ENEMY as SPIKE_SLIME_SMALL
+from .jaw_worm import ENEMY as JAW_WORM
 
 ENEMIES: dict[str, EnemyDefinition] = {
-    enemy.key: enemy for enemy in (SPIKE_SLIME_SMALL, TORCH_HEAD)
+    enemy.key: enemy for enemy in (JAW_WORM, SPIKE_SLIME_SMALL, TORCH_HEAD)
 }
