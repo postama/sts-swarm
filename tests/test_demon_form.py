@@ -1,0 +1,14 @@
+from spire_rl.game import EndTurn, PlayCard, new_game, step
+from spire_rl.game.definitions import CardDefinition, Effect, EffectType, Target
+
+
+def test_demon_form_grants_strength_on_future_turn_starts_and_caps():
+    card = CardDefinition("demon", 0, (Effect(EffectType.GAIN_DEMON_FORM, 2, Target.SELF),), power=True)
+    state = new_game(deck=(card.key,), cards={card.key: card}, hand_size=1, enemy_attack=0)
+    played = step(state, PlayCard(0))
+    assert (played.player_strength, played.player_demon_form) == (0, 2)
+    later = step(played, EndTurn())
+    assert later.player_strength == 2
+    for _ in range(4):
+        later = step(later, EndTurn())
+    assert later.player_strength == 8

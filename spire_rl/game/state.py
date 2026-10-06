@@ -37,6 +37,7 @@ class GameState:
     active_powers: list[str] = field(default_factory=list)
     player_metallicize: int = 0
     player_barricade: bool = False
+    player_demon_form: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -63,4 +64,5 @@ class GameState:
             self.active_powers.copy(),
             self.player_metallicize,
             self.player_barricade,
+            self.player_demon_form,
         )

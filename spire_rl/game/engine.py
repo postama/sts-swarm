@@ -78,6 +78,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.player_metallicize += effect.amount
     elif effect.type == EffectType.GAIN_BARRICADE and effect.target == Target.SELF:
         state.player_barricade = True
+    elif effect.type == EffectType.GAIN_DEMON_FORM and effect.target == Target.SELF:
+        state.player_demon_form += effect.amount
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -109,6 +111,7 @@ def _start_turn(state: GameState) -> None:
     if not state.player_barricade:
         state.block = 0
     state.no_draw = False
+    state.player_strength = min(8, state.player_strength + state.player_demon_form)
     _trigger(state, Trigger.TURN_START)
     if state.turn == 1:
         _trigger(state, Trigger.FIRST_TURN_START)
