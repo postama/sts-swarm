@@ -2,4 +2,8 @@
 
 from ....definitions import PotionDefinition
 
-POTIONS: dict[str, PotionDefinition] = {}
+from .block_potion import POTION as BLOCK_POTION
+
+POTIONS: dict[str, PotionDefinition] = {
+    potion.key: potion for potion in (BLOCK_POTION,)
+}
