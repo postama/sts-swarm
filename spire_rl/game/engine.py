@@ -74,6 +74,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.player_strength = min(8, state.player_strength * 2)
     elif effect.type == EffectType.DOUBLE_BLOCK and effect.target == Target.SELF:
         state.block *= 2
+    elif effect.type == EffectType.GAIN_METALLICIZE and effect.target == Target.SELF:
+        state.player_metallicize += effect.amount
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -188,6 +190,7 @@ def step(state: GameState, action: Action) -> GameState:
             for effect in result.cards[key].end_turn_effects:
                 _resolve(result, effect)
         _trigger(result, Trigger.END_TURN)
+        result.block += result.player_metallicize
         result.player_strength -= result.temporary_strength
         result.temporary_strength = 0
         retained = []

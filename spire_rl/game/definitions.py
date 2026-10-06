@@ -23,6 +23,7 @@ class EffectType(IntEnum):
     GAIN_TEMP_STRENGTH = 14
     DOUBLE_STRENGTH = 15
     DOUBLE_BLOCK = 16
+    GAIN_METALLICIZE = 17
 
 
 class Target(IntEnum):

@@ -35,6 +35,7 @@ class GameState:
     player_strength: int = 0
     temporary_strength: int = 0
     active_powers: list[str] = field(default_factory=list)
+    player_metallicize: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -59,4 +60,5 @@ class GameState:
             self.potions.copy(), self.player_weak, self.player_vulnerable,
             self.player_strength, self.temporary_strength,
             self.active_powers.copy(),
+            self.player_metallicize,
         )
