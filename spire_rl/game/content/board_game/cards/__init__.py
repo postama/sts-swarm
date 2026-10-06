@@ -35,6 +35,7 @@ from .flash_of_steel import CARD as FLASH_OF_STEEL
 from .flex import CARD as FLEX
 from .footwork import CARD as FOOTWORK
 from .finesse import CARD as FINESSE
+from .finisher import CARD as FINISHER
 from .foreign_influence import CARD as FOREIGN_INFLUENCE
 from .ghostly_armor import CARD as GHOSTLY_ARMOR
 from .heavy_blade import CARD as HEAVY_BLADE
@@ -91,7 +92,7 @@ CARDS: dict[str, CardDefinition] = {
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER, DEMON_FORM, DIE_DIE_DIE, DISARM,
         DODGE_AND_ROLL, ENTRENCH,
-        FINESSE, FLASH_OF_STEEL, FLEX, FOOTWORK, FOREIGN_INFLUENCE, GHOSTLY_ARMOR,
+        FINESSE, FINISHER, FLASH_OF_STEEL, FLEX, FOOTWORK, FOREIGN_INFLUENCE, GHOSTLY_ARMOR,
         GOOD_INSTINCTS, HEAVY_BLADE, IMPERVIOUS, INFLAME,
         IRON_WAVE, LEAP, LEG_SWEEP, LIMIT_BREAK,
         MASTER_OF_STRATEGY, MELTER, METALLICIZE, NEUTRALIZE, NOXIOUS_FUMES,
