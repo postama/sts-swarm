@@ -44,6 +44,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
     elif effect.type == EffectType.GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO and effect.target == Target.SELF:
         if state.discard_pile and state.cards[state.discard_pile[-1]].cost == 0:
             state.block += effect.amount
+    elif effect.type == EffectType.GAIN_BLOCK_IF_NO_BLOCK and effect.target == Target.SELF:
+        if state.block == 0:
+            state.block += effect.amount
     elif effect.type == EffectType.HEAL and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
@@ -198,11 +201,11 @@ def step(state: GameState, action: Action) -> GameState:
         for effect in potion.effects:
             _resolve(result, effect)
     else:
+        result.block += result.player_metallicize
         for key in result.hand:
             for effect in result.cards[key].end_turn_effects:
                 _resolve(result, effect)
         _trigger(result, Trigger.END_TURN)
-        result.block += result.player_metallicize
         result.player_strength -= result.temporary_strength
         result.temporary_strength = 0
         retained = []

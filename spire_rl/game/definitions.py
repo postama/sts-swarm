@@ -29,6 +29,7 @@ class EffectType(IntEnum):
     DEAL_DAMAGE_EQUAL_BLOCK = 20
     GAIN_BLOCK_PER_ATTACK_IN_HAND = 21
     GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO = 22
+    GAIN_BLOCK_IF_NO_BLOCK = 23
 
 
 class Target(IntEnum):
