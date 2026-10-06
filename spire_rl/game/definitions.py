@@ -28,6 +28,7 @@ class EffectType(IntEnum):
     GAIN_DEMON_FORM = 19
     DEAL_DAMAGE_EQUAL_BLOCK = 20
     GAIN_BLOCK_PER_ATTACK_IN_HAND = 21
+    GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO = 22
 
 
 class Target(IntEnum):

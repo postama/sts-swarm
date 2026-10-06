@@ -41,6 +41,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.block += effect.amount
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
         state.block += effect.amount * sum(state.cards[key].is_attack for key in state.hand)
+    elif effect.type == EffectType.GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO and effect.target == Target.SELF:
+        if state.discard_pile and state.cards[state.discard_pile[-1]].cost == 0:
+            state.block += effect.amount
     elif effect.type == EffectType.HEAL and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
