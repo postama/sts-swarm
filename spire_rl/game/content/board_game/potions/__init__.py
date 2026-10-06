@@ -6,6 +6,8 @@ from .block_potion import POTION as BLOCK_POTION
 
 from .energy_potion import POTION as ENERGY_POTION
 
+from .weak_potion import POTION as WEAK_POTION
+
 POTIONS: dict[str, PotionDefinition] = {
-    potion.key: potion for potion in (BLOCK_POTION, ENERGY_POTION,)
+    potion.key: potion for potion in (BLOCK_POTION, ENERGY_POTION, WEAK_POTION,)
 }
