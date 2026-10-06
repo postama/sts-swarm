@@ -15,6 +15,7 @@ from .carnage import CARD as CARNAGE
 from .catalyst import CARD as CATALYST
 from .cleave import CARD as CLEAVE
 from .clothesline import CARD as CLOTHESLINE
+from .consecrate import CARD as CONSECRATE
 from .crippling_cloud import CARD as CRIPPLING_CLOUD
 from .dagger_spray import CARD as DAGGER_SPRAY
 from .dash import CARD as DASH
@@ -77,7 +78,7 @@ CARDS: dict[str, CardDefinition] = {
         ADRENALINE, BACKFLIP, BARRICADE, BASH, BATTLE_TRANCE, BLIND, BLUDGEON,
         BODY_SLAM, BOUNCING_FLASK,
         BURN, CARNAGE, CATALYST,
-        CLEAVE, CLOTHESLINE, CRIPPLING_CLOUD, DAGGER_SPRAY, DASH, DAZED,
+        CLEAVE, CLOTHESLINE, CONSECRATE, CRIPPLING_CLOUD, DAGGER_SPRAY, DASH, DAZED,
         DEADLY_POISON,
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER, DEMON_FORM, DIE_DIE_DIE, DISARM, ENTRENCH,
