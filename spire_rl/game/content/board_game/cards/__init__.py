@@ -41,6 +41,7 @@ from .swift_strike import CARD as SWIFT_STRIKE
 from .terror import CARD as TERROR
 from .trip import CARD as TRIP
 from .turbo import CARD as TURBO
+from .uppercut import CARD as UPPERCUT
 
 CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
@@ -54,6 +55,6 @@ CARDS: dict[str, CardDefinition] = {
         SEEING_RED, SHIV_SURROGATE, SHRUG_IT_OFF, SKIM, SLIMED, STRIKE_BLUE,
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
-        SWIFT_STRIKE, TERROR, TRIP, TURBO,
+        SWIFT_STRIKE, TERROR, TRIP, TURBO, UPPERCUT,
     ) for variant in (card, card.upgrade) if variant is not None
 }
