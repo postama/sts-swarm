@@ -30,6 +30,7 @@ from .demon_form import CARD as DEMON_FORM
 from .die_die_die import CARD as DIE_DIE_DIE
 from .disarm import CARD as DISARM
 from .dodge_and_roll import CARD as DODGE_AND_ROLL
+from .double_energy import CARD as DOUBLE_ENERGY
 from .entrench import CARD as ENTRENCH
 from .flash_of_steel import CARD as FLASH_OF_STEEL
 from .flex import CARD as FLEX
@@ -92,7 +93,7 @@ CARDS: dict[str, CardDefinition] = {
         DEADLY_POISON,
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER, DEMON_FORM, DIE_DIE_DIE, DISARM,
-        DODGE_AND_ROLL, ENTRENCH,
+        DODGE_AND_ROLL, DOUBLE_ENERGY, ENTRENCH,
         FINESSE, FINISHER, FLASH_OF_STEEL, FLEX, FOOTWORK, FOREIGN_INFLUENCE, FTL, GHOSTLY_ARMOR,
         GOOD_INSTINCTS, HEAVY_BLADE, IMPERVIOUS, INFLAME,
         IRON_WAVE, LEAP, LEG_SWEEP, LIMIT_BREAK,
