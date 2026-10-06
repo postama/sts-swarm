@@ -7,7 +7,7 @@ from typing import Sequence
 import torch
 from torch import Tensor, nn
 
-from spire_rl.game.definitions import CardDefinition, Effect, EffectType, EnemyDefinition, PotionDefinition, RelicDefinition, Resource, Target, Trigger
+from spire_rl.game.definitions import CardDefinition, CardTag, Effect, EffectType, EnemyDefinition, PotionDefinition, RelicDefinition, Resource, Target, Trigger
 
 Entity = CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
 
@@ -20,6 +20,7 @@ class MechanicToken:
     target: int = 0
     trigger: int = 0
     resource: int = 0
+    card_tag: int = 0
     amount: float = 0.0
     probability: float = 0.0
     strength_multiplier: float = 0.0
@@ -29,6 +30,7 @@ class MechanicToken:
 
 def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
+                         card_tag=int(effect.required_card_tag or 0),
                          amount=math.log1p(effect.amount),
                          strength_multiplier=(math.log1p(effect.strength_multiplier)
                                               if effect.type in (EffectType.DEAL_DAMAGE,
@@ -63,6 +65,7 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
         tokens.append(MechanicToken(13))
     if card.strike:
         tokens.append(MechanicToken(15))
+    tokens.extend(MechanicToken(16, card_tag=int(tag)) for tag in card.tags)
     return tuple(tokens)
 
 
@@ -110,12 +113,13 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(16, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(17, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(5, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
         self.trigger_embedding = nn.Embedding(max(Trigger) + 1, embedding_dim, padding_idx=0)
         self.resource_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
+        self.card_tag_embedding = nn.Embedding(max(CardTag) + 1, embedding_dim, padding_idx=0)
         self.position_embedding = nn.Embedding(max_tokens, embedding_dim)
         self.numeric = nn.Linear(5, embedding_dim, bias=False)
         layer = nn.TransformerEncoderLayer(embedding_dim, heads, embedding_dim * 2,
@@ -133,14 +137,14 @@ class SemanticEntityEncoder(nn.Module):
         if width > self.max_tokens:
             raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
         device = self.kind_embedding.weight.device
-        categories = torch.zeros((len(batch), width, 6), dtype=torch.long, device=device)
+        categories = torch.zeros((len(batch), width, 7), dtype=torch.long, device=device)
         numbers = torch.zeros((len(batch), width, 5), dtype=torch.float32, device=device)
         padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
         for row, sequence in enumerate(sequences):
             for col, token in enumerate(sequence):
                 categories[row, col] = torch.tensor(
                     [token.kind, token.entity_type, token.effect_type,
-                     token.target, token.trigger, token.resource], device=device)
+                     token.target, token.trigger, token.resource, token.card_tag], device=device)
                 numbers[row, col] = torch.tensor(
                     [token.amount, token.probability, token.strength_multiplier,
                      token.bonus_if_enemy_full_hp, token.bonus_per_strike_in_hand], device=device
@@ -153,6 +157,7 @@ class SemanticEntityEncoder(nn.Module):
              self.target_embedding(categories[..., 3]) +
              self.trigger_embedding(categories[..., 4]) +
              self.resource_embedding(categories[..., 5]) +
+             self.card_tag_embedding(categories[..., 6]) +
              self.position_embedding(positions) + self.numeric(numbers))
         x = self.transformer(x, src_key_padding_mask=padding)
         result = self.output_norm(x[:, 0])

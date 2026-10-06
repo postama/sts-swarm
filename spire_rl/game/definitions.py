@@ -36,6 +36,7 @@ class EffectType(IntEnum):
     INCREASE_HAND_SIZE = 27
     GAIN_DEXTERITY = 28
     REMOVE_BLOCK = 29
+    GAIN_CARD_DAMAGE_BONUS = 30
 
 
 class Target(IntEnum):
@@ -58,6 +59,10 @@ class Resource(IntEnum):
     ENERGY = 1
 
 
+class CardTag(IntEnum):
+    STARTER_STRIKE = 1
+
+
 @dataclass(frozen=True, slots=True)
 class Effect:
     type: EffectType
@@ -67,6 +72,7 @@ class Effect:
     strength_multiplier: int = 1
     bonus_if_enemy_full_hp: int = 0
     bonus_per_strike_in_hand: int = 0
+    required_card_tag: CardTag | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -90,6 +96,10 @@ class Effect:
                 and (self.type != EffectType.DEAL_DAMAGE
                      or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
             raise ValueError("Strike bonus requires damage to enemies")
+        if (self.type == EffectType.GAIN_CARD_DAMAGE_BONUS) != (self.required_card_tag is not None):
+            raise ValueError("card damage bonus requires a card tag")
+        if self.type == EffectType.GAIN_CARD_DAMAGE_BONUS and self.target != Target.SELF:
+            raise ValueError("card damage bonus must target self")
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +127,7 @@ class CardDefinition:
     end_turn_effects: tuple[Effect, ...] = ()
     power: bool = False
     strike: bool = False
+    tags: tuple[CardTag, ...] = ()
 
     def __post_init__(self) -> None:
         if self.cost < 0:

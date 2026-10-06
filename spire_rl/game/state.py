@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from .definitions import CardDefinition, EnemyDefinition, PotionDefinition, RelicDefinition
+from .definitions import CardDefinition, CardTag, EnemyDefinition, PotionDefinition, RelicDefinition
 from .rng import RNG
 
 
@@ -46,6 +46,7 @@ class GameState:
     enemy_poison: int = 0
     noxious_fumes_single: int = 0
     noxious_fumes_area: int = 0
+    card_damage_bonuses: dict[CardTag, int] = field(default_factory=dict)
 
     @property
     def terminal(self) -> bool:
@@ -76,4 +77,5 @@ class GameState:
             self.enemy_block, self.enemy_strength, self.enemy_roll, self.enemy_move_index,
             self.enemy_poison,
             self.noxious_fumes_single, self.noxious_fumes_area,
+            self.card_damage_bonuses.copy(),
         )

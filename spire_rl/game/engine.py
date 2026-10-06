@@ -13,7 +13,7 @@ class IllegalAction(ValueError):
 
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
-             card_effect: bool = False) -> None:
+             card_effect: bool = False, card: CardDefinition | None = None) -> None:
     if (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         damage = state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else effect.amount
@@ -24,6 +24,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         )
         if attack:
             damage += state.player_strength * effect.strength_multiplier
+            if card is not None:
+                damage += sum(state.card_damage_bonuses.get(tag, 0) for tag in card.tags)
             if state.player_weak and state.enemy_vulnerable:
                 pass  # The two statuses cancel for this attack.
             elif state.player_weak:
@@ -99,6 +101,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.player_strength = min(8, state.player_strength + effect.amount)
     elif effect.type == EffectType.GAIN_DEXTERITY and effect.target == Target.SELF:
         state.player_dexterity = min(999, state.player_dexterity + effect.amount)
+    elif effect.type == EffectType.GAIN_CARD_DAMAGE_BONUS and effect.target == Target.SELF:
+        assert effect.required_card_tag is not None
+        state.card_damage_bonuses[effect.required_card_tag] = (
+            state.card_damage_bonuses.get(effect.required_card_tag, 0) + effect.amount
+        )
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.ENEMY:
         state.enemy_strength = min(8, state.enemy_strength + effect.amount)
     elif effect.type == EffectType.GAIN_TEMP_STRENGTH and effect.target == Target.SELF:
@@ -234,7 +241,7 @@ def step(state: GameState, action: Action) -> GameState:
                     and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                     and result.enemy_vulnerable):
                 vulnerable_used = True
-            _resolve(result, effect, attack=card.is_attack, card_effect=True)
+            _resolve(result, effect, attack=card.is_attack, card_effect=True, card=card)
         if vulnerable_used:
             result.enemy_vulnerable -= 1
         if card.is_attack:
