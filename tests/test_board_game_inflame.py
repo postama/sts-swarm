@@ -8,6 +8,7 @@ def test_inflame_grants_permanent_strength_to_later_attacks():
     state = new_game(deck=tuple(cards), cards=cards, hand_size=2)
     state = step(state, PlayCard(state.hand.index(INFLAME.key)))
     assert (state.player_strength, state.energy) == (1, 1)
+    assert (state.active_powers, state.discard_pile) == ([INFLAME.key], [])
     state = step(state, PlayCard(state.hand.index(STRIKE_RED.key)))
     assert state.enemy_hp == 28
 
@@ -17,3 +18,4 @@ def test_upgraded_inflame_costs_one():
     state = new_game(deck=(UPGRADED.key,), cards={UPGRADED.key: UPGRADED}, hand_size=1)
     result = step(state, PlayCard(0))
     assert (result.player_strength, result.energy) == (1, 2)
+    assert result.active_powers == [UPGRADED.key]
