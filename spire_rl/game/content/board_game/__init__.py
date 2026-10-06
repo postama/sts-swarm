@@ -2,6 +2,7 @@
 
 from .cards import CARDS
 from .enemies import ENEMIES
+from .potions import POTIONS
 from .relics import RELICS
 
-__all__ = ["CARDS", "ENEMIES", "RELICS"]
+__all__ = ["CARDS", "ENEMIES", "POTIONS", "RELICS"]
