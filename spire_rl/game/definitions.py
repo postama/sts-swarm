@@ -81,6 +81,7 @@ class CardDefinition:
     ethereal: bool = False
     purge_on_exhaust: bool = False
     end_turn_effects: tuple[Effect, ...] = ()
+    power: bool = False
 
     def __post_init__(self) -> None:
         if self.cost < 0:

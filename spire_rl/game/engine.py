@@ -172,7 +172,9 @@ def step(state: GameState, action: Action) -> GameState:
             result.enemy_vulnerable -= 1
         if card.is_attack:
             result.player_weak = max(0, result.player_weak - 1)
-        if card.exhaust:
+        if card.power:
+            result.active_powers.append(key)
+        elif card.exhaust:
             if not card.purge_on_exhaust:
                 result.exhaust_pile.append(key)
         else:
