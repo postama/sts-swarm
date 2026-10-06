@@ -1,9 +1,9 @@
 """Pure step API: actions return a new state and never alter their input."""
 
-from .actions import Action, EndTurn, PlayCard
+from .actions import Action, EndTurn, PlayCard, UsePotion
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import CardDefinition, Effect, EffectType, EnemyDefinition, RelicDefinition, Target, Trigger
+from .definitions import CardDefinition, Effect, EffectType, EnemyDefinition, PotionDefinition, RelicDefinition, Target, Trigger
 from .rng import RNG
 from .state import GameState
 
@@ -88,6 +88,7 @@ def new_game(
     hand_size: int = STARTER_COMBAT.hand_size,
     enemy: EnemyDefinition | None = None,
     player_max_hp: int | None = None,
+    potions: tuple[PotionDefinition, ...] = (),
 ) -> GameState:
     if enemy is not None:
         enemy_hp, enemy_attack = enemy.hp, enemy.attack
@@ -101,7 +102,8 @@ def new_game(
         raise ValueError("invalid initial game values")
     state = GameState(player_hp, player_max_hp, enemy_hp, enemy_hp, enemy_attack,
                       max_energy, max_energy, 0, 0, [], list(deck), [],
-                      definitions, relics, enemy, RNG(seed), hand_size)
+                      definitions, relics, enemy, RNG(seed), hand_size,
+                      potions=list(potions))
     state.rng.shuffle(state.draw_pile)
     _start_turn(state)
     _trigger(state, Trigger.COMBAT_START)
@@ -114,7 +116,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     return tuple(
         PlayCard(i) for i, key in enumerate(state.hand)
         if state.cards[key].playable and state.cards[key].cost <= state.energy
-    ) + (EndTurn(),)
+    ) + tuple(UsePotion(i) for i in range(len(state.potions))) + (EndTurn(),)
 
 
 def step(state: GameState, action: Action) -> GameState:
@@ -139,6 +141,10 @@ def step(state: GameState, action: Action) -> GameState:
                 result.exhaust_pile.append(key)
         else:
             result.discard_pile.append(key)
+    elif isinstance(action, UsePotion):
+        potion = result.potions.pop(action.potion_index)
+        for effect in potion.effects:
+            _resolve(result, effect)
     else:
         for key in result.hand:
             for effect in result.cards[key].end_turn_effects:

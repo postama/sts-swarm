@@ -101,6 +101,12 @@ class RelicDefinition:
 
 
 @dataclass(frozen=True, slots=True)
+class PotionDefinition:
+    key: str
+    effects: tuple[Effect, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class EnemyDefinition:
     """A deterministic attack enemy for the current combat engine."""
 

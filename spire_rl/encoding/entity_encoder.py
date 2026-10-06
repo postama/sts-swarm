@@ -7,9 +7,9 @@ from typing import Sequence
 import torch
 from torch import Tensor, nn
 
-from spire_rl.game.definitions import CardDefinition, Effect, EffectType, EnemyDefinition, RelicDefinition, Resource, Target, Trigger
+from spire_rl.game.definitions import CardDefinition, Effect, EffectType, EnemyDefinition, PotionDefinition, RelicDefinition, Resource, Target, Trigger
 
-Entity = CardDefinition | RelicDefinition | EnemyDefinition
+Entity = CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
 
 
 @dataclass(frozen=True)
@@ -72,6 +72,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         return (MechanicToken(1), MechanicToken(2, entity_type=3),
                 MechanicToken(6, amount=math.log1p(entity.hp)),
                 _effect_token(Effect(EffectType.DEAL_DAMAGE, entity.attack, Target.PLAYER)))
+    if isinstance(entity, PotionDefinition):
+        return (MechanicToken(1), MechanicToken(2, entity_type=4),
+                *(_effect_token(effect) for effect in entity.effects))
     raise TypeError(f"unsupported entity: {type(entity)}")
 
 
@@ -85,7 +88,7 @@ class SemanticEntityEncoder(nn.Module):
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
         self.kind_embedding = nn.Embedding(13, embedding_dim, padding_idx=0)
-        self.entity_embedding = nn.Embedding(4, embedding_dim, padding_idx=0)
+        self.entity_embedding = nn.Embedding(5, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
         self.trigger_embedding = nn.Embedding(max(Trigger) + 1, embedding_dim, padding_idx=0)
@@ -98,7 +101,7 @@ class SemanticEntityEncoder(nn.Module):
         self.output_norm = nn.LayerNorm(embedding_dim)
 
     def forward(self, entities: Entity | Sequence[Entity]) -> Tensor:
-        single = isinstance(entities, (CardDefinition, RelicDefinition, EnemyDefinition))
+        single = isinstance(entities, (CardDefinition, RelicDefinition, EnemyDefinition, PotionDefinition))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")

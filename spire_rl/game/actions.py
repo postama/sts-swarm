@@ -11,4 +11,9 @@ class EndTurn:
     pass
 
 
-Action = PlayCard | EndTurn
+@dataclass(frozen=True, slots=True)
+class UsePotion:
+    potion_index: int
+
+
+Action = PlayCard | UsePotion | EndTurn

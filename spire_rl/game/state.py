@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from .definitions import CardDefinition, EnemyDefinition, RelicDefinition
+from .definitions import CardDefinition, EnemyDefinition, PotionDefinition, RelicDefinition
 from .rng import RNG
 
 
@@ -29,6 +29,7 @@ class GameState:
     no_draw: bool = False
     enemy_weak: int = 0
     enemy_vulnerable: int = 0
+    potions: list[PotionDefinition] = field(default_factory=list)
 
     @property
     def terminal(self) -> bool:
@@ -50,4 +51,5 @@ class GameState:
             self.cards.copy(), self.relics, self.enemy_definition,
             RNG(self.rng.state), self.hand_size, self.exhaust_pile.copy(),
             self.no_draw, self.enemy_weak, self.enemy_vulnerable,
+            self.potions.copy(),
         )
