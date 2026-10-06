@@ -21,6 +21,7 @@ from .finesse import CARD as FINESSE
 from .foreign_influence import CARD as FOREIGN_INFLUENCE
 from .good_instincts import CARD as GOOD_INSTINCTS
 from .impervious import CARD as IMPERVIOUS
+from .inflame import CARD as INFLAME
 from .iron_wave import CARD as IRON_WAVE
 from .leap import CARD as LEAP
 from .leg_sweep import CARD as LEG_SWEEP
@@ -53,7 +54,7 @@ CARDS: dict[str, CardDefinition] = {
         CLEAVE, DAGGER_SPRAY, DASH, DAZED,
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER,
-        FINESSE, FLASH_OF_STEEL, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS,
+        FINESSE, FLASH_OF_STEEL, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS, INFLAME,
         IRON_WAVE, LEAP, LEG_SWEEP,
         MASTER_OF_STRATEGY, NEUTRALIZE, OFFERING, OVERCLOCK, PIERCING_WAIL,
         POMMEL_STRIKE, PROTECT,

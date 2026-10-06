@@ -1,0 +1,19 @@
+from spire_rl.game import PlayCard, new_game, step
+from spire_rl.game.content.board_game.cards import INFLAME, STRIKE_RED
+from spire_rl.game.content.board_game.cards.inflame import UPGRADED
+
+
+def test_inflame_grants_permanent_strength_to_later_attacks():
+    cards = {card.key: card for card in (INFLAME, STRIKE_RED)}
+    state = new_game(deck=tuple(cards), cards=cards, hand_size=2)
+    state = step(state, PlayCard(state.hand.index(INFLAME.key)))
+    assert (state.player_strength, state.energy) == (1, 1)
+    state = step(state, PlayCard(state.hand.index(STRIKE_RED.key)))
+    assert state.enemy_hp == 28
+
+
+def test_upgraded_inflame_costs_one():
+    assert INFLAME.upgraded() is UPGRADED
+    state = new_game(deck=(UPGRADED.key,), cards={UPGRADED.key: UPGRADED}, hand_size=1)
+    result = step(state, PlayCard(0))
+    assert (result.player_strength, result.energy) == (1, 2)
