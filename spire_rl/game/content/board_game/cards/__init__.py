@@ -11,6 +11,7 @@ from .bludgeon import CARD as BLUDGEON
 from .body_slam import CARD as BODY_SLAM
 from .burn import CARD as BURN
 from .carnage import CARD as CARNAGE
+from .catalyst import CARD as CATALYST
 from .cleave import CARD as CLEAVE
 from .clothesline import CARD as CLOTHESLINE
 from .dagger_spray import CARD as DAGGER_SPRAY
@@ -71,7 +72,7 @@ from .uppercut import CARD as UPPERCUT
 CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
         ADRENALINE, BACKFLIP, BARRICADE, BASH, BATTLE_TRANCE, BLIND, BLUDGEON, BODY_SLAM,
-        BURN, CARNAGE,
+        BURN, CARNAGE, CATALYST,
         CLEAVE, CLOTHESLINE, DAGGER_SPRAY, DASH, DAZED, DEADLY_POISON,
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER, DEMON_FORM, DIE_DIE_DIE, DISARM, ENTRENCH,
