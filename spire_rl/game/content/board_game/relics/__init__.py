@@ -10,9 +10,10 @@ from .frozen_core import RELIC as FROZEN_CORE
 from .lantern import RELIC as LANTERN
 from .mutagenic_strength import RELIC as MUTAGENIC_STRENGTH
 from .orichalcum import RELIC as ORICHALCUM
+from .snake_ring import RELIC as SNAKE_RING
 
 RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (ANCHOR, BAG_OF_PREPARATION, BLACK_BLOOD, BLOOD_VIAL,
                                    BURNING_BLOOD, FROZEN_CORE,
-                                   LANTERN, MUTAGENIC_STRENGTH, ORICHALCUM)
+                                   LANTERN, MUTAGENIC_STRENGTH, ORICHALCUM, SNAKE_RING)
 }
