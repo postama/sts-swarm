@@ -61,6 +61,7 @@ class Effect:
     target: Target
     card: CardDefinition | None = None
     strength_multiplier: int = 1
+    bonus_if_enemy_full_hp: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -72,6 +73,12 @@ class Effect:
         if (self.strength_multiplier != 1
                 and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)):
             raise ValueError("strength multiplier requires attack damage")
+        if self.bonus_if_enemy_full_hp < 0:
+            raise ValueError("full-HP bonus must be nonnegative")
+        if (self.bonus_if_enemy_full_hp
+                and (self.type != EffectType.DEAL_DAMAGE
+                     or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
+            raise ValueError("full-HP bonus requires damage to enemies")
 
 
 @dataclass(frozen=True, slots=True)
