@@ -32,6 +32,7 @@ class EffectType(IntEnum):
     GAIN_BLOCK_IF_NO_BLOCK = 23
     APPLY_POISON = 24
     MULTIPLY_POISON = 25
+    GAIN_NOXIOUS_FUMES = 26
 
 
 class Target(IntEnum):

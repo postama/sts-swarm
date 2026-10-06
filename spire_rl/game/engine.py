@@ -78,6 +78,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.enemy_poison = min(30, state.enemy_poison + effect.amount)
     elif effect.type == EffectType.MULTIPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         state.enemy_poison = min(30, state.enemy_poison * effect.amount)
+    elif effect.type == EffectType.GAIN_NOXIOUS_FUMES and effect.target == Target.ENEMY:
+        state.noxious_fumes_single += effect.amount
+    elif effect.type == EffectType.GAIN_NOXIOUS_FUMES and effect.target == Target.ALL_ENEMIES:
+        state.noxious_fumes_area += effect.amount
     elif effect.type == EffectType.CLEAR_WEAK and effect.target == Target.PLAYER:
         state.player_weak = 0
     elif effect.type == EffectType.CLEAR_VULNERABLE and effect.target == Target.PLAYER:
@@ -152,6 +156,8 @@ def _start_turn(state: GameState) -> None:
     if state.turn == 1:
         _trigger(state, Trigger.FIRST_TURN_START)
     _draw(state, state.hand_size)
+    state.enemy_poison = min(30, state.enemy_poison + state.noxious_fumes_single
+                             + state.noxious_fumes_area)
     _choose_enemy_move(state)
 
 
