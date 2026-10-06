@@ -18,6 +18,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         damage = state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else effect.amount
         if state.enemy_hp == state.enemy_max_hp:
             damage += effect.bonus_if_enemy_full_hp
+        damage += effect.bonus_per_strike_in_hand * sum(
+            state.cards[key].strike for key in state.hand
+        )
         if attack:
             damage += state.player_strength * effect.strength_multiplier
             if state.player_weak and state.enemy_vulnerable:

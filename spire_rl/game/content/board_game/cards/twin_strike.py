@@ -8,5 +8,5 @@ def _hits(damage: int) -> tuple[Effect, ...]:
     return (hit, hit)
 
 
-UPGRADED = CardDefinition("BGTwin Strike+", 1, _hits(2))
-CARD = CardDefinition("BGTwin Strike", 1, _hits(1), upgrade=UPGRADED)
+UPGRADED = CardDefinition("BGTwin Strike+", 1, _hits(2), strike=True)
+CARD = CardDefinition("BGTwin Strike", 1, _hits(1), upgrade=UPGRADED, strike=True)

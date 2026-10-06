@@ -3,9 +3,9 @@
 from ....definitions import CardDefinition, Effect, EffectType, Target
 
 UPGRADED = CardDefinition(
-    "BGSwift Strike+", 0, (Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),)
+    "BGSwift Strike+", 0, (Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),), strike=True
 )
 CARD = CardDefinition(
     "BGSwift Strike", 0, (Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),),
-    upgrade=UPGRADED,
+    upgrade=UPGRADED, strike=True,
 )
