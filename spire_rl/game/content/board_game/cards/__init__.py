@@ -21,6 +21,7 @@ from .good_instincts import CARD as GOOD_INSTINCTS
 from .impervious import CARD as IMPERVIOUS
 from .iron_wave import CARD as IRON_WAVE
 from .leap import CARD as LEAP
+from .leg_sweep import CARD as LEG_SWEEP
 from .master_of_strategy import CARD as MASTER_OF_STRATEGY
 from .neutralize import CARD as NEUTRALIZE
 from .offering import CARD as OFFERING
@@ -48,7 +49,7 @@ CARDS: dict[str, CardDefinition] = {
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER,
         FINESSE, FLASH_OF_STEEL, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS,
-        IRON_WAVE, LEAP,
+        IRON_WAVE, LEAP, LEG_SWEEP,
         MASTER_OF_STRATEGY, NEUTRALIZE, OFFERING, OVERCLOCK, POMMEL_STRIKE, PROTECT,
         SEEING_RED, SHIV_SURROGATE, SHRUG_IT_OFF, SKIM, SLIMED, STRIKE_BLUE,
         STRIKE_GREEN,
