@@ -5,7 +5,7 @@ Slay the Spire board game research. This is a mechanics experiment, not a full
 implementation of the board game.
 
 `spire_rl.game.definitions` contains the immutable types for cards, relics,
-triggers, and effects. The built-in data lives in separate
+potions, enemies, triggers, and effects. The built-in data lives in separate
 `spire_rl.game.content.cards`, `spire_rl.game.content.relics`, and
 `spire_rl.game.content.scenarios` modules. Add new content there using the
 shared types, or pass custom definitions to `new_game`. `spire_rl.game.state`
@@ -21,9 +21,12 @@ and UI records plus runtime images. These are reference assets only; they are
 not executable definitions and do not alter the small combat simulator. See
 the [asset notes](spire_rl/assets/README.md) for provenance and refresh steps.
 
-The first verified playable conversions from those assets live in
+Verified playable conversions from those assets live in
 [`spire_rl.game.content.board_game`](spire_rl/game/content/board_game/README.md).
 They can be passed to `new_game` independently of the prototype content.
+Board-game potions are passed to `new_game(potions=(...))` and consumed with
+`UsePotion(index)`. Combat still simulates one enemy; area targets retain their
+distinct definition so multiple-enemy execution can be added later.
 
 ```bash
 uv sync --extra test
