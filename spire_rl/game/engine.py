@@ -14,7 +14,15 @@ class IllegalAction(ValueError):
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None) -> None:
-    if (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
+    if (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
+            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
+        for _ in range(state.attacks_played_this_turn):
+            if state.enemy_hp <= 0:
+                break
+            _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
+                                   strength_multiplier=effect.strength_multiplier),
+                     attack=attack, card=card)
+    elif (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         damage = state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else effect.amount
         if state.enemy_hp == state.enemy_max_hp:
@@ -167,6 +175,8 @@ def _choose_enemy_move(state: GameState) -> None:
 
 def _start_turn(state: GameState) -> None:
     state.turn += 1
+    state.cards_played_this_turn = 0
+    state.attacks_played_this_turn = 0
     state.energy = state.max_energy
     if not state.player_barricade:
         state.block = 0
@@ -237,7 +247,8 @@ def step(state: GameState, action: Action) -> GameState:
         result.energy -= card.cost
         vulnerable_used = False
         for effect in card.effects:
-            if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
+            if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                                                  EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)
                     and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                     and result.enemy_vulnerable):
                 vulnerable_used = True
@@ -246,6 +257,8 @@ def step(state: GameState, action: Action) -> GameState:
             result.enemy_vulnerable -= 1
         if card.is_attack:
             result.player_weak = max(0, result.player_weak - 1)
+            result.attacks_played_this_turn += 1
+        result.cards_played_this_turn += 1
         if card.power:
             result.active_powers.append(key)
         elif card.exhaust:

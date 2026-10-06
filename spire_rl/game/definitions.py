@@ -37,6 +37,7 @@ class EffectType(IntEnum):
     GAIN_DEXTERITY = 28
     REMOVE_BLOCK = 29
     GAIN_CARD_DAMAGE_BONUS = 30
+    DEAL_DAMAGE_PER_ATTACK_PLAYED = 31
 
 
 class Target(IntEnum):
@@ -82,7 +83,8 @@ class Effect:
         if self.strength_multiplier < 1:
             raise ValueError("strength multiplier must be positive")
         if (self.strength_multiplier != 1
-                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)):
+                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                                      EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)):
             raise ValueError("strength multiplier requires attack damage")
         if self.bonus_if_enemy_full_hp < 0:
             raise ValueError("full-HP bonus must be nonnegative")
@@ -142,7 +144,8 @@ class CardDefinition:
 
     @property
     def is_attack(self) -> bool:
-        return any(effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
+        return any(effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                                   EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)
                    and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                    for effect in self.effects)
 

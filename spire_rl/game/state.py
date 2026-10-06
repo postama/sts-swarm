@@ -47,6 +47,8 @@ class GameState:
     noxious_fumes_single: int = 0
     noxious_fumes_area: int = 0
     card_damage_bonuses: dict[CardTag, int] = field(default_factory=dict)
+    cards_played_this_turn: int = 0
+    attacks_played_this_turn: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -78,4 +80,5 @@ class GameState:
             self.enemy_poison,
             self.noxious_fumes_single, self.noxious_fumes_area,
             self.card_damage_bonuses.copy(),
+            self.cards_played_this_turn, self.attacks_played_this_turn,
         )

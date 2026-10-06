@@ -34,7 +34,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          amount=math.log1p(effect.amount),
                          strength_multiplier=(math.log1p(effect.strength_multiplier)
                                               if effect.type in (EffectType.DEAL_DAMAGE,
-                                                                 EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
+                                                                 EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                                                                 EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)
                                               else 0.0),
                          bonus_if_enemy_full_hp=math.log1p(effect.bonus_if_enemy_full_hp),
                          bonus_per_strike_in_hand=math.log1p(effect.bonus_per_strike_in_hand))
