@@ -24,6 +24,7 @@ class EffectType(IntEnum):
     DOUBLE_STRENGTH = 15
     DOUBLE_BLOCK = 16
     GAIN_METALLICIZE = 17
+    GAIN_BARRICADE = 18
 
 
 class Target(IntEnum):

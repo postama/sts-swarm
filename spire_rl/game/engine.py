@@ -76,6 +76,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.block *= 2
     elif effect.type == EffectType.GAIN_METALLICIZE and effect.target == Target.SELF:
         state.player_metallicize += effect.amount
+    elif effect.type == EffectType.GAIN_BARRICADE and effect.target == Target.SELF:
+        state.player_barricade = True
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -104,7 +106,8 @@ def _draw(state: GameState, count: int) -> None:
 def _start_turn(state: GameState) -> None:
     state.turn += 1
     state.energy = state.max_energy
-    state.block = 0
+    if not state.player_barricade:
+        state.block = 0
     state.no_draw = False
     _trigger(state, Trigger.TURN_START)
     if state.turn == 1:
