@@ -43,6 +43,7 @@ from .offering import CARD as OFFERING
 from .overclock import CARD as OVERCLOCK
 from .piercing_wail import CARD as PIERCING_WAIL
 from .pommel_strike import CARD as POMMEL_STRIKE
+from .poisoned_stab import CARD as POISONED_STAB
 from .predator import CARD as PREDATOR
 from .protect import CARD as PROTECT
 from .rage import CARD as RAGE
@@ -77,7 +78,7 @@ CARDS: dict[str, CardDefinition] = {
         GOOD_INSTINCTS, IMPERVIOUS, INFLAME,
         IRON_WAVE, LEAP, LEG_SWEEP, LIMIT_BREAK,
         MASTER_OF_STRATEGY, METALLICIZE, NEUTRALIZE, OFFERING, OVERCLOCK, PIERCING_WAIL,
-        POMMEL_STRIKE, PREDATOR, PROTECT, RAGE, RUPTURE,
+        POMMEL_STRIKE, POISONED_STAB, PREDATOR, PROTECT, RAGE, RUPTURE,
         SEEING_RED, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF, SKIM, SLIMED,
         STEAM_BARRIER, STRIKE_BLUE,
         STRIKE_GREEN,
