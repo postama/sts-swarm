@@ -1,6 +1,7 @@
 import pytest
 
 from spire_rl.encoding import SemanticEntityEncoder
+from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EndTurn, PlayCard, new_game, step
 from spire_rl.game.definitions import CardDefinition, Effect, EffectType, EnemyDefinition, EnemyMove, Target
 
@@ -39,3 +40,13 @@ def test_enemy_die_rolls_cover_six_faces_and_encode_moves():
     with pytest.raises(ValueError):
         EnemyDefinition("invalid", 3, 0, (EnemyMove("one", (1,), ()),))
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(_enemy()).shape == (16,)
+
+
+def test_enemy_roll_assignment_changes_semantic_tokens():
+    enemy = _enemy()
+    moved = EnemyDefinition("other", 8, 0, (
+        EnemyMove("buff", (5, 6), enemy.moves[0].effects),
+        EnemyMove("guard", (3, 4), enemy.moves[1].effects),
+        EnemyMove("attack", (1, 2), enemy.moves[2].effects),
+    ))
+    assert mechanic_tokens(enemy) != mechanic_tokens(moved)
