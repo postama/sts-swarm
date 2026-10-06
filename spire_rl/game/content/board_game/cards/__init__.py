@@ -3,6 +3,7 @@
 from ....definitions import CardDefinition
 from .adrenaline import CARD as ADRENALINE
 from .backflip import CARD as BACKFLIP
+from .backstab import CARD as BACKSTAB
 from .barricade import CARD as BARRICADE
 from .bash import CARD as BASH
 from .battle_trance import CARD as BATTLE_TRANCE
@@ -76,7 +77,8 @@ from .uppercut import CARD as UPPERCUT
 
 CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
-        ADRENALINE, BACKFLIP, BARRICADE, BASH, BATTLE_TRANCE, BLIND, BLUDGEON,
+        ADRENALINE, BACKFLIP, BACKSTAB, BARRICADE, BASH, BATTLE_TRANCE, BLIND,
+        BLUDGEON,
         BODY_SLAM, BOUNCING_FLASK,
         BURN, CARNAGE, CATALYST,
         CLEAVE, CLOTHESLINE, CONSECRATE, CRIPPLING_CLOUD, DAGGER_SPRAY, DASH, DAZED,
