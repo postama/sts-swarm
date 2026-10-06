@@ -25,3 +25,16 @@ def test_temporary_strength_expires_at_end_of_turn():
     assert (boosted.player_strength, boosted.temporary_strength) == (8, 1)
     next_turn = step(boosted, EndTurn())
     assert (next_turn.player_strength, next_turn.temporary_strength) == (7, 0)
+
+
+def test_doubling_strength_respects_cap_and_original_temporary_expiry():
+    double = CardDefinition("double", 0, (Effect(EffectType.DOUBLE_STRENGTH, 0, Target.SELF),))
+    state = new_game(deck=(double.key,), cards={double.key: double}, hand_size=1)
+    state.player_strength = 2
+    state.temporary_strength = 1
+    doubled = step(state, PlayCard(0))
+    assert (doubled.player_strength, doubled.temporary_strength) == (4, 1)
+    expired = step(doubled, EndTurn())
+    assert (expired.player_strength, expired.temporary_strength) == (3, 0)
+    state.player_strength = 6
+    assert step(state, PlayCard(0)).player_strength == 8

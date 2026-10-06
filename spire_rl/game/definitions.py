@@ -21,6 +21,7 @@ class EffectType(IntEnum):
     CLEAR_VULNERABLE = 12
     GAIN_STRENGTH = 13
     GAIN_TEMP_STRENGTH = 14
+    DOUBLE_STRENGTH = 15
 
 
 class Target(IntEnum):
