@@ -51,6 +51,7 @@ from .sweeping_beam import CARD as SWEEPING_BEAM
 from .terror import CARD as TERROR
 from .trip import CARD as TRIP
 from .turbo import CARD as TURBO
+from .twin_strike import CARD as TWIN_STRIKE
 from .uppercut import CARD as UPPERCUT
 
 CARDS: dict[str, CardDefinition] = {
@@ -66,6 +67,6 @@ CARDS: dict[str, CardDefinition] = {
         SEEING_RED, SHIV_SURROGATE, SHRUG_IT_OFF, SKIM, SLIMED, STRIKE_BLUE,
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
-        SWEEPING_BEAM, SWIFT_STRIKE, TERROR, TRIP, TURBO, UPPERCUT,
+        SWEEPING_BEAM, SWIFT_STRIKE, TERROR, TRIP, TURBO, TWIN_STRIKE, UPPERCUT,
     ) for variant in (card, card.upgrade) if variant is not None
 }
