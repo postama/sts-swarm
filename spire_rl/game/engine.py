@@ -109,6 +109,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.player_barricade = True
     elif effect.type == EffectType.GAIN_DEMON_FORM and effect.target == Target.SELF:
         state.player_demon_form += effect.amount
+    elif effect.type == EffectType.INCREASE_HAND_SIZE and effect.target == Target.SELF:
+        state.hand_size += effect.amount
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -194,6 +196,9 @@ def new_game(
                       max_energy, max_energy, 0, 0, [], list(deck), [],
                       definitions, relics, enemy, RNG(seed), hand_size,
                       potions=list(potions))
+    for relic in relics:
+        for effect in relic.passive_effects:
+            _resolve(state, effect)
     state.rng.shuffle(state.draw_pile)
     _start_turn(state)
     _trigger(state, Trigger.COMBAT_START)

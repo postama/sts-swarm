@@ -33,6 +33,7 @@ class EffectType(IntEnum):
     APPLY_POISON = 24
     MULTIPLY_POISON = 25
     GAIN_NOXIOUS_FUMES = 26
+    INCREASE_HAND_SIZE = 27
 
 
 class Target(IntEnum):
@@ -48,6 +49,7 @@ class Trigger(IntEnum):
     FIRST_TURN_START = 3
     VICTORY = 4
     END_TURN = 5
+    EQUIP = 6
 
 
 class Resource(IntEnum):
@@ -136,6 +138,7 @@ class CardDefinition:
 class RelicDefinition:
     key: str
     triggered_effects: tuple[TriggeredEffect, ...]
+    passive_effects: tuple[Effect, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

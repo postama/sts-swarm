@@ -72,6 +72,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         return _card_tokens(entity)
     if isinstance(entity, RelicDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=2)]
+        if entity.passive_effects:
+            tokens.append(MechanicToken(4, trigger=int(Trigger.EQUIP), probability=1.0))
+            tokens.extend(_effect_token(effect) for effect in entity.passive_effects)
         for triggered in entity.triggered_effects:
             tokens.append(MechanicToken(4, trigger=int(triggered.trigger),
                                         probability=triggered.probability))
