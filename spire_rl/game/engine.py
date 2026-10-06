@@ -12,7 +12,8 @@ class IllegalAction(ValueError):
     pass
 
 
-def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
+def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
+             card_effect: bool = False) -> None:
     if (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         damage = state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else effect.amount
@@ -46,7 +47,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.block = max(0, state.block - incoming)
         state.player_hp = max(0, state.player_hp - damage)
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.SELF:
-        state.block += effect.amount
+        state.block += max(0, effect.amount + (state.player_dexterity if card_effect else 0))
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block += effect.amount
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
@@ -93,6 +94,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.player_vulnerable = 0
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.SELF:
         state.player_strength = min(8, state.player_strength + effect.amount)
+    elif effect.type == EffectType.GAIN_DEXTERITY and effect.target == Target.SELF:
+        state.player_dexterity = min(999, state.player_dexterity + effect.amount)
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.ENEMY:
         state.enemy_strength = min(8, state.enemy_strength + effect.amount)
     elif effect.type == EffectType.GAIN_TEMP_STRENGTH and effect.target == Target.SELF:
@@ -228,7 +231,7 @@ def step(state: GameState, action: Action) -> GameState:
                     and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                     and result.enemy_vulnerable):
                 vulnerable_used = True
-            _resolve(result, effect, attack=card.is_attack)
+            _resolve(result, effect, attack=card.is_attack, card_effect=True)
         if vulnerable_used:
             result.enemy_vulnerable -= 1
         if card.is_attack:

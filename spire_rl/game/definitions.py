@@ -34,6 +34,7 @@ class EffectType(IntEnum):
     MULTIPLY_POISON = 25
     GAIN_NOXIOUS_FUMES = 26
     INCREASE_HAND_SIZE = 27
+    GAIN_DEXTERITY = 28
 
 
 class Target(IntEnum):
