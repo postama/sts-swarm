@@ -14,11 +14,26 @@ class IllegalAction(ValueError):
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
     if effect.type == EffectType.DEAL_DAMAGE and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
-        damage = effect.amount * (2 if attack and state.enemy_vulnerable else 1)
+        damage = effect.amount
+        if attack:
+            if state.player_weak and state.enemy_vulnerable:
+                pass  # The two statuses cancel for this attack.
+            elif state.player_weak:
+                damage = max(0, damage - 1)
+            elif state.enemy_vulnerable:
+                damage *= 2
         state.enemy_hp = max(0, state.enemy_hp - damage)
     elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
-        damage = max(0, effect.amount - state.block)
-        state.block = max(0, state.block - effect.amount)
+        incoming = effect.amount
+        if attack:
+            if state.enemy_weak and state.player_vulnerable:
+                pass  # The two statuses cancel for this attack.
+            elif state.enemy_weak:
+                incoming = max(0, incoming - 1)
+            elif state.player_vulnerable:
+                incoming *= 2
+        damage = max(0, incoming - state.block)
+        state.block = max(0, state.block - incoming)
         state.player_hp = max(0, state.player_hp - damage)
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.SELF:
         state.block += effect.amount
@@ -38,8 +53,16 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.discard_pile.extend([effect.card.key] * effect.amount)
     elif effect.type == EffectType.APPLY_WEAK and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         state.enemy_weak = min(3, state.enemy_weak + effect.amount)
+    elif effect.type == EffectType.APPLY_WEAK and effect.target == Target.PLAYER:
+        state.player_weak = min(3, state.player_weak + effect.amount)
     elif effect.type == EffectType.APPLY_VULNERABLE and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         state.enemy_vulnerable = min(3, state.enemy_vulnerable + effect.amount)
+    elif effect.type == EffectType.APPLY_VULNERABLE and effect.target == Target.PLAYER:
+        state.player_vulnerable = min(3, state.player_vulnerable + effect.amount)
+    elif effect.type == EffectType.CLEAR_WEAK and effect.target == Target.PLAYER:
+        state.player_weak = 0
+    elif effect.type == EffectType.CLEAR_VULNERABLE and effect.target == Target.PLAYER:
+        state.player_vulnerable = 0
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -136,6 +159,8 @@ def step(state: GameState, action: Action) -> GameState:
             _resolve(result, effect, attack=card.is_attack)
         if vulnerable_used:
             result.enemy_vulnerable -= 1
+        if card.is_attack:
+            result.player_weak = max(0, result.player_weak - 1)
         if card.exhaust:
             if not card.purge_on_exhaust:
                 result.exhaust_pile.append(key)
@@ -162,9 +187,10 @@ def step(state: GameState, action: Action) -> GameState:
                 result.discard_pile.append(key)
         result.hand = retained
         if not result.terminal:
-            attack = max(0, result.enemy_attack - int(result.enemy_weak > 0))
-            _resolve(result, Effect(EffectType.DEAL_DAMAGE, attack, Target.PLAYER))
+            _resolve(result, Effect(EffectType.DEAL_DAMAGE, result.enemy_attack, Target.PLAYER),
+                     attack=True)
             result.enemy_weak = max(0, result.enemy_weak - 1)
+            result.player_vulnerable = max(0, result.player_vulnerable - 1)
         if not result.terminal:
             _start_turn(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:

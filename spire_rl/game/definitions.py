@@ -17,6 +17,8 @@ class EffectType(IntEnum):
     ADD_TO_DISCARD = 8
     APPLY_WEAK = 9
     APPLY_VULNERABLE = 10
+    CLEAR_WEAK = 11
+    CLEAR_VULNERABLE = 12
 
 
 class Target(IntEnum):
