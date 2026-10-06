@@ -74,6 +74,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.enemy_vulnerable = min(3, state.enemy_vulnerable + effect.amount)
     elif effect.type == EffectType.APPLY_VULNERABLE and effect.target == Target.PLAYER:
         state.player_vulnerable = min(3, state.player_vulnerable + effect.amount)
+    elif effect.type == EffectType.APPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
+        state.enemy_poison = min(30, state.enemy_poison + effect.amount)
     elif effect.type == EffectType.CLEAR_WEAK and effect.target == Target.PLAYER:
         state.player_weak = 0
     elif effect.type == EffectType.CLEAR_VULNERABLE and effect.target == Target.PLAYER:
@@ -225,6 +227,8 @@ def step(state: GameState, action: Action) -> GameState:
         for effect in potion.effects:
             _resolve(result, effect)
     else:
+        if result.enemy_poison:
+            result.enemy_hp = max(0, result.enemy_hp - result.enemy_poison)
         result.block += result.player_metallicize
         for key in result.hand:
             for effect in result.cards[key].end_turn_effects:

@@ -42,6 +42,7 @@ class GameState:
     enemy_strength: int = 0
     enemy_roll: int = 0
     enemy_move_index: int | None = None
+    enemy_poison: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -70,4 +71,5 @@ class GameState:
             self.player_barricade,
             self.player_demon_form,
             self.enemy_block, self.enemy_strength, self.enemy_roll, self.enemy_move_index,
+            self.enemy_poison,
         )
