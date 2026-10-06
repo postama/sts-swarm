@@ -26,3 +26,17 @@ def test_dexterity_does_not_modify_potion_block_and_negative_block_floors_at_zer
     state.player_dexterity = -2
     assert step(state, PlayCard(0)).block == 0
     assert step(state, UsePotion(0)).block == 2
+
+
+def test_dexterity_modifies_conditional_and_per_attack_card_block():
+    attack = CardDefinition("attack", 0, (Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),))
+    trigger = CardDefinition("trigger", 0, (
+        Effect(EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND, 1, Target.SELF),
+        Effect(EffectType.GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO, 1, Target.SELF),
+    ))
+    cards = {card.key: card for card in (attack, trigger)}
+    state = new_game(deck=(attack.key, trigger.key), cards=cards, hand_size=2)
+    state.player_dexterity = 1
+    state.discard_pile.append(attack.key)
+    result = step(state, PlayCard(state.hand.index(trigger.key)))
+    assert result.block == 4

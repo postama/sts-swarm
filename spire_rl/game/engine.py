@@ -53,10 +53,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
-        state.block += effect.amount * sum(state.cards[key].is_attack for key in state.hand)
+        amount = max(0, effect.amount + (state.player_dexterity if card_effect else 0))
+        state.block += amount * sum(state.cards[key].is_attack for key in state.hand)
     elif effect.type == EffectType.GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO and effect.target == Target.SELF:
         if state.discard_pile and state.cards[state.discard_pile[-1]].cost == 0:
-            state.block += effect.amount
+            state.block += max(0, effect.amount + (state.player_dexterity if card_effect else 0))
     elif effect.type == EffectType.GAIN_BLOCK_IF_NO_BLOCK and effect.target == Target.SELF:
         if state.block == 0:
             state.block += effect.amount
