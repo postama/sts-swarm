@@ -22,6 +22,7 @@ class EffectType(IntEnum):
     GAIN_STRENGTH = 13
     GAIN_TEMP_STRENGTH = 14
     DOUBLE_STRENGTH = 15
+    DOUBLE_BLOCK = 16
 
 
 class Target(IntEnum):

@@ -72,6 +72,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.temporary_strength += gained
     elif effect.type == EffectType.DOUBLE_STRENGTH and effect.target == Target.SELF:
         state.player_strength = min(8, state.player_strength * 2)
+    elif effect.type == EffectType.DOUBLE_BLOCK and effect.target == Target.SELF:
+        state.block *= 2
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
