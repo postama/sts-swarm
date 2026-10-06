@@ -17,6 +17,7 @@ from .defend_green import CARD as DEFEND_GREEN
 from .defend_red import CARD as DEFEND_RED
 from .defend_watcher import CARD as DEFEND_WATCHER
 from .flash_of_steel import CARD as FLASH_OF_STEEL
+from .flex import CARD as FLEX
 from .finesse import CARD as FINESSE
 from .foreign_influence import CARD as FOREIGN_INFLUENCE
 from .good_instincts import CARD as GOOD_INSTINCTS
@@ -55,7 +56,7 @@ CARDS: dict[str, CardDefinition] = {
         CLEAVE, DAGGER_SPRAY, DASH, DAZED,
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER,
-        FINESSE, FLASH_OF_STEEL, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS, INFLAME,
+        FINESSE, FLASH_OF_STEEL, FLEX, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS, INFLAME,
         IRON_WAVE, LEAP, LEG_SWEEP,
         MASTER_OF_STRATEGY, NEUTRALIZE, OFFERING, OVERCLOCK, PIERCING_WAIL,
         POMMEL_STRIKE, PROTECT, RUPTURE,
