@@ -60,12 +60,18 @@ class Effect:
     amount: int
     target: Target
     card: CardDefinition | None = None
+    strength_multiplier: int = 1
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
         if (self.type == EffectType.ADD_TO_DISCARD) != (self.card is not None):
             raise ValueError("generated card is required only for add-to-discard effects")
+        if self.strength_multiplier < 1:
+            raise ValueError("strength multiplier must be positive")
+        if (self.strength_multiplier != 1
+                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)):
+            raise ValueError("strength multiplier requires attack damage")
 
 
 @dataclass(frozen=True, slots=True)

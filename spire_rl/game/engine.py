@@ -17,7 +17,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         damage = state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else effect.amount
         if attack:
-            damage += state.player_strength
+            damage += state.player_strength * effect.strength_multiplier
             if state.player_weak and state.enemy_vulnerable:
                 pass  # The two statuses cancel for this attack.
             elif state.player_weak:
