@@ -26,6 +26,7 @@ from .master_of_strategy import CARD as MASTER_OF_STRATEGY
 from .neutralize import CARD as NEUTRALIZE
 from .offering import CARD as OFFERING
 from .overclock import CARD as OVERCLOCK
+from .piercing_wail import CARD as PIERCING_WAIL
 from .pommel_strike import CARD as POMMEL_STRIKE
 from .protect import CARD as PROTECT
 from .seeing_red import CARD as SEEING_RED
@@ -51,7 +52,8 @@ CARDS: dict[str, CardDefinition] = {
         DEFEND_RED, DEFEND_WATCHER,
         FINESSE, FLASH_OF_STEEL, FOREIGN_INFLUENCE, GOOD_INSTINCTS, IMPERVIOUS,
         IRON_WAVE, LEAP, LEG_SWEEP,
-        MASTER_OF_STRATEGY, NEUTRALIZE, OFFERING, OVERCLOCK, POMMEL_STRIKE, PROTECT,
+        MASTER_OF_STRATEGY, NEUTRALIZE, OFFERING, OVERCLOCK, PIERCING_WAIL,
+        POMMEL_STRIKE, PROTECT,
         SEEING_RED, SHIV_SURROGATE, SHRUG_IT_OFF, SKIM, SLIMED, STRIKE_BLUE,
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
