@@ -24,10 +24,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
                 damage = max(0, damage - 1)
             elif state.enemy_vulnerable:
                 damage *= 2
-        state.enemy_hp = max(0, state.enemy_hp - damage)
+        lost_hp = max(0, damage - state.enemy_block)
+        state.enemy_block = max(0, state.enemy_block - damage)
+        state.enemy_hp = max(0, state.enemy_hp - lost_hp)
     elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
         incoming = effect.amount
         if attack:
+            incoming += state.enemy_strength
             if state.enemy_weak and state.player_vulnerable:
                 pass  # The two statuses cancel for this attack.
             elif state.enemy_weak:
@@ -39,6 +42,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.player_hp = max(0, state.player_hp - damage)
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.SELF:
         state.block += effect.amount
+    elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.ENEMY:
+        state.enemy_block += effect.amount
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
         state.block += effect.amount * sum(state.cards[key].is_attack for key in state.hand)
     elif effect.type == EffectType.GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO and effect.target == Target.SELF:
@@ -75,6 +80,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
         state.player_vulnerable = 0
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.SELF:
         state.player_strength = min(8, state.player_strength + effect.amount)
+    elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.ENEMY:
+        state.enemy_strength = min(8, state.enemy_strength + effect.amount)
     elif effect.type == EffectType.GAIN_TEMP_STRENGTH and effect.target == Target.SELF:
         gained = min(effect.amount, 8 - state.player_strength)
         state.player_strength += gained
@@ -114,6 +121,22 @@ def _draw(state: GameState, count: int) -> None:
         state.hand.append(state.draw_pile.pop())
 
 
+def _choose_enemy_move(state: GameState) -> None:
+    enemy = state.enemy_definition
+    if enemy is None or not enemy.moves:
+        return
+    state.enemy_roll = int(state.rng.random() * 6) + 1
+    state.enemy_move_index = next(
+        index for index, move in enumerate(enemy.moves) if state.enemy_roll in move.rolls
+    )
+    move = enemy.moves[state.enemy_move_index]
+    state.enemy_attack = sum(
+        effect.amount + state.enemy_strength
+        for effect in move.effects
+        if effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
+    )
+
+
 def _start_turn(state: GameState) -> None:
     state.turn += 1
     state.energy = state.max_energy
@@ -125,6 +148,7 @@ def _start_turn(state: GameState) -> None:
     if state.turn == 1:
         _trigger(state, Trigger.FIRST_TURN_START)
     _draw(state, state.hand_size)
+    _choose_enemy_move(state)
 
 
 def new_game(
@@ -220,10 +244,23 @@ def step(state: GameState, action: Action) -> GameState:
                 result.discard_pile.append(key)
         result.hand = retained
         if not result.terminal:
-            _resolve(result, Effect(EffectType.DEAL_DAMAGE, result.enemy_attack, Target.PLAYER),
-                     attack=True)
-            result.enemy_weak = max(0, result.enemy_weak - 1)
-            result.player_vulnerable = max(0, result.player_vulnerable - 1)
+            result.enemy_block = 0
+            enemy = result.enemy_definition
+            if enemy is not None and enemy.moves:
+                assert result.enemy_move_index is not None
+                effects = enemy.moves[result.enemy_move_index].effects
+                attacked = False
+                for effect in effects:
+                    is_attack = effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
+                    _resolve(result, effect, attack=is_attack)
+                    attacked |= is_attack
+            else:
+                _resolve(result, Effect(EffectType.DEAL_DAMAGE, result.enemy_attack, Target.PLAYER),
+                         attack=True)
+                attacked = True
+            if attacked:
+                result.enemy_weak = max(0, result.enemy_weak - 1)
+                result.player_vulnerable = max(0, result.player_vulnerable - 1)
         if not result.terminal:
             _start_turn(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:

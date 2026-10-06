@@ -71,9 +71,15 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                     tokens.extend(_card_tokens(effect.card, include_generated=False))
         return tuple(tokens)
     if isinstance(entity, EnemyDefinition):
-        return (MechanicToken(1), MechanicToken(2, entity_type=3),
-                MechanicToken(6, amount=math.log1p(entity.hp)),
-                _effect_token(Effect(EffectType.DEAL_DAMAGE, entity.attack, Target.PLAYER)))
+        tokens = [MechanicToken(1), MechanicToken(2, entity_type=3),
+                  MechanicToken(6, amount=math.log1p(entity.hp))]
+        if entity.moves:
+            for move in entity.moves:
+                tokens.append(MechanicToken(4, probability=len(move.rolls) / 6))
+                tokens.extend(_effect_token(effect) for effect in move.effects)
+        else:
+            tokens.append(_effect_token(Effect(EffectType.DEAL_DAMAGE, entity.attack, Target.PLAYER)))
+        return tuple(tokens)
     if isinstance(entity, PotionDefinition):
         return (MechanicToken(1), MechanicToken(2, entity_type=4),
                 *(_effect_token(effect) for effect in entity.effects))

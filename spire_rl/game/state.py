@@ -38,6 +38,10 @@ class GameState:
     player_metallicize: int = 0
     player_barricade: bool = False
     player_demon_form: int = 0
+    enemy_block: int = 0
+    enemy_strength: int = 0
+    enemy_roll: int = 0
+    enemy_move_index: int | None = None
 
     @property
     def terminal(self) -> bool:
@@ -65,4 +69,5 @@ class GameState:
             self.player_metallicize,
             self.player_barricade,
             self.player_demon_form,
+            self.enemy_block, self.enemy_strength, self.enemy_roll, self.enemy_move_index,
         )

@@ -121,16 +121,30 @@ class PotionDefinition:
 
 
 @dataclass(frozen=True, slots=True)
+class EnemyMove:
+    key: str
+    rolls: tuple[int, ...]
+    effects: tuple[Effect, ...]
+
+    def __post_init__(self) -> None:
+        if not self.rolls or any(roll not in range(1, 7) for roll in self.rolls):
+            raise ValueError("enemy move rolls must be in 1..6")
+
+
+@dataclass(frozen=True, slots=True)
 class EnemyDefinition:
-    """A deterministic attack enemy for the current combat engine."""
+    """One enemy, with either a fixed attack or die-controlled moves."""
 
     key: str
     hp: int
     attack: int
+    moves: tuple[EnemyMove, ...] = ()
 
     def __post_init__(self) -> None:
         if self.hp <= 0 or self.attack < 0:
             raise ValueError("invalid enemy HP or attack")
+        if self.moves and sorted(roll for move in self.moves for roll in move.rolls) != list(range(1, 7)):
+            raise ValueError("enemy moves must cover each die roll exactly once")
 
 
 @dataclass(frozen=True, slots=True)
