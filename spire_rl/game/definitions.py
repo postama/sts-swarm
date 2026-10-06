@@ -38,6 +38,7 @@ class EffectType(IntEnum):
     REMOVE_BLOCK = 29
     GAIN_CARD_DAMAGE_BONUS = 30
     DEAL_DAMAGE_PER_ATTACK_PLAYED = 31
+    DRAW_CARDS_IF_FIRST_PLAY = 32
 
 
 class Target(IntEnum):

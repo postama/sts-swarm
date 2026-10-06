@@ -77,6 +77,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.energy += effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
+    elif effect.type == EffectType.DRAW_CARDS_IF_FIRST_PLAY and effect.target == Target.SELF:
+        if state.cards_played_this_turn == 0:
+            _draw(state, effect.amount)
     elif effect.type == EffectType.PREVENT_DRAW and effect.target == Target.SELF:
         state.no_draw = True
     elif effect.type == EffectType.LOSE_HP and effect.target == Target.SELF:
