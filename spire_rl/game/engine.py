@@ -75,6 +75,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
         state.energy += effect.amount
+    elif effect.type == EffectType.MULTIPLY_ENERGY and effect.target == Target.SELF:
+        state.energy *= effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
     elif effect.type == EffectType.DRAW_CARDS_IF_FIRST_PLAY and effect.target == Target.SELF:
