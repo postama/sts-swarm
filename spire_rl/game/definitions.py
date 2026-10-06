@@ -26,6 +26,7 @@ class EffectType(IntEnum):
     GAIN_METALLICIZE = 17
     GAIN_BARRICADE = 18
     GAIN_DEMON_FORM = 19
+    DEAL_DAMAGE_EQUAL_BLOCK = 20
 
 
 class Target(IntEnum):
@@ -99,7 +100,7 @@ class CardDefinition:
 
     @property
     def is_attack(self) -> bool:
-        return any(effect.type == EffectType.DEAL_DAMAGE
+        return any(effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
                    and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                    for effect in self.effects)
 

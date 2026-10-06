@@ -13,8 +13,9 @@ class IllegalAction(ValueError):
 
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False) -> None:
-    if effect.type == EffectType.DEAL_DAMAGE and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
-        damage = effect.amount
+    if (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
+            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
+        damage = state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else effect.amount
         if attack:
             damage += state.player_strength
             if state.player_weak and state.enemy_vulnerable:
@@ -171,7 +172,7 @@ def step(state: GameState, action: Action) -> GameState:
         result.energy -= card.cost
         vulnerable_used = False
         for effect in card.effects:
-            if (card.is_attack and effect.type == EffectType.DEAL_DAMAGE
+            if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
                     and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                     and result.enemy_vulnerable):
                 vulnerable_used = True
