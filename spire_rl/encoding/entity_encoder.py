@@ -50,6 +50,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
 
 def _orb_tokens(orb: OrbDefinition) -> tuple[MechanicToken, ...]:
     return (MechanicToken(1), MechanicToken(2, entity_type=5),
+            *((MechanicToken(19, amount=math.log1p(orb.max_count_with_empty_slots)),)
+              if orb.max_count_with_empty_slots is not None else ()),
             MechanicToken(4, trigger=int(Trigger.ORB_PASSIVE), probability=1.0),
             *(_effect_token(effect) for effect in orb.passive_effects),
             MechanicToken(4, trigger=int(Trigger.ORB_EVOKE), probability=1.0),
@@ -148,7 +150,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(19, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(20, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

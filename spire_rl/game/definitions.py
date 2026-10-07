@@ -167,6 +167,11 @@ class OrbDefinition:
     key: str
     passive_effects: tuple[Effect, ...]
     evoke_effects: tuple[Effect, ...]
+    max_count_with_empty_slots: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.max_count_with_empty_slots is not None and self.max_count_with_empty_slots <= 0:
+            raise ValueError("orb cap must be positive")
 
 
 @dataclass(frozen=True, slots=True)

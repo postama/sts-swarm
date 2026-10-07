@@ -82,6 +82,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         for _ in range(effect.amount):
             if state.orb_slots == 0:
                 break
+            if (len(state.orbs) < state.orb_slots
+                    and effect.orb.max_count_with_empty_slots is not None
+                    and sum(orb.key == effect.orb.key for orb in state.orbs)
+                    >= effect.orb.max_count_with_empty_slots):
+                continue
             if len(state.orbs) == state.orb_slots:
                 oldest = state.orbs.pop(0)
                 _resolve_orb_effects(state, oldest, evoke=True)
