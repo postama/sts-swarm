@@ -68,7 +68,15 @@ def report() -> dict[str, object]:
                 raise ValueError(f"unknown source path {path} in {module}")
             content_module = importlib.import_module(f"{package_name}.{module.stem}")
             entity = getattr(content_module, entity_name, None)
-            variants = (entity, entity.upgrade) if kind == "cards" and entity else (entity,)
+            if kind == "cards" and entity:
+                variants = (entity, entity.upgrade)
+            elif kind == "monsters" and entity:
+                variants = getattr(content_module, "VARIANTS", (entity,))
+                if entity not in variants:
+                    unregistered_modules.append(module_path)
+                    continue
+            else:
+                variants = (entity,)
             if entity is None or any(
                 variant is not None and registry.get(variant.key) is not variant
                 for variant in variants
