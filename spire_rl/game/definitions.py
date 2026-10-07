@@ -49,6 +49,7 @@ class EffectType(IntEnum):
     GAIN_ORB_EVOKE_BONUS = 40
     APPLY_POWER = 41
     GAIN_ORB_TYPE_PASSIVE_BONUS = 42
+    GAIN_ORB_TYPE_EVOKE_BONUS = 43
 
 
 class Target(IntEnum):
@@ -109,13 +110,15 @@ class Effect:
             raise ValueError("Power-play bonus requires damage to enemies")
         if (self.type == EffectType.ADD_TO_DISCARD) != (self.card is not None):
             raise ValueError("generated card is required only for add-to-discard effects")
-        if (self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS)) != (self.orb is not None):
+        if (self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
+                          EffectType.GAIN_ORB_TYPE_EVOKE_BONUS)) != (self.orb is not None):
             raise ValueError("orb is required only for channel or orb-type bonus effects")
         if (self.type == EffectType.APPLY_POWER) != (self.power is not None):
             raise ValueError("power is required only for apply-power effects")
         if self.type == EffectType.APPLY_POWER and self.target != Target.SELF:
             raise ValueError("apply-power effects must target self")
-        if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS) and self.target != Target.SELF:
+        if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
+                         EffectType.GAIN_ORB_TYPE_EVOKE_BONUS) and self.target != Target.SELF:
             raise ValueError("orb effects must target self")
         if (self.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)) != (self.target == Target.CHOSEN_ORB):
             raise ValueError("chosen-orb effects must target a chosen orb")
