@@ -39,6 +39,9 @@ class MechanicToken:
 
 def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
+                         resource=(int(Resource.ENERGY)
+                                   if effect.type == EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY
+                                   else 0),
                          damage_kind=(int(effect.damage_kind)
                                       if effect.type in (EffectType.DEAL_DAMAGE,
                                                          EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
@@ -130,6 +133,10 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
     if card.end_turn_effects:
         tokens.append(MechanicToken(4, trigger=int(Trigger.END_TURN), probability=1.0))
         tokens.extend(_effect_token(effect) for effect in card.end_turn_effects)
+    if card.on_draw_effects:
+        tokens.append(MechanicToken(4, trigger=int(Trigger.CARD_DRAW), probability=1.0))
+        for effect in card.on_draw_effects:
+            tokens.extend(_nested_effect_tokens(effect))
     if card.exhaust:
         tokens.append(MechanicToken(7))
     if card.retain:

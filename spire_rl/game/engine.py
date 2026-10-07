@@ -209,6 +209,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.extra_draw_per_turn += effect.amount
     elif effect.type == EffectType.PREVENT_DRAW and effect.target == Target.SELF:
         state.no_draw = True
+    elif effect.type == EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY and effect.target == Target.SELF:
+        if card is None:
+            raise ValueError("drawn-card exhaust requires the drawn card")
+        if card.key in state.hand and state.energy >= effect.amount:
+            state.energy -= effect.amount
+            state.hand.remove(card.key)
+            _exhaust_card(state, card.key)
     elif effect.type == EffectType.LOSE_HP and effect.target == Target.SELF:
         state.player_hp = max(0, state.player_hp - effect.amount)
     elif effect.type == EffectType.ADD_TO_DISCARD and effect.target == Target.SELF:
@@ -304,7 +311,11 @@ def _draw(state: GameState, count: int) -> None:
             state.draw_pile = state.discard_pile
             state.discard_pile = []
             state.rng.shuffle(state.draw_pile)
-        state.hand.append(state.draw_pile.pop())
+        key = state.draw_pile.pop()
+        state.hand.append(key)
+        card = state.cards[key]
+        for effect in card.on_draw_effects:
+            _resolve(state, effect, card=card)
 
 
 def _choose_enemy_move(state: GameState) -> None:

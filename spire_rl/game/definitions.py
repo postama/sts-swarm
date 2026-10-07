@@ -58,6 +58,7 @@ class EffectType(IntEnum):
     GAIN_RITUAL = 49
     ADD_TO_DRAW_TOP = 50
     LOSE_BLOCK = 51
+    EXHAUST_DRAWN_CARD_IF_ENERGY = 52
 
 
 class Target(IntEnum):
@@ -88,6 +89,7 @@ class Trigger(IntEnum):
     ENEMY_TURN = 12
     ENEMY_TURN_END_AFTER_FIRST = 13
     CARD_EXHAUST = 14
+    CARD_DRAW = 15
 
 
 class Resource(IntEnum):
@@ -156,6 +158,9 @@ class Effect:
             raise ValueError("Curl Up requires an enemy target")
         if self.type == EffectType.LOSE_BLOCK and self.target not in (Target.SELF, Target.PLAYER):
             raise ValueError("Block loss must target the player")
+        if (self.type == EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY
+                and self.target != Target.SELF):
+            raise ValueError("drawn-card exhaust must target self")
         if self.type == EffectType.GAIN_RITUAL and self.target != Target.ENEMY:
             raise ValueError("Ritual requires an enemy target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
@@ -253,6 +258,7 @@ class CardDefinition:
     ethereal: bool = False
     purge_on_exhaust: bool = False
     end_turn_effects: tuple[Effect, ...] = ()
+    on_draw_effects: tuple[Effect, ...] = ()
     power: bool = False
     strike: bool = False
     tags: tuple[CardTag, ...] = ()
