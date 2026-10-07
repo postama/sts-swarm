@@ -6,8 +6,9 @@ from .spike_slime_small import ENEMY as SPIKE_SLIME_SMALL
 from .sneaky_gremlin import ENEMY as SNEAKY_GREMLIN
 from .jaw_worm import ENEMY as JAW_WORM
 from .fat_gremlin import ENEMY as FAT_GREMLIN
+from .red_louse import ENEMY as RED_LOUSE, VARIANTS as RED_LOUSE_VARIANTS
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (FAT_GREMLIN, JAW_WORM, SNEAKY_GREMLIN,
-                                   SPIKE_SLIME_SMALL, TORCH_HEAD)
+                                   SPIKE_SLIME_SMALL, TORCH_HEAD, *RED_LOUSE_VARIANTS)
 }
