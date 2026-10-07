@@ -14,6 +14,7 @@ from .body_slam import CARD as BODY_SLAM
 from .bouncing_flask import CARD as BOUNCING_FLASK
 from .burn import CARD as BURN
 from .carnage import CARD as CARNAGE
+from .capacitor import CARD as CAPACITOR
 from .catalyst import CARD as CATALYST
 from .charge_battery import CARD as CHARGE_BATTERY
 from .claw import CARD as CLAW
@@ -96,7 +97,7 @@ CARDS: dict[str, CardDefinition] = {
         ADRENALINE, BACKFLIP, BACKSTAB, BALL_LIGHTNING, BARRICADE, BASH, BATTLE_TRANCE, BLIND,
         BLUDGEON,
         BODY_SLAM, BOUNCING_FLASK,
-        BURN, CARNAGE, CATALYST, CHARGE_BATTERY, CLAW,
+        BURN, CAPACITOR, CARNAGE, CATALYST, CHARGE_BATTERY, CLAW,
         CLEAVE, CLOTHESLINE, COLD_SNAP, CONSECRATE, COOLHEADED, CRIPPLING_CLOUD,
         DAGGER_SPRAY, DASH, DAZED,
         DEADLY_POISON,
