@@ -1,6 +1,7 @@
 """Pure step API: actions return a new state and never alter their input."""
 
 from dataclasses import replace
+from itertools import product
 
 from .actions import Action, EndTurn, PlayCard, UsePotion
 from .content.cards import CARDS
@@ -154,6 +155,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.energy += effect.amount
     elif effect.type == EffectType.GAIN_ENERGY_PER_TURN and effect.target == Target.SELF:
         state.extra_energy_per_turn += effect.amount
+    elif effect.type == EffectType.GAIN_ORB_LOOP and effect.target == Target.SELF:
+        if effect.amount:
+            state.orb_loops.append(effect.amount)
     elif effect.type == EffectType.MULTIPLY_ENERGY and effect.target == Target.SELF:
         state.energy *= effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
@@ -334,7 +338,15 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                 playable.extend(PlayCard(i, slot) for slot in range(len(state.orbs)))
         else:
             playable.append(PlayCard(i))
-    return tuple(playable) + tuple(UsePotion(i) for i in range(len(state.potions))) + (EndTurn(),)
+    loop_slots = [i for i, orb in enumerate(state.orbs) if orb.loop_eligible]
+    if not state.orb_loops or not loop_slots:
+        end_turns = (EndTurn(),)
+    elif len({state.orbs[i].key for i in loop_slots}) == 1:
+        end_turns = (EndTurn((loop_slots[0],) * len(state.orb_loops)),)
+    else:
+        end_turns = tuple(EndTurn(choices) for choices in
+                          product(loop_slots, repeat=len(state.orb_loops)))
+    return tuple(playable) + tuple(UsePotion(i) for i in range(len(state.potions))) + end_turns
 
 
 def step(state: GameState, action: Action) -> GameState:
@@ -374,6 +386,11 @@ def step(state: GameState, action: Action) -> GameState:
         for effect in potion.effects:
             _resolve(result, effect)
     else:
+        for slot, repeats in zip(action.orb_choices, result.orb_loops):
+            for _ in range(repeats):
+                if result.enemy_hp <= 0:
+                    break
+                _resolve_orb_effects(result, result.orbs[slot], evoke=False)
         for orb in tuple(result.orbs):
             if result.enemy_hp <= 0:
                 break

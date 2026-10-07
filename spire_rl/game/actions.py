@@ -9,7 +9,7 @@ class PlayCard:
 
 @dataclass(frozen=True, slots=True)
 class EndTurn:
-    pass
+    orb_choices: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

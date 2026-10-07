@@ -53,6 +53,7 @@ class EffectType(IntEnum):
     REMOVE_ALL_ORBS = 44
     EVOKE_ALL_ORBS = 45
     GAIN_ENERGY_PER_TURN = 46
+    GAIN_ORB_LOOP = 47
 
 
 class Target(IntEnum):
@@ -183,6 +184,7 @@ class OrbDefinition:
     passive_effects: tuple[Effect, ...]
     evoke_effects: tuple[Effect, ...]
     max_count_with_empty_slots: int | None = None
+    loop_eligible: bool = True
 
     def __post_init__(self) -> None:
         if self.max_count_with_empty_slots is not None and self.max_count_with_empty_slots <= 0:

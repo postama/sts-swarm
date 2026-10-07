@@ -59,6 +59,7 @@ class GameState:
     powers_played_this_combat: int = 0
     orb_type_evoke_bonuses: dict[str, int] = field(default_factory=dict)
     extra_energy_per_turn: int = 0
+    orb_loops: list[int] = field(default_factory=list)
 
     @property
     def terminal(self) -> bool:
@@ -99,4 +100,5 @@ class GameState:
             self.powers_played_this_combat,
             self.orb_type_evoke_bonuses.copy(),
             self.extra_energy_per_turn,
+            self.orb_loops.copy(),
         )
