@@ -3,6 +3,7 @@ import pytest
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType, PlayCard,
                            PowerDefinition, Target, Trigger, new_game, step)
+from spire_rl.game.content.board_game.orbs import LIGHTNING
 
 
 def test_apply_power_stacks_shared_effects_and_clones_independently():
@@ -43,3 +44,10 @@ def test_power_definition_and_apply_target_validation():
     power = PowerDefinition("power", (Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),))
     with pytest.raises(ValueError):
         Effect(EffectType.APPLY_POWER, 1, Target.ENEMY, power=power)
+
+
+def test_power_encoding_includes_orb_referenced_by_stack_effect():
+    power = PowerDefinition("typed_bonus", (
+        Effect(EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS, 1, Target.SELF,
+               orb=LIGHTNING),))
+    assert any(token.entity_type == 5 for token in mechanic_tokens(power))

@@ -57,7 +57,7 @@ def _orb_tokens(orb: OrbDefinition) -> tuple[MechanicToken, ...]:
 def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
     return (MechanicToken(1), MechanicToken(2, entity_type=6),
             MechanicToken(4, trigger=int(Trigger.POWER_STACK)),
-            *(_effect_token(effect) for effect in power.stack_effects))
+            *(token for effect in power.stack_effects for token in _nested_effect_tokens(effect)))
 
 
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
