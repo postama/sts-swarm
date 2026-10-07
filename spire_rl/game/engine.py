@@ -191,7 +191,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         assert effect.card is not None
         state.cards[effect.card.key] = effect.card
         state.discard_pile.extend([effect.card.key] * effect.amount)
-    elif effect.type == EffectType.ADD_TO_DRAW_TOP and effect.target == Target.SELF:
+    elif effect.type == EffectType.ADD_TO_DRAW_TOP and effect.target in (Target.SELF, Target.PLAYER):
         assert effect.card is not None
         state.cards[effect.card.key] = effect.card
         state.draw_pile.extend([effect.card.key] * effect.amount)

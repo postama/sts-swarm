@@ -26,5 +26,6 @@ def test_draw_top_effect_encodes_generated_card_and_validates_target():
     tokens = mechanic_tokens(GENERATE)
     assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP for token in tokens)
     assert any(token.kind == 12 for token in tokens)
+    assert Effect(EffectType.ADD_TO_DRAW_TOP, 1, Target.PLAYER, card=STATUS).target == Target.PLAYER
     with pytest.raises(ValueError):
         Effect(EffectType.ADD_TO_DRAW_TOP, 1, Target.ENEMY, card=STATUS)

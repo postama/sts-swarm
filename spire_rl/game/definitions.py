@@ -121,8 +121,8 @@ class Effect:
             raise ValueError("Power-play bonus requires damage to enemies")
         if (self.type in (EffectType.ADD_TO_DISCARD, EffectType.ADD_TO_DRAW_TOP)) != (self.card is not None):
             raise ValueError("generated card is required only for card generation effects")
-        if self.type == EffectType.ADD_TO_DRAW_TOP and self.target != Target.SELF:
-            raise ValueError("draw-pile generation must target self")
+        if self.type == EffectType.ADD_TO_DRAW_TOP and self.target not in (Target.SELF, Target.PLAYER):
+            raise ValueError("draw-pile generation must target the player")
         if (self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
                           EffectType.GAIN_ORB_TYPE_EVOKE_BONUS)) != (self.orb is not None):
             raise ValueError("orb is required only for channel or orb-type bonus effects")
