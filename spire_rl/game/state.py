@@ -55,6 +55,7 @@ class GameState:
     orb_passive_bonus: int = 0
     orb_evoke_bonus: int = 0
     power_stacks: dict[str, int] = field(default_factory=dict)
+    orb_type_passive_bonuses: dict[str, int] = field(default_factory=dict)
 
     @property
     def terminal(self) -> bool:
@@ -91,4 +92,5 @@ class GameState:
             self.orbs.copy(), self.orb_slots,
             self.orb_passive_bonus, self.orb_evoke_bonus,
             self.power_stacks.copy(),
+            self.orb_type_passive_bonuses.copy(),
         )

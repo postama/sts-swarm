@@ -16,6 +16,8 @@ class IllegalAction(ValueError):
 
 def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -> None:
     bonus = state.orb_evoke_bonus if evoke else state.orb_passive_bonus
+    if not evoke:
+        bonus += state.orb_type_passive_bonuses.get(orb.key, 0)
     effects = orb.evoke_effects if evoke else orb.passive_effects
     for effect in effects:
         _resolve(state, replace(effect, amount=max(0, effect.amount + bonus)))
@@ -99,6 +101,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.orb_passive_bonus += effect.amount
     elif effect.type == EffectType.GAIN_ORB_EVOKE_BONUS and effect.target == Target.SELF:
         state.orb_evoke_bonus += effect.amount
+    elif effect.type == EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS and effect.target == Target.SELF:
+        assert effect.orb is not None
+        state.orb_type_passive_bonuses[effect.orb.key] = (
+            state.orb_type_passive_bonuses.get(effect.orb.key, 0) + effect.amount
+        )
     elif effect.type == EffectType.APPLY_POWER and effect.target == Target.SELF:
         assert effect.power is not None
         if effect.amount:
