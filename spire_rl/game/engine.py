@@ -450,16 +450,15 @@ def step(state: GameState, action: Action) -> GameState:
                 assert result.enemy_move_index is not None
                 move_set = enemy.scripted_moves or enemy.moves
                 effects = move_set[result.enemy_move_index].effects
-                attacked = False
                 for effect in effects:
                     is_attack = effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
                     _resolve(result, effect, attack=is_attack)
-                    attacked |= is_attack
+                    if is_attack:
+                        result.enemy_weak = max(0, result.enemy_weak - 1)
+                        result.player_vulnerable = max(0, result.player_vulnerable - 1)
             else:
                 _resolve(result, Effect(EffectType.DEAL_DAMAGE, result.enemy_attack, Target.PLAYER),
                          attack=True)
-                attacked = True
-            if attacked:
                 result.enemy_weak = max(0, result.enemy_weak - 1)
                 result.player_vulnerable = max(0, result.player_vulnerable - 1)
             result.enemy_turns_taken += 1
