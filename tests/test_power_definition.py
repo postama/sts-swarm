@@ -42,8 +42,9 @@ def test_power_definition_and_apply_target_validation():
     with pytest.raises(ValueError):
         Effect(EffectType.APPLY_POWER, 1, Target.SELF)
     power = PowerDefinition("power", (Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),))
+    assert Effect(EffectType.APPLY_POWER, 1, Target.ENEMY, power=power).target == Target.ENEMY
     with pytest.raises(ValueError):
-        Effect(EffectType.APPLY_POWER, 1, Target.ENEMY, power=power)
+        Effect(EffectType.APPLY_POWER, 1, Target.PLAYER, power=power)
 
 
 def test_power_encoding_includes_orb_referenced_by_stack_effect():

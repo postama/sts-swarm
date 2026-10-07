@@ -2,6 +2,8 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import PlayCard, new_game, step
 from spire_rl.game.definitions import (CardDefinition, Effect, EffectType, EnemyDefinition,
                                        PowerDefinition, Target, Trigger)
+from spire_rl.game.content.board_game.orbs import LIGHTNING
+from spire_rl.game.engine import _resolve_orb_effects
 
 
 CURL = PowerDefinition("test-curl", (Effect(EffectType.GAIN_CURL_UP, 2, Target.ENEMY),))
@@ -42,3 +44,9 @@ def test_enemy_prebattle_and_curl_reaction_are_encoded():
     assert any(token.effect_type == EffectType.GAIN_CURL_UP
                and token.trigger == Trigger.ENEMY_HIT_SURVIVE
                and token.amount > 0 for token in tokens)
+
+
+def test_lightning_thorns_damage_triggers_curl_up():
+    state = new_game(enemy=_enemy(), deck=("strike",), cards={"strike": STRIKE})
+    _resolve_orb_effects(state, LIGHTNING, evoke=False)
+    assert (state.enemy_hp, state.enemy_block, state.enemy_curl_up) == (2, 2, 0)

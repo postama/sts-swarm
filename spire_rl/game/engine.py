@@ -23,12 +23,13 @@ def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -
         bonus += state.orb_type_passive_bonuses.get(orb.key, 0)
     effects = orb.evoke_effects if evoke else orb.passive_effects
     for effect in effects:
-        _resolve(state, replace(effect, amount=max(0, effect.amount + bonus)))
+        _resolve(state, replace(effect, amount=max(0, effect.amount + bonus)),
+                 thorn_damage=effect.type == EffectType.DEAL_DAMAGE)
 
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
-             orb_index: int | None = None) -> None:
+             orb_index: int | None = None, thorn_damage: bool = False) -> None:
     if len(state.orbs) < effect.min_orbs:
         return
     if (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
@@ -63,7 +64,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         lost_hp = max(0, damage - state.enemy_block)
         state.enemy_block = max(0, state.enemy_block - damage)
         state.enemy_hp = max(0, state.enemy_hp - lost_hp)
-        if attack and 0 < lost_hp < state.enemy_hp + lost_hp and state.enemy_curl_up:
+        if (attack or thorn_damage) and 0 < lost_hp < state.enemy_hp + lost_hp and state.enemy_curl_up:
             state.enemy_block += state.enemy_curl_up
             state.enemy_curl_up = 0
     elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
