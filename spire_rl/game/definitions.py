@@ -57,6 +57,7 @@ class EffectType(IntEnum):
     GAIN_CURL_UP = 48
     GAIN_RITUAL = 49
     ADD_TO_DRAW_TOP = 50
+    LOSE_BLOCK = 51
 
 
 class Target(IntEnum):
@@ -150,6 +151,8 @@ class Effect:
             raise ValueError("apply-power effects must target self or enemy")
         if self.type == EffectType.GAIN_CURL_UP and self.target != Target.ENEMY:
             raise ValueError("Curl Up requires an enemy target")
+        if self.type == EffectType.LOSE_BLOCK and self.target not in (Target.SELF, Target.PLAYER):
+            raise ValueError("Block loss must target the player")
         if self.type == EffectType.GAIN_RITUAL and self.target != Target.ENEMY:
             raise ValueError("Ritual requires an enemy target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,

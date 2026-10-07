@@ -105,6 +105,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.block += max(0, effect.amount + (state.player_dexterity if card_effect else 0))
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block += effect.amount
+    elif effect.type == EffectType.LOSE_BLOCK and effect.target in (Target.SELF, Target.PLAYER):
+        state.block = max(0, state.block - effect.amount)
     elif effect.type == EffectType.CHANNEL_ORB and effect.target == Target.SELF:
         assert effect.orb is not None
         for _ in range(effect.amount):
