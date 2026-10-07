@@ -22,6 +22,7 @@ from .cleave import CARD as CLEAVE
 from .clothesline import CARD as CLOTHESLINE
 from .cold_snap import CARD as COLD_SNAP
 from .consecrate import CARD as CONSECRATE
+from .consume import CARD as CONSUME
 from .coolheaded import CARD as COOLHEADED
 from .crippling_cloud import CARD as CRIPPLING_CLOUD
 from .dagger_spray import CARD as DAGGER_SPRAY
@@ -101,7 +102,7 @@ CARDS: dict[str, CardDefinition] = {
         BLUDGEON,
         BODY_SLAM, BOUNCING_FLASK,
         BURN, CAPACITOR, CARNAGE, CATALYST, CHARGE_BATTERY, CLAW,
-        CLEAVE, CLOTHESLINE, COLD_SNAP, CONSECRATE, COOLHEADED, CRIPPLING_CLOUD,
+        CLEAVE, CLOTHESLINE, COLD_SNAP, CONSECRATE, CONSUME, COOLHEADED, CRIPPLING_CLOUD,
         DAGGER_SPRAY, DASH, DAZED,
         DEADLY_POISON,
         DEFEND_BLUE, DEFEND_GREEN,
