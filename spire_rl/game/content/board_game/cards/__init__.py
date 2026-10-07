@@ -101,6 +101,7 @@ from .trip import CARD as TRIP
 from .turbo import CARD as TURBO
 from .twin_strike import CARD as TWIN_STRIKE
 from .uppercut import CARD as UPPERCUT
+from .wild_strike import CARD as WILD_STRIKE
 from .zap import CARD as ZAP
 
 CARDS: dict[str, CardDefinition] = {
@@ -128,6 +129,7 @@ CARDS: dict[str, CardDefinition] = {
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
         SWEEPING_BEAM, SWIFT_STRIKE, TERROR, TRIP, TURBO, TWIN_STRIKE, UPPERCUT,
+        WILD_STRIKE,
         ZAP,
     ) for variant in (card, card.upgrade) if variant is not None
 }
