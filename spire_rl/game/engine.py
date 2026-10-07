@@ -191,6 +191,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         assert effect.card is not None
         state.cards[effect.card.key] = effect.card
         state.discard_pile.extend([effect.card.key] * effect.amount)
+    elif effect.type == EffectType.ADD_TO_DRAW_TOP and effect.target == Target.SELF:
+        assert effect.card is not None
+        state.cards[effect.card.key] = effect.card
+        state.draw_pile.extend([effect.card.key] * effect.amount)
     elif effect.type == EffectType.APPLY_WEAK and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         state.enemy_weak = min(3, state.enemy_weak + effect.amount)
     elif effect.type == EffectType.APPLY_WEAK and effect.target == Target.PLAYER:

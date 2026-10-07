@@ -56,6 +56,7 @@ class EffectType(IntEnum):
     GAIN_ORB_LOOP = 47
     GAIN_CURL_UP = 48
     GAIN_RITUAL = 49
+    ADD_TO_DRAW_TOP = 50
 
 
 class Target(IntEnum):
@@ -118,8 +119,10 @@ class Effect:
                 and (self.type != EffectType.DEAL_DAMAGE
                      or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
             raise ValueError("Power-play bonus requires damage to enemies")
-        if (self.type == EffectType.ADD_TO_DISCARD) != (self.card is not None):
-            raise ValueError("generated card is required only for add-to-discard effects")
+        if (self.type in (EffectType.ADD_TO_DISCARD, EffectType.ADD_TO_DRAW_TOP)) != (self.card is not None):
+            raise ValueError("generated card is required only for card generation effects")
+        if self.type == EffectType.ADD_TO_DRAW_TOP and self.target != Target.SELF:
+            raise ValueError("draw-pile generation must target self")
         if (self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
                           EffectType.GAIN_ORB_TYPE_EVOKE_BONUS)) != (self.orb is not None):
             raise ValueError("orb is required only for channel or orb-type bonus effects")
