@@ -29,7 +29,18 @@ def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
-             orb_index: int | None = None, thorn_damage: bool = False) -> None:
+             orb_index: int | None = None, thorn_damage: bool = False,
+             x_energy: int | None = None) -> None:
+    if effect.x_repeat_per_energy:
+        if x_energy is None:
+            raise ValueError("X repetition requires chosen Energy")
+        repeated = replace(effect, x_repeat_per_energy=0, x_bonus_repeats=0)
+        for _ in range(effect.x_repeat_per_energy * x_energy + effect.x_bonus_repeats):
+            if state.terminal:
+                break
+            _resolve(state, repeated, attack=attack, card_effect=card_effect,
+                     card=card, orb_index=orb_index, thorn_damage=thorn_damage)
+        return
     if len(state.orbs) < effect.min_orbs:
         return
     if (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
@@ -354,18 +365,24 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     playable = []
     for i, key in enumerate(state.hand):
         card = state.cards[key]
-        if not card.playable or card.cost > state.energy:
+        if not card.playable or (card.cost != -1 and card.cost > state.energy):
             continue
+        if card.cost == -1:
+            energy_choices = range(card.min_x_energy, state.energy + 1)
+        else:
+            energy_choices = (None,)
         if any(effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
                for effect in card.effects):
             if not state.orbs:
-                playable.append(PlayCard(i))
+                orb_choices = (None,)
             elif len({orb.key for orb in state.orbs}) == 1:
-                playable.append(PlayCard(i, 0))
+                orb_choices = (0,)
             else:
-                playable.extend(PlayCard(i, slot) for slot in range(len(state.orbs)))
+                orb_choices = range(len(state.orbs))
         else:
-            playable.append(PlayCard(i))
+            orb_choices = (None,)
+        playable.extend(PlayCard(i, orb, energy) for orb in orb_choices
+                        for energy in energy_choices)
     loop_slots = [i for i, orb in enumerate(state.orbs) if orb.loop_eligible]
     if not state.orb_loops or not loop_slots:
         end_turns = (EndTurn(),)
@@ -384,7 +401,7 @@ def step(state: GameState, action: Action) -> GameState:
     if isinstance(action, PlayCard):
         key = result.hand.pop(action.hand_index)
         card = result.cards[key]
-        result.energy -= card.cost
+        result.energy -= action.x_energy if card.cost == -1 else card.cost
         if card.power:
             result.powers_played_this_combat += 1
         vulnerable_used = False
@@ -395,7 +412,7 @@ def step(state: GameState, action: Action) -> GameState:
                     and result.enemy_vulnerable):
                 vulnerable_used = True
             _resolve(result, effect, attack=card.is_attack, card_effect=True, card=card,
-                     orb_index=action.orb_index)
+                     orb_index=action.orb_index, x_energy=action.x_energy)
         if vulnerable_used:
             result.enemy_vulnerable -= 1
         if card.is_attack:

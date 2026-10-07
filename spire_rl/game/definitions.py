@@ -107,6 +107,8 @@ class Effect:
     min_orbs: int = 0
     bonus_per_power_played: int = 0
     per_orb_effects: tuple[Effect, ...] = ()
+    x_repeat_per_energy: int = 0
+    x_bonus_repeats: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -115,6 +117,10 @@ class Effect:
             raise ValueError("minimum orb count must be nonnegative")
         if self.bonus_per_power_played < 0:
             raise ValueError("Power-play bonus must be nonnegative")
+        if self.x_repeat_per_energy < 0 or self.x_bonus_repeats < 0:
+            raise ValueError("X repetition must be nonnegative")
+        if self.x_bonus_repeats and not self.x_repeat_per_energy:
+            raise ValueError("X bonus requires repetition per Energy")
         if (self.bonus_per_power_played
                 and (self.type != EffectType.DEAL_DAMAGE
                      or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
@@ -230,10 +236,13 @@ class CardDefinition:
     power: bool = False
     strike: bool = False
     tags: tuple[CardTag, ...] = ()
+    min_x_energy: int = 0
 
     def __post_init__(self) -> None:
-        if self.cost < 0:
-            raise ValueError("card cost must be nonnegative")
+        if self.cost < -1:
+            raise ValueError("card cost must be fixed or X")
+        if self.min_x_energy < 0 or (self.cost != -1 and self.min_x_energy):
+            raise ValueError("minimum X Energy requires an X-cost card")
         if self.upgrade is not None and self.upgrade.key == self.key:
             raise ValueError("upgraded card needs a distinct key")
 
