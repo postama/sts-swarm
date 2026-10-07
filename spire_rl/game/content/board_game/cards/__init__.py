@@ -92,6 +92,7 @@ from .reinforced_body import CARD as REINFORCED_BODY
 from .recursion import CARD as RECURSION
 from .rupture import CARD as RUPTURE
 from .seeing_red import CARD as SEEING_RED
+from .shame import CARD as SHAME
 from .shockwave import CARD as SHOCKWAVE
 from .shiv_surrogate import CARD as SHIV_SURROGATE
 from .shrug_it_off import CARD as SHRUG_IT_OFF
@@ -138,7 +139,8 @@ CARDS: dict[str, CardDefinition] = {
         OFFERING, OVERCLOCK, PANACEA, PERFECTED_STRIKE, PIERCING_WAIL,
         POMMEL_STRIKE, POISONED_STAB, PREDATOR, POWER_THROUGH, PROTECT, RAGE,
         RECURSION, REINFORCED_BODY, RUPTURE,
-        SEEING_RED, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF, SKIM, SKEWER, SLIMED,
+        SEEING_RED, SHAME, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF,
+        SKIM, SKEWER, SLIMED,
         STEAM_BARRIER, STATIC_DISCHARGE, STRIKE_BLUE,
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
