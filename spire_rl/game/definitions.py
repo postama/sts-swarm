@@ -52,6 +52,7 @@ class EffectType(IntEnum):
     GAIN_ORB_TYPE_EVOKE_BONUS = 43
     REMOVE_ALL_ORBS = 44
     EVOKE_ALL_ORBS = 45
+    GAIN_ENERGY_PER_TURN = 46
 
 
 class Target(IntEnum):

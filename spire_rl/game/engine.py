@@ -152,6 +152,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
         state.energy += effect.amount
+    elif effect.type == EffectType.GAIN_ENERGY_PER_TURN and effect.target == Target.SELF:
+        state.extra_energy_per_turn += effect.amount
     elif effect.type == EffectType.MULTIPLY_ENERGY and effect.target == Target.SELF:
         state.energy *= effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
@@ -261,7 +263,7 @@ def _start_turn(state: GameState) -> None:
     state.turn += 1
     state.cards_played_this_turn = 0
     state.attacks_played_this_turn = 0
-    state.energy = state.max_energy
+    state.energy = state.max_energy + state.extra_energy_per_turn
     if not state.player_barricade:
         state.block = 0
     state.no_draw = False
