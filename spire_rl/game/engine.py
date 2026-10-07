@@ -121,7 +121,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.INCREASE_ORB_SLOTS and effect.target == Target.SELF:
         state.orb_slots += effect.amount
     elif effect.type == EffectType.EVOKE_ORB and effect.target == Target.CHOSEN_ORB:
-        if orb_index is not None:
+        if orb_index is not None and effect.amount > 0:
             orb = state.orbs.pop(orb_index)
             for _ in range(effect.amount):
                 _resolve_orb_effects(state, orb, evoke=True)
@@ -377,18 +377,24 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             energy_choices = range(card.min_x_energy, state.energy + 1)
         else:
             energy_choices = (None,)
-        if any(effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
-               for effect in card.effects):
-            if not state.orbs:
+        for energy in energy_choices:
+            chosen_orb_effects = (
+                effect for effect in card.effects
+                if effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
+            )
+            needs_orb = any(
+                (effect.x_repeat_per_energy * energy + effect.x_bonus_repeats > 0)
+                if effect.x_repeat_per_energy else
+                (effect.amount + effect.x_amount_per_energy * (energy or 0) > 0)
+                for effect in chosen_orb_effects
+            )
+            if not needs_orb or not state.orbs:
                 orb_choices = (None,)
             elif len({orb.key for orb in state.orbs}) == 1:
                 orb_choices = (0,)
             else:
                 orb_choices = range(len(state.orbs))
-        else:
-            orb_choices = (None,)
-        playable.extend(PlayCard(i, orb, energy) for orb in orb_choices
-                        for energy in energy_choices)
+            playable.extend(PlayCard(i, orb, energy) for orb in orb_choices)
     loop_slots = [i for i, orb in enumerate(state.orbs) if orb.loop_eligible]
     if not state.orb_loops or not loop_slots:
         end_turns = (EndTurn(),)
