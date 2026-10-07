@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from .definitions import CardDefinition, CardTag, EnemyDefinition, PotionDefinition, RelicDefinition
+from .definitions import CardDefinition, CardTag, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition
 from .rng import RNG
 
 
@@ -50,6 +50,8 @@ class GameState:
     cards_played_this_turn: int = 0
     attacks_played_this_turn: int = 0
     extra_draw_per_turn: int = 0
+    orbs: list[OrbDefinition] = field(default_factory=list)
+    orb_slots: int = 3
 
     @property
     def terminal(self) -> bool:
@@ -83,4 +85,5 @@ class GameState:
             self.card_damage_bonuses.copy(),
             self.cards_played_this_turn, self.attacks_played_this_turn,
             self.extra_draw_per_turn,
+            self.orbs.copy(), self.orb_slots,
         )

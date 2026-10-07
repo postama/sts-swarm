@@ -41,6 +41,7 @@ class EffectType(IntEnum):
     DRAW_CARDS_IF_FIRST_PLAY = 32
     MULTIPLY_ENERGY = 33
     GAIN_DRAW_PER_TURN = 34
+    CHANNEL_ORB = 35
 
 
 class Target(IntEnum):
@@ -57,6 +58,9 @@ class Trigger(IntEnum):
     VICTORY = 4
     END_TURN = 5
     EQUIP = 6
+    PRE_BATTLE = 7
+    ORB_PASSIVE = 8
+    ORB_EVOKE = 9
 
 
 class Resource(IntEnum):
@@ -73,6 +77,7 @@ class Effect:
     amount: int
     target: Target
     card: CardDefinition | None = None
+    orb: OrbDefinition | None = None
     strength_multiplier: int = 1
     bonus_if_enemy_full_hp: int = 0
     bonus_per_strike_in_hand: int = 0
@@ -84,6 +89,10 @@ class Effect:
             raise ValueError("effect amount must be nonnegative")
         if (self.type == EffectType.ADD_TO_DISCARD) != (self.card is not None):
             raise ValueError("generated card is required only for add-to-discard effects")
+        if (self.type == EffectType.CHANNEL_ORB) != (self.orb is not None):
+            raise ValueError("orb is required only for channel effects")
+        if self.type == EffectType.CHANNEL_ORB and self.target != Target.SELF:
+            raise ValueError("channel effects must target self")
         if self.strength_multiplier < 1:
             raise ValueError("strength multiplier must be positive")
         if (self.strength_multiplier != 1
@@ -123,6 +132,13 @@ class TriggeredEffect:
     def __post_init__(self) -> None:
         if not 0 <= self.probability <= 1:
             raise ValueError("trigger probability must be in [0, 1]")
+
+
+@dataclass(frozen=True, slots=True)
+class OrbDefinition:
+    key: str
+    passive_effects: tuple[Effect, ...]
+    evoke_effects: tuple[Effect, ...]
 
 
 @dataclass(frozen=True, slots=True)

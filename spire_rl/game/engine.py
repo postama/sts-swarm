@@ -62,6 +62,16 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.block += max(0, effect.amount + (state.player_dexterity if card_effect else 0))
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block += effect.amount
+    elif effect.type == EffectType.CHANNEL_ORB and effect.target == Target.SELF:
+        assert effect.orb is not None
+        for _ in range(effect.amount):
+            if state.orb_slots == 0:
+                break
+            if len(state.orbs) == state.orb_slots:
+                oldest = state.orbs.pop(0)
+                for evoke_effect in oldest.evoke_effects:
+                    _resolve(state, evoke_effect)
+            state.orbs.append(effect.orb)
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
@@ -213,6 +223,7 @@ def new_game(
     enemy: EnemyDefinition | None = None,
     player_max_hp: int | None = None,
     potions: tuple[PotionDefinition, ...] = (),
+    orb_slots: int = 3,
 ) -> GameState:
     if enemy is not None:
         enemy_hp, enemy_attack = enemy.hp, enemy.attack
@@ -222,15 +233,16 @@ def new_game(
     if any(key not in definitions for key in deck):
         raise ValueError("deck contains undefined card")
     if (min(player_hp, enemy_hp, max_energy, hand_size) <= 0
-            or enemy_attack < 0 or player_max_hp < player_hp):
+            or enemy_attack < 0 or player_max_hp < player_hp or orb_slots < 0):
         raise ValueError("invalid initial game values")
     state = GameState(player_hp, player_max_hp, enemy_hp, enemy_hp, enemy_attack,
                       max_energy, max_energy, 0, 0, [], list(deck), [],
                       definitions, relics, enemy, RNG(seed), hand_size,
-                      potions=list(potions))
+                      potions=list(potions), orb_slots=orb_slots)
     for relic in relics:
         for effect in relic.passive_effects:
             _resolve(state, effect)
+    _trigger(state, Trigger.PRE_BATTLE)
     state.rng.shuffle(state.draw_pile)
     _start_turn(state)
     _trigger(state, Trigger.COMBAT_START)
@@ -280,6 +292,11 @@ def step(state: GameState, action: Action) -> GameState:
         for effect in potion.effects:
             _resolve(result, effect)
     else:
+        for orb in tuple(result.orbs):
+            for effect in orb.passive_effects:
+                if result.enemy_hp <= 0:
+                    break
+                _resolve(result, effect)
         if result.enemy_poison:
             result.enemy_hp = max(0, result.enemy_hp - result.enemy_poison)
         result.block += result.player_metallicize
