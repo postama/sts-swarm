@@ -52,6 +52,8 @@ class GameState:
     extra_draw_per_turn: int = 0
     orbs: list[OrbDefinition] = field(default_factory=list)
     orb_slots: int = 3
+    orb_passive_bonus: int = 0
+    orb_evoke_bonus: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -86,4 +88,5 @@ class GameState:
             self.cards_played_this_turn, self.attacks_played_this_turn,
             self.extra_draw_per_turn,
             self.orbs.copy(), self.orb_slots,
+            self.orb_passive_bonus, self.orb_evoke_bonus,
         )

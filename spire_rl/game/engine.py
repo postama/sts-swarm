@@ -1,15 +1,24 @@
 """Pure step API: actions return a new state and never alter their input."""
 
+from dataclasses import replace
+
 from .actions import Action, EndTurn, PlayCard, UsePotion
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import CardDefinition, Effect, EffectType, EnemyDefinition, PotionDefinition, RelicDefinition, Target, Trigger
+from .definitions import CardDefinition, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
 from .rng import RNG
 from .state import GameState
 
 
 class IllegalAction(ValueError):
     pass
+
+
+def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -> None:
+    bonus = state.orb_evoke_bonus if evoke else state.orb_passive_bonus
+    effects = orb.evoke_effects if evoke else orb.passive_effects
+    for effect in effects:
+        _resolve(state, replace(effect, amount=max(0, effect.amount + bonus)))
 
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
@@ -72,8 +81,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 break
             if len(state.orbs) == state.orb_slots:
                 oldest = state.orbs.pop(0)
-                for evoke_effect in oldest.evoke_effects:
-                    _resolve(state, evoke_effect)
+                _resolve_orb_effects(state, oldest, evoke=True)
             state.orbs.append(effect.orb)
     elif effect.type == EffectType.INCREASE_ORB_SLOTS and effect.target == Target.SELF:
         state.orb_slots += effect.amount
@@ -81,14 +89,16 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if orb_index is not None:
             orb = state.orbs.pop(orb_index)
             for _ in range(effect.amount):
-                for evoke_effect in orb.evoke_effects:
-                    _resolve(state, evoke_effect)
+                _resolve_orb_effects(state, orb, evoke=True)
     elif effect.type == EffectType.RECURSE_ORB and effect.target == Target.CHOSEN_ORB:
         if orb_index is not None:
             orb = state.orbs.pop(orb_index)
-            for evoke_effect in orb.evoke_effects:
-                _resolve(state, evoke_effect)
+            _resolve_orb_effects(state, orb, evoke=True)
             state.orbs.append(orb)
+    elif effect.type == EffectType.GAIN_ORB_PASSIVE_BONUS and effect.target == Target.SELF:
+        state.orb_passive_bonus += effect.amount
+    elif effect.type == EffectType.GAIN_ORB_EVOKE_BONUS and effect.target == Target.SELF:
+        state.orb_evoke_bonus += effect.amount
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
@@ -323,10 +333,9 @@ def step(state: GameState, action: Action) -> GameState:
             _resolve(result, effect)
     else:
         for orb in tuple(result.orbs):
-            for effect in orb.passive_effects:
-                if result.enemy_hp <= 0:
-                    break
-                _resolve(result, effect)
+            if result.enemy_hp <= 0:
+                break
+            _resolve_orb_effects(result, orb, evoke=False)
         if result.enemy_poison:
             result.enemy_hp = max(0, result.enemy_hp - result.enemy_poison)
         result.block += result.player_metallicize

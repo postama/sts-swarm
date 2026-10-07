@@ -45,6 +45,8 @@ class EffectType(IntEnum):
     INCREASE_ORB_SLOTS = 36
     EVOKE_ORB = 37
     RECURSE_ORB = 38
+    GAIN_ORB_PASSIVE_BONUS = 39
+    GAIN_ORB_EVOKE_BONUS = 40
 
 
 class Target(IntEnum):
