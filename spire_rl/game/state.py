@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from .definitions import CardDefinition, CardTag, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition
+from .definitions import CardDefinition, CardTag, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition
 from .rng import RNG
 
 
@@ -65,6 +65,7 @@ class GameState:
     enemy_curl_up_power_key: str | None = None
     enemy_ritual: int = 0
     enemy_turns_taken: int = 0
+    player_power_definitions: dict[str, PowerDefinition] = field(default_factory=dict)
 
     @property
     def terminal(self) -> bool:
@@ -111,4 +112,5 @@ class GameState:
             self.enemy_curl_up_power_key,
             self.enemy_ritual,
             self.enemy_turns_taken,
+            self.player_power_definitions.copy(),
         )

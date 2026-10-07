@@ -86,6 +86,7 @@ class Trigger(IntEnum):
     ENEMY_HIT_SURVIVE = 11
     ENEMY_TURN = 12
     ENEMY_TURN_END_AFTER_FIRST = 13
+    CARD_EXHAUST = 14
 
 
 class Resource(IntEnum):
@@ -201,6 +202,7 @@ class TriggeredEffect:
     trigger: Trigger
     probability: float
     effects: tuple[Effect, ...]
+    scale_with_power_stacks: bool = False
 
     def __post_init__(self) -> None:
         if not 0 <= self.probability <= 1:
@@ -224,10 +226,11 @@ class OrbDefinition:
 class PowerDefinition:
     key: str
     stack_effects: tuple[Effect, ...]
+    triggered_effects: tuple[TriggeredEffect, ...] = ()
 
     def __post_init__(self) -> None:
-        if not self.stack_effects:
-            raise ValueError("power must define its stack behavior")
+        if not (self.stack_effects or self.triggered_effects):
+            raise ValueError("power must define stack behavior or triggers")
         if any(effect.type == EffectType.APPLY_POWER for effect in self.stack_effects):
             raise ValueError("power stack effects cannot apply another power")
 

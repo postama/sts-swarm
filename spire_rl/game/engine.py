@@ -162,6 +162,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             stacks[effect.power.key] = (
                 stacks.get(effect.power.key, 0) + effect.amount
             )
+            if effect.target == Target.SELF:
+                state.player_power_definitions[effect.power.key] = effect.power
             if effect.target == Target.ENEMY and any(
                 nested.type == EffectType.GAIN_CURL_UP for nested in effect.power.stack_effects
             ):
@@ -270,6 +272,22 @@ def _trigger(state: GameState, trigger: Trigger) -> None:
             if triggered.trigger == trigger and state.rng.random() < triggered.probability:
                 for effect in triggered.effects:
                     _resolve(state, effect)
+
+    for key, power in tuple(state.player_power_definitions.items()):
+        stacks = state.power_stacks.get(key, 0)
+        if not stacks:
+            continue
+        for triggered in power.triggered_effects:
+            if triggered.trigger == trigger and state.rng.random() < triggered.probability:
+                for effect in triggered.effects:
+                    amount = effect.amount * stacks if triggered.scale_with_power_stacks else effect.amount
+                    _resolve(state, replace(effect, amount=amount))
+
+
+def _exhaust_card(state: GameState, key: str) -> None:
+    if not state.cards[key].purge_on_exhaust:
+        state.exhaust_pile.append(key)
+    _trigger(state, Trigger.CARD_EXHAUST)
 
 
 def _draw(state: GameState, count: int) -> None:
@@ -435,8 +453,7 @@ def step(state: GameState, action: Action) -> GameState:
         if card.power:
             result.active_powers.append(key)
         elif card.exhaust:
-            if not card.purge_on_exhaust:
-                result.exhaust_pile.append(key)
+            _exhaust_card(result, key)
         else:
             result.discard_pile.append(key)
     elif isinstance(action, UsePotion):
@@ -466,8 +483,7 @@ def step(state: GameState, action: Action) -> GameState:
         for key in result.hand:
             card = result.cards[key]
             if card.ethereal:
-                if not card.purge_on_exhaust:
-                    result.exhaust_pile.append(key)
+                _exhaust_card(result, key)
             elif card.retain:
                 retained.append(key)
             else:
