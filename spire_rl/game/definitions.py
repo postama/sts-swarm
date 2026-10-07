@@ -109,6 +109,7 @@ class Effect:
     per_orb_effects: tuple[Effect, ...] = ()
     x_repeat_per_energy: int = 0
     x_bonus_repeats: int = 0
+    x_amount_per_energy: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -117,8 +118,8 @@ class Effect:
             raise ValueError("minimum orb count must be nonnegative")
         if self.bonus_per_power_played < 0:
             raise ValueError("Power-play bonus must be nonnegative")
-        if self.x_repeat_per_energy < 0 or self.x_bonus_repeats < 0:
-            raise ValueError("X repetition must be nonnegative")
+        if min(self.x_repeat_per_energy, self.x_bonus_repeats, self.x_amount_per_energy) < 0:
+            raise ValueError("X scaling must be nonnegative")
         if self.x_bonus_repeats and not self.x_repeat_per_energy:
             raise ValueError("X bonus requires repetition per Energy")
         if (self.bonus_per_power_played

@@ -39,8 +39,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if state.terminal:
                 break
             _resolve(state, repeated, attack=attack, card_effect=card_effect,
-                     card=card, orb_index=orb_index, thorn_damage=thorn_damage)
+                     card=card, orb_index=orb_index, thorn_damage=thorn_damage,
+                     x_energy=x_energy)
         return
+    if effect.x_amount_per_energy:
+        if x_energy is None:
+            raise ValueError("X amount scaling requires chosen Energy")
+        effect = replace(effect, amount=effect.amount + effect.x_amount_per_energy * x_energy,
+                         x_amount_per_energy=0)
     if len(state.orbs) < effect.min_orbs:
         return
     if (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED

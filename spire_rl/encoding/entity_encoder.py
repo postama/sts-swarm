@@ -31,6 +31,7 @@ class MechanicToken:
     bonus_per_power_played: float = 0.0
     x_repeat_per_energy: float = 0.0
     x_bonus_repeats: float = 0.0
+    x_amount_per_energy: float = 0.0
 
 
 def _effect_token(effect: Effect) -> MechanicToken:
@@ -54,7 +55,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          min_orbs=math.log1p(effect.min_orbs),
                          bonus_per_power_played=math.log1p(effect.bonus_per_power_played),
                          x_repeat_per_energy=math.log1p(effect.x_repeat_per_energy),
-                         x_bonus_repeats=math.log1p(effect.x_bonus_repeats))
+                         x_bonus_repeats=math.log1p(effect.x_bonus_repeats),
+                         x_amount_per_energy=math.log1p(effect.x_amount_per_energy))
 
 
 def _orb_tokens(orb: OrbDefinition) -> tuple[MechanicToken, ...]:
@@ -184,7 +186,7 @@ class SemanticEntityEncoder(nn.Module):
         self.resource_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.card_tag_embedding = nn.Embedding(max(CardTag) + 1, embedding_dim, padding_idx=0)
         self.position_embedding = nn.Embedding(max_tokens, embedding_dim)
-        self.numeric = nn.Linear(10, embedding_dim, bias=False)
+        self.numeric = nn.Linear(11, embedding_dim, bias=False)
         layer = nn.TransformerEncoderLayer(embedding_dim, heads, embedding_dim * 2,
                                            dropout=0.0, batch_first=True, norm_first=True)
         self.transformer = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
@@ -202,7 +204,7 @@ class SemanticEntityEncoder(nn.Module):
             raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
         device = self.kind_embedding.weight.device
         categories = torch.zeros((len(batch), width, 7), dtype=torch.long, device=device)
-        numbers = torch.zeros((len(batch), width, 10), dtype=torch.float32, device=device)
+        numbers = torch.zeros((len(batch), width, 11), dtype=torch.float32, device=device)
         padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
         for row, sequence in enumerate(sequences):
             for col, token in enumerate(sequence):
@@ -214,7 +216,7 @@ class SemanticEntityEncoder(nn.Module):
                      token.bonus_if_enemy_full_hp, token.bonus_per_strike_in_hand,
                      token.bonus_if_last_discard_cost_zero, token.min_orbs,
                      token.bonus_per_power_played, token.x_repeat_per_energy,
-                     token.x_bonus_repeats], device=device
+                     token.x_bonus_repeats, token.x_amount_per_energy], device=device
                 )
             padding[row, :len(sequence)] = False
         positions = torch.arange(width, device=device).unsqueeze(0)

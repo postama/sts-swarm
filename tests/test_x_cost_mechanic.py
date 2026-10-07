@@ -43,3 +43,15 @@ def test_x_cost_and_repetition_are_numeric_encoder_inputs():
                for token in tokens)
     with pytest.raises(ValueError):
         CardDefinition("invalid", -2, ())
+
+
+def test_x_amount_scaling_is_distinct_from_repeating_a_block_gain():
+    scaled = CardDefinition("scaled", -1, (
+        Effect(EffectType.GAIN_BLOCK, 1, Target.SELF, x_amount_per_energy=1),))
+    state = new_game(deck=(scaled.key,), cards={scaled.key: scaled}, hand_size=1)
+    state.player_dexterity = 2
+    after = step(state, PlayCard(0, x_energy=2))
+    assert (after.block, after.energy) == (5, 1)
+    tokens = mechanic_tokens(scaled)
+    assert any(token.x_amount_per_energy > 0 and token.x_repeat_per_energy == 0
+               for token in tokens)
