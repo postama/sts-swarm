@@ -90,6 +90,7 @@ from .shockwave import CARD as SHOCKWAVE
 from .shiv_surrogate import CARD as SHIV_SURROGATE
 from .shrug_it_off import CARD as SHRUG_IT_OFF
 from .skim import CARD as SKIM
+from .skewer import CARD as SKEWER
 from .slimed import CARD as SLIMED
 from .steam_barrier import CARD as STEAM_BARRIER
 from .static_discharge import CARD as STATIC_DISCHARGE
@@ -129,7 +130,7 @@ CARDS: dict[str, CardDefinition] = {
         OFFERING, OVERCLOCK, PANACEA, PERFECTED_STRIKE, PIERCING_WAIL,
         POMMEL_STRIKE, POISONED_STAB, PREDATOR, POWER_THROUGH, PROTECT, RAGE,
         RECURSION, REINFORCED_BODY, RUPTURE,
-        SEEING_RED, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF, SKIM, SLIMED,
+        SEEING_RED, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF, SKIM, SKEWER, SLIMED,
         STEAM_BARRIER, STATIC_DISCHARGE, STRIKE_BLUE,
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
