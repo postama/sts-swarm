@@ -1,0 +1,22 @@
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import EffectType, PlayCard, new_game, step
+from spire_rl.game.content.board_game.cards import BALL_LIGHTNING, CARDS
+from spire_rl.game.content.board_game.orbs import LIGHTNING
+
+
+def test_ball_lightning_deals_attack_damage_then_channels_lightning():
+    assert CARDS["BGBallLightning"] is BALL_LIGHTNING
+    assert CARDS["BGBallLightning+"] is BALL_LIGHTNING.upgrade
+    for card, damage in ((BALL_LIGHTNING, 1), (BALL_LIGHTNING.upgrade, 2)):
+        state = new_game(deck=(card.key,), cards=CARDS, hand_size=1, enemy_attack=0)
+        state.player_strength = 1
+        result = step(state, PlayCard(0))
+        assert result.enemy_hp == state.enemy_hp - damage - 1
+        assert result.orbs == [LIGHTNING]
+        assert result.energy == 2
+
+
+def test_ball_lightning_encodes_ordered_damage_and_channel():
+    effects = [token.effect_type for token in mechanic_tokens(BALL_LIGHTNING)
+               if token.effect_type]
+    assert effects.index(EffectType.DEAL_DAMAGE) < effects.index(EffectType.CHANNEL_ORB)
