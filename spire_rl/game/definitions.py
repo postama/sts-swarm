@@ -94,12 +94,19 @@ class Effect:
     required_card_tag: CardTag | None = None
     bonus_if_last_discard_cost_zero: int = 0
     min_orbs: int = 0
+    bonus_per_power_played: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
         if self.min_orbs < 0:
             raise ValueError("minimum orb count must be nonnegative")
+        if self.bonus_per_power_played < 0:
+            raise ValueError("Power-play bonus must be nonnegative")
+        if (self.bonus_per_power_played
+                and (self.type != EffectType.DEAL_DAMAGE
+                     or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
+            raise ValueError("Power-play bonus requires damage to enemies")
         if (self.type == EffectType.ADD_TO_DISCARD) != (self.card is not None):
             raise ValueError("generated card is required only for add-to-discard effects")
         if (self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS)) != (self.orb is not None):

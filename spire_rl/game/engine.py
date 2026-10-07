@@ -46,6 +46,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         damage += effect.bonus_per_strike_in_hand * sum(
             state.cards[key].strike for key in state.hand
         )
+        damage += effect.bonus_per_power_played * state.powers_played_this_combat
         if attack:
             damage += state.player_strength * effect.strength_multiplier
             if card is not None:
@@ -320,6 +321,8 @@ def step(state: GameState, action: Action) -> GameState:
         key = result.hand.pop(action.hand_index)
         card = result.cards[key]
         result.energy -= card.cost
+        if card.power:
+            result.powers_played_this_combat += 1
         vulnerable_used = False
         for effect in card.effects:
             if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
