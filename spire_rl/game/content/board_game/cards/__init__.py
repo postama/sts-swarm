@@ -14,6 +14,7 @@ from .bouncing_flask import CARD as BOUNCING_FLASK
 from .burn import CARD as BURN
 from .carnage import CARD as CARNAGE
 from .catalyst import CARD as CATALYST
+from .claw import CARD as CLAW
 from .cleave import CARD as CLEAVE
 from .clothesline import CARD as CLOTHESLINE
 from .consecrate import CARD as CONSECRATE
@@ -88,7 +89,7 @@ CARDS: dict[str, CardDefinition] = {
         ADRENALINE, BACKFLIP, BACKSTAB, BARRICADE, BASH, BATTLE_TRANCE, BLIND,
         BLUDGEON,
         BODY_SLAM, BOUNCING_FLASK,
-        BURN, CARNAGE, CATALYST,
+        BURN, CARNAGE, CATALYST, CLAW,
         CLEAVE, CLOTHESLINE, CONSECRATE, CRIPPLING_CLOUD, DAGGER_SPRAY, DASH, DAZED,
         DEADLY_POISON,
         DEFEND_BLUE, DEFEND_GREEN,
