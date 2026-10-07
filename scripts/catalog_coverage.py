@@ -15,13 +15,13 @@ ROOT = Path(__file__).resolve().parents[1]
 BOARD_GAME = ROOT / "spire_rl/game/content/board_game"
 INVENTORY = BOARD_GAME / "source_inventory.json"
 SOURCE_COMMIT = "6001b5c26cca103085d9cf36eb44b5f405c52cb9"
-KINDS = ("cards", "relics", "potions", "monsters", "powers")
+KINDS = ("cards", "relics", "potions", "monsters", "powers", "orbs")
 MODULE_DIRS = {"cards": "cards", "relics": "relics", "potions": "potions",
-               "monsters": "enemies", "powers": "powers"}
+               "monsters": "enemies", "powers": "powers", "orbs": "orbs"}
 REGISTRIES = {"cards": ("CARDS", "CARD"), "relics": ("RELICS", "RELIC"),
               "potions": ("POTIONS", "POTION"), "monsters": ("ENEMIES", "ENEMY"),
-              "powers": ("POWERS", "POWER")}
-SOURCE_PATTERN = re.compile(r"\b[Ss]ource:\s*((?:cards|relics|potions|monsters|powers)/[^\s`]+?\.java)")
+              "powers": ("POWERS", "POWER"), "orbs": ("ORBS", "ORB")}
+SOURCE_PATTERN = re.compile(r"\b[Ss]ource:\s*((?:cards|relics|potions|monsters|powers|orbs)/[^\s`]+?\.java)")
 
 
 def refresh(source_root: Path) -> None:

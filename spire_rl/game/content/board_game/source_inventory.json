@@ -611,6 +611,10 @@
     "powers/NilrysCodexCompatible.java",
     "powers/RarePower.java",
     "powers/StrengthCap.java",
-    "powers/WeakVulnCancel.java"
+    "powers/WeakVulnCancel.java",
+    "orbs/BGDark.java",
+    "orbs/BGFrost.java",
+    "orbs/BGLightning.java",
+    "orbs/DefaultOrb.java"
   ]
 }
