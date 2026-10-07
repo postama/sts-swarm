@@ -50,6 +50,8 @@ class EffectType(IntEnum):
     APPLY_POWER = 41
     GAIN_ORB_TYPE_PASSIVE_BONUS = 42
     GAIN_ORB_TYPE_EVOKE_BONUS = 43
+    REMOVE_ALL_ORBS = 44
+    EVOKE_ALL_ORBS = 45
 
 
 class Target(IntEnum):
@@ -96,6 +98,7 @@ class Effect:
     bonus_if_last_discard_cost_zero: int = 0
     min_orbs: int = 0
     bonus_per_power_played: int = 0
+    per_orb_effects: tuple[Effect, ...] = ()
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -152,6 +155,14 @@ class Effect:
             raise ValueError("card damage bonus must target self")
         if self.type == EffectType.RECURSE_ORB and self.amount != 1:
             raise ValueError("recurse must evoke its orb exactly once")
+        all_orb_types = (EffectType.REMOVE_ALL_ORBS, EffectType.EVOKE_ALL_ORBS)
+        if self.type in all_orb_types:
+            if self.target != Target.SELF or self.amount != 0 or not self.per_orb_effects:
+                raise ValueError("all-orb effects require per-orb effects and self target")
+            if any(nested.type in all_orb_types for nested in self.per_orb_effects):
+                raise ValueError("all-orb effects cannot nest")
+        elif self.per_orb_effects:
+            raise ValueError("per-orb effects require an all-orb effect")
 
 
 @dataclass(frozen=True, slots=True)

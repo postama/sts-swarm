@@ -105,6 +105,16 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             orb = state.orbs.pop(orb_index)
             _resolve_orb_effects(state, orb, evoke=True)
             state.orbs.append(orb)
+    elif effect.type in (EffectType.REMOVE_ALL_ORBS, EffectType.EVOKE_ALL_ORBS) and effect.target == Target.SELF:
+        orb_count = len(state.orbs)
+        if effect.type == EffectType.EVOKE_ALL_ORBS:
+            while state.orbs:
+                _resolve_orb_effects(state, state.orbs.pop(0), evoke=True)
+        else:
+            state.orbs.clear()
+        for per_orb_effect in effect.per_orb_effects:
+            _resolve(state, replace(per_orb_effect,
+                                    amount=per_orb_effect.amount * orb_count))
     elif effect.type == EffectType.GAIN_ORB_PASSIVE_BONUS and effect.target == Target.SELF:
         state.orb_passive_bonus += effect.amount
     elif effect.type == EffectType.GAIN_ORB_EVOKE_BONUS and effect.target == Target.SELF:
