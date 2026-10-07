@@ -43,6 +43,7 @@ class EffectType(IntEnum):
     GAIN_DRAW_PER_TURN = 34
     CHANNEL_ORB = 35
     INCREASE_ORB_SLOTS = 36
+    EVOKE_ORB = 37
 
 
 class Target(IntEnum):
@@ -50,6 +51,7 @@ class Target(IntEnum):
     ENEMY = 2
     PLAYER = 3
     ALL_ENEMIES = 4
+    CHOSEN_ORB = 5
 
 
 class Trigger(IntEnum):
@@ -97,6 +99,8 @@ class Effect:
             raise ValueError("orb is required only for channel effects")
         if self.type == EffectType.CHANNEL_ORB and self.target != Target.SELF:
             raise ValueError("channel effects must target self")
+        if (self.type == EffectType.EVOKE_ORB) != (self.target == Target.CHOSEN_ORB):
+            raise ValueError("evoke effects must target a chosen orb")
         if self.strength_multiplier < 1:
             raise ValueError("strength multiplier must be positive")
         if (self.strength_multiplier != 1

@@ -13,7 +13,8 @@ class IllegalAction(ValueError):
 
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
-             card_effect: bool = False, card: CardDefinition | None = None) -> None:
+             card_effect: bool = False, card: CardDefinition | None = None,
+             orb_index: int | None = None) -> None:
     if len(state.orbs) < effect.min_orbs:
         return
     if (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
@@ -76,6 +77,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.orbs.append(effect.orb)
     elif effect.type == EffectType.INCREASE_ORB_SLOTS and effect.target == Target.SELF:
         state.orb_slots += effect.amount
+    elif effect.type == EffectType.EVOKE_ORB and effect.target == Target.CHOSEN_ORB:
+        if orb_index is not None:
+            orb = state.orbs.pop(orb_index)
+            for _ in range(effect.amount):
+                for evoke_effect in orb.evoke_effects:
+                    _resolve(state, evoke_effect)
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
@@ -256,10 +263,21 @@ def new_game(
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
-    return tuple(
-        PlayCard(i) for i, key in enumerate(state.hand)
-        if state.cards[key].playable and state.cards[key].cost <= state.energy
-    ) + tuple(UsePotion(i) for i in range(len(state.potions))) + (EndTurn(),)
+    playable = []
+    for i, key in enumerate(state.hand):
+        card = state.cards[key]
+        if not card.playable or card.cost > state.energy:
+            continue
+        if any(effect.type == EffectType.EVOKE_ORB for effect in card.effects):
+            if not state.orbs:
+                playable.append(PlayCard(i))
+            elif len({orb.key for orb in state.orbs}) == 1:
+                playable.append(PlayCard(i, 0))
+            else:
+                playable.extend(PlayCard(i, slot) for slot in range(len(state.orbs)))
+        else:
+            playable.append(PlayCard(i))
+    return tuple(playable) + tuple(UsePotion(i) for i in range(len(state.potions))) + (EndTurn(),)
 
 
 def step(state: GameState, action: Action) -> GameState:
@@ -277,7 +295,8 @@ def step(state: GameState, action: Action) -> GameState:
                     and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                     and result.enemy_vulnerable):
                 vulnerable_used = True
-            _resolve(result, effect, attack=card.is_attack, card_effect=True, card=card)
+            _resolve(result, effect, attack=card.is_attack, card_effect=True, card=card,
+                     orb_index=action.orb_index)
         if vulnerable_used:
             result.enemy_vulnerable -= 1
         if card.is_attack:
