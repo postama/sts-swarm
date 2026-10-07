@@ -42,6 +42,7 @@ class EffectType(IntEnum):
     MULTIPLY_ENERGY = 33
     GAIN_DRAW_PER_TURN = 34
     CHANNEL_ORB = 35
+    INCREASE_ORB_SLOTS = 36
 
 
 class Target(IntEnum):

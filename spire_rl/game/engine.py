@@ -74,6 +74,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 for evoke_effect in oldest.evoke_effects:
                     _resolve(state, evoke_effect)
             state.orbs.append(effect.orb)
+    elif effect.type == EffectType.INCREASE_ORB_SLOTS and effect.target == Target.SELF:
+        state.orb_slots += effect.amount
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
