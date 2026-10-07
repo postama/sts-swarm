@@ -44,6 +44,7 @@ class EffectType(IntEnum):
     CHANNEL_ORB = 35
     INCREASE_ORB_SLOTS = 36
     EVOKE_ORB = 37
+    RECURSE_ORB = 38
 
 
 class Target(IntEnum):
@@ -99,8 +100,8 @@ class Effect:
             raise ValueError("orb is required only for channel effects")
         if self.type == EffectType.CHANNEL_ORB and self.target != Target.SELF:
             raise ValueError("channel effects must target self")
-        if (self.type == EffectType.EVOKE_ORB) != (self.target == Target.CHOSEN_ORB):
-            raise ValueError("evoke effects must target a chosen orb")
+        if (self.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)) != (self.target == Target.CHOSEN_ORB):
+            raise ValueError("chosen-orb effects must target a chosen orb")
         if self.strength_multiplier < 1:
             raise ValueError("strength multiplier must be positive")
         if (self.strength_multiplier != 1
@@ -129,6 +130,8 @@ class Effect:
             raise ValueError("card damage bonus requires a card tag")
         if self.type == EffectType.GAIN_CARD_DAMAGE_BONUS and self.target != Target.SELF:
             raise ValueError("card damage bonus must target self")
+        if self.type == EffectType.RECURSE_ORB and self.amount != 1:
+            raise ValueError("recurse must evoke its orb exactly once")
 
 
 @dataclass(frozen=True, slots=True)

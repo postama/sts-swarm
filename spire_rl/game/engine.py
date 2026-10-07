@@ -83,6 +83,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             for _ in range(effect.amount):
                 for evoke_effect in orb.evoke_effects:
                     _resolve(state, evoke_effect)
+    elif effect.type == EffectType.RECURSE_ORB and effect.target == Target.CHOSEN_ORB:
+        if orb_index is not None:
+            orb = state.orbs.pop(orb_index)
+            for evoke_effect in orb.evoke_effects:
+                _resolve(state, evoke_effect)
+            state.orbs.append(orb)
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
@@ -268,7 +274,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         card = state.cards[key]
         if not card.playable or card.cost > state.energy:
             continue
-        if any(effect.type == EffectType.EVOKE_ORB for effect in card.effects):
+        if any(effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
+               for effect in card.effects):
             if not state.orbs:
                 playable.append(PlayCard(i))
             elif len({orb.key for orb in state.orbs}) == 1:
