@@ -76,6 +76,7 @@ class Effect:
     bonus_if_enemy_full_hp: int = 0
     bonus_per_strike_in_hand: int = 0
     required_card_tag: CardTag | None = None
+    bonus_if_last_discard_cost_zero: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -94,6 +95,12 @@ class Effect:
                 and (self.type != EffectType.DEAL_DAMAGE
                      or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
             raise ValueError("full-HP bonus requires damage to enemies")
+        if self.bonus_if_last_discard_cost_zero < 0:
+            raise ValueError("zero-cost discard bonus must be nonnegative")
+        if (self.bonus_if_last_discard_cost_zero
+                and (self.type != EffectType.DEAL_DAMAGE
+                     or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
+            raise ValueError("zero-cost discard bonus requires damage to enemies")
         if self.bonus_per_strike_in_hand < 0:
             raise ValueError("Strike bonus must be nonnegative")
         if (self.bonus_per_strike_in_hand

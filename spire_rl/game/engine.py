@@ -27,6 +27,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         damage = state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else effect.amount
         if state.enemy_hp == state.enemy_max_hp:
             damage += effect.bonus_if_enemy_full_hp
+        if state.discard_pile and state.cards[state.discard_pile[-1]].cost == 0:
+            damage += effect.bonus_if_last_discard_cost_zero
         damage += effect.bonus_per_strike_in_hand * sum(
             state.cards[key].strike for key in state.hand
         )
