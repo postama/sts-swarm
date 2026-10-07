@@ -84,6 +84,7 @@ from .trip import CARD as TRIP
 from .turbo import CARD as TURBO
 from .twin_strike import CARD as TWIN_STRIKE
 from .uppercut import CARD as UPPERCUT
+from .zap import CARD as ZAP
 
 CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
@@ -107,5 +108,6 @@ CARDS: dict[str, CardDefinition] = {
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
         SWEEPING_BEAM, SWIFT_STRIKE, TERROR, TRIP, TURBO, TWIN_STRIKE, UPPERCUT,
+        ZAP,
     ) for variant in (card, card.upgrade) if variant is not None
 }
