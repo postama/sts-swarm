@@ -14,6 +14,7 @@ def test_defragment_boosts_orb_passives_and_upgrade_loses_ethereal():
         state.orbs = [LIGHTNING, FROST]
         played = step(state, PlayCard(0))
         assert played.orb_passive_bonus == 1
+        assert played.power_stacks == {"BGOrbEndOfTurnPower": 1}
         assert played.active_powers == [card.key]
         after = step(played, EndTurn())
         assert after.enemy_hp == state.enemy_hp - 2
