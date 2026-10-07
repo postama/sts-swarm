@@ -13,6 +13,7 @@ def test_consume_boosts_each_evoke_and_upgrade_reduces_cost():
         state.orbs = [LIGHTNING, FROST]
         boosted = step(state, PlayCard(0))
         assert boosted.orb_evoke_bonus == 1
+        assert boosted.power_stacks == {"BGOrbEvokePower": 1}
         assert boosted.orb_passive_bonus == 0
         assert boosted.active_powers == [card.key]
         assert boosted.energy == state.energy - card.cost
