@@ -45,6 +45,7 @@ from .die_die_die import CARD as DIE_DIE_DIE
 from .disarm import CARD as DISARM
 from .dodge_and_roll import CARD as DODGE_AND_ROLL
 from .doom_and_gloom import CARD as DOOM_AND_GLOOM
+from .doubt import CARD as DOUBT
 from .double_energy import CARD as DOUBLE_ENERGY
 from .dualcast import CARD as DUALCAST
 from .entrench import CARD as ENTRENCH
@@ -128,7 +129,7 @@ CARDS: dict[str, CardDefinition] = {
         DEADLY_POISON,
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER, DEFRAGMENT, DEMON_FORM, DIE_DIE_DIE, DISARM,
-        DODGE_AND_ROLL, DOOM_AND_GLOOM, DOUBLE_ENERGY, DUALCAST, ENTRENCH,
+        DODGE_AND_ROLL, DOOM_AND_GLOOM, DOUBT, DOUBLE_ENERGY, DUALCAST, ENTRENCH,
         FINESSE, FINISHER, FISSION, FLASH_OF_STEEL, FLEX, FOOTWORK, FOREIGN_INFLUENCE, FTL,
         FUSION, GHOSTLY_ARMOR, GLACIER,
         GOOD_INSTINCTS, HEAVY_BLADE, IMPERVIOUS, IMMOLATE, INFLAME,
