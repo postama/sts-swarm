@@ -55,6 +55,7 @@ class EffectType(IntEnum):
     GAIN_ENERGY_PER_TURN = 46
     GAIN_ORB_LOOP = 47
     GAIN_CURL_UP = 48
+    GAIN_RITUAL = 49
 
 
 class Target(IntEnum):
@@ -77,6 +78,8 @@ class Trigger(IntEnum):
     ORB_EVOKE = 9
     POWER_STACK = 10
     ENEMY_HIT_SURVIVE = 11
+    ENEMY_TURN = 12
+    ENEMY_TURN_END_AFTER_FIRST = 13
 
 
 class Resource(IntEnum):
@@ -126,6 +129,8 @@ class Effect:
             raise ValueError("apply-power effects must target self or enemy")
         if self.type == EffectType.GAIN_CURL_UP and self.target != Target.ENEMY:
             raise ValueError("Curl Up requires an enemy target")
+        if self.type == EffectType.GAIN_RITUAL and self.target != Target.ENEMY:
+            raise ValueError("Ritual requires an enemy target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
                          EffectType.GAIN_ORB_TYPE_EVOKE_BONUS) and self.target != Target.SELF:
             raise ValueError("orb effects must target self")
@@ -267,20 +272,29 @@ class EnemyMove:
 
 
 @dataclass(frozen=True, slots=True)
+class ScriptedEnemyMove:
+    key: str
+    effects: tuple[Effect, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class EnemyDefinition:
-    """One enemy, with either a fixed attack or die-controlled moves."""
+    """One enemy, with a fixed attack, die moves, or ordered scripted moves."""
 
     key: str
     hp: int
     attack: int
     moves: tuple[EnemyMove, ...] = ()
     prebattle_effects: tuple[Effect, ...] = ()
+    scripted_moves: tuple[ScriptedEnemyMove, ...] = ()
 
     def __post_init__(self) -> None:
         if self.hp <= 0 or self.attack < 0:
             raise ValueError("invalid enemy HP or attack")
         if self.moves and sorted(roll for move in self.moves for roll in move.rolls) != list(range(1, 7)):
             raise ValueError("enemy moves must cover each die roll exactly once")
+        if self.moves and self.scripted_moves:
+            raise ValueError("enemy cannot have both die and scripted moves")
 
 
 @dataclass(frozen=True, slots=True)

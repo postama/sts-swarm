@@ -63,6 +63,8 @@ class GameState:
     enemy_curl_up: int = 0
     enemy_power_stacks: dict[str, int] = field(default_factory=dict)
     enemy_curl_up_power_key: str | None = None
+    enemy_ritual: int = 0
+    enemy_turns_taken: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -107,4 +109,6 @@ class GameState:
             self.enemy_curl_up,
             self.enemy_power_stacks.copy(),
             self.enemy_curl_up_power_key,
+            self.enemy_ritual,
+            self.enemy_turns_taken,
         )

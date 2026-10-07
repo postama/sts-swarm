@@ -152,6 +152,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 _resolve(state, replace(stack_effect, amount=stack_effect.amount * effect.amount))
     elif effect.type == EffectType.GAIN_CURL_UP and effect.target == Target.ENEMY:
         state.enemy_curl_up += effect.amount
+    elif effect.type == EffectType.GAIN_RITUAL and effect.target == Target.ENEMY:
+        state.enemy_ritual += effect.amount
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
@@ -263,13 +265,18 @@ def _draw(state: GameState, count: int) -> None:
 
 def _choose_enemy_move(state: GameState) -> None:
     enemy = state.enemy_definition
-    if enemy is None or not enemy.moves:
+    if enemy is None or not (enemy.moves or enemy.scripted_moves):
         return
-    state.enemy_roll = int(state.rng.random() * 6) + 1
-    state.enemy_move_index = next(
-        index for index, move in enumerate(enemy.moves) if state.enemy_roll in move.rolls
-    )
-    move = enemy.moves[state.enemy_move_index]
+    if enemy.scripted_moves:
+        state.enemy_roll = 0
+        state.enemy_move_index = min(state.enemy_turns_taken, len(enemy.scripted_moves) - 1)
+        move = enemy.scripted_moves[state.enemy_move_index]
+    else:
+        state.enemy_roll = int(state.rng.random() * 6) + 1
+        state.enemy_move_index = next(
+            index for index, move in enumerate(enemy.moves) if state.enemy_roll in move.rolls
+        )
+        move = enemy.moves[state.enemy_move_index]
     state.enemy_attack = sum(
         effect.amount + state.enemy_strength
         for effect in move.effects
@@ -435,9 +442,10 @@ def step(state: GameState, action: Action) -> GameState:
         if not result.terminal:
             result.enemy_block = 0
             enemy = result.enemy_definition
-            if enemy is not None and enemy.moves:
+            if enemy is not None and (enemy.moves or enemy.scripted_moves):
                 assert result.enemy_move_index is not None
-                effects = enemy.moves[result.enemy_move_index].effects
+                move_set = enemy.scripted_moves or enemy.moves
+                effects = move_set[result.enemy_move_index].effects
                 attacked = False
                 for effect in effects:
                     is_attack = effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
@@ -450,6 +458,9 @@ def step(state: GameState, action: Action) -> GameState:
             if attacked:
                 result.enemy_weak = max(0, result.enemy_weak - 1)
                 result.player_vulnerable = max(0, result.player_vulnerable - 1)
+            result.enemy_turns_taken += 1
+            if result.enemy_turns_taken > 1 and result.enemy_ritual:
+                result.enemy_strength = min(8, result.enemy_strength + result.enemy_ritual)
         if not result.terminal:
             _start_turn(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:

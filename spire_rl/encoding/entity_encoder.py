@@ -35,7 +35,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
                          trigger=(int(Trigger.END_TURN) if effect.type == EffectType.GAIN_ORB_LOOP
                                   else int(Trigger.ENEMY_HIT_SURVIVE)
-                                  if effect.type == EffectType.GAIN_CURL_UP else 0),
+                                  if effect.type == EffectType.GAIN_CURL_UP
+                                  else int(Trigger.ENEMY_TURN_END_AFTER_FIRST)
+                                  if effect.type == EffectType.GAIN_RITUAL else 0),
                          card_tag=int(effect.required_card_tag or 0),
                          amount=math.log1p(effect.amount),
                          strength_multiplier=(math.log1p(effect.strength_multiplier)
@@ -140,6 +142,12 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 tokens.append(MechanicToken(4, probability=len(move.rolls) / 6))
                 tokens.extend(MechanicToken(14, amount=float(roll)) for roll in sorted(move.rolls))
                 tokens.extend(_effect_token(effect) for effect in move.effects)
+        elif entity.scripted_moves:
+            for index, move in enumerate(entity.scripted_moves):
+                tokens.append(MechanicToken(22, trigger=int(Trigger.ENEMY_TURN),
+                                            amount=math.log1p(index + 1)))
+                tokens.extend(_effect_token(effect) for effect in move.effects)
+            tokens.append(MechanicToken(23))
         else:
             tokens.append(_effect_token(Effect(EffectType.DEAL_DAMAGE, entity.attack, Target.PLAYER)))
         return tuple(tokens)
@@ -162,7 +170,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(22, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(24, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
