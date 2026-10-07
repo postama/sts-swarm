@@ -32,6 +32,7 @@ from .defend_blue import CARD as DEFEND_BLUE
 from .defend_green import CARD as DEFEND_GREEN
 from .defend_red import CARD as DEFEND_RED
 from .defend_watcher import CARD as DEFEND_WATCHER
+from .defragment import CARD as DEFRAGMENT
 from .demon_form import CARD as DEMON_FORM
 from .die_die_die import CARD as DIE_DIE_DIE
 from .disarm import CARD as DISARM
@@ -104,7 +105,7 @@ CARDS: dict[str, CardDefinition] = {
         DAGGER_SPRAY, DASH, DAZED,
         DEADLY_POISON,
         DEFEND_BLUE, DEFEND_GREEN,
-        DEFEND_RED, DEFEND_WATCHER, DEMON_FORM, DIE_DIE_DIE, DISARM,
+        DEFEND_RED, DEFEND_WATCHER, DEFRAGMENT, DEMON_FORM, DIE_DIE_DIE, DISARM,
         DODGE_AND_ROLL, DOUBLE_ENERGY, DUALCAST, ENTRENCH,
         FINESSE, FINISHER, FLASH_OF_STEEL, FLEX, FOOTWORK, FOREIGN_INFLUENCE, FTL,
         GHOSTLY_ARMOR, GLACIER,
