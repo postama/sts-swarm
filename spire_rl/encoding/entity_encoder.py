@@ -33,7 +33,9 @@ class MechanicToken:
 
 def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
-                         trigger=(int(Trigger.END_TURN) if effect.type == EffectType.GAIN_ORB_LOOP else 0),
+                         trigger=(int(Trigger.END_TURN) if effect.type == EffectType.GAIN_ORB_LOOP
+                                  else int(Trigger.ENEMY_HIT_SURVIVE)
+                                  if effect.type == EffectType.GAIN_CURL_UP else 0),
                          card_tag=int(effect.required_card_tag or 0),
                          amount=math.log1p(effect.amount),
                          strength_multiplier=(math.log1p(effect.strength_multiplier)
@@ -129,6 +131,10 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     if isinstance(entity, EnemyDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=3),
                   MechanicToken(6, amount=math.log1p(entity.hp))]
+        if entity.prebattle_effects:
+            tokens.append(MechanicToken(4, trigger=int(Trigger.PRE_BATTLE), probability=1.0))
+            for effect in entity.prebattle_effects:
+                tokens.extend(_nested_effect_tokens(effect))
         if entity.moves:
             for move in entity.moves:
                 tokens.append(MechanicToken(4, probability=len(move.rolls) / 6))

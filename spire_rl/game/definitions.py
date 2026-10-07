@@ -54,6 +54,7 @@ class EffectType(IntEnum):
     EVOKE_ALL_ORBS = 45
     GAIN_ENERGY_PER_TURN = 46
     GAIN_ORB_LOOP = 47
+    GAIN_CURL_UP = 48
 
 
 class Target(IntEnum):
@@ -75,6 +76,7 @@ class Trigger(IntEnum):
     ORB_PASSIVE = 8
     ORB_EVOKE = 9
     POWER_STACK = 10
+    ENEMY_HIT_SURVIVE = 11
 
 
 class Resource(IntEnum):
@@ -120,8 +122,10 @@ class Effect:
             raise ValueError("orb is required only for channel or orb-type bonus effects")
         if (self.type == EffectType.APPLY_POWER) != (self.power is not None):
             raise ValueError("power is required only for apply-power effects")
-        if self.type == EffectType.APPLY_POWER and self.target != Target.SELF:
-            raise ValueError("apply-power effects must target self")
+        if self.type == EffectType.APPLY_POWER and self.target not in (Target.SELF, Target.ENEMY):
+            raise ValueError("apply-power effects must target self or enemy")
+        if self.type == EffectType.GAIN_CURL_UP and self.target != Target.ENEMY:
+            raise ValueError("Curl Up requires an enemy target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
                          EffectType.GAIN_ORB_TYPE_EVOKE_BONUS) and self.target != Target.SELF:
             raise ValueError("orb effects must target self")
@@ -270,6 +274,7 @@ class EnemyDefinition:
     hp: int
     attack: int
     moves: tuple[EnemyMove, ...] = ()
+    prebattle_effects: tuple[Effect, ...] = ()
 
     def __post_init__(self) -> None:
         if self.hp <= 0 or self.attack < 0:

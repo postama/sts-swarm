@@ -63,6 +63,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         lost_hp = max(0, damage - state.enemy_block)
         state.enemy_block = max(0, state.enemy_block - damage)
         state.enemy_hp = max(0, state.enemy_hp - lost_hp)
+        if attack and 0 < lost_hp < state.enemy_hp + lost_hp and state.enemy_curl_up:
+            state.enemy_block += state.enemy_curl_up
+            state.enemy_curl_up = 0
     elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
         incoming = effect.amount
         if attack:
@@ -130,14 +133,17 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.orb_type_evoke_bonuses[effect.orb.key] = (
             state.orb_type_evoke_bonuses.get(effect.orb.key, 0) + effect.amount
         )
-    elif effect.type == EffectType.APPLY_POWER and effect.target == Target.SELF:
+    elif effect.type == EffectType.APPLY_POWER and effect.target in (Target.SELF, Target.ENEMY):
         assert effect.power is not None
         if effect.amount:
-            state.power_stacks[effect.power.key] = (
-                state.power_stacks.get(effect.power.key, 0) + effect.amount
+            stacks = state.power_stacks if effect.target == Target.SELF else state.enemy_power_stacks
+            stacks[effect.power.key] = (
+                stacks.get(effect.power.key, 0) + effect.amount
             )
             for stack_effect in effect.power.stack_effects:
                 _resolve(state, replace(stack_effect, amount=stack_effect.amount * effect.amount))
+    elif effect.type == EffectType.GAIN_CURL_UP and effect.target == Target.ENEMY:
+        state.enemy_curl_up += effect.amount
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
@@ -310,6 +316,9 @@ def new_game(
                       max_energy, max_energy, 0, 0, [], list(deck), [],
                       definitions, relics, enemy, RNG(seed), hand_size,
                       potions=list(potions), orb_slots=orb_slots)
+    if enemy is not None:
+        for effect in enemy.prebattle_effects:
+            _resolve(state, effect)
     for relic in relics:
         for effect in relic.passive_effects:
             _resolve(state, effect)
