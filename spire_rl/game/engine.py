@@ -84,6 +84,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.DRAW_CARDS_IF_FIRST_PLAY and effect.target == Target.SELF:
         if state.cards_played_this_turn == 0:
             _draw(state, effect.amount)
+    elif effect.type == EffectType.GAIN_DRAW_PER_TURN and effect.target == Target.SELF:
+        state.extra_draw_per_turn += effect.amount
     elif effect.type == EffectType.PREVENT_DRAW and effect.target == Target.SELF:
         state.no_draw = True
     elif effect.type == EffectType.LOSE_HP and effect.target == Target.SELF:
@@ -192,7 +194,7 @@ def _start_turn(state: GameState) -> None:
     _trigger(state, Trigger.TURN_START)
     if state.turn == 1:
         _trigger(state, Trigger.FIRST_TURN_START)
-    _draw(state, state.hand_size)
+    _draw(state, state.hand_size + state.extra_draw_per_turn)
     state.enemy_poison = min(30, state.enemy_poison + state.noxious_fumes_single
                              + state.noxious_fumes_area)
     _choose_enemy_move(state)

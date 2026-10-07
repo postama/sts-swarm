@@ -40,6 +40,7 @@ class EffectType(IntEnum):
     DEAL_DAMAGE_PER_ATTACK_PLAYED = 31
     DRAW_CARDS_IF_FIRST_PLAY = 32
     MULTIPLY_ENERGY = 33
+    GAIN_DRAW_PER_TURN = 34
 
 
 class Target(IntEnum):
