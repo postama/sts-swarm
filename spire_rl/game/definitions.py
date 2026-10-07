@@ -47,6 +47,7 @@ class EffectType(IntEnum):
     RECURSE_ORB = 38
     GAIN_ORB_PASSIVE_BONUS = 39
     GAIN_ORB_EVOKE_BONUS = 40
+    APPLY_POWER = 41
 
 
 class Target(IntEnum):
@@ -67,6 +68,7 @@ class Trigger(IntEnum):
     PRE_BATTLE = 7
     ORB_PASSIVE = 8
     ORB_EVOKE = 9
+    POWER_STACK = 10
 
 
 class Resource(IntEnum):
@@ -84,6 +86,7 @@ class Effect:
     target: Target
     card: CardDefinition | None = None
     orb: OrbDefinition | None = None
+    power: PowerDefinition | None = None
     strength_multiplier: int = 1
     bonus_if_enemy_full_hp: int = 0
     bonus_per_strike_in_hand: int = 0
@@ -100,6 +103,10 @@ class Effect:
             raise ValueError("generated card is required only for add-to-discard effects")
         if (self.type == EffectType.CHANNEL_ORB) != (self.orb is not None):
             raise ValueError("orb is required only for channel effects")
+        if (self.type == EffectType.APPLY_POWER) != (self.power is not None):
+            raise ValueError("power is required only for apply-power effects")
+        if self.type == EffectType.APPLY_POWER and self.target != Target.SELF:
+            raise ValueError("apply-power effects must target self")
         if self.type == EffectType.CHANNEL_ORB and self.target != Target.SELF:
             raise ValueError("channel effects must target self")
         if (self.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)) != (self.target == Target.CHOSEN_ORB):
@@ -152,6 +159,18 @@ class OrbDefinition:
     key: str
     passive_effects: tuple[Effect, ...]
     evoke_effects: tuple[Effect, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class PowerDefinition:
+    key: str
+    stack_effects: tuple[Effect, ...]
+
+    def __post_init__(self) -> None:
+        if not self.stack_effects:
+            raise ValueError("power must define its stack behavior")
+        if any(effect.type == EffectType.APPLY_POWER for effect in self.stack_effects):
+            raise ValueError("power stack effects cannot apply another power")
 
 
 @dataclass(frozen=True, slots=True)

@@ -7,9 +7,9 @@ from typing import Sequence
 import torch
 from torch import Tensor, nn
 
-from spire_rl.game.definitions import CardDefinition, CardTag, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Resource, Target, Trigger
+from spire_rl.game.definitions import CardDefinition, CardTag, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, Target, Trigger
 
-Entity = CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition | OrbDefinition
+Entity = CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition | OrbDefinition | PowerDefinition
 
 
 @dataclass(frozen=True)
@@ -54,6 +54,12 @@ def _orb_tokens(orb: OrbDefinition) -> tuple[MechanicToken, ...]:
             *(_effect_token(effect) for effect in orb.evoke_effects))
 
 
+def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
+    return (MechanicToken(1), MechanicToken(2, entity_type=6),
+            MechanicToken(4, trigger=int(Trigger.POWER_STACK)),
+            *(_effect_token(effect) for effect in power.stack_effects))
+
+
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens = [_effect_token(effect)]
     if effect.card is not None:
@@ -62,6 +68,9 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     if effect.orb is not None:
         tokens.append(MechanicToken(17))
         tokens.extend(_orb_tokens(effect.orb))
+    if effect.power is not None:
+        tokens.append(MechanicToken(18))
+        tokens.extend(_power_tokens(effect.power))
     return tuple(tokens)
 
 
@@ -123,6 +132,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 *(token for effect in entity.effects for token in _nested_effect_tokens(effect)))
     if isinstance(entity, OrbDefinition):
         return _orb_tokens(entity)
+    if isinstance(entity, PowerDefinition):
+        return _power_tokens(entity)
     raise TypeError(f"unsupported entity: {type(entity)}")
 
 
@@ -135,8 +146,8 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(18, embedding_dim, padding_idx=0)
-        self.entity_embedding = nn.Embedding(6, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(19, embedding_dim, padding_idx=0)
+        self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
         self.trigger_embedding = nn.Embedding(max(Trigger) + 1, embedding_dim, padding_idx=0)
@@ -150,7 +161,8 @@ class SemanticEntityEncoder(nn.Module):
         self.output_norm = nn.LayerNorm(embedding_dim)
 
     def forward(self, entities: Entity | Sequence[Entity]) -> Tensor:
-        single = isinstance(entities, (CardDefinition, RelicDefinition, EnemyDefinition, PotionDefinition, OrbDefinition))
+        single = isinstance(entities, (CardDefinition, RelicDefinition, EnemyDefinition,
+                                       PotionDefinition, OrbDefinition, PowerDefinition))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")

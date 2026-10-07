@@ -99,6 +99,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.orb_passive_bonus += effect.amount
     elif effect.type == EffectType.GAIN_ORB_EVOKE_BONUS and effect.target == Target.SELF:
         state.orb_evoke_bonus += effect.amount
+    elif effect.type == EffectType.APPLY_POWER and effect.target == Target.SELF:
+        assert effect.power is not None
+        if effect.amount:
+            state.power_stacks[effect.power.key] = (
+                state.power_stacks.get(effect.power.key, 0) + effect.amount
+            )
+            for stack_effect in effect.power.stack_effects:
+                _resolve(state, replace(stack_effect, amount=stack_effect.amount * effect.amount))
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
