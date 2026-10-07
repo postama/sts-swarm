@@ -9,9 +9,10 @@ from .fat_gremlin import ENEMY as FAT_GREMLIN
 from .red_louse import ENEMY as RED_LOUSE, VARIANTS as RED_LOUSE_VARIANTS
 from .green_louse import ENEMY as GREEN_LOUSE, VARIANTS as GREEN_LOUSE_VARIANTS
 from .cultist import ENEMY as CULTIST
+from .spike_slime_medium import ENEMY as SPIKE_SLIME_MEDIUM, VARIANTS as SPIKE_SLIME_MEDIUM_VARIANTS
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (CULTIST, FAT_GREMLIN, JAW_WORM, SNEAKY_GREMLIN,
-                                   SPIKE_SLIME_SMALL, TORCH_HEAD,
+                                   SPIKE_SLIME_SMALL, *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
                                    *GREEN_LOUSE_VARIANTS, *RED_LOUSE_VARIANTS)
 }
