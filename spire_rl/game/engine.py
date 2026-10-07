@@ -6,7 +6,7 @@ from itertools import product
 from .actions import Action, EndTurn, PlayCard, UsePotion
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import CardDefinition, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
+from .definitions import CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
 from .rng import RNG
 from .state import GameState
 
@@ -23,7 +23,10 @@ def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -
         bonus += state.orb_type_passive_bonuses.get(orb.key, 0)
     effects = orb.evoke_effects if evoke else orb.passive_effects
     for effect in effects:
-        _resolve(state, replace(effect, amount=max(0, effect.amount + bonus)))
+        _resolve(state, replace(effect, amount=max(0, effect.amount + bonus),
+                                damage_kind=(DamageKind.THORNS
+                                             if effect.type == EffectType.DEAL_DAMAGE
+                                             else effect.damage_kind)))
 
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
@@ -69,9 +72,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             damage += state.player_strength * effect.strength_multiplier
             if card is not None:
                 damage += sum(state.card_damage_bonuses.get(tag, 0) for tag in card.tags)
-            if state.player_weak and state.enemy_vulnerable:
+        if effect.damage_kind == DamageKind.NORMAL:
+            if attack and state.player_weak and state.enemy_vulnerable:
                 pass  # The two statuses cancel for this attack.
-            elif state.player_weak:
+            elif attack and state.player_weak:
                 damage = max(0, damage - 1)
             elif state.enemy_vulnerable:
                 damage *= 2

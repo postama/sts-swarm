@@ -67,6 +67,11 @@ class Target(IntEnum):
     CHOSEN_ORB = 5
 
 
+class DamageKind(IntEnum):
+    NORMAL = 1
+    THORNS = 2
+
+
 class Trigger(IntEnum):
     TURN_START = 1
     COMBAT_START = 2
@@ -110,6 +115,7 @@ class Effect:
     x_repeat_per_energy: int = 0
     x_bonus_repeats: int = 0
     x_amount_per_energy: int = 0
+    damage_kind: DamageKind = DamageKind.NORMAL
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -122,6 +128,10 @@ class Effect:
             raise ValueError("X scaling must be nonnegative")
         if self.x_bonus_repeats and not self.x_repeat_per_energy:
             raise ValueError("X bonus requires repetition per Energy")
+        if (self.damage_kind != DamageKind.NORMAL
+                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                                      EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)):
+            raise ValueError("damage kind requires a damage effect")
         if (self.bonus_per_power_played
                 and (self.type != EffectType.DEAL_DAMAGE
                      or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):

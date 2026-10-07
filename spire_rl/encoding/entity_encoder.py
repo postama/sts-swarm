@@ -1,13 +1,13 @@
 """Shared mechanic tokens for cards and relics, with scalar magnitudes."""
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Sequence
 
 import torch
 from torch import Tensor, nn
 
-from spire_rl.game.definitions import CardDefinition, CardTag, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, Target, Trigger
+from spire_rl.game.definitions import CardDefinition, CardTag, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, Target, Trigger
 
 Entity = CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition | OrbDefinition | PowerDefinition
 
@@ -21,6 +21,7 @@ class MechanicToken:
     trigger: int = 0
     resource: int = 0
     card_tag: int = 0
+    damage_kind: int = 0
     amount: float = 0.0
     probability: float = 0.0
     strength_multiplier: float = 0.0
@@ -36,6 +37,11 @@ class MechanicToken:
 
 def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
+                         damage_kind=(int(effect.damage_kind)
+                                      if effect.type in (EffectType.DEAL_DAMAGE,
+                                                         EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                                                         EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)
+                                      else 0),
                          trigger=(int(Trigger.END_TURN) if effect.type == EffectType.GAIN_ORB_LOOP
                                   else int(Trigger.ENEMY_HIT_SURVIVE)
                                   if effect.type == EffectType.GAIN_CURL_UP
@@ -60,14 +66,19 @@ def _effect_token(effect: Effect) -> MechanicToken:
 
 
 def _orb_tokens(orb: OrbDefinition) -> tuple[MechanicToken, ...]:
+    def orb_effect_token(effect: Effect) -> MechanicToken:
+        if effect.type == EffectType.DEAL_DAMAGE:
+            effect = replace(effect, damage_kind=DamageKind.THORNS)
+        return _effect_token(effect)
+
     return (MechanicToken(1), MechanicToken(2, entity_type=5),
             *((MechanicToken(19, amount=math.log1p(orb.max_count_with_empty_slots)),)
               if orb.max_count_with_empty_slots is not None else ()),
             *((MechanicToken(21),) if not orb.loop_eligible else ()),
             MechanicToken(4, trigger=int(Trigger.ORB_PASSIVE), probability=1.0),
-            *(_effect_token(effect) for effect in orb.passive_effects),
+            *(orb_effect_token(effect) for effect in orb.passive_effects),
             MechanicToken(4, trigger=int(Trigger.ORB_EVOKE), probability=1.0),
-            *(_effect_token(effect) for effect in orb.evoke_effects))
+            *(orb_effect_token(effect) for effect in orb.evoke_effects))
 
 
 def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
@@ -185,6 +196,7 @@ class SemanticEntityEncoder(nn.Module):
         self.trigger_embedding = nn.Embedding(max(Trigger) + 1, embedding_dim, padding_idx=0)
         self.resource_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.card_tag_embedding = nn.Embedding(max(CardTag) + 1, embedding_dim, padding_idx=0)
+        self.damage_kind_embedding = nn.Embedding(max(DamageKind) + 1, embedding_dim, padding_idx=0)
         self.position_embedding = nn.Embedding(max_tokens, embedding_dim)
         self.numeric = nn.Linear(11, embedding_dim, bias=False)
         layer = nn.TransformerEncoderLayer(embedding_dim, heads, embedding_dim * 2,
@@ -203,14 +215,15 @@ class SemanticEntityEncoder(nn.Module):
         if width > self.max_tokens:
             raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
         device = self.kind_embedding.weight.device
-        categories = torch.zeros((len(batch), width, 7), dtype=torch.long, device=device)
+        categories = torch.zeros((len(batch), width, 8), dtype=torch.long, device=device)
         numbers = torch.zeros((len(batch), width, 11), dtype=torch.float32, device=device)
         padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
         for row, sequence in enumerate(sequences):
             for col, token in enumerate(sequence):
                 categories[row, col] = torch.tensor(
                     [token.kind, token.entity_type, token.effect_type,
-                     token.target, token.trigger, token.resource, token.card_tag], device=device)
+                     token.target, token.trigger, token.resource, token.card_tag,
+                     token.damage_kind], device=device)
                 numbers[row, col] = torch.tensor(
                     [token.amount, token.probability, token.strength_multiplier,
                      token.bonus_if_enemy_full_hp, token.bonus_per_strike_in_hand,
@@ -227,6 +240,7 @@ class SemanticEntityEncoder(nn.Module):
              self.trigger_embedding(categories[..., 4]) +
              self.resource_embedding(categories[..., 5]) +
              self.card_tag_embedding(categories[..., 6]) +
+             self.damage_kind_embedding(categories[..., 7]) +
              self.position_embedding(positions) + self.numeric(numbers))
         x = self.transformer(x, src_key_padding_mask=padding)
         result = self.output_norm(x[:, 0])
