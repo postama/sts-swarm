@@ -22,6 +22,8 @@ def test_curl_up_activates_after_nonlethal_hp_damage_and_blocks_next_attack():
     assert state.enemy_power_stacks == {CURL.key: 1}
     first = step(state, PlayCard(0))
     assert (first.enemy_hp, first.enemy_block, first.enemy_curl_up) == (2, 2, 0)
+    assert first.enemy_power_stacks == {}
+    assert first.enemy_curl_up_power_key is None
     second = step(first, PlayCard(0))
     assert (second.enemy_hp, second.enemy_block) == (2, 1)
     assert state.enemy_curl_up == 2

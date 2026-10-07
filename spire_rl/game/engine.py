@@ -67,6 +67,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if (attack or thorn_damage) and 0 < lost_hp < state.enemy_hp + lost_hp and state.enemy_curl_up:
             state.enemy_block += state.enemy_curl_up
             state.enemy_curl_up = 0
+            if state.enemy_curl_up_power_key is not None:
+                state.enemy_power_stacks.pop(state.enemy_curl_up_power_key, None)
+                state.enemy_curl_up_power_key = None
     elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
         incoming = effect.amount
         if attack:
@@ -141,6 +144,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             stacks[effect.power.key] = (
                 stacks.get(effect.power.key, 0) + effect.amount
             )
+            if effect.target == Target.ENEMY and any(
+                nested.type == EffectType.GAIN_CURL_UP for nested in effect.power.stack_effects
+            ):
+                state.enemy_curl_up_power_key = effect.power.key
             for stack_effect in effect.power.stack_effects:
                 _resolve(state, replace(stack_effect, amount=stack_effect.amount * effect.amount))
     elif effect.type == EffectType.GAIN_CURL_UP and effect.target == Target.ENEMY:

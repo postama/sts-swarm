@@ -62,6 +62,7 @@ class GameState:
     orb_loops: list[int] = field(default_factory=list)
     enemy_curl_up: int = 0
     enemy_power_stacks: dict[str, int] = field(default_factory=dict)
+    enemy_curl_up_power_key: str | None = None
 
     @property
     def terminal(self) -> bool:
@@ -105,4 +106,5 @@ class GameState:
             self.orb_loops.copy(),
             self.enemy_curl_up,
             self.enemy_power_stacks.copy(),
+            self.enemy_curl_up_power_key,
         )
