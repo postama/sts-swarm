@@ -14,6 +14,8 @@ class IllegalAction(ValueError):
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None) -> None:
+    if len(state.orbs) < effect.min_orbs:
+        return
     if (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         for _ in range(state.attacks_played_this_turn):

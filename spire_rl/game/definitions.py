@@ -83,10 +83,13 @@ class Effect:
     bonus_per_strike_in_hand: int = 0
     required_card_tag: CardTag | None = None
     bonus_if_last_discard_cost_zero: int = 0
+    min_orbs: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if self.min_orbs < 0:
+            raise ValueError("minimum orb count must be nonnegative")
         if (self.type == EffectType.ADD_TO_DISCARD) != (self.card is not None):
             raise ValueError("generated card is required only for add-to-discard effects")
         if (self.type == EffectType.CHANNEL_ORB) != (self.orb is not None):
