@@ -32,6 +32,8 @@ def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
              orb_index: int | None = None, x_energy: int | None = None) -> None:
+    if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
+        return
     if effect.x_repeat_per_energy:
         if x_energy is None:
             raise ValueError("X repetition requires chosen Energy")

@@ -118,6 +118,7 @@ class Effect:
     x_bonus_repeats: int = 0
     x_amount_per_energy: int = 0
     damage_kind: DamageKind = DamageKind.NORMAL
+    max_hand_size: int | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -130,6 +131,8 @@ class Effect:
             raise ValueError("X scaling must be nonnegative")
         if self.x_bonus_repeats and not self.x_repeat_per_energy:
             raise ValueError("X bonus requires repetition per Energy")
+        if self.max_hand_size is not None and self.max_hand_size < 0:
+            raise ValueError("maximum hand size must be nonnegative")
         if (self.damage_kind != DamageKind.NORMAL
                 and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                       EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)):
