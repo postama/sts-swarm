@@ -49,5 +49,22 @@ def test_all_orb_operations_encode_resource_relationships_and_evoke_choice():
     assert any(token.kind == 20 for token in mechanic_tokens(removal))
     assert any(token.effect_type == EffectType.GAIN_ENERGY for token in mechanic_tokens(removal))
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(evoking).shape == (16,)
+    assert Effect(EffectType.EVOKE_ALL_ORBS, 0, Target.SELF).per_orb_effects == ()
     with pytest.raises(ValueError):
-        Effect(EffectType.EVOKE_ALL_ORBS, 0, Target.SELF)
+        Effect(EffectType.EVOKE_ALL_ORBS, 1, Target.SELF)
+    with pytest.raises(ValueError):
+        Effect(EffectType.REMOVE_ALL_ORBS, 0, Target.ENEMY)
+
+
+def test_plain_remove_all_orbs_has_no_evoke_or_per_orb_effects():
+    card = CardDefinition("plain-removal", 0, (
+        Effect(EffectType.REMOVE_ALL_ORBS, 0, Target.SELF),))
+    state = new_game(deck=(card.key,), cards={card.key: card}, hand_size=1)
+    state.orbs = [LIGHTNING, FROST]
+    result = step(state, PlayCard(0))
+    assert result.orbs == []
+    assert result.enemy_hp == state.enemy_hp
+    assert result.energy == state.energy
+    tokens = mechanic_tokens(card)
+    assert any(token.effect_type == EffectType.REMOVE_ALL_ORBS for token in tokens)
+    assert not any(token.kind == 20 for token in tokens)

@@ -326,8 +326,8 @@ class Effect:
             raise ValueError("recurse must evoke its orb exactly once")
         all_orb_types = (EffectType.REMOVE_ALL_ORBS, EffectType.EVOKE_ALL_ORBS)
         if self.type in all_orb_types:
-            if self.target != Target.SELF or self.amount != 0 or not self.per_orb_effects:
-                raise ValueError("all-orb effects require per-orb effects and self target")
+            if self.target != Target.SELF or self.amount != 0:
+                raise ValueError("all-orb effects require zero amount and self target")
             if any(nested.type in all_orb_types for nested in self.per_orb_effects):
                 raise ValueError("all-orb effects cannot nest")
         elif self.per_orb_effects:
