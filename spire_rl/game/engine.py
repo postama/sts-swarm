@@ -478,6 +478,7 @@ def _start_turn(state: GameState) -> None:
     if state.turn == 1:
         _trigger(state, Trigger.FIRST_TURN_START)
     _draw(state, state.hand_size + state.extra_draw_per_turn)
+    _trigger(state, Trigger.TURN_START_AFTER_DRAW)
     state.enemy_poison = min(30, state.enemy_poison + state.noxious_fumes_single
                              + state.noxious_fumes_area)
     _choose_enemy_move(state)
