@@ -143,6 +143,7 @@ class Effect:
     min_enemy_roll: int | None = None
     bonus_per_orb: int = 0
     extra_orb_hits: int = 0
+    max_attacks_in_hand: int | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -163,6 +164,8 @@ class Effect:
             raise ValueError("X bonus requires repetition per Energy")
         if self.max_hand_size is not None and self.max_hand_size < 0:
             raise ValueError("maximum hand size must be nonnegative")
+        if self.max_attacks_in_hand is not None and self.max_attacks_in_hand < 0:
+            raise ValueError("maximum Attacks in hand must be nonnegative")
         if self.max_enemy_roll is not None and not 1 <= self.max_enemy_roll <= 6:
             raise ValueError("maximum enemy die roll must be in 1..6")
         if self.min_enemy_roll is not None and not 1 <= self.min_enemy_roll <= 6:

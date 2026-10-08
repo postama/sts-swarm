@@ -68,6 +68,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              fixed_damage: int | None = None) -> None:
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
         return
+    if (effect.max_attacks_in_hand is not None
+            and sum(state.cards[key].is_attack for key in state.hand)
+            > effect.max_attacks_in_hand):
+        return
     if (effect.max_enemy_roll is not None
             and (state.enemy_roll == 0 or state.enemy_roll > effect.max_enemy_roll)):
         return
