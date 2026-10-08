@@ -74,6 +74,7 @@ class EffectType(IntEnum):
     MOVE_TOP_DISCARD_IF_COST_TO_HAND = 65
     SET_HP_LOSS_CAP = 66
     CLEAR_HP_LOSS_CAP = 67
+    DRAW_TO_HAND_SIZE = 68
 
 
 class Target(IntEnum):
@@ -119,6 +120,7 @@ class Resource(IntEnum):
     TURN_NUMBER = 7
     ENEMY_HP = 8
     PLAYER_HP = 9
+    HAND_CARDS = 10
 
 
 class CardTag(IntEnum):
@@ -257,6 +259,8 @@ class Effect:
             raise ValueError("exhaust-pile draw must target self")
         if self.type == EffectType.DRAW_PER_ORB_TYPE and self.target != Target.SELF:
             raise ValueError("Orb-type draw must target self")
+        if self.type == EffectType.DRAW_TO_HAND_SIZE and self.target != Target.SELF:
+            raise ValueError("draw-to-hand-size must target self")
         if self.type == EffectType.EXHAUST_HAND and self.target != Target.SELF:
             raise ValueError("hand exhaust must target self")
         if self.type == EffectType.EXHAUST_NON_ATTACK_HAND and self.target != Target.SELF:
