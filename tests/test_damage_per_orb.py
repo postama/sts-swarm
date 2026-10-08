@@ -24,16 +24,18 @@ def test_orb_hits_count_matching_orbs_plus_extra_and_respect_block():
     assert result.enemy_block == 0
 
 
-def test_zero_orb_hits_preserve_enemy_vulnerable():
+def test_zero_orb_hits_still_consume_attack_statuses():
     attack = CardDefinition("zero-orb-hits", 1, (
         Effect(EffectType.DEAL_DAMAGE_PER_ORB, 2, Target.ENEMY),
     ))
     state = new_game(deck=(attack.key,), cards={attack.key: attack}, hand_size=1)
     state.hand = [attack.key]
     state.enemy_vulnerable = 1
+    state.player_weak = 1
     result = step(state, PlayCard(0))
     assert result.enemy_hp == state.enemy_hp
-    assert result.enemy_vulnerable == 1
+    assert result.enemy_vulnerable == 0
+    assert result.player_weak == 0
 
 
 def test_orb_hit_damage_is_snapshotted_before_other_effects():

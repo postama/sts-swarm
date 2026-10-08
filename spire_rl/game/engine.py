@@ -577,13 +577,7 @@ def step(state: GameState, action: Action) -> GameState:
                                                   EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
                                                   EffectType.DEAL_DAMAGE_PER_ORB)
                     and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
-                    and result.enemy_vulnerable
-                    and (effect.type != EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED
-                         or result.last_hand_exhaust_count > 0)
-                    and (effect.type != EffectType.DEAL_DAMAGE_PER_ORB
-                         or _orb_hit_count(result, effect) > 0)
-                    and (effect.type != EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
-                         or result.attacks_played_this_turn > 0)):
+                    and result.enemy_vulnerable):
                 vulnerable_used = True
             _resolve(result, effect, attack=card.is_attack, card_effect=True, card=card,
                      orb_index=action.orb_index, x_energy=action.x_energy,
