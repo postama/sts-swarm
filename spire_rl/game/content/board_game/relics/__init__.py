@@ -18,6 +18,7 @@ from .incense_burner import RELIC as INCENSE_BURNER
 from .lantern import RELIC as LANTERN
 from .loaded_die import RELIC as LOADED_DIE
 from .mutagenic_strength import RELIC as MUTAGENIC_STRENGTH
+from .nilrys_codex import RELIC as NILRYS_CODEX
 from .orichalcum import RELIC as ORICHALCUM
 from .pocketwatch import RELIC as POCKETWATCH
 from .ring_of_the_serpent import RELIC as RING_OF_THE_SERPENT
@@ -33,7 +34,7 @@ RELICS: dict[str, RelicDefinition] = {
                                    CRACKED_CORE, DEAD_BRANCH,
                                    BURNING_BLOOD, CAPTAINS_WHEEL, FROZEN_CORE,
                                    GAMBLING_CHIP, HORN_CLEAT, INCENSE_BURNER, LANTERN, LOADED_DIE,
-                                   MUTAGENIC_STRENGTH, ORICHALCUM,
+                                   MUTAGENIC_STRENGTH, NILRYS_CODEX, ORICHALCUM,
                                    POCKETWATCH, RING_OF_THE_SERPENT, SNAKE_RING, STRIKE_DUMMY,
                                    THE_ABACUS, TOOLBOX, TUNGSTEN_ROD)
 }
