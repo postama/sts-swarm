@@ -34,6 +34,7 @@ from .strike_dummy import RELIC as STRIKE_DUMMY
 from .stone_calendar import RELIC as STONE_CALENDAR
 from .sundial import RELIC as SUNDIAL
 from .the_abacus import RELIC as THE_ABACUS
+from .the_boot import RELIC as THE_BOOT
 from .toolbox import RELIC as TOOLBOX
 from .tungsten_rod import RELIC as TUNGSTEN_ROD
 from .vajra import RELIC as VAJRA
@@ -51,5 +52,5 @@ RELICS: dict[str, RelicDefinition] = {
                                    POCKETWATCH, RING_OF_THE_SERPENT, SNAKE_RING, SNECKO_EYE,
                                    STRIKE_DUMMY,
                                    STONE_CALENDAR, SUNDIAL,
-                                   THE_ABACUS, TOOLBOX, TUNGSTEN_ROD, VAJRA)
+                                   THE_ABACUS, THE_BOOT, TOOLBOX, TUNGSTEN_ROD, VAJRA)
 }
