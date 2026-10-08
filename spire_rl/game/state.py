@@ -70,6 +70,7 @@ class GameState:
     last_hand_exhaust_count: int = 0
     player_hp_loss_cap_remaining: int | None = None
     die_roll_locked: bool = True
+    initial_die_roll: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -121,4 +122,5 @@ class GameState:
             self.last_hand_exhaust_count,
             self.player_hp_loss_cap_remaining,
             self.die_roll_locked,
+            self.initial_die_roll,
         )

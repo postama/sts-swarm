@@ -54,7 +54,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          resource=(int(Resource.ENERGY)
                                    if effect.type == EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY
                                    else int(Resource.DIE_ROLL)
-                                   if effect.type == EffectType.REROLL_DIE
+                                   if effect.type in (EffectType.REROLL_DIE,
+                                                      EffectType.SELECT_DIE_ROLL)
                                    else int(Resource.HAND_CARDS)
                                    if effect.type in (EffectType.DRAW_TO_HAND_SIZE,
                                                       EffectType.DISCARD_HAND_AND_DRAW)
@@ -281,6 +282,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         return tuple(tokens)
     if isinstance(entity, PotionDefinition):
         return (MechanicToken(1), MechanicToken(2, entity_type=4),
+                *((MechanicToken(4, trigger=int(Trigger.DIE_MODIFY)),)
+                  if any(effect.type == EffectType.SELECT_DIE_ROLL
+                         for effect in entity.effects) else ()),
                 *(token for effect in entity.effects for token in _nested_effect_tokens(effect)))
     if isinstance(entity, OrbDefinition):
         return _orb_tokens(entity)

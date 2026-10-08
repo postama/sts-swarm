@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, product
 
-from .actions import Action, EndTurn, LockDieRoll, PlayCard, UsePotion, UseRelic
+from .actions import Action, EndTurn, LockDieRoll, PlayCard, SelectDieRoll, UsePotion, UseRelic
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
@@ -282,6 +282,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if state.die_roll_locked:
             raise ValueError("die can only be rerolled before lock")
         _choose_enemy_move(state)
+        state.initial_die_roll = state.enemy_roll
     elif effect.type == EffectType.DISCARD_HAND_AND_DRAW and effect.target == Target.SELF:
         discarded = len(state.hand)
         state.discard_pile.extend(state.hand)
@@ -452,23 +453,17 @@ def _draw(state: GameState, count: int) -> None:
             _resolve(state, effect, card=card)
 
 
-def _choose_enemy_move(state: GameState) -> None:
+def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
+    state.enemy_roll = roll
     enemy = state.enemy_definition
-    needs_die = any(triggered.trigger == Trigger.DIE_LOCK
-                    for relic in state.relics for triggered in relic.triggered_effects) or any(
-                        effect.type == EffectType.REROLL_DIE
-                        for relic in state.relics for effect in relic.active_effects)
     if enemy is None or not (enemy.moves or enemy.scripted_moves):
-        state.enemy_roll = int(state.rng.random() * 6) + 1 if needs_die else 0
         return
     if enemy.scripted_moves:
-        state.enemy_roll = int(state.rng.random() * 6) + 1 if needs_die else 0
         state.enemy_move_index = min(state.enemy_turns_taken, len(enemy.scripted_moves) - 1)
         move = enemy.scripted_moves[state.enemy_move_index]
     else:
-        state.enemy_roll = int(state.rng.random() * 6) + 1
         state.enemy_move_index = next(
-            index for index, move in enumerate(enemy.moves) if state.enemy_roll in move.rolls
+            index for index, move in enumerate(enemy.moves) if roll in move.rolls
         )
         move = enemy.moves[state.enemy_move_index]
     state.enemy_attack = sum(
@@ -476,6 +471,19 @@ def _choose_enemy_move(state: GameState) -> None:
         for effect in move.effects
         if effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
     )
+
+
+def _choose_enemy_move(state: GameState) -> None:
+    enemy = state.enemy_definition
+    needs_die = any(triggered.trigger == Trigger.DIE_LOCK
+                    for relic in state.relics for triggered in relic.triggered_effects) or any(
+                        effect.type == EffectType.REROLL_DIE
+                        for relic in state.relics for effect in relic.active_effects) or any(
+                            effect.type == EffectType.SELECT_DIE_ROLL
+                            for potion in state.potions for effect in potion.effects)
+    roll = (int(state.rng.random() * 6) + 1
+            if needs_die or (enemy is not None and enemy.moves) else 0)
+    _set_enemy_move_for_roll(state, roll)
 
 
 def _start_turn(state: GameState) -> None:
@@ -495,11 +503,13 @@ def _start_turn(state: GameState) -> None:
     state.enemy_poison = min(30, state.enemy_poison + state.noxious_fumes_single
                              + state.noxious_fumes_area)
     _choose_enemy_move(state)
+    state.initial_die_roll = state.enemy_roll
     state.die_roll_locked = not any(
         state.relic_uses[index] < relic.active_uses_per_combat
         and any(effect.type == EffectType.REROLL_DIE for effect in relic.active_effects)
         for index, relic in enumerate(state.relics)
-    )
+    ) and not any(effect.type == EffectType.SELECT_DIE_ROLL
+                  for potion in state.potions for effect in potion.effects)
     if state.die_roll_locked:
         _trigger(state, Trigger.DIE_LOCK)
 
@@ -557,7 +567,11 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                           and relic.active_effects
                           and all(effect.type == EffectType.REROLL_DIE
                                   for effect in relic.active_effects))
-        return modifiers + (LockDieRoll(),)
+        selectors = (tuple(SelectDieRoll(roll) for roll in range(1, 7))
+                     if any(effect.type == EffectType.SELECT_DIE_ROLL
+                            for potion in state.potions for effect in potion.effects)
+                     else ())
+        return modifiers + selectors + (LockDieRoll(),)
     playable = []
     for i, key in enumerate(state.hand):
         card = state.cards[key]
@@ -602,6 +616,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                           product(loop_slots, repeat=len(state.orb_loops)))
     potion_actions = tuple(UsePotion(index, indices, discard_index)
                            for index, potion in enumerate(state.potions)
+                           if not any(effect.type == EffectType.SELECT_DIE_ROLL
+                                      for effect in potion.effects)
                            for indices in _hand_choices(potion.effects, len(state.hand))
                            for discard_index in _discard_choices(potion.effects,
                                                                  len(state.discard_pile)))
@@ -641,7 +657,15 @@ def step(state: GameState, action: Action) -> GameState:
     result.last_hand_exhaust_count = 0
     if isinstance(action, LockDieRoll):
         result.die_roll_locked = True
+        if result.enemy_roll != result.initial_die_roll:
+            potion_index = next((index for index, potion in enumerate(result.potions)
+                                 if any(effect.type == EffectType.SELECT_DIE_ROLL
+                                        for effect in potion.effects)), None)
+            if potion_index is not None:
+                result.potions.pop(potion_index)
         _trigger(result, Trigger.DIE_LOCK)
+    elif isinstance(action, SelectDieRoll):
+        _set_enemy_move_for_roll(result, action.roll)
     elif isinstance(action, PlayCard):
         key = result.hand.pop(action.hand_index)
         card = result.cards[key]

@@ -34,4 +34,9 @@ class LockDieRoll:
     pass
 
 
-Action = PlayCard | UsePotion | UseRelic | EndTurn | LockDieRoll
+@dataclass(frozen=True, slots=True)
+class SelectDieRoll:
+    roll: int
+
+
+Action = PlayCard | UsePotion | UseRelic | EndTurn | LockDieRoll | SelectDieRoll

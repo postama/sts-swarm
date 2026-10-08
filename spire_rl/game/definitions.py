@@ -77,6 +77,7 @@ class EffectType(IntEnum):
     DRAW_TO_HAND_SIZE = 68
     DISCARD_HAND_AND_DRAW = 69
     REROLL_DIE = 70
+    SELECT_DIE_ROLL = 71
 
 
 class Target(IntEnum):
@@ -267,9 +268,9 @@ class Effect:
             raise ValueError("Orb-type draw must target self")
         if self.type == EffectType.DRAW_TO_HAND_SIZE and self.target != Target.SELF:
             raise ValueError("draw-to-hand-size must target self")
-        if (self.type == EffectType.REROLL_DIE
+        if (self.type in (EffectType.REROLL_DIE, EffectType.SELECT_DIE_ROLL)
                 and (self.target != Target.SELF or self.amount != 0)):
-            raise ValueError("die reroll requires zero amount and self target")
+            raise ValueError("die modification requires zero amount and self target")
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")
@@ -457,6 +458,9 @@ class PotionDefinition:
     effects: tuple[Effect, ...]
 
     def __post_init__(self) -> None:
+        if (any(effect.type == EffectType.SELECT_DIE_ROLL for effect in self.effects)
+                and len(self.effects) != 1):
+            raise ValueError("die-selection potion must contain only the die-selection effect")
         choices = [effect for effect in self.effects
                    if effect.type == EffectType.EXHAUST_CHOSEN_CARDS]
         if len(choices) > 1 or (choices and self.effects[0] is not choices[0]):
