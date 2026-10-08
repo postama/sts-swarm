@@ -99,6 +99,7 @@ from .recursion import CARD as RECURSION
 from .regret import CARD as REGRET
 from .rupture import CARD as RUPTURE
 from .seeing_red import CARD as SEEING_RED
+from .sentinel import CARD as SENTINEL
 from .shame import CARD as SHAME
 from .shockwave import CARD as SHOCKWAVE
 from .shiv_surrogate import CARD as SHIV_SURROGATE
@@ -149,7 +150,7 @@ CARDS: dict[str, CardDefinition] = {
         OFFERING, OVERCLOCK, PAIN, PANACEA, PERFECTED_STRIKE, PIERCING_WAIL,
         POMMEL_STRIKE, POISONED_STAB, PREDATOR, POWER_THROUGH, PROTECT, RAGE,
         RECURSION, REGRET, REINFORCED_BODY, RUPTURE,
-        SEEING_RED, SHAME, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF,
+        SEEING_RED, SENTINEL, SHAME, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF,
         SKIM, SKEWER, SLIMED,
         STEAM_BARRIER, STATIC_DISCHARGE, STRIKE_BLUE,
         STRIKE_GREEN,
