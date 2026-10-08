@@ -65,6 +65,7 @@ class EffectType(IntEnum):
     DEAL_DAMAGE_PER_HAND_EXHAUSTED = 56
     EXHAUST_NON_ATTACK_HAND = 57
     GAIN_BLOCK_PER_HAND_EXHAUSTED = 58
+    DEAL_DAMAGE_EQUAL_EXHAUST_PILE = 59
 
 
 class Target(IntEnum):
@@ -154,7 +155,8 @@ class Effect:
         if (self.damage_kind != DamageKind.NORMAL
                 and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                       EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
-                                      EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED)):
+                                      EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+                                      EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)):
             raise ValueError("damage kind requires a damage effect")
         if (self.bonus_per_power_played
                 and (self.type != EffectType.DEAL_DAMAGE
@@ -192,6 +194,9 @@ class Effect:
         if (self.type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED
                 and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
             raise ValueError("exhaust-scaled damage must target enemies")
+        if (self.type == EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE
+                and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
+            raise ValueError("Exhaust-pile damage must target enemies")
         if (self.snapshot_before_effects and self.type not in
                 (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                  EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED)):
@@ -207,7 +212,8 @@ class Effect:
             raise ValueError("strength multiplier must be positive")
         if (self.strength_multiplier != 1
                 and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
-                                      EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)):
+                                      EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
+                                      EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)):
             raise ValueError("strength multiplier requires attack damage")
         if self.bonus_if_enemy_full_hp < 0:
             raise ValueError("full-HP bonus must be nonnegative")
@@ -320,7 +326,8 @@ class CardDefinition:
     def is_attack(self) -> bool:
         return any(effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                    EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
-                                   EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED)
+                                   EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+                                   EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
                    and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                    for effect in self.effects)
 

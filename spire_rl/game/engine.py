@@ -17,7 +17,9 @@ class IllegalAction(ValueError):
 
 def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
                      card: CardDefinition | None) -> int:
-    damage = state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else effect.amount
+    damage = (state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else
+              len(state.exhaust_pile) + effect.amount
+              if effect.type == EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE else effect.amount)
     if state.enemy_hp == state.enemy_max_hp:
         damage += effect.bonus_if_enemy_full_hp
     if state.discard_pile and state.cards[state.discard_pile[-1]].cost == 0:
@@ -94,7 +96,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
                                    strength_multiplier=effect.strength_multiplier),
                      attack=attack, card=card)
-    elif (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
+    elif (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                          EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         damage = (fixed_damage if fixed_damage is not None else
                   _outgoing_damage(state, effect, attack=attack, card=card))
@@ -538,7 +541,8 @@ def step(state: GameState, action: Action) -> GameState:
         for index, effect in enumerate(card.effects):
             if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                                   EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
-                                                  EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED)
+                                                  EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+                                                  EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
                     and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                     and result.enemy_vulnerable):
                 vulnerable_used = True
