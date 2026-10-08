@@ -44,11 +44,14 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY
                                    else int(Resource.EXHAUST_PILE_CARDS)
                                    if effect.type == EffectType.DRAW_PER_EXHAUST_CARD
+                                   else int(Resource.HAND_CARDS_EXHAUSTED)
+                                   if effect.type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED
                                    else 0),
                          damage_kind=(int(effect.damage_kind)
                                       if effect.type in (EffectType.DEAL_DAMAGE,
                                                          EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
-                                                         EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)
+                                                         EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
+                                                         EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED)
                                       else 0),
                          trigger=(int(Trigger.END_TURN) if effect.type == EffectType.GAIN_ORB_LOOP
                                   else int(Trigger.ENEMY_HIT_SURVIVE)
@@ -60,7 +63,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          strength_multiplier=(math.log1p(effect.strength_multiplier)
                                               if effect.type in (EffectType.DEAL_DAMAGE,
                                                                  EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
-                                                                 EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)
+                                                                 EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
+                                                                 EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED)
                                               else 0.0),
                          bonus_if_enemy_full_hp=math.log1p(effect.bonus_if_enemy_full_hp),
                          bonus_per_strike_in_hand=math.log1p(effect.bonus_per_strike_in_hand),

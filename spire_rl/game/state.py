@@ -67,6 +67,7 @@ class GameState:
     enemy_turns_taken: int = 0
     player_power_definitions: dict[str, PowerDefinition] = field(default_factory=dict)
     relic_uses: list[int] = field(default_factory=list)
+    last_hand_exhaust_count: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -115,4 +116,5 @@ class GameState:
             self.enemy_turns_taken,
             self.player_power_definitions.copy(),
             self.relic_uses.copy(),
+            self.last_hand_exhaust_count,
         )

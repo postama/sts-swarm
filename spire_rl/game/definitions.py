@@ -61,6 +61,8 @@ class EffectType(IntEnum):
     EXHAUST_DRAWN_CARD_IF_ENERGY = 52
     EXHAUST_CHOSEN_CARDS = 53
     DRAW_PER_EXHAUST_CARD = 54
+    EXHAUST_HAND = 55
+    DEAL_DAMAGE_PER_HAND_EXHAUSTED = 56
 
 
 class Target(IntEnum):
@@ -99,6 +101,7 @@ class Trigger(IntEnum):
 class Resource(IntEnum):
     ENERGY = 1
     EXHAUST_PILE_CARDS = 2
+    HAND_CARDS_EXHAUSTED = 3
 
 
 class CardTag(IntEnum):
@@ -147,7 +150,8 @@ class Effect:
             raise ValueError("invalid minimum chosen-card count")
         if (self.damage_kind != DamageKind.NORMAL
                 and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
-                                      EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)):
+                                      EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
+                                      EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED)):
             raise ValueError("damage kind requires a damage effect")
         if (self.bonus_per_power_played
                 and (self.type != EffectType.DEAL_DAMAGE
@@ -176,6 +180,11 @@ class Effect:
             raise ValueError("chosen-card exhaust requires a positive self target count")
         if self.type == EffectType.DRAW_PER_EXHAUST_CARD and self.target != Target.SELF:
             raise ValueError("exhaust-pile draw must target self")
+        if self.type == EffectType.EXHAUST_HAND and self.target != Target.SELF:
+            raise ValueError("hand exhaust must target self")
+        if (self.type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED
+                and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
+            raise ValueError("exhaust-scaled damage must target enemies")
         if self.type == EffectType.GAIN_RITUAL and self.target != Target.ENEMY:
             raise ValueError("Ritual requires an enemy target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
@@ -299,7 +308,8 @@ class CardDefinition:
     @property
     def is_attack(self) -> bool:
         return any(effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
-                                   EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)
+                                   EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
+                                   EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED)
                    and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                    for effect in self.effects)
 

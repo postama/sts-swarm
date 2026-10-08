@@ -52,7 +52,16 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                          x_amount_per_energy=0)
     if len(state.orbs) < effect.min_orbs:
         return
-    if (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
+    if (effect.type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED
+            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
+        for _ in range(state.last_hand_exhaust_count):
+            if state.enemy_hp <= 0:
+                break
+            _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
+                                   strength_multiplier=effect.strength_multiplier,
+                                   damage_kind=effect.damage_kind),
+                     attack=attack, card=card)
+    elif (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         for _ in range(state.attacks_played_this_turn):
             if state.enemy_hp <= 0:
@@ -225,6 +234,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         keys = [state.hand[index] for index in chosen_hand_indices]
         for index in reversed(chosen_hand_indices):
             state.hand.pop(index)
+        for key in keys:
+            _exhaust_card(state, key)
+    elif effect.type == EffectType.EXHAUST_HAND and effect.target == Target.SELF:
+        keys = state.hand.copy()
+        state.hand.clear()
+        state.last_hand_exhaust_count = len(keys)
         for key in keys:
             _exhaust_card(state, key)
     elif effect.type == EffectType.LOSE_HP and effect.target == Target.SELF:
@@ -486,6 +501,7 @@ def step(state: GameState, action: Action) -> GameState:
     if action not in legal_actions(state):
         raise IllegalAction(f"illegal action: {action}")
     result = state.clone()
+    result.last_hand_exhaust_count = 0
     if isinstance(action, PlayCard):
         key = result.hand.pop(action.hand_index)
         card = result.cards[key]
@@ -496,7 +512,8 @@ def step(state: GameState, action: Action) -> GameState:
         vulnerable_used = False
         for effect in card.effects:
             if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
-                                                  EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)
+                                                  EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
+                                                  EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED)
                     and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                     and result.enemy_vulnerable):
                 vulnerable_used = True
