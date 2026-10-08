@@ -41,3 +41,13 @@ def test_die_lock_relic_encoder_marks_roll_and_timing():
     effect = next(t for t in tokens if t.effect_type == EffectType.GAIN_BLOCK)
     assert effect.enemy_roll_condition == 1
     assert effect.min_enemy_roll == effect.max_enemy_roll
+
+
+def test_guaranteed_relic_trigger_does_not_shift_next_die_roll():
+    other = RelicDefinition("another-die-three-block", DIE_RELIC.triggered_effects)
+    one = new_game(seed=4, deck=(), relics=(DIE_RELIC,), enemy_attack=0)
+    two = new_game(seed=4, deck=(), relics=(DIE_RELIC, other), enemy_attack=0)
+    assert one.enemy_roll == two.enemy_roll
+    one = step(one, EndTurn())
+    two = step(two, EndTurn())
+    assert one.enemy_roll == two.enemy_roll
