@@ -256,6 +256,7 @@ class CardDefinition:
     rebound: bool = False
     upgrade: CardDefinition | None = None
     playable: bool = True
+    attack_only_hand: bool = False
     ethereal: bool = False
     purge_on_exhaust: bool = False
     end_turn_effects: tuple[Effect, ...] = ()
