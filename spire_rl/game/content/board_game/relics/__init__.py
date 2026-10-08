@@ -12,6 +12,7 @@ from .dead_branch import RELIC as DEAD_BRANCH
 from .burning_blood import RELIC as BURNING_BLOOD
 from .captains_wheel import RELIC as CAPTAINS_WHEEL
 from .frozen_core import RELIC as FROZEN_CORE
+from .incense_burner import RELIC as INCENSE_BURNER
 from .lantern import RELIC as LANTERN
 from .mutagenic_strength import RELIC as MUTAGENIC_STRENGTH
 from .orichalcum import RELIC as ORICHALCUM
@@ -25,6 +26,6 @@ RELICS: dict[str, RelicDefinition] = {
                                    BLACK_BLOOD, BLUE_CANDLE, BLOOD_VIAL,
                                    CRACKED_CORE, DEAD_BRANCH,
                                    BURNING_BLOOD, CAPTAINS_WHEEL, FROZEN_CORE,
-                                   LANTERN, MUTAGENIC_STRENGTH, ORICHALCUM,
+                                   INCENSE_BURNER, LANTERN, MUTAGENIC_STRENGTH, ORICHALCUM,
                                    POCKETWATCH, RING_OF_THE_SERPENT, SNAKE_RING, STRIKE_DUMMY)
 }
