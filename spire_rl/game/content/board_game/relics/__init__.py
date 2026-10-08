@@ -22,6 +22,7 @@ from .pocketwatch import RELIC as POCKETWATCH
 from .ring_of_the_serpent import RELIC as RING_OF_THE_SERPENT
 from .snake_ring import RELIC as SNAKE_RING
 from .strike_dummy import RELIC as STRIKE_DUMMY
+from .the_abacus import RELIC as THE_ABACUS
 from .tungsten_rod import RELIC as TUNGSTEN_ROD
 
 RELICS: dict[str, RelicDefinition] = {
@@ -32,5 +33,5 @@ RELICS: dict[str, RelicDefinition] = {
                                    GAMBLING_CHIP, HORN_CLEAT, INCENSE_BURNER, LANTERN,
                                    MUTAGENIC_STRENGTH, ORICHALCUM,
                                    POCKETWATCH, RING_OF_THE_SERPENT, SNAKE_RING, STRIKE_DUMMY,
-                                   TUNGSTEN_ROD)
+                                   THE_ABACUS, TUNGSTEN_ROD)
 }
