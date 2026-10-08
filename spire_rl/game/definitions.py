@@ -59,6 +59,7 @@ class EffectType(IntEnum):
     ADD_TO_DRAW_TOP = 50
     LOSE_BLOCK = 51
     EXHAUST_DRAWN_CARD_IF_ENERGY = 52
+    EXHAUST_CHOSEN_CARDS = 53
 
 
 class Target(IntEnum):
@@ -91,6 +92,7 @@ class Trigger(IntEnum):
     CARD_EXHAUST = 14
     CARD_DRAW = 15
     POWER_CARD_PLAYED = 16
+    RELIC_ACTIVATE = 17
 
 
 class Resource(IntEnum):
@@ -162,6 +164,9 @@ class Effect:
         if (self.type == EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY
                 and self.target != Target.SELF):
             raise ValueError("drawn-card exhaust must target self")
+        if (self.type == EffectType.EXHAUST_CHOSEN_CARDS
+                and (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("chosen-card exhaust requires a positive self target count")
         if self.type == EffectType.GAIN_RITUAL and self.target != Target.ENEMY:
             raise ValueError("Ritual requires an enemy target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
@@ -294,6 +299,18 @@ class RelicDefinition:
     key: str
     triggered_effects: tuple[TriggeredEffect, ...]
     passive_effects: tuple[Effect, ...] = ()
+    active_effects: tuple[Effect, ...] = ()
+    active_uses_per_combat: int = 0
+
+    def __post_init__(self) -> None:
+        if (self.active_uses_per_combat > 0) != bool(self.active_effects):
+            raise ValueError("active relic effects and use limit must be defined together")
+        if self.active_uses_per_combat < 0:
+            raise ValueError("active relic use limit must be nonnegative")
+        choices = [effect for effect in self.active_effects
+                   if effect.type == EffectType.EXHAUST_CHOSEN_CARDS]
+        if len(choices) > 1 or (choices and self.active_effects[0] is not choices[0]):
+            raise ValueError("chosen-card exhaust must be the first active effect")
 
 
 @dataclass(frozen=True, slots=True)

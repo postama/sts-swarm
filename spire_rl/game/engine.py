@@ -1,9 +1,9 @@
 """Pure step API: actions return a new state and never alter their input."""
 
 from dataclasses import replace
-from itertools import product
+from itertools import combinations, product
 
-from .actions import Action, EndTurn, PlayCard, UsePotion
+from .actions import Action, EndTurn, PlayCard, UsePotion, UseRelic
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
@@ -31,7 +31,8 @@ def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
-             orb_index: int | None = None, x_energy: int | None = None) -> None:
+             orb_index: int | None = None, x_energy: int | None = None,
+             chosen_hand_indices: tuple[int, ...] | None = None) -> None:
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
         return
     if effect.x_repeat_per_energy:
@@ -216,6 +217,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.energy -= effect.amount
             state.hand.remove(card.key)
             _exhaust_card(state, card.key)
+    elif effect.type == EffectType.EXHAUST_CHOSEN_CARDS and effect.target == Target.SELF:
+        if chosen_hand_indices is None:
+            raise ValueError("chosen-card exhaust requires hand choices")
+        keys = [state.hand[index] for index in chosen_hand_indices]
+        for index in reversed(chosen_hand_indices):
+            state.hand.pop(index)
+        for key in keys:
+            _exhaust_card(state, key)
     elif effect.type == EffectType.LOSE_HP and effect.target == Target.SELF:
         state.player_hp = max(0, state.player_hp - effect.amount)
     elif effect.type == EffectType.ADD_TO_DISCARD and effect.target == Target.SELF:
@@ -389,7 +398,8 @@ def new_game(
     state = GameState(player_hp, player_max_hp, enemy_hp, enemy_hp, enemy_attack,
                       max_energy, max_energy, 0, 0, [], list(deck), [],
                       definitions, relics, enemy, RNG(seed), hand_size,
-                      potions=list(potions), orb_slots=orb_slots)
+                      potions=list(potions), orb_slots=orb_slots,
+                      relic_uses=[0] * len(relics))
     if enemy is not None:
         for effect in enemy.prebattle_effects:
             _resolve(state, effect)
@@ -444,7 +454,18 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     else:
         end_turns = tuple(EndTurn(choices) for choices in
                           product(loop_slots, repeat=len(state.orb_loops)))
-    return tuple(playable) + tuple(UsePotion(i) for i in range(len(state.potions))) + end_turns
+    relic_actions = []
+    for index, relic in enumerate(state.relics):
+        if state.relic_uses[index] >= relic.active_uses_per_combat:
+            continue
+        choice = next((effect for effect in relic.active_effects
+                       if effect.type == EffectType.EXHAUST_CHOSEN_CARDS), None)
+        maximum = min(choice.amount, len(state.hand)) if choice is not None else 0
+        relic_actions.extend(UseRelic(index, indices)
+                             for count in range(maximum + 1)
+                             for indices in combinations(range(len(state.hand)), count))
+    return (tuple(playable) + tuple(UsePotion(i) for i in range(len(state.potions)))
+            + tuple(relic_actions) + end_turns)
 
 
 def step(state: GameState, action: Action) -> GameState:
@@ -485,6 +506,11 @@ def step(state: GameState, action: Action) -> GameState:
         potion = result.potions.pop(action.potion_index)
         for effect in potion.effects:
             _resolve(result, effect)
+    elif isinstance(action, UseRelic):
+        relic = result.relics[action.relic_index]
+        result.relic_uses[action.relic_index] += 1
+        for effect in relic.active_effects:
+            _resolve(result, effect, chosen_hand_indices=action.hand_indices)
     else:
         for slot, repeats in zip(action.orb_choices, result.orb_loops):
             for _ in range(repeats):

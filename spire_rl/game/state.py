@@ -66,6 +66,7 @@ class GameState:
     enemy_ritual: int = 0
     enemy_turns_taken: int = 0
     player_power_definitions: dict[str, PowerDefinition] = field(default_factory=dict)
+    relic_uses: list[int] = field(default_factory=list)
 
     @property
     def terminal(self) -> bool:
@@ -113,4 +114,5 @@ class GameState:
             self.enemy_ritual,
             self.enemy_turns_taken,
             self.player_power_definitions.copy(),
+            self.relic_uses.copy(),
         )

@@ -18,4 +18,10 @@ class UsePotion:
     potion_index: int
 
 
-Action = PlayCard | UsePotion | EndTurn
+@dataclass(frozen=True, slots=True)
+class UseRelic:
+    relic_index: int
+    hand_indices: tuple[int, ...] = ()
+
+
+Action = PlayCard | UsePotion | UseRelic | EndTurn
