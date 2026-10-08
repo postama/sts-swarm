@@ -32,6 +32,7 @@ from .consume import CARD as CONSUME
 from .coolheaded import CARD as COOLHEADED
 from .crippling_cloud import CARD as CRIPPLING_CLOUD
 from .dagger_spray import CARD as DAGGER_SPRAY
+from .dark_embrace import CARD as DARK_EMBRACE
 from .darkness import CARD as DARKNESS
 from .decay import CARD as DECAY
 from .dash import CARD as DASH
@@ -133,7 +134,7 @@ CARDS: dict[str, CardDefinition] = {
         BODY_SLAM, BOUNCING_FLASK,
         BURN, CAPACITOR, CARNAGE, CATALYST, CHARGE_BATTERY, CLASH, CLAW,
         CLEAVE, CLOTHESLINE, CLUMSY, COLD_SNAP, CONSECRATE, CONSUME, COOLHEADED, CRIPPLING_CLOUD,
-        DAGGER_SPRAY, DARKNESS, DASH, DAZED, DECAY,
+        DAGGER_SPRAY, DARK_EMBRACE, DARKNESS, DASH, DAZED, DECAY,
         DEADLY_POISON,
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER, DEFRAGMENT, DEMON_FORM, DIE_DIE_DIE, DISARM,
