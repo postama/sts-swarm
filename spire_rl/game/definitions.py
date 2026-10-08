@@ -110,6 +110,7 @@ class Resource(IntEnum):
     HAND_CARDS_EXHAUSTED = 3
     DISCARD_PILE_CARDS = 4
     ORBS_IN_PLAY = 5
+    ENEMY_POISON = 6
 
 
 class CardTag(IntEnum):
@@ -144,6 +145,7 @@ class Effect:
     bonus_per_orb: int = 0
     extra_orb_hits: int = 0
     max_attacks_in_hand: int | None = None
+    bonus_if_enemy_poisoned: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -152,6 +154,11 @@ class Effect:
             raise ValueError("minimum orb count must be nonnegative")
         if self.bonus_per_power_played < 0:
             raise ValueError("Power-play bonus must be nonnegative")
+        if (self.bonus_if_enemy_poisoned < 0 or
+                (self.bonus_if_enemy_poisoned and
+                 (self.type != EffectType.DEAL_DAMAGE or
+                  self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
+            raise ValueError("Poison bonus requires damage to enemies")
         if self.bonus_per_orb < 0 or (self.bonus_per_orb and
                                       (self.type != EffectType.GAIN_BLOCK or self.target != Target.SELF)):
             raise ValueError("orb-count bonus requires self-targeted Block")

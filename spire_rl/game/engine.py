@@ -31,6 +31,8 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
         damage += effect.bonus_if_last_discard_cost_zero
     damage += effect.bonus_per_strike_in_hand * sum(state.cards[key].strike for key in state.hand)
     damage += effect.bonus_per_power_played * state.powers_played_this_combat
+    if state.enemy_poison > 0:
+        damage += effect.bonus_if_enemy_poisoned
     if attack:
         damage += state.player_strength * effect.strength_multiplier
         if card is not None:
