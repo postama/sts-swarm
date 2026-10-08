@@ -39,4 +39,15 @@ class SelectDieRoll:
     roll: int
 
 
-Action = PlayCard | UsePotion | UseRelic | EndTurn | LockDieRoll | SelectDieRoll
+@dataclass(frozen=True, slots=True)
+class CopyDieAbility:
+    relic_index: int
+
+
+@dataclass(frozen=True, slots=True)
+class DeclineDieCopy:
+    pass
+
+
+Action = (PlayCard | UsePotion | UseRelic | EndTurn | LockDieRoll |
+          SelectDieRoll | CopyDieAbility | DeclineDieCopy)

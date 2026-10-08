@@ -3,7 +3,8 @@
 from dataclasses import replace
 from itertools import combinations, product
 
-from .actions import Action, EndTurn, LockDieRoll, PlayCard, SelectDieRoll, UsePotion, UseRelic
+from .actions import (Action, CopyDieAbility, DeclineDieCopy, EndTurn,
+                      LockDieRoll, PlayCard, SelectDieRoll, UsePotion, UseRelic)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
@@ -294,6 +295,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         adjusted = (state.initial_die_roll - 1 + step) % 6 + 1
         _set_enemy_move_for_roll(
             state, state.initial_die_roll if state.enemy_roll == adjusted else adjusted)
+    elif effect.type == EffectType.GRANT_DIE_COPY_ANY and effect.target == Target.SELF:
+        state.die_copy_any += effect.amount
+    elif effect.type == EffectType.CLEAR_DIE_COPY_ANY and effect.target == Target.SELF:
+        state.die_copy_any = 0
+        for key, power in tuple(state.player_power_definitions.items()):
+            if any(stack_effect.type == EffectType.GRANT_DIE_COPY_ANY
+                   for stack_effect in power.stack_effects):
+                state.power_stacks.pop(key, None)
     elif effect.type == EffectType.DISCARD_HAND_AND_DRAW and effect.target == Target.SELF:
         discarded = len(state.hand)
         state.discard_pile.extend(state.hand)
@@ -583,6 +592,9 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                             for potion in state.potions for effect in potion.effects)
                      else ())
         return modifiers + selectors + (LockDieRoll(),)
+    if state.die_copy_any:
+        return (tuple(CopyDieAbility(index) for index, relic in enumerate(state.relics)
+                      if relic.die_ability_effects) + (DeclineDieCopy(),))
     playable = []
     for i, key in enumerate(state.hand):
         card = state.cards[key]
@@ -695,6 +707,14 @@ def step(state: GameState, action: Action) -> GameState:
         _trigger(result, Trigger.DIE_LOCK)
     elif isinstance(action, SelectDieRoll):
         _set_enemy_move_for_roll(result, action.roll)
+    elif isinstance(action, CopyDieAbility):
+        _trigger(result, Trigger.DIE_COPY_USED)
+        _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_ANY, 0, Target.SELF))
+        for effect in result.relics[action.relic_index].die_ability_effects:
+            _resolve(result, effect)
+    elif isinstance(action, DeclineDieCopy):
+        _trigger(result, Trigger.DIE_COPY_DECLINED)
+        _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_ANY, 0, Target.SELF))
     elif isinstance(action, PlayCard):
         key = result.hand.pop(action.hand_index)
         card = result.cards[key]

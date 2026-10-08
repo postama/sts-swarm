@@ -58,6 +58,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.SELECT_DIE_ROLL,
                                                       EffectType.ADJUST_DIE_UP,
                                                       EffectType.ADJUST_DIE_DOWN)
+                                   else int(Resource.DIE_ABILITY)
+                                   if effect.type in (EffectType.GRANT_DIE_COPY_ANY,
+                                                      EffectType.CLEAR_DIE_COPY_ANY)
                                    else int(Resource.HAND_CARDS)
                                    if effect.type in (EffectType.DRAW_TO_HAND_SIZE,
                                                       EffectType.DISCARD_HAND_AND_DRAW)
@@ -259,6 +262,11 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             if triggered.requires_living_enemy:
                 tokens.append(MechanicToken(28))
             for effect in triggered.effects:
+                tokens.extend(_nested_effect_tokens(effect))
+        if entity.die_ability_effects:
+            tokens.append(MechanicToken(4, trigger=int(Trigger.DIE_ABILITY),
+                                        probability=1.0))
+            for effect in entity.die_ability_effects:
                 tokens.extend(_nested_effect_tokens(effect))
         return tuple(tokens)
     if isinstance(entity, EnemyDefinition):

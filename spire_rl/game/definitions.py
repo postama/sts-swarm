@@ -80,6 +80,8 @@ class EffectType(IntEnum):
     SELECT_DIE_ROLL = 71
     ADJUST_DIE_UP = 72
     ADJUST_DIE_DOWN = 73
+    GRANT_DIE_COPY_ANY = 74
+    CLEAR_DIE_COPY_ANY = 75
 
 
 class Target(IntEnum):
@@ -116,6 +118,9 @@ class Trigger(IntEnum):
     TURN_START_AFTER_DRAW = 18
     DIE_LOCK = 19
     DIE_MODIFY = 20
+    DIE_ABILITY = 21
+    DIE_COPY_USED = 22
+    DIE_COPY_DECLINED = 23
 
 
 class Resource(IntEnum):
@@ -130,6 +135,7 @@ class Resource(IntEnum):
     PLAYER_HP = 9
     HAND_CARDS = 10
     DIE_ROLL = 11
+    DIE_ABILITY = 12
 
 
 class CardTag(IntEnum):
@@ -279,6 +285,12 @@ class Effect:
         if (self.type in (EffectType.ADJUST_DIE_UP, EffectType.ADJUST_DIE_DOWN)
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("die adjustment requires one step and self target")
+        if (self.type == EffectType.GRANT_DIE_COPY_ANY
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("die copy grant requires one self-targeted copy")
+        if (self.type == EffectType.CLEAR_DIE_COPY_ANY
+                and (self.target != Target.SELF or self.amount != 0)):
+            raise ValueError("die copy removal requires zero amount and self target")
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")
@@ -445,6 +457,7 @@ class RelicDefinition:
     passive_effects: tuple[Effect, ...] = ()
     active_effects: tuple[Effect, ...] = ()
     active_uses_per_combat: int = 0
+    die_ability_effects: tuple[Effect, ...] = ()
 
     def __post_init__(self) -> None:
         if (self.active_uses_per_combat > 0) != bool(self.active_effects):
