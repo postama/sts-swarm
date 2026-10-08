@@ -29,6 +29,7 @@ from .orichalcum import RELIC as ORICHALCUM
 from .pocketwatch import RELIC as POCKETWATCH
 from .ring_of_the_serpent import RELIC as RING_OF_THE_SERPENT
 from .snake_ring import RELIC as SNAKE_RING
+from .snecko_eye import RELIC as SNECKO_EYE
 from .strike_dummy import RELIC as STRIKE_DUMMY
 from .stone_calendar import RELIC as STONE_CALENDAR
 from .sundial import RELIC as SUNDIAL
@@ -47,7 +48,8 @@ RELICS: dict[str, RelicDefinition] = {
                                    LANTERN, LOADED_DIE,
                                    MERCURY_HOURGLASS, MUTAGENIC_STRENGTH, NILRYS_CODEX,
                                    ODDLY_SMOOTH_STONE, ORICHALCUM,
-                                   POCKETWATCH, RING_OF_THE_SERPENT, SNAKE_RING, STRIKE_DUMMY,
+                                   POCKETWATCH, RING_OF_THE_SERPENT, SNAKE_RING, SNECKO_EYE,
+                                   STRIKE_DUMMY,
                                    STONE_CALENDAR, SUNDIAL,
                                    THE_ABACUS, TOOLBOX, TUNGSTEN_ROD, VAJRA)
 }

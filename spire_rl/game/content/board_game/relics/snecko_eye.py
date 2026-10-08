@@ -1,0 +1,21 @@
+"""Snecko Eye; source: relics/BGSneckoEye.java."""
+
+from ....definitions import Effect, EffectType, RelicDefinition, Target, Trigger, TriggeredEffect
+from ..cards.dazed import CARD as DAZED
+
+
+_DRAW = Effect(EffectType.DRAW_CARDS, 2, Target.SELF)
+_ENERGY = Effect(EffectType.GAIN_ENERGY, 1, Target.SELF)
+_DAZED = Effect(EffectType.ADD_TO_DRAW_TOP, 1, Target.SELF, card=DAZED)
+
+RELIC = RelicDefinition("BGSnecko Eye", (
+    TriggeredEffect(Trigger.DIE_LOCK, 1.0, (
+        Effect(EffectType.DRAW_CARDS, 2, Target.SELF,
+               min_enemy_roll=1, max_enemy_roll=2),
+        Effect(EffectType.GAIN_ENERGY, 1, Target.SELF,
+               min_enemy_roll=3, max_enemy_roll=4),
+        Effect(EffectType.ADD_TO_DRAW_TOP, 1, Target.SELF, card=DAZED,
+               min_enemy_roll=5, max_enemy_roll=6),
+    )),
+), die_ability_options=((_DRAW,), (_ENERGY,), (_DAZED,)),
+    die_two_ability_effects=(_DRAW,), die_two_compatible=True)
