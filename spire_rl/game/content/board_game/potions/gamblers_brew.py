@@ -4,5 +4,5 @@ from ....definitions import Effect, EffectType, PotionDefinition, Target
 
 
 POTION = PotionDefinition("BGGamblersBrew", (
-    Effect(EffectType.SELECT_DIE_ROLL, 0, Target.SELF),
+    Effect(EffectType.SELECT_DIE_ROLL, 6, Target.SELF),
 ))

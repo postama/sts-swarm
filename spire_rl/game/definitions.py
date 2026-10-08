@@ -268,9 +268,12 @@ class Effect:
             raise ValueError("Orb-type draw must target self")
         if self.type == EffectType.DRAW_TO_HAND_SIZE and self.target != Target.SELF:
             raise ValueError("draw-to-hand-size must target self")
-        if (self.type in (EffectType.REROLL_DIE, EffectType.SELECT_DIE_ROLL)
+        if (self.type == EffectType.REROLL_DIE
                 and (self.target != Target.SELF or self.amount != 0)):
-            raise ValueError("die modification requires zero amount and self target")
+            raise ValueError("die reroll requires zero amount and self target")
+        if (self.type == EffectType.SELECT_DIE_ROLL
+                and (self.target != Target.SELF or self.amount != 6)):
+            raise ValueError("die selection requires six faces and self target")
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")

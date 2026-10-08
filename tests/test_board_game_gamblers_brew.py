@@ -1,3 +1,5 @@
+import math
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, LockDieRoll, Resource, SelectDieRoll,
                            Trigger, UsePotion, legal_actions, new_game, step)
@@ -33,3 +35,4 @@ def test_gamblers_brew_encoder_marks_die_choice():
     assert any(t.trigger == Trigger.DIE_MODIFY for t in tokens)
     effect = next(t for t in tokens if t.effect_type == EffectType.SELECT_DIE_ROLL)
     assert effect.resource == Resource.DIE_ROLL
+    assert effect.amount == math.log1p(6)

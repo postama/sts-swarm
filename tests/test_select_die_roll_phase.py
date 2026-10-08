@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -9,7 +11,7 @@ from spire_rl.game.definitions import EnemyDefinition, EnemyMove
 
 
 SELECTOR = PotionDefinition("test-die-selector", (
-    Effect(EffectType.SELECT_DIE_ROLL, 0, Target.SELF),
+    Effect(EffectType.SELECT_DIE_ROLL, 6, Target.SELF),
 ))
 REROLLER = RelicDefinition("test-reroller", (), active_effects=(
     Effect(EffectType.REROLL_DIE, 0, Target.SELF),
@@ -70,5 +72,6 @@ def test_die_selector_encoder_marks_roll_choice_and_phase():
     assert any(t.trigger == Trigger.DIE_MODIFY for t in tokens)
     effect = next(t for t in tokens if t.effect_type == EffectType.SELECT_DIE_ROLL)
     assert effect.resource == Resource.DIE_ROLL
-    with pytest.raises(ValueError, match="zero amount"):
+    assert effect.amount == math.log1p(6)
+    with pytest.raises(ValueError, match="six faces"):
         Effect(EffectType.SELECT_DIE_ROLL, 1, Target.SELF)
