@@ -1,6 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, Trigger, new_game
-from spire_rl.game.content.board_game.relics import RELICS, TUNGSTEN_ROD
+from spire_rl.game import CopyDieAbility, EffectType, Trigger, new_game, step
+from spire_rl.game.content.board_game.relics import LOADED_DIE, RELICS, TUNGSTEN_ROD
 
 
 def test_tungsten_rod_gives_three_block_only_on_die_five():
@@ -17,3 +17,11 @@ def test_tungsten_rod_encoder_marks_die_five_and_block():
     block = next(t for t in tokens if t.effect_type == EffectType.GAIN_BLOCK)
     assert block.enemy_roll_condition == 1
     assert block.min_enemy_roll == block.max_enemy_roll
+
+
+def test_tungsten_rod_ability_can_be_copied_on_die_six():
+    state = new_game(seed=0, deck=(), relics=(LOADED_DIE, TUNGSTEN_ROD),
+                     enemy_attack=0)
+    copied = step(state, CopyDieAbility(1))
+    assert copied.block == 3
+    assert copied.die_copy_any == 0

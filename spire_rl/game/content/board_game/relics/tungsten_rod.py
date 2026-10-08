@@ -8,4 +8,4 @@ RELIC = RelicDefinition("BGTungstenRod", (
         Effect(EffectType.GAIN_BLOCK, 3, Target.SELF,
                min_enemy_roll=5, max_enemy_roll=5),
     )),
-))
+), die_ability_effects=(Effect(EffectType.GAIN_BLOCK, 3, Target.SELF),))
