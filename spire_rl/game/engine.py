@@ -280,7 +280,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
 def _trigger(state: GameState, trigger: Trigger) -> None:
     for relic in state.relics:
         for triggered in relic.triggered_effects:
-            if triggered.trigger == trigger and state.rng.random() < triggered.probability:
+            if (triggered.trigger == trigger
+                    and (not triggered.requires_living_enemy or state.enemy_hp > 0)
+                    and state.rng.random() < triggered.probability):
                 for effect in triggered.effects:
                     _resolve(state, effect)
 
@@ -289,7 +291,9 @@ def _trigger(state: GameState, trigger: Trigger) -> None:
         if not stacks:
             continue
         for triggered in power.triggered_effects:
-            if triggered.trigger == trigger and state.rng.random() < triggered.probability:
+            if (triggered.trigger == trigger
+                    and (not triggered.requires_living_enemy or state.enemy_hp > 0)
+                    and state.rng.random() < triggered.probability):
                 for effect in triggered.effects:
                     amount = effect.amount * stacks if triggered.scale_with_power_stacks else effect.amount
                     _resolve(state, replace(effect, amount=amount))

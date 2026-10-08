@@ -98,6 +98,8 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
     for triggered in power.triggered_effects:
         tokens.append(MechanicToken(4, trigger=int(triggered.trigger),
                                     probability=triggered.probability))
+        if triggered.requires_living_enemy:
+            tokens.append(MechanicToken(28))
         if triggered.scale_with_power_stacks:
             tokens.append(MechanicToken(25))
         for effect in triggered.effects:
@@ -172,6 +174,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         for triggered in entity.triggered_effects:
             tokens.append(MechanicToken(4, trigger=int(triggered.trigger),
                                         probability=triggered.probability))
+            if triggered.requires_living_enemy:
+                tokens.append(MechanicToken(28))
             for effect in triggered.effects:
                 tokens.extend(_nested_effect_tokens(effect))
         return tuple(tokens)
@@ -217,7 +221,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(28, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(29, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

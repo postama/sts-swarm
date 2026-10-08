@@ -214,6 +214,7 @@ class TriggeredEffect:
     probability: float
     effects: tuple[Effect, ...]
     scale_with_power_stacks: bool = False
+    requires_living_enemy: bool = False
 
     def __post_init__(self) -> None:
         if not 0 <= self.probability <= 1:
