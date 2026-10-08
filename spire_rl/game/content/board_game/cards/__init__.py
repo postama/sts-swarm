@@ -17,6 +17,7 @@ from .bludgeon import CARD as BLUDGEON
 from .body_slam import CARD as BODY_SLAM
 from .bouncing_flask import CARD as BOUNCING_FLASK
 from .burn import CARD as BURN
+from .burning_pact import CARD as BURNING_PACT
 from .carnage import CARD as CARNAGE
 from .capacitor import CARD as CAPACITOR
 from .catalyst import CARD as CATALYST
@@ -135,7 +136,7 @@ CARDS: dict[str, CardDefinition] = {
         BATTLE_TRANCE, BERSERK, BLIND,
         BLUDGEON,
         BODY_SLAM, BOUNCING_FLASK,
-        BURN, CAPACITOR, CARNAGE, CATALYST, CHARGE_BATTERY, CLASH, CLAW,
+        BURN, BURNING_PACT, CAPACITOR, CARNAGE, CATALYST, CHARGE_BATTERY, CLASH, CLAW,
         CLEAVE, CLOTHESLINE, CLUMSY, COLD_SNAP, CONSECRATE, CONSUME, COOLHEADED, CRIPPLING_CLOUD,
         DAGGER_SPRAY, DARK_EMBRACE, DARKNESS, DASH, DAZED, DECAY,
         DEADLY_POISON,
