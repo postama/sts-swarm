@@ -15,6 +15,10 @@ class IllegalAction(ValueError):
     pass
 
 
+_DIE_MODIFIERS = (EffectType.REROLL_DIE, EffectType.ADJUST_DIE_UP,
+                  EffectType.ADJUST_DIE_DOWN)
+
+
 def _orb_hit_count(state: GameState, effect: Effect) -> int:
     return (sum(effect.orb is None or orb.key == effect.orb.key for orb in state.orbs)
             + effect.extra_orb_hits)
@@ -283,6 +287,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             raise ValueError("die can only be rerolled before lock")
         _choose_enemy_move(state)
         state.initial_die_roll = state.enemy_roll
+    elif effect.type in (EffectType.ADJUST_DIE_UP, EffectType.ADJUST_DIE_DOWN):
+        if state.die_roll_locked:
+            raise ValueError("die can only be adjusted before lock")
+        step = 1 if effect.type == EffectType.ADJUST_DIE_UP else -1
+        adjusted = (state.initial_die_roll - 1 + step) % 6 + 1
+        _set_enemy_move_for_roll(
+            state, state.initial_die_roll if state.enemy_roll == adjusted else adjusted)
     elif effect.type == EffectType.DISCARD_HAND_AND_DRAW and effect.target == Target.SELF:
         discarded = len(state.hand)
         state.discard_pile.extend(state.hand)
@@ -477,7 +488,7 @@ def _choose_enemy_move(state: GameState) -> None:
     enemy = state.enemy_definition
     needs_die = any(triggered.trigger == Trigger.DIE_LOCK
                     for relic in state.relics for triggered in relic.triggered_effects) or any(
-                        effect.type == EffectType.REROLL_DIE
+                        effect.type in _DIE_MODIFIERS
                         for relic in state.relics for effect in relic.active_effects) or any(
                             effect.type == EffectType.SELECT_DIE_ROLL
                             for potion in state.potions for effect in potion.effects)
@@ -506,7 +517,7 @@ def _start_turn(state: GameState) -> None:
     state.initial_die_roll = state.enemy_roll
     state.die_roll_locked = not any(
         state.relic_uses[index] < relic.active_uses_per_combat
-        and any(effect.type == EffectType.REROLL_DIE for effect in relic.active_effects)
+        and any(effect.type in _DIE_MODIFIERS for effect in relic.active_effects)
         for index, relic in enumerate(state.relics)
     ) and not any(effect.type == EffectType.SELECT_DIE_ROLL
                   for potion in state.potions for effect in potion.effects)
@@ -565,7 +576,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                           for index, relic in enumerate(state.relics)
                           if state.relic_uses[index] < relic.active_uses_per_combat
                           and relic.active_effects
-                          and all(effect.type == EffectType.REROLL_DIE
+                          and all(effect.type in _DIE_MODIFIERS
                                   for effect in relic.active_effects))
         selectors = (tuple(SelectDieRoll(roll) for roll in range(1, 7))
                      if any(effect.type == EffectType.SELECT_DIE_ROLL
@@ -624,7 +635,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     relic_actions = []
     for index, relic in enumerate(state.relics):
         if (state.relic_uses[index] >= relic.active_uses_per_combat
-                or any(effect.type == EffectType.REROLL_DIE
+                or any(effect.type in _DIE_MODIFIERS
                        for effect in relic.active_effects)):
             continue
         relic_actions.extend(UseRelic(index, indices, discard_index)
@@ -650,6 +661,20 @@ def _discard_choices(effects: tuple[Effect, ...], discard_count: int):
     return range(discard_count) if needs_choice and discard_count else (None,)
 
 
+def _committed_die_adjustment_index(state: GameState) -> int | None:
+    for index, relic in enumerate(state.relics):
+        if (state.relic_uses[index] >= relic.active_uses_per_combat
+                or not relic.active_effects):
+            continue
+        effect_type = relic.active_effects[0].type
+        if effect_type not in (EffectType.ADJUST_DIE_UP, EffectType.ADJUST_DIE_DOWN):
+            continue
+        step = 1 if effect_type == EffectType.ADJUST_DIE_UP else -1
+        if state.enemy_roll == (state.initial_die_roll - 1 + step) % 6 + 1:
+            return index
+    return None
+
+
 def step(state: GameState, action: Action) -> GameState:
     if action not in legal_actions(state):
         raise IllegalAction(f"illegal action: {action}")
@@ -658,11 +683,15 @@ def step(state: GameState, action: Action) -> GameState:
     if isinstance(action, LockDieRoll):
         result.die_roll_locked = True
         if result.enemy_roll != result.initial_die_roll:
-            potion_index = next((index for index, potion in enumerate(result.potions)
-                                 if any(effect.type == EffectType.SELECT_DIE_ROLL
-                                        for effect in potion.effects)), None)
-            if potion_index is not None:
-                result.potions.pop(potion_index)
+            modifier_index = _committed_die_adjustment_index(result)
+            if modifier_index is not None:
+                result.relic_uses[modifier_index] += 1
+            else:
+                potion_index = next((index for index, potion in enumerate(result.potions)
+                                     if any(effect.type == EffectType.SELECT_DIE_ROLL
+                                            for effect in potion.effects)), None)
+                if potion_index is not None:
+                    result.potions.pop(potion_index)
         _trigger(result, Trigger.DIE_LOCK)
     elif isinstance(action, SelectDieRoll):
         _set_enemy_move_for_roll(result, action.roll)
@@ -718,7 +747,9 @@ def step(state: GameState, action: Action) -> GameState:
                      chosen_discard_index=action.discard_index)
     elif isinstance(action, UseRelic):
         relic = result.relics[action.relic_index]
-        result.relic_uses[action.relic_index] += 1
+        if relic.active_effects[0].type not in (EffectType.ADJUST_DIE_UP,
+                                                EffectType.ADJUST_DIE_DOWN):
+            result.relic_uses[action.relic_index] += 1
         for effect in relic.active_effects:
             _resolve(result, effect, chosen_hand_indices=action.hand_indices,
                      chosen_discard_index=action.discard_index)

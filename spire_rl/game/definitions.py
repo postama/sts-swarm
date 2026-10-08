@@ -78,6 +78,8 @@ class EffectType(IntEnum):
     DISCARD_HAND_AND_DRAW = 69
     REROLL_DIE = 70
     SELECT_DIE_ROLL = 71
+    ADJUST_DIE_UP = 72
+    ADJUST_DIE_DOWN = 73
 
 
 class Target(IntEnum):
@@ -274,6 +276,9 @@ class Effect:
         if (self.type == EffectType.SELECT_DIE_ROLL
                 and (self.target != Target.SELF or self.amount != 6)):
             raise ValueError("die selection requires six faces and self target")
+        if (self.type in (EffectType.ADJUST_DIE_UP, EffectType.ADJUST_DIE_DOWN)
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("die adjustment requires one step and self target")
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")
@@ -444,9 +449,12 @@ class RelicDefinition:
     def __post_init__(self) -> None:
         if (self.active_uses_per_combat > 0) != bool(self.active_effects):
             raise ValueError("active relic effects and use limit must be defined together")
-        if (any(effect.type == EffectType.REROLL_DIE for effect in self.active_effects)
-                and any(effect.type != EffectType.REROLL_DIE for effect in self.active_effects)):
-            raise ValueError("die reroll cannot be mixed with ordinary relic activation")
+        die_modifiers = (EffectType.REROLL_DIE, EffectType.ADJUST_DIE_UP,
+                         EffectType.ADJUST_DIE_DOWN)
+        if (any(effect.type in die_modifiers for effect in self.active_effects)
+                and (len(self.active_effects) != 1 or
+                     self.active_effects[0].type not in die_modifiers)):
+            raise ValueError("die modification requires one dedicated active effect")
         if self.active_uses_per_combat < 0:
             raise ValueError("active relic use limit must be nonnegative")
         choices = [effect for effect in self.active_effects
