@@ -29,4 +29,5 @@ def test_fiend_fire_encoder_links_hand_exhaust_to_repeated_damage():
         assert [token.effect_type for token in effects] == [
             EffectType.EXHAUST_HAND, EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED]
         assert effects[1].resource == Resource.HAND_CARDS_EXHAUSTED
+        assert effects[1].snapshot_before_effects == 1
         assert any(token.kind == 7 for token in tokens)  # Fiend Fire itself exhausts.

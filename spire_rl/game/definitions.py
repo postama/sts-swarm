@@ -63,6 +63,8 @@ class EffectType(IntEnum):
     DRAW_PER_EXHAUST_CARD = 54
     EXHAUST_HAND = 55
     DEAL_DAMAGE_PER_HAND_EXHAUSTED = 56
+    EXHAUST_NON_ATTACK_HAND = 57
+    GAIN_BLOCK_PER_HAND_EXHAUSTED = 58
 
 
 class Target(IntEnum):
@@ -130,6 +132,7 @@ class Effect:
     damage_kind: DamageKind = DamageKind.NORMAL
     max_hand_size: int | None = None
     min_chosen_cards: int = 0
+    snapshot_before_effects: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -182,9 +185,17 @@ class Effect:
             raise ValueError("exhaust-pile draw must target self")
         if self.type == EffectType.EXHAUST_HAND and self.target != Target.SELF:
             raise ValueError("hand exhaust must target self")
+        if self.type == EffectType.EXHAUST_NON_ATTACK_HAND and self.target != Target.SELF:
+            raise ValueError("non-Attack hand exhaust must target self")
+        if self.type == EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED and self.target != Target.SELF:
+            raise ValueError("exhaust-scaled Block must target self")
         if (self.type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED
                 and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
             raise ValueError("exhaust-scaled damage must target enemies")
+        if (self.snapshot_before_effects and self.type not in
+                (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+                 EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED)):
+            raise ValueError("snapshot requires exhaust-scaled damage or Block")
         if self.type == EffectType.GAIN_RITUAL and self.target != Target.ENEMY:
             raise ValueError("Ritual requires an enemy target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,

@@ -48,3 +48,42 @@ def test_exhaust_scaled_hits_are_typed_model_inputs():
         EffectType.EXHAUST_HAND, EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED]
     assert any(token.resource == Resource.HAND_CARDS_EXHAUSTED
                and token.amount > 0 for token in tokens)
+
+
+def test_exhaust_scaled_damage_can_snapshot_strength_before_exhaust_triggers():
+    attacker = CardDefinition("snapshot-attack", 1, (
+        Effect(EffectType.EXHAUST_HAND, 0, Target.SELF),
+        Effect(EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED, 1, Target.ENEMY,
+               snapshot_before_effects=True),
+    ))
+    strength_card = CardDefinition("strength-on-exhaust", 0, (),
+                                   on_exhaust_effects=(Effect(EffectType.GAIN_STRENGTH, 2, Target.SELF),))
+    cards = {card.key: card for card in (attacker, strength_card)}
+    state = new_game(deck=(attacker.key, strength_card.key), cards=cards, hand_size=2)
+    state.hand = [attacker.key, strength_card.key]
+    result = step(state, PlayCard(0))
+    assert result.player_strength == 2
+    assert result.enemy_hp == state.enemy_hp - 1
+    assert mechanic_tokens(attacker)[-1].snapshot_before_effects == 1
+
+
+def test_non_attack_exhaust_count_and_block_snapshot_dexterity():
+    blocker = CardDefinition("snapshot-block", 1, (
+        Effect(EffectType.EXHAUST_NON_ATTACK_HAND, 0, Target.SELF),
+        Effect(EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED, 2, Target.SELF,
+               snapshot_before_effects=True),
+    ))
+    attack = CardDefinition("retained-attack", 0, (Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),))
+    dex_card = CardDefinition("dex-on-exhaust", 0, (),
+                              on_exhaust_effects=(Effect(EffectType.GAIN_DEXTERITY, 3, Target.SELF),))
+    filler = CardDefinition("non-attack-filler", 0, ())
+    cards = {card.key: card for card in (blocker, attack, dex_card, filler)}
+    state = new_game(deck=tuple(cards), cards=cards, hand_size=4)
+    state.hand = [blocker.key, attack.key, dex_card.key, filler.key]
+    result = step(state, PlayCard(0))
+    assert result.hand == [attack.key]
+    assert result.exhaust_pile == [dex_card.key, filler.key]
+    assert result.last_hand_exhaust_count == 2
+    assert result.player_dexterity == 3
+    assert result.block == 4
+    assert mechanic_tokens(blocker)[-1].resource == Resource.HAND_CARDS_EXHAUSTED
