@@ -182,12 +182,14 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             for move in entity.moves:
                 tokens.append(MechanicToken(4, probability=len(move.rolls) / 6))
                 tokens.extend(MechanicToken(14, amount=float(roll)) for roll in sorted(move.rolls))
-                tokens.extend(_effect_token(effect) for effect in move.effects)
+                for effect in move.effects:
+                    tokens.extend(_nested_effect_tokens(effect))
         elif entity.scripted_moves:
             for index, move in enumerate(entity.scripted_moves):
                 tokens.append(MechanicToken(22, trigger=int(Trigger.ENEMY_TURN),
                                             amount=math.log1p(index + 1)))
-                tokens.extend(_effect_token(effect) for effect in move.effects)
+                for effect in move.effects:
+                    tokens.extend(_nested_effect_tokens(effect))
             tokens.append(MechanicToken(23))
         else:
             tokens.append(_effect_token(Effect(EffectType.DEAL_DAMAGE, entity.attack, Target.PLAYER)))
