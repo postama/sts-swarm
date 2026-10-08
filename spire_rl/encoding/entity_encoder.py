@@ -65,7 +65,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.DISCARD_PILE_CARDS)
                                    if effect.type in (EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP,
                                                       EffectType.MOVE_CHOSEN_DISCARD_TO_HAND,
-                                                      EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND)
+                                                      EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND,
+                                                      EffectType.MOVE_TOP_DISCARD_IF_COST_TO_HAND)
                                    else int(Resource.ORBS_IN_PLAY)
                                    if effect.bonus_per_orb or effect.type in (
                                        EffectType.DEAL_DAMAGE_PER_ORB, EffectType.DRAW_PER_ORB_TYPE)

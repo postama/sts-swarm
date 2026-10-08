@@ -316,6 +316,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.discard_pile = [key for key in state.discard_pile
                               if state.cards[key].cost != effect.amount]
         state.hand.extend(moved)
+    elif effect.type == EffectType.MOVE_TOP_DISCARD_IF_COST_TO_HAND and effect.target == Target.SELF:
+        if state.discard_pile and state.cards[state.discard_pile[-1]].cost == effect.amount:
+            state.hand.append(state.discard_pile.pop())
     elif effect.type == EffectType.APPLY_WEAK and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         state.enemy_weak = min(3, state.enemy_weak + effect.amount)
     elif effect.type == EffectType.APPLY_WEAK and effect.target == Target.PLAYER:

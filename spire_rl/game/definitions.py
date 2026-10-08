@@ -71,6 +71,7 @@ class EffectType(IntEnum):
     MOVE_MATCHING_COST_DISCARD_TO_HAND = 62
     DRAW_PER_ORB_TYPE = 63
     MOVE_CHOSEN_DISCARD_TO_HAND = 64
+    MOVE_TOP_DISCARD_IF_COST_TO_HAND = 65
 
 
 class Target(IntEnum):
@@ -221,6 +222,9 @@ class Effect:
         if (self.type == EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND
                 and self.target != Target.SELF):
             raise ValueError("discard-to-hand transfer must target self")
+        if (self.type == EffectType.MOVE_TOP_DISCARD_IF_COST_TO_HAND
+                and self.target != Target.SELF):
+            raise ValueError("top-discard transfer must target self")
         required_orb = self.type in (EffectType.CHANNEL_ORB,
                                      EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
                                      EffectType.GAIN_ORB_TYPE_EVOKE_BONUS)
