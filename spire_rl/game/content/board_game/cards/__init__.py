@@ -14,6 +14,7 @@ from .bash import CARD as BASH
 from .battle_trance import CARD as BATTLE_TRANCE
 from .beam_cell import CARD as BEAM_CELL
 from .blind import CARD as BLIND
+from .blizzard import CARD as BLIZZARD
 from .berserk import CARD as BERSERK
 from .bludgeon import CARD as BLUDGEON
 from .body_slam import CARD as BODY_SLAM
@@ -143,7 +144,7 @@ CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
         ADRENALINE, AMPLIFY, ANGER, ASCENDERS_BANE, BACKFLIP, BACKSTAB,
         BALL_LIGHTNING, BARRAGE, BARRICADE, BASH,
-        BATTLE_TRANCE, BEAM_CELL, BERSERK, BLIND,
+        BATTLE_TRANCE, BEAM_CELL, BERSERK, BLIND, BLIZZARD,
         BLUDGEON,
         BODY_SLAM, BOUNCING_FLASK,
         BURN, BURNING_PACT, CAPACITOR, CARNAGE, CATALYST, CHARGE_BATTERY, CLASH, CLAW,
