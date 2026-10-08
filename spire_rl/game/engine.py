@@ -72,6 +72,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              fixed_damage: int | None = None) -> None:
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
         return
+    if effect.requires_enemy_dead and state.enemy_hp > 0:
+        return
     if (effect.max_attacks_in_hand is not None
             and sum(state.cards[key].is_attack for key in state.hand)
             > effect.max_attacks_in_hand):

@@ -114,6 +114,7 @@ class Resource(IntEnum):
     ORBS_IN_PLAY = 5
     ENEMY_POISON = 6
     TURN_NUMBER = 7
+    ENEMY_HP = 8
 
 
 class CardTag(IntEnum):
@@ -150,6 +151,7 @@ class Effect:
     max_attacks_in_hand: int | None = None
     bonus_if_enemy_poisoned: int = 0
     bonus_on_first_turn: int = 0
+    requires_enemy_dead: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -182,6 +184,8 @@ class Effect:
             raise ValueError("maximum hand size must be nonnegative")
         if self.max_attacks_in_hand is not None and self.max_attacks_in_hand < 0:
             raise ValueError("maximum Attacks in hand must be nonnegative")
+        if self.requires_enemy_dead and self.type != EffectType.GAIN_ENERGY:
+            raise ValueError("enemy defeat condition requires an Energy gain")
         if self.max_enemy_roll is not None and not 1 <= self.max_enemy_roll <= 6:
             raise ValueError("maximum enemy die roll must be in 1..6")
         if self.min_enemy_roll is not None and not 1 <= self.min_enemy_roll <= 6:
