@@ -469,6 +469,8 @@ def step(state: GameState, action: Action) -> GameState:
             result.active_powers.append(key)
         elif card.exhaust:
             _exhaust_card(result, key)
+        elif card.rebound:
+            result.draw_pile.append(key)
         else:
             result.discard_pile.append(key)
     elif isinstance(action, UsePotion):

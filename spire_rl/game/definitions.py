@@ -253,6 +253,7 @@ class CardDefinition:
     effects: tuple[Effect, ...]
     exhaust: bool = False
     retain: bool = False
+    rebound: bool = False
     upgrade: CardDefinition | None = None
     playable: bool = True
     ethereal: bool = False
