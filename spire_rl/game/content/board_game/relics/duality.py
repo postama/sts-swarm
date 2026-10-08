@@ -1,0 +1,20 @@
+"""Duality; source: relics/BGDuality.java."""
+
+from ....definitions import (DamageKind, Effect, EffectType, RelicDefinition,
+                             Target, Trigger, TriggeredEffect)
+
+
+_BLOCK = Effect(EffectType.GAIN_BLOCK, 2, Target.SELF)
+_DAMAGE = Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY,
+                 damage_kind=DamageKind.THORNS)
+
+RELIC = RelicDefinition("BGDuality", (
+    TriggeredEffect(Trigger.DIE_LOCK, 1.0, (
+        Effect(EffectType.GAIN_BLOCK, 2, Target.SELF,
+               min_enemy_roll=2, max_enemy_roll=2),
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY,
+               min_enemy_roll=4, max_enemy_roll=4,
+               damage_kind=DamageKind.THORNS),
+    )),
+), die_ability_options=((_BLOCK,), (_DAMAGE,)),
+    die_two_ability_effects=(_BLOCK,), die_two_compatible=True)

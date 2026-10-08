@@ -9,6 +9,7 @@ from .blue_candle import RELIC as BLUE_CANDLE
 from .blood_vial import RELIC as BLOOD_VIAL
 from .cracked_core import RELIC as CRACKED_CORE
 from .dead_branch import RELIC as DEAD_BRANCH
+from .duality import RELIC as DUALITY
 from .burning_blood import RELIC as BURNING_BLOOD
 from .captains_wheel import RELIC as CAPTAINS_WHEEL
 from .frozen_core import RELIC as FROZEN_CORE
@@ -38,7 +39,7 @@ from .vajra import RELIC as VAJRA
 RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (ANCHOR, BAG_OF_PREPARATION, BIRD_FACED_URN,
                                    BLACK_BLOOD, BLUE_CANDLE, BLOOD_VIAL,
-                                   CRACKED_CORE, DEAD_BRANCH,
+                                   CRACKED_CORE, DEAD_BRANCH, DUALITY,
                                    BURNING_BLOOD, CAPTAINS_WHEEL, FROZEN_CORE,
                                    GAMBLING_CHIP, HAPPY_FLOWER, HORN_CLEAT, INCENSE_BURNER, INK_BOTTLE,
                                    LANTERN, LOADED_DIE,
