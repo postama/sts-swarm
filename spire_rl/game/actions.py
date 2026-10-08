@@ -42,6 +42,7 @@ class SelectDieRoll:
 @dataclass(frozen=True, slots=True)
 class CopyDieAbility:
     relic_index: int
+    option_index: int = 0
 
 
 @dataclass(frozen=True, slots=True)

@@ -468,6 +468,8 @@ class RelicDefinition:
     active_effects: tuple[Effect, ...] = ()
     active_uses_per_combat: int = 0
     die_ability_effects: tuple[Effect, ...] = ()
+    die_ability_options: tuple[tuple[Effect, ...], ...] = ()
+    die_two_ability_effects: tuple[Effect, ...] = ()
     die_two_compatible: bool = False
 
     def __post_init__(self) -> None:
@@ -481,7 +483,14 @@ class RelicDefinition:
             raise ValueError("die modification requires one dedicated active effect")
         if self.active_uses_per_combat < 0:
             raise ValueError("active relic use limit must be nonnegative")
-        if self.die_two_compatible and not self.die_ability_effects:
+        if self.die_ability_effects and self.die_ability_options:
+            raise ValueError("die ability must use effects or options, not both")
+        if any(not option for option in self.die_ability_options):
+            raise ValueError("die ability options must contain effects")
+        if self.die_two_ability_effects and not self.die_two_compatible:
+            raise ValueError("die-two effects require die-two compatibility")
+        if self.die_two_compatible and not (self.die_ability_effects or
+                                            self.die_ability_options):
             raise ValueError("die-two compatibility requires a die ability")
         choices = [effect for effect in self.active_effects
                    if effect.type == EffectType.EXHAUST_CHOSEN_CARDS]

@@ -602,10 +602,15 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                      else ())
         return modifiers + selectors + (LockDieRoll(),)
     if state.die_copy_any or state.die_copy_two:
-        copies = tuple(CopyDieAbility(index)
-                       for index, relic in enumerate(state.relics)
-                       if relic.die_ability_effects
-                       and (state.die_copy_any or relic.die_two_compatible))
+        copies = tuple(
+            CopyDieAbility(index, option_index)
+            for index, relic in enumerate(state.relics)
+            if relic.die_ability_effects or relic.die_ability_options
+            for option_index in range(
+                1 if state.die_copy_two and relic.die_two_compatible else
+                len(relic.die_ability_options) or 1)
+            if state.die_copy_any or relic.die_two_compatible
+        )
         declines = ((DeclineTwoDieCopy(),) if state.die_copy_two else ()) + (
             (DeclineDieCopy(),) if state.die_copy_any else ())
         return copies + declines
@@ -722,14 +727,18 @@ def step(state: GameState, action: Action) -> GameState:
     elif isinstance(action, SelectDieRoll):
         _set_enemy_move_for_roll(result, action.roll)
     elif isinstance(action, CopyDieAbility):
-        if (result.die_copy_two
-                and result.relics[action.relic_index].die_two_compatible):
+        relic = result.relics[action.relic_index]
+        used_two = bool(result.die_copy_two and relic.die_two_compatible)
+        if used_two:
             _trigger(result, Trigger.DIE_COPY_TWO_USED)
             _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_TWO, 0, Target.SELF))
         else:
             _trigger(result, Trigger.DIE_COPY_USED)
             _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_ANY, 0, Target.SELF))
-        for effect in result.relics[action.relic_index].die_ability_effects:
+        for effect in (relic.die_two_ability_effects
+                       if used_two and relic.die_two_ability_effects else
+                       relic.die_ability_options[action.option_index]
+                       if relic.die_ability_options else relic.die_ability_effects):
             _resolve(result, effect)
     elif isinstance(action, DeclineDieCopy):
         _trigger(result, Trigger.DIE_COPY_DECLINED)
