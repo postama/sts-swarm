@@ -49,5 +49,10 @@ class DeclineDieCopy:
     pass
 
 
+@dataclass(frozen=True, slots=True)
+class DeclineTwoDieCopy:
+    pass
+
+
 Action = (PlayCard | UsePotion | UseRelic | EndTurn | LockDieRoll |
-          SelectDieRoll | CopyDieAbility | DeclineDieCopy)
+          SelectDieRoll | CopyDieAbility | DeclineDieCopy | DeclineTwoDieCopy)

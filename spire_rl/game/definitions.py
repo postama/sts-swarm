@@ -82,6 +82,8 @@ class EffectType(IntEnum):
     ADJUST_DIE_DOWN = 73
     GRANT_DIE_COPY_ANY = 74
     CLEAR_DIE_COPY_ANY = 75
+    GRANT_DIE_COPY_TWO = 76
+    CLEAR_DIE_COPY_TWO = 77
 
 
 class Target(IntEnum):
@@ -121,6 +123,8 @@ class Trigger(IntEnum):
     DIE_ABILITY = 21
     DIE_COPY_USED = 22
     DIE_COPY_DECLINED = 23
+    DIE_COPY_TWO_USED = 24
+    DIE_COPY_TWO_DECLINED = 25
 
 
 class Resource(IntEnum):
@@ -291,6 +295,12 @@ class Effect:
         if (self.type == EffectType.CLEAR_DIE_COPY_ANY
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("die copy removal requires zero amount and self target")
+        if (self.type == EffectType.GRANT_DIE_COPY_TWO
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("die-two copy grant requires one self-targeted copy")
+        if (self.type == EffectType.CLEAR_DIE_COPY_TWO
+                and (self.target != Target.SELF or self.amount != 0)):
+            raise ValueError("die-two copy removal requires zero amount and self target")
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")
@@ -458,6 +468,7 @@ class RelicDefinition:
     active_effects: tuple[Effect, ...] = ()
     active_uses_per_combat: int = 0
     die_ability_effects: tuple[Effect, ...] = ()
+    die_two_compatible: bool = False
 
     def __post_init__(self) -> None:
         if (self.active_uses_per_combat > 0) != bool(self.active_effects):
@@ -470,6 +481,8 @@ class RelicDefinition:
             raise ValueError("die modification requires one dedicated active effect")
         if self.active_uses_per_combat < 0:
             raise ValueError("active relic use limit must be nonnegative")
+        if self.die_two_compatible and not self.die_ability_effects:
+            raise ValueError("die-two compatibility requires a die ability")
         choices = [effect for effect in self.active_effects
                    if effect.type == EffectType.EXHAUST_CHOSEN_CARDS]
         if len(choices) > 1 or (choices and self.active_effects[0] is not choices[0]):
