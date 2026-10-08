@@ -500,15 +500,18 @@ def step(state: GameState, action: Action) -> GameState:
         result.player_strength -= result.temporary_strength
         result.temporary_strength = 0
         retained = []
+        exhausted = []
         for key in result.hand:
             card = result.cards[key]
             if card.ethereal:
-                _exhaust_card(result, key)
+                exhausted.append(key)
             elif card.retain:
                 retained.append(key)
             else:
                 result.discard_pile.append(key)
         result.hand = retained
+        for key in exhausted:
+            _exhaust_card(result, key)
         if not result.terminal:
             result.enemy_block = 0
             enemy = result.enemy_definition
