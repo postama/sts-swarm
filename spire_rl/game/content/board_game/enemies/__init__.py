@@ -8,6 +8,7 @@ from .jaw_worm import ENEMY as JAW_WORM
 from .fat_gremlin import ENEMY as FAT_GREMLIN
 from .red_louse import ENEMY as RED_LOUSE, VARIANTS as RED_LOUSE_VARIANTS
 from .red_slaver import ENEMY as RED_SLAVER
+from .repulsor import ENEMY as REPULSOR, VARIANTS as REPULSOR_VARIANTS
 from .green_louse import ENEMY as GREEN_LOUSE, VARIANTS as GREEN_LOUSE_VARIANTS
 from .cultist import ENEMY as CULTIST
 from .spike_slime_medium import ENEMY as SPIKE_SLIME_MEDIUM, VARIANTS as SPIKE_SLIME_MEDIUM_VARIANTS
@@ -20,5 +21,5 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    FAT_GREMLIN, JAW_WORM, SNEAKY_GREMLIN,
                                    SPIKE_SLIME_SMALL, *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
                                    *GREEN_LOUSE_VARIANTS, *RED_LOUSE_VARIANTS,
-                                   RED_SLAVER)
+                                   RED_SLAVER, *REPULSOR_VARIANTS)
 }
