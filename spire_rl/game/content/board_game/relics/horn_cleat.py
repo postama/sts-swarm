@@ -8,4 +8,4 @@ RELIC = RelicDefinition("BGHornCleat", (
         Effect(EffectType.GAIN_BLOCK, 1, Target.SELF,
                min_enemy_roll=1, max_enemy_roll=2),
     )),
-))
+), die_ability_effects=(Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),))
