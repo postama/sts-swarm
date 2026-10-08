@@ -32,6 +32,7 @@ from .claw import CARD as CLAW
 from .cleave import CARD as CLEAVE
 from .clothesline import CARD as CLOTHESLINE
 from .clumsy import CARD as CLUMSY
+from .compile_driver import CARD as COMPILE_DRIVER
 from .cold_snap import CARD as COLD_SNAP
 from .consecrate import CARD as CONSECRATE
 from .consume import CARD as CONSUME
@@ -152,7 +153,7 @@ CARDS: dict[str, CardDefinition] = {
         BLUDGEON,
         BODY_SLAM, BOUNCING_FLASK,
         BURN, BURNING_PACT, CAPACITOR, CARNAGE, CATALYST, CHARGE_BATTERY, CLASH, CLAW,
-        CLEAVE, CLOTHESLINE, CLUMSY, COLD_SNAP, CONSECRATE, CONSUME, COOLHEADED, CRIPPLING_CLOUD,
+        CLEAVE, CLOTHESLINE, CLUMSY, COLD_SNAP, COMPILE_DRIVER, CONSECRATE, CONSUME, COOLHEADED, CRIPPLING_CLOUD,
         DAGGER_SPRAY, DARK_EMBRACE, DARKNESS, DASH, DAZED, DECAY,
         DEADLY_POISON,
         DEFEND_BLUE, DEFEND_GREEN,
