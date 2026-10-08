@@ -114,6 +114,7 @@ from .shrug_it_off import CARD as SHRUG_IT_OFF
 from .skim import CARD as SKIM
 from .skewer import CARD as SKEWER
 from .slimed import CARD as SLIMED
+from .spot_weakness import CARD as SPOT_WEAKNESS
 from .steam_barrier import CARD as STEAM_BARRIER
 from .static_discharge import CARD as STATIC_DISCHARGE
 from .strike_blue import CARD as STRIKE_BLUE
@@ -158,7 +159,7 @@ CARDS: dict[str, CardDefinition] = {
         POMMEL_STRIKE, POISONED_STAB, PREDATOR, POWER_THROUGH, PROTECT, RAGE, RAMPAGE,
         RECURSION, REGRET, REINFORCED_BODY, RUPTURE,
         SEEING_RED, SECOND_WIND, SENTINEL, SEVER_SOUL, SHAME, SHIV_SURROGATE, SHOCKWAVE, SHRUG_IT_OFF,
-        SKIM, SKEWER, SLIMED,
+        SKIM, SKEWER, SLIMED, SPOT_WEAKNESS,
         STEAM_BARRIER, STATIC_DISCHARGE, STRIKE_BLUE,
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
