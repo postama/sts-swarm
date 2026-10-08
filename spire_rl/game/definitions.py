@@ -60,6 +60,7 @@ class EffectType(IntEnum):
     LOSE_BLOCK = 51
     EXHAUST_DRAWN_CARD_IF_ENERGY = 52
     EXHAUST_CHOSEN_CARDS = 53
+    DRAW_PER_EXHAUST_CARD = 54
 
 
 class Target(IntEnum):
@@ -97,6 +98,7 @@ class Trigger(IntEnum):
 
 class Resource(IntEnum):
     ENERGY = 1
+    EXHAUST_PILE_CARDS = 2
 
 
 class CardTag(IntEnum):
@@ -167,6 +169,8 @@ class Effect:
         if (self.type == EffectType.EXHAUST_CHOSEN_CARDS
                 and (self.target != Target.SELF or self.amount == 0)):
             raise ValueError("chosen-card exhaust requires a positive self target count")
+        if self.type == EffectType.DRAW_PER_EXHAUST_CARD and self.target != Target.SELF:
+            raise ValueError("exhaust-pile draw must target self")
         if self.type == EffectType.GAIN_RITUAL and self.target != Target.ENEMY:
             raise ValueError("Ritual requires an enemy target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,

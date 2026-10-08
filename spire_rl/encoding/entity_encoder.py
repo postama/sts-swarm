@@ -41,6 +41,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
                          resource=(int(Resource.ENERGY)
                                    if effect.type == EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY
+                                   else int(Resource.EXHAUST_PILE_CARDS)
+                                   if effect.type == EffectType.DRAW_PER_EXHAUST_CARD
                                    else 0),
                          damage_kind=(int(effect.damage_kind)
                                       if effect.type in (EffectType.DEAL_DAMAGE,
@@ -232,7 +234,7 @@ class SemanticEntityEncoder(nn.Module):
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
         self.trigger_embedding = nn.Embedding(max(Trigger) + 1, embedding_dim, padding_idx=0)
-        self.resource_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
+        self.resource_embedding = nn.Embedding(max(Resource) + 1, embedding_dim, padding_idx=0)
         self.card_tag_embedding = nn.Embedding(max(CardTag) + 1, embedding_dim, padding_idx=0)
         self.damage_kind_embedding = nn.Embedding(max(DamageKind) + 1, embedding_dim, padding_idx=0)
         self.hand_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)

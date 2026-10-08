@@ -203,6 +203,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.energy *= effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
+    elif effect.type == EffectType.DRAW_PER_EXHAUST_CARD and effect.target == Target.SELF:
+        _draw(state, effect.amount * len(state.exhaust_pile))
     elif effect.type == EffectType.DRAW_CARDS_IF_FIRST_PLAY and effect.target == Target.SELF:
         if state.cards_played_this_turn == 0:
             _draw(state, effect.amount)
