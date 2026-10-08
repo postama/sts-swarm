@@ -75,6 +75,7 @@ class EffectType(IntEnum):
     SET_HP_LOSS_CAP = 66
     CLEAR_HP_LOSS_CAP = 67
     DRAW_TO_HAND_SIZE = 68
+    DISCARD_HAND_AND_DRAW = 69
 
 
 class Target(IntEnum):
@@ -261,6 +262,9 @@ class Effect:
             raise ValueError("Orb-type draw must target self")
         if self.type == EffectType.DRAW_TO_HAND_SIZE and self.target != Target.SELF:
             raise ValueError("draw-to-hand-size must target self")
+        if (self.type == EffectType.DISCARD_HAND_AND_DRAW
+                and (self.target != Target.SELF or self.amount != 0)):
+            raise ValueError("discard-and-redraw requires zero amount and self target")
         if self.type == EffectType.EXHAUST_HAND and self.target != Target.SELF:
             raise ValueError("hand exhaust must target self")
         if self.type == EffectType.EXHAUST_NON_ATTACK_HAND and self.target != Target.SELF:

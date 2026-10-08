@@ -278,6 +278,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         _draw(state, effect.amount)
     elif effect.type == EffectType.DRAW_TO_HAND_SIZE and effect.target == Target.SELF:
         _draw(state, max(0, effect.amount - len(state.hand)))
+    elif effect.type == EffectType.DISCARD_HAND_AND_DRAW and effect.target == Target.SELF:
+        discarded = len(state.hand)
+        state.discard_pile.extend(state.hand)
+        state.hand.clear()
+        _draw(state, discarded)
     elif effect.type == EffectType.DRAW_PER_ORB_TYPE and effect.target == Target.SELF:
         _draw(state, effect.amount * len({orb.key for orb in state.orbs}))
     elif effect.type == EffectType.DRAW_PER_EXHAUST_CARD and effect.target == Target.SELF:

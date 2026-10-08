@@ -54,7 +54,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          resource=(int(Resource.ENERGY)
                                    if effect.type == EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY
                                    else int(Resource.HAND_CARDS)
-                                   if effect.type == EffectType.DRAW_TO_HAND_SIZE
+                                   if effect.type in (EffectType.DRAW_TO_HAND_SIZE,
+                                                      EffectType.DISCARD_HAND_AND_DRAW)
                                    else int(Resource.PLAYER_HP)
                                    if effect.type in (EffectType.SET_HP_LOSS_CAP,
                                                       EffectType.CLEAR_HP_LOSS_CAP)
