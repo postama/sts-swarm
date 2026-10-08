@@ -113,6 +113,7 @@ class Resource(IntEnum):
     DISCARD_PILE_CARDS = 4
     ORBS_IN_PLAY = 5
     ENEMY_POISON = 6
+    TURN_NUMBER = 7
 
 
 class CardTag(IntEnum):
@@ -148,6 +149,7 @@ class Effect:
     extra_orb_hits: int = 0
     max_attacks_in_hand: int | None = None
     bonus_if_enemy_poisoned: int = 0
+    bonus_on_first_turn: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -161,6 +163,11 @@ class Effect:
                  (self.type != EffectType.DEAL_DAMAGE or
                   self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
             raise ValueError("Poison bonus requires damage to enemies")
+        if (self.bonus_on_first_turn < 0 or
+                (self.bonus_on_first_turn and
+                 (self.type != EffectType.DEAL_DAMAGE or
+                  self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
+            raise ValueError("first-turn bonus requires damage to enemies")
         if self.bonus_per_orb < 0 or (self.bonus_per_orb and
                                       (self.type != EffectType.GAIN_BLOCK or self.target != Target.SELF)):
             raise ValueError("orb-count bonus requires self-targeted Block")

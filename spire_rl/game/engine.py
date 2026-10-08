@@ -33,6 +33,8 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
     damage += effect.bonus_per_power_played * state.powers_played_this_combat
     if state.enemy_poison > 0:
         damage += effect.bonus_if_enemy_poisoned
+    if state.turn == 1:
+        damage += effect.bonus_on_first_turn
     if attack:
         damage += state.player_strength * effect.strength_multiplier
         if card is not None:
