@@ -456,18 +456,24 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     else:
         end_turns = tuple(EndTurn(choices) for choices in
                           product(loop_slots, repeat=len(state.orb_loops)))
+    potion_actions = tuple(UsePotion(index, indices)
+                           for index, potion in enumerate(state.potions)
+                           for indices in _hand_choices(potion.effects, len(state.hand)))
     relic_actions = []
     for index, relic in enumerate(state.relics):
         if state.relic_uses[index] >= relic.active_uses_per_combat:
             continue
-        choice = next((effect for effect in relic.active_effects
-                       if effect.type == EffectType.EXHAUST_CHOSEN_CARDS), None)
-        maximum = min(choice.amount, len(state.hand)) if choice is not None else 0
         relic_actions.extend(UseRelic(index, indices)
-                             for count in range(maximum + 1)
-                             for indices in combinations(range(len(state.hand)), count))
-    return (tuple(playable) + tuple(UsePotion(i) for i in range(len(state.potions)))
-            + tuple(relic_actions) + end_turns)
+                             for indices in _hand_choices(relic.active_effects, len(state.hand)))
+    return tuple(playable) + potion_actions + tuple(relic_actions) + end_turns
+
+
+def _hand_choices(effects: tuple[Effect, ...], hand_count: int) -> tuple[tuple[int, ...], ...]:
+    choice = next((effect for effect in effects
+                   if effect.type == EffectType.EXHAUST_CHOSEN_CARDS), None)
+    maximum = min(choice.amount, hand_count) if choice is not None else 0
+    return tuple(indices for count in range(maximum + 1)
+                 for indices in combinations(range(hand_count), count))
 
 
 def step(state: GameState, action: Action) -> GameState:
@@ -507,7 +513,7 @@ def step(state: GameState, action: Action) -> GameState:
     elif isinstance(action, UsePotion):
         potion = result.potions.pop(action.potion_index)
         for effect in potion.effects:
-            _resolve(result, effect)
+            _resolve(result, effect, chosen_hand_indices=action.hand_indices)
     elif isinstance(action, UseRelic):
         relic = result.relics[action.relic_index]
         result.relic_uses[action.relic_index] += 1

@@ -16,6 +16,7 @@ class EndTurn:
 @dataclass(frozen=True, slots=True)
 class UsePotion:
     potion_index: int
+    hand_indices: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

@@ -322,6 +322,12 @@ class PotionDefinition:
     key: str
     effects: tuple[Effect, ...]
 
+    def __post_init__(self) -> None:
+        choices = [effect for effect in self.effects
+                   if effect.type == EffectType.EXHAUST_CHOSEN_CARDS]
+        if len(choices) > 1 or (choices and self.effects[0] is not choices[0]):
+            raise ValueError("chosen-card exhaust must be the first potion effect")
+
 
 @dataclass(frozen=True, slots=True)
 class EnemyMove:
