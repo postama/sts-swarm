@@ -457,6 +457,7 @@ def step(state: GameState, action: Action) -> GameState:
         result.energy -= action.x_energy if card.cost == -1 else card.cost
         if card.power:
             result.powers_played_this_combat += 1
+            _trigger(result, Trigger.POWER_CARD_PLAYED)
         vulnerable_used = False
         for effect in card.effects:
             if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,

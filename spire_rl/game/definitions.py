@@ -90,6 +90,7 @@ class Trigger(IntEnum):
     ENEMY_TURN_END_AFTER_FIRST = 13
     CARD_EXHAUST = 14
     CARD_DRAW = 15
+    POWER_CARD_PLAYED = 16
 
 
 class Resource(IntEnum):
