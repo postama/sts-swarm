@@ -63,6 +63,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              fixed_damage: int | None = None) -> None:
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
         return
+    if (effect.max_enemy_roll is not None
+            and (state.enemy_roll == 0 or state.enemy_roll > effect.max_enemy_roll)):
+        return
     if effect.x_repeat_per_energy:
         if x_energy is None:
             raise ValueError("X repetition requires chosen Energy")
