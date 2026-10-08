@@ -304,6 +304,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP and effect.target == Target.SELF:
         if chosen_discard_index is not None:
             state.draw_pile.append(state.discard_pile.pop(chosen_discard_index))
+    elif effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_HAND and effect.target == Target.SELF:
+        if chosen_discard_index is not None:
+            state.hand.append(state.discard_pile.pop(chosen_discard_index))
     elif effect.type == EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND and effect.target == Target.SELF:
         moved = [key for key in state.discard_pile if state.cards[key].cost == effect.amount]
         state.discard_pile = [key for key in state.discard_pile
@@ -522,16 +525,11 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                 orb_choices = (0,)
             else:
                 orb_choices = range(len(state.orbs))
-            needs_discard_choice = any(
-                effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP
-                for effect in card.effects
-            )
-            discard_choices = (range(len(state.discard_pile)) if state.discard_pile
-                               else (None,)) if needs_discard_choice else (None,)
             playable.extend(PlayCard(i, orb, energy, indices, discard_index)
                             for orb in orb_choices
                             for indices in _hand_choices(card.effects, len(state.hand) - 1)
-                            for discard_index in discard_choices)
+                            for discard_index in _discard_choices(card.effects,
+                                                                 len(state.discard_pile)))
     loop_slots = [i for i, orb in enumerate(state.orbs) if orb.loop_eligible]
     if not state.orb_loops or not loop_slots:
         end_turns = (EndTurn(),)
@@ -540,15 +538,19 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     else:
         end_turns = tuple(EndTurn(choices) for choices in
                           product(loop_slots, repeat=len(state.orb_loops)))
-    potion_actions = tuple(UsePotion(index, indices)
+    potion_actions = tuple(UsePotion(index, indices, discard_index)
                            for index, potion in enumerate(state.potions)
-                           for indices in _hand_choices(potion.effects, len(state.hand)))
+                           for indices in _hand_choices(potion.effects, len(state.hand))
+                           for discard_index in _discard_choices(potion.effects,
+                                                                 len(state.discard_pile)))
     relic_actions = []
     for index, relic in enumerate(state.relics):
         if state.relic_uses[index] >= relic.active_uses_per_combat:
             continue
-        relic_actions.extend(UseRelic(index, indices)
-                             for indices in _hand_choices(relic.active_effects, len(state.hand)))
+        relic_actions.extend(UseRelic(index, indices, discard_index)
+                             for indices in _hand_choices(relic.active_effects, len(state.hand))
+                             for discard_index in _discard_choices(relic.active_effects,
+                                                                   len(state.discard_pile)))
     return tuple(playable) + potion_actions + tuple(relic_actions) + end_turns
 
 
@@ -559,6 +561,13 @@ def _hand_choices(effects: tuple[Effect, ...], hand_count: int) -> tuple[tuple[i
     minimum = min(choice.min_chosen_cards, hand_count) if choice is not None else 0
     return tuple(indices for count in range(minimum, maximum + 1)
                  for indices in combinations(range(hand_count), count))
+
+
+def _discard_choices(effects: tuple[Effect, ...], discard_count: int):
+    needs_choice = any(effect.type in (EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP,
+                                       EffectType.MOVE_CHOSEN_DISCARD_TO_HAND)
+                       for effect in effects)
+    return range(discard_count) if needs_choice and discard_count else (None,)
 
 
 def step(state: GameState, action: Action) -> GameState:
@@ -614,12 +623,14 @@ def step(state: GameState, action: Action) -> GameState:
     elif isinstance(action, UsePotion):
         potion = result.potions.pop(action.potion_index)
         for effect in potion.effects:
-            _resolve(result, effect, chosen_hand_indices=action.hand_indices)
+            _resolve(result, effect, chosen_hand_indices=action.hand_indices,
+                     chosen_discard_index=action.discard_index)
     elif isinstance(action, UseRelic):
         relic = result.relics[action.relic_index]
         result.relic_uses[action.relic_index] += 1
         for effect in relic.active_effects:
-            _resolve(result, effect, chosen_hand_indices=action.hand_indices)
+            _resolve(result, effect, chosen_hand_indices=action.hand_indices,
+                     chosen_discard_index=action.discard_index)
     else:
         for slot, repeats in zip(action.orb_choices, result.orb_loops):
             for _ in range(repeats):

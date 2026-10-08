@@ -19,12 +19,14 @@ class EndTurn:
 class UsePotion:
     potion_index: int
     hand_indices: tuple[int, ...] = ()
+    discard_index: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class UseRelic:
     relic_index: int
     hand_indices: tuple[int, ...] = ()
+    discard_index: int | None = None
 
 
 Action = PlayCard | UsePotion | UseRelic | EndTurn
