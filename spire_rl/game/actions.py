@@ -29,4 +29,9 @@ class UseRelic:
     discard_index: int | None = None
 
 
-Action = PlayCard | UsePotion | UseRelic | EndTurn
+@dataclass(frozen=True, slots=True)
+class LockDieRoll:
+    pass
+
+
+Action = PlayCard | UsePotion | UseRelic | EndTurn | LockDieRoll

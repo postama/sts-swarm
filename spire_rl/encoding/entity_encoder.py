@@ -53,6 +53,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
                          resource=(int(Resource.ENERGY)
                                    if effect.type == EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY
+                                   else int(Resource.DIE_ROLL)
+                                   if effect.type == EffectType.REROLL_DIE
                                    else int(Resource.HAND_CARDS)
                                    if effect.type in (EffectType.DRAW_TO_HAND_SIZE,
                                                       EffectType.DISCARD_HAND_AND_DRAW)
@@ -234,7 +236,10 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     if isinstance(entity, RelicDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=2)]
         if entity.active_effects:
-            tokens.append(MechanicToken(4, trigger=int(Trigger.RELIC_ACTIVATE),
+            tokens.append(MechanicToken(4, trigger=int(Trigger.DIE_MODIFY)
+                                        if all(effect.type == EffectType.REROLL_DIE
+                                               for effect in entity.active_effects)
+                                        else int(Trigger.RELIC_ACTIVATE),
                                         probability=1.0))
             tokens.append(MechanicToken(29, amount=math.log1p(entity.active_uses_per_combat)))
             for effect in entity.active_effects:

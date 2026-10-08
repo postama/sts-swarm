@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, product
 
-from .actions import Action, EndTurn, PlayCard, UsePotion, UseRelic
+from .actions import Action, EndTurn, LockDieRoll, PlayCard, UsePotion, UseRelic
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
@@ -278,6 +278,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         _draw(state, effect.amount)
     elif effect.type == EffectType.DRAW_TO_HAND_SIZE and effect.target == Target.SELF:
         _draw(state, max(0, effect.amount - len(state.hand)))
+    elif effect.type == EffectType.REROLL_DIE and effect.target == Target.SELF:
+        if state.die_roll_locked:
+            raise ValueError("die can only be rerolled before lock")
+        _choose_enemy_move(state)
     elif effect.type == EffectType.DISCARD_HAND_AND_DRAW and effect.target == Target.SELF:
         discarded = len(state.hand)
         state.discard_pile.extend(state.hand)
@@ -451,7 +455,9 @@ def _draw(state: GameState, count: int) -> None:
 def _choose_enemy_move(state: GameState) -> None:
     enemy = state.enemy_definition
     needs_die = any(triggered.trigger == Trigger.DIE_LOCK
-                    for relic in state.relics for triggered in relic.triggered_effects)
+                    for relic in state.relics for triggered in relic.triggered_effects) or any(
+                        effect.type == EffectType.REROLL_DIE
+                        for relic in state.relics for effect in relic.active_effects)
     if enemy is None or not (enemy.moves or enemy.scripted_moves):
         state.enemy_roll = int(state.rng.random() * 6) + 1 if needs_die else 0
         return
@@ -489,7 +495,13 @@ def _start_turn(state: GameState) -> None:
     state.enemy_poison = min(30, state.enemy_poison + state.noxious_fumes_single
                              + state.noxious_fumes_area)
     _choose_enemy_move(state)
-    _trigger(state, Trigger.DIE_LOCK)
+    state.die_roll_locked = not any(
+        state.relic_uses[index] < relic.active_uses_per_combat
+        and any(effect.type == EffectType.REROLL_DIE for effect in relic.active_effects)
+        for index, relic in enumerate(state.relics)
+    )
+    if state.die_roll_locked:
+        _trigger(state, Trigger.DIE_LOCK)
 
 
 def new_game(
@@ -538,6 +550,14 @@ def new_game(
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
+    if not state.die_roll_locked:
+        modifiers = tuple(UseRelic(index)
+                          for index, relic in enumerate(state.relics)
+                          if state.relic_uses[index] < relic.active_uses_per_combat
+                          and relic.active_effects
+                          and all(effect.type == EffectType.REROLL_DIE
+                                  for effect in relic.active_effects))
+        return modifiers + (LockDieRoll(),)
     playable = []
     for i, key in enumerate(state.hand):
         card = state.cards[key]
@@ -587,7 +607,9 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                                                                  len(state.discard_pile)))
     relic_actions = []
     for index, relic in enumerate(state.relics):
-        if state.relic_uses[index] >= relic.active_uses_per_combat:
+        if (state.relic_uses[index] >= relic.active_uses_per_combat
+                or any(effect.type == EffectType.REROLL_DIE
+                       for effect in relic.active_effects)):
             continue
         relic_actions.extend(UseRelic(index, indices, discard_index)
                              for indices in _hand_choices(relic.active_effects, len(state.hand))
@@ -617,7 +639,10 @@ def step(state: GameState, action: Action) -> GameState:
         raise IllegalAction(f"illegal action: {action}")
     result = state.clone()
     result.last_hand_exhaust_count = 0
-    if isinstance(action, PlayCard):
+    if isinstance(action, LockDieRoll):
+        result.die_roll_locked = True
+        _trigger(result, Trigger.DIE_LOCK)
+    elif isinstance(action, PlayCard):
         key = result.hand.pop(action.hand_index)
         card = result.cards[key]
         result.energy -= action.x_energy if card.cost == -1 else card.cost

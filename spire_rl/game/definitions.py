@@ -76,6 +76,7 @@ class EffectType(IntEnum):
     CLEAR_HP_LOSS_CAP = 67
     DRAW_TO_HAND_SIZE = 68
     DISCARD_HAND_AND_DRAW = 69
+    REROLL_DIE = 70
 
 
 class Target(IntEnum):
@@ -111,6 +112,7 @@ class Trigger(IntEnum):
     RELIC_ACTIVATE = 17
     TURN_START_AFTER_DRAW = 18
     DIE_LOCK = 19
+    DIE_MODIFY = 20
 
 
 class Resource(IntEnum):
@@ -124,6 +126,7 @@ class Resource(IntEnum):
     ENEMY_HP = 8
     PLAYER_HP = 9
     HAND_CARDS = 10
+    DIE_ROLL = 11
 
 
 class CardTag(IntEnum):
@@ -264,6 +267,9 @@ class Effect:
             raise ValueError("Orb-type draw must target self")
         if self.type == EffectType.DRAW_TO_HAND_SIZE and self.target != Target.SELF:
             raise ValueError("draw-to-hand-size must target self")
+        if (self.type == EffectType.REROLL_DIE
+                and (self.target != Target.SELF or self.amount != 0)):
+            raise ValueError("die reroll requires zero amount and self target")
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")
@@ -434,6 +440,9 @@ class RelicDefinition:
     def __post_init__(self) -> None:
         if (self.active_uses_per_combat > 0) != bool(self.active_effects):
             raise ValueError("active relic effects and use limit must be defined together")
+        if (any(effect.type == EffectType.REROLL_DIE for effect in self.active_effects)
+                and any(effect.type != EffectType.REROLL_DIE for effect in self.active_effects)):
+            raise ValueError("die reroll cannot be mixed with ordinary relic activation")
         if self.active_uses_per_combat < 0:
             raise ValueError("active relic use limit must be nonnegative")
         choices = [effect for effect in self.active_effects
