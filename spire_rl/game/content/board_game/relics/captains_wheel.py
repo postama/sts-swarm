@@ -8,4 +8,4 @@ RELIC = RelicDefinition("BGCaptainsWheel", (
         Effect(EffectType.GAIN_BLOCK, 3, Target.SELF,
                min_enemy_roll=3, max_enemy_roll=3),
     )),
-))
+), die_ability_effects=(Effect(EffectType.GAIN_BLOCK, 3, Target.SELF),))

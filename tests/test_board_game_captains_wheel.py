@@ -1,6 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, Trigger, new_game, step
-from spire_rl.game.content.board_game.relics import CAPTAINS_WHEEL, RELICS
+from spire_rl.game import CopyDieAbility, EffectType, EndTurn, Trigger, new_game, step
+from spire_rl.game.content.board_game.relics import CAPTAINS_WHEEL, LOADED_DIE, RELICS
 
 
 def test_captains_wheel_gives_three_block_only_on_locked_three():
@@ -21,3 +21,12 @@ def test_captains_wheel_encoder_links_die_three_to_block():
     block = next(t for t in tokens if t.effect_type == EffectType.GAIN_BLOCK)
     assert block.enemy_roll_condition == 1
     assert block.amount > 0
+
+
+def test_captains_wheel_ability_can_be_copied_on_die_six():
+    state = new_game(seed=0, deck=(), relics=(LOADED_DIE, CAPTAINS_WHEEL),
+                     enemy_attack=0)
+    assert state.enemy_roll == 6
+    copied = step(state, CopyDieAbility(1))
+    assert copied.block == 3
+    assert copied.die_copy_any == 0
