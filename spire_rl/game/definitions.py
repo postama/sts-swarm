@@ -66,6 +66,7 @@ class EffectType(IntEnum):
     EXHAUST_NON_ATTACK_HAND = 57
     GAIN_BLOCK_PER_HAND_EXHAUSTED = 58
     DEAL_DAMAGE_EQUAL_EXHAUST_PILE = 59
+    MOVE_CHOSEN_DISCARD_TO_DRAW_TOP = 60
 
 
 class Target(IntEnum):
@@ -105,6 +106,7 @@ class Resource(IntEnum):
     ENERGY = 1
     EXHAUST_PILE_CARDS = 2
     HAND_CARDS_EXHAUSTED = 3
+    DISCARD_PILE_CARDS = 4
 
 
 class CardTag(IntEnum):
@@ -166,6 +168,9 @@ class Effect:
             raise ValueError("generated card is required only for card generation effects")
         if self.type == EffectType.ADD_TO_DRAW_TOP and self.target not in (Target.SELF, Target.PLAYER):
             raise ValueError("draw-pile generation must target the player")
+        if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("discard-to-draw transfer requires one self-targeted card")
         if (self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
                           EffectType.GAIN_ORB_TYPE_EVOKE_BONUS)) != (self.orb is not None):
             raise ValueError("orb is required only for channel or orb-type bonus effects")

@@ -46,6 +46,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.EXHAUST_PILE_CARDS)
                                    if effect.type in (EffectType.DRAW_PER_EXHAUST_CARD,
                                                       EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
+                                   else int(Resource.DISCARD_PILE_CARDS)
+                                   if effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP
                                    else int(Resource.HAND_CARDS_EXHAUSTED)
                                    if effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                                       EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED)

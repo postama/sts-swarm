@@ -58,6 +58,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
              orb_index: int | None = None, x_energy: int | None = None,
              chosen_hand_indices: tuple[int, ...] | None = None,
+             chosen_discard_index: int | None = None,
              snapshot_amount: int | None = None,
              fixed_damage: int | None = None) -> None:
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
@@ -272,6 +273,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         assert effect.card is not None
         state.cards[effect.card.key] = effect.card
         state.draw_pile.extend([effect.card.key] * effect.amount)
+    elif effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP and effect.target == Target.SELF:
+        if chosen_discard_index is not None:
+            state.draw_pile.append(state.discard_pile.pop(chosen_discard_index))
     elif effect.type == EffectType.APPLY_WEAK and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         state.enemy_weak = min(3, state.enemy_weak + effect.amount)
     elif effect.type == EffectType.APPLY_WEAK and effect.target == Target.PLAYER:
@@ -485,9 +489,16 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                 orb_choices = (0,)
             else:
                 orb_choices = range(len(state.orbs))
-            playable.extend(PlayCard(i, orb, energy, indices)
+            needs_discard_choice = any(
+                effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP
+                for effect in card.effects
+            )
+            discard_choices = (range(len(state.discard_pile)) if state.discard_pile
+                               else (None,)) if needs_discard_choice else (None,)
+            playable.extend(PlayCard(i, orb, energy, indices, discard_index)
                             for orb in orb_choices
-                            for indices in _hand_choices(card.effects, len(state.hand) - 1))
+                            for indices in _hand_choices(card.effects, len(state.hand) - 1)
+                            for discard_index in discard_choices)
     loop_slots = [i for i, orb in enumerate(state.orbs) if orb.loop_eligible]
     if not state.orb_loops or not loop_slots:
         end_turns = (EndTurn(),)
@@ -549,6 +560,7 @@ def step(state: GameState, action: Action) -> GameState:
             _resolve(result, effect, attack=card.is_attack, card_effect=True, card=card,
                      orb_index=action.orb_index, x_energy=action.x_energy,
                      chosen_hand_indices=action.hand_indices,
+                     chosen_discard_index=action.discard_index,
                      snapshot_amount=snapshots.get(index))
         if vulnerable_used:
             result.enemy_vulnerable -= 1
