@@ -15,6 +15,11 @@ class IllegalAction(ValueError):
     pass
 
 
+def _orb_hit_count(state: GameState, effect: Effect) -> int:
+    return (sum(effect.orb is None or orb.key == effect.orb.key for orb in state.orbs)
+            + effect.extra_orb_hits)
+
+
 def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
                      card: CardDefinition | None) -> int:
     damage = (state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else
@@ -88,6 +93,15 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if (effect.type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         for _ in range(state.last_hand_exhaust_count):
+            if state.enemy_hp <= 0:
+                break
+            _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
+                                   strength_multiplier=effect.strength_multiplier,
+                                   damage_kind=effect.damage_kind),
+                     attack=attack, card=card, fixed_damage=snapshot_amount)
+    elif (effect.type == EffectType.DEAL_DAMAGE_PER_ORB
+            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
+        for _ in range(_orb_hit_count(state, effect)):
             if state.enemy_hp <= 0:
                 break
             _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
@@ -551,7 +565,8 @@ def step(state: GameState, action: Action) -> GameState:
             if effect.snapshot_before_effects:
                 snapshots[index] = (
                     _outgoing_damage(result, effect, attack=card.is_attack, card=card)
-                    if effect.type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED else
+                    if effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+                                       EffectType.DEAL_DAMAGE_PER_ORB) else
                     max(0, effect.amount + result.player_dexterity)
                 )
         vulnerable_used = False
@@ -559,9 +574,16 @@ def step(state: GameState, action: Action) -> GameState:
             if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                                   EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                                   EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
-                                                  EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
+                                                  EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
+                                                  EffectType.DEAL_DAMAGE_PER_ORB)
                     and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
-                    and result.enemy_vulnerable):
+                    and result.enemy_vulnerable
+                    and (effect.type != EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED
+                         or result.last_hand_exhaust_count > 0)
+                    and (effect.type != EffectType.DEAL_DAMAGE_PER_ORB
+                         or _orb_hit_count(result, effect) > 0)
+                    and (effect.type != EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
+                         or result.attacks_played_this_turn > 0)):
                 vulnerable_used = True
             _resolve(result, effect, attack=card.is_attack, card_effect=True, card=card,
                      orb_index=action.orb_index, x_energy=action.x_energy,

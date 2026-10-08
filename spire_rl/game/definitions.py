@@ -67,6 +67,7 @@ class EffectType(IntEnum):
     GAIN_BLOCK_PER_HAND_EXHAUSTED = 58
     DEAL_DAMAGE_EQUAL_EXHAUST_PILE = 59
     MOVE_CHOSEN_DISCARD_TO_DRAW_TOP = 60
+    DEAL_DAMAGE_PER_ORB = 61
 
 
 class Target(IntEnum):
@@ -140,6 +141,7 @@ class Effect:
     max_enemy_roll: int | None = None
     min_enemy_roll: int | None = None
     bonus_per_orb: int = 0
+    extra_orb_hits: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -151,6 +153,9 @@ class Effect:
         if self.bonus_per_orb < 0 or (self.bonus_per_orb and
                                       (self.type != EffectType.GAIN_BLOCK or self.target != Target.SELF)):
             raise ValueError("orb-count bonus requires self-targeted Block")
+        if self.extra_orb_hits < 0 or (self.extra_orb_hits and
+                                       self.type != EffectType.DEAL_DAMAGE_PER_ORB):
+            raise ValueError("extra Orb hits require Orb-scaled damage")
         if min(self.x_repeat_per_energy, self.x_bonus_repeats, self.x_amount_per_energy) < 0:
             raise ValueError("X scaling must be nonnegative")
         if self.x_bonus_repeats and not self.x_repeat_per_energy:
@@ -172,7 +177,8 @@ class Effect:
                 and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                       EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                       EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
-                                      EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)):
+                                      EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
+                                      EffectType.DEAL_DAMAGE_PER_ORB)):
             raise ValueError("damage kind requires a damage effect")
         if (self.bonus_per_power_played
                 and (self.type != EffectType.DEAL_DAMAGE
@@ -185,9 +191,13 @@ class Effect:
         if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("discard-to-draw transfer requires one self-targeted card")
-        if (self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
-                          EffectType.GAIN_ORB_TYPE_EVOKE_BONUS)) != (self.orb is not None):
-            raise ValueError("orb is required only for channel or orb-type bonus effects")
+        required_orb = self.type in (EffectType.CHANNEL_ORB,
+                                     EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
+                                     EffectType.GAIN_ORB_TYPE_EVOKE_BONUS)
+        if (required_orb and self.orb is None) or (
+                self.orb is not None and not required_orb
+                and self.type != EffectType.DEAL_DAMAGE_PER_ORB):
+            raise ValueError("orb is required only for channel, orb-type bonus, or orb damage effects")
         if (self.type == EffectType.APPLY_POWER) != (self.power is not None):
             raise ValueError("power is required only for apply-power effects")
         if self.type == EffectType.APPLY_POWER and self.target not in (Target.SELF, Target.ENEMY):
@@ -216,10 +226,14 @@ class Effect:
         if (self.type == EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE
                 and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
             raise ValueError("Exhaust-pile damage must target enemies")
+        if (self.type == EffectType.DEAL_DAMAGE_PER_ORB
+                and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
+            raise ValueError("Orb-scaled damage must target enemies")
         if (self.snapshot_before_effects and self.type not in
                 (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
-                 EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED)):
-            raise ValueError("snapshot requires exhaust-scaled damage or Block")
+                 EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED,
+                 EffectType.DEAL_DAMAGE_PER_ORB)):
+            raise ValueError("snapshot requires repeated damage or exhaust-scaled Block")
         if self.type == EffectType.GAIN_RITUAL and self.target != Target.ENEMY:
             raise ValueError("Ritual requires an enemy target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
@@ -232,7 +246,8 @@ class Effect:
         if (self.strength_multiplier != 1
                 and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                       EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
-                                      EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)):
+                                      EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
+                                      EffectType.DEAL_DAMAGE_PER_ORB)):
             raise ValueError("strength multiplier requires attack damage")
         if self.bonus_if_enemy_full_hp < 0:
             raise ValueError("full-HP bonus must be nonnegative")
@@ -346,7 +361,8 @@ class CardDefinition:
         return any(effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                    EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                    EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
-                                   EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
+                                   EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
+                                   EffectType.DEAL_DAMAGE_PER_ORB)
                    and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                    for effect in self.effects)
 
