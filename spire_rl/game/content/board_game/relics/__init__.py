@@ -8,6 +8,7 @@ from .black_blood import RELIC as BLACK_BLOOD
 from .blue_candle import RELIC as BLUE_CANDLE
 from .blood_vial import RELIC as BLOOD_VIAL
 from .cracked_core import RELIC as CRACKED_CORE
+from .dead_branch import RELIC as DEAD_BRANCH
 from .burning_blood import RELIC as BURNING_BLOOD
 from .frozen_core import RELIC as FROZEN_CORE
 from .lantern import RELIC as LANTERN
@@ -20,7 +21,7 @@ from .strike_dummy import RELIC as STRIKE_DUMMY
 RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (ANCHOR, BAG_OF_PREPARATION, BIRD_FACED_URN,
                                    BLACK_BLOOD, BLUE_CANDLE, BLOOD_VIAL,
-                                   CRACKED_CORE,
+                                   CRACKED_CORE, DEAD_BRANCH,
                                    BURNING_BLOOD, FROZEN_CORE,
                                    LANTERN, MUTAGENIC_STRENGTH, ORICHALCUM,
                                    RING_OF_THE_SERPENT, SNAKE_RING, STRIKE_DUMMY)
