@@ -28,3 +28,29 @@ def test_enemy_die_threshold_is_typed_model_input():
     assert conditional.max_enemy_roll != unconditional.max_enemy_roll
     with pytest.raises(ValueError, match="enemy die roll"):
         Effect(EffectType.APPLY_VULNERABLE, 1, Target.ENEMY, max_enemy_roll=7)
+
+
+@pytest.mark.parametrize("roll,expected", [(0, 0), (1, 0), (3, 0), (4, 1), (6, 1)])
+def test_minimum_enemy_die_condition(roll, expected):
+    card = CardDefinition("high-roll", 1, (
+        Effect(EffectType.APPLY_WEAK, 1, Target.ENEMY, min_enemy_roll=4),
+    ))
+    state = new_game(deck=(card.key,), cards={card.key: card}, hand_size=1)
+    state.hand = [card.key]
+    state.enemy_roll = roll
+    assert step(state, PlayCard(0)).enemy_weak == expected
+
+
+def test_minimum_enemy_die_roll_is_encoded_and_validated():
+    high = CardDefinition("high", 0, (
+        Effect(EffectType.APPLY_WEAK, 1, Target.ENEMY, min_enemy_roll=4),
+    ))
+    token = next(t for t in mechanic_tokens(high) if t.effect_type)
+    assert token.enemy_roll_condition == 1
+    assert token.min_enemy_roll > 0
+    assert token.max_enemy_roll == 0
+    with pytest.raises(ValueError, match="minimum enemy die roll"):
+        Effect(EffectType.APPLY_WEAK, 1, Target.ENEMY, min_enemy_roll=0)
+    with pytest.raises(ValueError, match="range is empty"):
+        Effect(EffectType.APPLY_WEAK, 1, Target.ENEMY,
+               min_enemy_roll=5, max_enemy_roll=3)

@@ -66,6 +66,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if (effect.max_enemy_roll is not None
             and (state.enemy_roll == 0 or state.enemy_roll > effect.max_enemy_roll)):
         return
+    if effect.min_enemy_roll is not None and state.enemy_roll < effect.min_enemy_roll:
+        return
     if effect.x_repeat_per_energy:
         if x_energy is None:
             raise ValueError("X repetition requires chosen Energy")

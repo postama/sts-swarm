@@ -137,6 +137,7 @@ class Effect:
     min_chosen_cards: int = 0
     snapshot_before_effects: bool = False
     max_enemy_roll: int | None = None
+    min_enemy_roll: int | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -153,6 +154,11 @@ class Effect:
             raise ValueError("maximum hand size must be nonnegative")
         if self.max_enemy_roll is not None and not 1 <= self.max_enemy_roll <= 6:
             raise ValueError("maximum enemy die roll must be in 1..6")
+        if self.min_enemy_roll is not None and not 1 <= self.min_enemy_roll <= 6:
+            raise ValueError("minimum enemy die roll must be in 1..6")
+        if (self.min_enemy_roll is not None and self.max_enemy_roll is not None
+                and self.min_enemy_roll > self.max_enemy_roll):
+            raise ValueError("enemy die roll range is empty")
         if (self.min_chosen_cards < 0 or self.min_chosen_cards > self.amount
                 or (self.min_chosen_cards
                     and self.type != EffectType.EXHAUST_CHOSEN_CARDS)):
