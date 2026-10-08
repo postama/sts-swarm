@@ -1,5 +1,8 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import CopyDieAbility, EffectType, Trigger, new_game, step
+from spire_rl.game import (CopyDieAbility, Effect, EffectType,
+                           PotionDefinition, Target, Trigger, UsePotion,
+                           new_game, step)
+from spire_rl.game.content.board_game.powers import TRIGGER_TWO_DIE_ABILITY
 from spire_rl.game.content.board_game.relics import HORN_CLEAT, LOADED_DIE, RELICS
 
 
@@ -25,3 +28,16 @@ def test_horn_cleat_ability_can_be_copied_on_die_six():
     copied = step(state, CopyDieAbility(1))
     assert copied.block == 1
     assert copied.die_copy_any == 0
+
+
+def test_horn_cleat_is_eligible_for_nilrys_two_ability_copy():
+    apply = PotionDefinition("test-two-copy", (
+        Effect(EffectType.APPLY_POWER, 1, Target.SELF,
+               power=TRIGGER_TWO_DIE_ABILITY),
+    ))
+    state = new_game(seed=0, deck=(), relics=(HORN_CLEAT,),
+                     potions=(apply,), enemy_attack=0)
+    copied = step(step(state, UsePotion(0)), CopyDieAbility(0))
+    assert copied.block == 1
+    assert copied.die_copy_two == 0
+    assert any(t.kind == 30 for t in mechanic_tokens(HORN_CLEAT))
