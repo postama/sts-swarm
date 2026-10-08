@@ -13,10 +13,12 @@ from .dark_embrace import POWER as DARK_EMBRACE
 from .invincible_player import POWER as INVINCIBLE_PLAYER
 from .storm import POWER as STORM
 from .trigger_any_die_ability import POWER as TRIGGER_ANY_DIE_ABILITY
+from .trigger_two_die_ability import POWER as TRIGGER_TWO_DIE_ABILITY
 
 POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (AMPLIFY, BERSERK, CURL_UP, DARK_EMBRACE, ENERGY_UP,
                                     INVINCIBLE_PLAYER,
                                     LOOP, ORB_END_OF_TURN, ORB_EVOKE,
-                                    STATIC_DISCHARGE, STORM, TRIGGER_ANY_DIE_ABILITY)
+                                    STATIC_DISCHARGE, STORM, TRIGGER_ANY_DIE_ABILITY,
+                                    TRIGGER_TWO_DIE_ABILITY)
 }
