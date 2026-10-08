@@ -14,6 +14,7 @@ from .burning_blood import RELIC as BURNING_BLOOD
 from .captains_wheel import RELIC as CAPTAINS_WHEEL
 from .frozen_core import RELIC as FROZEN_CORE
 from .gambling_chip import RELIC as GAMBLING_CHIP
+from .gremlin_horn import RELIC as GREMLIN_HORN
 from .happy_flower import RELIC as HAPPY_FLOWER
 from .horn_cleat import RELIC as HORN_CLEAT
 from .incense_burner import RELIC as INCENSE_BURNER
@@ -41,7 +42,8 @@ RELICS: dict[str, RelicDefinition] = {
                                    BLACK_BLOOD, BLUE_CANDLE, BLOOD_VIAL,
                                    CRACKED_CORE, DEAD_BRANCH, DUALITY,
                                    BURNING_BLOOD, CAPTAINS_WHEEL, FROZEN_CORE,
-                                   GAMBLING_CHIP, HAPPY_FLOWER, HORN_CLEAT, INCENSE_BURNER, INK_BOTTLE,
+                                   GAMBLING_CHIP, GREMLIN_HORN, HAPPY_FLOWER, HORN_CLEAT,
+                                   INCENSE_BURNER, INK_BOTTLE,
                                    LANTERN, LOADED_DIE,
                                    MERCURY_HOURGLASS, MUTAGENIC_STRENGTH, NILRYS_CODEX,
                                    ODDLY_SMOOTH_STONE, ORICHALCUM,
