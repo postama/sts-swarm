@@ -28,6 +28,7 @@ from .sundial import RELIC as SUNDIAL
 from .the_abacus import RELIC as THE_ABACUS
 from .toolbox import RELIC as TOOLBOX
 from .tungsten_rod import RELIC as TUNGSTEN_ROD
+from .vajra import RELIC as VAJRA
 
 RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (ANCHOR, BAG_OF_PREPARATION, BIRD_FACED_URN,
@@ -37,5 +38,5 @@ RELICS: dict[str, RelicDefinition] = {
                                    GAMBLING_CHIP, HORN_CLEAT, INCENSE_BURNER, LANTERN, LOADED_DIE,
                                    MUTAGENIC_STRENGTH, NILRYS_CODEX, ORICHALCUM,
                                    POCKETWATCH, RING_OF_THE_SERPENT, SNAKE_RING, STRIKE_DUMMY, SUNDIAL,
-                                   THE_ABACUS, TOOLBOX, TUNGSTEN_ROD)
+                                   THE_ABACUS, TOOLBOX, TUNGSTEN_ROD, VAJRA)
 }
