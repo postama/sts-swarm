@@ -110,6 +110,7 @@ class Trigger(IntEnum):
     POWER_CARD_PLAYED = 16
     RELIC_ACTIVATE = 17
     TURN_START_AFTER_DRAW = 18
+    DIE_LOCK = 19
 
 
 class Resource(IntEnum):

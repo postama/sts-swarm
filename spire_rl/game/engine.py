@@ -446,10 +446,13 @@ def _draw(state: GameState, count: int) -> None:
 
 def _choose_enemy_move(state: GameState) -> None:
     enemy = state.enemy_definition
+    needs_die = any(triggered.trigger == Trigger.DIE_LOCK
+                    for relic in state.relics for triggered in relic.triggered_effects)
     if enemy is None or not (enemy.moves or enemy.scripted_moves):
+        state.enemy_roll = int(state.rng.random() * 6) + 1 if needs_die else 0
         return
     if enemy.scripted_moves:
-        state.enemy_roll = 0
+        state.enemy_roll = int(state.rng.random() * 6) + 1 if needs_die else 0
         state.enemy_move_index = min(state.enemy_turns_taken, len(enemy.scripted_moves) - 1)
         move = enemy.scripted_moves[state.enemy_move_index]
     else:
@@ -482,6 +485,7 @@ def _start_turn(state: GameState) -> None:
     state.enemy_poison = min(30, state.enemy_poison + state.noxious_fumes_single
                              + state.noxious_fumes_area)
     _choose_enemy_move(state)
+    _trigger(state, Trigger.DIE_LOCK)
 
 
 def new_game(
