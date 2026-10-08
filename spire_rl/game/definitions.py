@@ -72,6 +72,8 @@ class EffectType(IntEnum):
     DRAW_PER_ORB_TYPE = 63
     MOVE_CHOSEN_DISCARD_TO_HAND = 64
     MOVE_TOP_DISCARD_IF_COST_TO_HAND = 65
+    SET_HP_LOSS_CAP = 66
+    CLEAR_HP_LOSS_CAP = 67
 
 
 class Target(IntEnum):
@@ -116,6 +118,7 @@ class Resource(IntEnum):
     ENEMY_POISON = 6
     TURN_NUMBER = 7
     ENEMY_HP = 8
+    PLAYER_HP = 9
 
 
 class CardTag(IntEnum):
@@ -187,6 +190,10 @@ class Effect:
             raise ValueError("maximum Attacks in hand must be nonnegative")
         if self.requires_enemy_dead and self.type != EffectType.GAIN_ENERGY:
             raise ValueError("enemy defeat condition requires an Energy gain")
+        if self.type == EffectType.SET_HP_LOSS_CAP and (self.target != Target.SELF or self.amount == 0):
+            raise ValueError("HP-loss cap requires a positive self-targeted amount")
+        if self.type == EffectType.CLEAR_HP_LOSS_CAP and (self.target != Target.SELF or self.amount != 0):
+            raise ValueError("HP-loss cap removal requires zero amount and self target")
         if self.max_enemy_roll is not None and not 1 <= self.max_enemy_roll <= 6:
             raise ValueError("maximum enemy die roll must be in 1..6")
         if self.min_enemy_roll is not None and not 1 <= self.min_enemy_roll <= 6:
@@ -350,10 +357,13 @@ class PowerDefinition:
     key: str
     stack_effects: tuple[Effect, ...]
     triggered_effects: tuple[TriggeredEffect, ...] = ()
+    max_stacks: int | None = None
 
     def __post_init__(self) -> None:
         if not (self.stack_effects or self.triggered_effects):
             raise ValueError("power must define stack behavior or triggers")
+        if self.max_stacks is not None and self.max_stacks <= 0:
+            raise ValueError("maximum power stacks must be positive")
         if any(effect.type == EffectType.APPLY_POWER for effect in self.stack_effects):
             raise ValueError("power stack effects cannot apply another power")
 

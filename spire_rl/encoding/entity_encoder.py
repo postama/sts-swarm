@@ -53,6 +53,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
                          resource=(int(Resource.ENERGY)
                                    if effect.type == EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY
+                                   else int(Resource.PLAYER_HP)
+                                   if effect.type in (EffectType.SET_HP_LOSS_CAP,
+                                                      EffectType.CLEAR_HP_LOSS_CAP)
                                    else int(Resource.ENEMY_HP)
                                    if effect.requires_enemy_dead
                                    else int(Resource.TURN_NUMBER)
@@ -145,6 +148,8 @@ def _orb_tokens(orb: OrbDefinition) -> tuple[MechanicToken, ...]:
 
 def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
     tokens = [MechanicToken(1), MechanicToken(2, entity_type=6)]
+    if power.max_stacks is not None:
+        tokens.append(MechanicToken(29, amount=math.log1p(power.max_stacks)))
     if power.stack_effects:
         tokens.append(MechanicToken(4, trigger=int(Trigger.POWER_STACK)))
         for effect in power.stack_effects:

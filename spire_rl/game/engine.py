@@ -20,6 +20,14 @@ def _orb_hit_count(state: GameState, effect: Effect) -> int:
             + effect.extra_orb_hits)
 
 
+def _lose_player_hp(state: GameState, amount: int) -> None:
+    lost = max(0, amount)
+    if state.player_hp_loss_cap_remaining is not None:
+        lost = min(lost, state.player_hp_loss_cap_remaining)
+        state.player_hp_loss_cap_remaining -= lost
+    state.player_hp = max(0, state.player_hp - lost)
+
+
 def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
                      card: CardDefinition | None) -> int:
     damage = (state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else
@@ -152,7 +160,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 incoming *= 2
         damage = max(0, incoming - state.block)
         state.block = max(0, state.block - incoming)
-        state.player_hp = max(0, state.player_hp - damage)
+        _lose_player_hp(state, damage)
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.SELF:
         state.block += max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
                            + (state.player_dexterity if card_effect else 0))
@@ -218,9 +226,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         assert effect.power is not None
         if effect.amount:
             stacks = state.power_stacks if effect.target == Target.SELF else state.enemy_power_stacks
-            stacks[effect.power.key] = (
-                stacks.get(effect.power.key, 0) + effect.amount
-            )
+            existing = stacks.get(effect.power.key, 0)
+            applied = (effect.amount if effect.power.max_stacks is None else
+                       min(effect.amount, max(0, effect.power.max_stacks - existing)))
+            if applied == 0:
+                return
+            stacks[effect.power.key] = existing + applied
             if effect.target == Target.SELF:
                 state.player_power_definitions[effect.power.key] = effect.power
             if effect.target == Target.ENEMY and any(
@@ -228,7 +239,15 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             ):
                 state.enemy_curl_up_power_key = effect.power.key
             for stack_effect in effect.power.stack_effects:
-                _resolve(state, replace(stack_effect, amount=stack_effect.amount * effect.amount))
+                _resolve(state, replace(stack_effect, amount=stack_effect.amount * applied))
+    elif effect.type == EffectType.SET_HP_LOSS_CAP and effect.target == Target.SELF:
+        if state.player_hp_loss_cap_remaining is None:
+            state.player_hp_loss_cap_remaining = effect.amount
+    elif effect.type == EffectType.CLEAR_HP_LOSS_CAP and effect.target == Target.SELF:
+        state.player_hp_loss_cap_remaining = None
+        for key, power in tuple(state.player_power_definitions.items()):
+            if any(stack.type == EffectType.SET_HP_LOSS_CAP for stack in power.stack_effects):
+                state.power_stacks.pop(key, None)
     elif effect.type == EffectType.GAIN_CURL_UP and effect.target == Target.ENEMY:
         state.enemy_curl_up += effect.amount
     elif effect.type == EffectType.GAIN_RITUAL and effect.target == Target.ENEMY:
@@ -296,7 +315,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         for key in keys:
             _exhaust_card(state, key)
     elif effect.type == EffectType.LOSE_HP and effect.target == Target.SELF:
-        state.player_hp = max(0, state.player_hp - effect.amount)
+        _lose_player_hp(state, effect.amount)
     elif effect.type == EffectType.ADD_TO_DISCARD and effect.target == Target.SELF:
         assert effect.card is not None
         state.cards[effect.card.key] = effect.card
