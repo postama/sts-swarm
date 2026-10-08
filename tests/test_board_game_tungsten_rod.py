@@ -1,0 +1,19 @@
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import EffectType, Trigger, new_game
+from spire_rl.game.content.board_game.relics import RELICS, TUNGSTEN_ROD
+
+
+def test_tungsten_rod_gives_three_block_only_on_die_five():
+    on_five = new_game(seed=6, deck=(), relics=(TUNGSTEN_ROD,))
+    off_five = new_game(seed=4, deck=(), relics=(TUNGSTEN_ROD,))
+    assert (on_five.enemy_roll, on_five.block) == (5, 3)
+    assert (off_five.enemy_roll, off_five.block) == (3, 0)
+
+
+def test_tungsten_rod_encoder_marks_die_five_and_block():
+    assert RELICS[TUNGSTEN_ROD.key] is TUNGSTEN_ROD
+    tokens = mechanic_tokens(TUNGSTEN_ROD)
+    assert any(t.trigger == Trigger.DIE_LOCK for t in tokens)
+    block = next(t for t in tokens if t.effect_type == EffectType.GAIN_BLOCK)
+    assert block.enemy_roll_condition == 1
+    assert block.min_enemy_roll == block.max_enemy_roll

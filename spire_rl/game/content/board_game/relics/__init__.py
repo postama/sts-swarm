@@ -21,6 +21,7 @@ from .pocketwatch import RELIC as POCKETWATCH
 from .ring_of_the_serpent import RELIC as RING_OF_THE_SERPENT
 from .snake_ring import RELIC as SNAKE_RING
 from .strike_dummy import RELIC as STRIKE_DUMMY
+from .tungsten_rod import RELIC as TUNGSTEN_ROD
 
 RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (ANCHOR, BAG_OF_PREPARATION, BIRD_FACED_URN,
@@ -28,5 +29,6 @@ RELICS: dict[str, RelicDefinition] = {
                                    CRACKED_CORE, DEAD_BRANCH,
                                    BURNING_BLOOD, CAPTAINS_WHEEL, FROZEN_CORE,
                                    HORN_CLEAT, INCENSE_BURNER, LANTERN, MUTAGENIC_STRENGTH, ORICHALCUM,
-                                   POCKETWATCH, RING_OF_THE_SERPENT, SNAKE_RING, STRIKE_DUMMY)
+                                   POCKETWATCH, RING_OF_THE_SERPENT, SNAKE_RING, STRIKE_DUMMY,
+                                   TUNGSTEN_ROD)
 }
