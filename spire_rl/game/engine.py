@@ -311,8 +311,11 @@ def _trigger(state: GameState, trigger: Trigger) -> None:
 
 
 def _exhaust_card(state: GameState, key: str) -> None:
-    if not state.cards[key].purge_on_exhaust:
+    card = state.cards[key]
+    if not card.purge_on_exhaust:
         state.exhaust_pile.append(key)
+    for effect in card.on_exhaust_effects:
+        _resolve(state, effect, card=card, card_effect=True)
     _trigger(state, Trigger.CARD_EXHAUST)
 
 

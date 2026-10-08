@@ -277,6 +277,7 @@ class CardDefinition:
     purge_on_exhaust: bool = False
     end_turn_effects: tuple[Effect, ...] = ()
     on_draw_effects: tuple[Effect, ...] = ()
+    on_exhaust_effects: tuple[Effect, ...] = ()
     power: bool = False
     strike: bool = False
     tags: tuple[CardTag, ...] = ()
