@@ -132,6 +132,7 @@ from .strike_blue import CARD as STRIKE_BLUE
 from .strike_green import CARD as STRIKE_GREEN
 from .strike_red import CARD as STRIKE_RED
 from .strike_watcher import CARD as STRIKE_WATCHER
+from .sunder import CARD as SUNDER
 from .swift_strike import CARD as SWIFT_STRIKE
 from .sweeping_beam import CARD as SWEEPING_BEAM
 from .terror import CARD as TERROR
@@ -175,7 +176,7 @@ CARDS: dict[str, CardDefinition] = {
         STACK, STEAM_BARRIER, STATIC_DISCHARGE, STRIKE_BLUE,
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER,
-        SWEEPING_BEAM, SWIFT_STRIKE, TEMPEST, TERROR, THUNDER_STRIKE, TRIP, TRUE_GRIT, TURBO, TWIN_STRIKE, UPPERCUT,
+        SUNDER, SWEEPING_BEAM, SWIFT_STRIKE, TEMPEST, TERROR, THUNDER_STRIKE, TRIP, TRUE_GRIT, TURBO, TWIN_STRIKE, UPPERCUT,
         VOID_CARD, WHIRLWIND, WILD_STRIKE, WRITHE,
         ZAP,
     ) for variant in (card, card.upgrade) if variant is not None
