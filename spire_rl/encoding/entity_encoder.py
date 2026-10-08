@@ -40,6 +40,7 @@ class MechanicToken:
     x_repeat_per_energy: float = 0.0
     x_bonus_repeats: float = 0.0
     x_amount_per_energy: float = 0.0
+    bonus_per_orb: float = 0.0
 
 
 def _effect_token(effect: Effect) -> MechanicToken:
@@ -51,6 +52,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
                                    else int(Resource.DISCARD_PILE_CARDS)
                                    if effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP
+                                   else int(Resource.ORBS_IN_PLAY)
+                                   if effect.bonus_per_orb
                                    else int(Resource.HAND_CARDS_EXHAUSTED)
                                    if effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                                       EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED)
@@ -82,6 +85,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                              effect.bonus_if_last_discard_cost_zero),
                          min_orbs=math.log1p(effect.min_orbs),
                          bonus_per_power_played=math.log1p(effect.bonus_per_power_played),
+                         bonus_per_orb=math.log1p(effect.bonus_per_orb),
                          x_repeat_per_energy=math.log1p(effect.x_repeat_per_energy),
                          x_bonus_repeats=math.log1p(effect.x_bonus_repeats),
                          x_amount_per_energy=math.log1p(effect.x_amount_per_energy),
@@ -268,7 +272,7 @@ class SemanticEntityEncoder(nn.Module):
         self.snapshot_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.enemy_roll_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.position_embedding = nn.Embedding(max_tokens, embedding_dim)
-        self.numeric = nn.Linear(15, embedding_dim, bias=False)
+        self.numeric = nn.Linear(16, embedding_dim, bias=False)
         layer = nn.TransformerEncoderLayer(embedding_dim, heads, embedding_dim * 2,
                                            dropout=0.0, batch_first=True, norm_first=True)
         self.transformer = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
@@ -286,7 +290,7 @@ class SemanticEntityEncoder(nn.Module):
             raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
         device = self.kind_embedding.weight.device
         categories = torch.zeros((len(batch), width, 11), dtype=torch.long, device=device)
-        numbers = torch.zeros((len(batch), width, 15), dtype=torch.float32, device=device)
+        numbers = torch.zeros((len(batch), width, 16), dtype=torch.float32, device=device)
         padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
         for row, sequence in enumerate(sequences):
             for col, token in enumerate(sequence):
@@ -302,7 +306,8 @@ class SemanticEntityEncoder(nn.Module):
                      token.bonus_per_power_played, token.x_repeat_per_energy,
                      token.x_bonus_repeats, token.x_amount_per_energy,
                      token.max_hand_size, token.min_chosen_cards,
-                     token.max_enemy_roll, token.min_enemy_roll], device=device
+                     token.max_enemy_roll, token.min_enemy_roll,
+                     token.bonus_per_orb], device=device
                 )
             padding[row, :len(sequence)] = False
         positions = torch.arange(width, device=device).unsqueeze(0)

@@ -107,6 +107,7 @@ class Resource(IntEnum):
     EXHAUST_PILE_CARDS = 2
     HAND_CARDS_EXHAUSTED = 3
     DISCARD_PILE_CARDS = 4
+    ORBS_IN_PLAY = 5
 
 
 class CardTag(IntEnum):
@@ -138,6 +139,7 @@ class Effect:
     snapshot_before_effects: bool = False
     max_enemy_roll: int | None = None
     min_enemy_roll: int | None = None
+    bonus_per_orb: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -146,6 +148,9 @@ class Effect:
             raise ValueError("minimum orb count must be nonnegative")
         if self.bonus_per_power_played < 0:
             raise ValueError("Power-play bonus must be nonnegative")
+        if self.bonus_per_orb < 0 or (self.bonus_per_orb and
+                                      (self.type != EffectType.GAIN_BLOCK or self.target != Target.SELF)):
+            raise ValueError("orb-count bonus requires self-targeted Block")
         if min(self.x_repeat_per_energy, self.x_bonus_repeats, self.x_amount_per_energy) < 0:
             raise ValueError("X scaling must be nonnegative")
         if self.x_bonus_repeats and not self.x_repeat_per_energy:
