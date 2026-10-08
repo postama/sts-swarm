@@ -68,6 +68,7 @@ class EffectType(IntEnum):
     DEAL_DAMAGE_EQUAL_EXHAUST_PILE = 59
     MOVE_CHOSEN_DISCARD_TO_DRAW_TOP = 60
     DEAL_DAMAGE_PER_ORB = 61
+    MOVE_MATCHING_COST_DISCARD_TO_HAND = 62
 
 
 class Target(IntEnum):
@@ -191,6 +192,9 @@ class Effect:
         if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("discard-to-draw transfer requires one self-targeted card")
+        if (self.type == EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND
+                and self.target != Target.SELF):
+            raise ValueError("discard-to-hand transfer must target self")
         required_orb = self.type in (EffectType.CHANNEL_ORB,
                                      EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
                                      EffectType.GAIN_ORB_TYPE_EVOKE_BONUS)

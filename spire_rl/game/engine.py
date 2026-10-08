@@ -296,6 +296,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP and effect.target == Target.SELF:
         if chosen_discard_index is not None:
             state.draw_pile.append(state.discard_pile.pop(chosen_discard_index))
+    elif effect.type == EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND and effect.target == Target.SELF:
+        moved = [key for key in state.discard_pile if state.cards[key].cost == effect.amount]
+        state.discard_pile = [key for key in state.discard_pile
+                              if state.cards[key].cost != effect.amount]
+        state.hand.extend(moved)
     elif effect.type == EffectType.APPLY_WEAK and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         state.enemy_weak = min(3, state.enemy_weak + effect.amount)
     elif effect.type == EffectType.APPLY_WEAK and effect.target == Target.PLAYER:
