@@ -447,7 +447,9 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                 orb_choices = (0,)
             else:
                 orb_choices = range(len(state.orbs))
-            playable.extend(PlayCard(i, orb, energy) for orb in orb_choices)
+            playable.extend(PlayCard(i, orb, energy, indices)
+                            for orb in orb_choices
+                            for indices in _hand_choices(card.effects, len(state.hand) - 1))
     loop_slots = [i for i, orb in enumerate(state.orbs) if orb.loop_eligible]
     if not state.orb_loops or not loop_slots:
         end_turns = (EndTurn(),)
@@ -472,7 +474,8 @@ def _hand_choices(effects: tuple[Effect, ...], hand_count: int) -> tuple[tuple[i
     choice = next((effect for effect in effects
                    if effect.type == EffectType.EXHAUST_CHOSEN_CARDS), None)
     maximum = min(choice.amount, hand_count) if choice is not None else 0
-    return tuple(indices for count in range(maximum + 1)
+    minimum = min(choice.min_chosen_cards, hand_count) if choice is not None else 0
+    return tuple(indices for count in range(minimum, maximum + 1)
                  for indices in combinations(range(hand_count), count))
 
 
@@ -495,7 +498,8 @@ def step(state: GameState, action: Action) -> GameState:
                     and result.enemy_vulnerable):
                 vulnerable_used = True
             _resolve(result, effect, attack=card.is_attack, card_effect=True, card=card,
-                     orb_index=action.orb_index, x_energy=action.x_energy)
+                     orb_index=action.orb_index, x_energy=action.x_energy,
+                     chosen_hand_indices=action.hand_indices)
         if vulnerable_used:
             result.enemy_vulnerable -= 1
         if card.is_attack:

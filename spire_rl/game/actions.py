@@ -6,6 +6,7 @@ class PlayCard:
     hand_index: int
     orb_index: int | None = None
     x_energy: int | None = None
+    hand_indices: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

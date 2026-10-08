@@ -126,6 +126,7 @@ class Effect:
     x_amount_per_energy: int = 0
     damage_kind: DamageKind = DamageKind.NORMAL
     max_hand_size: int | None = None
+    min_chosen_cards: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -140,6 +141,10 @@ class Effect:
             raise ValueError("X bonus requires repetition per Energy")
         if self.max_hand_size is not None and self.max_hand_size < 0:
             raise ValueError("maximum hand size must be nonnegative")
+        if (self.min_chosen_cards < 0 or self.min_chosen_cards > self.amount
+                or (self.min_chosen_cards
+                    and self.type != EffectType.EXHAUST_CHOSEN_CARDS)):
+            raise ValueError("invalid minimum chosen-card count")
         if (self.damage_kind != DamageKind.NORMAL
                 and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                       EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED)):
