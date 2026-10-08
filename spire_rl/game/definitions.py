@@ -69,6 +69,7 @@ class EffectType(IntEnum):
     MOVE_CHOSEN_DISCARD_TO_DRAW_TOP = 60
     DEAL_DAMAGE_PER_ORB = 61
     MOVE_MATCHING_COST_DISCARD_TO_HAND = 62
+    DRAW_PER_ORB_TYPE = 63
 
 
 class Target(IntEnum):
@@ -228,6 +229,8 @@ class Effect:
             raise ValueError("chosen-card exhaust requires a positive self target count")
         if self.type == EffectType.DRAW_PER_EXHAUST_CARD and self.target != Target.SELF:
             raise ValueError("exhaust-pile draw must target self")
+        if self.type == EffectType.DRAW_PER_ORB_TYPE and self.target != Target.SELF:
+            raise ValueError("Orb-type draw must target self")
         if self.type == EffectType.EXHAUST_HAND and self.target != Target.SELF:
             raise ValueError("hand exhaust must target self")
         if self.type == EffectType.EXHAUST_NON_ATTACK_HAND and self.target != Target.SELF:

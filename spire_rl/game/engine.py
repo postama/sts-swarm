@@ -253,6 +253,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.energy *= effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
+    elif effect.type == EffectType.DRAW_PER_ORB_TYPE and effect.target == Target.SELF:
+        _draw(state, effect.amount * len({orb.key for orb in state.orbs}))
     elif effect.type == EffectType.DRAW_PER_EXHAUST_CARD and effect.target == Target.SELF:
         _draw(state, effect.amount * len(state.exhaust_pile))
     elif effect.type == EffectType.DRAW_CARDS_IF_FIRST_PLAY and effect.target == Target.SELF:
