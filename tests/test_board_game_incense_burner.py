@@ -1,6 +1,9 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, Trigger, new_game, step
-from spire_rl.game.content.board_game.powers import INVINCIBLE_PLAYER
+from spire_rl.game import (CopyDieAbility, Effect, EffectType, EndTurn,
+                           PotionDefinition, Target, Trigger, UsePotion,
+                           new_game, step)
+from spire_rl.game.content.board_game.powers import (INVINCIBLE_PLAYER,
+                                                      TRIGGER_ANY_DIE_ABILITY)
 from spire_rl.game.content.board_game.relics import INCENSE_BURNER, RELICS
 
 
@@ -28,3 +31,18 @@ def test_incense_burner_encoder_links_die_six_to_invincible():
     assert apply.enemy_roll_condition == 1
     assert any(t.effect_type == EffectType.SET_HP_LOSS_CAP for t in tokens)
     assert any(t.effect_type == EffectType.CLEAR_HP_LOSS_CAP for t in tokens)
+
+
+def test_incense_burner_ability_can_be_copied_on_another_roll():
+    wildcard = PotionDefinition("test-wildcard", (
+        Effect(EffectType.APPLY_POWER, 1, Target.SELF,
+               power=TRIGGER_ANY_DIE_ABILITY),
+    ))
+    state = new_game(seed=4, deck=(), relics=(INCENSE_BURNER,),
+                     potions=(wildcard,), enemy_attack=0)
+    assert state.enemy_roll == 3
+    assert state.player_hp_loss_cap_remaining is None
+    pending = step(state, UsePotion(0))
+    copied = step(pending, CopyDieAbility(0))
+    assert copied.player_hp_loss_cap_remaining == 1
+    assert copied.power_stacks[INVINCIBLE_PLAYER.key] == 1
