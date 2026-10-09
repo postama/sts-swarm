@@ -1,4 +1,5 @@
-from spire_rl.game import PlayCard, new_game, step
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import CardKind, PlayCard, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS, SLIMED
 
 
@@ -8,3 +9,5 @@ def test_slimed_costs_one_energy_to_purge():
     assert result.energy == 2
     assert SLIMED.key not in result.hand + result.draw_pile + result.discard_pile
     assert result.exhaust_pile == []
+    assert SLIMED.kind == CardKind.STATUS and not SLIMED.is_skill
+    assert mechanic_tokens(SLIMED)[1].card_kind == CardKind.STATUS
