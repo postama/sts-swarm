@@ -178,6 +178,7 @@ class Resource(IntEnum):
     HAND_SKILL_CARDS = 18
     SHIVS = 19
     HAND_CARDS_DISCARDED = 20
+    ENEMY_WEAK = 21
 
 
 class CardTag(IntEnum):
@@ -227,10 +228,17 @@ class Effect:
     min_shivs: int = 0
     bonus_if_shivs: int = 0
     per_hand_discard: int = 0
+    bonus_per_enemy_weak: int = 0
+    bonus_per_enemy_poison: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (min(self.bonus_per_enemy_weak, self.bonus_per_enemy_poison) < 0 or
+                ((self.bonus_per_enemy_weak or self.bonus_per_enemy_poison)
+                 and (self.type != EffectType.DEAL_DAMAGE or
+                      self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
+            raise ValueError("enemy status scaling requires damage to enemies")
         if self.min_shivs < 0:
             raise ValueError("minimum Shiv count must be nonnegative")
         if (self.per_hand_discard < 0 or
