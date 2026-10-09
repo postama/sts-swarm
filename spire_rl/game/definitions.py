@@ -609,7 +609,7 @@ class ScriptedEnemyMove:
 
 @dataclass(frozen=True, slots=True)
 class EnemyDefinition:
-    """One enemy, with a fixed attack, die moves, or ordered scripted moves."""
+    """One enemy, with fixed, die, scripted, or scripted-opening die moves."""
 
     key: str
     hp: int
@@ -624,8 +624,8 @@ class EnemyDefinition:
             raise ValueError("invalid enemy HP or attack")
         if self.moves and sorted(roll for move in self.moves for roll in move.rolls) != list(range(1, 7)):
             raise ValueError("enemy moves must cover each die roll exactly once")
-        if self.moves and self.scripted_moves:
-            raise ValueError("enemy cannot have both die and scripted moves")
+        if self.moves and self.scripted_moves and self.scripted_loop_start is not None:
+            raise ValueError("scripted opening cannot loop when followed by die moves")
         if (self.scripted_loop_start is not None
                 and not 0 <= self.scripted_loop_start < len(self.scripted_moves)):
             raise ValueError("scripted loop start must name a scripted move")

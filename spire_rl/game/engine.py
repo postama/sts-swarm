@@ -569,7 +569,8 @@ def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
     enemy = state.enemy_definition
     if enemy is None or not (enemy.moves or enemy.scripted_moves):
         return
-    if enemy.scripted_moves:
+    if enemy.scripted_moves and (not enemy.moves
+                                 or state.enemy_turns_taken < len(enemy.scripted_moves)):
         if (enemy.scripted_loop_start is not None
                 and state.enemy_turns_taken >= len(enemy.scripted_moves)):
             start = enemy.scripted_loop_start
@@ -1011,7 +1012,10 @@ def step(state: GameState, action: Action) -> GameState:
             enemy = result.enemy_definition
             if enemy is not None and (enemy.moves or enemy.scripted_moves):
                 assert result.enemy_move_index is not None
-                move_set = enemy.scripted_moves or enemy.moves
+                move_set = (enemy.scripted_moves
+                            if enemy.scripted_moves and (not enemy.moves or
+                                result.enemy_turns_taken < len(enemy.scripted_moves))
+                            else enemy.moves)
                 effects = move_set[result.enemy_move_index].effects
                 for effect in effects:
                     is_attack = effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER

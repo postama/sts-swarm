@@ -1,5 +1,3 @@
-import pytest
-
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EndTurn, new_game, step
 from spire_rl.game.definitions import (Effect, EffectType, EnemyDefinition, EnemyMove,
@@ -41,8 +39,8 @@ def test_scripted_turn_and_ritual_timing_are_encoded():
                for token in tokens)
 
 
-def test_scripted_and_die_moves_cannot_be_mixed():
-    with pytest.raises(ValueError):
-        EnemyDefinition("mixed", 3, 0,
-                        moves=(EnemyMove("die", (1, 2, 3, 4, 5, 6), ()),),
-                        scripted_moves=(ScriptedEnemyMove("opening", ()),))
+def test_scripted_opening_can_precede_die_moves():
+    mixed = EnemyDefinition("mixed", 3, 0,
+                            moves=(EnemyMove("die", (1, 2, 3, 4, 5, 6), ()),),
+                            scripted_moves=(ScriptedEnemyMove("opening", ()),))
+    assert any(token.kind == 35 for token in mechanic_tokens(mixed))

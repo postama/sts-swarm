@@ -310,24 +310,27 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             tokens.append(MechanicToken(4, trigger=int(Trigger.PRE_BATTLE), probability=1.0))
             for effect in entity.prebattle_effects:
                 tokens.extend(_nested_effect_tokens(effect))
+        if entity.scripted_moves:
+            for index, move in enumerate(entity.scripted_moves):
+                tokens.append(MechanicToken(22, trigger=int(Trigger.ENEMY_TURN),
+                                            amount=math.log1p(index + 1)))
+                for effect in move.effects:
+                    tokens.extend(_nested_effect_tokens(effect))
+            if entity.moves:
+                tokens.append(MechanicToken(35, trigger=int(Trigger.ENEMY_TURN),
+                                            amount=math.log1p(len(entity.scripted_moves))))
+            elif entity.scripted_loop_start is not None:
+                tokens.append(MechanicToken(34,
+                                            amount=math.log1p(entity.scripted_loop_start + 1)))
+            else:
+                tokens.append(MechanicToken(23))
         if entity.moves:
             for move in entity.moves:
                 tokens.append(MechanicToken(4, probability=len(move.rolls) / 6))
                 tokens.extend(MechanicToken(14, amount=float(roll)) for roll in sorted(move.rolls))
                 for effect in move.effects:
                     tokens.extend(_nested_effect_tokens(effect))
-        elif entity.scripted_moves:
-            for index, move in enumerate(entity.scripted_moves):
-                tokens.append(MechanicToken(22, trigger=int(Trigger.ENEMY_TURN),
-                                            amount=math.log1p(index + 1)))
-                for effect in move.effects:
-                    tokens.extend(_nested_effect_tokens(effect))
-            if entity.scripted_loop_start is not None:
-                tokens.append(MechanicToken(34,
-                                            amount=math.log1p(entity.scripted_loop_start + 1)))
-            else:
-                tokens.append(MechanicToken(23))
-        else:
+        if not entity.scripted_moves and not entity.moves:
             tokens.append(_effect_token(Effect(EffectType.DEAL_DAMAGE, entity.attack, Target.PLAYER)))
         return tuple(tokens)
     if isinstance(entity, PotionDefinition):
@@ -352,7 +355,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(35, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(36, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
