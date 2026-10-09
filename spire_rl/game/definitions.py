@@ -107,6 +107,7 @@ class EffectType(IntEnum):
     DISCARD_ANY_HAND = 98
     THROW_ALL_SHIVS = 99
     DRAW_THEN_DISCARD_CHOICE = 100
+    GAIN_CHOSEN_RETAIN = 101
 
 
 class Target(IntEnum):
@@ -255,6 +256,9 @@ class Effect:
         if (self.type == EffectType.DRAW_THEN_DISCARD_CHOICE and
                 (self.target != Target.SELF or self.amount == 0)):
             raise ValueError("draw-then-discard requires positive self-targeted repeats")
+        if (self.type == EffectType.GAIN_CHOSEN_RETAIN and
+                (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("chosen retain requires a positive self-targeted limit")
         if (self.bonus_if_shivs < 0 or
                 (self.bonus_if_shivs and
                  (self.type != EffectType.DEAL_DAMAGE or

@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, product
 
-from .actions import (Action, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
+from .actions import (Action, ChooseRetainCards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, ReplayCard, SelectDieRoll,
                       UsePotion, UseRelic, UseShiv)
@@ -420,6 +420,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.DRAW_THEN_DISCARD_CHOICE and effect.target == Target.SELF:
         state.pending_draw_discard_choices += effect.amount
         _advance_draw_discard_choices(state)
+    elif effect.type == EffectType.GAIN_CHOSEN_RETAIN and effect.target == Target.SELF:
+        state.chosen_retain_capacity += effect.amount
     elif effect.type == EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL and effect.target == Target.SELF:
         drawn = _draw(state, 1)
         if drawn and state.cards[drawn[0]].is_skill:
@@ -865,6 +867,13 @@ def new_game(
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
+    if state.pending_retain_choice:
+        candidates = tuple(index for index, key in enumerate(state.hand)
+                           if not state.cards[key].retain)
+        return tuple(ChooseRetainCards(indices)
+                     for count in range(min(state.chosen_retain_capacity,
+                                            len(candidates)) + 1)
+                     for indices in combinations(candidates, count))
     if state.shivs > 5:
         return (UseShiv(), DiscardExcessShiv())
     if state.pending_discard_count:
@@ -1128,6 +1137,65 @@ def _discard_chosen_hand(state: GameState, indices: tuple[int, ...],
     _advance_draw_discard_choices(state)
 
 
+def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = ()) -> None:
+    if state.attack_replays:
+        _resolve(state, Effect(EffectType.CLEAR_ATTACK_REPLAY, 0, Target.SELF))
+    if state.triple_attack_replays:
+        _resolve(state, Effect(EffectType.CLEAR_ATTACK_TRIPLE, 0, Target.SELF))
+    if state.skill_replays:
+        _resolve(state, Effect(EffectType.CLEAR_SKILL_REPLAY, 0, Target.SELF))
+    state.player_strength -= state.temporary_strength
+    state.temporary_strength = 0
+    chosen = set(chosen_retain_indices)
+    retained = []
+    exhausted = []
+    for index, key in enumerate(state.hand):
+        card = state.cards[key]
+        if index in chosen:
+            retained.append(key)
+        elif card.ethereal:
+            exhausted.append(key)
+        elif card.retain:
+            retained.append(key)
+        else:
+            state.discard_pile.append(key)
+    state.hand = retained
+    state.retained_hand_indices = set(range(len(retained)))
+    state.free_hand_indices.clear()
+    for key in exhausted:
+        _exhaust_card(state, key)
+    if not state.terminal:
+        if not state.enemy_barricade:
+            state.enemy_block = 0
+        enemy = state.enemy_definition
+        if enemy is not None and (enemy.moves or enemy.scripted_moves):
+            assert state.enemy_move_index is not None
+            move_set = (enemy.scripted_moves
+                        if enemy.scripted_moves and (not enemy.moves or
+                            state.enemy_turns_taken < len(enemy.scripted_moves))
+                        else enemy.moves)
+            effects = move_set[state.enemy_move_index].effects
+            for effect in effects:
+                is_attack = effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
+                _resolve(state, effect, attack=is_attack)
+                if is_attack:
+                    state.enemy_weak = max(0, state.enemy_weak - 1)
+                    state.player_vulnerable = max(0, state.player_vulnerable - 1)
+        else:
+            _resolve(state, Effect(EffectType.DEAL_DAMAGE, state.enemy_attack, Target.PLAYER),
+                     attack=True)
+            state.enemy_weak = max(0, state.enemy_weak - 1)
+            state.player_vulnerable = max(0, state.player_vulnerable - 1)
+        state.enemy_turns_taken += 1
+        if state.enemy_turns_taken > 1 and state.enemy_ritual:
+            state.enemy_strength = min(8, state.enemy_strength + state.enemy_ritual)
+        if not state.terminal:
+            _trigger(state, Trigger.ENEMY_TURN_END)
+    if not state.terminal:
+        _flush_deferred_effects(state)
+        _start_turn(state)
+
+
 def step(state: GameState, action: Action) -> GameState:
     if action not in legal_actions(state):
         raise IllegalAction(f"illegal action: {action}")
@@ -1243,7 +1311,10 @@ def step(state: GameState, action: Action) -> GameState:
         for effect in relic.active_effects:
             _resolve(result, effect, chosen_hand_indices=action.hand_indices,
                      chosen_discard_index=action.discard_index)
-    else:
+    elif isinstance(action, ChooseRetainCards):
+        result.pending_retain_choice = False
+        _finish_end_turn(result, action.hand_indices)
+    elif isinstance(action, EndTurn):
         for slot, repeats in zip(action.orb_choices, result.orb_loops):
             for _ in range(repeats):
                 if result.enemy_hp <= 0:
@@ -1260,59 +1331,11 @@ def step(state: GameState, action: Action) -> GameState:
             for effect in result.cards[key].end_turn_effects:
                 _resolve(result, effect)
         _trigger(result, Trigger.END_TURN)
-        if result.attack_replays:
-            _resolve(result, Effect(EffectType.CLEAR_ATTACK_REPLAY, 0, Target.SELF))
-        if result.triple_attack_replays:
-            _resolve(result, Effect(EffectType.CLEAR_ATTACK_TRIPLE, 0, Target.SELF))
-        if result.skill_replays:
-            _resolve(result, Effect(EffectType.CLEAR_SKILL_REPLAY, 0, Target.SELF))
-        result.player_strength -= result.temporary_strength
-        result.temporary_strength = 0
-        retained = []
-        exhausted = []
-        for key in result.hand:
-            card = result.cards[key]
-            if card.ethereal:
-                exhausted.append(key)
-            elif card.retain:
-                retained.append(key)
-            else:
-                result.discard_pile.append(key)
-        result.hand = retained
-        result.retained_hand_indices = set(range(len(retained)))
-        result.free_hand_indices.clear()
-        for key in exhausted:
-            _exhaust_card(result, key)
-        if not result.terminal:
-            if not result.enemy_barricade:
-                result.enemy_block = 0
-            enemy = result.enemy_definition
-            if enemy is not None and (enemy.moves or enemy.scripted_moves):
-                assert result.enemy_move_index is not None
-                move_set = (enemy.scripted_moves
-                            if enemy.scripted_moves and (not enemy.moves or
-                                result.enemy_turns_taken < len(enemy.scripted_moves))
-                            else enemy.moves)
-                effects = move_set[result.enemy_move_index].effects
-                for effect in effects:
-                    is_attack = effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
-                    _resolve(result, effect, attack=is_attack)
-                    if is_attack:
-                        result.enemy_weak = max(0, result.enemy_weak - 1)
-                        result.player_vulnerable = max(0, result.player_vulnerable - 1)
-            else:
-                _resolve(result, Effect(EffectType.DEAL_DAMAGE, result.enemy_attack, Target.PLAYER),
-                         attack=True)
-                result.enemy_weak = max(0, result.enemy_weak - 1)
-                result.player_vulnerable = max(0, result.player_vulnerable - 1)
-            result.enemy_turns_taken += 1
-            if result.enemy_turns_taken > 1 and result.enemy_ritual:
-                result.enemy_strength = min(8, result.enemy_strength + result.enemy_ritual)
-            if not result.terminal:
-                _trigger(result, Trigger.ENEMY_TURN_END)
-        if not result.terminal:
-            _flush_deferred_effects(result)
-            _start_turn(result)
+        if (not result.terminal and result.chosen_retain_capacity
+                and any(not result.cards[key].retain for key in result.hand)):
+            result.pending_retain_choice = True
+        else:
+            _finish_end_turn(result)
     _flush_deferred_effects(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:
         _trigger(result, Trigger.VICTORY)

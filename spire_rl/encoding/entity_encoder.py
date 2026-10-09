@@ -91,7 +91,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.DISCARD_HAND_AND_DRAW,
                                                       EffectType.DISCARD_CHOSEN_HAND,
                                                       EffectType.DISCARD_ANY_HAND,
-                                                      EffectType.DRAW_THEN_DISCARD_CHOICE)
+                                                      EffectType.DRAW_THEN_DISCARD_CHOICE,
+                                                      EffectType.GAIN_CHOSEN_RETAIN)
                                    else int(Resource.DRAW_PILE_CARDS)
                                    if effect.type in (EffectType.EXHAUST_DRAW_PILE,
                                                       EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL)
@@ -142,7 +143,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                          EffectType.DEAL_DAMAGE_PER_ORB,
                                                          EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND)
                                       else 0),
-                         trigger=(int(Trigger.END_TURN) if effect.type == EffectType.GAIN_ORB_LOOP
+                         trigger=(int(Trigger.END_TURN) if effect.type in
+                                  (EffectType.GAIN_ORB_LOOP, EffectType.GAIN_CHOSEN_RETAIN)
                                   else int(Trigger.ENEMY_HIT_SURVIVE)
                                   if effect.type == EffectType.GAIN_CURL_UP
                                   else int(Trigger.ENEMY_TURN_END_AFTER_FIRST)

@@ -93,6 +93,8 @@ class GameState:
     player_lost_hp_this_combat: bool = False
     free_hand_indices: set[int] = field(default_factory=set)
     pending_draw_discard_choices: int = 0
+    chosen_retain_capacity: int = 0
+    pending_retain_choice: bool = False
 
     @property
     def terminal(self) -> bool:
@@ -167,4 +169,6 @@ class GameState:
             self.player_lost_hp_this_combat,
             self.free_hand_indices.copy(),
             self.pending_draw_discard_choices,
+            self.chosen_retain_capacity,
+            self.pending_retain_choice,
         )

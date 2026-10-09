@@ -34,6 +34,11 @@ class EndTurn:
 
 
 @dataclass(frozen=True, slots=True)
+class ChooseRetainCards:
+    hand_indices: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class UsePotion:
     potion_index: int
     hand_indices: tuple[int, ...] = ()
@@ -83,6 +88,7 @@ class DeclineTwoDieCopy:
     pass
 
 
-Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | UsePotion | UseRelic | UseShiv |
+Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | ChooseRetainCards |
+          UsePotion | UseRelic | UseShiv |
           DiscardExcessShiv | EndTurn | LockDieRoll |
           SelectDieRoll | CopyDieAbility | DeclineDieCopy | DeclineTwoDieCopy)
