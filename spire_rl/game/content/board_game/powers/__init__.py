@@ -20,10 +20,11 @@ from .trigger_two_die_ability import POWER as TRIGGER_TWO_DIE_ABILITY
 from .triple_attack import POWER as TRIPLE_ATTACK
 from .orb_walker import POWER as ORB_WALKER
 from .anger import POWER as ANGER
+from .after_image import POWER as AFTER_IMAGE
 from .painful_stabs import POWER as PAINFUL_STABS
 
 POWERS: dict[str, PowerDefinition] = {
-    power.key: power for power in (AMPLIFY, ANGER, BERSERK, BURST, CURL_UP, DARK_EMBRACE,
+    power.key: power for power in (AFTER_IMAGE, AMPLIFY, ANGER, BERSERK, BURST, CURL_UP, DARK_EMBRACE,
                                     DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP,
                                     INVINCIBLE_PLAYER,
                                     LOOP, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
