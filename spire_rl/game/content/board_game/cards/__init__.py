@@ -161,6 +161,7 @@ from .strike_green import CARD as STRIKE_GREEN
 from .strike_red import CARD as STRIKE_RED
 from .strike_watcher import CARD as STRIKE_WATCHER
 from .storm import CARD as STORM
+from .storm_of_steel import CARD as STORM_OF_STEEL
 from .sunder import CARD as SUNDER
 from .survivor import CARD as SURVIVOR
 from .tactician import CARD as TACTICIAN
@@ -208,7 +209,7 @@ CARDS: dict[str, CardDefinition] = {
         SKIM, SKEWER, SLICE, SLIMED, SNEAKY_STRIKE, SPOT_WEAKNESS,
         STACK, STEAM_BARRIER, STATIC_DISCHARGE, STORM, STRIKE_BLUE,
         STRIKE_GREEN,
-        STRIKE_RED, STRIKE_WATCHER,
+        STRIKE_RED, STRIKE_WATCHER, STORM_OF_STEEL,
         SUNDER, SURVIVOR, SWEEPING_BEAM, SWIFT_STRIKE, TACTICIAN, TEMPEST, TERROR, THUNDER_STRIKE, TRIP, TRUE_GRIT, TURBO, TWIN_STRIKE, UPPERCUT,
         VOID_CARD, WHIRLWIND, WILD_STRIKE, WRITHE,
         ZAP,
