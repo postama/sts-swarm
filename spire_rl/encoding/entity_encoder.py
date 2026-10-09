@@ -51,6 +51,7 @@ class MechanicToken:
     extra_skill_hits: float = 0.0
     min_shivs: float = 0.0
     bonus_if_shivs: float = 0.0
+    per_hand_discard: float = 0.0
 
 
 def _effect_token(effect: Effect) -> MechanicToken:
@@ -81,7 +82,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.HAND_CARDS)
                                    if effect.type in (EffectType.DRAW_TO_HAND_SIZE,
                                                       EffectType.DISCARD_HAND_AND_DRAW,
-                                                      EffectType.DISCARD_CHOSEN_HAND)
+                                                      EffectType.DISCARD_CHOSEN_HAND,
+                                                      EffectType.DISCARD_ANY_HAND)
                                    else int(Resource.DRAW_PILE_CARDS)
                                    if effect.type in (EffectType.EXHAUST_DRAW_PILE,
                                                       EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL)
@@ -161,6 +163,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          extra_skill_hits=math.log1p(effect.extra_skill_hits),
                          min_shivs=math.log1p(effect.min_shivs),
                          bonus_if_shivs=math.log1p(effect.bonus_if_shivs),
+                         per_hand_discard=math.log1p(effect.per_hand_discard),
                          x_repeat_per_energy=math.log1p(effect.x_repeat_per_energy),
                          x_bonus_repeats=math.log1p(effect.x_bonus_repeats),
                          x_amount_per_energy=math.log1p(effect.x_amount_per_energy),
@@ -219,6 +222,9 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
 
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens = [_effect_token(effect)]
+    if effect.per_hand_discard:
+        tokens.append(MechanicToken(38, resource=int(Resource.HAND_CARDS_DISCARDED),
+                                    amount=math.log1p(effect.per_hand_discard)))
     if effect.card is not None:
         tokens.append(MechanicToken(12))
         tokens.extend(_card_tokens(effect.card, include_generated=False))
@@ -397,7 +403,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(38, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(39, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -412,7 +418,7 @@ class SemanticEntityEncoder(nn.Module):
         self.attacks_in_hand_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.enemy_defeat_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.position_embedding = nn.Embedding(max_tokens, embedding_dim)
-        self.numeric = nn.Linear(23, embedding_dim, bias=False)
+        self.numeric = nn.Linear(24, embedding_dim, bias=False)
         layer = nn.TransformerEncoderLayer(embedding_dim, heads, embedding_dim * 2,
                                            dropout=0.0, batch_first=True, norm_first=True)
         self.transformer = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
@@ -430,7 +436,7 @@ class SemanticEntityEncoder(nn.Module):
             raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
         device = self.kind_embedding.weight.device
         categories = torch.zeros((len(batch), width, 14), dtype=torch.long, device=device)
-        numbers = torch.zeros((len(batch), width, 23), dtype=torch.float32, device=device)
+        numbers = torch.zeros((len(batch), width, 24), dtype=torch.float32, device=device)
         padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
         for row, sequence in enumerate(sequences):
             for col, token in enumerate(sequence):
@@ -454,7 +460,7 @@ class SemanticEntityEncoder(nn.Module):
                      token.bonus_if_enemy_poisoned,
                      token.bonus_on_first_turn,
                      token.extra_skill_hits, token.min_shivs,
-                     token.bonus_if_shivs], device=device
+                     token.bonus_if_shivs, token.per_hand_discard], device=device
                 )
             padding[row, :len(sequence)] = False
         positions = torch.arange(width, device=device).unsqueeze(0)

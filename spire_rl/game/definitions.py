@@ -104,6 +104,7 @@ class EffectType(IntEnum):
     GAIN_SHIV = 95
     GAIN_SHIV_DAMAGE_BONUS = 96
     PLAY_VIRTUAL_ATTACK = 97
+    DISCARD_ANY_HAND = 98
 
 
 class Target(IntEnum):
@@ -175,6 +176,7 @@ class Resource(IntEnum):
     CARDS_DISCARDED_THIS_TURN = 17
     HAND_SKILL_CARDS = 18
     SHIVS = 19
+    HAND_CARDS_DISCARDED = 20
 
 
 class CardTag(IntEnum):
@@ -223,12 +225,20 @@ class Effect:
     extra_skill_hits: int = 0
     min_shivs: int = 0
     bonus_if_shivs: int = 0
+    per_hand_discard: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
         if self.min_shivs < 0:
             raise ValueError("minimum Shiv count must be nonnegative")
+        if (self.per_hand_discard < 0 or
+                (self.per_hand_discard and self.type not in
+                 (EffectType.GAIN_SHIV, EffectType.GAIN_ENERGY))):
+            raise ValueError("discard scaling requires a Shiv or Energy gain")
+        if (self.type == EffectType.DISCARD_ANY_HAND and
+                (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("chosen hand discard requires a positive self-targeted limit")
         if (self.bonus_if_shivs < 0 or
                 (self.bonus_if_shivs and
                  (self.type != EffectType.DEAL_DAMAGE or

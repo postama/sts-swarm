@@ -86,6 +86,7 @@ class GameState:
     cards_discarded_this_turn: int = 0
     shivs: int = 0
     shiv_damage_bonus: int = 0
+    last_hand_discard_count: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -153,4 +154,5 @@ class GameState:
             self.cards_discarded_this_turn,
             self.shivs,
             self.shiv_damage_bonus,
+            self.last_hand_discard_count,
         )

@@ -213,11 +213,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.block += max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
                            + (state.player_dexterity if card_effect else 0))
     elif effect.type == EffectType.GAIN_SHIV and effect.target == Target.SELF:
+        gained = effect.amount + effect.per_hand_discard * state.last_hand_discard_count
+        if not gained:
+            return
         from .content.board_game.relics.shivs import RELIC as SHIVS
         if all(relic.key != SHIVS.key for relic in state.relics):
             state.relics += (SHIVS,)
             state.relic_uses.append(0)
-        state.shivs += effect.amount
+        state.shivs += gained
     elif effect.type == EffectType.GAIN_SHIV_DAMAGE_BONUS and effect.target == Target.SELF:
         state.shiv_damage_bonus += effect.amount
     elif effect.type == EffectType.GAIN_BLOCK_IF_DISCARDED_THIS_TURN and effect.target == Target.SELF:
@@ -336,7 +339,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.HEAL and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
-        state.energy += effect.amount
+        state.energy += effect.amount + effect.per_hand_discard * state.last_hand_discard_count
+    elif effect.type == EffectType.DISCARD_ANY_HAND and effect.target == Target.SELF:
+        indices = chosen_hand_indices or ()
+        if len(indices) > effect.amount:
+            raise ValueError("too many chosen discard cards")
+        state.last_hand_discard_count = len(indices)
+        if indices:
+            _discard_chosen_hand(state, indices, sort_by_cost_desc=True)
     elif effect.type == EffectType.GAIN_ENERGY_IF_DISCARDED_THIS_TURN and effect.target == Target.SELF:
         if state.cards_discarded_this_turn:
             state.energy += effect.amount
@@ -887,7 +897,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
 
 def _hand_choices(effects: tuple[Effect, ...], hand_count: int) -> tuple[tuple[int, ...], ...]:
     choice = next((effect for effect in effects
-                   if effect.type == EffectType.EXHAUST_CHOSEN_CARDS), None)
+                   if effect.type in (EffectType.EXHAUST_CHOSEN_CARDS,
+                                      EffectType.DISCARD_ANY_HAND)), None)
     maximum = min(choice.amount, hand_count) if choice is not None else 0
     minimum = min(choice.min_chosen_cards, hand_count) if choice is not None else 0
     return tuple(indices for count in range(minimum, maximum + 1)
@@ -982,13 +993,19 @@ def _on_manual_discard(state: GameState, selected: tuple[str, ...]) -> None:
         _trigger(state, Trigger.MANUAL_DISCARD)
 
 
-def _discard_chosen_hand(state: GameState, indices: tuple[int, ...]) -> None:
+def _discard_chosen_hand(state: GameState, indices: tuple[int, ...],
+                         *, sort_by_cost_desc: bool = False) -> None:
     selected = tuple(state.hand[index] for index in indices)
+    if sort_by_cost_desc:
+        selected = tuple(sorted(selected, key=lambda key: (
+            10 - state.cards[key].cost if state.cards[key].cost < 0
+            else state.cards[key].cost), reverse=True))
     for index in reversed(indices):
         state.hand.pop(index)
     state.pending_discard_count = 0
     _on_manual_discard(state, selected)
-    _trigger(state, Trigger.DISCARD_ACTION)
+    if selected:
+        _trigger(state, Trigger.DISCARD_ACTION)
 
 
 def step(state: GameState, action: Action) -> GameState:
@@ -996,6 +1013,7 @@ def step(state: GameState, action: Action) -> GameState:
         raise IllegalAction(f"illegal action: {action}")
     result = state.clone()
     result.last_hand_exhaust_count = 0
+    result.last_hand_discard_count = 0
     if isinstance(action, UseShiv):
         from .content.board_game.cards.shiv_surrogate import CARD as SHIV
         result.shivs -= 1
