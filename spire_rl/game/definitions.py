@@ -609,6 +609,7 @@ class EnemyDefinition:
     moves: tuple[EnemyMove, ...] = ()
     prebattle_effects: tuple[Effect, ...] = ()
     scripted_moves: tuple[ScriptedEnemyMove, ...] = ()
+    scripted_loop_start: int | None = None
 
     def __post_init__(self) -> None:
         if self.hp <= 0 or self.attack < 0:
@@ -617,6 +618,9 @@ class EnemyDefinition:
             raise ValueError("enemy moves must cover each die roll exactly once")
         if self.moves and self.scripted_moves:
             raise ValueError("enemy cannot have both die and scripted moves")
+        if (self.scripted_loop_start is not None
+                and not 0 <= self.scripted_loop_start < len(self.scripted_moves)):
+            raise ValueError("scripted loop start must name a scripted move")
 
 
 @dataclass(frozen=True, slots=True)

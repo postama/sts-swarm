@@ -548,7 +548,14 @@ def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
     if enemy is None or not (enemy.moves or enemy.scripted_moves):
         return
     if enemy.scripted_moves:
-        state.enemy_move_index = min(state.enemy_turns_taken, len(enemy.scripted_moves) - 1)
+        if (enemy.scripted_loop_start is not None
+                and state.enemy_turns_taken >= len(enemy.scripted_moves)):
+            start = enemy.scripted_loop_start
+            state.enemy_move_index = start + ((state.enemy_turns_taken - start)
+                                              % (len(enemy.scripted_moves) - start))
+        else:
+            state.enemy_move_index = min(state.enemy_turns_taken,
+                                         len(enemy.scripted_moves) - 1)
         move = enemy.scripted_moves[state.enemy_move_index]
     else:
         state.enemy_move_index = next(
