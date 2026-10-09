@@ -37,6 +37,7 @@ from .carnage import CARD as CARNAGE
 from .capacitor import CARD as CAPACITOR
 from .catalyst import CARD as CATALYST
 from .charge_battery import CARD as CHARGE_BATTERY
+from .choke import CARD as CHOKE
 from .clash import CARD as CLASH
 from .claw import CARD as CLAW
 from .cleave import CARD as CLEAVE
@@ -191,7 +192,7 @@ CARDS: dict[str, CardDefinition] = {
         BLUDGEON,
         BODY_SLAM, BOUNCING_FLASK,
         BURN, BURNING_PACT, BURST, CALCULATED_GAMBLE, CAPACITOR, CARNAGE, CATALYST,
-        CHARGE_BATTERY, CLASH, CLAW,
+        CHARGE_BATTERY, CHOKE, CLASH, CLAW,
         CLEAVE, CLOTHESLINE, CLOAK_AND_DAGGER, CLUMSY, COLD_SNAP, COMPILE_DRIVER, CONCENTRATE, CONSECRATE, CONSUME, COOLHEADED, CRIPPLING_CLOUD,
         DAGGER_SPRAY, DAGGER_THROW, DARK_EMBRACE, DARKNESS, DASH, DAZED, DECAY,
         DEADLY_POISON, DEFLECT,
