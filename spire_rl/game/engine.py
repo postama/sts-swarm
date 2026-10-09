@@ -185,6 +185,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.block += max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
                            + (state.player_dexterity if card_effect else 0))
     elif effect.type == EffectType.GAIN_SHIV and effect.target == Target.SELF:
+        from .content.board_game.relics.shivs import RELIC as SHIVS
+        if all(relic.key != SHIVS.key for relic in state.relics):
+            state.relics += (SHIVS,)
+            state.relic_uses.append(0)
         state.shivs += effect.amount
     elif effect.type == EffectType.GAIN_SHIV_DAMAGE_BONUS and effect.target == Target.SELF:
         state.shiv_damage_bonus += effect.amount

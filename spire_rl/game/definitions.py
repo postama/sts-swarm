@@ -596,8 +596,17 @@ class RelicDefinition:
     die_ability_options: tuple[tuple[Effect, ...], ...] = ()
     die_two_ability_effects: tuple[Effect, ...] = ()
     die_two_compatible: bool = False
+    stored_resource: Resource | None = None
+    resource_capacity: int | None = None
+    resource_action_effects: tuple[Effect, ...] = ()
 
     def __post_init__(self) -> None:
+        if (self.stored_resource is None) != (self.resource_capacity is None):
+            raise ValueError("stored relic resource requires a capacity")
+        if self.resource_capacity is not None and self.resource_capacity <= 0:
+            raise ValueError("stored relic resource capacity must be positive")
+        if bool(self.resource_action_effects) != (self.stored_resource is not None):
+            raise ValueError("stored relic resource requires an action")
         if (self.active_uses_per_combat > 0) != bool(self.active_effects):
             raise ValueError("active relic effects and use limit must be defined together")
         die_modifiers = (EffectType.REROLL_DIE, EffectType.ADJUST_DIE_UP,

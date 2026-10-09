@@ -288,6 +288,13 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         return _card_tokens(entity)
     if isinstance(entity, RelicDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=2)]
+        if entity.stored_resource is not None:
+            tokens.append(MechanicToken(37, resource=int(entity.stored_resource),
+                                        amount=math.log1p(entity.resource_capacity)))
+            tokens.append(MechanicToken(4, trigger=int(Trigger.RELIC_ACTIVATE),
+                                        resource=int(entity.stored_resource), probability=1.0))
+            for effect in entity.resource_action_effects:
+                tokens.extend(_nested_effect_tokens(effect))
         if entity.active_effects:
             tokens.append(MechanicToken(4, trigger=int(Trigger.DIE_MODIFY)
                                         if all(effect.type in (EffectType.REROLL_DIE,
@@ -380,7 +387,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(37, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(38, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

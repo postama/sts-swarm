@@ -33,6 +33,7 @@ from .red_mask import RELIC as RED_MASK
 from .ring_of_the_serpent import RELIC as RING_OF_THE_SERPENT
 from .snake_ring import RELIC as SNAKE_RING
 from .snecko_eye import RELIC as SNECKO_EYE
+from .shivs import RELIC as SHIVS
 from .strike_dummy import RELIC as STRIKE_DUMMY
 from .stone_calendar import RELIC as STONE_CALENDAR
 from .sundial import RELIC as SUNDIAL
@@ -54,7 +55,7 @@ RELICS: dict[str, RelicDefinition] = {
                                    NILRYS_CODEX,
                                    ODDLY_SMOOTH_STONE, ORICHALCUM, PEN_NIB,
                                    POCKETWATCH, RED_MASK, RING_OF_THE_SERPENT, SNAKE_RING, SNECKO_EYE,
-                                   STRIKE_DUMMY,
+                                   SHIVS, STRIKE_DUMMY,
                                    STONE_CALENDAR, SUNDIAL,
                                    THE_ABACUS, THE_BOOT, TOOLBOX, TUNGSTEN_ROD, VAJRA)
 }
