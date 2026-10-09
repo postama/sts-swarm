@@ -9,6 +9,7 @@ from .cunning_potion import POTION as CUNNING_POTION
 from .elixir import POTION as ELIXIR
 from .energy_potion import POTION as ENERGY_POTION
 from .explosive_potion import POTION as EXPLOSIVE_POTION
+from .fairy_potion import POTION as FAIRY_POTION
 from .fear_potion import POTION as FEAR_POTION
 from .fire_potion import POTION as FIRE_POTION
 from .gamblers_brew import POTION as GAMBLERS_BREW
@@ -23,7 +24,7 @@ POTIONS: dict[str, PotionDefinition] = {
     potion.key: potion for potion in (
         ANCIENT_POTION, ATTACK_POTION, BLOCK_POTION, BLOOD_POTION, CUNNING_POTION,
         ELIXIR, ENERGY_POTION,
-        EXPLOSIVE_POTION, FEAR_POTION,
+        EXPLOSIVE_POTION, FAIRY_POTION, FEAR_POTION,
         FIRE_POTION, GAMBLERS_BREW, GHOST_IN_A_JAR, SKILL_POTION, SNECKO_OIL, STEROID_POTION,
         SWIFT_POTION, WEAK_POTION,
     )
