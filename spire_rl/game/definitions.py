@@ -86,6 +86,8 @@ class EffectType(IntEnum):
     CLEAR_DIE_COPY_TWO = 77
     GRANT_ATTACK_REPLAY = 78
     CLEAR_ATTACK_REPLAY = 79
+    GRANT_ATTACK_TRIPLE = 80
+    CLEAR_ATTACK_TRIPLE = 81
 
 
 class Target(IntEnum):
@@ -310,6 +312,11 @@ class Effect:
             raise ValueError("attack replay grant requires positive self-targeted amount")
         if self.type == EffectType.CLEAR_ATTACK_REPLAY and self.target != Target.SELF:
             raise ValueError("attack replay removal must target self")
+        if (self.type == EffectType.GRANT_ATTACK_TRIPLE
+                and (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("triple Attack grant requires positive self-targeted amount")
+        if self.type == EffectType.CLEAR_ATTACK_TRIPLE and self.target != Target.SELF:
+            raise ValueError("triple Attack removal must target self")
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")

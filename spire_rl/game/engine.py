@@ -314,12 +314,30 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 state.power_stacks.pop(key, None)
     elif effect.type == EffectType.GRANT_ATTACK_REPLAY and effect.target == Target.SELF:
         state.attack_replays += effect.amount
+    elif effect.type == EffectType.GRANT_ATTACK_TRIPLE and effect.target == Target.SELF:
+        state.triple_attack_replays += effect.amount
     elif effect.type == EffectType.CLEAR_ATTACK_REPLAY and effect.target == Target.SELF:
         removed = min(state.attack_replays, effect.amount or state.attack_replays)
         state.attack_replays -= removed
         unassigned = removed
         for key, power in tuple(state.player_power_definitions.items()):
             if any(stack_effect.type == EffectType.GRANT_ATTACK_REPLAY
+                   for stack_effect in power.stack_effects):
+                stacks = state.power_stacks.get(key, 0)
+                spent = min(stacks, unassigned)
+                unassigned -= spent
+                remaining = stacks - spent
+                if remaining:
+                    state.power_stacks[key] = remaining
+                else:
+                    state.power_stacks.pop(key, None)
+    elif effect.type == EffectType.CLEAR_ATTACK_TRIPLE and effect.target == Target.SELF:
+        removed = min(state.triple_attack_replays,
+                      effect.amount or state.triple_attack_replays)
+        state.triple_attack_replays -= removed
+        unassigned = removed
+        for key, power in tuple(state.player_power_definitions.items()):
+            if any(stack_effect.type == EffectType.GRANT_ATTACK_TRIPLE
                    for stack_effect in power.stack_effects):
                 stacks = state.power_stacks.get(key, 0)
                 spent = min(stacks, unassigned)
@@ -803,11 +821,16 @@ def step(state: GameState, action: Action) -> GameState:
         key = result.hand.pop(action.hand_index)
         card = result.cards[key]
         result.energy -= action.x_energy if card.cost == -1 else card.cost
-        replay = card.is_attack and card.copyable and result.attack_replays > 0
-        if replay:
+        repeat_count = 1
+        if card.is_attack and card.copyable and result.triple_attack_replays > 0:
+            repeat_count = 3
+            _resolve(result, Effect(EffectType.CLEAR_ATTACK_TRIPLE, 1, Target.SELF))
+            _trigger(result, Trigger.ATTACK_REPLAY_USED)
+        elif card.is_attack and card.copyable and result.attack_replays > 0:
+            repeat_count = 2
             _resolve(result, Effect(EffectType.CLEAR_ATTACK_REPLAY, 1, Target.SELF))
             _trigger(result, Trigger.ATTACK_REPLAY_USED)
-        for _ in range(1 + int(replay)):
+        for _ in range(repeat_count):
             if result.terminal:
                 break
             _play_card_effects(result, card, action)
@@ -851,6 +874,8 @@ def step(state: GameState, action: Action) -> GameState:
         _trigger(result, Trigger.END_TURN)
         if result.attack_replays:
             _resolve(result, Effect(EffectType.CLEAR_ATTACK_REPLAY, 0, Target.SELF))
+        if result.triple_attack_replays:
+            _resolve(result, Effect(EffectType.CLEAR_ATTACK_TRIPLE, 0, Target.SELF))
         result.player_strength -= result.temporary_strength
         result.temporary_strength = 0
         retained = []
