@@ -87,10 +87,10 @@ class GameState:
 
     @property
     def winner(self) -> str | None:
-        if self.enemy_hp <= 0:
-            return "player"
         if self.player_hp <= 0:
             return "enemy"
+        if self.enemy_hp <= 0:
+            return "player"
         return None
 
     def clone(self) -> "GameState":

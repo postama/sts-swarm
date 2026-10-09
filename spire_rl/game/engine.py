@@ -259,6 +259,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.enemy_curl_up += effect.amount
     elif effect.type == EffectType.GAIN_RITUAL and effect.target == Target.ENEMY:
         state.enemy_ritual += effect.amount
+    elif effect.type == EffectType.DEFEAT_SELF and effect.target == Target.ENEMY:
+        state.enemy_hp = 0
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:

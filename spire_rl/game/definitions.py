@@ -93,6 +93,7 @@ class EffectType(IntEnum):
     CLEAR_SKILL_REPLAY = 84
     GAIN_ECHO_FORM = 85
     REFRESH_ECHO_FORM = 86
+    DEFEAT_SELF = 87
 
 
 class Target(IntEnum):
@@ -372,6 +373,9 @@ class Effect:
             raise ValueError("snapshot requires repeated damage or exhaust-scaled Block")
         if self.type == EffectType.GAIN_RITUAL and self.target != Target.ENEMY:
             raise ValueError("Ritual requires an enemy target")
+        if (self.type == EffectType.DEFEAT_SELF
+                and (self.target != Target.ENEMY or self.amount != 0)):
+            raise ValueError("enemy self-defeat requires zero amount and enemy target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
                          EffectType.GAIN_ORB_TYPE_EVOKE_BONUS) and self.target != Target.SELF:
             raise ValueError("orb effects must target self")
