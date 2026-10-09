@@ -89,6 +89,8 @@ class EffectType(IntEnum):
     GRANT_ATTACK_TRIPLE = 80
     CLEAR_ATTACK_TRIPLE = 81
     EXHAUST_DRAW_PILE = 82
+    GRANT_SKILL_REPLAY = 83
+    CLEAR_SKILL_REPLAY = 84
 
 
 class Target(IntEnum):
@@ -131,6 +133,7 @@ class Trigger(IntEnum):
     DIE_COPY_TWO_USED = 24
     DIE_COPY_TWO_DECLINED = 25
     ATTACK_REPLAY_USED = 26
+    SKILL_REPLAY_USED = 27
 
 
 class Resource(IntEnum):
@@ -148,6 +151,7 @@ class Resource(IntEnum):
     DIE_ABILITY = 12
     ATTACK_REPLAYS = 13
     DRAW_PILE_CARDS = 14
+    SKILL_REPLAYS = 15
 
 
 class CardTag(IntEnum):
@@ -330,6 +334,11 @@ class Effect:
         if (self.type == EffectType.EXHAUST_DRAW_PILE
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("draw pile exhaust requires zero amount and self target")
+        if (self.type == EffectType.GRANT_SKILL_REPLAY
+                and (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("skill replay grant requires positive self-targeted amount")
+        if self.type == EffectType.CLEAR_SKILL_REPLAY and self.target != Target.SELF:
+            raise ValueError("skill replay removal must target self")
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")

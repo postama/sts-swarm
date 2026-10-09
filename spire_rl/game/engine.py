@@ -5,7 +5,8 @@ from itertools import combinations, product
 
 from .actions import (Action, CopyDieAbility, DeclineDieCopy,
                       DeclineTwoDieCopy, EndTurn,
-                      LockDieRoll, PlayCard, SelectDieRoll, UsePotion, UseRelic)
+                      LockDieRoll, PlayCard, ReplayCard, SelectDieRoll,
+                      UsePotion, UseRelic)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
@@ -347,6 +348,23 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                     state.power_stacks[key] = remaining
                 else:
                     state.power_stacks.pop(key, None)
+    elif effect.type == EffectType.GRANT_SKILL_REPLAY and effect.target == Target.SELF:
+        state.skill_replays += effect.amount
+    elif effect.type == EffectType.CLEAR_SKILL_REPLAY and effect.target == Target.SELF:
+        removed = min(state.skill_replays, effect.amount or state.skill_replays)
+        state.skill_replays -= removed
+        unassigned = removed
+        for key, power in tuple(state.player_power_definitions.items()):
+            if any(stack_effect.type == EffectType.GRANT_SKILL_REPLAY
+                   for stack_effect in power.stack_effects):
+                stacks = state.power_stacks.get(key, 0)
+                spent = min(stacks, unassigned)
+                unassigned -= spent
+                remaining = stacks - spent
+                if remaining:
+                    state.power_stacks[key] = remaining
+                else:
+                    state.power_stacks.pop(key, None)
     elif effect.type == EffectType.DISCARD_HAND_AND_DRAW and effect.target == Target.SELF:
         discarded = len(state.hand)
         state.discard_pile.extend(state.hand)
@@ -627,6 +645,30 @@ def new_game(
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
+    if state.pending_skill_replay is not None:
+        card = state.cards[state.pending_skill_replay]
+        energy = state.pending_skill_x_energy
+        chosen_orb_effects = (
+            effect for effect in card.effects
+            if effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
+        )
+        needs_orb = any(
+            (effect.x_repeat_per_energy * energy + effect.x_bonus_repeats > 0)
+            if effect.x_repeat_per_energy else
+            (effect.amount + effect.x_amount_per_energy * (energy or 0) > 0)
+            for effect in chosen_orb_effects
+        )
+        if not needs_orb or not state.orbs:
+            orb_choices = (None,)
+        elif len({orb.key for orb in state.orbs}) == 1:
+            orb_choices = (0,)
+        else:
+            orb_choices = range(len(state.orbs))
+        return tuple(ReplayCard(orb, indices, discard_index, energy)
+                     for orb in orb_choices
+                     for indices in _hand_choices(card.effects, len(state.hand))
+                     for discard_index in _discard_choices(card.effects,
+                                                          len(state.discard_pile)))
     if not state.die_roll_locked:
         modifiers = tuple(UseRelic(index)
                           for index, relic in enumerate(state.relics)
@@ -744,7 +786,8 @@ def _committed_die_adjustment_index(state: GameState) -> int | None:
     return None
 
 
-def _play_card_effects(state: GameState, card: CardDefinition, action: PlayCard) -> None:
+def _play_card_effects(state: GameState, card: CardDefinition,
+                       action: PlayCard | ReplayCard) -> None:
     if card.power:
         state.powers_played_this_combat += 1
         _trigger(state, Trigger.POWER_CARD_PLAYED)
@@ -778,6 +821,17 @@ def _play_card_effects(state: GameState, card: CardDefinition, action: PlayCard)
         state.player_weak = max(0, state.player_weak - 1)
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
+
+
+def _place_played_card(state: GameState, card: CardDefinition) -> None:
+    if card.power:
+        state.active_powers.append(card.key)
+    elif card.exhaust:
+        _exhaust_card(state, card.key)
+    elif card.rebound:
+        state.draw_pile.append(card.key)
+    else:
+        state.discard_pile.append(card.key)
 
 
 def step(state: GameState, action: Action) -> GameState:
@@ -833,18 +887,27 @@ def step(state: GameState, action: Action) -> GameState:
             repeat_count = 2
             _resolve(result, Effect(EffectType.CLEAR_ATTACK_REPLAY, 1, Target.SELF))
             _trigger(result, Trigger.ATTACK_REPLAY_USED)
+        skill_replay = card.is_skill and card.copyable and result.skill_replays > 0
+        if skill_replay:
+            _resolve(result, Effect(EffectType.CLEAR_SKILL_REPLAY, 1, Target.SELF))
+            _trigger(result, Trigger.SKILL_REPLAY_USED)
         for _ in range(repeat_count):
             if result.terminal:
                 break
             _play_card_effects(result, card, action)
-        if card.power:
-            result.active_powers.append(key)
-        elif card.exhaust:
-            _exhaust_card(result, key)
-        elif card.rebound:
-            result.draw_pile.append(key)
+        if skill_replay and not result.terminal:
+            result.pending_skill_replay = key
+            result.pending_skill_x_energy = action.x_energy
         else:
-            result.discard_pile.append(key)
+            _place_played_card(result, card)
+    elif isinstance(action, ReplayCard):
+        assert result.pending_skill_replay is not None
+        key = result.pending_skill_replay
+        result.pending_skill_replay = None
+        result.pending_skill_x_energy = None
+        card = result.cards[key]
+        _play_card_effects(result, card, action)
+        _place_played_card(result, card)
     elif isinstance(action, UsePotion):
         potion = result.potions.pop(action.potion_index)
         for effect in potion.effects:
@@ -879,6 +942,8 @@ def step(state: GameState, action: Action) -> GameState:
             _resolve(result, Effect(EffectType.CLEAR_ATTACK_REPLAY, 0, Target.SELF))
         if result.triple_attack_replays:
             _resolve(result, Effect(EffectType.CLEAR_ATTACK_TRIPLE, 0, Target.SELF))
+        if result.skill_replays:
+            _resolve(result, Effect(EffectType.CLEAR_SKILL_REPLAY, 0, Target.SELF))
         result.player_strength -= result.temporary_strength
         result.temporary_strength = 0
         retained = []

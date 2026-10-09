@@ -69,6 +69,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.CLEAR_ATTACK_REPLAY,
                                                       EffectType.GRANT_ATTACK_TRIPLE,
                                                       EffectType.CLEAR_ATTACK_TRIPLE)
+                                   else int(Resource.SKILL_REPLAYS)
+                                   if effect.type in (EffectType.GRANT_SKILL_REPLAY,
+                                                      EffectType.CLEAR_SKILL_REPLAY)
                                    else int(Resource.HAND_CARDS)
                                    if effect.type in (EffectType.DRAW_TO_HAND_SIZE,
                                                       EffectType.DISCARD_HAND_AND_DRAW)
