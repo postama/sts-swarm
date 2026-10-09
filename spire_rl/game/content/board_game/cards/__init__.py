@@ -20,6 +20,7 @@ from .bash import CARD as BASH
 from .battle_trance import CARD as BATTLE_TRANCE
 from .beam_cell import CARD as BEAM_CELL
 from .blind import CARD as BLIND
+from .blade_dance import CARD as BLADE_DANCE
 from .blasphemy import CARD as BLASPHEMY
 from .blur import CARD as BLUR
 from .blizzard import CARD as BLIZZARD
@@ -176,7 +177,7 @@ from .zap import CARD as ZAP
 CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
         ACROBATICS, ADRENALINE, AFTER_IMAGE, ALL_FOR_ONE, ALL_OUT_ATTACK, AMPLIFY, ANGER, APPARITION, ASCENDERS_BANE, BACKFLIP, BACKSTAB,
-        BALL_LIGHTNING, BANE, BARRAGE, BARRICADE, BASH,
+        BALL_LIGHTNING, BANE, BARRAGE, BARRICADE, BASH, BLADE_DANCE,
         BATTLE_TRANCE, BEAM_CELL, BERSERK, BLIND, BLASPHEMY, BLIZZARD, BLUR,
         BLUDGEON,
         BODY_SLAM, BOUNCING_FLASK,
