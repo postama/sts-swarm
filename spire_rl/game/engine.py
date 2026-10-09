@@ -27,12 +27,30 @@ def _orb_hit_count(state: GameState, effect: Effect) -> int:
             + effect.extra_orb_hits)
 
 
-def _lose_player_hp(state: GameState, amount: int) -> None:
+def _lose_player_hp(state: GameState, amount: int, *, from_damage: bool = False) -> int:
     lost = max(0, amount)
     if state.player_hp_loss_cap_remaining is not None:
         lost = min(lost, state.player_hp_loss_cap_remaining)
         state.player_hp_loss_cap_remaining -= lost
+    lost = min(lost, state.player_hp)
     state.player_hp = max(0, state.player_hp - lost)
+    if from_damage and lost and state.player_hp == 0:
+        _trigger_automatic_potion(state, Trigger.PLAYER_FATAL_DAMAGE)
+    return lost
+
+
+def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
+    for index, potion in enumerate(state.potions):
+        for triggered in potion.triggered_effects:
+            if (triggered.trigger == trigger
+                    and (not triggered.requires_living_enemy or state.enemy_hp > 0)
+                    and (triggered.probability == 1.0 or
+                         (triggered.probability > 0.0 and
+                          state.rng.random() < triggered.probability))):
+                state.potions.pop(index)
+                for effect in triggered.effects:
+                    _resolve(state, effect)
+                return
 
 
 def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
@@ -184,9 +202,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 incoming *= 2
         damage = max(0, incoming - state.block)
         state.block = max(0, state.block - incoming)
-        old_hp = state.player_hp
-        _lose_player_hp(state, damage)
-        if attack and effect.damage_kind != DamageKind.THORNS and state.player_hp < old_hp:
+        lost_hp = _lose_player_hp(state, damage, from_damage=True)
+        if attack and effect.damage_kind != DamageKind.THORNS and lost_hp:
             _trigger(state, Trigger.ENEMY_HP_DAMAGE_DEALT)
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.SELF:
         state.block += max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
@@ -845,7 +862,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                           product(loop_slots, repeat=len(state.orb_loops)))
     potion_actions = tuple(UsePotion(index, indices, discard_index)
                            for index, potion in enumerate(state.potions)
-                           if not any(effect.type == EffectType.SELECT_DIE_ROLL
+                           if potion.effects and not any(effect.type == EffectType.SELECT_DIE_ROLL
                                       for effect in potion.effects)
                            for indices in _hand_choices(potion.effects, len(state.hand))
                            for discard_index in _discard_choices(potion.effects,

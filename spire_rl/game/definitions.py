@@ -152,6 +152,7 @@ class Trigger(IntEnum):
     ENEMY_HP_DAMAGE_DEALT = 30
     MANUAL_DISCARD = 31
     DISCARD_ACTION = 32
+    PLAYER_FATAL_DAMAGE = 33
 
 
 class Resource(IntEnum):
@@ -643,8 +644,15 @@ class RelicDefinition:
 class PotionDefinition:
     key: str
     effects: tuple[Effect, ...]
+    triggered_effects: tuple[TriggeredEffect, ...] = ()
 
     def __post_init__(self) -> None:
+        if self.effects and self.triggered_effects:
+            raise ValueError("potion must be manually used or automatic")
+        if not self.effects and not self.triggered_effects:
+            raise ValueError("potion requires an effect or trigger")
+        if any(triggered.scale_with_power_stacks for triggered in self.triggered_effects):
+            raise ValueError("potion trigger cannot scale with power stacks")
         if (any(effect.type == EffectType.SELECT_DIE_ROLL for effect in self.effects)
                 and len(self.effects) != 1):
             raise ValueError("die-selection potion must contain only the die-selection effect")

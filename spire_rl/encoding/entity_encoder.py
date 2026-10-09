@@ -370,7 +370,12 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 *((MechanicToken(4, trigger=int(Trigger.DIE_MODIFY)),)
                   if any(effect.type == EffectType.SELECT_DIE_ROLL
                          for effect in entity.effects) else ()),
-                *(token for effect in entity.effects for token in _nested_effect_tokens(effect)))
+                *(token for effect in entity.effects for token in _nested_effect_tokens(effect)),
+                *(token for triggered in entity.triggered_effects
+                  for token in (MechanicToken(4, trigger=int(triggered.trigger),
+                                             probability=triggered.probability),
+                                *(nested for effect in triggered.effects
+                                  for nested in _nested_effect_tokens(effect)))))
     if isinstance(entity, OrbDefinition):
         return _orb_tokens(entity)
     if isinstance(entity, PowerDefinition):
