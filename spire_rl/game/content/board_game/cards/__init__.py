@@ -175,6 +175,7 @@ from .tactician import CARD as TACTICIAN
 from .swift_strike import CARD as SWIFT_STRIKE
 from .sweeping_beam import CARD as SWEEPING_BEAM
 from .terror import CARD as TERROR
+from .tools_of_the_trade import CARD as TOOLS_OF_THE_TRADE
 from .thunder_strike import CARD as THUNDER_STRIKE
 from .tempest import CARD as TEMPEST
 from .trip import CARD as TRIP
@@ -219,7 +220,7 @@ CARDS: dict[str, CardDefinition] = {
         STRIKE_GREEN,
         STRIKE_RED, STRIKE_WATCHER, STORM_OF_STEEL,
         SUNDER, SURVIVOR, SWEEPING_BEAM, SWIFT_STRIKE, TACTICIAN, TEMPEST, TERROR, THUNDER_STRIKE, TRIP, TRUE_GRIT, TURBO, TWIN_STRIKE, UPPERCUT,
-        UNLOAD, VOID_CARD, WHIRLWIND, WILD_STRIKE, WRITHE,
+        UNLOAD, TOOLS_OF_THE_TRADE, VOID_CARD, WHIRLWIND, WILD_STRIKE, WRITHE,
         ZAP,
     ) for variant in (card, card.upgrade) if variant is not None
 }
