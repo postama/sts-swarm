@@ -45,3 +45,13 @@ def test_manual_discard_is_encoded_as_trigger():
     tokens = mechanic_tokens(DRAW_ON_DISCARD)
     assert any(token.trigger == Trigger.MANUAL_DISCARD for token in tokens)
     assert any(token.effect_type == EffectType.DRAW_CARDS for token in tokens)
+
+
+def test_discard_callbacks_resolve_between_selected_cards():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [DISCARD_TWO.key, GENERATE_ON_DISCARD.key, FILLER.key]
+    pending = step(state, PlayCard(0))
+    result = step(pending, DiscardCards((0, 1)))
+    assert result.discard_pile == [DISCARD_TWO.key, GENERATE_ON_DISCARD.key,
+                                   DRAWN.key, FILLER.key]
+    assert result.cards_discarded_this_turn == 2

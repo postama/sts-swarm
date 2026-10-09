@@ -985,9 +985,9 @@ def _place_played_card(state: GameState, card: CardDefinition) -> None:
 
 
 def _on_manual_discard(state: GameState, selected: tuple[str, ...]) -> None:
-    state.discard_pile.extend(selected)
-    state.cards_discarded_this_turn += len(selected)
     for key in selected:
+        state.discard_pile.append(key)
+        state.cards_discarded_this_turn += 1
         for effect in state.cards[key].on_manual_discard_effects:
             _resolve(state, effect, card=state.cards[key])
         _trigger(state, Trigger.MANUAL_DISCARD)
