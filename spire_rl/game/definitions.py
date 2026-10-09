@@ -99,6 +99,7 @@ class EffectType(IntEnum):
     DISCARD_CHOSEN_HAND = 90
     EXHAUST_SELF_FROM_DISCARD = 91
     GAIN_ENERGY_IF_DISCARDED_THIS_TURN = 92
+    DEAL_DAMAGE_PER_SKILL_IN_HAND = 93
 
 
 class Target(IntEnum):
@@ -166,6 +167,7 @@ class Resource(IntEnum):
     SKILL_REPLAYS = 15
     ECHO_FORM_USES = 16
     CARDS_DISCARDED_THIS_TURN = 17
+    HAND_SKILL_CARDS = 18
 
 
 class CardTag(IntEnum):
@@ -211,6 +213,7 @@ class Effect:
     bonus_if_enemy_poisoned: int = 0
     bonus_on_first_turn: int = 0
     requires_enemy_dead: bool = False
+    extra_skill_hits: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -233,8 +236,11 @@ class Effect:
                                       (self.type != EffectType.GAIN_BLOCK or self.target != Target.SELF)):
             raise ValueError("orb-count bonus requires self-targeted Block")
         if self.extra_orb_hits < 0 or (self.extra_orb_hits and
-                                       self.type != EffectType.DEAL_DAMAGE_PER_ORB):
+                                      self.type != EffectType.DEAL_DAMAGE_PER_ORB):
             raise ValueError("extra Orb hits require Orb-scaled damage")
+        if self.extra_skill_hits < 0 or (self.extra_skill_hits and
+                                        self.type != EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND):
+            raise ValueError("extra Skill hits require Skill-scaled damage")
         if min(self.x_repeat_per_energy, self.x_bonus_repeats, self.x_amount_per_energy) < 0:
             raise ValueError("X scaling must be nonnegative")
         if self.x_bonus_repeats and not self.x_repeat_per_energy:
@@ -265,7 +271,8 @@ class Effect:
                                       EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                       EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                       EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
-                                      EffectType.DEAL_DAMAGE_PER_ORB)):
+                                      EffectType.DEAL_DAMAGE_PER_ORB,
+                                      EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND)):
             raise ValueError("damage kind requires a damage effect")
         if (self.bonus_per_power_played
                 and (self.type != EffectType.DEAL_DAMAGE
@@ -380,10 +387,14 @@ class Effect:
         if (self.type == EffectType.DEAL_DAMAGE_PER_ORB
                 and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
             raise ValueError("Orb-scaled damage must target enemies")
+        if (self.type == EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND
+                and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
+            raise ValueError("Skill-scaled damage must target enemies")
         if (self.snapshot_before_effects and self.type not in
                 (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                  EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED,
-                 EffectType.DEAL_DAMAGE_PER_ORB)):
+                 EffectType.DEAL_DAMAGE_PER_ORB,
+                 EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND)):
             raise ValueError("snapshot requires repeated damage or exhaust-scaled Block")
         if self.type == EffectType.GAIN_RITUAL and self.target != Target.ENEMY:
             raise ValueError("Ritual requires an enemy target")
@@ -416,7 +427,8 @@ class Effect:
                 and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                       EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                       EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
-                                      EffectType.DEAL_DAMAGE_PER_ORB)):
+                                      EffectType.DEAL_DAMAGE_PER_ORB,
+                                      EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND)):
             raise ValueError("strength multiplier requires attack damage")
         if self.bonus_if_enemy_full_hp < 0:
             raise ValueError("full-HP bonus must be nonnegative")
@@ -541,7 +553,8 @@ class CardDefinition:
                                    EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                    EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                    EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
-                                   EffectType.DEAL_DAMAGE_PER_ORB)
+                                   EffectType.DEAL_DAMAGE_PER_ORB,
+                                   EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND)
                    and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                    for effect in self.effects)
 

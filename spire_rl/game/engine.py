@@ -133,6 +133,16 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                                    strength_multiplier=effect.strength_multiplier,
                                    damage_kind=effect.damage_kind),
                      attack=attack, card=card, fixed_damage=snapshot_amount)
+    elif (effect.type == EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND
+            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
+        hits = sum(state.cards[key].is_skill for key in state.hand) + effect.extra_skill_hits
+        for _ in range(hits):
+            if state.enemy_hp <= 0:
+                break
+            _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
+                                   strength_multiplier=effect.strength_multiplier,
+                                   damage_kind=effect.damage_kind),
+                     attack=attack, card=card, fixed_damage=snapshot_amount)
     elif (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         for _ in range(state.attacks_played_this_turn):
@@ -876,7 +886,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             snapshots[index] = (
                 _outgoing_damage(state, effect, attack=card.is_attack, card=card)
                 if effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
-                                   EffectType.DEAL_DAMAGE_PER_ORB) else
+                                   EffectType.DEAL_DAMAGE_PER_ORB,
+                                   EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND) else
                 max(0, effect.amount + state.player_dexterity)
             )
     vulnerable_used = False
@@ -885,7 +896,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                                               EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                               EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                               EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
-                                              EffectType.DEAL_DAMAGE_PER_ORB)
+                                              EffectType.DEAL_DAMAGE_PER_ORB,
+                                              EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND)
                 and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                 and state.enemy_vulnerable):
             vulnerable_used = True
