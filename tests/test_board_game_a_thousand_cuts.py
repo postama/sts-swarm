@@ -1,0 +1,38 @@
+import pytest
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (CardKind, Effect, EffectType, PlayCard,
+                           PotionDefinition, Target, Trigger, UsePotion,
+                           new_game, step)
+from spire_rl.game.content.board_game.cards import A_THOUSAND_CUTS, CARDS
+from spire_rl.game.content.board_game.powers import A_THOUSAND_CUTS as POWER
+
+
+DRAW = PotionDefinition("draw", (Effect(EffectType.DRAW_CARDS, 1, Target.SELF),))
+
+
+@pytest.mark.parametrize("card,damage", (
+    (A_THOUSAND_CUTS, 5), (A_THOUSAND_CUTS.upgrade, 7),
+))
+def test_a_thousand_cuts_damages_on_later_reshuffle(card, damage):
+    state = new_game(deck=(), cards=CARDS, potions=(DRAW,),
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = [card.key]
+    state.discard_pile = ["BGStrike_G"]
+    powered = step(state, PlayCard(0))
+    assert powered.energy == state.energy - 2
+    assert powered.power_stacks[POWER.key] == damage
+    assert powered.active_powers == [card.key]
+    after_draw = step(powered, UsePotion(0))
+    assert (after_draw.enemy_hp, after_draw.hand) == (20 - damage, ["BGStrike_G"])
+
+
+def test_a_thousand_cuts_registered_and_encodes_shuffle_power():
+    assert CARDS[A_THOUSAND_CUTS.key] is A_THOUSAND_CUTS
+    assert CARDS[A_THOUSAND_CUTS.upgrade.key] is A_THOUSAND_CUTS.upgrade
+    for card, stacks in ((A_THOUSAND_CUTS, 5), (A_THOUSAND_CUTS.upgrade, 7)):
+        assert card.kind == CardKind.POWER
+        assert card.effects[0].amount == stacks
+        tokens = mechanic_tokens(card)
+        assert any(token.effect_type == EffectType.APPLY_POWER for token in tokens)
+        assert any(token.trigger == Trigger.DRAW_PILE_SHUFFLED for token in tokens)
