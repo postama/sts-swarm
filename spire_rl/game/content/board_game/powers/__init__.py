@@ -15,6 +15,7 @@ from .dark_embrace import POWER as DARK_EMBRACE
 from .double_attack import POWER as DOUBLE_ATTACK
 from .echo_form import POWER as ECHO_FORM
 from .invincible_player import POWER as INVINCIBLE_PLAYER
+from .infinite_blades import POWER as INFINITE_BLADES
 from .storm import POWER as STORM
 from .trigger_any_die_ability import POWER as TRIGGER_ANY_DIE_ABILITY
 from .trigger_two_die_ability import POWER as TRIGGER_TWO_DIE_ABILITY
@@ -27,7 +28,7 @@ from .painful_stabs import POWER as PAINFUL_STABS
 POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (ACCURACY, AFTER_IMAGE, AMPLIFY, ANGER, BERSERK, BURST, CURL_UP, DARK_EMBRACE,
                                     DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP,
-                                    INVINCIBLE_PLAYER,
+                                    INVINCIBLE_PLAYER, INFINITE_BLADES,
                                     LOOP, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS,
                                     STATIC_DISCHARGE, STORM, TRIGGER_ANY_DIE_ABILITY,
