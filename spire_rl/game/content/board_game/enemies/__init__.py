@@ -23,12 +23,13 @@ from .orb_walker import ENEMY as ORB_WALKER, VARIANTS as ORB_WALKER_VARIANTS
 from .spire_growth import ENEMY as SPIRE_GROWTH
 from .gremlin_nob import ENEMY as GREMLIN_NOB, VARIANTS as GREMLIN_NOB_VARIANTS
 from .snake_plant import ENEMY as SNAKE_PLANT
+from .maw import ENEMY as MAW, VARIANTS as MAW_VARIANTS
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_MEDIUM_VARIANTS, *BLUE_SLAVER_VARIANTS,
                                    CHOSEN, CULTIST, EXPLODER,
                                    FAT_GREMLIN, *GREMLIN_NOB_VARIANTS,
-                                   GREMLIN_WIZARD, JAW_WORM,
+                                   GREMLIN_WIZARD, JAW_WORM, *MAW_VARIANTS,
                                    *ORB_WALKER_VARIANTS, SNEAKY_GREMLIN,
                                    SNAKE_PLANT, SPHERIC_GUARDIAN, SPIRE_GROWTH, SPIKE_SLIME_SMALL,
                                    *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
