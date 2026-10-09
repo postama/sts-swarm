@@ -9,6 +9,7 @@ from .orb_evoke import POWER as ORB_EVOKE
 from .static_discharge import POWER as STATIC_DISCHARGE
 from .curl_up import POWER as CURL_UP
 from .berserk import POWER as BERSERK
+from .burst import POWER as BURST
 from .dark_embrace import POWER as DARK_EMBRACE
 from .double_attack import POWER as DOUBLE_ATTACK
 from .invincible_player import POWER as INVINCIBLE_PLAYER
@@ -18,7 +19,7 @@ from .trigger_two_die_ability import POWER as TRIGGER_TWO_DIE_ABILITY
 from .triple_attack import POWER as TRIPLE_ATTACK
 
 POWERS: dict[str, PowerDefinition] = {
-    power.key: power for power in (AMPLIFY, BERSERK, CURL_UP, DARK_EMBRACE,
+    power.key: power for power in (AMPLIFY, BERSERK, BURST, CURL_UP, DARK_EMBRACE,
                                     DOUBLE_ATTACK, ENERGY_UP,
                                     INVINCIBLE_PLAYER,
                                     LOOP, ORB_END_OF_TURN, ORB_EVOKE,
