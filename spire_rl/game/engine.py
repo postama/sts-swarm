@@ -241,6 +241,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             stacks[effect.power.key] = existing + applied
             if effect.target == Target.SELF:
                 state.player_power_definitions[effect.power.key] = effect.power
+            else:
+                state.enemy_power_definitions[effect.power.key] = effect.power
             if effect.target == Target.ENEMY and any(
                 nested.type == EffectType.GAIN_CURL_UP for nested in effect.power.stack_effects
             ):
@@ -517,6 +519,22 @@ def _trigger(state: GameState, trigger: Trigger) -> None:
                           state.rng.random() < triggered.probability))):
                 for effect in triggered.effects:
                     amount = effect.amount * stacks if triggered.scale_with_power_stacks else effect.amount
+                    _resolve(state, replace(effect, amount=amount))
+
+    if state.enemy_hp <= 0:
+        return
+    for key, power in tuple(state.enemy_power_definitions.items()):
+        stacks = state.enemy_power_stacks.get(key, 0)
+        if not stacks:
+            continue
+        for triggered in power.triggered_effects:
+            if (triggered.trigger == trigger
+                    and (triggered.probability == 1.0 or
+                         (triggered.probability > 0.0 and
+                          state.rng.random() < triggered.probability))):
+                for effect in triggered.effects:
+                    amount = (effect.amount * stacks if triggered.scale_with_power_stacks
+                              else effect.amount)
                     _resolve(state, replace(effect, amount=amount))
 
 
@@ -1009,6 +1027,8 @@ def step(state: GameState, action: Action) -> GameState:
             result.enemy_turns_taken += 1
             if result.enemy_turns_taken > 1 and result.enemy_ritual:
                 result.enemy_strength = min(8, result.enemy_strength + result.enemy_ritual)
+            if not result.terminal:
+                _trigger(result, Trigger.ENEMY_TURN_END)
         if not result.terminal:
             _start_turn(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:

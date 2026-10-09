@@ -137,6 +137,7 @@ class Trigger(IntEnum):
     DIE_COPY_TWO_DECLINED = 25
     ATTACK_REPLAY_USED = 26
     SKILL_REPLAY_USED = 27
+    ENEMY_TURN_END = 28
 
 
 class Resource(IntEnum):
