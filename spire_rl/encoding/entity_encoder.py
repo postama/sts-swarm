@@ -56,8 +56,13 @@ class MechanicToken:
 
 def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
-                         resource=(int(Resource.ENERGY)
-                                   if effect.type == EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY
+                         resource=(int(Resource.ENEMY_HP)
+                                   if effect.requires_enemy_dead
+                                   else int(Resource.ENERGY)
+                                   if effect.type in (EffectType.GAIN_ENERGY,
+                                                      EffectType.MULTIPLY_ENERGY,
+                                                      EffectType.GAIN_ENERGY_PER_TURN,
+                                                      EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY)
                                    else int(Resource.DIE_ROLL)
                                    if effect.type in (EffectType.REROLL_DIE,
                                                       EffectType.SELECT_DIE_ROLL,
@@ -90,8 +95,6 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.PLAYER_HP)
                                    if effect.type in (EffectType.SET_HP_LOSS_CAP,
                                                       EffectType.CLEAR_HP_LOSS_CAP)
-                                   else int(Resource.ENEMY_HP)
-                                   if effect.requires_enemy_dead
                                    else int(Resource.TURN_NUMBER)
                                    if effect.bonus_on_first_turn
                                    else int(Resource.ENEMY_POISON)
