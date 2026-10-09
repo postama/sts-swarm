@@ -41,6 +41,14 @@ def _clear_hand(state: GameState) -> None:
     state.free_hand_indices.clear()
 
 
+def _advance_draw_discard_choices(state: GameState) -> None:
+    while not state.pending_discard_count and state.pending_draw_discard_choices:
+        state.pending_draw_discard_choices -= 1
+        _draw(state, 1)
+        if state.hand:
+            state.pending_discard_count = 1
+
+
 def _effective_card_cost(state: GameState, card: CardDefinition) -> int:
     if state.player_lost_hp_this_combat and card.cost_if_player_lost_hp is not None:
         return card.cost_if_player_lost_hp
@@ -409,6 +417,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.DISCARD_CHOSEN_HAND and effect.target == Target.SELF:
         state.pending_discard_count = min(len(state.hand),
                                           state.pending_discard_count + effect.amount)
+    elif effect.type == EffectType.DRAW_THEN_DISCARD_CHOICE and effect.target == Target.SELF:
+        state.pending_draw_discard_choices += effect.amount
+        _advance_draw_discard_choices(state)
     elif effect.type == EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL and effect.target == Target.SELF:
         drawn = _draw(state, 1)
         if drawn and state.cards[drawn[0]].is_skill:
@@ -1114,6 +1125,7 @@ def _discard_chosen_hand(state: GameState, indices: tuple[int, ...],
     _on_manual_discard(state, selected)
     if selected:
         _trigger(state, Trigger.DISCARD_ACTION)
+    _advance_draw_discard_choices(state)
 
 
 def step(state: GameState, action: Action) -> GameState:
