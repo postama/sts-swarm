@@ -452,6 +452,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_HAND and effect.target == Target.SELF:
         if chosen_discard_index is not None:
             state.hand.append(state.discard_pile.pop(chosen_discard_index))
+    elif effect.type == EffectType.EXHAUST_SELF_FROM_DISCARD and effect.target == Target.SELF:
+        if card is None:
+            raise ValueError("self exhaust requires a source card")
+        for index in range(len(state.discard_pile) - 1, -1, -1):
+            if state.discard_pile[index] == card.key:
+                state.discard_pile.pop(index)
+                _exhaust_card(state, card.key)
+                break
     elif effect.type == EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND and effect.target == Target.SELF:
         moved = [key for key in state.discard_pile if state.cards[key].cost == effect.amount]
         state.discard_pile = [key for key in state.discard_pile
