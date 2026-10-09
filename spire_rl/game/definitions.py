@@ -103,6 +103,7 @@ class EffectType(IntEnum):
     GAIN_BLOCK_IF_DISCARDED_THIS_TURN = 94
     GAIN_SHIV = 95
     GAIN_SHIV_DAMAGE_BONUS = 96
+    PLAY_VIRTUAL_ATTACK = 97
 
 
 class Target(IntEnum):
@@ -283,8 +284,14 @@ class Effect:
                 and (self.type != EffectType.DEAL_DAMAGE
                      or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
             raise ValueError("Power-play bonus requires damage to enemies")
-        if (self.type in (EffectType.ADD_TO_DISCARD, EffectType.ADD_TO_DRAW_TOP)) != (self.card is not None):
-            raise ValueError("generated card is required only for card generation effects")
+        card_effect = self.type in (EffectType.ADD_TO_DISCARD, EffectType.ADD_TO_DRAW_TOP,
+                                    EffectType.PLAY_VIRTUAL_ATTACK)
+        if card_effect != (self.card is not None):
+            raise ValueError("card is required only for card generation or virtual attack")
+        if self.type == EffectType.PLAY_VIRTUAL_ATTACK and (
+                self.target not in (Target.ENEMY, Target.ALL_ENEMIES)
+                or self.amount == 0 or not self.card.is_attack):
+            raise ValueError("virtual attack requires an attack card and positive count")
         if self.type == EffectType.ADD_TO_DRAW_TOP and self.target not in (Target.SELF, Target.PLAYER):
             raise ValueError("draw-pile generation must target the player")
         if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP

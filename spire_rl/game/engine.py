@@ -143,6 +143,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                                    strength_multiplier=effect.strength_multiplier,
                                    damage_kind=effect.damage_kind),
                      attack=attack, card=card, fixed_damage=snapshot_amount)
+    elif (effect.type == EffectType.PLAY_VIRTUAL_ATTACK
+            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
+        assert effect.card is not None
+        for _ in range(effect.amount):
+            if state.terminal:
+                break
+            _play_virtual_attack(state, effect.card)
     elif (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         for _ in range(state.attacks_played_this_turn):
