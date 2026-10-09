@@ -91,6 +91,8 @@ class EffectType(IntEnum):
     EXHAUST_DRAW_PILE = 82
     GRANT_SKILL_REPLAY = 83
     CLEAR_SKILL_REPLAY = 84
+    GAIN_ECHO_FORM = 85
+    REFRESH_ECHO_FORM = 86
 
 
 class Target(IntEnum):
@@ -152,6 +154,7 @@ class Resource(IntEnum):
     ATTACK_REPLAYS = 13
     DRAW_PILE_CARDS = 14
     SKILL_REPLAYS = 15
+    ECHO_FORM_USES = 16
 
 
 class CardTag(IntEnum):
@@ -339,6 +342,11 @@ class Effect:
             raise ValueError("skill replay grant requires positive self-targeted amount")
         if self.type == EffectType.CLEAR_SKILL_REPLAY and self.target != Target.SELF:
             raise ValueError("skill replay removal must target self")
+        if (self.type == EffectType.GAIN_ECHO_FORM
+                and (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("Echo Form requires positive self-targeted stacks")
+        if self.type == EffectType.REFRESH_ECHO_FORM and self.target != Target.SELF:
+            raise ValueError("Echo Form refresh must target self")
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")

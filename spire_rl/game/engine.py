@@ -365,6 +365,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                     state.power_stacks[key] = remaining
                 else:
                     state.power_stacks.pop(key, None)
+    elif effect.type == EffectType.GAIN_ECHO_FORM and effect.target == Target.SELF:
+        state.echo_form_stacks += effect.amount
+    elif effect.type == EffectType.REFRESH_ECHO_FORM and effect.target == Target.SELF:
+        state.echo_form_uses = effect.amount
     elif effect.type == EffectType.DISCARD_HAND_AND_DRAW and effect.target == Target.SELF:
         discarded = len(state.hand)
         state.discard_pile.extend(state.hand)
@@ -890,10 +894,20 @@ def step(state: GameState, action: Action) -> GameState:
             repeat_count = 2
             _resolve(result, Effect(EffectType.CLEAR_ATTACK_REPLAY, 1, Target.SELF))
             _trigger(result, Trigger.ATTACK_REPLAY_USED)
-        skill_replay = card.is_skill and card.copyable and result.skill_replays > 0
-        if skill_replay:
-            _resolve(result, Effect(EffectType.CLEAR_SKILL_REPLAY, 1, Target.SELF))
-            _trigger(result, Trigger.SKILL_REPLAY_USED)
+        elif card.is_attack and card.copyable and result.echo_form_uses > 0:
+            repeat_count = 2
+            result.echo_form_uses -= 1
+            _trigger(result, Trigger.ATTACK_REPLAY_USED)
+        skill_replay = False
+        if card.is_skill and card.copyable:
+            if result.skill_replays > 0:
+                skill_replay = True
+                _resolve(result, Effect(EffectType.CLEAR_SKILL_REPLAY, 1, Target.SELF))
+                _trigger(result, Trigger.SKILL_REPLAY_USED)
+            elif result.echo_form_uses > 0:
+                skill_replay = True
+                result.echo_form_uses -= 1
+                _trigger(result, Trigger.SKILL_REPLAY_USED)
         for _ in range(repeat_count):
             if result.terminal:
                 break

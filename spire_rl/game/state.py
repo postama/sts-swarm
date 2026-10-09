@@ -78,6 +78,8 @@ class GameState:
     skill_replays: int = 0
     pending_skill_replay: str | None = None
     pending_skill_x_energy: int | None = None
+    echo_form_stacks: int = 0
+    echo_form_uses: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -137,4 +139,6 @@ class GameState:
             self.skill_replays,
             self.pending_skill_replay,
             self.pending_skill_x_energy,
+            self.echo_form_stacks,
+            self.echo_form_uses,
         )
