@@ -25,6 +25,7 @@ from .mercury_hourglass import RELIC as MERCURY_HOURGLASS
 from .mutagenic_strength import RELIC as MUTAGENIC_STRENGTH
 from .necronomicon import RELIC as NECRONOMICON
 from .nilrys_codex import RELIC as NILRYS_CODEX
+from .ninja_scroll import RELIC as NINJA_SCROLL
 from .oddly_smooth_stone import RELIC as ODDLY_SMOOTH_STONE
 from .orichalcum import RELIC as ORICHALCUM
 from .pen_nib import RELIC as PEN_NIB
@@ -52,7 +53,7 @@ RELICS: dict[str, RelicDefinition] = {
                                    INCENSE_BURNER, INK_BOTTLE,
                                    LANTERN, LOADED_DIE,
                                    MERCURY_HOURGLASS, MUTAGENIC_STRENGTH, NECRONOMICON,
-                                   NILRYS_CODEX,
+                                   NILRYS_CODEX, NINJA_SCROLL,
                                    ODDLY_SMOOTH_STONE, ORICHALCUM, PEN_NIB,
                                    POCKETWATCH, RED_MASK, RING_OF_THE_SERPENT, SNAKE_RING, SNECKO_EYE,
                                    SHIVS, STRIKE_DUMMY,
