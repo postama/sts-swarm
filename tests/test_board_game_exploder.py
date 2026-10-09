@@ -1,0 +1,33 @@
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import EffectType, EndTurn, new_game, step
+from spire_rl.game.content.board_game.enemies import ENEMIES, EXPLODER
+
+
+def test_exploder_attacks_pauses_then_explodes_and_dies():
+    state = new_game(deck=(), enemy=EXPLODER)
+    assert (state.enemy_hp, state.enemy_attack) == (8, 3)
+    state = step(state, EndTurn())
+    assert (state.player_hp, state.enemy_hp, state.enemy_attack) == (27, 8, 0)
+    state = step(state, EndTurn())
+    assert (state.player_hp, state.enemy_hp, state.enemy_attack) == (27, 8, 10)
+    state = step(state, EndTurn())
+    assert (state.player_hp, state.enemy_hp, state.winner) == (17, 0, "player")
+
+
+def test_exploder_blast_respects_block_and_lethal_blast_loses():
+    state = new_game(deck=(), player_hp=10, enemy=EXPLODER)
+    state.block = 3
+    state = step(state, EndTurn())
+    assert state.player_hp == 10
+    state = step(state, EndTurn())
+    state = step(state, EndTurn())
+    assert (state.player_hp, state.enemy_hp, state.winner) == (0, 0, "enemy")
+
+
+def test_exploder_encodes_full_sequence_and_self_defeat():
+    assert ENEMIES[EXPLODER.key] is EXPLODER
+    tokens = mechanic_tokens(EXPLODER)
+    assert sum(token.kind == 22 for token in tokens) == 3
+    assert any(token.kind == 23 for token in tokens)
+    assert sum(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens) == 2
+    assert any(token.effect_type == EffectType.DEFEAT_SELF for token in tokens)
