@@ -475,6 +475,7 @@ class CardDefinition:
     min_x_energy: int = 0
     copyable: bool = True
     card_kind: CardKind | None = None
+    blocked_by_power: PowerDefinition | None = None
 
     def __post_init__(self) -> None:
         if self.cost < -1:

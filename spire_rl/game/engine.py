@@ -699,6 +699,9 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         card = state.cards[key]
         if not card.playable or (card.cost != -1 and card.cost > state.energy):
             continue
+        if (card.blocked_by_power is not None
+                and state.power_stacks.get(card.blocked_by_power.key, 0)):
+            continue
         if card.attack_only_hand and any(not state.cards[held].is_attack
                                          for held in state.hand):
             continue
