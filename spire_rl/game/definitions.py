@@ -221,10 +221,19 @@ class Effect:
     bonus_on_first_turn: int = 0
     requires_enemy_dead: bool = False
     extra_skill_hits: int = 0
+    min_shivs: int = 0
+    bonus_if_shivs: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if self.min_shivs < 0:
+            raise ValueError("minimum Shiv count must be nonnegative")
+        if (self.bonus_if_shivs < 0 or
+                (self.bonus_if_shivs and
+                 (self.type != EffectType.DEAL_DAMAGE or
+                  self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
+            raise ValueError("Shiv bonus requires damage to enemies")
         if self.min_orbs < 0:
             raise ValueError("minimum orb count must be nonnegative")
         if self.bonus_per_power_played < 0:

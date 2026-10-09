@@ -68,6 +68,8 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
         damage += effect.bonus_if_enemy_poisoned
     if state.turn == 1:
         damage += effect.bonus_on_first_turn
+    if state.shivs:
+        damage += effect.bonus_if_shivs
     if attack:
         damage += state.player_strength * effect.strength_multiplier
         if card is not None:
@@ -103,6 +105,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              chosen_discard_index: int | None = None,
              snapshot_amount: int | None = None,
              fixed_damage: int | None = None) -> None:
+    if state.shivs < effect.min_shivs:
+        return
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
         return
     if effect.requires_enemy_dead and state.enemy_hp > 0:
