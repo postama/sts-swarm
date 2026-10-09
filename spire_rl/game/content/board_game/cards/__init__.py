@@ -57,6 +57,7 @@ from .decay import CARD as DECAY
 from .dash import CARD as DASH
 from .dazed import CARD as DAZED
 from .deadly_poison import CARD as DEADLY_POISON
+from .deflect import CARD as DEFLECT
 from .defend_blue import CARD as DEFEND_BLUE
 from .defend_green import CARD as DEFEND_GREEN
 from .defend_red import CARD as DEFEND_RED
@@ -188,7 +189,7 @@ CARDS: dict[str, CardDefinition] = {
         CHARGE_BATTERY, CLASH, CLAW,
         CLEAVE, CLOTHESLINE, CLOAK_AND_DAGGER, CLUMSY, COLD_SNAP, COMPILE_DRIVER, CONSECRATE, CONSUME, COOLHEADED, CRIPPLING_CLOUD,
         DAGGER_SPRAY, DAGGER_THROW, DARK_EMBRACE, DARKNESS, DASH, DAZED, DECAY,
-        DEADLY_POISON,
+        DEADLY_POISON, DEFLECT,
         DEFEND_BLUE, DEFEND_GREEN,
         DEFEND_RED, DEFEND_WATCHER, DEFRAGMENT, DEMON_FORM, DIE_DIE_DIE, DISARM,
         DODGE_AND_ROLL, DOOM_AND_GLOOM, DOUBT, DOUBLE_ENERGY, DOUBLE_TAP,
