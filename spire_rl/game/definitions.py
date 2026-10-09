@@ -499,6 +499,7 @@ class CardDefinition:
     copyable: bool = True
     card_kind: CardKind | None = None
     blocked_by_power: PowerDefinition | None = None
+    requires_empty_draw_pile: bool = False
 
     def __post_init__(self) -> None:
         if self.cost < -1:

@@ -749,6 +749,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         if card.attack_only_hand and any(not state.cards[held].is_attack
                                          for held in state.hand):
             continue
+        if card.requires_empty_draw_pile and state.draw_pile:
+            continue
         if card.cost == -1:
             energy_choices = range(card.min_x_energy, state.energy + 1)
         else:
