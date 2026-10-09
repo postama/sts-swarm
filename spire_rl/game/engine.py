@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, product
 
-from .actions import (Action, CopyDieAbility, DeclineDieCopy, DiscardCard,
+from .actions import (Action, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, ReplayCard, SelectDieRoll,
                       UsePotion, UseRelic)
@@ -700,7 +700,10 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
     if state.pending_discard_count:
-        return tuple(DiscardCard(index) for index in range(len(state.hand)))
+        if state.pending_discard_count == 1:
+            return tuple(DiscardCard(index) for index in range(len(state.hand)))
+        return tuple(DiscardCards(indices) for indices in
+                     combinations(range(len(state.hand)), state.pending_discard_count))
     if state.pending_skill_replay is not None:
         card = state.cards[state.pending_skill_replay]
         energy = state.pending_skill_x_energy
@@ -904,8 +907,13 @@ def step(state: GameState, action: Action) -> GameState:
     result.last_hand_exhaust_count = 0
     if isinstance(action, DiscardCard):
         result.discard_pile.append(result.hand.pop(action.hand_index))
-        result.pending_discard_count = min(result.pending_discard_count - 1,
-                                           len(result.hand))
+        result.pending_discard_count = 0
+    elif isinstance(action, DiscardCards):
+        selected = [result.hand[index] for index in action.hand_indices]
+        for index in reversed(action.hand_indices):
+            result.hand.pop(index)
+        result.discard_pile.extend(selected)
+        result.pending_discard_count = 0
     elif isinstance(action, LockDieRoll):
         result.die_roll_locked = True
         if result.enemy_roll != result.initial_die_roll:

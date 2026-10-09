@@ -1,7 +1,7 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import DiscardCard, EffectType, PlayCard, legal_actions, new_game, step
+from spire_rl.game import DiscardCard, DiscardCards, EffectType, PlayCard, legal_actions, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS, PREPARED
 
 
@@ -13,9 +13,10 @@ def test_prepared_draws_and_discards_equal_number(key, count):
     pending = step(state, PlayCard(0))
     assert (pending.energy, pending.hand, pending.pending_discard_count) == (
         state.energy, ["BGDefend_G"] + ["BGStrike_G"] * count, count)
-    for _ in range(count):
-        assert DiscardCard(len(pending.hand) - 1) in legal_actions(pending)
-        pending = step(pending, DiscardCard(len(pending.hand) - 1))
+    action = (DiscardCard(1) if count == 1 else
+              DiscardCards(tuple(range(1, count + 1))))
+    assert action in legal_actions(pending)
+    pending = step(pending, action)
     assert (pending.hand, pending.discard_pile, pending.pending_discard_count) == (
         ["BGDefend_G"], [key] + ["BGStrike_G"] * count, 0)
 

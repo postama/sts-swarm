@@ -1,7 +1,7 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (CardDefinition, DiscardCard, Effect, EffectType, EndTurn,
+from spire_rl.game import (CardDefinition, DiscardCard, DiscardCards, Effect, EffectType, EndTurn,
                            PlayCard, Resource, Target, legal_actions, new_game, step)
 
 
@@ -47,3 +47,19 @@ def test_chosen_hand_discard_is_typed_for_encoder():
     assert SemanticEntityEncoder(embedding_dim=16, heads=2, layers=1)(DRAW_DISCARD).shape == (16,)
     with pytest.raises(ValueError, match="chosen hand discard"):
         Effect(EffectType.DISCARD_CHOSEN_HAND, 0, Target.SELF)
+
+
+def test_multiple_discards_are_selected_from_one_hand_snapshot():
+    card = CardDefinition("discard-two", 0, (
+        Effect(EffectType.DISCARD_CHOSEN_HAND, 2, Target.SELF),
+    ))
+    cards = {**CARDS, card.key: card}
+    state = new_game(deck=(), cards=cards, enemy_attack=0)
+    state.hand = [card.key, FILLER.key, DRAWN.key]
+    pending = step(state, PlayCard(0))
+    assert legal_actions(pending) == (DiscardCards((0, 1)),)
+    with pytest.raises(ValueError, match="illegal action"):
+        step(pending, DiscardCard(0))
+    after = step(pending, DiscardCards((0, 1)))
+    assert (after.hand, after.discard_pile, after.pending_discard_count) == (
+        [], [card.key, FILLER.key, DRAWN.key], 0)
