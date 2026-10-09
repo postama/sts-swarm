@@ -1,8 +1,10 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, Trigger, new_game, step
+from spire_rl.game import (EffectType, PlayCard, Resource, Trigger, UsePotion,
+                           new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, ENVENOM
+from spire_rl.game.content.board_game.potions import CUNNING_POTION
 from spire_rl.game.content.board_game.powers import ENVENOM as ENVENOM_POWER
 
 
@@ -26,3 +28,21 @@ def test_envenom_card_registered_and_encodes_poison_trigger():
         assert any(token.trigger == Trigger.PLAYER_NORMAL_ATTACK for token in tokens)
         assert any(token.effect_type == EffectType.APPLY_POISON and
                    token.resource == Resource.ENEMY_POISON for token in tokens)
+
+
+@pytest.mark.parametrize("key,hits", (("BGDaggerSpray", 2), ("BGDaggerSpray+", 3)))
+def test_envenom_poison_applies_per_dagger_spray_hit(key, hits):
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
+    state.hand = ["BGEnvenom+", key]
+    after_power = step(state, PlayCard(0))
+    after_attack = step(after_power, PlayCard(0))
+    assert (after_attack.enemy_hp, after_attack.enemy_poison) == (20 - hits, hits)
+
+
+def test_envenom_poison_applies_to_each_cunning_potion_shiv():
+    state = new_game(deck=(), cards=CARDS, potions=(CUNNING_POTION,),
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = ["BGEnvenom"]
+    after_power = step(state, PlayCard(0))
+    after_potion = step(after_power, UsePotion(0))
+    assert (after_potion.enemy_hp, after_potion.enemy_poison) == (17, 3)
