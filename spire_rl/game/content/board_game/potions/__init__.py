@@ -5,6 +5,7 @@ from .ancient_potion import POTION as ANCIENT_POTION
 from .attack_potion import POTION as ATTACK_POTION
 from .block_potion import POTION as BLOCK_POTION
 from .blood_potion import POTION as BLOOD_POTION
+from .cunning_potion import POTION as CUNNING_POTION
 from .elixir import POTION as ELIXIR
 from .energy_potion import POTION as ENERGY_POTION
 from .explosive_potion import POTION as EXPLOSIVE_POTION
@@ -20,7 +21,7 @@ from .weak_potion import POTION as WEAK_POTION
 
 POTIONS: dict[str, PotionDefinition] = {
     potion.key: potion for potion in (
-        ANCIENT_POTION, ATTACK_POTION, BLOCK_POTION, BLOOD_POTION, ELIXIR, ENERGY_POTION,
+        ANCIENT_POTION, ATTACK_POTION, BLOCK_POTION, CUNNING_POTION, ELIXIR, ENERGY_POTION,
         EXPLOSIVE_POTION, FEAR_POTION,
         FIRE_POTION, GAMBLERS_BREW, GHOST_IN_A_JAR, SKILL_POTION, SNECKO_OIL, STEROID_POTION,
         SWIFT_POTION, WEAK_POTION,
