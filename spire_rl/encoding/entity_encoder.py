@@ -7,7 +7,7 @@ from typing import Sequence
 import torch
 from torch import Tensor, nn
 
-from spire_rl.game.definitions import CardDefinition, CardTag, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, Target, Trigger
+from spire_rl.game.definitions import CardDefinition, CardKind, CardTag, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, Target, Trigger
 
 Entity = CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition | OrbDefinition | PowerDefinition
 
@@ -21,6 +21,7 @@ class MechanicToken:
     trigger: int = 0
     resource: int = 0
     card_tag: int = 0
+    card_kind: int = 0
     damage_kind: int = 0
     max_hand_size: float = 0.0
     hand_size_condition: int = 0
@@ -205,7 +206,8 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
 
 
 def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[MechanicToken, ...]:
-    tokens = [MechanicToken(1), MechanicToken(2, entity_type=1),
+    tokens = [MechanicToken(1), MechanicToken(2, entity_type=1,
+                                              card_kind=int(card.kind or 0)),
               MechanicToken(24 if card.cost == -1 else 3,
                             amount=math.log1p(card.min_x_energy if card.cost == -1 else card.cost),
                             resource=int(Resource.ENERGY))]
@@ -344,6 +346,7 @@ class SemanticEntityEncoder(nn.Module):
         self.trigger_embedding = nn.Embedding(max(Trigger) + 1, embedding_dim, padding_idx=0)
         self.resource_embedding = nn.Embedding(max(Resource) + 1, embedding_dim, padding_idx=0)
         self.card_tag_embedding = nn.Embedding(max(CardTag) + 1, embedding_dim, padding_idx=0)
+        self.card_kind_embedding = nn.Embedding(max(CardKind) + 1, embedding_dim, padding_idx=0)
         self.damage_kind_embedding = nn.Embedding(max(DamageKind) + 1, embedding_dim, padding_idx=0)
         self.hand_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.snapshot_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
@@ -368,7 +371,7 @@ class SemanticEntityEncoder(nn.Module):
         if width > self.max_tokens:
             raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
         device = self.kind_embedding.weight.device
-        categories = torch.zeros((len(batch), width, 13), dtype=torch.long, device=device)
+        categories = torch.zeros((len(batch), width, 14), dtype=torch.long, device=device)
         numbers = torch.zeros((len(batch), width, 20), dtype=torch.float32, device=device)
         padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
         for row, sequence in enumerate(sequences):
@@ -379,7 +382,7 @@ class SemanticEntityEncoder(nn.Module):
                      token.damage_kind, token.hand_size_condition,
                      token.snapshot_before_effects, token.enemy_roll_condition,
                      token.attacks_in_hand_condition,
-                     token.enemy_defeat_condition], device=device)
+                     token.enemy_defeat_condition, token.card_kind], device=device)
                 numbers[row, col] = torch.tensor(
                     [token.amount, token.probability, token.strength_multiplier,
                      token.bonus_if_enemy_full_hp, token.bonus_per_strike_in_hand,
@@ -402,6 +405,7 @@ class SemanticEntityEncoder(nn.Module):
              self.trigger_embedding(categories[..., 4]) +
              self.resource_embedding(categories[..., 5]) +
              self.card_tag_embedding(categories[..., 6]) +
+             self.card_kind_embedding(categories[..., 13]) +
              self.damage_kind_embedding(categories[..., 7]) +
              self.hand_condition_embedding(categories[..., 8]) +
              self.snapshot_embedding(categories[..., 9]) +

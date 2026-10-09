@@ -154,6 +154,14 @@ class CardTag(IntEnum):
     STARTER_STRIKE = 1
 
 
+class CardKind(IntEnum):
+    ATTACK = 1
+    SKILL = 2
+    POWER = 3
+    STATUS = 4
+    CURSE = 5
+
+
 @dataclass(frozen=True, slots=True)
 class Effect:
     type: EffectType
@@ -457,6 +465,7 @@ class CardDefinition:
     tags: tuple[CardTag, ...] = ()
     min_x_energy: int = 0
     copyable: bool = True
+    card_kind: CardKind | None = None
 
     def __post_init__(self) -> None:
         if self.cost < -1:
@@ -473,6 +482,8 @@ class CardDefinition:
 
     @property
     def is_attack(self) -> bool:
+        if self.card_kind is not None:
+            return self.card_kind == CardKind.ATTACK
         return any(effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                    EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                    EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
@@ -480,6 +491,24 @@ class CardDefinition:
                                    EffectType.DEAL_DAMAGE_PER_ORB)
                    and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                    for effect in self.effects)
+
+    @property
+    def is_skill(self) -> bool:
+        if self.card_kind is not None:
+            return self.card_kind == CardKind.SKILL
+        return self.playable and not self.power and not self.is_attack
+
+    @property
+    def kind(self) -> CardKind | None:
+        if self.card_kind is not None:
+            return self.card_kind
+        if self.power:
+            return CardKind.POWER
+        if self.is_attack:
+            return CardKind.ATTACK
+        if self.playable:
+            return CardKind.SKILL
+        return None
 
 
 @dataclass(frozen=True, slots=True)
