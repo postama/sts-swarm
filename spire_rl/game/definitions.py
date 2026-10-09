@@ -232,6 +232,7 @@ class Effect:
     bonus_per_enemy_weak: int = 0
     bonus_per_enemy_poison: int = 0
     requires_retained_last_turn: bool = False
+    make_moved_card_free: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -335,6 +336,8 @@ class Effect:
         if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_HAND
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("chosen discard-to-hand transfer requires one self-targeted card")
+        if self.make_moved_card_free and self.type != EffectType.MOVE_CHOSEN_DISCARD_TO_HAND:
+            raise ValueError("free moved card requires chosen discard-to-hand transfer")
         if (self.type == EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND
                 and self.target != Target.SELF):
             raise ValueError("discard-to-hand transfer must target self")

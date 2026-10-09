@@ -91,6 +91,7 @@ class GameState:
     retained_hand_indices: set[int] = field(default_factory=set)
     pending_skill_was_retained_last_turn: bool = False
     player_lost_hp_this_combat: bool = False
+    free_hand_indices: set[int] = field(default_factory=set)
 
     @property
     def terminal(self) -> bool:
@@ -163,4 +164,5 @@ class GameState:
             self.retained_hand_indices.copy(),
             self.pending_skill_was_retained_last_turn,
             self.player_lost_hp_this_combat,
+            self.free_hand_indices.copy(),
         )

@@ -30,6 +30,7 @@ class MechanicToken:
     attacks_in_hand_condition: int = 0
     enemy_defeat_condition: int = 0
     retained_last_turn_condition: int = 0
+    moved_card_cost_zero: int = 0
     min_chosen_cards: float = 0.0
     max_enemy_roll: float = 0.0
     min_enemy_roll: float = 0.0
@@ -186,6 +187,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          attacks_in_hand_condition=int(effect.max_attacks_in_hand is not None),
                          enemy_defeat_condition=int(effect.requires_enemy_dead),
                          retained_last_turn_condition=int(effect.requires_retained_last_turn),
+                         moved_card_cost_zero=int(effect.make_moved_card_free),
                          min_chosen_cards=math.log1p(effect.min_chosen_cards),
                          max_enemy_roll=(math.log1p(effect.max_enemy_roll)
                                          if effect.max_enemy_roll is not None else 0.0),
@@ -443,6 +445,7 @@ class SemanticEntityEncoder(nn.Module):
         self.attacks_in_hand_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.enemy_defeat_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.retained_last_turn_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
+        self.moved_card_cost_zero_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.position_embedding = nn.Embedding(max_tokens, embedding_dim)
         self.numeric = nn.Linear(24, embedding_dim, bias=False)
         layer = nn.TransformerEncoderLayer(embedding_dim, heads, embedding_dim * 2,
@@ -461,7 +464,7 @@ class SemanticEntityEncoder(nn.Module):
         if width > self.max_tokens:
             raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
         device = self.kind_embedding.weight.device
-        categories = torch.zeros((len(batch), width, 15), dtype=torch.long, device=device)
+        categories = torch.zeros((len(batch), width, 16), dtype=torch.long, device=device)
         numbers = torch.zeros((len(batch), width, 24), dtype=torch.float32, device=device)
         padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
         for row, sequence in enumerate(sequences):
@@ -473,7 +476,8 @@ class SemanticEntityEncoder(nn.Module):
                      token.snapshot_before_effects, token.enemy_roll_condition,
                      token.attacks_in_hand_condition,
                      token.enemy_defeat_condition, token.card_kind,
-                     token.retained_last_turn_condition], device=device)
+                     token.retained_last_turn_condition,
+                     token.moved_card_cost_zero], device=device)
                 numbers[row, col] = torch.tensor(
                     [token.amount, token.probability, token.strength_multiplier,
                      token.bonus_if_enemy_full_hp, token.bonus_per_strike_in_hand,
@@ -506,6 +510,7 @@ class SemanticEntityEncoder(nn.Module):
              self.attacks_in_hand_condition_embedding(categories[..., 11]) +
              self.enemy_defeat_condition_embedding(categories[..., 12]) +
              self.retained_last_turn_condition_embedding(categories[..., 14]) +
+             self.moved_card_cost_zero_embedding(categories[..., 15]) +
              self.position_embedding(positions) + self.numeric(numbers))
         x = self.transformer(x, src_key_padding_mask=padding)
         result = self.output_norm(x[:, 0])

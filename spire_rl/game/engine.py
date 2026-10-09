@@ -28,12 +28,17 @@ def _pop_hand(state: GameState, index: int) -> str:
         held if held < index else held - 1
         for held in state.retained_hand_indices if held != index
     }
+    state.free_hand_indices = {
+        held if held < index else held - 1
+        for held in state.free_hand_indices if held != index
+    }
     return key
 
 
 def _clear_hand(state: GameState) -> None:
     state.hand.clear()
     state.retained_hand_indices.clear()
+    state.free_hand_indices.clear()
 
 
 def _effective_card_cost(state: GameState, card: CardDefinition) -> int:
@@ -541,6 +546,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             new_index for new_index, (old_index, _) in enumerate(kept)
             if old_index in state.retained_hand_indices
         }
+        state.free_hand_indices = {
+            new_index for new_index, (old_index, _) in enumerate(kept)
+            if old_index in state.free_hand_indices
+        }
         state.hand = [key for _, key in kept]
         state.last_hand_exhaust_count = len(keys)
         for key in keys:
@@ -563,6 +572,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.draw_pile.append(state.discard_pile.pop(chosen_discard_index))
     elif effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_HAND and effect.target == Target.SELF:
         if chosen_discard_index is not None:
+            if effect.make_moved_card_free:
+                state.free_hand_indices.add(len(state.hand))
             state.hand.append(state.discard_pile.pop(chosen_discard_index))
     elif effect.type == EffectType.EXHAUST_SELF_FROM_DISCARD and effect.target == Target.SELF:
         if card is None:
@@ -902,7 +913,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     playable = []
     for i, key in enumerate(state.hand):
         card = state.cards[key]
-        cost = _effective_card_cost(state, card)
+        cost = (0 if i in state.free_hand_indices else
+                _effective_card_cost(state, card))
         if not card.playable or (cost != -1 and cost > state.energy):
             continue
         if (card.blocked_by_power is not None
@@ -913,7 +925,9 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             continue
         if card.requires_empty_draw_pile and state.draw_pile:
             continue
-        if cost == -1:
+        if card.cost == -1 and i in state.free_hand_indices:
+            energy_choices = (0,)
+        elif cost == -1:
             energy_choices = range(card.min_x_energy, state.energy + 1)
         else:
             energy_choices = (None,)
@@ -1154,9 +1168,10 @@ def step(state: GameState, action: Action) -> GameState:
         _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_TWO, 0, Target.SELF))
     elif isinstance(action, PlayCard):
         was_retained_last_turn = action.hand_index in result.retained_hand_indices
+        was_free = action.hand_index in result.free_hand_indices
         key = _pop_hand(result, action.hand_index)
         card = result.cards[key]
-        cost = _effective_card_cost(result, card)
+        cost = 0 if was_free else _effective_card_cost(result, card)
         result.energy -= action.x_energy if cost == -1 else cost
         repeat_count = 1
         if card.is_attack and card.copyable and result.triple_attack_replays > 0:
@@ -1253,6 +1268,7 @@ def step(state: GameState, action: Action) -> GameState:
                 result.discard_pile.append(key)
         result.hand = retained
         result.retained_hand_indices = set(range(len(retained)))
+        result.free_hand_indices.clear()
         for key in exhausted:
             _exhaust_card(result, key)
         if not result.terminal:
