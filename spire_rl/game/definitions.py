@@ -158,6 +158,7 @@ class Trigger(IntEnum):
     DISCARD_ACTION = 32
     PLAYER_FATAL_DAMAGE = 33
     PLAYER_NORMAL_ATTACK = 34
+    DRAW_PILE_SHUFFLED = 35
 
 
 class Resource(IntEnum):

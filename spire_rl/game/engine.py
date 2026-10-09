@@ -741,6 +741,9 @@ def _draw(state: GameState, count: int) -> tuple[str, ...]:
             state.draw_pile = state.discard_pile
             state.discard_pile = []
             state.rng.shuffle(state.draw_pile)
+            _trigger(state, Trigger.DRAW_PILE_SHUFFLED)
+            if state.terminal:
+                break
         key = state.draw_pile.pop()
         drawn.append(key)
         state.hand.append(key)
