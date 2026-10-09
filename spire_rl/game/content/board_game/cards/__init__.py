@@ -2,6 +2,7 @@
 
 from ....definitions import CardDefinition
 from .adrenaline import CARD as ADRENALINE
+from .acrobatics import CARD as ACROBATICS
 from .all_for_one import CARD as ALL_FOR_ONE
 from .amplify import CARD as AMPLIFY
 from .anger import CARD as ANGER
@@ -164,7 +165,7 @@ from .zap import CARD as ZAP
 
 CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
-        ADRENALINE, ALL_FOR_ONE, AMPLIFY, ANGER, APPARITION, ASCENDERS_BANE, BACKFLIP, BACKSTAB,
+        ACROBATICS, ADRENALINE, ALL_FOR_ONE, AMPLIFY, ANGER, APPARITION, ASCENDERS_BANE, BACKFLIP, BACKSTAB,
         BALL_LIGHTNING, BANE, BARRAGE, BARRICADE, BASH,
         BATTLE_TRANCE, BEAM_CELL, BERSERK, BLIND, BLASPHEMY, BLIZZARD,
         BLUDGEON,
