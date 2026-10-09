@@ -88,6 +88,7 @@ class EffectType(IntEnum):
     CLEAR_ATTACK_REPLAY = 79
     GRANT_ATTACK_TRIPLE = 80
     CLEAR_ATTACK_TRIPLE = 81
+    EXHAUST_DRAW_PILE = 82
 
 
 class Target(IntEnum):
@@ -146,6 +147,7 @@ class Resource(IntEnum):
     DIE_ROLL = 11
     DIE_ABILITY = 12
     ATTACK_REPLAYS = 13
+    DRAW_PILE_CARDS = 14
 
 
 class CardTag(IntEnum):
@@ -317,6 +319,9 @@ class Effect:
             raise ValueError("triple Attack grant requires positive self-targeted amount")
         if self.type == EffectType.CLEAR_ATTACK_TRIPLE and self.target != Target.SELF:
             raise ValueError("triple Attack removal must target self")
+        if (self.type == EffectType.EXHAUST_DRAW_PILE
+                and (self.target != Target.SELF or self.amount != 0)):
+            raise ValueError("draw pile exhaust requires zero amount and self target")
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")

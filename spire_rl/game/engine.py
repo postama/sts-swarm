@@ -390,6 +390,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.last_hand_exhaust_count = len(keys)
         for key in keys:
             _exhaust_card(state, key)
+    elif effect.type == EffectType.EXHAUST_DRAW_PILE and effect.target == Target.SELF:
+        for _ in range(len(state.draw_pile)):
+            _exhaust_card(state, state.draw_pile.pop())
     elif effect.type == EffectType.LOSE_HP and effect.target == Target.SELF:
         _lose_player_hp(state, effect.amount)
     elif effect.type == EffectType.ADD_TO_DISCARD and effect.target == Target.SELF:
