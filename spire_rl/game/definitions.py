@@ -559,9 +559,13 @@ class PowerDefinition:
     stack_effects: tuple[Effect, ...]
     triggered_effects: tuple[TriggeredEffect, ...] = ()
     max_stacks: int | None = None
+    prevent_hp_loss: bool = False
+    exhaust_source_on_depletion: bool = False
 
     def __post_init__(self) -> None:
-        if not (self.stack_effects or self.triggered_effects):
+        if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
+            raise ValueError("source-card exhaustion requires HP-loss prevention")
+        if not (self.stack_effects or self.triggered_effects or self.prevent_hp_loss):
             raise ValueError("power must define stack behavior or triggers")
         if self.max_stacks is not None and self.max_stacks <= 0:
             raise ValueError("maximum power stacks must be positive")

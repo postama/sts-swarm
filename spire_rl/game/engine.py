@@ -60,12 +60,36 @@ def _orb_hit_count(state: GameState, effect: Effect) -> int:
             + effect.extra_orb_hits)
 
 
+def _consume_hp_loss_prevention(state: GameState) -> bool:
+    if not state.hp_loss_prevention_sources:
+        return False
+    power, source_key, remaining = state.hp_loss_prevention_sources[0]
+    if remaining == 1:
+        state.hp_loss_prevention_sources.pop(0)
+        if power.exhaust_source_on_depletion and source_key is not None:
+            if source_key in state.active_powers:
+                state.active_powers.remove(source_key)
+            _exhaust_card(state, source_key)
+    else:
+        state.hp_loss_prevention_sources[0] = (power, source_key, remaining - 1)
+    total = state.power_stacks.get(power.key, 0) - 1
+    if total > 0:
+        state.power_stacks[power.key] = total
+    else:
+        state.power_stacks.pop(power.key, None)
+        state.player_power_definitions.pop(power.key, None)
+    return True
+
+
 def _lose_player_hp(state: GameState, amount: int, *, from_damage: bool = False) -> int:
     lost = max(0, amount)
     if state.player_hp_loss_cap_remaining is not None:
         lost = min(lost, state.player_hp_loss_cap_remaining)
-        state.player_hp_loss_cap_remaining -= lost
     lost = min(lost, state.player_hp)
+    if lost and _consume_hp_loss_prevention(state):
+        return 0
+    if state.player_hp_loss_cap_remaining is not None:
+        state.player_hp_loss_cap_remaining -= lost
     state.player_hp = max(0, state.player_hp - lost)
     if lost:
         state.player_lost_hp_this_combat = True
@@ -350,6 +374,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             stacks[effect.power.key] = existing + applied
             if effect.target == Target.SELF:
                 state.player_power_definitions[effect.power.key] = effect.power
+                if effect.power.prevent_hp_loss:
+                    source_key = card.key if card_effect and card is not None else None
+                    state.hp_loss_prevention_sources.append((effect.power, source_key, applied))
             else:
                 state.enemy_power_definitions[effect.power.key] = effect.power
             if effect.target == Target.ENEMY and any(
@@ -365,6 +392,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                        else state.enemy_power_definitions)
         stacks.pop(effect.power.key, None)
         definitions.pop(effect.power.key, None)
+        if effect.target == Target.SELF and effect.power.prevent_hp_loss:
+            state.hp_loss_prevention_sources = [
+                entry for entry in state.hp_loss_prevention_sources
+                if entry[0].key != effect.power.key
+            ]
     elif effect.type == EffectType.SET_HP_LOSS_CAP and effect.target == Target.SELF:
         if state.player_hp_loss_cap_remaining is None:
             state.player_hp_loss_cap_remaining = effect.amount

@@ -95,6 +95,7 @@ class GameState:
     pending_draw_discard_choices: int = 0
     chosen_retain_capacity: int = 0
     pending_retain_choice: bool = False
+    hp_loss_prevention_sources: list[tuple[PowerDefinition, str | None, int]] = field(default_factory=list)
 
     @property
     def terminal(self) -> bool:
@@ -171,4 +172,5 @@ class GameState:
             self.pending_draw_discard_choices,
             self.chosen_retain_capacity,
             self.pending_retain_choice,
+            self.hp_loss_prevention_sources.copy(),
         )
