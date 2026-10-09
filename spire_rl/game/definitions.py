@@ -108,6 +108,7 @@ class EffectType(IntEnum):
     THROW_ALL_SHIVS = 99
     DRAW_THEN_DISCARD_CHOICE = 100
     GAIN_CHOSEN_RETAIN = 101
+    DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT = 102
 
 
 class Target(IntEnum):
@@ -183,6 +184,7 @@ class Resource(IntEnum):
     SHIVS = 19
     HAND_CARDS_DISCARDED = 20
     ENEMY_WEAK = 21
+    ENEMY_INTENDED_HITS = 22
 
 
 class CardTag(IntEnum):
@@ -240,6 +242,9 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.type == EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT
+                and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
+            raise ValueError("intent-hit damage requires an enemy target")
         if (min(self.bonus_per_enemy_weak, self.bonus_per_enemy_poison) < 0 or
                 ((self.bonus_per_enemy_weak or self.bonus_per_enemy_poison)
                  and (self.type != EffectType.DEAL_DAMAGE or
@@ -319,7 +324,8 @@ class Effect:
                                       EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                       EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
                                       EffectType.DEAL_DAMAGE_PER_ORB,
-                                      EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND)):
+                                      EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND,
+                                      EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT)):
             raise ValueError("damage kind requires a damage effect")
         if (self.bonus_per_power_played
                 and (self.type != EffectType.DEAL_DAMAGE

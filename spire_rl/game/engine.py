@@ -256,6 +256,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
                                    strength_multiplier=effect.strength_multiplier),
                      attack=attack, card=card)
+    elif (effect.type == EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT
+            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
+        for _ in range(_enemy_intended_hit_count(state)):
+            if state.enemy_hp <= 0:
+                break
+            _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
+                                   damage_kind=effect.damage_kind))
     elif (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                           EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
@@ -785,6 +792,25 @@ def _draw(state: GameState, count: int) -> tuple[str, ...]:
     return tuple(drawn)
 
 
+def _current_enemy_move(state: GameState):
+    enemy = state.enemy_definition
+    if enemy is None or state.enemy_move_index is None:
+        return None
+    move_set = (enemy.scripted_moves
+                if enemy.scripted_moves and (not enemy.moves or
+                    state.enemy_turns_taken < len(enemy.scripted_moves))
+                else enemy.moves)
+    return move_set[state.enemy_move_index]
+
+
+def _enemy_intended_hit_count(state: GameState) -> int:
+    move = _current_enemy_move(state)
+    if move is None:
+        return int(state.enemy_attack > 0)
+    return sum(effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
+               for effect in move.effects)
+
+
 def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
     state.enemy_roll = roll
     enemy = state.enemy_definition
@@ -1202,15 +1228,9 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
     if not state.terminal:
         if not state.enemy_barricade:
             state.enemy_block = 0
-        enemy = state.enemy_definition
-        if enemy is not None and (enemy.moves or enemy.scripted_moves):
-            assert state.enemy_move_index is not None
-            move_set = (enemy.scripted_moves
-                        if enemy.scripted_moves and (not enemy.moves or
-                            state.enemy_turns_taken < len(enemy.scripted_moves))
-                        else enemy.moves)
-            effects = move_set[state.enemy_move_index].effects
-            for effect in effects:
+        move = _current_enemy_move(state)
+        if move is not None:
+            for effect in move.effects:
                 is_attack = effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
                 _resolve(state, effect, attack=is_attack)
                 if is_attack:

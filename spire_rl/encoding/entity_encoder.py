@@ -101,6 +101,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.CLEAR_HP_LOSS_CAP)
                                    else int(Resource.TURN_NUMBER)
                                    if effect.bonus_on_first_turn
+                                   else int(Resource.ENEMY_INTENDED_HITS)
+                                   if effect.type == EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT
                                    else int(Resource.ENEMY_POISON)
                                    if (effect.type in (EffectType.APPLY_POISON,
                                                        EffectType.MULTIPLY_POISON)
@@ -141,7 +143,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                          EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                                          EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
                                                          EffectType.DEAL_DAMAGE_PER_ORB,
-                                                         EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND)
+                                                         EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND,
+                                                         EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT)
                                       else 0),
                          trigger=(int(Trigger.END_TURN) if effect.type in
                                   (EffectType.GAIN_ORB_LOOP, EffectType.GAIN_CHOSEN_RETAIN)
