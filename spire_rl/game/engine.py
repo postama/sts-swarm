@@ -22,6 +22,20 @@ _DIE_MODIFIERS = (EffectType.REROLL_DIE, EffectType.ADJUST_DIE_UP,
                   EffectType.ADJUST_DIE_DOWN)
 
 
+def _pop_hand(state: GameState, index: int) -> str:
+    key = state.hand.pop(index)
+    state.retained_hand_indices = {
+        held if held < index else held - 1
+        for held in state.retained_hand_indices if held != index
+    }
+    return key
+
+
+def _clear_hand(state: GameState) -> None:
+    state.hand.clear()
+    state.retained_hand_indices.clear()
+
+
 def _orb_hit_count(state: GameState, effect: Effect) -> int:
     return (sum(effect.orb is None or orb.key == effect.orb.key for orb in state.orbs)
             + effect.extra_orb_hits)
@@ -105,6 +119,7 @@ def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
+             was_retained_last_turn: bool = False,
              orb_index: int | None = None, x_energy: int | None = None,
              chosen_hand_indices: tuple[int, ...] | None = None,
              chosen_discard_index: int | None = None,
@@ -115,6 +130,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
         return
     if effect.requires_enemy_dead and state.enemy_hp > 0:
+        return
+    if effect.requires_retained_last_turn and not was_retained_last_turn:
         return
     if (effect.max_attacks_in_hand is not None
             and sum(state.cards[key].is_attack for key in state.hand)
@@ -133,7 +150,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if state.terminal:
                 break
             _resolve(state, repeated, attack=attack, card_effect=card_effect,
-                     card=card, orb_index=orb_index, x_energy=x_energy)
+                     card=card, was_retained_last_turn=was_retained_last_turn,
+                     orb_index=orb_index, x_energy=x_energy)
         return
     if effect.x_amount_per_energy:
         if x_energy is None:
@@ -469,7 +487,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.DISCARD_HAND_AND_DRAW and effect.target == Target.SELF:
         discarded = len(state.hand)
         selected = tuple(state.hand)
-        state.hand.clear()
+        _clear_hand(state)
         _on_manual_discard(state, selected)
         _draw(state, discarded)
     elif effect.type == EffectType.DRAW_PER_ORB_TYPE and effect.target == Target.SELF:
@@ -488,25 +506,32 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             raise ValueError("drawn-card exhaust requires the drawn card")
         if card.key in state.hand and state.energy >= effect.amount:
             state.energy -= effect.amount
-            state.hand.remove(card.key)
+            index = len(state.hand) - 1 - state.hand[::-1].index(card.key)
+            _pop_hand(state, index)
             _exhaust_card(state, card.key)
     elif effect.type == EffectType.EXHAUST_CHOSEN_CARDS and effect.target == Target.SELF:
         if chosen_hand_indices is None:
             raise ValueError("chosen-card exhaust requires hand choices")
         keys = [state.hand[index] for index in chosen_hand_indices]
         for index in reversed(chosen_hand_indices):
-            state.hand.pop(index)
+            _pop_hand(state, index)
         for key in keys:
             _exhaust_card(state, key)
     elif effect.type == EffectType.EXHAUST_HAND and effect.target == Target.SELF:
         keys = state.hand.copy()
-        state.hand.clear()
+        _clear_hand(state)
         state.last_hand_exhaust_count = len(keys)
         for key in keys:
             _exhaust_card(state, key)
     elif effect.type == EffectType.EXHAUST_NON_ATTACK_HAND and effect.target == Target.SELF:
         keys = [key for key in state.hand if not state.cards[key].is_attack]
-        state.hand = [key for key in state.hand if state.cards[key].is_attack]
+        kept = [(index, key) for index, key in enumerate(state.hand)
+                if state.cards[key].is_attack]
+        state.retained_hand_indices = {
+            new_index for new_index, (old_index, _) in enumerate(kept)
+            if old_index in state.retained_hand_indices
+        }
+        state.hand = [key for _, key in kept]
         state.last_hand_exhaust_count = len(keys)
         for key in keys:
             _exhaust_card(state, key)
@@ -962,7 +987,8 @@ def _committed_die_adjustment_index(state: GameState) -> int | None:
 
 
 def _play_card_effects(state: GameState, card: CardDefinition,
-                       action: PlayCard | ReplayCard) -> None:
+                       action: PlayCard | ReplayCard, *,
+                       was_retained_last_turn: bool = False) -> None:
     if card.is_skill:
         _trigger(state, Trigger.SKILL_CARD_PLAYED)
     if card.power:
@@ -997,6 +1023,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                 and state.enemy_vulnerable):
             vulnerable_used = True
         _resolve(state, effect, attack=card.is_attack, card_effect=True, card=card,
+                 was_retained_last_turn=was_retained_last_turn,
                  orb_index=action.orb_index, x_energy=action.x_energy,
                  chosen_hand_indices=action.hand_indices,
                  chosen_discard_index=action.discard_index,
@@ -1054,7 +1081,7 @@ def _discard_chosen_hand(state: GameState, indices: tuple[int, ...],
             10 - state.cards[key].cost if state.cards[key].cost < 0
             else state.cards[key].cost), reverse=True))
     for index in reversed(indices):
-        state.hand.pop(index)
+        _pop_hand(state, index)
     state.pending_discard_count = 0
     _on_manual_discard(state, selected)
     if selected:
@@ -1112,7 +1139,8 @@ def step(state: GameState, action: Action) -> GameState:
         _trigger(result, Trigger.DIE_COPY_TWO_DECLINED)
         _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_TWO, 0, Target.SELF))
     elif isinstance(action, PlayCard):
-        key = result.hand.pop(action.hand_index)
+        was_retained_last_turn = action.hand_index in result.retained_hand_indices
+        key = _pop_hand(result, action.hand_index)
         card = result.cards[key]
         result.energy -= action.x_energy if card.cost == -1 else card.cost
         repeat_count = 1
@@ -1141,19 +1169,24 @@ def step(state: GameState, action: Action) -> GameState:
         for _ in range(repeat_count):
             if result.terminal:
                 break
-            _play_card_effects(result, card, action)
+            _play_card_effects(result, card, action,
+                               was_retained_last_turn=was_retained_last_turn)
         if skill_replay and not result.terminal:
             result.pending_skill_replay = key
             result.pending_skill_x_energy = action.x_energy
+            result.pending_skill_was_retained_last_turn = was_retained_last_turn
         else:
             _place_played_card(result, card)
     elif isinstance(action, ReplayCard):
         assert result.pending_skill_replay is not None
         key = result.pending_skill_replay
+        was_retained_last_turn = result.pending_skill_was_retained_last_turn
         result.pending_skill_replay = None
         result.pending_skill_x_energy = None
+        result.pending_skill_was_retained_last_turn = False
         card = result.cards[key]
-        _play_card_effects(result, card, action)
+        _play_card_effects(result, card, action,
+                           was_retained_last_turn=was_retained_last_turn)
         _place_played_card(result, card)
     elif isinstance(action, UsePotion):
         potion = result.potions.pop(action.potion_index)
@@ -1204,6 +1237,7 @@ def step(state: GameState, action: Action) -> GameState:
             else:
                 result.discard_pile.append(key)
         result.hand = retained
+        result.retained_hand_indices = set(range(len(retained)))
         for key in exhausted:
             _exhaust_card(result, key)
         if not result.terminal:

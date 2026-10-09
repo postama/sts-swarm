@@ -231,6 +231,7 @@ class Effect:
     per_hand_discard: int = 0
     bonus_per_enemy_weak: int = 0
     bonus_per_enemy_poison: int = 0
+    requires_retained_last_turn: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:

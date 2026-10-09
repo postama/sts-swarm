@@ -88,6 +88,8 @@ class GameState:
     shiv_damage_bonus: int = 0
     last_hand_discard_count: int = 0
     deferred_effects: list[tuple[Effect, bool]] = field(default_factory=list)
+    retained_hand_indices: set[int] = field(default_factory=set)
+    pending_skill_was_retained_last_turn: bool = False
 
     @property
     def terminal(self) -> bool:
@@ -157,4 +159,6 @@ class GameState:
             self.shiv_damage_bonus,
             self.last_hand_discard_count,
             self.deferred_effects.copy(),
+            self.retained_hand_indices.copy(),
+            self.pending_skill_was_retained_last_turn,
         )
