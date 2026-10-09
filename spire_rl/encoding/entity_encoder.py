@@ -95,7 +95,10 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.TURN_NUMBER)
                                    if effect.bonus_on_first_turn
                                    else int(Resource.ENEMY_POISON)
-                                   if effect.bonus_if_enemy_poisoned or effect.bonus_per_enemy_poison
+                                   if (effect.type in (EffectType.APPLY_POISON,
+                                                       EffectType.MULTIPLY_POISON)
+                                       or effect.bonus_if_enemy_poisoned
+                                       or effect.bonus_per_enemy_poison)
                                    else int(Resource.ENEMY_WEAK)
                                    if effect.bonus_per_enemy_weak
                                    else int(Resource.EXHAUST_PILE_CARDS)
