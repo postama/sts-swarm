@@ -19,11 +19,13 @@ from .chosen import ENEMY as CHOSEN
 from .exploder import ENEMY as EXPLODER
 from .taskmaster import ENEMY as TASKMASTER, VARIANTS as TASKMASTER_VARIANTS
 from .spheric_guardian import ENEMY as SPHERIC_GUARDIAN
+from .orb_walker import ENEMY as ORB_WALKER, VARIANTS as ORB_WALKER_VARIANTS
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_MEDIUM_VARIANTS, *BLUE_SLAVER_VARIANTS,
                                    CHOSEN, CULTIST, EXPLODER,
-                                   FAT_GREMLIN, GREMLIN_WIZARD, JAW_WORM, SNEAKY_GREMLIN,
+                                   FAT_GREMLIN, GREMLIN_WIZARD, JAW_WORM,
+                                   *ORB_WALKER_VARIANTS, SNEAKY_GREMLIN,
                                    SPHERIC_GUARDIAN, SPIKE_SLIME_SMALL,
                                    *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
                                    *GREEN_LOUSE_VARIANTS, *RED_LOUSE_VARIANTS,
