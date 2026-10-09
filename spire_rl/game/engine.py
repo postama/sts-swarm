@@ -167,7 +167,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 incoming *= 2
         damage = max(0, incoming - state.block)
         state.block = max(0, state.block - incoming)
+        old_hp = state.player_hp
         _lose_player_hp(state, damage)
+        if attack and effect.damage_kind != DamageKind.THORNS and state.player_hp < old_hp:
+            _trigger(state, Trigger.ENEMY_HP_DAMAGE_DEALT)
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.SELF:
         state.block += max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
                            + (state.player_dexterity if card_effect else 0))
@@ -249,6 +252,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 state.enemy_curl_up_power_key = effect.power.key
             for stack_effect in effect.power.stack_effects:
                 _resolve(state, replace(stack_effect, amount=stack_effect.amount * applied))
+    elif effect.type == EffectType.REMOVE_POWER and effect.target in (Target.SELF, Target.ENEMY):
+        assert effect.power is not None
+        stacks = state.power_stacks if effect.target == Target.SELF else state.enemy_power_stacks
+        definitions = (state.player_power_definitions if effect.target == Target.SELF
+                       else state.enemy_power_definitions)
+        stacks.pop(effect.power.key, None)
+        definitions.pop(effect.power.key, None)
     elif effect.type == EffectType.SET_HP_LOSS_CAP and effect.target == Target.SELF:
         if state.player_hp_loss_cap_remaining is None:
             state.player_hp_loss_cap_remaining = effect.amount

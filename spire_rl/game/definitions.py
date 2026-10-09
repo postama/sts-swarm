@@ -94,6 +94,7 @@ class EffectType(IntEnum):
     GAIN_ECHO_FORM = 85
     REFRESH_ECHO_FORM = 86
     DEFEAT_SELF = 87
+    REMOVE_POWER = 88
 
 
 class Target(IntEnum):
@@ -139,6 +140,7 @@ class Trigger(IntEnum):
     SKILL_REPLAY_USED = 27
     ENEMY_TURN_END = 28
     SKILL_CARD_PLAYED = 29
+    ENEMY_HP_DAMAGE_DEALT = 30
 
 
 class Resource(IntEnum):
@@ -286,10 +288,14 @@ class Effect:
                 self.orb is not None and not required_orb
                 and self.type != EffectType.DEAL_DAMAGE_PER_ORB):
             raise ValueError("orb is required only for channel, orb-type bonus, or orb damage effects")
-        if (self.type == EffectType.APPLY_POWER) != (self.power is not None):
-            raise ValueError("power is required only for apply-power effects")
-        if self.type == EffectType.APPLY_POWER and self.target not in (Target.SELF, Target.ENEMY):
-            raise ValueError("apply-power effects must target self or enemy")
+        power_effect = self.type in (EffectType.APPLY_POWER, EffectType.REMOVE_POWER)
+        if power_effect != (self.power is not None):
+            raise ValueError("power is required only for power apply/removal effects")
+        if power_effect and self.target not in (Target.SELF, Target.ENEMY):
+            raise ValueError("power apply/removal must target self or enemy")
+        if (self.type == EffectType.REMOVE_POWER
+                and (self.amount != 0 or self.power.stack_effects)):
+            raise ValueError("power removal requires zero amount and a trigger-only power")
         if self.type == EffectType.GAIN_CURL_UP and self.target != Target.ENEMY:
             raise ValueError("Curl Up requires an enemy target")
         if self.type == EffectType.LOSE_BLOCK and self.target not in (Target.SELF, Target.PLAYER):
