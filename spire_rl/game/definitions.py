@@ -101,6 +101,8 @@ class EffectType(IntEnum):
     GAIN_ENERGY_IF_DISCARDED_THIS_TURN = 92
     DEAL_DAMAGE_PER_SKILL_IN_HAND = 93
     GAIN_BLOCK_IF_DISCARDED_THIS_TURN = 94
+    GAIN_SHIV = 95
+    GAIN_SHIV_DAMAGE_BONUS = 96
 
 
 class Target(IntEnum):
@@ -170,6 +172,7 @@ class Resource(IntEnum):
     ECHO_FORM_USES = 16
     CARDS_DISCARDED_THIS_TURN = 17
     HAND_SKILL_CARDS = 18
+    SHIVS = 19
 
 
 class CardTag(IntEnum):

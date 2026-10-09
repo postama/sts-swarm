@@ -3,10 +3,10 @@
 from dataclasses import replace
 from itertools import combinations, product
 
-from .actions import (Action, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards,
+from .actions import (Action, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, ReplayCard, SelectDieRoll,
-                      UsePotion, UseRelic)
+                      UsePotion, UseRelic, UseShiv)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
@@ -184,6 +184,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.SELF:
         state.block += max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
                            + (state.player_dexterity if card_effect else 0))
+    elif effect.type == EffectType.GAIN_SHIV and effect.target == Target.SELF:
+        state.shivs += effect.amount
+    elif effect.type == EffectType.GAIN_SHIV_DAMAGE_BONUS and effect.target == Target.SELF:
+        state.shiv_damage_bonus += effect.amount
     elif effect.type == EffectType.GAIN_BLOCK_IF_DISCARDED_THIS_TURN and effect.target == Target.SELF:
         if state.cards_discarded_this_turn:
             state.block += max(0, effect.amount + (state.player_dexterity if card_effect else 0))
@@ -725,6 +729,8 @@ def new_game(
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
+    if state.shivs > 5:
+        return (UseShiv(), DiscardExcessShiv())
     if state.pending_discard_count:
         if state.pending_discard_count == 1:
             return tuple(DiscardCard(index) for index in range(len(state.hand)))
@@ -843,7 +849,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                              for indices in _hand_choices(relic.active_effects, len(state.hand))
                              for discard_index in _discard_choices(relic.active_effects,
                                                                    len(state.discard_pile)))
-    return tuple(playable) + potion_actions + tuple(relic_actions) + end_turns
+    shiv_actions = (UseShiv(),) if state.shivs else ()
+    return tuple(playable) + potion_actions + tuple(relic_actions) + shiv_actions + end_turns
 
 
 def _hand_choices(effects: tuple[Effect, ...], hand_count: int) -> tuple[tuple[int, ...], ...]:
@@ -951,7 +958,16 @@ def step(state: GameState, action: Action) -> GameState:
         raise IllegalAction(f"illegal action: {action}")
     result = state.clone()
     result.last_hand_exhaust_count = 0
-    if isinstance(action, DiscardCard):
+    if isinstance(action, UseShiv):
+        from .content.board_game.cards.shiv_surrogate import CARD as SHIV
+        result.shivs -= 1
+        shiv_attack = replace(SHIV, effects=(Effect(EffectType.DEAL_DAMAGE,
+                                                   1 + result.shiv_damage_bonus,
+                                                   Target.ENEMY),))
+        _play_card_effects(result, shiv_attack, PlayCard(0))
+    elif isinstance(action, DiscardExcessShiv):
+        result.shivs -= 1
+    elif isinstance(action, DiscardCard):
         _discard_chosen_hand(result, (action.hand_index,))
     elif isinstance(action, DiscardCards):
         _discard_chosen_hand(result, action.hand_indices)
@@ -1116,4 +1132,5 @@ def step(state: GameState, action: Action) -> GameState:
             _start_turn(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:
         _trigger(result, Trigger.VICTORY)
+        result.shivs = 0
     return result

@@ -84,6 +84,8 @@ class GameState:
     enemy_power_definitions: dict[str, PowerDefinition] = field(default_factory=dict)
     pending_discard_count: int = 0
     cards_discarded_this_turn: int = 0
+    shivs: int = 0
+    shiv_damage_bonus: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -149,4 +151,6 @@ class GameState:
             self.enemy_power_definitions.copy(),
             self.pending_discard_count,
             self.cards_discarded_this_turn,
+            self.shivs,
+            self.shiv_damage_bonus,
         )

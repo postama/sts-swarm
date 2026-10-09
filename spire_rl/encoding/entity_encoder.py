@@ -106,6 +106,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.GAIN_BLOCK_IF_DISCARDED_THIS_TURN)
                                    else int(Resource.HAND_SKILL_CARDS)
                                    if effect.type == EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND
+                                   else int(Resource.SHIVS)
+                                   if effect.type in (EffectType.GAIN_SHIV,
+                                                      EffectType.GAIN_SHIV_DAMAGE_BONUS)
                                    else int(Resource.ORBS_IN_PLAY)
                                    if effect.bonus_per_orb or effect.type in (
                                        EffectType.DEAL_DAMAGE_PER_ORB, EffectType.DRAW_PER_ORB_TYPE)

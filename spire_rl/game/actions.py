@@ -48,6 +48,16 @@ class UseRelic:
 
 
 @dataclass(frozen=True, slots=True)
+class UseShiv:
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class DiscardExcessShiv:
+    pass
+
+
+@dataclass(frozen=True, slots=True)
 class LockDieRoll:
     pass
 
@@ -73,5 +83,6 @@ class DeclineTwoDieCopy:
     pass
 
 
-Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | UsePotion | UseRelic | EndTurn | LockDieRoll |
+Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | UsePotion | UseRelic | UseShiv |
+          DiscardExcessShiv | EndTurn | LockDieRoll |
           SelectDieRoll | CopyDieAbility | DeclineDieCopy | DeclineTwoDieCopy)
