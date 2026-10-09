@@ -105,6 +105,7 @@ class EffectType(IntEnum):
     GAIN_SHIV_DAMAGE_BONUS = 96
     PLAY_VIRTUAL_ATTACK = 97
     DISCARD_ANY_HAND = 98
+    THROW_ALL_SHIVS = 99
 
 
 class Target(IntEnum):
@@ -305,13 +306,17 @@ class Effect:
                      or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
             raise ValueError("Power-play bonus requires damage to enemies")
         card_effect = self.type in (EffectType.ADD_TO_DISCARD, EffectType.ADD_TO_DRAW_TOP,
-                                    EffectType.PLAY_VIRTUAL_ATTACK)
+                                    EffectType.PLAY_VIRTUAL_ATTACK, EffectType.THROW_ALL_SHIVS)
         if card_effect != (self.card is not None):
             raise ValueError("card is required only for card generation or virtual attack")
         if self.type == EffectType.PLAY_VIRTUAL_ATTACK and (
                 self.target not in (Target.ENEMY, Target.ALL_ENEMIES)
                 or self.amount == 0 or not self.card.is_attack):
             raise ValueError("virtual attack requires an attack card and positive count")
+        if self.type == EffectType.THROW_ALL_SHIVS and (
+                self.target not in (Target.ENEMY, Target.ALL_ENEMIES)
+                or not self.card.is_attack):
+            raise ValueError("Shiv barrage requires an attack card and enemy target")
         if self.type == EffectType.ADD_TO_DRAW_TOP and self.target not in (Target.SELF, Target.PLAYER):
             raise ValueError("draw-pile generation must target the player")
         if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP

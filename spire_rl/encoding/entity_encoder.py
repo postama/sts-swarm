@@ -112,7 +112,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND
                                    else int(Resource.SHIVS)
                                    if effect.type in (EffectType.GAIN_SHIV,
-                                                      EffectType.GAIN_SHIV_DAMAGE_BONUS)
+                                                      EffectType.GAIN_SHIV_DAMAGE_BONUS,
+                                                      EffectType.THROW_ALL_SHIVS)
                                    or effect.min_shivs or effect.bonus_if_shivs
                                    else int(Resource.ORBS_IN_PLAY)
                                    if effect.bonus_per_orb or effect.type in (

@@ -172,6 +172,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if state.terminal:
                 break
             _play_virtual_attack(state, effect.card)
+    elif (effect.type == EffectType.THROW_ALL_SHIVS
+            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
+        assert effect.card is not None
+        for _ in range(state.shivs):
+            if state.enemy_hp <= 0:
+                break
+            _use_shiv(state, effect.card, bonus_damage=effect.amount)
     elif (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         for _ in range(state.attacks_played_this_turn):
@@ -944,7 +951,14 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                 max(0, effect.amount + state.player_dexterity)
             )
     vulnerable_used = False
+    weak_consumed = False
     for index, effect in enumerate(card.effects):
+        if effect.type == EffectType.THROW_ALL_SHIVS and card.is_attack:
+            if vulnerable_used:
+                state.enemy_vulnerable -= 1
+                vulnerable_used = False
+            state.player_weak = max(0, state.player_weak - 1)
+            weak_consumed = True
         if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                               EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                               EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
@@ -962,7 +976,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     if vulnerable_used:
         state.enemy_vulnerable -= 1
     if card.is_attack:
-        state.player_weak = max(0, state.player_weak - 1)
+        if not weak_consumed:
+            state.player_weak = max(0, state.player_weak - 1)
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
 
@@ -971,6 +986,16 @@ def _play_virtual_attack(state: GameState, card: CardDefinition) -> None:
     """Resolve an attack surrogate without counting it as a played hand card."""
     _play_card_effects(state, card, PlayCard(0))
     state.cards_played_this_turn -= 1
+
+
+def _use_shiv(state: GameState, card: CardDefinition, *, bonus_damage: int = 0) -> None:
+    state.shivs -= 1
+    boosted = replace(card, effects=tuple(
+        replace(effect, amount=effect.amount + state.shiv_damage_bonus + bonus_damage)
+        if effect.type == EffectType.DEAL_DAMAGE else effect
+        for effect in card.effects
+    ))
+    _play_virtual_attack(state, boosted)
 
 
 def _place_played_card(state: GameState, card: CardDefinition) -> None:
@@ -1016,11 +1041,7 @@ def step(state: GameState, action: Action) -> GameState:
     result.last_hand_discard_count = 0
     if isinstance(action, UseShiv):
         from .content.board_game.cards.shiv_surrogate import CARD as SHIV
-        result.shivs -= 1
-        shiv_attack = replace(SHIV, effects=(Effect(EffectType.DEAL_DAMAGE,
-                                                   1 + result.shiv_damage_bonus,
-                                                   Target.ENEMY),))
-        _play_virtual_attack(result, shiv_attack)
+        _use_shiv(result, SHIV)
     elif isinstance(action, DiscardExcessShiv):
         result.shivs -= 1
     elif isinstance(action, DiscardCard):
