@@ -155,6 +155,7 @@ class Trigger(IntEnum):
     MANUAL_DISCARD = 31
     DISCARD_ACTION = 32
     PLAYER_FATAL_DAMAGE = 33
+    PLAYER_NORMAL_ATTACK = 34
 
 
 class Resource(IntEnum):
@@ -519,6 +520,7 @@ class TriggeredEffect:
     effects: tuple[Effect, ...]
     scale_with_power_stacks: bool = False
     requires_living_enemy: bool = False
+    defer_to_action_end: bool = False
 
     def __post_init__(self) -> None:
         if not 0 <= self.probability <= 1:

@@ -49,7 +49,10 @@ def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
                           state.rng.random() < triggered.probability))):
                 state.potions.pop(index)
                 for effect in triggered.effects:
-                    _resolve(state, effect)
+                    if triggered.defer_to_action_end:
+                        state.deferred_effects.append((effect, triggered.requires_living_enemy))
+                    else:
+                        _resolve(state, effect)
                 return
 
 
@@ -197,6 +200,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         lost_hp = max(0, damage - state.enemy_block)
         state.enemy_block = max(0, state.enemy_block - damage)
         state.enemy_hp = max(0, state.enemy_hp - lost_hp)
+        if attack and effect.damage_kind == DamageKind.NORMAL:
+            _trigger(state, Trigger.PLAYER_NORMAL_ATTACK)
         if 0 < lost_hp < state.enemy_hp + lost_hp and state.enemy_curl_up:
             state.enemy_block += state.enemy_curl_up
             state.enemy_curl_up = 0
@@ -602,7 +607,10 @@ def _trigger(state: GameState, trigger: Trigger) -> None:
                          (triggered.probability > 0.0 and
                           state.rng.random() < triggered.probability))):
                 for effect in triggered.effects:
-                    _resolve(state, effect)
+                    if triggered.defer_to_action_end:
+                        state.deferred_effects.append((effect, triggered.requires_living_enemy))
+                    else:
+                        _resolve(state, effect)
 
     for key, power in tuple(state.player_power_definitions.items()):
         stacks = state.power_stacks.get(key, 0)
@@ -616,7 +624,11 @@ def _trigger(state: GameState, trigger: Trigger) -> None:
                           state.rng.random() < triggered.probability))):
                 for effect in triggered.effects:
                     amount = effect.amount * stacks if triggered.scale_with_power_stacks else effect.amount
-                    _resolve(state, replace(effect, amount=amount))
+                    resolved = replace(effect, amount=amount)
+                    if triggered.defer_to_action_end:
+                        state.deferred_effects.append((resolved, triggered.requires_living_enemy))
+                    else:
+                        _resolve(state, resolved)
 
     if state.enemy_hp <= 0:
         return
@@ -632,7 +644,20 @@ def _trigger(state: GameState, trigger: Trigger) -> None:
                 for effect in triggered.effects:
                     amount = (effect.amount * stacks if triggered.scale_with_power_stacks
                               else effect.amount)
-                    _resolve(state, replace(effect, amount=amount))
+                    resolved = replace(effect, amount=amount)
+                    if triggered.defer_to_action_end:
+                        state.deferred_effects.append((resolved, triggered.requires_living_enemy))
+                    else:
+                        _resolve(state, resolved)
+
+
+def _flush_deferred_effects(state: GameState) -> None:
+    while state.deferred_effects:
+        pending = state.deferred_effects
+        state.deferred_effects = []
+        for effect, requires_living_enemy in pending:
+            if not requires_living_enemy or state.enemy_hp > 0:
+                _resolve(state, effect)
 
 
 def _exhaust_card(state: GameState, key: str) -> None:
@@ -774,6 +799,7 @@ def new_game(
     state.rng.shuffle(state.draw_pile)
     _start_turn(state)
     _trigger(state, Trigger.COMBAT_START)
+    _flush_deferred_effects(state)
     return state
 
 
@@ -1208,7 +1234,9 @@ def step(state: GameState, action: Action) -> GameState:
             if not result.terminal:
                 _trigger(result, Trigger.ENEMY_TURN_END)
         if not result.terminal:
+            _flush_deferred_effects(result)
             _start_turn(result)
+    _flush_deferred_effects(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:
         _trigger(result, Trigger.VICTORY)
         result.shivs = 0

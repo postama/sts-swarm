@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from .definitions import CardDefinition, CardTag, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition
+from .definitions import CardDefinition, CardTag, Effect, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition
 from .rng import RNG
 
 
@@ -87,6 +87,7 @@ class GameState:
     shivs: int = 0
     shiv_damage_bonus: int = 0
     last_hand_discard_count: int = 0
+    deferred_effects: list[tuple[Effect, bool]] = field(default_factory=list)
 
     @property
     def terminal(self) -> bool:
@@ -155,4 +156,5 @@ class GameState:
             self.shivs,
             self.shiv_damage_bonus,
             self.last_hand_discard_count,
+            self.deferred_effects.copy(),
         )
