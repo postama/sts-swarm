@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, product
 
-from .actions import (Action, CopyDieAbility, DeclineDieCopy,
+from .actions import (Action, CopyDieAbility, DeclineDieCopy, DiscardCard,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, ReplayCard, SelectDieRoll,
                       UsePotion, UseRelic)
@@ -297,6 +297,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.energy *= effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
+    elif effect.type == EffectType.DISCARD_CHOSEN_HAND and effect.target == Target.SELF:
+        state.pending_discard_count = min(len(state.hand),
+                                          state.pending_discard_count + effect.amount)
     elif effect.type == EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL and effect.target == Target.SELF:
         drawn = _draw(state, 1)
         if drawn and state.cards[drawn[0]].is_skill:
@@ -696,6 +699,8 @@ def new_game(
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
+    if state.pending_discard_count:
+        return tuple(DiscardCard(index) for index in range(len(state.hand)))
     if state.pending_skill_replay is not None:
         card = state.cards[state.pending_skill_replay]
         energy = state.pending_skill_x_energy
@@ -897,7 +902,11 @@ def step(state: GameState, action: Action) -> GameState:
         raise IllegalAction(f"illegal action: {action}")
     result = state.clone()
     result.last_hand_exhaust_count = 0
-    if isinstance(action, LockDieRoll):
+    if isinstance(action, DiscardCard):
+        result.discard_pile.append(result.hand.pop(action.hand_index))
+        result.pending_discard_count = min(result.pending_discard_count - 1,
+                                           len(result.hand))
+    elif isinstance(action, LockDieRoll):
         result.die_roll_locked = True
         if result.enemy_roll != result.initial_die_roll:
             modifier_index = _committed_die_adjustment_index(result)

@@ -82,6 +82,7 @@ class GameState:
     echo_form_uses: int = 0
     enemy_barricade: bool = False
     enemy_power_definitions: dict[str, PowerDefinition] = field(default_factory=dict)
+    pending_discard_count: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -145,4 +146,5 @@ class GameState:
             self.echo_form_uses,
             self.enemy_barricade,
             self.enemy_power_definitions.copy(),
+            self.pending_discard_count,
         )

@@ -96,6 +96,7 @@ class EffectType(IntEnum):
     DEFEAT_SELF = 87
     REMOVE_POWER = 88
     DRAW_ONE_GAIN_BLOCK_IF_SKILL = 89
+    DISCARD_CHOSEN_HAND = 90
 
 
 class Target(IntEnum):
@@ -391,6 +392,9 @@ class Effect:
         if (self.type == EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL
                 and self.target != Target.SELF):
             raise ValueError("draw and conditional Block requires self target")
+        if (self.type == EffectType.DISCARD_CHOSEN_HAND
+                and (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("chosen hand discard requires positive self-targeted amount")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
                          EffectType.GAIN_ORB_TYPE_EVOKE_BONUS) and self.target != Target.SELF:
             raise ValueError("orb effects must target self")
