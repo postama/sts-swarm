@@ -582,10 +582,13 @@ class CardDefinition:
     blocked_by_power: PowerDefinition | None = None
     requires_empty_draw_pile: bool = False
     on_manual_discard_effects: tuple[Effect, ...] = ()
+    cost_if_player_lost_hp: int | None = None
 
     def __post_init__(self) -> None:
         if self.cost < -1:
             raise ValueError("card cost must be fixed or X")
+        if self.cost_if_player_lost_hp is not None and self.cost_if_player_lost_hp < 0:
+            raise ValueError("conditional cost must be nonnegative")
         if self.min_x_energy < 0 or (self.cost != -1 and self.min_x_energy):
             raise ValueError("minimum X Energy requires an X-cost card")
         if self.upgrade is not None and self.upgrade.key == self.key:

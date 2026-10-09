@@ -36,6 +36,12 @@ def _clear_hand(state: GameState) -> None:
     state.retained_hand_indices.clear()
 
 
+def _effective_card_cost(state: GameState, card: CardDefinition) -> int:
+    if state.player_lost_hp_this_combat and card.cost_if_player_lost_hp is not None:
+        return card.cost_if_player_lost_hp
+    return card.cost
+
+
 def _orb_hit_count(state: GameState, effect: Effect) -> int:
     return (sum(effect.orb is None or orb.key == effect.orb.key for orb in state.orbs)
             + effect.extra_orb_hits)
@@ -48,6 +54,8 @@ def _lose_player_hp(state: GameState, amount: int, *, from_damage: bool = False)
         state.player_hp_loss_cap_remaining -= lost
     lost = min(lost, state.player_hp)
     state.player_hp = max(0, state.player_hp - lost)
+    if lost:
+        state.player_lost_hp_this_combat = True
     if from_damage and lost and state.player_hp == 0:
         _trigger_automatic_potion(state, Trigger.PLAYER_FATAL_DAMAGE)
     return lost
@@ -77,7 +85,8 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
               if effect.type == EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE else effect.amount)
     if state.enemy_hp == state.enemy_max_hp:
         damage += effect.bonus_if_enemy_full_hp
-    if state.discard_pile and state.cards[state.discard_pile[-1]].cost == 0:
+    if (state.discard_pile and
+            _effective_card_cost(state, state.cards[state.discard_pile[-1]]) == 0):
         damage += effect.bonus_if_last_discard_cost_zero
     damage += effect.bonus_per_strike_in_hand * sum(state.cards[key].strike for key in state.hand)
     damage += effect.bonus_per_power_played * state.powers_played_this_combat
@@ -363,7 +372,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         amount = max(0, effect.amount + (state.player_dexterity if card_effect else 0))
         state.block += amount * sum(state.cards[key].is_attack for key in state.hand)
     elif effect.type == EffectType.GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO and effect.target == Target.SELF:
-        if state.discard_pile and state.cards[state.discard_pile[-1]].cost == 0:
+        if (state.discard_pile and
+                _effective_card_cost(state, state.cards[state.discard_pile[-1]]) == 0):
             state.block += max(0, effect.amount + (state.player_dexterity if card_effect else 0))
     elif effect.type == EffectType.GAIN_BLOCK_IF_NO_BLOCK and effect.target == Target.SELF:
         if state.block == 0:
@@ -563,12 +573,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 _exhaust_card(state, card.key)
                 break
     elif effect.type == EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND and effect.target == Target.SELF:
-        moved = [key for key in state.discard_pile if state.cards[key].cost == effect.amount]
+        moved = [key for key in state.discard_pile
+                 if _effective_card_cost(state, state.cards[key]) == effect.amount]
         state.discard_pile = [key for key in state.discard_pile
-                              if state.cards[key].cost != effect.amount]
+                              if _effective_card_cost(state, state.cards[key]) != effect.amount]
         state.hand.extend(moved)
     elif effect.type == EffectType.MOVE_TOP_DISCARD_IF_COST_TO_HAND and effect.target == Target.SELF:
-        if state.discard_pile and state.cards[state.discard_pile[-1]].cost == effect.amount:
+        if (state.discard_pile and
+                _effective_card_cost(state, state.cards[state.discard_pile[-1]]) == effect.amount):
             state.hand.append(state.discard_pile.pop())
     elif effect.type == EffectType.APPLY_WEAK and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         state.enemy_weak = min(3, state.enemy_weak + effect.amount)
@@ -890,7 +902,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     playable = []
     for i, key in enumerate(state.hand):
         card = state.cards[key]
-        if not card.playable or (card.cost != -1 and card.cost > state.energy):
+        cost = _effective_card_cost(state, card)
+        if not card.playable or (cost != -1 and cost > state.energy):
             continue
         if (card.blocked_by_power is not None
                 and state.power_stacks.get(card.blocked_by_power.key, 0)):
@@ -900,7 +913,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             continue
         if card.requires_empty_draw_pile and state.draw_pile:
             continue
-        if card.cost == -1:
+        if cost == -1:
             energy_choices = range(card.min_x_energy, state.energy + 1)
         else:
             energy_choices = (None,)
@@ -1078,8 +1091,9 @@ def _discard_chosen_hand(state: GameState, indices: tuple[int, ...],
     selected = tuple(state.hand[index] for index in indices)
     if sort_by_cost_desc:
         selected = tuple(sorted(selected, key=lambda key: (
-            10 - state.cards[key].cost if state.cards[key].cost < 0
-            else state.cards[key].cost), reverse=True))
+            10 - _effective_card_cost(state, state.cards[key])
+            if _effective_card_cost(state, state.cards[key]) < 0
+            else _effective_card_cost(state, state.cards[key])), reverse=True))
     for index in reversed(indices):
         _pop_hand(state, index)
     state.pending_discard_count = 0
@@ -1142,7 +1156,8 @@ def step(state: GameState, action: Action) -> GameState:
         was_retained_last_turn = action.hand_index in result.retained_hand_indices
         key = _pop_hand(result, action.hand_index)
         card = result.cards[key]
-        result.energy -= action.x_energy if card.cost == -1 else card.cost
+        cost = _effective_card_cost(result, card)
+        result.energy -= action.x_energy if cost == -1 else cost
         repeat_count = 1
         if card.is_attack and card.copyable and result.triple_attack_replays > 0:
             repeat_count = 3

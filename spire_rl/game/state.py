@@ -90,6 +90,7 @@ class GameState:
     deferred_effects: list[tuple[Effect, bool]] = field(default_factory=list)
     retained_hand_indices: set[int] = field(default_factory=set)
     pending_skill_was_retained_last_turn: bool = False
+    player_lost_hp_this_combat: bool = False
 
     @property
     def terminal(self) -> bool:
@@ -161,4 +162,5 @@ class GameState:
             self.deferred_effects.copy(),
             self.retained_hand_indices.copy(),
             self.pending_skill_was_retained_last_turn,
+            self.player_lost_hp_this_combat,
         )
