@@ -943,6 +943,7 @@ def _discard_chosen_hand(state: GameState, indices: tuple[int, ...]) -> None:
         state.hand.pop(index)
     state.pending_discard_count = 0
     _on_manual_discard(state, selected)
+    _trigger(state, Trigger.DISCARD_ACTION)
 
 
 def step(state: GameState, action: Action) -> GameState:

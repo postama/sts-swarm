@@ -148,6 +148,7 @@ class Trigger(IntEnum):
     SKILL_CARD_PLAYED = 29
     ENEMY_HP_DAMAGE_DEALT = 30
     MANUAL_DISCARD = 31
+    DISCARD_ACTION = 32
 
 
 class Resource(IntEnum):
