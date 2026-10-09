@@ -138,6 +138,7 @@ class Trigger(IntEnum):
     ATTACK_REPLAY_USED = 26
     SKILL_REPLAY_USED = 27
     ENEMY_TURN_END = 28
+    SKILL_CARD_PLAYED = 29
 
 
 class Resource(IntEnum):

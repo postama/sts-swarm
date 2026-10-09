@@ -825,6 +825,8 @@ def _committed_die_adjustment_index(state: GameState) -> int | None:
 
 def _play_card_effects(state: GameState, card: CardDefinition,
                        action: PlayCard | ReplayCard) -> None:
+    if card.is_skill:
+        _trigger(state, Trigger.SKILL_CARD_PLAYED)
     if card.power:
         state.powers_played_this_combat += 1
         _trigger(state, Trigger.POWER_CARD_PLAYED)
