@@ -79,7 +79,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type in (EffectType.DRAW_TO_HAND_SIZE,
                                                       EffectType.DISCARD_HAND_AND_DRAW)
                                    else int(Resource.DRAW_PILE_CARDS)
-                                   if effect.type == EffectType.EXHAUST_DRAW_PILE
+                                   if effect.type in (EffectType.EXHAUST_DRAW_PILE,
+                                                      EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL)
                                    else int(Resource.PLAYER_HP)
                                    if effect.type in (EffectType.SET_HP_LOSS_CAP,
                                                       EffectType.CLEAR_HP_LOSS_CAP)
@@ -118,6 +119,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                   else int(Trigger.ENEMY_TURN_END_AFTER_FIRST)
                                   if effect.type == EffectType.GAIN_RITUAL else 0),
                          card_tag=int(effect.required_card_tag or 0),
+                         card_kind=(int(CardKind.SKILL)
+                                    if effect.type == EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL
+                                    else 0),
                          amount=math.log1p(effect.amount),
                          strength_multiplier=(math.log1p(effect.strength_multiplier)
                                               if effect.type in (EffectType.DEAL_DAMAGE,

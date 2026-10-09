@@ -297,6 +297,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.energy *= effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
+    elif effect.type == EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL and effect.target == Target.SELF:
+        drawn = _draw(state, 1)
+        if drawn and state.cards[drawn[0]].is_skill:
+            state.block += max(0, effect.amount + state.player_dexterity)
     elif effect.type == EffectType.DRAW_TO_HAND_SIZE and effect.target == Target.SELF:
         _draw(state, max(0, effect.amount - len(state.hand)))
     elif effect.type == EffectType.REROLL_DIE and effect.target == Target.SELF:
@@ -557,9 +561,10 @@ def _exhaust_card(state: GameState, key: str) -> None:
     _trigger(state, Trigger.CARD_EXHAUST)
 
 
-def _draw(state: GameState, count: int) -> None:
+def _draw(state: GameState, count: int) -> tuple[str, ...]:
     if state.no_draw:
-        return
+        return ()
+    drawn = []
     for _ in range(count):
         if not state.draw_pile:
             if not state.discard_pile:
@@ -568,10 +573,12 @@ def _draw(state: GameState, count: int) -> None:
             state.discard_pile = []
             state.rng.shuffle(state.draw_pile)
         key = state.draw_pile.pop()
+        drawn.append(key)
         state.hand.append(key)
         card = state.cards[key]
         for effect in card.on_draw_effects:
             _resolve(state, effect, card=card)
+    return tuple(drawn)
 
 
 def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
