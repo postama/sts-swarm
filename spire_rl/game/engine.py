@@ -288,6 +288,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
         state.energy += effect.amount
+    elif effect.type == EffectType.GAIN_ENERGY_IF_DISCARDED_THIS_TURN and effect.target == Target.SELF:
+        if state.cards_discarded_this_turn:
+            state.energy += effect.amount
     elif effect.type == EffectType.GAIN_ENERGY_PER_TURN and effect.target == Target.SELF:
         state.extra_energy_per_turn += effect.amount
     elif effect.type == EffectType.GAIN_ORB_LOOP and effect.target == Target.SELF:
@@ -392,8 +395,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.echo_form_uses = effect.amount
     elif effect.type == EffectType.DISCARD_HAND_AND_DRAW and effect.target == Target.SELF:
         discarded = len(state.hand)
-        state.discard_pile.extend(state.hand)
+        selected = tuple(state.hand)
         state.hand.clear()
+        _on_manual_discard(state, selected)
         _draw(state, discarded)
     elif effect.type == EffectType.DRAW_PER_ORB_TYPE and effect.target == Target.SELF:
         _draw(state, effect.amount * len({orb.key for orb in state.orbs}))
@@ -637,6 +641,7 @@ def _start_turn(state: GameState) -> None:
     state.turn += 1
     state.cards_played_this_turn = 0
     state.attacks_played_this_turn = 0
+    state.cards_discarded_this_turn = 0
     state.energy = state.max_energy + state.extra_energy_per_turn
     if not state.player_barricade:
         state.block = 0
@@ -908,16 +913,21 @@ def _place_played_card(state: GameState, card: CardDefinition) -> None:
         state.discard_pile.append(card.key)
 
 
-def _discard_chosen_hand(state: GameState, indices: tuple[int, ...]) -> None:
-    selected = [state.hand[index] for index in indices]
-    for index in reversed(indices):
-        state.hand.pop(index)
+def _on_manual_discard(state: GameState, selected: tuple[str, ...]) -> None:
     state.discard_pile.extend(selected)
-    state.pending_discard_count = 0
+    state.cards_discarded_this_turn += len(selected)
     for key in selected:
         for effect in state.cards[key].on_manual_discard_effects:
             _resolve(state, effect, card=state.cards[key])
         _trigger(state, Trigger.MANUAL_DISCARD)
+
+
+def _discard_chosen_hand(state: GameState, indices: tuple[int, ...]) -> None:
+    selected = tuple(state.hand[index] for index in indices)
+    for index in reversed(indices):
+        state.hand.pop(index)
+    state.pending_discard_count = 0
+    _on_manual_discard(state, selected)
 
 
 def step(state: GameState, action: Action) -> GameState:

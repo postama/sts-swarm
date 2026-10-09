@@ -98,6 +98,7 @@ class EffectType(IntEnum):
     DRAW_ONE_GAIN_BLOCK_IF_SKILL = 89
     DISCARD_CHOSEN_HAND = 90
     EXHAUST_SELF_FROM_DISCARD = 91
+    GAIN_ENERGY_IF_DISCARDED_THIS_TURN = 92
 
 
 class Target(IntEnum):
@@ -164,6 +165,7 @@ class Resource(IntEnum):
     DRAW_PILE_CARDS = 14
     SKILL_REPLAYS = 15
     ECHO_FORM_USES = 16
+    CARDS_DISCARDED_THIS_TURN = 17
 
 
 class CardTag(IntEnum):
@@ -400,6 +402,9 @@ class Effect:
         if (self.type == EffectType.EXHAUST_SELF_FROM_DISCARD
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("self exhaust from discard requires zero amount and self target")
+        if (self.type == EffectType.GAIN_ENERGY_IF_DISCARDED_THIS_TURN
+                and self.target != Target.SELF):
+            raise ValueError("discard-conditional Energy requires self target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
                          EffectType.GAIN_ORB_TYPE_EVOKE_BONUS) and self.target != Target.SELF:
             raise ValueError("orb effects must target self")

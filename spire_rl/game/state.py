@@ -83,6 +83,7 @@ class GameState:
     enemy_barricade: bool = False
     enemy_power_definitions: dict[str, PowerDefinition] = field(default_factory=dict)
     pending_discard_count: int = 0
+    cards_discarded_this_turn: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -147,4 +148,5 @@ class GameState:
             self.enemy_barricade,
             self.enemy_power_definitions.copy(),
             self.pending_discard_count,
+            self.cards_discarded_this_turn,
         )
