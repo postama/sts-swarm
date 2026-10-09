@@ -14,10 +14,11 @@ from .cultist import ENEMY as CULTIST
 from .spike_slime_medium import ENEMY as SPIKE_SLIME_MEDIUM, VARIANTS as SPIKE_SLIME_MEDIUM_VARIANTS
 from .acid_slime_medium import ENEMY as ACID_SLIME_MEDIUM, VARIANTS as ACID_SLIME_MEDIUM_VARIANTS
 from .blue_slaver import ENEMY as BLUE_SLAVER, VARIANTS as BLUE_SLAVER_VARIANTS
+from .chosen import ENEMY as CHOSEN
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_MEDIUM_VARIANTS, *BLUE_SLAVER_VARIANTS,
-                                   CULTIST,
+                                   CHOSEN, CULTIST,
                                    FAT_GREMLIN, JAW_WORM, SNEAKY_GREMLIN,
                                    SPIKE_SLIME_SMALL, *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
                                    *GREEN_LOUSE_VARIANTS, *RED_LOUSE_VARIANTS,
