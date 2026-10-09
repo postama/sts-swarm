@@ -484,6 +484,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.player_metallicize += effect.amount
     elif effect.type == EffectType.GAIN_BARRICADE and effect.target == Target.SELF:
         state.player_barricade = True
+    elif effect.type == EffectType.GAIN_BARRICADE and effect.target == Target.ENEMY:
+        state.enemy_barricade = True
     elif effect.type == EffectType.GAIN_DEMON_FORM and effect.target == Target.SELF:
         state.player_demon_form += effect.amount
     elif effect.type == EffectType.INCREASE_HAND_SIZE and effect.target == Target.SELF:
@@ -986,7 +988,8 @@ def step(state: GameState, action: Action) -> GameState:
         for key in exhausted:
             _exhaust_card(result, key)
         if not result.terminal:
-            result.enemy_block = 0
+            if not result.enemy_barricade:
+                result.enemy_block = 0
             enemy = result.enemy_definition
             if enemy is not None and (enemy.moves or enemy.scripted_moves):
                 assert result.enemy_move_index is not None

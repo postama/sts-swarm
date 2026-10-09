@@ -373,6 +373,9 @@ class Effect:
             raise ValueError("snapshot requires repeated damage or exhaust-scaled Block")
         if self.type == EffectType.GAIN_RITUAL and self.target != Target.ENEMY:
             raise ValueError("Ritual requires an enemy target")
+        if (self.type == EffectType.GAIN_BARRICADE
+                and (self.target not in (Target.SELF, Target.ENEMY) or self.amount != 0)):
+            raise ValueError("Barricade requires zero amount and a player or enemy target")
         if (self.type == EffectType.DEFEAT_SELF
                 and (self.target != Target.ENEMY or self.amount != 0)):
             raise ValueError("enemy self-defeat requires zero amount and enemy target")

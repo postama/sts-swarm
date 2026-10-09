@@ -80,6 +80,7 @@ class GameState:
     pending_skill_x_energy: int | None = None
     echo_form_stacks: int = 0
     echo_form_uses: int = 0
+    enemy_barricade: bool = False
 
     @property
     def terminal(self) -> bool:
@@ -141,4 +142,5 @@ class GameState:
             self.pending_skill_x_energy,
             self.echo_form_stacks,
             self.echo_form_uses,
+            self.enemy_barricade,
         )
