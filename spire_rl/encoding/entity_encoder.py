@@ -102,7 +102,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.MOVE_TOP_DISCARD_IF_COST_TO_HAND,
                                                       EffectType.EXHAUST_SELF_FROM_DISCARD)
                                    else int(Resource.CARDS_DISCARDED_THIS_TURN)
-                                   if effect.type == EffectType.GAIN_ENERGY_IF_DISCARDED_THIS_TURN
+                                   if effect.type in (EffectType.GAIN_ENERGY_IF_DISCARDED_THIS_TURN,
+                                                      EffectType.GAIN_BLOCK_IF_DISCARDED_THIS_TURN)
                                    else int(Resource.HAND_SKILL_CARDS)
                                    if effect.type == EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND
                                    else int(Resource.ORBS_IN_PLAY)

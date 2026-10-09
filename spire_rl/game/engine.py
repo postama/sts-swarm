@@ -184,6 +184,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.SELF:
         state.block += max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
                            + (state.player_dexterity if card_effect else 0))
+    elif effect.type == EffectType.GAIN_BLOCK_IF_DISCARDED_THIS_TURN and effect.target == Target.SELF:
+        if state.cards_discarded_this_turn:
+            state.block += max(0, effect.amount + (state.player_dexterity if card_effect else 0))
     elif effect.type == EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED and effect.target == Target.SELF:
         per_card = (snapshot_amount if snapshot_amount is not None else
                     max(0, effect.amount + (state.player_dexterity if card_effect else 0)))

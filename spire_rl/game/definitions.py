@@ -100,6 +100,7 @@ class EffectType(IntEnum):
     EXHAUST_SELF_FROM_DISCARD = 91
     GAIN_ENERGY_IF_DISCARDED_THIS_TURN = 92
     DEAL_DAMAGE_PER_SKILL_IN_HAND = 93
+    GAIN_BLOCK_IF_DISCARDED_THIS_TURN = 94
 
 
 class Target(IntEnum):
@@ -416,6 +417,9 @@ class Effect:
         if (self.type == EffectType.GAIN_ENERGY_IF_DISCARDED_THIS_TURN
                 and self.target != Target.SELF):
             raise ValueError("discard-conditional Energy requires self target")
+        if (self.type == EffectType.GAIN_BLOCK_IF_DISCARDED_THIS_TURN
+                and self.target != Target.SELF):
+            raise ValueError("discard-conditional Block requires self target")
         if self.type in (EffectType.CHANNEL_ORB, EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS,
                          EffectType.GAIN_ORB_TYPE_EVOKE_BONUS) and self.target != Target.SELF:
             raise ValueError("orb effects must target self")
