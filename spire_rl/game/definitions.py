@@ -143,6 +143,7 @@ class Trigger(IntEnum):
     ENEMY_TURN_END = 28
     SKILL_CARD_PLAYED = 29
     ENEMY_HP_DAMAGE_DEALT = 30
+    MANUAL_DISCARD = 31
 
 
 class Resource(IntEnum):
@@ -508,6 +509,7 @@ class CardDefinition:
     card_kind: CardKind | None = None
     blocked_by_power: PowerDefinition | None = None
     requires_empty_draw_pile: bool = False
+    on_manual_discard_effects: tuple[Effect, ...] = ()
 
     def __post_init__(self) -> None:
         if self.cost < -1:

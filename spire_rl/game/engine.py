@@ -900,20 +900,27 @@ def _place_played_card(state: GameState, card: CardDefinition) -> None:
         state.discard_pile.append(card.key)
 
 
+def _discard_chosen_hand(state: GameState, indices: tuple[int, ...]) -> None:
+    selected = [state.hand[index] for index in indices]
+    for index in reversed(indices):
+        state.hand.pop(index)
+    state.discard_pile.extend(selected)
+    state.pending_discard_count = 0
+    for key in selected:
+        for effect in state.cards[key].on_manual_discard_effects:
+            _resolve(state, effect, card=state.cards[key])
+        _trigger(state, Trigger.MANUAL_DISCARD)
+
+
 def step(state: GameState, action: Action) -> GameState:
     if action not in legal_actions(state):
         raise IllegalAction(f"illegal action: {action}")
     result = state.clone()
     result.last_hand_exhaust_count = 0
     if isinstance(action, DiscardCard):
-        result.discard_pile.append(result.hand.pop(action.hand_index))
-        result.pending_discard_count = 0
+        _discard_chosen_hand(result, (action.hand_index,))
     elif isinstance(action, DiscardCards):
-        selected = [result.hand[index] for index in action.hand_indices]
-        for index in reversed(action.hand_indices):
-            result.hand.pop(index)
-        result.discard_pile.extend(selected)
-        result.pending_discard_count = 0
+        _discard_chosen_hand(result, action.hand_indices)
     elif isinstance(action, LockDieRoll):
         result.die_roll_locked = True
         if result.enemy_roll != result.initial_die_roll:
