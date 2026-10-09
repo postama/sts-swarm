@@ -84,6 +84,8 @@ class EffectType(IntEnum):
     CLEAR_DIE_COPY_ANY = 75
     GRANT_DIE_COPY_TWO = 76
     CLEAR_DIE_COPY_TWO = 77
+    GRANT_ATTACK_REPLAY = 78
+    CLEAR_ATTACK_REPLAY = 79
 
 
 class Target(IntEnum):
@@ -125,6 +127,7 @@ class Trigger(IntEnum):
     DIE_COPY_DECLINED = 23
     DIE_COPY_TWO_USED = 24
     DIE_COPY_TWO_DECLINED = 25
+    ATTACK_REPLAY_USED = 26
 
 
 class Resource(IntEnum):
@@ -140,6 +143,7 @@ class Resource(IntEnum):
     HAND_CARDS = 10
     DIE_ROLL = 11
     DIE_ABILITY = 12
+    ATTACK_REPLAYS = 13
 
 
 class CardTag(IntEnum):
@@ -301,6 +305,11 @@ class Effect:
         if (self.type == EffectType.CLEAR_DIE_COPY_TWO
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("die-two copy removal requires zero amount and self target")
+        if (self.type == EffectType.GRANT_ATTACK_REPLAY
+                and (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("attack replay grant requires positive self-targeted amount")
+        if self.type == EffectType.CLEAR_ATTACK_REPLAY and self.target != Target.SELF:
+            raise ValueError("attack replay removal must target self")
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")
@@ -435,6 +444,7 @@ class CardDefinition:
     strike: bool = False
     tags: tuple[CardTag, ...] = ()
     min_x_energy: int = 0
+    copyable: bool = True
 
     def __post_init__(self) -> None:
         if self.cost < -1:

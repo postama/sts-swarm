@@ -73,6 +73,7 @@ class GameState:
     initial_die_roll: int = 0
     die_copy_any: int = 0
     die_copy_two: int = 0
+    attack_replays: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -127,4 +128,5 @@ class GameState:
             self.initial_die_roll,
             self.die_copy_any,
             self.die_copy_two,
+            self.attack_replays,
         )

@@ -312,6 +312,23 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if any(stack_effect.type == EffectType.GRANT_DIE_COPY_TWO
                    for stack_effect in power.stack_effects):
                 state.power_stacks.pop(key, None)
+    elif effect.type == EffectType.GRANT_ATTACK_REPLAY and effect.target == Target.SELF:
+        state.attack_replays += effect.amount
+    elif effect.type == EffectType.CLEAR_ATTACK_REPLAY and effect.target == Target.SELF:
+        removed = min(state.attack_replays, effect.amount or state.attack_replays)
+        state.attack_replays -= removed
+        unassigned = removed
+        for key, power in tuple(state.player_power_definitions.items()):
+            if any(stack_effect.type == EffectType.GRANT_ATTACK_REPLAY
+                   for stack_effect in power.stack_effects):
+                stacks = state.power_stacks.get(key, 0)
+                spent = min(stacks, unassigned)
+                unassigned -= spent
+                remaining = stacks - spent
+                if remaining:
+                    state.power_stacks[key] = remaining
+                else:
+                    state.power_stacks.pop(key, None)
     elif effect.type == EffectType.DISCARD_HAND_AND_DRAW and effect.target == Target.SELF:
         discarded = len(state.hand)
         state.discard_pile.extend(state.hand)
@@ -706,6 +723,42 @@ def _committed_die_adjustment_index(state: GameState) -> int | None:
     return None
 
 
+def _play_card_effects(state: GameState, card: CardDefinition, action: PlayCard) -> None:
+    if card.power:
+        state.powers_played_this_combat += 1
+        _trigger(state, Trigger.POWER_CARD_PLAYED)
+    snapshots = {}
+    for index, effect in enumerate(card.effects):
+        if effect.snapshot_before_effects:
+            snapshots[index] = (
+                _outgoing_damage(state, effect, attack=card.is_attack, card=card)
+                if effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+                                   EffectType.DEAL_DAMAGE_PER_ORB) else
+                max(0, effect.amount + state.player_dexterity)
+            )
+    vulnerable_used = False
+    for index, effect in enumerate(card.effects):
+        if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                                              EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
+                                              EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+                                              EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
+                                              EffectType.DEAL_DAMAGE_PER_ORB)
+                and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
+                and state.enemy_vulnerable):
+            vulnerable_used = True
+        _resolve(state, effect, attack=card.is_attack, card_effect=True, card=card,
+                 orb_index=action.orb_index, x_energy=action.x_energy,
+                 chosen_hand_indices=action.hand_indices,
+                 chosen_discard_index=action.discard_index,
+                 snapshot_amount=snapshots.get(index))
+    if vulnerable_used:
+        state.enemy_vulnerable -= 1
+    if card.is_attack:
+        state.player_weak = max(0, state.player_weak - 1)
+        state.attacks_played_this_turn += 1
+    state.cards_played_this_turn += 1
+
+
 def step(state: GameState, action: Action) -> GameState:
     if action not in legal_actions(state):
         raise IllegalAction(f"illegal action: {action}")
@@ -750,39 +803,14 @@ def step(state: GameState, action: Action) -> GameState:
         key = result.hand.pop(action.hand_index)
         card = result.cards[key]
         result.energy -= action.x_energy if card.cost == -1 else card.cost
-        if card.power:
-            result.powers_played_this_combat += 1
-            _trigger(result, Trigger.POWER_CARD_PLAYED)
-        snapshots = {}
-        for index, effect in enumerate(card.effects):
-            if effect.snapshot_before_effects:
-                snapshots[index] = (
-                    _outgoing_damage(result, effect, attack=card.is_attack, card=card)
-                    if effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
-                                       EffectType.DEAL_DAMAGE_PER_ORB) else
-                    max(0, effect.amount + result.player_dexterity)
-                )
-        vulnerable_used = False
-        for index, effect in enumerate(card.effects):
-            if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
-                                                  EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
-                                                  EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
-                                                  EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
-                                                  EffectType.DEAL_DAMAGE_PER_ORB)
-                    and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
-                    and result.enemy_vulnerable):
-                vulnerable_used = True
-            _resolve(result, effect, attack=card.is_attack, card_effect=True, card=card,
-                     orb_index=action.orb_index, x_energy=action.x_energy,
-                     chosen_hand_indices=action.hand_indices,
-                     chosen_discard_index=action.discard_index,
-                     snapshot_amount=snapshots.get(index))
-        if vulnerable_used:
-            result.enemy_vulnerable -= 1
-        if card.is_attack:
-            result.player_weak = max(0, result.player_weak - 1)
-            result.attacks_played_this_turn += 1
-        result.cards_played_this_turn += 1
+        replay = card.is_attack and card.copyable and result.attack_replays > 0
+        if replay:
+            _resolve(result, Effect(EffectType.CLEAR_ATTACK_REPLAY, 1, Target.SELF))
+            _trigger(result, Trigger.ATTACK_REPLAY_USED)
+        for _ in range(1 + int(replay)):
+            if result.terminal:
+                break
+            _play_card_effects(result, card, action)
         if card.power:
             result.active_powers.append(key)
         elif card.exhaust:
@@ -821,6 +849,8 @@ def step(state: GameState, action: Action) -> GameState:
             for effect in result.cards[key].end_turn_effects:
                 _resolve(result, effect)
         _trigger(result, Trigger.END_TURN)
+        if result.attack_replays:
+            _resolve(result, Effect(EffectType.CLEAR_ATTACK_REPLAY, 0, Target.SELF))
         result.player_strength -= result.temporary_strength
         result.temporary_strength = 0
         retained = []

@@ -63,6 +63,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.CLEAR_DIE_COPY_ANY,
                                                       EffectType.GRANT_DIE_COPY_TWO,
                                                       EffectType.CLEAR_DIE_COPY_TWO)
+                                   else int(Resource.ATTACK_REPLAYS)
+                                   if effect.type in (EffectType.GRANT_ATTACK_REPLAY,
+                                                      EffectType.CLEAR_ATTACK_REPLAY)
                                    else int(Resource.HAND_CARDS)
                                    if effect.type in (EffectType.DRAW_TO_HAND_SIZE,
                                                       EffectType.DISCARD_HAND_AND_DRAW)
@@ -227,6 +230,8 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
         tokens.append(MechanicToken(9))
     if not card.playable:
         tokens.append(MechanicToken(10))
+    if not card.copyable:
+        tokens.append(MechanicToken(32))
     if card.purge_on_exhaust:
         tokens.append(MechanicToken(11))
     if card.power:
@@ -328,7 +333,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(32, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(33, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
