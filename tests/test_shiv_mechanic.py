@@ -15,7 +15,7 @@ def test_shiv_tokens_are_attack_actions_and_survive_end_turn():
     state.enemy_vulnerable = 1
     first = step(state, UseShiv())
     assert (first.shivs, first.enemy_hp, first.enemy_block, first.enemy_vulnerable) == (1, 17, 0, 0)
-    assert (first.attacks_played_this_turn, first.cards_played_this_turn) == (1, 1)
+    assert (first.attacks_played_this_turn, first.cards_played_this_turn) == (1, 0)
     assert state.shivs == 2
     second = step(first, EndTurn())
     assert second.shivs == 1

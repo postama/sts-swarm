@@ -928,6 +928,12 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     state.cards_played_this_turn += 1
 
 
+def _play_virtual_attack(state: GameState, card: CardDefinition) -> None:
+    """Resolve an attack surrogate without counting it as a played hand card."""
+    _play_card_effects(state, card, PlayCard(0))
+    state.cards_played_this_turn -= 1
+
+
 def _place_played_card(state: GameState, card: CardDefinition) -> None:
     if card.power:
         state.active_powers.append(card.key)
@@ -968,7 +974,7 @@ def step(state: GameState, action: Action) -> GameState:
         shiv_attack = replace(SHIV, effects=(Effect(EffectType.DEAL_DAMAGE,
                                                    1 + result.shiv_damage_bonus,
                                                    Target.ENEMY),))
-        _play_card_effects(result, shiv_attack, PlayCard(0))
+        _play_virtual_attack(result, shiv_attack)
     elif isinstance(action, DiscardExcessShiv):
         result.shivs -= 1
     elif isinstance(action, DiscardCard):
