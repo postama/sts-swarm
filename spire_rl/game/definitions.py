@@ -120,6 +120,7 @@ class EffectType(IntEnum):
     GAIN_NEXT_ATTACK_STRENGTH = 111
     DEAL_DAMAGE_EQUAL_HAND_SIZE = 112
     GAIN_BLOCK_PER_ATTACKING_ENEMY = 113
+    GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS = 114
 
 
 class Target(IntEnum):
@@ -280,6 +281,9 @@ class Effect:
         if (self.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY
                 and self.target != Target.SELF):
             raise ValueError("attacking-enemy Block requires a self target")
+        if (self.type == EffectType.GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS
+                and (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("zero-cost Attack bonus requires a positive self target amount")
         if (min(self.bonus_per_enemy_weak, self.bonus_per_enemy_poison) < 0 or
                 ((self.bonus_per_enemy_weak or self.bonus_per_enemy_poison)
                  and (self.type != EffectType.DEAL_DAMAGE or

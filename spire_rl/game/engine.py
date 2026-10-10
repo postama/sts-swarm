@@ -145,6 +145,8 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
         damage += state.player_strength * effect.strength_multiplier
         if card is not None:
             damage += sum(state.card_damage_bonuses.get(tag, 0) for tag in card.tags)
+            if state.current_play_cost == 0:
+                damage += state.zero_cost_attack_damage_bonus
     if effect.damage_kind == DamageKind.NORMAL:
         if attack and state.player_weak and state.enemy_vulnerable:
             pass
@@ -731,6 +733,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.card_damage_bonuses[effect.required_card_tag] = (
             state.card_damage_bonuses.get(effect.required_card_tag, 0) + effect.amount
         )
+    elif (effect.type == EffectType.GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS
+          and effect.target == Target.SELF):
+        state.zero_cost_attack_damage_bonus += effect.amount
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.ENEMY:
         state.enemy_strength = min(8, state.enemy_strength + effect.amount)
     elif effect.type == EffectType.GAIN_TEMP_STRENGTH and effect.target == Target.SELF:
@@ -1207,7 +1212,11 @@ def _committed_die_adjustment_index(state: GameState) -> int | None:
 
 def _play_card_effects(state: GameState, card: CardDefinition,
                        action: PlayCard | ReplayCard, *,
-                       was_retained_last_turn: bool = False) -> None:
+                       was_retained_last_turn: bool = False,
+                       played_cost: int | None = None) -> None:
+    previous_play_cost = state.current_play_cost
+    state.current_play_cost = (_effective_card_cost(state, card)
+                               if played_cost is None else played_cost)
     if card.is_skill:
         _trigger(state, Trigger.SKILL_CARD_PLAYED)
     if card.power:
@@ -1273,6 +1282,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                                               for effect in state.cards[source].effects)]
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
+    state.current_play_cost = previous_play_cost
 
 
 def _play_virtual_attack(state: GameState, card: CardDefinition) -> None:
@@ -1493,7 +1503,8 @@ def step(state: GameState, action: Action) -> GameState:
             if result.terminal:
                 break
             _play_card_effects(result, card, action,
-                               was_retained_last_turn=was_retained_last_turn)
+                               was_retained_last_turn=was_retained_last_turn,
+                               played_cost=cost)
         if skill_replay and not result.terminal:
             result.pending_skill_replay = key
             result.pending_skill_x_energy = action.x_energy

@@ -106,6 +106,8 @@ class GameState:
     block_retention_turns: int = 0
     next_attack_strength: int = 0
     player_gold: int = 0
+    zero_cost_attack_damage_bonus: int = 0
+    current_play_cost: int | None = None
 
     @property
     def terminal(self) -> bool:
@@ -193,4 +195,6 @@ class GameState:
             self.block_retention_turns,
             self.next_attack_strength,
             self.player_gold,
+            self.zero_cost_attack_damage_bonus,
+            self.current_play_cost,
         )
