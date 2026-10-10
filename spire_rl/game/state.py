@@ -103,6 +103,7 @@ class GameState:
     pending_draw_search_count: int = 0
     pending_draw_shuffle: bool = False
     pending_exhaust_choice: bool = False
+    block_retention_turns: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -187,4 +188,5 @@ class GameState:
             self.pending_draw_search_count,
             self.pending_draw_shuffle,
             self.pending_exhaust_choice,
+            self.block_retention_turns,
         )

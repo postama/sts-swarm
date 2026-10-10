@@ -737,6 +737,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.player_metallicize += effect.amount
     elif effect.type == EffectType.GAIN_BARRICADE and effect.target == Target.SELF:
         state.player_barricade = True
+    elif effect.type == EffectType.GAIN_BLOCK_RETENTION and effect.target == Target.SELF:
+        state.block_retention_turns += effect.amount
     elif effect.type == EffectType.GAIN_BARRICADE and effect.target == Target.ENEMY:
         state.enemy_barricade = True
     elif effect.type == EffectType.GAIN_DEMON_FORM and effect.target == Target.SELF:
@@ -931,8 +933,9 @@ def _start_turn(state: GameState) -> None:
     state.cards_discarded_this_turn = 0
     state.power_uses_this_turn.clear()
     state.energy = state.max_energy + state.extra_energy_per_turn
-    if not state.player_barricade:
+    if not state.player_barricade and not state.block_retention_turns:
         state.block = 0
+    state.block_retention_turns = max(0, state.block_retention_turns - 1)
     state.no_draw = False
     state.player_strength = min(8, state.player_strength + state.player_demon_form)
     _trigger(state, Trigger.TURN_START)

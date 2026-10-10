@@ -116,6 +116,7 @@ class EffectType(IntEnum):
     GAIN_TEMP_CHOSEN_RETAIN = 107
     GAIN_TEMP_RETAIN_ALL = 108
     EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY = 109
+    GAIN_BLOCK_RETENTION = 110
 
 
 class Target(IntEnum):
@@ -195,6 +196,7 @@ class Resource(IntEnum):
     ENEMY_INTENDED_HITS = 22
     POWERS_PLAYED_THIS_COMBAT = 23
     CARD_COST = 24
+    PLAYER_BLOCK = 25
 
 
 class CardTag(IntEnum):
@@ -284,6 +286,9 @@ class Effect:
         if (self.type == EffectType.GAIN_TEMP_RETAIN_ALL
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("retain-all requires zero amount and self target")
+        if (self.type == EffectType.GAIN_BLOCK_RETENTION
+                and (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("Block retention requires a positive self-targeted duration")
         if (self.bonus_if_shivs < 0 or
                 (self.bonus_if_shivs and
                  (self.type != EffectType.DEAL_DAMAGE or
