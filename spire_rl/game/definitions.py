@@ -122,6 +122,7 @@ class EffectType(IntEnum):
     GAIN_BLOCK_PER_ATTACKING_ENEMY = 113
     GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS = 114
     GRANT_NEXT_CARD_FREE = 115
+    GRANT_NEXT_ATTACK_FREE = 116
 
 
 class Target(IntEnum):
@@ -290,6 +291,9 @@ class Effect:
         if (self.type == EffectType.GRANT_NEXT_CARD_FREE
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("next-card cost waiver requires one self-targeted use")
+        if (self.type == EffectType.GRANT_NEXT_ATTACK_FREE
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("next-Attack cost waiver requires one self-targeted use")
         if (min(self.bonus_per_enemy_weak, self.bonus_per_enemy_poison) < 0 or
                 ((self.bonus_per_enemy_weak or self.bonus_per_enemy_poison)
                  and (self.type != EffectType.DEAL_DAMAGE or

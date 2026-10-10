@@ -57,22 +57,23 @@ def _effective_card_cost(state: GameState, card: CardDefinition) -> int:
                card.cost_reduction_per_power_played) if cost >= 0 else cost
 
 
-def _next_card_free_power_key(state: GameState) -> str | None:
-    return next((key for key, power in state.player_power_definitions.items()
+def _free_power_keys(state: GameState, card: CardDefinition) -> tuple[str, ...]:
+    return tuple(key for key, power in state.player_power_definitions.items()
                  if state.power_stacks.get(key, 0) > 0
                  and any(effect.type == EffectType.GRANT_NEXT_CARD_FREE
-                         for effect in power.stack_effects)), None)
+                         or (card.is_attack and
+                             effect.type == EffectType.GRANT_NEXT_ATTACK_FREE)
+                         for effect in power.stack_effects))
 
 
-def _consume_next_card_free_power(state: GameState, key: str | None) -> None:
-    if key is None:
-        return
-    remaining = state.power_stacks[key] - 1
-    if remaining:
-        state.power_stacks[key] = remaining
-    else:
-        state.power_stacks.pop(key)
-        state.player_power_definitions.pop(key, None)
+def _consume_free_powers(state: GameState, keys: tuple[str, ...]) -> None:
+    for key in keys:
+        remaining = state.power_stacks[key] - 1
+        if remaining:
+            state.power_stacks[key] = remaining
+        else:
+            state.power_stacks.pop(key)
+            state.player_power_definitions.pop(key, None)
 
 
 def _orb_hit_count(state: GameState, effect: Effect) -> int:
@@ -754,7 +755,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif (effect.type == EffectType.GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS
           and effect.target == Target.SELF):
         state.zero_cost_attack_damage_bonus += effect.amount
-    elif effect.type == EffectType.GRANT_NEXT_CARD_FREE and effect.target == Target.SELF:
+    elif (effect.type in (EffectType.GRANT_NEXT_CARD_FREE,
+                          EffectType.GRANT_NEXT_ATTACK_FREE)
+          and effect.target == Target.SELF):
         pass  # The active power stack is the pending cost waiver.
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.ENEMY:
         state.enemy_strength = min(8, state.enemy_strength + effect.amount)
@@ -1122,10 +1125,10 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             (DeclineDieCopy(),) if state.die_copy_any else ())
         return copies + declines
     playable = []
-    free_power_key = _next_card_free_power_key(state)
     for i, key in enumerate(state.hand):
         card = state.cards[key]
-        cost = (0 if i in state.free_hand_indices or free_power_key is not None else
+        free_power_keys = _free_power_keys(state, card)
+        cost = (0 if i in state.free_hand_indices or free_power_keys else
                 _effective_card_cost(state, card))
         if not card.playable or (cost != -1 and cost > state.energy):
             continue
@@ -1137,7 +1140,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             continue
         if card.requires_empty_draw_pile and state.draw_pile:
             continue
-        if card.cost == -1 and (i in state.free_hand_indices or free_power_key is not None):
+        if card.cost == -1 and (i in state.free_hand_indices or free_power_keys):
             energy_choices = (0,)
         elif cost == -1:
             energy_choices = range(card.min_x_energy, state.energy + 1)
@@ -1493,11 +1496,11 @@ def step(state: GameState, action: Action) -> GameState:
     elif isinstance(action, PlayCard):
         was_retained_last_turn = action.hand_index in result.retained_hand_indices
         was_free = action.hand_index in result.free_hand_indices
-        free_power_key = _next_card_free_power_key(result)
         key = _pop_hand(result, action.hand_index)
         card = result.cards[key]
-        cost = 0 if was_free or free_power_key is not None else _effective_card_cost(result, card)
-        _consume_next_card_free_power(result, free_power_key)
+        free_power_keys = _free_power_keys(result, card)
+        cost = 0 if was_free or free_power_keys else _effective_card_cost(result, card)
+        _consume_free_powers(result, free_power_keys)
         result.energy -= action.x_energy if cost == -1 else cost
         repeat_count = 1
         if card.is_attack and card.copyable and result.triple_attack_replays > 0:
@@ -1535,7 +1538,6 @@ def step(state: GameState, action: Action) -> GameState:
         else:
             _place_played_card(result, card)
     elif isinstance(action, ReplayCard):
-        _consume_next_card_free_power(result, _next_card_free_power_key(result))
         assert result.pending_skill_replay is not None
         key = result.pending_skill_replay
         was_retained_last_turn = result.pending_skill_was_retained_last_turn
@@ -1543,6 +1545,7 @@ def step(state: GameState, action: Action) -> GameState:
         result.pending_skill_x_energy = None
         result.pending_skill_was_retained_last_turn = False
         card = result.cards[key]
+        _consume_free_powers(result, _free_power_keys(result, card))
         _play_card_effects(result, card, action,
                            was_retained_last_turn=was_retained_last_turn)
         _place_played_card(result, card)
