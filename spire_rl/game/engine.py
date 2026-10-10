@@ -1077,6 +1077,7 @@ def _start_turn(state: GameState) -> None:
     state.cards_played_this_turn = 0
     state.attacks_played_this_turn = 0
     state.cards_discarded_this_turn = 0
+    state.power_cards_played_this_turn = 0
     state.power_uses_this_turn.clear()
     state.trigger_uses_this_turn.clear()
     state.energy = min(ENERGY_CAP, state.max_energy +
@@ -1212,6 +1213,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                           if state.relic_uses[index] < relic.active_uses_per_combat
                           and (not relic.active_requires_player_hp_loss or
                                state.player_lost_hp_this_combat)
+                          and (not relic.active_requires_power_played_this_turn or
+                               state.power_cards_played_this_turn > 0)
                           and relic.active_effects
                           and all(effect.type in _DIE_MODIFIERS
                                   for effect in relic.active_effects))
@@ -1299,6 +1302,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         if (state.relic_uses[index] >= relic.active_uses_per_combat
                 or (relic.active_requires_player_hp_loss
                     and not state.player_lost_hp_this_combat)
+                or (relic.active_requires_power_played_this_turn
+                    and not state.power_cards_played_this_turn)
                 or any(effect.type in _DIE_MODIFIERS
                        for effect in relic.active_effects)):
             continue
@@ -1356,6 +1361,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         _trigger(state, Trigger.SKILL_CARD_PLAYED)
     if card.power:
         state.powers_played_this_combat += 1
+        state.power_cards_played_this_turn += 1
         _trigger(state, Trigger.POWER_CARD_PLAYED)
     hand_was_nonempty_before_effects = bool(state.hand)
     snapshots = {}

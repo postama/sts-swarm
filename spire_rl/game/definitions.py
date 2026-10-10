@@ -218,6 +218,7 @@ class Resource(IntEnum):
     ENEMY_DEBUFF_TOKENS = 29
     TRIGGER_USES_THIS_TURN = 30
     TRIGGER_USES_THIS_COMBAT = 31
+    POWERS_PLAYED_THIS_TURN = 32
 
 
 class CardTag(IntEnum):
@@ -812,6 +813,7 @@ class RelicDefinition:
     resource_capacity: int | None = None
     resource_action_effects: tuple[Effect, ...] = ()
     active_requires_player_hp_loss: bool = False
+    active_requires_power_played_this_turn: bool = False
     retain_unused_energy: bool = False
 
     def __post_init__(self) -> None:
@@ -825,6 +827,8 @@ class RelicDefinition:
             raise ValueError("active relic effects and use limit must be defined together")
         if self.active_requires_player_hp_loss and not self.active_effects:
             raise ValueError("HP-loss activation requires an active relic effect")
+        if self.active_requires_power_played_this_turn and not self.active_effects:
+            raise ValueError("Power-play activation requires an active relic effect")
         die_modifiers = (EffectType.REROLL_DIE, EffectType.ADJUST_DIE_UP,
                          EffectType.ADJUST_DIE_DOWN)
         if (any(effect.type in die_modifiers for effect in self.active_effects)
