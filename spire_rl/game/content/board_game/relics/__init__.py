@@ -12,6 +12,7 @@ from .dead_branch import RELIC as DEAD_BRANCH
 from .duality import RELIC as DUALITY
 from .burning_blood import RELIC as BURNING_BLOOD
 from .captains_wheel import RELIC as CAPTAINS_WHEEL
+from .centennial_puzzle import RELIC as CENTENNIAL_PUZZLE
 from .frozen_core import RELIC as FROZEN_CORE
 from .gambling_chip import RELIC as GAMBLING_CHIP
 from .gremlin_horn import RELIC as GREMLIN_HORN
@@ -49,7 +50,7 @@ RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (ANCHOR, BAG_OF_PREPARATION, BIRD_FACED_URN,
                                    BLACK_BLOOD, BLUE_CANDLE, BLOOD_VIAL,
                                    CRACKED_CORE, DEAD_BRANCH, DUALITY,
-                                   BURNING_BLOOD, CAPTAINS_WHEEL, FROZEN_CORE,
+                                   BURNING_BLOOD, CAPTAINS_WHEEL, CENTENNIAL_PUZZLE, FROZEN_CORE,
                                    GAMBLING_CHIP, GREMLIN_HORN, HAPPY_FLOWER, HORN_CLEAT,
                                    INCENSE_BURNER, INK_BOTTLE,
                                    LANTERN, LOADED_DIE,
