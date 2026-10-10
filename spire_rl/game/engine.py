@@ -190,6 +190,13 @@ def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -
                                              else effect.damage_kind)))
 
 
+def _gain_player_block(state: GameState, amount: int) -> None:
+    if amount <= 0:
+        return
+    state.block += amount
+    _trigger(state, Trigger.PLAYER_BLOCK_GAINED, trigger_amount=amount)
+
+
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
              was_retained_last_turn: bool = False,
@@ -329,11 +336,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _trigger(state, Trigger.ENEMY_HP_DAMAGE_DEALT)
     elif (effect.type == EffectType.GAIN_BLOCK
           and effect.target in (Target.SELF, Target.ANY_PLAYER)):
-        state.block += max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
-                           + (state.player_dexterity if card_effect else 0))
+        _gain_player_block(state, max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
+                                      + (state.player_dexterity if card_effect else 0)))
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY and effect.target == Target.SELF:
         if _enemy_intended_hit_count(state) > 0:
-            state.block += max(0, effect.amount + (state.player_dexterity if card_effect else 0))
+            _gain_player_block(state, max(0, effect.amount + (state.player_dexterity if card_effect else 0)))
     elif effect.type == EffectType.GAIN_SHIV and effect.target == Target.SELF:
         gained = effect.amount + effect.per_hand_discard * state.last_hand_discard_count
         if not gained:
@@ -347,11 +354,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.shiv_damage_bonus += effect.amount
     elif effect.type == EffectType.GAIN_BLOCK_IF_DISCARDED_THIS_TURN and effect.target == Target.SELF:
         if state.cards_discarded_this_turn:
-            state.block += max(0, effect.amount + (state.player_dexterity if card_effect else 0))
+            _gain_player_block(state, max(0, effect.amount + (state.player_dexterity if card_effect else 0)))
     elif effect.type == EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED and effect.target == Target.SELF:
         per_card = (snapshot_amount if snapshot_amount is not None else
                     max(0, effect.amount + (state.player_dexterity if card_effect else 0)))
-        state.block += state.last_hand_exhaust_count * per_card
+        _gain_player_block(state, state.last_hand_exhaust_count * per_card)
     elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block += effect.amount
     elif effect.type == EffectType.LOSE_BLOCK and effect.target in (Target.SELF, Target.PLAYER):
@@ -459,14 +466,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
         amount = max(0, effect.amount + (state.player_dexterity if card_effect else 0))
-        state.block += amount * sum(state.cards[key].is_attack for key in state.hand)
+        _gain_player_block(state, amount * sum(state.cards[key].is_attack for key in state.hand))
     elif effect.type == EffectType.GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO and effect.target == Target.SELF:
         if (state.discard_pile and
                 _effective_card_cost(state, state.cards[state.discard_pile[-1]]) == 0):
-            state.block += max(0, effect.amount + (state.player_dexterity if card_effect else 0))
+            _gain_player_block(state, max(0, effect.amount + (state.player_dexterity if card_effect else 0)))
     elif effect.type == EffectType.GAIN_BLOCK_IF_NO_BLOCK and effect.target == Target.SELF:
         if state.block == 0:
-            state.block += effect.amount
+            _gain_player_block(state, effect.amount)
     elif effect.type == EffectType.HEAL and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
@@ -521,7 +528,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL and effect.target == Target.SELF:
         drawn = _draw(state, 1)
         if drawn and state.cards[drawn[0]].is_skill:
-            state.block += max(0, effect.amount + state.player_dexterity)
+            _gain_player_block(state, max(0, effect.amount + state.player_dexterity))
     elif effect.type == EffectType.DRAW_TO_HAND_SIZE and effect.target == Target.SELF:
         _draw(state, max(0, effect.amount - len(state.hand)))
     elif effect.type == EffectType.REROLL_DIE and effect.target == Target.SELF:
@@ -821,6 +828,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                          (drawn_card is not None and
                           drawn_card.kind in triggered.drawn_card_kinds))
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
+                    and (triggered.max_player_block_exclusive is None or
+                         state.block < triggered.max_player_block_exclusive)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
                          state.rng.random() < triggered.probability))):
@@ -849,6 +858,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                          (drawn_card is not None and
                           drawn_card.kind in triggered.drawn_card_kinds))
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
+                    and (triggered.max_player_block_exclusive is None or
+                         state.block < triggered.max_player_block_exclusive)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
                          state.rng.random() < triggered.probability))):
