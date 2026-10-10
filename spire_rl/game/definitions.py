@@ -6,6 +6,9 @@ from dataclasses import dataclass
 from enum import IntEnum
 
 
+ENERGY_CAP = 6
+
+
 class EffectType(IntEnum):
     DEAL_DAMAGE = 1
     GAIN_BLOCK = 2
@@ -805,6 +808,7 @@ class RelicDefinition:
     resource_capacity: int | None = None
     resource_action_effects: tuple[Effect, ...] = ()
     active_requires_player_hp_loss: bool = False
+    retain_unused_energy: bool = False
 
     def __post_init__(self) -> None:
         if (self.stored_resource is None) != (self.resource_capacity is None):

@@ -2,6 +2,7 @@ from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tok
 from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
                            ReplayCard, Resource, Target, new_game, step)
 from spire_rl.game.engine import _resolve
+from spire_rl.game.definitions import ENERGY_CAP
 
 
 CARD = CardDefinition(
@@ -47,7 +48,7 @@ def test_retained_condition_survives_skill_replay():
     assert pending.energy == retained.energy + 2
     assert pending.pending_skill_was_retained_last_turn
     replayed = step(pending, ReplayCard())
-    assert replayed.energy == retained.energy + 4
+    assert replayed.energy == ENERGY_CAP
 
 
 def test_exhaust_drawn_duplicate_preserves_retained_copy():

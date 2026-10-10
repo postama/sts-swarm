@@ -9,7 +9,7 @@ from .actions import (Action, ChooseDrawPileCards, ChooseExhaustCard, ChooseReta
                       UsePotion, UseRelic, UsePower, UseShiv)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
+from .definitions import ENERGY_CAP, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
 from .rng import RNG
 from .state import GameState
 
@@ -205,6 +205,10 @@ def _gain_player_block(state: GameState, amount: int) -> None:
 def _enemy_is_minion(state: GameState) -> bool:
     return any(state.enemy_power_stacks.get(key, 0) > 0 and power.is_minion
                for key, power in state.enemy_power_definitions.items())
+
+
+def _gain_energy(state: GameState, amount: int) -> None:
+    state.energy = min(ENERGY_CAP, state.energy + amount)
 
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
@@ -495,7 +499,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.HEAL and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
-        state.energy += effect.amount + effect.per_hand_discard * state.last_hand_discard_count
+        _gain_energy(state, effect.amount +
+                     effect.per_hand_discard * state.last_hand_discard_count)
     elif effect.type == EffectType.DISCARD_ANY_HAND and effect.target == Target.SELF:
         indices = chosen_hand_indices or ()
         if len(indices) > effect.amount:
@@ -505,14 +510,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _discard_chosen_hand(state, indices, sort_by_cost_desc=True)
     elif effect.type == EffectType.GAIN_ENERGY_IF_DISCARDED_THIS_TURN and effect.target == Target.SELF:
         if state.cards_discarded_this_turn:
-            state.energy += effect.amount
+            _gain_energy(state, effect.amount)
     elif effect.type == EffectType.GAIN_ENERGY_PER_TURN and effect.target == Target.SELF:
         state.extra_energy_per_turn += effect.amount
     elif effect.type == EffectType.GAIN_ORB_LOOP and effect.target == Target.SELF:
         if effect.amount:
             state.orb_loops.append(effect.amount)
     elif effect.type == EffectType.MULTIPLY_ENERGY and effect.target == Target.SELF:
-        state.energy *= effect.amount
+        state.energy = min(ENERGY_CAP, state.energy * effect.amount)
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
     elif effect.type == EffectType.SEARCH_DRAW_TO_HAND and effect.target == Target.SELF:
@@ -678,9 +683,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _pop_hand(state, index)
             _exhaust_card(state, key)
             if chosen_cost == -1:
-                state.energy *= 2
+                state.energy = min(ENERGY_CAP, state.energy * 2)
             else:
-                state.energy += chosen_cost
+                _gain_energy(state, chosen_cost)
     elif effect.type == EffectType.EXHAUST_HAND and effect.target == Target.SELF:
         keys = state.hand.copy()
         _clear_hand(state)
@@ -1047,13 +1052,17 @@ def _choose_enemy_move(state: GameState) -> None:
 
 
 def _start_turn(state: GameState) -> None:
+    leftover_energy = (state.energy if state.turn > 0 and
+                       any(relic.retain_unused_energy for relic in state.relics)
+                       else 0)
     state.turn += 1
     state.cards_played_this_turn = 0
     state.attacks_played_this_turn = 0
     state.cards_discarded_this_turn = 0
     state.power_uses_this_turn.clear()
     state.trigger_uses_this_turn.clear()
-    state.energy = state.max_energy + state.extra_energy_per_turn
+    state.energy = min(ENERGY_CAP, state.max_energy +
+                       state.extra_energy_per_turn + leftover_energy)
     if not state.player_barricade and not state.block_retention_turns:
         state.block = 0
     state.block_retention_turns = max(0, state.block_retention_turns - 1)
@@ -1103,6 +1112,7 @@ def new_game(
     if any(key not in definitions for key in deck):
         raise ValueError("deck contains undefined card")
     if (min(player_hp, enemy_hp, max_energy, hand_size) <= 0
+            or max_energy > ENERGY_CAP
             or enemy_attack < 0 or player_max_hp < player_hp or orb_slots < 0
             or player_gold < 0):
         raise ValueError("invalid initial game values")
