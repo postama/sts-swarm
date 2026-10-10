@@ -6,7 +6,7 @@ from itertools import combinations, product
 from .actions import (Action, ChooseRetainCards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, ReplayCard, SelectDieRoll,
-                      UsePotion, UseRelic, UseShiv)
+                      UsePotion, UseRelic, UsePower, UseShiv)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
@@ -857,6 +857,7 @@ def _start_turn(state: GameState) -> None:
     state.cards_played_this_turn = 0
     state.attacks_played_this_turn = 0
     state.cards_discarded_this_turn = 0
+    state.power_uses_this_turn.clear()
     state.energy = state.max_energy + state.extra_energy_per_turn
     if not state.player_barricade:
         state.block = 0
@@ -1059,8 +1060,11 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                              for indices in _hand_choices(relic.active_effects, len(state.hand))
                              for discard_index in _discard_choices(relic.active_effects,
                                                                    len(state.discard_pile)))
+    power_actions = tuple(UsePower(key) for key, power in state.player_power_definitions.items()
+                          if state.power_stacks.get(key, 0) > 0 and power.active_effects
+                          and state.power_uses_this_turn.get(key, 0) < power.active_uses_per_turn)
     shiv_actions = (UseShiv(),) if state.shivs else ()
-    return tuple(playable) + potion_actions + tuple(relic_actions) + shiv_actions + end_turns
+    return tuple(playable) + potion_actions + tuple(relic_actions) + power_actions + shiv_actions + end_turns
 
 
 def _hand_choices(effects: tuple[Effect, ...], hand_count: int) -> tuple[tuple[int, ...], ...]:
@@ -1251,6 +1255,17 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
         _start_turn(state)
 
 
+def _activate_power(state: GameState, key: str) -> None:
+    power = state.player_power_definitions[key]
+    state.power_uses_this_turn[key] = state.power_uses_this_turn.get(key, 0) + 1
+    stacks = state.power_stacks[key]
+    for effect in power.active_effects:
+        if state.terminal:
+            break
+        amount = effect.amount * stacks if power.active_scales_with_stacks else effect.amount
+        _resolve(state, replace(effect, amount=amount))
+
+
 def step(state: GameState, action: Action) -> GameState:
     if action not in legal_actions(state):
         raise IllegalAction(f"illegal action: {action}")
@@ -1366,10 +1381,17 @@ def step(state: GameState, action: Action) -> GameState:
         for effect in relic.active_effects:
             _resolve(result, effect, chosen_hand_indices=action.hand_indices,
                      chosen_discard_index=action.discard_index)
+    elif isinstance(action, UsePower):
+        _activate_power(result, action.power_key)
     elif isinstance(action, ChooseRetainCards):
         result.pending_retain_choice = False
         _finish_end_turn(result, action.hand_indices)
     elif isinstance(action, EndTurn):
+        for key, power in tuple(result.player_power_definitions.items()):
+            if (result.enemy_hp > 0 and result.power_stacks.get(key, 0) > 0
+                    and power.auto_activate_at_end_turn
+                    and result.power_uses_this_turn.get(key, 0) < power.active_uses_per_turn):
+                _activate_power(result, key)
         for slot, repeats in zip(action.orb_choices, result.orb_loops):
             for _ in range(repeats):
                 if result.enemy_hp <= 0:

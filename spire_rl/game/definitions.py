@@ -160,6 +160,7 @@ class Trigger(IntEnum):
     PLAYER_FATAL_DAMAGE = 33
     PLAYER_NORMAL_ATTACK = 34
     DRAW_PILE_SHUFFLED = 35
+    POWER_ACTIVATE = 36
 
 
 class Resource(IntEnum):
@@ -567,12 +568,23 @@ class PowerDefinition:
     max_stacks: int | None = None
     prevent_hp_loss: bool = False
     exhaust_source_on_depletion: bool = False
+    active_effects: tuple[Effect, ...] = ()
+    active_uses_per_turn: int = 0
+    auto_activate_at_end_turn: bool = False
+    active_scales_with_stacks: bool = False
 
     def __post_init__(self) -> None:
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
             raise ValueError("source-card exhaustion requires HP-loss prevention")
-        if not (self.stack_effects or self.triggered_effects or self.prevent_hp_loss):
+        if not (self.stack_effects or self.triggered_effects or self.prevent_hp_loss
+                or self.active_effects):
             raise ValueError("power must define stack behavior or triggers")
+        if bool(self.active_effects) != bool(self.active_uses_per_turn):
+            raise ValueError("active effects require a per-turn use limit")
+        if self.active_uses_per_turn < 0:
+            raise ValueError("power use limit cannot be negative")
+        if self.auto_activate_at_end_turn and not self.active_effects:
+            raise ValueError("automatic activation requires active effects")
         if self.max_stacks is not None and self.max_stacks <= 0:
             raise ValueError("maximum power stacks must be positive")
         if any(effect.type == EffectType.APPLY_POWER for effect in self.stack_effects):

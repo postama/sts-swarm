@@ -53,6 +53,11 @@ class UseRelic:
 
 
 @dataclass(frozen=True, slots=True)
+class UsePower:
+    power_key: str
+
+
+@dataclass(frozen=True, slots=True)
 class UseShiv:
     pass
 
@@ -89,6 +94,6 @@ class DeclineTwoDieCopy:
 
 
 Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | ChooseRetainCards |
-          UsePotion | UseRelic | UseShiv |
+          UsePotion | UseRelic | UsePower | UseShiv |
           DiscardExcessShiv | EndTurn | LockDieRoll |
           SelectDieRoll | CopyDieAbility | DeclineDieCopy | DeclineTwoDieCopy)
