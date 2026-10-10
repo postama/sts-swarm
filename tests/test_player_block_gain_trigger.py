@@ -20,10 +20,17 @@ SMALL = CardDefinition("small-block", 0, (
 LARGE = CardDefinition("large-block", 0, (
     Effect(EffectType.GAIN_BLOCK, 20, Target.SELF),
 ))
+CONDITIONAL = CardDefinition("conditional-block", 0, (
+    Effect(EffectType.GAIN_BLOCK_IF_NO_BLOCK, 2, Target.SELF),
+))
+ENEMY_BLOCK = CardDefinition("enemy-block", 0, (
+    Effect(EffectType.GAIN_BLOCK, 2, Target.ENEMY),
+))
 ZERO = CardDefinition("zero-block", 0, (
     Effect(EffectType.GAIN_BLOCK, 0, Target.SELF),
 ))
-CARDS = {card.key: card for card in (GRANT, SMALL, LARGE, ZERO)}
+CARDS = {card.key: card for card in
+         (GRANT, SMALL, LARGE, ZERO, CONDITIONAL, ENEMY_BLOCK)}
 
 
 def test_block_gain_event_fires_per_positive_gain_and_checks_resulting_block():
@@ -33,6 +40,15 @@ def test_block_gain_event_fires_per_positive_gain_and_checks_resulting_block():
         state = step(state, PlayCard(0))
         assert state.enemy_hp == hp
     assert state.block == 22
+
+
+def test_alternate_player_block_gain_fires_but_enemy_block_does_not():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
+    state.hand = [GRANT.key, CONDITIONAL.key, ENEMY_BLOCK.key]
+    state = step(step(state, PlayCard(0)), PlayCard(0))
+    assert (state.block, state.enemy_hp) == (2, 19)
+    state = step(state, PlayCard(0))
+    assert (state.enemy_block, state.enemy_hp) == (2, 19)
 
 
 def test_block_gain_threshold_is_typed_and_encoded():
