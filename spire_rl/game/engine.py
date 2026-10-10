@@ -1738,6 +1738,7 @@ def step(state: GameState, action: Action) -> GameState:
             _finish_end_turn(result)
     _flush_deferred_effects(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:
+        _trigger(result, Trigger.PRE_VICTORY)
         _trigger(result, Trigger.VICTORY)
         result.shivs = 0
     return result

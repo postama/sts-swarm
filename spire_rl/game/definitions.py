@@ -185,6 +185,7 @@ class Trigger(IntEnum):
     END_TURN_BEFORE_CARDS = 38
     ENEMY_DEBUFF_TOKENS_APPLIED = 39
     PLAYER_BLOCK_GAINED = 40
+    PRE_VICTORY = 41
 
 
 class Resource(IntEnum):
