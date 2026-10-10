@@ -121,6 +121,7 @@ class EffectType(IntEnum):
     DEAL_DAMAGE_EQUAL_HAND_SIZE = 112
     GAIN_BLOCK_PER_ATTACKING_ENEMY = 113
     GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS = 114
+    GRANT_NEXT_CARD_FREE = 115
 
 
 class Target(IntEnum):
@@ -286,6 +287,9 @@ class Effect:
         if (self.type == EffectType.GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS
                 and (self.target != Target.SELF or self.amount == 0)):
             raise ValueError("zero-cost Attack bonus requires a positive self target amount")
+        if (self.type == EffectType.GRANT_NEXT_CARD_FREE
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("next-card cost waiver requires one self-targeted use")
         if (min(self.bonus_per_enemy_weak, self.bonus_per_enemy_poison) < 0 or
                 ((self.bonus_per_enemy_weak or self.bonus_per_enemy_poison)
                  and (self.type != EffectType.DEAL_DAMAGE or

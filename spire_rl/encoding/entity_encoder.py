@@ -65,7 +65,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.ENEMIES_ATTACKING)
                                    if effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY
                                    else int(Resource.CARD_COST)
-                                   if effect.type == EffectType.GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS
+                                   if effect.type in (EffectType.GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS,
+                                                      EffectType.GRANT_NEXT_CARD_FREE)
                                    else int(Resource.ENEMY_HP)
                                    if effect.requires_enemy_dead
                                    else int(Resource.ENERGY)
