@@ -29,6 +29,11 @@ class DiscardCards:
 
 
 @dataclass(frozen=True, slots=True)
+class PutHandCardOnDrawTop:
+    hand_index: int
+
+
+@dataclass(frozen=True, slots=True)
 class EndTurn:
     orb_choices: tuple[int, ...] = ()
 
@@ -93,7 +98,8 @@ class DeclineTwoDieCopy:
     pass
 
 
-Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | ChooseRetainCards |
+Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDrawTop |
+          ChooseRetainCards |
           UsePotion | UseRelic | UsePower | UseShiv |
           DiscardExcessShiv | EndTurn | LockDieRoll |
           SelectDieRoll | CopyDieAbility | DeclineDieCopy | DeclineTwoDieCopy)

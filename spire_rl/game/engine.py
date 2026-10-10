@@ -5,7 +5,7 @@ from itertools import combinations, product
 
 from .actions import (Action, ChooseRetainCards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
-                      LockDieRoll, PlayCard, ReplayCard, SelectDieRoll,
+                      LockDieRoll, PlayCard, PutHandCardOnDrawTop, ReplayCard, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
@@ -453,6 +453,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.energy *= effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
+    elif effect.type == EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP and effect.target == Target.SELF:
+        if state.hand:
+            state.pending_hand_to_draw_top += 1
     elif effect.type == EffectType.DISCARD_CHOSEN_HAND and effect.target == Target.SELF:
         state.pending_discard_count = min(len(state.hand),
                                           state.pending_discard_count + effect.amount)
@@ -943,6 +946,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             return tuple(DiscardCard(index) for index in range(len(state.hand)))
         return tuple(DiscardCards(indices) for indices in
                      combinations(range(len(state.hand)), state.pending_discard_count))
+    if state.pending_hand_to_draw_top:
+        return tuple(PutHandCardOnDrawTop(index) for index in range(len(state.hand)))
     if state.pending_skill_replay is not None:
         card = state.cards[state.pending_skill_replay]
         energy = state.pending_skill_x_energy
@@ -1281,6 +1286,9 @@ def step(state: GameState, action: Action) -> GameState:
         _discard_chosen_hand(result, (action.hand_index,))
     elif isinstance(action, DiscardCards):
         _discard_chosen_hand(result, action.hand_indices)
+    elif isinstance(action, PutHandCardOnDrawTop):
+        result.draw_pile.append(_pop_hand(result, action.hand_index))
+        result.pending_hand_to_draw_top -= 1
     elif isinstance(action, LockDieRoll):
         result.die_roll_locked = True
         if result.enemy_roll != result.initial_die_roll:

@@ -92,6 +92,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.DISCARD_CHOSEN_HAND,
                                                       EffectType.DISCARD_ANY_HAND,
                                                       EffectType.DRAW_THEN_DISCARD_CHOICE,
+                                                      EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP,
                                                       EffectType.GAIN_CHOSEN_RETAIN)
                                    else int(Resource.DRAW_PILE_CARDS)
                                    if effect.type in (EffectType.EXHAUST_DRAW_PILE,
@@ -257,6 +258,8 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
 
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens = [_effect_token(effect)]
+    if effect.type == EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP:
+        tokens.append(MechanicToken(47, resource=int(Resource.DRAW_PILE_CARDS)))
     if effect.type == EffectType.DRAW_THEN_DISCARD_CHOICE:
         tokens.append(MechanicToken(42, amount=math.log1p(effect.amount),
                                     resource=int(Resource.HAND_CARDS)))
@@ -455,7 +458,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(47, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(48, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

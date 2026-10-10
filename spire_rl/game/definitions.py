@@ -109,6 +109,7 @@ class EffectType(IntEnum):
     DRAW_THEN_DISCARD_CHOICE = 100
     GAIN_CHOSEN_RETAIN = 101
     DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT = 102
+    MOVE_CHOSEN_HAND_TO_DRAW_TOP = 103
 
 
 class Target(IntEnum):
@@ -349,6 +350,9 @@ class Effect:
         if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("discard-to-draw transfer requires one self-targeted card")
+        if (self.type == EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("hand-to-draw transfer requires one self-targeted card")
         if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_HAND
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("chosen discard-to-hand transfer requires one self-targeted card")

@@ -97,6 +97,7 @@ class GameState:
     pending_retain_choice: bool = False
     hp_loss_prevention_sources: list[tuple[PowerDefinition, str | None, int]] = field(default_factory=list)
     power_uses_this_turn: dict[str, int] = field(default_factory=dict)
+    pending_hand_to_draw_top: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -175,4 +176,5 @@ class GameState:
             self.pending_retain_choice,
             self.hp_loss_prevention_sources.copy(),
             self.power_uses_this_turn.copy(),
+            self.pending_hand_to_draw_top,
         )
