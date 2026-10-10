@@ -6,7 +6,8 @@ from ....definitions import CardDefinition, Effect, EffectType, Target
 def _effects(damage: int) -> tuple[Effect, ...]:
     return (
         Effect(EffectType.DEAL_DAMAGE, damage, Target.ENEMY),
-        Effect(EffectType.GAIN_ENERGY, 3, Target.SELF, requires_enemy_dead=True),
+        Effect(EffectType.GAIN_ENERGY, 3, Target.SELF,
+               requires_previous_damage_kill=True),
     )
 
 

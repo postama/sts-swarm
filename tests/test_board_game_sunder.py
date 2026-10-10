@@ -23,3 +23,4 @@ def test_sunder_encoder_links_damage_then_defeat_reward():
             EffectType.DEAL_DAMAGE, EffectType.GAIN_ENERGY]
         assert effects[1].enemy_defeat_condition == 1
         assert effects[1].resource == Resource.ENEMY_HP
+        assert any(t.kind == 64 for t in mechanic_tokens(card))
