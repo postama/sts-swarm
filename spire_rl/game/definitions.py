@@ -113,6 +113,7 @@ class EffectType(IntEnum):
     SEARCH_DRAW_TO_HAND = 104
     SHUFFLE_DRAW_PILE = 105
     RETURN_CHOSEN_EXHAUST_TO_HAND = 106
+    GAIN_TEMP_CHOSEN_RETAIN = 107
 
 
 class Target(IntEnum):
@@ -268,7 +269,8 @@ class Effect:
         if (self.type == EffectType.DRAW_THEN_DISCARD_CHOICE and
                 (self.target != Target.SELF or self.amount == 0)):
             raise ValueError("draw-then-discard requires positive self-targeted repeats")
-        if (self.type == EffectType.GAIN_CHOSEN_RETAIN and
+        if (self.type in (EffectType.GAIN_CHOSEN_RETAIN,
+                          EffectType.GAIN_TEMP_CHOSEN_RETAIN) and
                 (self.target != Target.SELF or self.amount == 0)):
             raise ValueError("chosen retain requires a positive self-targeted limit")
         if (self.bonus_if_shivs < 0 or
@@ -598,6 +600,7 @@ class PowerDefinition:
     active_uses_per_turn: int = 0
     auto_activate_at_end_turn: bool = False
     active_scales_with_stacks: bool = False
+    expires_after_end_turn: bool = False
 
     def __post_init__(self) -> None:
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:

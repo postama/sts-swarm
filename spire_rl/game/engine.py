@@ -482,6 +482,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         _advance_draw_discard_choices(state)
     elif effect.type == EffectType.GAIN_CHOSEN_RETAIN and effect.target == Target.SELF:
         state.chosen_retain_capacity += effect.amount
+    elif effect.type == EffectType.GAIN_TEMP_CHOSEN_RETAIN and effect.target == Target.SELF:
+        state.temporary_chosen_retain_capacity += effect.amount
     elif effect.type == EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL and effect.target == Target.SELF:
         drawn = _draw(state, 1)
         if drawn and state.cards[drawn[0]].is_skill:
@@ -764,6 +766,14 @@ def _trigger(state: GameState, trigger: Trigger, *,
                         state.deferred_effects.append((resolved, triggered.requires_living_enemy))
                     else:
                         _resolve(state, resolved)
+        if trigger == Trigger.END_TURN and power.expires_after_end_turn:
+            state.power_stacks.pop(key, None)
+            state.player_power_definitions.pop(key, None)
+            state.active_powers = [source for source in state.active_powers
+                                   if not any(effect.type == EffectType.APPLY_POWER
+                                              and effect.power is not None
+                                              and effect.power.key == key
+                                              for effect in state.cards[source].effects)]
 
     if state.enemy_hp <= 0:
         return
@@ -976,7 +986,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         candidates = tuple(index for index, key in enumerate(state.hand)
                            if not state.cards[key].retain)
         return tuple(ChooseRetainCards(indices)
-                     for count in range(min(state.chosen_retain_capacity,
+                     for count in range(min(state.chosen_retain_capacity +
+                                            state.temporary_chosen_retain_capacity,
                                             len(candidates)) + 1)
                      for indices in combinations(candidates, count))
     if state.shivs > 5:
@@ -1266,6 +1277,7 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
         _resolve(state, Effect(EffectType.CLEAR_SKILL_REPLAY, 0, Target.SELF))
     state.player_strength -= state.temporary_strength
     state.temporary_strength = 0
+    state.temporary_chosen_retain_capacity = 0
     chosen = set(chosen_retain_indices)
     retained = []
     exhausted = []
@@ -1478,7 +1490,8 @@ def step(state: GameState, action: Action) -> GameState:
             for effect in result.cards[key].end_turn_effects:
                 _resolve(result, effect)
         _trigger(result, Trigger.END_TURN)
-        if (not result.terminal and result.chosen_retain_capacity
+        if (not result.terminal and (result.chosen_retain_capacity +
+                                    result.temporary_chosen_retain_capacity)
                 and any(not result.cards[key].retain for key in result.hand)):
             result.pending_retain_choice = True
         else:

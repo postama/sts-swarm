@@ -93,7 +93,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.DISCARD_ANY_HAND,
                                                       EffectType.DRAW_THEN_DISCARD_CHOICE,
                                                       EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP,
-                                                      EffectType.GAIN_CHOSEN_RETAIN)
+                                                      EffectType.GAIN_CHOSEN_RETAIN,
+                                                      EffectType.GAIN_TEMP_CHOSEN_RETAIN)
                                    else int(Resource.DRAW_PILE_CARDS)
                                    if effect.type in (EffectType.EXHAUST_DRAW_PILE,
                                                       EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL,
@@ -152,7 +153,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                          EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT)
                                       else 0),
                          trigger=(int(Trigger.END_TURN) if effect.type in
-                                  (EffectType.GAIN_ORB_LOOP, EffectType.GAIN_CHOSEN_RETAIN)
+                                  (EffectType.GAIN_ORB_LOOP, EffectType.GAIN_CHOSEN_RETAIN,
+                                   EffectType.GAIN_TEMP_CHOSEN_RETAIN)
                                   else int(Trigger.ENEMY_HIT_SURVIVE)
                                   if effect.type == EffectType.GAIN_CURL_UP
                                   else int(Trigger.ENEMY_TURN_END_AFTER_FIRST)
@@ -231,6 +233,8 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
                                     amount=math.log1p(1)))
     if power.exhaust_source_on_depletion:
         tokens.append(MechanicToken(44, resource=int(Resource.EXHAUST_PILE_CARDS)))
+    if power.expires_after_end_turn:
+        tokens.append(MechanicToken(54, trigger=int(Trigger.END_TURN)))
     if power.max_stacks is not None:
         tokens.append(MechanicToken(29, amount=math.log1p(power.max_stacks)))
     if power.stack_effects:
@@ -479,7 +483,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(54, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(55, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
