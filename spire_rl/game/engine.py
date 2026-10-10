@@ -611,6 +611,21 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _pop_hand(state, index)
         for key in keys:
             _exhaust_card(state, key)
+    elif (effect.type == EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY
+          and effect.target == Target.SELF):
+        if chosen_hand_indices is None or len(chosen_hand_indices) > 1:
+            raise ValueError("cost-energy exhaust requires at most one hand choice")
+        if chosen_hand_indices:
+            index = chosen_hand_indices[0]
+            key = state.hand[index]
+            chosen_cost = (0 if index in state.free_hand_indices else
+                           _effective_card_cost(state, state.cards[key]))
+            _pop_hand(state, index)
+            _exhaust_card(state, key)
+            if chosen_cost == -1:
+                state.energy *= 2
+            else:
+                state.energy += chosen_cost
     elif effect.type == EffectType.EXHAUST_HAND and effect.target == Target.SELF:
         keys = state.hand.copy()
         _clear_hand(state)
@@ -1139,6 +1154,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
 def _hand_choices(effects: tuple[Effect, ...], hand_count: int) -> tuple[tuple[int, ...], ...]:
     choice = next((effect for effect in effects
                    if effect.type in (EffectType.EXHAUST_CHOSEN_CARDS,
+                                      EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY,
                                       EffectType.DISCARD_ANY_HAND)), None)
     maximum = min(choice.amount, hand_count) if choice is not None else 0
     minimum = min(choice.min_chosen_cards, hand_count) if choice is not None else 0

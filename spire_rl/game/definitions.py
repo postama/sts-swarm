@@ -115,6 +115,7 @@ class EffectType(IntEnum):
     RETURN_CHOSEN_EXHAUST_TO_HAND = 106
     GAIN_TEMP_CHOSEN_RETAIN = 107
     GAIN_TEMP_RETAIN_ALL = 108
+    EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY = 109
 
 
 class Target(IntEnum):
@@ -193,6 +194,7 @@ class Resource(IntEnum):
     ENEMY_WEAK = 21
     ENEMY_INTENDED_HITS = 22
     POWERS_PLAYED_THIS_COMBAT = 23
+    CARD_COST = 24
 
 
 class CardTag(IntEnum):
@@ -268,6 +270,10 @@ class Effect:
         if (self.type == EffectType.DISCARD_ANY_HAND and
                 (self.target != Target.SELF or self.amount == 0)):
             raise ValueError("chosen hand discard requires a positive self-targeted limit")
+        if (self.type == EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY and
+                (self.target != Target.SELF or self.amount != 1 or
+                 self.min_chosen_cards != 1)):
+            raise ValueError("cost-energy exhaust requires one chosen hand card")
         if (self.type == EffectType.DRAW_THEN_DISCARD_CHOICE and
                 (self.target != Target.SELF or self.amount == 0)):
             raise ValueError("draw-then-discard requires positive self-targeted repeats")
@@ -329,7 +335,8 @@ class Effect:
             raise ValueError("enemy die roll range is empty")
         if (self.min_chosen_cards < 0 or self.min_chosen_cards > self.amount
                 or (self.min_chosen_cards
-                    and self.type != EffectType.EXHAUST_CHOSEN_CARDS)):
+                    and self.type not in (EffectType.EXHAUST_CHOSEN_CARDS,
+                                          EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY))):
             raise ValueError("invalid minimum chosen-card count")
         if (self.damage_kind != DamageKind.NORMAL
                 and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,

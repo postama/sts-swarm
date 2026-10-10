@@ -64,6 +64,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type in (EffectType.GAIN_ENERGY,
                                                       EffectType.MULTIPLY_ENERGY,
                                                       EffectType.GAIN_ENERGY_PER_TURN,
+                                                      EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY,
                                                       EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY)
                                    else int(Resource.DIE_ROLL)
                                    if effect.type in (EffectType.REROLL_DIE,
@@ -272,6 +273,11 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
 
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens = [_effect_token(effect)]
+    if effect.type == EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY:
+        tokens.append(MechanicToken(56, resource=int(Resource.CARD_COST),
+                                    amount=math.log1p(1)))
+        tokens.append(MechanicToken(57, resource=int(Resource.ENERGY),
+                                    amount=math.log1p(2)))
     if effect.type == EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP:
         tokens.append(MechanicToken(47, resource=int(Resource.DRAW_PILE_CARDS)))
     if effect.requires_nonempty_hand_before_effects:
@@ -489,7 +495,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(56, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(58, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
