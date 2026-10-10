@@ -1,6 +1,7 @@
 """Playable relic definitions, added only after source and simulation checks."""
 
 from ....definitions import RelicDefinition
+from .akabeko import RELIC as AKABEKO
 from .anchor import RELIC as ANCHOR
 from .bag_of_preparation import RELIC as BAG_OF_PREPARATION
 from .bird_faced_urn import RELIC as BIRD_FACED_URN
@@ -48,7 +49,7 @@ from .tungsten_rod import RELIC as TUNGSTEN_ROD
 from .vajra import RELIC as VAJRA
 
 RELICS: dict[str, RelicDefinition] = {
-    relic.key: relic for relic in (ANCHOR, BAG_OF_PREPARATION, BIRD_FACED_URN,
+    relic.key: relic for relic in (AKABEKO, ANCHOR, BAG_OF_PREPARATION, BIRD_FACED_URN,
                                    BLACK_BLOOD, BLUE_CANDLE, BLOOD_VIAL,
                                    CRACKED_CORE, DEAD_BRANCH, DUALITY,
                                    BURNING_BLOOD, CALIPERS, CAPTAINS_WHEEL, CENTENNIAL_PUZZLE, FROZEN_CORE,
