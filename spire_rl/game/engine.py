@@ -849,6 +849,9 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     and (triggered.max_triggers_per_turn is None or
                          state.trigger_uses_this_turn.get(usage_key, 0)
                          < triggered.max_triggers_per_turn)
+                    and (triggered.max_triggers_per_combat is None or
+                         state.trigger_uses_this_combat.get(usage_key, 0)
+                         < triggered.max_triggers_per_combat)
                     and (not triggered.drawn_card_kinds or
                          (drawn_card is not None and
                           drawn_card.kind in triggered.drawn_card_kinds))
@@ -861,6 +864,9 @@ def _trigger(state: GameState, trigger: Trigger, *,
                 if triggered.max_triggers_per_turn is not None:
                     state.trigger_uses_this_turn[usage_key] = (
                         state.trigger_uses_this_turn.get(usage_key, 0) + 1)
+                if triggered.max_triggers_per_combat is not None:
+                    state.trigger_uses_this_combat[usage_key] = (
+                        state.trigger_uses_this_combat.get(usage_key, 0) + 1)
                 for effect in triggered.effects:
                     resolved = (replace(effect, amount=effect.amount * trigger_amount)
                                 if triggered.scale_with_trigger_amount else effect)
@@ -879,6 +885,9 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     and (triggered.max_triggers_per_turn is None or
                          state.trigger_uses_this_turn.get(usage_key, 0)
                          < triggered.max_triggers_per_turn)
+                    and (triggered.max_triggers_per_combat is None or
+                         state.trigger_uses_this_combat.get(usage_key, 0)
+                         < triggered.max_triggers_per_combat)
                     and (not triggered.drawn_card_kinds or
                          (drawn_card is not None and
                           drawn_card.kind in triggered.drawn_card_kinds))
@@ -891,6 +900,9 @@ def _trigger(state: GameState, trigger: Trigger, *,
                 if triggered.max_triggers_per_turn is not None:
                     state.trigger_uses_this_turn[usage_key] = (
                         state.trigger_uses_this_turn.get(usage_key, 0) + 1)
+                if triggered.max_triggers_per_combat is not None:
+                    state.trigger_uses_this_combat[usage_key] = (
+                        state.trigger_uses_this_combat.get(usage_key, 0) + 1)
                 for effect in triggered.effects:
                     amount = effect.amount
                     if triggered.scale_with_power_stacks:
@@ -923,6 +935,9 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     and (triggered.max_triggers_per_turn is None or
                          state.trigger_uses_this_turn.get(usage_key, 0)
                          < triggered.max_triggers_per_turn)
+                    and (triggered.max_triggers_per_combat is None or
+                         state.trigger_uses_this_combat.get(usage_key, 0)
+                         < triggered.max_triggers_per_combat)
                     and (not triggered.drawn_card_kinds or
                          (drawn_card is not None and
                           drawn_card.kind in triggered.drawn_card_kinds))
@@ -932,6 +947,9 @@ def _trigger(state: GameState, trigger: Trigger, *,
                 if triggered.max_triggers_per_turn is not None:
                     state.trigger_uses_this_turn[usage_key] = (
                         state.trigger_uses_this_turn.get(usage_key, 0) + 1)
+                if triggered.max_triggers_per_combat is not None:
+                    state.trigger_uses_this_combat[usage_key] = (
+                        state.trigger_uses_this_combat.get(usage_key, 0) + 1)
                 for effect in triggered.effects:
                     amount = effect.amount
                     if triggered.scale_with_power_stacks:

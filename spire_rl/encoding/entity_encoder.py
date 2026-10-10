@@ -305,6 +305,9 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
         if triggered.max_triggers_per_turn is not None:
             tokens.append(MechanicToken(60, resource=int(Resource.TRIGGER_USES_THIS_TURN),
                                         amount=math.log1p(triggered.max_triggers_per_turn)))
+        if triggered.max_triggers_per_combat is not None:
+            tokens.append(MechanicToken(68, resource=int(Resource.TRIGGER_USES_THIS_COMBAT),
+                                        amount=math.log1p(triggered.max_triggers_per_combat)))
         if triggered.max_player_block_exclusive is not None:
             tokens.append(MechanicToken(61, resource=int(Resource.PLAYER_BLOCK),
                                         amount=math.log1p(triggered.max_player_block_exclusive)))
@@ -474,6 +477,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             if triggered.max_triggers_per_turn is not None:
                 tokens.append(MechanicToken(60, resource=int(Resource.TRIGGER_USES_THIS_TURN),
                                             amount=math.log1p(triggered.max_triggers_per_turn)))
+            if triggered.max_triggers_per_combat is not None:
+                tokens.append(MechanicToken(68, resource=int(Resource.TRIGGER_USES_THIS_COMBAT),
+                                            amount=math.log1p(triggered.max_triggers_per_combat)))
             if triggered.max_player_block_exclusive is not None:
                 tokens.append(MechanicToken(61, resource=int(Resource.PLAYER_BLOCK),
                                             amount=math.log1p(triggered.max_player_block_exclusive)))
@@ -545,6 +551,10 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                                                  resource=int(Resource.TRIGGER_USES_THIS_TURN),
                                                  amount=math.log1p(triggered.max_triggers_per_turn)),)
                                   if triggered.max_triggers_per_turn is not None else ()),
+                                *((MechanicToken(68,
+                                                 resource=int(Resource.TRIGGER_USES_THIS_COMBAT),
+                                                 amount=math.log1p(triggered.max_triggers_per_combat)),)
+                                  if triggered.max_triggers_per_combat is not None else ()),
                                 *(nested for effect in triggered.effects
                                   for nested in _nested_effect_tokens(effect)))))
     if isinstance(entity, OrbDefinition):
@@ -563,7 +573,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(68, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(69, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

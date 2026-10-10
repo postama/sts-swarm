@@ -110,6 +110,7 @@ class GameState:
     current_play_cost: int | None = None
     trigger_uses_this_turn: dict[tuple[str, str | int, int], int] = field(default_factory=dict)
     pending_skill_exhaust_due_to_power: bool = False
+    trigger_uses_this_combat: dict[tuple[str, str | int, int], int] = field(default_factory=dict)
 
     @property
     def terminal(self) -> bool:
@@ -201,4 +202,5 @@ class GameState:
             self.current_play_cost,
             self.trigger_uses_this_turn.copy(),
             self.pending_skill_exhaust_due_to_power,
+            self.trigger_uses_this_combat.copy(),
         )
