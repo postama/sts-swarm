@@ -95,6 +95,7 @@ class GameState:
     pending_draw_discard_choices: int = 0
     chosen_retain_capacity: int = 0
     temporary_chosen_retain_capacity: int = 0
+    temporary_retain_all: bool = False
     pending_retain_choice: bool = False
     hp_loss_prevention_sources: list[tuple[PowerDefinition, str | None, int]] = field(default_factory=list)
     power_uses_this_turn: dict[str, int] = field(default_factory=dict)
@@ -178,6 +179,7 @@ class GameState:
             self.pending_draw_discard_choices,
             self.chosen_retain_capacity,
             self.temporary_chosen_retain_capacity,
+            self.temporary_retain_all,
             self.pending_retain_choice,
             self.hp_loss_prevention_sources.copy(),
             self.power_uses_this_turn.copy(),

@@ -114,6 +114,7 @@ class EffectType(IntEnum):
     SHUFFLE_DRAW_PILE = 105
     RETURN_CHOSEN_EXHAUST_TO_HAND = 106
     GAIN_TEMP_CHOSEN_RETAIN = 107
+    GAIN_TEMP_RETAIN_ALL = 108
 
 
 class Target(IntEnum):
@@ -273,6 +274,9 @@ class Effect:
                           EffectType.GAIN_TEMP_CHOSEN_RETAIN) and
                 (self.target != Target.SELF or self.amount == 0)):
             raise ValueError("chosen retain requires a positive self-targeted limit")
+        if (self.type == EffectType.GAIN_TEMP_RETAIN_ALL
+                and (self.target != Target.SELF or self.amount != 0)):
+            raise ValueError("retain-all requires zero amount and self target")
         if (self.bonus_if_shivs < 0 or
                 (self.bonus_if_shivs and
                  (self.type != EffectType.DEAL_DAMAGE or

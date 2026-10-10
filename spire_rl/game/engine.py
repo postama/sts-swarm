@@ -484,6 +484,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.chosen_retain_capacity += effect.amount
     elif effect.type == EffectType.GAIN_TEMP_CHOSEN_RETAIN and effect.target == Target.SELF:
         state.temporary_chosen_retain_capacity += effect.amount
+    elif effect.type == EffectType.GAIN_TEMP_RETAIN_ALL and effect.target == Target.SELF:
+        state.temporary_retain_all = True
     elif effect.type == EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL and effect.target == Target.SELF:
         drawn = _draw(state, 1)
         if drawn and state.cards[drawn[0]].is_skill:
@@ -985,10 +987,11 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.pending_retain_choice:
         candidates = tuple(index for index, key in enumerate(state.hand)
                            if not state.cards[key].retain)
+        capacity = (len(candidates) if state.temporary_retain_all else
+                    state.chosen_retain_capacity +
+                    state.temporary_chosen_retain_capacity)
         return tuple(ChooseRetainCards(indices)
-                     for count in range(min(state.chosen_retain_capacity +
-                                            state.temporary_chosen_retain_capacity,
-                                            len(candidates)) + 1)
+                     for count in range(min(capacity, len(candidates)) + 1)
                      for indices in combinations(candidates, count))
     if state.shivs > 5:
         return (UseShiv(), DiscardExcessShiv())
@@ -1278,6 +1281,7 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
     state.player_strength -= state.temporary_strength
     state.temporary_strength = 0
     state.temporary_chosen_retain_capacity = 0
+    state.temporary_retain_all = False
     chosen = set(chosen_retain_indices)
     retained = []
     exhausted = []
@@ -1490,7 +1494,8 @@ def step(state: GameState, action: Action) -> GameState:
             for effect in result.cards[key].end_turn_effects:
                 _resolve(result, effect)
         _trigger(result, Trigger.END_TURN)
-        if (not result.terminal and (result.chosen_retain_capacity +
+        if (not result.terminal and (result.temporary_retain_all or
+                                    result.chosen_retain_capacity +
                                     result.temporary_chosen_retain_capacity)
                 and any(not result.cards[key].retain for key in result.hand)):
             result.pending_retain_choice = True
