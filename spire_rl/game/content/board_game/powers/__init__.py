@@ -37,11 +37,12 @@ from .free_attack import POWER as FREE_ATTACK
 from .distraction import POWER as DISTRACTION
 from .panache import POWER as PANACHE
 from .sadistic import POWER as SADISTIC
+from .juggernaut import POWER as JUGGERNAUT
 
 POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
                                     COMBUST, DISTRACTION, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM, FREE_ATTACK, FREE_CARD,
-                                    INVINCIBLE_PLAYER, INFINITE_BLADES,
+                                    INVINCIBLE_PLAYER, INFINITE_BLADES, JUGGERNAUT,
                                     LOOP, METALLICIZE_2, ONE_TURN_RETAIN_CARDS, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS, SADISTIC,
                                     PANACHE,
