@@ -89,6 +89,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.REFRESH_ECHO_FORM)
                                    else int(Resource.PLAYER_BLOCK)
                                    if effect.type == EffectType.GAIN_BLOCK_RETENTION
+                                   else int(Resource.PLAYER_STRENGTH)
+                                   if effect.type == EffectType.GAIN_NEXT_ATTACK_STRENGTH
                                    else int(Resource.HAND_CARDS)
                                    if effect.type in (EffectType.DRAW_TO_HAND_SIZE,
                                                       EffectType.DISCARD_HAND_AND_DRAW,
@@ -162,6 +164,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    EffectType.GAIN_TEMP_RETAIN_ALL)
                                   else int(Trigger.TURN_START)
                                   if effect.type == EffectType.GAIN_BLOCK_RETENTION
+                                  else int(Trigger.ATTACK_CARD_PLAYED)
+                                  if effect.type == EffectType.GAIN_NEXT_ATTACK_STRENGTH
                                   else int(Trigger.ENEMY_HIT_SURVIVE)
                                   if effect.type == EffectType.GAIN_CURL_UP
                                   else int(Trigger.ENEMY_TURN_END_AFTER_FIRST)

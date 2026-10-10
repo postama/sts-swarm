@@ -729,8 +729,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         gained = min(effect.amount, 8 - state.player_strength)
         state.player_strength += gained
         state.temporary_strength += gained
+    elif effect.type == EffectType.GAIN_NEXT_ATTACK_STRENGTH and effect.target == Target.SELF:
+        gained = min(effect.amount, max(0, 8 - state.player_strength))
+        state.player_strength += gained
+        state.next_attack_strength += gained
     elif effect.type == EffectType.DOUBLE_STRENGTH and effect.target == Target.SELF:
-        state.player_strength = min(8, state.player_strength * 2)
+        base_strength = state.player_strength - state.next_attack_strength
+        state.player_strength = min(8, base_strength * 2 + state.next_attack_strength)
     elif effect.type == EffectType.DOUBLE_BLOCK and effect.target == Target.SELF:
         state.block *= 2
     elif effect.type == EffectType.GAIN_METALLICIZE and effect.target == Target.SELF:
@@ -1239,6 +1244,21 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     if card.is_attack:
         if not weak_consumed:
             state.player_weak = max(0, state.player_weak - 1)
+        if state.next_attack_strength:
+            state.player_strength -= state.next_attack_strength
+            state.next_attack_strength = 0
+        expired = tuple(key for key, power in state.player_power_definitions.items()
+                        if any(effect.type == EffectType.GAIN_NEXT_ATTACK_STRENGTH
+                               for effect in power.stack_effects))
+        for key in expired:
+            state.power_stacks.pop(key, None)
+            state.player_power_definitions.pop(key, None)
+        if expired:
+            state.active_powers = [source for source in state.active_powers
+                                   if not any(effect.type == EffectType.APPLY_POWER
+                                              and effect.power is not None
+                                              and effect.power.key in expired
+                                              for effect in state.cards[source].effects)]
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
 

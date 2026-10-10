@@ -117,6 +117,7 @@ class EffectType(IntEnum):
     GAIN_TEMP_RETAIN_ALL = 108
     EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY = 109
     GAIN_BLOCK_RETENTION = 110
+    GAIN_NEXT_ATTACK_STRENGTH = 111
 
 
 class Target(IntEnum):
@@ -169,6 +170,7 @@ class Trigger(IntEnum):
     PLAYER_NORMAL_ATTACK = 34
     DRAW_PILE_SHUFFLED = 35
     POWER_ACTIVATE = 36
+    ATTACK_CARD_PLAYED = 37
 
 
 class Resource(IntEnum):
@@ -197,6 +199,7 @@ class Resource(IntEnum):
     POWERS_PLAYED_THIS_COMBAT = 23
     CARD_COST = 24
     PLAYER_BLOCK = 25
+    PLAYER_STRENGTH = 26
 
 
 class CardTag(IntEnum):
@@ -289,6 +292,9 @@ class Effect:
         if (self.type == EffectType.GAIN_BLOCK_RETENTION
                 and (self.target != Target.SELF or self.amount == 0)):
             raise ValueError("Block retention requires a positive self-targeted duration")
+        if (self.type == EffectType.GAIN_NEXT_ATTACK_STRENGTH
+                and (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("next-Attack Strength requires a positive self-targeted amount")
         if (self.bonus_if_shivs < 0 or
                 (self.bonus_if_shivs and
                  (self.type != EffectType.DEAL_DAMAGE or
