@@ -119,6 +119,7 @@ class EffectType(IntEnum):
     GAIN_BLOCK_RETENTION = 110
     GAIN_NEXT_ATTACK_STRENGTH = 111
     DEAL_DAMAGE_EQUAL_HAND_SIZE = 112
+    GAIN_BLOCK_PER_ATTACKING_ENEMY = 113
 
 
 class Target(IntEnum):
@@ -202,6 +203,7 @@ class Resource(IntEnum):
     PLAYER_BLOCK = 25
     PLAYER_STRENGTH = 26
     PLAYER_GOLD = 27
+    ENEMIES_ATTACKING = 28
 
 
 class CardTag(IntEnum):
@@ -275,6 +277,9 @@ class Effect:
         if (self.type == EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE
                 and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
             raise ValueError("hand-size damage requires an enemy target")
+        if (self.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY
+                and self.target != Target.SELF):
+            raise ValueError("attacking-enemy Block requires a self target")
         if (min(self.bonus_per_enemy_weak, self.bonus_per_enemy_poison) < 0 or
                 ((self.bonus_per_enemy_weak or self.bonus_per_enemy_poison)
                  and (self.type != EffectType.DEAL_DAMAGE or
