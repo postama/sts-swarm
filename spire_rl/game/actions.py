@@ -34,6 +34,11 @@ class PutHandCardOnDrawTop:
 
 
 @dataclass(frozen=True, slots=True)
+class ChooseDrawPileCards:
+    draw_indices: tuple[int, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class EndTurn:
     orb_choices: tuple[int, ...] = ()
 
@@ -99,6 +104,7 @@ class DeclineTwoDieCopy:
 
 
 Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDrawTop |
+          ChooseDrawPileCards |
           ChooseRetainCards |
           UsePotion | UseRelic | UsePower | UseShiv |
           DiscardExcessShiv | EndTurn | LockDieRoll |

@@ -110,6 +110,8 @@ class EffectType(IntEnum):
     GAIN_CHOSEN_RETAIN = 101
     DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT = 102
     MOVE_CHOSEN_HAND_TO_DRAW_TOP = 103
+    SEARCH_DRAW_TO_HAND = 104
+    SHUFFLE_DRAW_PILE = 105
 
 
 class Target(IntEnum):
@@ -354,6 +356,12 @@ class Effect:
         if (self.type == EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("hand-to-draw transfer requires one self-targeted card")
+        if (self.type == EffectType.SEARCH_DRAW_TO_HAND
+                and (self.target != Target.SELF or self.amount == 0)):
+            raise ValueError("draw-pile search requires a positive self-targeted count")
+        if (self.type == EffectType.SHUFFLE_DRAW_PILE
+                and (self.target != Target.SELF or self.amount != 0)):
+            raise ValueError("draw-pile shuffle requires zero amount and self target")
         if (self.requires_nonempty_hand_before_effects
                 and self.type != EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP):
             raise ValueError("initial hand condition requires hand-to-draw transfer")

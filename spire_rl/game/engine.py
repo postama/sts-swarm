@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, product
 
-from .actions import (Action, ChooseRetainCards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
+from .actions import (Action, ChooseDrawPileCards, ChooseRetainCards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, PutHandCardOnDrawTop, ReplayCard, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv)
@@ -458,6 +458,19 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.energy *= effect.amount
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
+    elif effect.type == EffectType.SEARCH_DRAW_TO_HAND and effect.target == Target.SELF:
+        if state.pending_draw_search_count:
+            raise ValueError("draw-pile search choice is already pending")
+        if len(state.draw_pile) <= effect.amount:
+            state.hand.extend(state.draw_pile)
+            state.draw_pile.clear()
+        else:
+            state.pending_draw_search_count = effect.amount
+    elif effect.type == EffectType.SHUFFLE_DRAW_PILE and effect.target == Target.SELF:
+        if state.pending_draw_search_count:
+            state.pending_draw_shuffle = True
+        else:
+            _shuffle_draw_pile(state)
     elif effect.type == EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP and effect.target == Target.SELF:
         if state.hand:
             state.pending_hand_to_draw_top += 1
@@ -777,6 +790,11 @@ def _exhaust_card(state: GameState, key: str) -> None:
     _trigger(state, Trigger.CARD_EXHAUST)
 
 
+def _shuffle_draw_pile(state: GameState) -> None:
+    state.rng.shuffle(state.draw_pile)
+    _trigger(state, Trigger.DRAW_PILE_SHUFFLED)
+
+
 def _draw(state: GameState, count: int) -> tuple[str, ...]:
     if state.no_draw:
         return ()
@@ -787,8 +805,7 @@ def _draw(state: GameState, count: int) -> tuple[str, ...]:
                 break
             state.draw_pile = state.discard_pile
             state.discard_pile = []
-            state.rng.shuffle(state.draw_pile)
-            _trigger(state, Trigger.DRAW_PILE_SHUFFLED)
+            _shuffle_draw_pile(state)
             if state.terminal:
                 break
         key = state.draw_pile.pop()
@@ -953,6 +970,10 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                      combinations(range(len(state.hand)), state.pending_discard_count))
     if state.pending_hand_to_draw_top:
         return tuple(PutHandCardOnDrawTop(index) for index in range(len(state.hand)))
+    if state.pending_draw_search_count:
+        return tuple(ChooseDrawPileCards(indices) for indices in
+                     combinations(range(len(state.draw_pile)),
+                                  state.pending_draw_search_count))
     if state.pending_skill_replay is not None:
         card = state.cards[state.pending_skill_replay]
         energy = state.pending_skill_x_energy
@@ -1296,6 +1317,15 @@ def step(state: GameState, action: Action) -> GameState:
     elif isinstance(action, PutHandCardOnDrawTop):
         result.draw_pile.append(_pop_hand(result, action.hand_index))
         result.pending_hand_to_draw_top -= 1
+    elif isinstance(action, ChooseDrawPileCards):
+        selected = tuple(result.draw_pile[index] for index in action.draw_indices)
+        for index in reversed(action.draw_indices):
+            result.draw_pile.pop(index)
+        result.hand.extend(selected)
+        result.pending_draw_search_count = 0
+        if result.pending_draw_shuffle:
+            result.pending_draw_shuffle = False
+            _shuffle_draw_pile(result)
     elif isinstance(action, LockDieRoll):
         result.die_roll_locked = True
         if result.enemy_roll != result.initial_die_roll:
