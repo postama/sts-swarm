@@ -726,10 +726,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         raise ValueError(f"unsupported effect and target: {effect}")
 
 
-def _trigger(state: GameState, trigger: Trigger) -> None:
+def _trigger(state: GameState, trigger: Trigger, *,
+             drawn_card: CardDefinition | None = None) -> None:
     for relic in state.relics:
         for triggered in relic.triggered_effects:
             if (triggered.trigger == trigger
+                    and (triggered.drawn_card_kind is None or
+                         (drawn_card is not None and
+                          drawn_card.kind == triggered.drawn_card_kind))
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
@@ -746,6 +750,9 @@ def _trigger(state: GameState, trigger: Trigger) -> None:
             continue
         for triggered in power.triggered_effects:
             if (triggered.trigger == trigger
+                    and (triggered.drawn_card_kind is None or
+                         (drawn_card is not None and
+                          drawn_card.kind == triggered.drawn_card_kind))
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
@@ -766,6 +773,9 @@ def _trigger(state: GameState, trigger: Trigger) -> None:
             continue
         for triggered in power.triggered_effects:
             if (triggered.trigger == trigger
+                    and (triggered.drawn_card_kind is None or
+                         (drawn_card is not None and
+                          drawn_card.kind == triggered.drawn_card_kind))
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
                           state.rng.random() < triggered.probability))):
@@ -821,6 +831,7 @@ def _draw(state: GameState, count: int) -> tuple[str, ...]:
         card = state.cards[key]
         for effect in card.on_draw_effects:
             _resolve(state, effect, card=card)
+        _trigger(state, Trigger.CARD_DRAW, drawn_card=card)
     return tuple(drawn)
 
 
