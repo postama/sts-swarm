@@ -209,6 +209,7 @@ class Resource(IntEnum):
 
 class CardTag(IntEnum):
     STARTER_STRIKE = 1
+    CLAW_2 = 2
 
 
 class CardKind(IntEnum):
