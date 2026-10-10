@@ -675,12 +675,14 @@ class PowerDefinition:
     auto_activate_at_end_turn: bool = False
     active_scales_with_stacks: bool = False
     expires_after_end_turn: bool = False
+    free_skills: bool = False
+    exhaust_skills_on_play: bool = False
 
     def __post_init__(self) -> None:
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
             raise ValueError("source-card exhaustion requires HP-loss prevention")
         if not (self.stack_effects or self.triggered_effects or self.prevent_hp_loss
-                or self.active_effects):
+                or self.active_effects or self.free_skills or self.exhaust_skills_on_play):
             raise ValueError("power must define stack behavior or triggers")
         if bool(self.active_effects) != bool(self.active_uses_per_turn):
             raise ValueError("active effects require a per-turn use limit")

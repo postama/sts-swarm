@@ -109,6 +109,7 @@ class GameState:
     zero_cost_attack_damage_bonus: int = 0
     current_play_cost: int | None = None
     trigger_uses_this_turn: dict[tuple[str, str | int, int], int] = field(default_factory=dict)
+    pending_skill_exhaust_due_to_power: bool = False
 
     @property
     def terminal(self) -> bool:
@@ -199,4 +200,5 @@ class GameState:
             self.zero_cost_attack_damage_bonus,
             self.current_play_cost,
             self.trigger_uses_this_turn.copy(),
+            self.pending_skill_exhaust_due_to_power,
         )

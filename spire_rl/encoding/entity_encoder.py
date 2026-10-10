@@ -257,6 +257,13 @@ def _orb_tokens(orb: OrbDefinition) -> tuple[MechanicToken, ...]:
 
 def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
     tokens = [MechanicToken(1), MechanicToken(2, entity_type=6)]
+    if power.free_skills:
+        tokens.append(MechanicToken(62, card_kind=int(CardKind.SKILL),
+                                    resource=int(Resource.ENERGY)))
+    if power.exhaust_skills_on_play:
+        tokens.append(MechanicToken(63, card_kind=int(CardKind.SKILL),
+                                    trigger=int(Trigger.SKILL_CARD_PLAYED),
+                                    resource=int(Resource.EXHAUST_PILE_CARDS)))
     if power.prevent_hp_loss:
         tokens.append(MechanicToken(43, resource=int(Resource.PLAYER_HP),
                                     amount=math.log1p(1)))
@@ -543,7 +550,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(62, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(64, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
