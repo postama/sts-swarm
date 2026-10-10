@@ -10,6 +10,7 @@ from .loop import POWER as LOOP
 from .orb_end_of_turn import POWER as ORB_END_OF_TURN
 from .orb_evoke import POWER as ORB_EVOKE
 from .static_discharge import POWER as STATIC_DISCHARGE
+from .temporary_retain_cards import POWER as TEMPORARY_RETAIN_CARDS
 from .curl_up import POWER as CURL_UP
 from .berserk import POWER as BERSERK
 from .burst import POWER as BURST
@@ -35,6 +36,6 @@ POWERS: dict[str, PowerDefinition] = {
                                     INVINCIBLE_PLAYER, INFINITE_BLADES,
                                     LOOP, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS,
-                                    STATIC_DISCHARGE, STORM, TRIGGER_ANY_DIE_ABILITY,
+                                    STATIC_DISCHARGE, STORM, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
                                     TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK)
 }
