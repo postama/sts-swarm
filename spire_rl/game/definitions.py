@@ -260,6 +260,8 @@ class Effect:
     bonus_if_enemy_poisoned: int = 0
     bonus_on_first_turn: int = 0
     requires_enemy_dead: bool = False
+    requires_previous_damage_kill: bool = False
+    excludes_minion: bool = False
     extra_skill_hits: int = 0
     min_shivs: int = 0
     bonus_if_shivs: int = 0
@@ -375,6 +377,12 @@ class Effect:
             raise ValueError("maximum Attacks in hand must be nonnegative")
         if self.requires_enemy_dead and self.type != EffectType.GAIN_ENERGY:
             raise ValueError("enemy defeat condition requires an Energy gain")
+        if self.requires_previous_damage_kill and (
+                self.type not in (EffectType.GAIN_ENERGY, EffectType.GAIN_STRENGTH)
+                or self.target != Target.SELF):
+            raise ValueError("damage kill reward requires self Energy or Strength gain")
+        if self.excludes_minion and not self.requires_previous_damage_kill:
+            raise ValueError("Minion exclusion requires damage kill reward")
         if self.type == EffectType.SET_HP_LOSS_CAP and (self.target != Target.SELF or self.amount == 0):
             raise ValueError("HP-loss cap requires a positive self-targeted amount")
         if self.type == EffectType.CLEAR_HP_LOSS_CAP and (self.target != Target.SELF or self.amount != 0):
@@ -681,12 +689,14 @@ class PowerDefinition:
     expires_after_end_turn: bool = False
     free_skills: bool = False
     exhaust_skills_on_play: bool = False
+    is_minion: bool = False
 
     def __post_init__(self) -> None:
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
             raise ValueError("source-card exhaustion requires HP-loss prevention")
         if not (self.stack_effects or self.triggered_effects or self.prevent_hp_loss
-                or self.active_effects or self.free_skills or self.exhaust_skills_on_play):
+                or self.active_effects or self.free_skills or self.exhaust_skills_on_play
+                or self.is_minion):
             raise ValueError("power must define stack behavior or triggers")
         if bool(self.active_effects) != bool(self.active_uses_per_turn):
             raise ValueError("active effects require a per-turn use limit")

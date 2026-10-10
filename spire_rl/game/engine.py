@@ -202,6 +202,11 @@ def _gain_player_block(state: GameState, amount: int) -> None:
     _trigger(state, Trigger.PLAYER_BLOCK_GAINED, trigger_amount=amount)
 
 
+def _enemy_is_minion(state: GameState) -> bool:
+    return any(state.enemy_power_stacks.get(key, 0) > 0 and power.is_minion
+               for key, power in state.enemy_power_definitions.items())
+
+
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
              was_retained_last_turn: bool = False,
@@ -210,12 +215,17 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              chosen_discard_index: int | None = None,
              snapshot_amount: int | None = None,
              fixed_damage: int | None = None,
-             hand_was_nonempty_before_effects: bool | None = None) -> None:
+             hand_was_nonempty_before_effects: bool | None = None,
+             previous_effect_killed_enemy: bool = False) -> bool | None:
     if state.shivs < effect.min_shivs:
         return
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
         return
     if effect.requires_enemy_dead and state.enemy_hp > 0:
+        return
+    if effect.requires_previous_damage_kill and not previous_effect_killed_enemy:
+        return
+    if effect.excludes_minion and _enemy_is_minion(state):
         return
     if effect.requires_retained_last_turn and not was_retained_last_turn:
         return
@@ -311,11 +321,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                           EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                           EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
+        enemy_hp_before = state.enemy_hp
         damage = (fixed_damage if fixed_damage is not None else
                   _outgoing_damage(state, effect, attack=attack, card=card))
         lost_hp = max(0, damage - state.enemy_block)
         state.enemy_block = max(0, state.enemy_block - damage)
         state.enemy_hp = max(0, state.enemy_hp - lost_hp)
+        killed_by_damage = enemy_hp_before > 0 and state.enemy_hp == 0
         if attack and effect.damage_kind == DamageKind.NORMAL:
             _trigger(state, Trigger.PLAYER_NORMAL_ATTACK)
         if 0 < lost_hp < state.enemy_hp + lost_hp and state.enemy_curl_up:
@@ -324,6 +336,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if state.enemy_curl_up_power_key is not None:
                 state.enemy_power_stacks.pop(state.enemy_curl_up_power_key, None)
                 state.enemy_curl_up_power_key = None
+        return killed_by_damage
     elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
         incoming = effect.amount
         if attack:
@@ -1329,6 +1342,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             )
     vulnerable_used = False
     weak_consumed = False
+    previous_effect_killed_enemy = False
     for index, effect in enumerate(card.effects):
         if effect.type == EffectType.THROW_ALL_SHIVS and card.is_attack:
             if vulnerable_used:
@@ -1347,13 +1361,15 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                 and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                 and state.enemy_vulnerable):
             vulnerable_used = True
-        _resolve(state, effect, attack=card.is_attack, card_effect=True, card=card,
-                 was_retained_last_turn=was_retained_last_turn,
-                 orb_index=action.orb_index, x_energy=action.x_energy,
-                 chosen_hand_indices=action.hand_indices,
-                 chosen_discard_index=action.discard_index,
-                 snapshot_amount=snapshots.get(index),
-                 hand_was_nonempty_before_effects=hand_was_nonempty_before_effects)
+        previous_effect_killed_enemy = bool(_resolve(
+            state, effect, attack=card.is_attack, card_effect=True, card=card,
+            was_retained_last_turn=was_retained_last_turn,
+            orb_index=action.orb_index, x_energy=action.x_energy,
+            chosen_hand_indices=action.hand_indices,
+            chosen_discard_index=action.discard_index,
+            snapshot_amount=snapshots.get(index),
+            hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
+            previous_effect_killed_enemy=previous_effect_killed_enemy))
     if vulnerable_used:
         state.enemy_vulnerable -= 1
     if card.is_attack:

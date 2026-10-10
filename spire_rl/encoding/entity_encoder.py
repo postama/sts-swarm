@@ -71,7 +71,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.HAND_CARDS)
                                    if effect.type == EffectType.MAKE_CURRENT_HAND_FREE
                                    else int(Resource.ENEMY_HP)
-                                   if effect.requires_enemy_dead
+                                   if effect.requires_enemy_dead or effect.requires_previous_damage_kill
                                    else int(Resource.ENERGY)
                                    if effect.type in (EffectType.GAIN_ENERGY,
                                                       EffectType.MULTIPLY_ENERGY,
@@ -229,7 +229,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          enemy_roll_condition=int(effect.max_enemy_roll is not None
                                                   or effect.min_enemy_roll is not None),
                          attacks_in_hand_condition=int(effect.max_attacks_in_hand is not None),
-                         enemy_defeat_condition=int(effect.requires_enemy_dead),
+                         enemy_defeat_condition=int(effect.requires_enemy_dead or
+                                                    effect.requires_previous_damage_kill),
                          retained_last_turn_condition=int(effect.requires_retained_last_turn),
                          moved_card_cost_zero=int(effect.make_moved_card_free),
                          min_chosen_cards=math.log1p(effect.min_chosen_cards),
@@ -266,6 +267,8 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
         tokens.append(MechanicToken(63, card_kind=int(CardKind.SKILL),
                                     trigger=int(Trigger.SKILL_CARD_PLAYED),
                                     resource=int(Resource.EXHAUST_PILE_CARDS)))
+    if power.is_minion:
+        tokens.append(MechanicToken(66, target=int(Target.ENEMY)))
     if power.prevent_hp_loss:
         tokens.append(MechanicToken(43, resource=int(Resource.PLAYER_HP),
                                     amount=math.log1p(1)))
@@ -316,6 +319,10 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
 
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens = [_effect_token(effect)]
+    if effect.requires_previous_damage_kill:
+        tokens.append(MechanicToken(64, resource=int(Resource.ENEMY_HP)))
+    if effect.excludes_minion:
+        tokens.append(MechanicToken(65, target=int(Target.ENEMY)))
     if effect.type == EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY:
         tokens.append(MechanicToken(56, resource=int(Resource.CARD_COST),
                                     amount=math.log1p(1)))
@@ -552,7 +559,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(64, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(67, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
