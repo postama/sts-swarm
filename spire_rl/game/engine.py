@@ -1558,6 +1558,7 @@ def step(state: GameState, action: Action) -> GameState:
         if result.enemy_poison:
             result.enemy_hp = max(0, result.enemy_hp - result.enemy_poison)
         result.block += result.player_metallicize
+        _trigger(result, Trigger.END_TURN_BEFORE_CARDS)
         for key in result.hand:
             for effect in result.cards[key].end_turn_effects:
                 _resolve(result, effect)

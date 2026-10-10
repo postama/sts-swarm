@@ -174,6 +174,7 @@ class Trigger(IntEnum):
     DRAW_PILE_SHUFFLED = 35
     POWER_ACTIVATE = 36
     ATTACK_CARD_PLAYED = 37
+    END_TURN_BEFORE_CARDS = 38
 
 
 class Resource(IntEnum):
