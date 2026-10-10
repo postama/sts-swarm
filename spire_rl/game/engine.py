@@ -1011,8 +1011,9 @@ def _start_turn(state: GameState) -> None:
         _trigger(state, Trigger.FIRST_TURN_START)
     _draw(state, state.hand_size + state.extra_draw_per_turn)
     _trigger(state, Trigger.TURN_START_AFTER_DRAW)
-    state.enemy_poison = min(30, state.enemy_poison + state.noxious_fumes_single
-                             + state.noxious_fumes_area)
+    fumes_poison = state.noxious_fumes_single + state.noxious_fumes_area
+    if fumes_poison:
+        _resolve(state, Effect(EffectType.APPLY_POISON, fumes_poison, Target.ENEMY))
     _choose_enemy_move(state)
     state.initial_die_roll = state.enemy_roll
     state.die_roll_locked = not any(
