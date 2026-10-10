@@ -211,6 +211,7 @@ class Resource(IntEnum):
     PLAYER_GOLD = 27
     ENEMIES_ATTACKING = 28
     ENEMY_DEBUFF_TOKENS = 29
+    TRIGGER_USES_THIS_TURN = 30
 
 
 class CardTag(IntEnum):
@@ -625,6 +626,7 @@ class TriggeredEffect:
     defer_to_action_end: bool = False
     drawn_card_kinds: tuple[CardKind, ...] = ()
     scale_with_trigger_amount: bool = False
+    max_triggers_per_turn: int | None = None
 
     def __post_init__(self) -> None:
         if not 0 <= self.probability <= 1:
@@ -636,6 +638,8 @@ class TriggeredEffect:
         if (self.scale_with_trigger_amount
                 and self.trigger != Trigger.ENEMY_DEBUFF_TOKENS_APPLIED):
             raise ValueError("trigger amount scaling requires enemy debuff tokens")
+        if self.max_triggers_per_turn is not None and self.max_triggers_per_turn <= 0:
+            raise ValueError("per-turn trigger limit must be positive")
         object.__setattr__(self, "drawn_card_kinds", tuple(sorted(self.drawn_card_kinds)))
 
 

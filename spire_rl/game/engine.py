@@ -810,16 +810,23 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
 def _trigger(state: GameState, trigger: Trigger, *,
              drawn_card: CardDefinition | None = None,
              trigger_amount: int = 1) -> None:
-    for relic in state.relics:
-        for triggered in relic.triggered_effects:
+    for relic_index, relic in enumerate(state.relics):
+        for trigger_index, triggered in enumerate(relic.triggered_effects):
+            usage_key = ("relic", relic_index, trigger_index)
             if (triggered.trigger == trigger
+                    and (triggered.max_triggers_per_turn is None or
+                         state.trigger_uses_this_turn.get(usage_key, 0)
+                         < triggered.max_triggers_per_turn)
                     and (not triggered.drawn_card_kinds or
                          (drawn_card is not None and
                           drawn_card.kind in triggered.drawn_card_kinds))
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
-                          state.rng.random() < triggered.probability))):
+                         state.rng.random() < triggered.probability))):
+                if triggered.max_triggers_per_turn is not None:
+                    state.trigger_uses_this_turn[usage_key] = (
+                        state.trigger_uses_this_turn.get(usage_key, 0) + 1)
                 for effect in triggered.effects:
                     resolved = (replace(effect, amount=effect.amount * trigger_amount)
                                 if triggered.scale_with_trigger_amount else effect)
@@ -832,15 +839,22 @@ def _trigger(state: GameState, trigger: Trigger, *,
         stacks = state.power_stacks.get(key, 0)
         if not stacks:
             continue
-        for triggered in power.triggered_effects:
+        for trigger_index, triggered in enumerate(power.triggered_effects):
+            usage_key = ("player_power", key, trigger_index)
             if (triggered.trigger == trigger
+                    and (triggered.max_triggers_per_turn is None or
+                         state.trigger_uses_this_turn.get(usage_key, 0)
+                         < triggered.max_triggers_per_turn)
                     and (not triggered.drawn_card_kinds or
                          (drawn_card is not None and
                           drawn_card.kind in triggered.drawn_card_kinds))
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
-                          state.rng.random() < triggered.probability))):
+                         state.rng.random() < triggered.probability))):
+                if triggered.max_triggers_per_turn is not None:
+                    state.trigger_uses_this_turn[usage_key] = (
+                        state.trigger_uses_this_turn.get(usage_key, 0) + 1)
                 for effect in triggered.effects:
                     amount = effect.amount
                     if triggered.scale_with_power_stacks:
@@ -867,14 +881,21 @@ def _trigger(state: GameState, trigger: Trigger, *,
         stacks = state.enemy_power_stacks.get(key, 0)
         if not stacks:
             continue
-        for triggered in power.triggered_effects:
+        for trigger_index, triggered in enumerate(power.triggered_effects):
+            usage_key = ("enemy_power", key, trigger_index)
             if (triggered.trigger == trigger
+                    and (triggered.max_triggers_per_turn is None or
+                         state.trigger_uses_this_turn.get(usage_key, 0)
+                         < triggered.max_triggers_per_turn)
                     and (not triggered.drawn_card_kinds or
                          (drawn_card is not None and
                           drawn_card.kind in triggered.drawn_card_kinds))
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
-                          state.rng.random() < triggered.probability))):
+                         state.rng.random() < triggered.probability))):
+                if triggered.max_triggers_per_turn is not None:
+                    state.trigger_uses_this_turn[usage_key] = (
+                        state.trigger_uses_this_turn.get(usage_key, 0) + 1)
                 for effect in triggered.effects:
                     amount = effect.amount
                     if triggered.scale_with_power_stacks:
@@ -1000,6 +1021,7 @@ def _start_turn(state: GameState) -> None:
     state.attacks_played_this_turn = 0
     state.cards_discarded_this_turn = 0
     state.power_uses_this_turn.clear()
+    state.trigger_uses_this_turn.clear()
     state.energy = state.max_energy + state.extra_energy_per_turn
     if not state.player_barricade and not state.block_retention_turns:
         state.block = 0
