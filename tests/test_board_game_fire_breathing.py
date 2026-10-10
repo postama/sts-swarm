@@ -58,3 +58,17 @@ def test_fire_breathing_powers_stack_and_encode_both_drawn_kinds():
             CardKind.STATUS, CardKind.CURSE}
         assert any(token.effect_type == EffectType.DEAL_DAMAGE
                    and token.damage_kind == DamageKind.THORNS for token in tokens)
+
+
+@pytest.mark.parametrize("curse_key", (
+    "BGAscendersBane", "BGClumsy", "BGDecay", "BGDoubt", "BGInjury",
+    "BGPain", "BGRegret", "BGShame", "BGWrithe",
+))
+def test_fire_breathing_recognizes_each_playable_curse(curse_key):
+    assert CARDS[curse_key].kind == CardKind.CURSE
+    state = new_game(deck=(), cards=CARDS, potions=(DRAW,),
+                     enemy_hp=10, enemy_attack=0)
+    state.hand = [FIRE_BREATHING.key]
+    state.draw_pile = [curse_key]
+    after = step(step(state, PlayCard(0)), UsePotion(0))
+    assert after.enemy_hp == 8
