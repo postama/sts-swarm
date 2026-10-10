@@ -170,7 +170,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              chosen_hand_indices: tuple[int, ...] | None = None,
              chosen_discard_index: int | None = None,
              snapshot_amount: int | None = None,
-             fixed_damage: int | None = None) -> None:
+             fixed_damage: int | None = None,
+             hand_was_nonempty_before_effects: bool | None = None) -> None:
     if state.shivs < effect.min_shivs:
         return
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
@@ -178,6 +179,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if effect.requires_enemy_dead and state.enemy_hp > 0:
         return
     if effect.requires_retained_last_turn and not was_retained_last_turn:
+        return
+    if (effect.requires_nonempty_hand_before_effects
+            and not (len(state.hand) > 0 if hand_was_nonempty_before_effects is None
+                     else hand_was_nonempty_before_effects)):
         return
     if (effect.max_attacks_in_hand is not None
             and sum(state.cards[key].is_attack for key in state.hand)
@@ -1111,6 +1116,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     if card.power:
         state.powers_played_this_combat += 1
         _trigger(state, Trigger.POWER_CARD_PLAYED)
+    hand_was_nonempty_before_effects = bool(state.hand)
     snapshots = {}
     for index, effect in enumerate(card.effects):
         if effect.snapshot_before_effects:
@@ -1144,7 +1150,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                  orb_index=action.orb_index, x_energy=action.x_energy,
                  chosen_hand_indices=action.hand_indices,
                  chosen_discard_index=action.discard_index,
-                 snapshot_amount=snapshots.get(index))
+                 snapshot_amount=snapshots.get(index),
+                 hand_was_nonempty_before_effects=hand_was_nonempty_before_effects)
     if vulnerable_used:
         state.enemy_vulnerable -= 1
     if card.is_attack:

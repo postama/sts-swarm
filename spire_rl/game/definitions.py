@@ -240,6 +240,7 @@ class Effect:
     bonus_per_enemy_poison: int = 0
     requires_retained_last_turn: bool = False
     make_moved_card_free: bool = False
+    requires_nonempty_hand_before_effects: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -353,6 +354,9 @@ class Effect:
         if (self.type == EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("hand-to-draw transfer requires one self-targeted card")
+        if (self.requires_nonempty_hand_before_effects
+                and self.type != EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP):
+            raise ValueError("initial hand condition requires hand-to-draw transfer")
         if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_HAND
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("chosen discard-to-hand transfer requires one self-targeted card")
