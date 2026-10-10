@@ -32,11 +32,12 @@ from .one_turn_retain_cards import POWER as ONE_TURN_RETAIN_CARDS
 from .anger import POWER as ANGER
 from .after_image import POWER as AFTER_IMAGE
 from .painful_stabs import POWER as PAINFUL_STABS
+from .free_card import POWER as FREE_CARD
 from .panache import POWER as PANACHE
 
 POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
-                                    COMBUST, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM,
+                                    COMBUST, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM, FREE_CARD,
                                     INVINCIBLE_PLAYER, INFINITE_BLADES,
                                     LOOP, METALLICIZE_2, ONE_TURN_RETAIN_CARDS, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS,
