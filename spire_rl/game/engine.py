@@ -725,17 +725,33 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 _effective_card_cost(state, state.cards[state.discard_pile[-1]]) == effect.amount):
             state.hand.append(state.discard_pile.pop())
     elif effect.type == EffectType.APPLY_WEAK and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
+        before = state.enemy_weak
         state.enemy_weak = min(3, state.enemy_weak + effect.amount)
+        if state.enemy_weak > before:
+            _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
+                     trigger_amount=state.enemy_weak - before)
     elif effect.type == EffectType.APPLY_WEAK and effect.target == Target.PLAYER:
         state.player_weak = min(3, state.player_weak + effect.amount)
     elif effect.type == EffectType.APPLY_VULNERABLE and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
+        before = state.enemy_vulnerable
         state.enemy_vulnerable = min(3, state.enemy_vulnerable + effect.amount)
+        if state.enemy_vulnerable > before:
+            _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
+                     trigger_amount=state.enemy_vulnerable - before)
     elif effect.type == EffectType.APPLY_VULNERABLE and effect.target == Target.PLAYER:
         state.player_vulnerable = min(3, state.player_vulnerable + effect.amount)
     elif effect.type == EffectType.APPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
+        before = state.enemy_poison
         state.enemy_poison = min(30, state.enemy_poison + effect.amount)
+        if state.enemy_poison > before:
+            _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
+                     trigger_amount=state.enemy_poison - before)
     elif effect.type == EffectType.MULTIPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
+        before = state.enemy_poison
         state.enemy_poison = min(30, state.enemy_poison * effect.amount)
+        if state.enemy_poison > before:
+            _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
+                     trigger_amount=state.enemy_poison - before)
     elif effect.type == EffectType.GAIN_NOXIOUS_FUMES and effect.target == Target.ENEMY:
         state.noxious_fumes_single += effect.amount
     elif effect.type == EffectType.GAIN_NOXIOUS_FUMES and effect.target == Target.ALL_ENEMIES:
@@ -792,7 +808,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
 
 
 def _trigger(state: GameState, trigger: Trigger, *,
-             drawn_card: CardDefinition | None = None) -> None:
+             drawn_card: CardDefinition | None = None,
+             trigger_amount: int = 1) -> None:
     for relic in state.relics:
         for triggered in relic.triggered_effects:
             if (triggered.trigger == trigger
@@ -804,10 +821,12 @@ def _trigger(state: GameState, trigger: Trigger, *,
                          (triggered.probability > 0.0 and
                           state.rng.random() < triggered.probability))):
                 for effect in triggered.effects:
+                    resolved = (replace(effect, amount=effect.amount * trigger_amount)
+                                if triggered.scale_with_trigger_amount else effect)
                     if triggered.defer_to_action_end:
-                        state.deferred_effects.append((effect, triggered.requires_living_enemy))
+                        state.deferred_effects.append((resolved, triggered.requires_living_enemy))
                     else:
-                        _resolve(state, effect)
+                        _resolve(state, resolved)
 
     for key, power in tuple(state.player_power_definitions.items()):
         stacks = state.power_stacks.get(key, 0)
@@ -823,7 +842,11 @@ def _trigger(state: GameState, trigger: Trigger, *,
                          (triggered.probability > 0.0 and
                           state.rng.random() < triggered.probability))):
                 for effect in triggered.effects:
-                    amount = effect.amount * stacks if triggered.scale_with_power_stacks else effect.amount
+                    amount = effect.amount
+                    if triggered.scale_with_power_stacks:
+                        amount *= stacks
+                    if triggered.scale_with_trigger_amount:
+                        amount *= trigger_amount
                     resolved = replace(effect, amount=amount)
                     if triggered.defer_to_action_end:
                         state.deferred_effects.append((resolved, triggered.requires_living_enemy))
@@ -853,8 +876,11 @@ def _trigger(state: GameState, trigger: Trigger, *,
                          (triggered.probability > 0.0 and
                           state.rng.random() < triggered.probability))):
                 for effect in triggered.effects:
-                    amount = (effect.amount * stacks if triggered.scale_with_power_stacks
-                              else effect.amount)
+                    amount = effect.amount
+                    if triggered.scale_with_power_stacks:
+                        amount *= stacks
+                    if triggered.scale_with_trigger_amount:
+                        amount *= trigger_amount
                     resolved = replace(effect, amount=amount)
                     if triggered.defer_to_action_end:
                         state.deferred_effects.append((resolved, triggered.requires_living_enemy))

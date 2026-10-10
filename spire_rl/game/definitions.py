@@ -178,6 +178,7 @@ class Trigger(IntEnum):
     POWER_ACTIVATE = 36
     ATTACK_CARD_PLAYED = 37
     END_TURN_BEFORE_CARDS = 38
+    ENEMY_DEBUFF_TOKENS_APPLIED = 39
 
 
 class Resource(IntEnum):
@@ -209,6 +210,7 @@ class Resource(IntEnum):
     PLAYER_STRENGTH = 26
     PLAYER_GOLD = 27
     ENEMIES_ATTACKING = 28
+    ENEMY_DEBUFF_TOKENS = 29
 
 
 class CardTag(IntEnum):
@@ -622,6 +624,7 @@ class TriggeredEffect:
     requires_living_enemy: bool = False
     defer_to_action_end: bool = False
     drawn_card_kinds: tuple[CardKind, ...] = ()
+    scale_with_trigger_amount: bool = False
 
     def __post_init__(self) -> None:
         if not 0 <= self.probability <= 1:
@@ -630,6 +633,9 @@ class TriggeredEffect:
             raise ValueError("drawn-card condition requires the card-draw trigger")
         if len(set(self.drawn_card_kinds)) != len(self.drawn_card_kinds):
             raise ValueError("drawn-card kinds must be unique")
+        if (self.scale_with_trigger_amount
+                and self.trigger != Trigger.ENEMY_DEBUFF_TOKENS_APPLIED):
+            raise ValueError("trigger amount scaling requires enemy debuff tokens")
         object.__setattr__(self, "drawn_card_kinds", tuple(sorted(self.drawn_card_kinds)))
 
 
