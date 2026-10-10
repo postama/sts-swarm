@@ -105,6 +105,7 @@ class GameState:
     pending_exhaust_choice: bool = False
     block_retention_turns: int = 0
     next_attack_strength: int = 0
+    player_gold: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -191,4 +192,5 @@ class GameState:
             self.pending_exhaust_choice,
             self.block_retention_turns,
             self.next_attack_strength,
+            self.player_gold,
         )

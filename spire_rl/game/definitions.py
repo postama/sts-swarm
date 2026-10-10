@@ -201,6 +201,7 @@ class Resource(IntEnum):
     CARD_COST = 24
     PLAYER_BLOCK = 25
     PLAYER_STRENGTH = 26
+    PLAYER_GOLD = 27
 
 
 class CardTag(IntEnum):
@@ -255,10 +256,19 @@ class Effect:
     requires_retained_last_turn: bool = False
     make_moved_card_free: bool = False
     requires_nonempty_hand_before_effects: bool = False
+    min_player_gold: int | None = None
+    bonus_if_player_gold: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if ((self.min_player_gold is None) != (self.bonus_if_player_gold == 0)
+                or (self.min_player_gold is not None and self.min_player_gold < 0)
+                or self.bonus_if_player_gold < 0
+                or (self.min_player_gold is not None and
+                    (self.type != EffectType.DEAL_DAMAGE or
+                     self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
+            raise ValueError("Gold damage bonus requires a threshold and enemy damage")
         if (self.type == EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT
                 and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
             raise ValueError("intent-hit damage requires an enemy target")

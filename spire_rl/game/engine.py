@@ -131,6 +131,8 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
         damage += effect.bonus_if_last_discard_cost_zero
     damage += effect.bonus_per_strike_in_hand * sum(state.cards[key].strike for key in state.hand)
     damage += effect.bonus_per_power_played * state.powers_played_this_combat
+    if effect.min_player_gold is not None and state.player_gold >= effect.min_player_gold:
+        damage += effect.bonus_if_player_gold
     if state.enemy_poison > 0:
         damage += effect.bonus_if_enemy_poisoned
     damage += effect.bonus_per_enemy_weak * state.enemy_weak
@@ -979,6 +981,7 @@ def new_game(
     player_max_hp: int | None = None,
     potions: tuple[PotionDefinition, ...] = (),
     orb_slots: int = 3,
+    player_gold: int = 0,
 ) -> GameState:
     if enemy is not None:
         enemy_hp, enemy_attack = enemy.hp, enemy.attack
@@ -988,13 +991,14 @@ def new_game(
     if any(key not in definitions for key in deck):
         raise ValueError("deck contains undefined card")
     if (min(player_hp, enemy_hp, max_energy, hand_size) <= 0
-            or enemy_attack < 0 or player_max_hp < player_hp or orb_slots < 0):
+            or enemy_attack < 0 or player_max_hp < player_hp or orb_slots < 0
+            or player_gold < 0):
         raise ValueError("invalid initial game values")
     state = GameState(player_hp, player_max_hp, enemy_hp, enemy_hp, enemy_attack,
                       max_energy, max_energy, 0, 0, [], list(deck), [],
                       definitions, relics, enemy, RNG(seed), hand_size,
                       potions=list(potions), orb_slots=orb_slots,
-                      relic_uses=[0] * len(relics))
+                      relic_uses=[0] * len(relics), player_gold=player_gold)
     if enemy is not None:
         for effect in enemy.prebattle_effects:
             _resolve(state, effect)
