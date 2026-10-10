@@ -120,6 +120,8 @@ def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
 def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
                      card: CardDefinition | None) -> int:
     damage = (state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else
+              len(state.hand) + effect.amount
+              if effect.type == EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE else
               len(state.exhaust_pile) + effect.amount
               if effect.type == EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE else effect.amount)
     if state.enemy_hp == state.enemy_max_hp:
@@ -270,7 +272,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 break
             _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
                                    damage_kind=effect.damage_kind))
-    elif (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+    elif (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
+                          EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                           EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         damage = (fixed_damage if fixed_damage is not None else
@@ -1223,7 +1226,9 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                 vulnerable_used = False
             state.player_weak = max(0, state.player_weak - 1)
             weak_consumed = True
-        if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+        if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE,
+                                              EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
+                                              EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                               EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                               EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                               EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,

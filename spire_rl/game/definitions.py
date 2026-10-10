@@ -118,6 +118,7 @@ class EffectType(IntEnum):
     EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY = 109
     GAIN_BLOCK_RETENTION = 110
     GAIN_NEXT_ATTACK_STRENGTH = 111
+    DEAL_DAMAGE_EQUAL_HAND_SIZE = 112
 
 
 class Target(IntEnum):
@@ -261,6 +262,9 @@ class Effect:
         if (self.type == EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT
                 and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
             raise ValueError("intent-hit damage requires an enemy target")
+        if (self.type == EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE
+                and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
+            raise ValueError("hand-size damage requires an enemy target")
         if (min(self.bonus_per_enemy_weak, self.bonus_per_enemy_poison) < 0 or
                 ((self.bonus_per_enemy_weak or self.bonus_per_enemy_poison)
                  and (self.type != EffectType.DEAL_DAMAGE or
@@ -350,7 +354,8 @@ class Effect:
                                           EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY))):
             raise ValueError("invalid minimum chosen-card count")
         if (self.damage_kind != DamageKind.NORMAL
-                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
+                                      EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                       EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                       EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                       EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
@@ -695,6 +700,7 @@ class CardDefinition:
         if self.card_kind is not None:
             return self.card_kind == CardKind.ATTACK
         return any(effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                                   EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
                                    EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                    EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                    EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,

@@ -92,7 +92,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.PLAYER_STRENGTH)
                                    if effect.type == EffectType.GAIN_NEXT_ATTACK_STRENGTH
                                    else int(Resource.HAND_CARDS)
-                                   if effect.type in (EffectType.DRAW_TO_HAND_SIZE,
+                                   if effect.type in (EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
+                                                      EffectType.DRAW_TO_HAND_SIZE,
                                                       EffectType.DISCARD_HAND_AND_DRAW,
                                                       EffectType.DISCARD_CHOSEN_HAND,
                                                       EffectType.DISCARD_ANY_HAND,
@@ -150,6 +151,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else 0),
                          damage_kind=(int(effect.damage_kind)
                                       if effect.type in (EffectType.DEAL_DAMAGE,
+                                                         EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
                                                          EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                                          EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                                          EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
