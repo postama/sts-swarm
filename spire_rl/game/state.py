@@ -100,6 +100,7 @@ class GameState:
     pending_hand_to_draw_top: int = 0
     pending_draw_search_count: int = 0
     pending_draw_shuffle: bool = False
+    pending_exhaust_choice: bool = False
 
     @property
     def terminal(self) -> bool:
@@ -181,4 +182,5 @@ class GameState:
             self.pending_hand_to_draw_top,
             self.pending_draw_search_count,
             self.pending_draw_shuffle,
+            self.pending_exhaust_choice,
         )

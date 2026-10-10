@@ -122,6 +122,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND,
                                                       EffectType.MOVE_TOP_DISCARD_IF_COST_TO_HAND,
                                                       EffectType.EXHAUST_SELF_FROM_DISCARD)
+                                   else int(Resource.EXHAUST_PILE_CARDS)
+                                   if effect.type == EffectType.RETURN_CHOSEN_EXHAUST_TO_HAND
                                    else int(Resource.CARDS_DISCARDED_THIS_TURN)
                                    if effect.type in (EffectType.GAIN_ENERGY_IF_DISCARDED_THIS_TURN,
                                                       EffectType.GAIN_BLOCK_IF_DISCARDED_THIS_TURN)
@@ -267,6 +269,8 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
                                     amount=math.log1p(1)))
     if effect.type == EffectType.SEARCH_DRAW_TO_HAND:
         tokens.append(MechanicToken(49, resource=int(Resource.HAND_CARDS)))
+    if effect.type == EffectType.RETURN_CHOSEN_EXHAUST_TO_HAND:
+        tokens.append(MechanicToken(51, resource=int(Resource.HAND_CARDS)))
     if effect.type == EffectType.DRAW_THEN_DISCARD_CHOICE:
         tokens.append(MechanicToken(42, amount=math.log1p(effect.amount),
                                     resource=int(Resource.HAND_CARDS)))
@@ -322,6 +326,8 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
             tokens.extend(_nested_effect_tokens(effect))
     if card.exhaust:
         tokens.append(MechanicToken(7))
+    if not card.recoverable_from_exhaust:
+        tokens.append(MechanicToken(50, resource=int(Resource.EXHAUST_PILE_CARDS)))
     if card.retain:
         tokens.append(MechanicToken(8))
     if card.cost_if_player_lost_hp is not None:
@@ -465,7 +471,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(50, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(52, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

@@ -39,6 +39,11 @@ class ChooseDrawPileCards:
 
 
 @dataclass(frozen=True, slots=True)
+class ChooseExhaustCard:
+    exhaust_index: int
+
+
+@dataclass(frozen=True, slots=True)
 class EndTurn:
     orb_choices: tuple[int, ...] = ()
 
@@ -105,6 +110,7 @@ class DeclineTwoDieCopy:
 
 Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDrawTop |
           ChooseDrawPileCards |
+          ChooseExhaustCard |
           ChooseRetainCards |
           UsePotion | UseRelic | UsePower | UseShiv |
           DiscardExcessShiv | EndTurn | LockDieRoll |

@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, product
 
-from .actions import (Action, ChooseDrawPileCards, ChooseRetainCards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
+from .actions import (Action, ChooseDrawPileCards, ChooseExhaustCard, ChooseRetainCards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, PutHandCardOnDrawTop, ReplayCard, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv)
@@ -648,6 +648,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if effect.make_moved_card_free:
                 state.free_hand_indices.add(len(state.hand))
             state.hand.append(state.discard_pile.pop(chosen_discard_index))
+    elif effect.type == EffectType.RETURN_CHOSEN_EXHAUST_TO_HAND and effect.target == Target.SELF:
+        eligible = [index for index, key in enumerate(state.exhaust_pile)
+                    if state.cards[key].recoverable_from_exhaust]
+        if len(eligible) == 1:
+            state.hand.append(state.exhaust_pile.pop(eligible[0]))
+        elif eligible:
+            state.pending_exhaust_choice = True
     elif effect.type == EffectType.EXHAUST_SELF_FROM_DISCARD and effect.target == Target.SELF:
         if card is None:
             raise ValueError("self exhaust requires a source card")
@@ -974,6 +981,10 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         return tuple(ChooseDrawPileCards(indices) for indices in
                      combinations(range(len(state.draw_pile)),
                                   state.pending_draw_search_count))
+    if state.pending_exhaust_choice:
+        return tuple(ChooseExhaustCard(index) for index, key
+                     in enumerate(state.exhaust_pile)
+                     if state.cards[key].recoverable_from_exhaust)
     if state.pending_skill_replay is not None:
         card = state.cards[state.pending_skill_replay]
         energy = state.pending_skill_x_energy
@@ -1326,6 +1337,9 @@ def step(state: GameState, action: Action) -> GameState:
         if result.pending_draw_shuffle:
             result.pending_draw_shuffle = False
             _shuffle_draw_pile(result)
+    elif isinstance(action, ChooseExhaustCard):
+        result.hand.append(result.exhaust_pile.pop(action.exhaust_index))
+        result.pending_exhaust_choice = False
     elif isinstance(action, LockDieRoll):
         result.die_roll_locked = True
         if result.enemy_roll != result.initial_die_roll:

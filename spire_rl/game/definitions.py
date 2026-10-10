@@ -112,6 +112,7 @@ class EffectType(IntEnum):
     MOVE_CHOSEN_HAND_TO_DRAW_TOP = 103
     SEARCH_DRAW_TO_HAND = 104
     SHUFFLE_DRAW_PILE = 105
+    RETURN_CHOSEN_EXHAUST_TO_HAND = 106
 
 
 class Target(IntEnum):
@@ -362,6 +363,9 @@ class Effect:
         if (self.type == EffectType.SHUFFLE_DRAW_PILE
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("draw-pile shuffle requires zero amount and self target")
+        if (self.type == EffectType.RETURN_CHOSEN_EXHAUST_TO_HAND
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("exhaust recovery requires one self-targeted card")
         if (self.requires_nonempty_hand_before_effects
                 and self.type != EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP):
             raise ValueError("initial hand condition requires hand-to-draw transfer")
@@ -633,6 +637,7 @@ class CardDefinition:
     requires_empty_draw_pile: bool = False
     on_manual_discard_effects: tuple[Effect, ...] = ()
     cost_if_player_lost_hp: int | None = None
+    recoverable_from_exhaust: bool = True
 
     def __post_init__(self) -> None:
         if self.cost < -1:
