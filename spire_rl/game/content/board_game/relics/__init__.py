@@ -47,6 +47,7 @@ from .the_boot import RELIC as THE_BOOT
 from .toolbox import RELIC as TOOLBOX
 from .tungsten_rod import RELIC as TUNGSTEN_ROD
 from .vajra import RELIC as VAJRA
+from .wrist_blade import RELIC as WRIST_BLADE
 
 RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (AKABEKO, ANCHOR, BAG_OF_PREPARATION, BIRD_FACED_URN,
@@ -62,5 +63,5 @@ RELICS: dict[str, RelicDefinition] = {
                                    POCKETWATCH, RED_MASK, RING_OF_THE_SERPENT, RUNIC_PYRAMID, SNAKE_RING, SNECKO_EYE,
                                    SHIVS, STRIKE_DUMMY,
                                    STONE_CALENDAR, SUNDIAL,
-                                   THE_ABACUS, THE_BOOT, TOOLBOX, TUNGSTEN_ROD, VAJRA)
+                                   THE_ABACUS, THE_BOOT, TOOLBOX, TUNGSTEN_ROD, VAJRA, WRIST_BLADE)
 }
