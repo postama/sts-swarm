@@ -50,9 +50,11 @@ def _advance_draw_discard_choices(state: GameState) -> None:
 
 
 def _effective_card_cost(state: GameState, card: CardDefinition) -> int:
-    if state.player_lost_hp_this_combat and card.cost_if_player_lost_hp is not None:
-        return card.cost_if_player_lost_hp
-    return card.cost
+    cost = (card.cost_if_player_lost_hp
+            if state.player_lost_hp_this_combat and card.cost_if_player_lost_hp is not None
+            else card.cost)
+    return max(0, cost - state.powers_played_this_combat *
+               card.cost_reduction_per_power_played) if cost >= 0 else cost
 
 
 def _orb_hit_count(state: GameState, effect: Effect) -> int:

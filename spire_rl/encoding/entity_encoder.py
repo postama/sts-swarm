@@ -343,6 +343,10 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
     if card.cost_if_player_lost_hp is not None:
         tokens.append(MechanicToken(41, resource=int(Resource.PLAYER_HP),
                                     amount=math.log1p(card.cost_if_player_lost_hp)))
+    if card.cost_reduction_per_power_played:
+        tokens.append(MechanicToken(55,
+                                    resource=int(Resource.POWERS_PLAYED_THIS_COMBAT),
+                                    amount=math.log1p(card.cost_reduction_per_power_played)))
     if card.rebound:
         tokens.append(MechanicToken(26))
     if card.attack_only_hand:
@@ -485,7 +489,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(55, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(56, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

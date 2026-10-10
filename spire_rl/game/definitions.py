@@ -192,6 +192,7 @@ class Resource(IntEnum):
     HAND_CARDS_DISCARDED = 20
     ENEMY_WEAK = 21
     ENEMY_INTENDED_HITS = 22
+    POWERS_PLAYED_THIS_COMBAT = 23
 
 
 class CardTag(IntEnum):
@@ -651,12 +652,16 @@ class CardDefinition:
     on_manual_discard_effects: tuple[Effect, ...] = ()
     cost_if_player_lost_hp: int | None = None
     recoverable_from_exhaust: bool = True
+    cost_reduction_per_power_played: int = 0
 
     def __post_init__(self) -> None:
         if self.cost < -1:
             raise ValueError("card cost must be fixed or X")
         if self.cost_if_player_lost_hp is not None and self.cost_if_player_lost_hp < 0:
             raise ValueError("conditional cost must be nonnegative")
+        if (self.cost_reduction_per_power_played < 0 or
+                (self.cost_reduction_per_power_played and self.cost == -1)):
+            raise ValueError("Power-play cost reduction requires a nonnegative fixed cost")
         if self.min_x_energy < 0 or (self.cost != -1 and self.min_x_energy):
             raise ValueError("minimum X Energy requires an X-cost card")
         if self.upgrade is not None and self.upgrade.key == self.key:
