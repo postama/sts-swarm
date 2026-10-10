@@ -788,6 +788,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                           EffectType.GRANT_NEXT_ATTACK_FREE)
           and effect.target == Target.SELF):
         pass  # The active power stack is the pending cost waiver.
+    elif effect.type == EffectType.MAKE_CURRENT_HAND_FREE and effect.target == Target.SELF:
+        state.free_hand_indices.update(range(len(state.hand)))
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.ENEMY:
         state.enemy_strength = min(8, state.enemy_strength + effect.amount)
     elif effect.type == EffectType.GAIN_TEMP_STRENGTH and effect.target == Target.SELF:

@@ -123,6 +123,7 @@ class EffectType(IntEnum):
     GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS = 114
     GRANT_NEXT_CARD_FREE = 115
     GRANT_NEXT_ATTACK_FREE = 116
+    MAKE_CURRENT_HAND_FREE = 117
 
 
 class Target(IntEnum):
@@ -274,6 +275,9 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.type == EffectType.MAKE_CURRENT_HAND_FREE
+                and (self.amount != 0 or self.target != Target.SELF)):
+            raise ValueError("current-hand cost waiver requires zero amount and self target")
         if ((self.min_player_gold is None) != (self.bonus_if_player_gold == 0)
                 or (self.min_player_gold is not None and self.min_player_gold < 0)
                 or self.bonus_if_player_gold < 0
