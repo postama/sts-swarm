@@ -2,6 +2,7 @@
 
 from ....definitions import PowerDefinition
 from .amplify import POWER as AMPLIFY
+from .akabeko import POWER as AKABEKO
 from .accuracy import POWER as ACCURACY
 from .a_thousand_cuts import POWER as A_THOUSAND_CUTS
 from .energy_up import POWER as ENERGY_UP
@@ -32,7 +33,7 @@ from .after_image import POWER as AFTER_IMAGE
 from .painful_stabs import POWER as PAINFUL_STABS
 
 POWERS: dict[str, PowerDefinition] = {
-    power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AMPLIFY, ANGER, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
+    power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
                                     COMBUST, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM,
                                     INVINCIBLE_PLAYER, INFINITE_BLADES,
                                     LOOP, ONE_TURN_RETAIN_CARDS, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
