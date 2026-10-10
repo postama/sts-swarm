@@ -14,6 +14,7 @@ from .curl_up import POWER as CURL_UP
 from .berserk import POWER as BERSERK
 from .burst import POWER as BURST
 from .buffer import POWER as BUFFER
+from .combust import POWER as COMBUST
 from .dark_embrace import POWER as DARK_EMBRACE
 from .double_attack import POWER as DOUBLE_ATTACK
 from .echo_form import POWER as ECHO_FORM
@@ -30,7 +31,7 @@ from .painful_stabs import POWER as PAINFUL_STABS
 
 POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AMPLIFY, ANGER, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
-                                    DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM,
+                                    COMBUST, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM,
                                     INVINCIBLE_PLAYER, INFINITE_BLADES,
                                     LOOP, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS,
