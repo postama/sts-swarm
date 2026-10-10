@@ -127,6 +127,7 @@ class EffectType(IntEnum):
     GRANT_NEXT_CARD_FREE = 115
     GRANT_NEXT_ATTACK_FREE = 116
     MAKE_CURRENT_HAND_FREE = 117
+    HEAL_TO_HP = 118
 
 
 class Target(IntEnum):
@@ -392,6 +393,8 @@ class Effect:
             raise ValueError("HP-loss cap requires a positive self-targeted amount")
         if self.type == EffectType.CLEAR_HP_LOSS_CAP and (self.target != Target.SELF or self.amount != 0):
             raise ValueError("HP-loss cap removal requires zero amount and self target")
+        if self.type == EffectType.HEAL_TO_HP and (self.target != Target.SELF or self.amount <= 0):
+            raise ValueError("healing to HP requires a positive self-targeted amount")
         if self.max_enemy_roll is not None and not 1 <= self.max_enemy_roll <= 6:
             raise ValueError("maximum enemy die roll must be in 1..6")
         if self.min_enemy_roll is not None and not 1 <= self.min_enemy_roll <= 6:
@@ -647,6 +650,7 @@ class TriggeredEffect:
     max_triggers_per_turn: int | None = None
     max_triggers_per_combat: int | None = None
     max_player_block_exclusive: int | None = None
+    max_player_hp_exclusive: int | None = None
 
     def __post_init__(self) -> None:
         if not 0 <= self.probability <= 1:
@@ -666,6 +670,8 @@ class TriggeredEffect:
                 self.trigger != Trigger.PLAYER_BLOCK_GAINED
                 or self.max_player_block_exclusive <= 0):
             raise ValueError("player Block limit requires Block-gain trigger")
+        if self.max_player_hp_exclusive is not None and self.max_player_hp_exclusive <= 0:
+            raise ValueError("player HP limit must be positive")
         object.__setattr__(self, "drawn_card_kinds", tuple(sorted(self.drawn_card_kinds)))
 
 

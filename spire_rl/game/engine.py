@@ -498,6 +498,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _gain_player_block(state, effect.amount)
     elif effect.type == EffectType.HEAL and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
+    elif effect.type == EffectType.HEAL_TO_HP and effect.target == Target.SELF:
+        state.player_hp = min(state.player_max_hp, max(state.player_hp, effect.amount))
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
         _gain_energy(state, effect.amount +
                      effect.per_hand_discard * state.last_hand_discard_count)
@@ -858,6 +860,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.max_player_block_exclusive is None or
                          state.block < triggered.max_player_block_exclusive)
+                    and (triggered.max_player_hp_exclusive is None or
+                         state.player_hp < triggered.max_player_hp_exclusive)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
                          state.rng.random() < triggered.probability))):
@@ -894,6 +898,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.max_player_block_exclusive is None or
                          state.block < triggered.max_player_block_exclusive)
+                    and (triggered.max_player_hp_exclusive is None or
+                         state.player_hp < triggered.max_player_hp_exclusive)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
                          state.rng.random() < triggered.probability))):

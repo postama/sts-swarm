@@ -121,7 +121,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.SHUFFLE_DRAW_PILE)
                                    else int(Resource.PLAYER_HP)
                                    if effect.type in (EffectType.SET_HP_LOSS_CAP,
-                                                      EffectType.CLEAR_HP_LOSS_CAP)
+                                                      EffectType.CLEAR_HP_LOSS_CAP,
+                                                      EffectType.HEAL_TO_HP,
+                                                      EffectType.HEAL)
                                    else int(Resource.TURN_NUMBER)
                                    if effect.bonus_on_first_turn
                                    else int(Resource.ENEMY_INTENDED_HITS)
@@ -311,6 +313,9 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
         if triggered.max_player_block_exclusive is not None:
             tokens.append(MechanicToken(61, resource=int(Resource.PLAYER_BLOCK),
                                         amount=math.log1p(triggered.max_player_block_exclusive)))
+        if triggered.max_player_hp_exclusive is not None:
+            tokens.append(MechanicToken(70, resource=int(Resource.PLAYER_HP),
+                                        amount=math.log1p(triggered.max_player_hp_exclusive)))
         if triggered.drawn_card_kinds:
             tokens.append(MechanicToken(53))
             tokens.extend(MechanicToken(52, card_kind=int(kind))
@@ -487,6 +492,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             if triggered.max_player_block_exclusive is not None:
                 tokens.append(MechanicToken(61, resource=int(Resource.PLAYER_BLOCK),
                                             amount=math.log1p(triggered.max_player_block_exclusive)))
+            if triggered.max_player_hp_exclusive is not None:
+                tokens.append(MechanicToken(70, resource=int(Resource.PLAYER_HP),
+                                            amount=math.log1p(triggered.max_player_hp_exclusive)))
             if triggered.drawn_card_kinds:
                 tokens.append(MechanicToken(53))
                 tokens.extend(MechanicToken(52, card_kind=int(kind))
@@ -577,7 +585,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(70, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(71, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
