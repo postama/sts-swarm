@@ -20,7 +20,8 @@ X_COST = CardDefinition("x", -1, (Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY
 
 
 @pytest.mark.parametrize("card,free,expected", (
-    (ZERO, False, 3), (ONE, False, 2), (ONE, True, 3), (X_COST, False, 2),
+    (ZERO, False, 3), (ONE, False, 2), (ONE, True, 3),
+    (X_COST, False, 2), (X_COST, True, 2),
 ))
 def test_bonus_uses_actual_non_x_attack_cost(card, free, expected):
     state = new_game(deck=(), cards={card.key: card}, relics=(BONUS,),

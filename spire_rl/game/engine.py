@@ -145,7 +145,7 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
         damage += state.player_strength * effect.strength_multiplier
         if card is not None:
             damage += sum(state.card_damage_bonuses.get(tag, 0) for tag in card.tags)
-            if state.current_play_cost == 0:
+            if state.current_play_cost == 0 and card.cost != -1:
                 damage += state.zero_cost_attack_damage_bonus
     if effect.damage_kind == DamageKind.NORMAL:
         if attack and state.player_weak and state.enemy_vulnerable:
