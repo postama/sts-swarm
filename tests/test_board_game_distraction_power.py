@@ -28,6 +28,14 @@ def test_distraction_grants_block_once_per_turn_not_per_token():
     assert step(next_turn, PlayCard(0)).block == 2
 
 
+def test_distraction_source_keeps_base_block_when_power_stacks():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
+    state.hand = [GRANT.key, GRANT.key, WEAK.key]
+    powered = step(step(state, PlayCard(0)), PlayCard(0))
+    assert powered.power_stacks[DISTRACTION.key] == 4
+    assert step(powered, PlayCard(0)).block == 2
+
+
 def test_distraction_power_is_registered_and_encodes_limit():
     assert POWERS[DISTRACTION.key] is DISTRACTION
     tokens = mechanic_tokens(DISTRACTION)
