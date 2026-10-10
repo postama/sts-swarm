@@ -1055,6 +1055,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         modifiers = tuple(UseRelic(index)
                           for index, relic in enumerate(state.relics)
                           if state.relic_uses[index] < relic.active_uses_per_combat
+                          and (not relic.active_requires_player_hp_loss or
+                               state.player_lost_hp_this_combat)
                           and relic.active_effects
                           and all(effect.type in _DIE_MODIFIERS
                                   for effect in relic.active_effects))
@@ -1137,6 +1139,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     relic_actions = []
     for index, relic in enumerate(state.relics):
         if (state.relic_uses[index] >= relic.active_uses_per_combat
+                or (relic.active_requires_player_hp_loss
+                    and not state.player_lost_hp_this_combat)
                 or any(effect.type in _DIE_MODIFIERS
                        for effect in relic.active_effects)):
             continue

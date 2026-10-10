@@ -725,6 +725,7 @@ class RelicDefinition:
     stored_resource: Resource | None = None
     resource_capacity: int | None = None
     resource_action_effects: tuple[Effect, ...] = ()
+    active_requires_player_hp_loss: bool = False
 
     def __post_init__(self) -> None:
         if (self.stored_resource is None) != (self.resource_capacity is None):
@@ -735,6 +736,8 @@ class RelicDefinition:
             raise ValueError("stored relic resource requires an action")
         if (self.active_uses_per_combat > 0) != bool(self.active_effects):
             raise ValueError("active relic effects and use limit must be defined together")
+        if self.active_requires_player_hp_loss and not self.active_effects:
+            raise ValueError("HP-loss activation requires an active relic effect")
         die_modifiers = (EffectType.REROLL_DIE, EffectType.ADJUST_DIE_UP,
                          EffectType.ADJUST_DIE_DOWN)
         if (any(effect.type in die_modifiers for effect in self.active_effects)
