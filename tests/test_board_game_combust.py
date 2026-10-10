@@ -1,0 +1,40 @@
+import pytest
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (CardKind, EffectType, EndTurn, PlayCard, Trigger,
+                           UsePower, legal_actions, new_game, step)
+from spire_rl.game.content.board_game.cards import CARDS, COMBUST
+from spire_rl.game.content.board_game.powers import COMBUST as COMBUST_POWER
+
+
+@pytest.mark.parametrize("card,damage", ((COMBUST, 1), (COMBUST.upgrade, 2)))
+def test_combust_grants_scaled_active_power(card, damage):
+    assert CARDS[card.key] is card
+    assert card.kind == CardKind.POWER
+    state = new_game(deck=(), cards=CARDS, enemy_hp=10, enemy_attack=0)
+    state.hand = [card.key]
+    powered = step(state, PlayCard(0))
+    assert powered.energy == state.energy - 1
+    assert powered.power_stacks[COMBUST_POWER.key] == damage
+    assert powered.enemy_hp == 10
+    assert powered.player_hp == state.player_hp
+    assert UsePower(COMBUST_POWER.key) in legal_actions(powered)
+    used = step(powered, UsePower(COMBUST_POWER.key))
+    assert used.enemy_hp == 10 - damage
+    assert used.player_hp == state.player_hp
+    assert UsePower(COMBUST_POWER.key) not in legal_actions(used)
+    assert step(used, EndTurn()).enemy_hp == used.enemy_hp
+
+
+def test_combust_stacks_and_auto_activates_at_end_turn():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=10, enemy_attack=0)
+    state.hand = [COMBUST.key, COMBUST.upgrade.key]
+    twice = step(step(state, PlayCard(0)), PlayCard(0))
+    assert twice.power_stacks[COMBUST_POWER.key] == 3
+    after = step(twice, EndTurn())
+    assert after.enemy_hp == 7
+    assert UsePower(COMBUST_POWER.key) in legal_actions(after)
+    tokens = mechanic_tokens(COMBUST)
+    assert any(token.effect_type == EffectType.APPLY_POWER for token in tokens)
+    assert any(token.trigger == Trigger.POWER_ACTIVATE for token in tokens)
+    assert any(token.trigger == Trigger.END_TURN for token in tokens)
