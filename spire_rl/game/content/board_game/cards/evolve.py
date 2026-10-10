@@ -13,7 +13,7 @@ POWER = PowerDefinition("Evolve", (), (
                     (Effect(EffectType.DRAW_CARDS, 1, Target.SELF),),
                     scale_with_power_stacks=True,
                     defer_to_action_end=True,
-                    drawn_card_kind=CardKind.STATUS),
+                    drawn_card_kinds=(CardKind.STATUS,)),
 ))
 
 EFFECTS = (Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=POWER),)

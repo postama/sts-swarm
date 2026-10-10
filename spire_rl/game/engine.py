@@ -731,9 +731,9 @@ def _trigger(state: GameState, trigger: Trigger, *,
     for relic in state.relics:
         for triggered in relic.triggered_effects:
             if (triggered.trigger == trigger
-                    and (triggered.drawn_card_kind is None or
+                    and (not triggered.drawn_card_kinds or
                          (drawn_card is not None and
-                          drawn_card.kind == triggered.drawn_card_kind))
+                          drawn_card.kind in triggered.drawn_card_kinds))
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
@@ -750,9 +750,9 @@ def _trigger(state: GameState, trigger: Trigger, *,
             continue
         for triggered in power.triggered_effects:
             if (triggered.trigger == trigger
-                    and (triggered.drawn_card_kind is None or
+                    and (not triggered.drawn_card_kinds or
                          (drawn_card is not None and
-                          drawn_card.kind == triggered.drawn_card_kind))
+                          drawn_card.kind in triggered.drawn_card_kinds))
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
@@ -773,9 +773,9 @@ def _trigger(state: GameState, trigger: Trigger, *,
             continue
         for triggered in power.triggered_effects:
             if (triggered.trigger == trigger
-                    and (triggered.drawn_card_kind is None or
+                    and (not triggered.drawn_card_kinds or
                          (drawn_card is not None and
-                          drawn_card.kind == triggered.drawn_card_kind))
+                          drawn_card.kind in triggered.drawn_card_kinds))
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
                           state.rng.random() < triggered.probability))):

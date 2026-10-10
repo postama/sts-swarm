@@ -561,13 +561,16 @@ class TriggeredEffect:
     scale_with_power_stacks: bool = False
     requires_living_enemy: bool = False
     defer_to_action_end: bool = False
-    drawn_card_kind: CardKind | None = None
+    drawn_card_kinds: tuple[CardKind, ...] = ()
 
     def __post_init__(self) -> None:
         if not 0 <= self.probability <= 1:
             raise ValueError("trigger probability must be in [0, 1]")
-        if self.drawn_card_kind is not None and self.trigger != Trigger.CARD_DRAW:
+        if self.drawn_card_kinds and self.trigger != Trigger.CARD_DRAW:
             raise ValueError("drawn-card condition requires the card-draw trigger")
+        if len(set(self.drawn_card_kinds)) != len(self.drawn_card_kinds):
+            raise ValueError("drawn-card kinds must be unique")
+        object.__setattr__(self, "drawn_card_kinds", tuple(sorted(self.drawn_card_kinds)))
 
 
 @dataclass(frozen=True, slots=True)
