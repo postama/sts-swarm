@@ -131,6 +131,7 @@ class Target(IntEnum):
     PLAYER = 3
     ALL_ENEMIES = 4
     CHOSEN_ORB = 5
+    ANY_PLAYER = 6
 
 
 class DamageKind(IntEnum):
