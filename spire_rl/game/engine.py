@@ -760,6 +760,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         _clear_hand(state)
         _on_manual_discard(state, selected)
         _draw(state, discarded)
+    elif effect.type == EffectType.DISCARD_NON_RETAIN_HAND and effect.target == Target.SELF:
+        indices = tuple(index for index, key in enumerate(state.hand)
+                        if not state.cards[key].retain)
+        if indices:
+            _discard_chosen_hand(state, indices, sort_by_cost_desc=True)
     elif effect.type == EffectType.DRAW_PER_ORB_TYPE and effect.target == Target.SELF:
         _draw(state, effect.amount * len({orb.key for orb in state.orbs}))
     elif effect.type == EffectType.DRAW_PER_EXHAUST_CARD and effect.target == Target.SELF:

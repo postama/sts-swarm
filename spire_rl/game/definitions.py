@@ -139,6 +139,7 @@ class EffectType(IntEnum):
     GAIN_BLOCK_PER_RESOURCE = 127
     SCRY = 128
     PLAY_SCRIED_CARD = 129
+    DISCARD_NON_RETAIN_HAND = 130
 
 
 class Target(IntEnum):
@@ -657,6 +658,9 @@ class Effect:
         if (self.type == EffectType.DISCARD_HAND_AND_DRAW
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("discard-and-redraw requires zero amount and self target")
+        if (self.type == EffectType.DISCARD_NON_RETAIN_HAND
+                and (self.target != Target.SELF or self.amount != 0)):
+            raise ValueError("non-Retain discard requires zero amount and self target")
         if self.type == EffectType.EXHAUST_HAND and self.target != Target.SELF:
             raise ValueError("hand exhaust must target self")
         if self.type == EffectType.EXHAUST_NON_ATTACK_HAND and self.target != Target.SELF:
