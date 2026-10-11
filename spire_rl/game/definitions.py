@@ -129,6 +129,7 @@ class EffectType(IntEnum):
     MAKE_CURRENT_HAND_FREE = 117
     HEAL_TO_HP = 118
     GAIN_GOLD = 119
+    PREVENT_GOLD_GAIN = 120
 
 
 class Target(IntEnum):
@@ -287,6 +288,9 @@ class Effect:
             raise ValueError("effect amount must be nonnegative")
         if self.type == EffectType.GAIN_GOLD and self.target != Target.SELF:
             raise ValueError("Gold gain requires self target")
+        if (self.type == EffectType.PREVENT_GOLD_GAIN
+                and (self.amount != 0 or self.target != Target.SELF)):
+            raise ValueError("Gold gain prevention requires zero amount and self target")
         if (self.type == EffectType.MAKE_CURRENT_HAND_FREE
                 and (self.amount != 0 or self.target != Target.SELF)):
             raise ValueError("current-hand cost waiver requires zero amount and self target")

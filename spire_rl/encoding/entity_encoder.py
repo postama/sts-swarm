@@ -62,7 +62,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
                          resource=(int(Resource.PLAYER_GOLD)
                                    if (effect.min_player_gold is not None
-                                       or effect.type == EffectType.GAIN_GOLD)
+                                       or effect.type in (EffectType.GAIN_GOLD,
+                                                          EffectType.PREVENT_GOLD_GAIN))
                                    else int(Resource.ENEMIES_ATTACKING)
                                    if effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY
                                    else int(Resource.CARD_COST)

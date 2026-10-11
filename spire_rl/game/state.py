@@ -112,6 +112,7 @@ class GameState:
     pending_skill_exhaust_due_to_power: bool = False
     trigger_uses_this_combat: dict[tuple[str, str | int, int], int] = field(default_factory=dict)
     power_cards_played_this_turn: int = 0
+    prevent_gold_gain: bool = False
 
     @property
     def terminal(self) -> bool:
@@ -205,4 +206,5 @@ class GameState:
             self.pending_skill_exhaust_due_to_power,
             self.trigger_uses_this_combat.copy(),
             self.power_cards_played_this_turn,
+            self.prevent_gold_gain,
         )
