@@ -11,7 +11,7 @@ from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Resource, Stance, Target, Trigger
 from .rng import RNG
-from .state import GameState
+from .state import GameState, ScryContinuation
 
 
 class IllegalAction(ValueError):
@@ -615,6 +615,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
     elif effect.type == EffectType.SCRY and effect.target == Target.SELF:
+        if state.terminal:
+            return
         if state.pending_scry_cards:
             raise ValueError("Scry choice is already pending")
         state.pending_scry_cards = tuple(reversed(state.draw_pile[-effect.amount:])) if effect.amount else ()
@@ -1471,7 +1473,7 @@ def _committed_die_adjustment_index(state: GameState) -> int | None:
 def _play_card_effects(state: GameState, card: CardDefinition,
                        action: PlayCard | ReplayCard, *,
                        was_retained_last_turn: bool = False,
-                       played_cost: int | None = None) -> None:
+                       played_cost: int | None = None) -> tuple[Effect, ...]:
     previous_play_cost = state.current_play_cost
     state.current_play_cost = (_effective_card_cost(state, card)
                                if played_cost is None else played_cost)
@@ -1496,6 +1498,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     vulnerable_used = False
     weak_consumed = False
     previous_effect_killed_enemy = False
+    remaining_effects: tuple[Effect, ...] = ()
     for index, effect in enumerate(card.effects):
         if effect.type == EffectType.THROW_ALL_SHIVS and card.is_attack:
             if vulnerable_used:
@@ -1524,6 +1527,9 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             snapshot_amount=snapshots.get(index),
             hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
             previous_effect_killed_enemy=previous_effect_killed_enemy))
+        if state.pending_scry_cards:
+            remaining_effects = card.effects[index + 1:]
+            break
     if vulnerable_used:
         state.enemy_vulnerable -= 1
     if card.is_attack:
@@ -1547,6 +1553,47 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
     state.current_play_cost = previous_play_cost
+    return remaining_effects
+
+
+def _resume_scry_continuation(state: GameState) -> None:
+    continuation = state.pending_scry_continuation
+    if continuation is None:
+        return
+    state.pending_scry_continuation = None
+    card = state.cards[continuation.card_key]
+    for index, effect in enumerate(continuation.remaining_effects):
+        _resolve(state, effect, attack=card.is_attack, card_effect=True, card=card,
+                 was_retained_last_turn=continuation.was_retained_last_turn,
+                 orb_index=continuation.action.orb_index,
+                 x_energy=continuation.action.x_energy,
+                 chosen_hand_indices=continuation.action.hand_indices,
+                 chosen_discard_index=continuation.action.discard_index)
+        if state.pending_scry_cards:
+            state.pending_scry_continuation = replace(
+                continuation, remaining_effects=continuation.remaining_effects[index + 1:])
+            return
+    for replay_index in range(continuation.repetitions_left):
+        if state.terminal:
+            break
+        remaining = _play_card_effects(
+            state, card, continuation.action,
+            was_retained_last_turn=continuation.was_retained_last_turn,
+            played_cost=continuation.played_cost)
+        if state.pending_scry_cards:
+            state.pending_scry_continuation = replace(
+                continuation, remaining_effects=remaining,
+                repetitions_left=continuation.repetitions_left - replay_index - 1)
+            return
+    if continuation.skill_replay and not state.terminal:
+        state.pending_skill_replay = continuation.card_key
+        state.pending_skill_x_energy = continuation.action.x_energy
+        state.pending_skill_was_retained_last_turn = continuation.was_retained_last_turn
+        state.pending_skill_exhaust_due_to_power = continuation.exhaust_due_to_power
+    else:
+        _place_played_card(state, card,
+                           exhaust_due_to_power=continuation.exhaust_due_to_power)
+    state.current_play_miracles = None
 
 
 def _play_virtual_attack(state: GameState, card: CardDefinition) -> None:
@@ -1707,6 +1754,7 @@ def step(state: GameState, action: Action) -> GameState:
             result.draw_pile.pop(original_draw_count - 1 - index)
         result.discard_pile.extend(discarded)
         result.pending_scry_cards = ()
+        _resume_scry_continuation(result)
     elif isinstance(action, ChooseExhaustCard):
         result.hand.append(result.exhaust_pile.pop(action.exhaust_index))
         result.pending_exhaust_choice = False
@@ -1782,13 +1830,20 @@ def step(state: GameState, action: Action) -> GameState:
                 skill_replay = True
                 result.echo_form_uses -= 1
                 _trigger(result, Trigger.SKILL_REPLAY_USED)
-        for _ in range(repeat_count):
+        for replay_index in range(repeat_count):
             if result.terminal:
                 break
-            _play_card_effects(result, card, action,
-                               was_retained_last_turn=was_retained_last_turn,
-                               played_cost=cost)
-        if skill_replay and not result.terminal:
+            remaining = _play_card_effects(result, card, action,
+                                           was_retained_last_turn=was_retained_last_turn,
+                                           played_cost=cost)
+            if result.pending_scry_cards:
+                result.pending_scry_continuation = ScryContinuation(
+                    key, action, remaining, repeat_count - replay_index - 1,
+                    was_retained_last_turn, cost, exhaust_due_to_power, skill_replay)
+                break
+        if result.pending_scry_cards:
+            pass
+        elif skill_replay and not result.terminal:
             result.pending_skill_replay = key
             result.pending_skill_x_energy = action.x_energy
             result.pending_skill_was_retained_last_turn = was_retained_last_turn
@@ -1796,7 +1851,8 @@ def step(state: GameState, action: Action) -> GameState:
         else:
             _place_played_card(result, card,
                                exhaust_due_to_power=exhaust_due_to_power)
-        result.current_play_miracles = None
+        if not result.pending_scry_cards:
+            result.current_play_miracles = None
     elif isinstance(action, ReplayCard):
         assert result.pending_skill_replay is not None
         key = result.pending_skill_replay
@@ -1811,10 +1867,15 @@ def step(state: GameState, action: Action) -> GameState:
                                 (card.is_skill and
                                  _active_power_has(result, "exhaust_skills_on_play")))
         _consume_free_powers(result, _free_power_keys(result, card))
-        _play_card_effects(result, card, action,
-                           was_retained_last_turn=was_retained_last_turn)
-        _place_played_card(result, card,
-                           exhaust_due_to_power=exhaust_due_to_power)
+        remaining = _play_card_effects(result, card, action,
+                                       was_retained_last_turn=was_retained_last_turn)
+        if result.pending_scry_cards:
+            result.pending_scry_continuation = ScryContinuation(
+                key, action, remaining, 0, was_retained_last_turn, None,
+                exhaust_due_to_power, False)
+        else:
+            _place_played_card(result, card,
+                               exhaust_due_to_power=exhaust_due_to_power)
     elif isinstance(action, UsePotion):
         potion = result.potions.pop(action.potion_index)
         for effect in potion.effects:

@@ -2,8 +2,21 @@
 
 from dataclasses import dataclass, field
 
+from .actions import PlayCard, ReplayCard
 from .definitions import CardDefinition, CardTag, Effect, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Stance
 from .rng import RNG
+
+
+@dataclass(frozen=True, slots=True)
+class ScryContinuation:
+    card_key: str
+    action: PlayCard | ReplayCard
+    remaining_effects: tuple[Effect, ...]
+    repetitions_left: int
+    was_retained_last_turn: bool
+    played_cost: int | None
+    exhaust_due_to_power: bool
+    skill_replay: bool
 
 
 @dataclass(slots=True)
@@ -118,6 +131,7 @@ class GameState:
     miracles: int = 0
     current_play_miracles: int | None = None
     pending_scry_cards: tuple[str, ...] = ()
+    pending_scry_continuation: ScryContinuation | None = None
 
     @property
     def terminal(self) -> bool:
@@ -217,4 +231,5 @@ class GameState:
             self.miracles,
             self.current_play_miracles,
             self.pending_scry_cards,
+            self.pending_scry_continuation,
         )

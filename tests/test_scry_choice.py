@@ -27,10 +27,52 @@ def test_scry_reveals_only_top_cards_and_keeps_remaining_order():
         step(pending, ChooseScryDiscards((3,)))
     chosen = step(pending, ChooseScryDiscards((0, 2)))
     assert chosen.draw_pile == [FILLERS[0].key, FILLERS[2].key]
-    assert chosen.discard_pile == [SCRY_CARD.key, FILLERS[3].key, FILLERS[1].key]
+    assert chosen.discard_pile == [FILLERS[3].key, FILLERS[1].key, SCRY_CARD.key]
     assert chosen.pending_scry_cards == ()
     assert chosen.cards_discarded_this_turn == 0
     assert pending.draw_pile == [card.key for card in FILLERS]
+
+
+def test_card_draw_waits_for_scry_choice_and_played_card_stays_out_of_shuffle():
+    card = CardDefinition("scry_then_draw_test", 0, (
+        Effect(EffectType.SCRY, 2, Target.SELF),
+        Effect(EffectType.DRAW_CARDS, 1, Target.SELF),
+    ))
+    cards = {**CARDS, card.key: card}
+    state = new_game(deck=(), cards=cards, enemy_attack=0)
+    state.hand = [card.key]
+    state.draw_pile = [FILLERS[0].key, FILLERS[1].key]
+    pending = step(state, PlayCard(0))
+    assert pending.hand == []
+    assert card.key not in pending.discard_pile
+    assert pending.pending_scry_cards == (FILLERS[1].key, FILLERS[0].key)
+    resolved = step(pending, ChooseScryDiscards((0, 1)))
+    assert len(resolved.hand) == 1
+    assert resolved.hand[0] in (FILLERS[0].key, FILLERS[1].key)
+    assert resolved.discard_pile[-1] == card.key
+    assert resolved.pending_scry_cards == ()
+
+
+def test_attack_replay_resumes_after_each_scry_choice():
+    card = CardDefinition("scry_replayed_attack_test", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        Effect(EffectType.DRAW_CARDS, 1, Target.SELF),
+    ))
+    cards = {**CARDS, card.key: card}
+    state = new_game(deck=(), cards=cards, enemy_hp=10, enemy_attack=0)
+    state.hand = [card.key]
+    state.draw_pile = [FILLERS[0].key, FILLERS[1].key]
+    state.attack_replays = 1
+    first = step(state, PlayCard(0))
+    assert (first.enemy_hp, first.hand, first.attacks_played_this_turn) == (9, [], 1)
+    second = step(first, ChooseScryDiscards())
+    assert (second.enemy_hp, second.hand, second.attacks_played_this_turn) == (
+        8, [FILLERS[1].key], 2)
+    assert second.pending_scry_cards == (FILLERS[0].key,)
+    final = step(second, ChooseScryDiscards())
+    assert final.hand == [FILLERS[1].key, FILLERS[0].key]
+    assert final.discard_pile == [card.key]
 
 
 def test_scry_with_empty_pile_finishes_without_choice():
