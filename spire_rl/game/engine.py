@@ -1100,7 +1100,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     state.active_powers.remove(source_key)
                 _exhaust_card(state, source_key)
             for triggered in power.triggered_effects:
-                if (triggered.trigger == trigger
+                if (not (remaining == 1 and power.skip_final_timed_trigger)
+                        and triggered.trigger == trigger
                         and (triggered.requires_stance is None
                              or state.stance == triggered.requires_stance)
                         and (not triggered.requires_living_enemy or state.enemy_hp > 0)
