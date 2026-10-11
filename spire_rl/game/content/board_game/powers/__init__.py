@@ -28,6 +28,7 @@ from .echo_form import POWER as ECHO_FORM
 from .invincible_player import POWER as INVINCIBLE_PLAYER
 from .infinite_blades import POWER as INFINITE_BLADES
 from .storm import POWER as STORM
+from .study import POWER as STUDY
 from .trigger_any_die_ability import POWER as TRIGGER_ANY_DIE_ABILITY
 from .trigger_two_die_ability import POWER as TRIGGER_TWO_DIE_ABILITY
 from .triple_attack import POWER as TRIPLE_ATTACK
@@ -53,6 +54,6 @@ POWERS: dict[str, PowerDefinition] = {
                                     LIKE_WATER, LOOP, METALLICIZE_2, ONE_TURN_RETAIN_CARDS, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS, RUSHDOWN, SADISTIC, SIMMERING_FURY,
                                     PANACHE,
-                                    STATIC_DISCHARGE, STORM, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
+                                    STATIC_DISCHARGE, STORM, STUDY, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
                                     TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK)
 }
