@@ -35,6 +35,7 @@ from .storm import POWER as STORM
 from .study import POWER as STUDY
 from .trigger_any_die_ability import POWER as TRIGGER_ANY_DIE_ABILITY
 from .trigger_two_die_ability import POWER as TRIGGER_TWO_DIE_ABILITY
+from .wraith_form import POWER as WRAITH_FORM
 from .triple_attack import POWER as TRIPLE_ATTACK
 from .orb_walker import POWER as ORB_WALKER
 from .omega import POWER as OMEGA
@@ -60,5 +61,5 @@ POWERS: dict[str, PowerDefinition] = {
                                     PAINFUL_STABS, RUSHDOWN, SADISTIC, SIMMERING_FURY,
                                     PANACHE,
                                     STATIC_DISCHARGE, STORM, STUDY, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
-                                    TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK)
+                                    TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK, WRAITH_FORM)
 }
