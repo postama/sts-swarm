@@ -488,6 +488,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.enemy_ritual += effect.amount
     elif effect.type == EffectType.DEFEAT_SELF and effect.target == Target.ENEMY:
         state.enemy_hp = 0
+    elif effect.type == EffectType.DEFEAT_ENEMY_IF_HP_AT_MOST and effect.target == Target.ENEMY:
+        if 0 < state.enemy_hp <= effect.amount:
+            state.enemy_hp = 0
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
