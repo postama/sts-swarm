@@ -307,6 +307,7 @@ class Effect:
     bonus_per_enemy_poison: int = 0
     requires_retained_last_turn: bool = False
     bonus_if_retained_last_turn: int = 0
+    bonus_per_retain_in_hand: int = 0
     make_moved_card_free: bool = False
     requires_nonempty_hand_before_effects: bool = False
     min_player_gold: int | None = None
@@ -325,6 +326,11 @@ class Effect:
                  (self.type != EffectType.DEAL_DAMAGE or
                   self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
             raise ValueError("retained-card bonus requires enemy damage")
+        if (self.bonus_per_retain_in_hand < 0 or
+                (self.bonus_per_retain_in_hand and
+                 (self.type != EffectType.DEAL_DAMAGE or
+                  self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
+            raise ValueError("Retain-hand bonus requires enemy damage")
         if self.type == EffectType.CHANGE_STANCE:
             if self.amount != 0 or self.target != Target.SELF or self.stance is None:
                 raise ValueError("stance change requires zero amount, self target, and stance")

@@ -153,6 +153,9 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
               if effect.type == EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE else effect.amount)
     if was_retained_last_turn:
         damage += effect.bonus_if_retained_last_turn
+    damage += effect.bonus_per_retain_in_hand * sum(
+        state.cards[key].retain for key in state.hand
+    )
     if state.enemy_hp == state.enemy_max_hp:
         damage += effect.bonus_if_enemy_full_hp
     if (state.discard_pile and

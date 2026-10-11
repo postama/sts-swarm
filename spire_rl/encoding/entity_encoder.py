@@ -365,6 +365,11 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
                                     trigger=int(Trigger.END_TURN),
                                     resource=int(Resource.HAND_CARDS),
                                     amount=math.log1p(effect.bonus_if_retained_last_turn)))
+    if effect.bonus_per_retain_in_hand:
+        tokens.append(MechanicToken(82, effect_type=int(EffectType.DEAL_DAMAGE),
+                                    target=int(effect.target),
+                                    resource=int(Resource.HAND_CARDS),
+                                    amount=math.log1p(effect.bonus_per_retain_in_hand)))
     if effect.type == EffectType.CHANGE_STANCE:
         assert effect.stance is not None
         rules = STANCE_RULES[effect.stance]
@@ -652,7 +657,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(82, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(83, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
