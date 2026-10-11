@@ -1,0 +1,57 @@
+import math
+
+import pytest
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (ChooseAutoplayOrder, EffectType, PlayQueuedCard,
+                           Resource, UsePotion, legal_actions, new_game, step)
+from spire_rl.game.content.board_game.cards import (CARDS, DEFEND_WATCHER,
+                                                    PROTECT, STRIKE_WATCHER)
+from spire_rl.game.content.board_game.potions import DISTILLED_CHAOS, POTIONS
+
+
+def test_distilled_chaos_plays_chosen_order_for_zero_energy():
+    state = new_game(deck=(), cards=CARDS, potions=(DISTILLED_CHAOS,),
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = [STRIKE_WATCHER.key]
+    state.draw_pile = [PROTECT.key, DEFEND_WATCHER.key, STRIKE_WATCHER.key]
+    pending = step(state, UsePotion(0))
+    assert pending.pending_autoplay_cards == (STRIKE_WATCHER.key,
+                                              DEFEND_WATCHER.key, PROTECT.key)
+    assert len(legal_actions(pending)) == 6
+    chosen = step(pending, ChooseAutoplayOrder((2, 0, 1)))
+    for _ in range(3):
+        chosen = step(chosen, PlayQueuedCard())
+    assert (chosen.enemy_hp, chosen.block, chosen.energy) == (19, 4, 3)
+    assert chosen.hand == [STRIKE_WATCHER.key]
+    assert chosen.discard_pile == [PROTECT.key, STRIKE_WATCHER.key,
+                                   DEFEND_WATCHER.key]
+    assert chosen.potions == []
+
+
+@pytest.mark.parametrize("drawn", (0, 1, 2))
+def test_distilled_chaos_handles_fewer_than_three_cards(drawn):
+    state = new_game(deck=(), cards=CARDS, potions=(DISTILLED_CHAOS,),
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = []
+    state.draw_pile = [STRIKE_WATCHER.key] * drawn
+    pending = step(state, UsePotion(0))
+    assert len(pending.pending_autoplay_cards) == drawn
+    if drawn:
+        chosen = step(pending, ChooseAutoplayOrder(tuple(range(drawn))))
+        for _ in range(drawn):
+            chosen = step(chosen, PlayQueuedCard())
+        assert chosen.enemy_hp == 20 - drawn
+        assert chosen.energy == 3
+    else:
+        assert pending.autoplay_queue == ()
+
+
+def test_distilled_chaos_encoder_exposes_draw_and_free_play_quantity():
+    assert POTIONS[DISTILLED_CHAOS.key] is DISTILLED_CHAOS
+    tokens = mechanic_tokens(DISTILLED_CHAOS)
+    assert any(token.effect_type == EffectType.DRAW_AND_QUEUE_PLAY
+               and token.amount == pytest.approx(math.log1p(3)) for token in tokens)
+    assert any(token.kind == 98 and token.resource == Resource.DRAW_PILE_CARDS
+               for token in tokens)
+    assert any(token.kind == 100 and token.resource == Resource.ENERGY for token in tokens)
