@@ -772,13 +772,16 @@ class PowerDefinition:
     free_skills: bool = False
     exhaust_skills_on_play: bool = False
     is_minion: bool = False
+    wrath_normal_damage_bonus_per_stack: int = 0
 
     def __post_init__(self) -> None:
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
             raise ValueError("source-card exhaustion requires HP-loss prevention")
+        if self.wrath_normal_damage_bonus_per_stack < 0:
+            raise ValueError("Wrath damage bonus must be nonnegative")
         if not (self.stack_effects or self.triggered_effects or self.prevent_hp_loss
                 or self.active_effects or self.free_skills or self.exhaust_skills_on_play
-                or self.is_minion):
+                or self.is_minion or self.wrath_normal_damage_bonus_per_stack):
             raise ValueError("power must define stack behavior or triggers")
         if bool(self.active_effects) != bool(self.active_uses_per_turn):
             raise ValueError("active effects require a per-turn use limit")

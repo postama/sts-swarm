@@ -1,9 +1,12 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
+from spire_rl.game import (CardDefinition, Effect, EffectType,
+                           EndTurn, PlayCard,
                            PowerDefinition, Resource, Stance, Target, Trigger,
                            TriggeredEffect, new_game, step)
+from spire_rl.game.engine import _resolve
+from spire_rl.game.definitions import DamageKind
 
 
 WRATH = CardDefinition("enter-wrath-test", 0, (
@@ -154,4 +157,38 @@ def test_stance_conditional_trigger_filters_before_usage_limit():
             second_wrath.block) == (0, 2, 2, 2)
     assert any(token.kind == 80 and token.resource == Resource.PLAYER_STANCE
                and token.stance == Stance.WRATH for token in mechanic_tokens(power))
+    assert SemanticEntityEncoder()(power).shape == (64,)
+
+
+def test_wrath_power_bonus_applies_to_normal_damage_before_block_and_weak():
+    power = PowerDefinition("wrath-damage-test", (),
+                            wrath_normal_damage_bonus_per_stack=1)
+    attack = CardDefinition("wrath-damage-attack", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+    ))
+    cards = {attack.key: attack}
+    state = new_game(deck=(), cards=cards, enemy_hp=10, enemy_attack=0)
+    state.stance = Stance.WRATH
+    state.enemy_block = 2
+    state.player_weak = 1
+    state.hand = [attack.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 2, Target.SELF, power=power))
+    attacked = step(state, PlayCard(0))
+    assert (attacked.enemy_hp, attacked.enemy_block) == (8, 0)
+    assert state.enemy_hp == 10
+
+    non_attack = state.clone()
+    non_attack.enemy_block = 0
+    _resolve(non_attack, Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY))
+    assert non_attack.enemy_hp == 5
+    thorns = state.clone()
+    thorns.enemy_block = 0
+    _resolve(thorns, Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY,
+                            damage_kind=DamageKind.THORNS))
+    assert thorns.enemy_hp == 8
+
+    tokens = mechanic_tokens(power)
+    assert any(token.kind == 81 and token.resource == Resource.PLAYER_STANCE
+               and token.stance == Stance.WRATH and
+               token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
     assert SemanticEntityEncoder()(power).shape == (64,)

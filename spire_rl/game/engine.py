@@ -170,10 +170,15 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
         damage += effect.bonus_on_first_turn
     if state.shivs:
         damage += effect.bonus_if_shivs
+    if effect.damage_kind == DamageKind.NORMAL:
+        damage += STANCE_RULES[state.stance].normal_attack_damage_bonus
+        if state.stance == Stance.WRATH:
+            damage += sum(
+                state.power_stacks.get(key, 0) * power.wrath_normal_damage_bonus_per_stack
+                for key, power in state.player_power_definitions.items()
+            )
     if attack:
         damage += state.player_strength * effect.strength_multiplier
-        if effect.damage_kind == DamageKind.NORMAL:
-            damage += STANCE_RULES[state.stance].normal_attack_damage_bonus
         if card is not None:
             damage += sum(state.card_damage_bonuses.get(tag, 0) for tag in card.tags)
             if state.current_play_cost == 0 and card.cost != -1:
