@@ -1675,10 +1675,14 @@ def _discard_chosen_hand(state: GameState, indices: tuple[int, ...],
                          *, sort_by_cost_desc: bool = False) -> None:
     selected = tuple(state.hand[index] for index in indices)
     if sort_by_cost_desc:
-        selected = tuple(sorted(selected, key=lambda key: (
-            10 - _effective_card_cost(state, state.cards[key])
-            if _effective_card_cost(state, state.cards[key]) < 0
-            else _effective_card_cost(state, state.cards[key])), reverse=True))
+        def sort_cost(index: int) -> int:
+            cost = _effective_card_cost(
+                state, state.cards[state.hand[index]],
+                retained_last_turn=index in state.retained_hand_indices)
+            return 10 - cost if cost < 0 else cost
+
+        selected = tuple(state.hand[index] for index in sorted(
+            indices, key=sort_cost, reverse=True))
     for index in reversed(indices):
         _pop_hand(state, index)
     state.pending_discard_count = 0

@@ -4,6 +4,7 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
                            PowerDefinition, Resource, Target, Trigger, legal_actions,
                            new_game, step)
+from spire_rl.game.engine import _discard_chosen_hand
 
 
 DISCOUNT = PowerDefinition("deferred_retain_discount", (),
@@ -44,3 +45,15 @@ def test_discount_power_encodes_energy_and_turn_timing():
                for token in tokens)
     assert any(token.kind == 91 and token.resource == Resource.ENERGY
                and token.amount == math.log1p(1) for token in tokens)
+
+
+def test_cost_ordered_discard_uses_each_retained_copys_current_cost():
+    other = CardDefinition("unretained_cost_one", 1, ())
+    state = new_game(deck=(), cards={RETAINED.key: RETAINED, other.key: other},
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = [RETAINED.key, other.key]
+    state.retained_hand_indices = {0}
+    state.player_power_definitions[DISCOUNT.key] = DISCOUNT
+    state.power_stacks[DISCOUNT.key] = 2
+    _discard_chosen_hand(state, (0, 1), sort_by_cost_desc=True)
+    assert state.discard_pile == [other.key, RETAINED.key]
