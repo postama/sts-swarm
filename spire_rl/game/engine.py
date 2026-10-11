@@ -1293,6 +1293,10 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         if card.attack_only_hand and any(not state.cards[held].is_attack
                                          for held in state.hand):
             continue
+        if card.requires_no_other_attacks and any(
+                j != i and state.cards[held].is_attack
+                for j, held in enumerate(state.hand)):
+            continue
         if card.requires_empty_draw_pile and state.draw_pile:
             continue
         if card.cost == -1 and (i in state.free_hand_indices or free_power_keys or

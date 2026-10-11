@@ -801,6 +801,7 @@ class CardDefinition:
     upgrade: CardDefinition | None = None
     playable: bool = True
     attack_only_hand: bool = False
+    requires_no_other_attacks: bool = False
     ethereal: bool = False
     purge_on_exhaust: bool = False
     end_turn_effects: tuple[Effect, ...] = ()
@@ -822,6 +823,8 @@ class CardDefinition:
     def __post_init__(self) -> None:
         if self.cost < -1:
             raise ValueError("card cost must be fixed or X")
+        if self.requires_no_other_attacks and not self.is_attack:
+            raise ValueError("no-other-Attacks condition requires an Attack")
         if self.cost_if_player_lost_hp is not None and self.cost_if_player_lost_hp < 0:
             raise ValueError("conditional cost must be nonnegative")
         if (self.cost_reduction_per_power_played < 0 or
