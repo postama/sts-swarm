@@ -21,6 +21,7 @@ from .buffer import POWER as BUFFER
 from .combust import POWER as COMBUST
 from .corruption import POWER as CORRUPTION
 from .dark_embrace import POWER as DARK_EMBRACE
+from .deva_form import POWER as DEVA_FORM
 from .double_attack import POWER as DOUBLE_ATTACK
 from .echo_form import POWER as ECHO_FORM
 from .invincible_player import POWER as INVINCIBLE_PLAYER
@@ -45,7 +46,7 @@ from .juggernaut import POWER as JUGGERNAUT
 
 POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
-                                    COMBUST, CORRUPTION, DISTRACTION, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM, FREE_ATTACK, FREE_CARD,
+                                    COMBUST, CORRUPTION, DEVA_FORM, DISTRACTION, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM, FREE_ATTACK, FREE_CARD,
                                     INVINCIBLE_PLAYER, INFINITE_BLADES, JUGGERNAUT,
                                     LIKE_WATER, LOOP, METALLICIZE_2, ONE_TURN_RETAIN_CARDS, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS, RUSHDOWN, SADISTIC, SIMMERING_FURY,

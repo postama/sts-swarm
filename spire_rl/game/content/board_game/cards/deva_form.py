@@ -1,14 +1,7 @@
-"""Deva Form and upgrade; source: cards/BGPurple/BGDevaForm.java, powers/BGDevaFormPower.java."""
+"""Deva Form and upgrade; source: cards/BGPurple/BGDevaForm.java."""
 
-from ....definitions import (CardDefinition, CardKind, Effect, EffectType,
-                             PowerDefinition, Target, Trigger, TriggeredEffect)
-
-
-POWER = PowerDefinition("BGDevaFormPower", (), (
-    TriggeredEffect(Trigger.TURN_START, 1.0, (
-        Effect(EffectType.GAIN_MIRACLES, 1, Target.SELF),
-    ), scale_with_power_stacks=True),
-))
+from ....definitions import CardDefinition, CardKind, Effect, EffectType, Target
+from ..powers.deva_form import POWER
 
 
 UPGRADED = CardDefinition("BGDevaForm+", 2, (

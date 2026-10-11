@@ -7,6 +7,7 @@ from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard
                            Target, Trigger, UseMiracle, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.relics import MIRACLES
 from spire_rl.game.content.board_game.cards import CARDS, DEVA_FORM, PRAY, PROSTRATE
+from spire_rl.game.content.board_game.powers import DEVA_FORM as DEVA_FORM_POWER, POWERS
 
 
 def test_miracle_relic_starts_with_one_and_converts_it_to_energy():
@@ -91,6 +92,8 @@ def test_pray_gains_miracles_before_drawing_then_prevents_further_draw(card, mir
 
 @pytest.mark.parametrize(("card", "per_turn"), ((DEVA_FORM, 1), (DEVA_FORM.upgraded(), 2)))
 def test_deva_form_stacks_miracle_gain_on_turn_start_without_overflow_energy(card, per_turn):
+    assert POWERS[DEVA_FORM_POWER.key] is DEVA_FORM_POWER
+    assert card.effects[0].power is DEVA_FORM_POWER
     state = new_game(deck=(), cards=CARDS, enemy_attack=0)
     state.hand = [card.key]
     played = step(state, PlayCard(0))
