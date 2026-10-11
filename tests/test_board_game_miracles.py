@@ -6,6 +6,7 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType, PlayCard, Resource,
                            Target, UseMiracle, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.relics import MIRACLES
+from spire_rl.game.content.board_game.cards import CARDS, PROSTRATE
 
 
 def test_miracle_relic_starts_with_one_and_converts_it_to_energy():
@@ -60,3 +61,15 @@ def test_miracles_encode_resource_capacity_conversion_and_cost_payment():
                for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_MIRACLES
                and token.resource == Resource.MIRACLES for token in tokens)
+
+
+@pytest.mark.parametrize(("card", "block"), ((PROSTRATE, 1), (PROSTRATE.upgraded(), 2)))
+def test_prostrate_gains_block_and_one_miracle(card, block):
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [card.key]
+    played = step(state, PlayCard(0))
+    assert (played.block, played.energy, played.miracles) == (block, 2, 1)
+    assert MIRACLES in played.relics
+    assert any(token.effect_type == EffectType.GAIN_MIRACLES
+               and token.resource == Resource.MIRACLES
+               for token in mechanic_tokens(card))
