@@ -6,7 +6,7 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType, PlayCard, Resource,
                            Target, UseMiracle, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.relics import MIRACLES
-from spire_rl.game.content.board_game.cards import CARDS, PROSTRATE
+from spire_rl.game.content.board_game.cards import CARDS, PRAY, PROSTRATE
 
 
 def test_miracle_relic_starts_with_one_and_converts_it_to_energy():
@@ -72,4 +72,18 @@ def test_prostrate_gains_block_and_one_miracle(card, block):
     assert MIRACLES in played.relics
     assert any(token.effect_type == EffectType.GAIN_MIRACLES
                and token.resource == Resource.MIRACLES
+               for token in mechanic_tokens(card))
+
+
+@pytest.mark.parametrize(("card", "miracles"), ((PRAY, 1), (PRAY.upgraded(), 2)))
+def test_pray_gains_miracles_before_drawing_then_prevents_further_draw(card, miracles):
+    state = new_game(deck=(PROSTRATE.key, PROSTRATE.upgraded().key), cards=CARDS,
+                     hand_size=1, enemy_attack=0)
+    state.hand = [card.key]
+    state.draw_pile = [PROSTRATE.key, PROSTRATE.upgraded().key]
+    played = step(state, PlayCard(0))
+    assert (played.miracles, played.energy, len(played.hand), played.no_draw) == (
+        miracles, 2, 2, True)
+    assert any(token.effect_type == EffectType.GAIN_MIRACLES
+               and token.amount == pytest.approx(math.log1p(miracles))
                for token in mechanic_tokens(card))
