@@ -257,6 +257,7 @@ from .well_laid_plans import CARD as WELL_LAID_PLANS
 from .warcry import CARD as WARCRY
 from .wallop import CARD as WALLOP
 from .writhe import CARD as WRITHE
+from .wreath_of_flame import CARD as WREATH_OF_FLAME
 from .zap import CARD as ZAP
 
 CARDS: dict[str, CardDefinition] = {
@@ -290,7 +291,7 @@ CARDS: dict[str, CardDefinition] = {
         STRIKE_RED, STRIKE_WATCHER, STORM_OF_STEEL,
         SUNDER, SURVIVOR, SWEEPING_BEAM, SWIFT_STRIKE, SWIVEL, TACTICIAN, TANTRUM, TALK_TO_THE_HAND, TEMPEST, TERROR, THINKING_AHEAD, THUNDER_STRIKE, TRANQUILITY, TRIP, TRUE_GRIT, TURBO, TWIN_STRIKE, UPPERCUT,
         UNLOAD, TOOLS_OF_THE_TRADE, VIGILANCE, VOID_CARD, WELL_LAID_PLANS, WARCRY, WALLOP,
-        WHIRLWIND, WILD_STRIKE, WINDMILL_STRIKE, WORSHIP, WRITHE,
+        WHIRLWIND, WILD_STRIKE, WINDMILL_STRIKE, WORSHIP, WREATH_OF_FLAME, WRITHE,
         ZAP,
     ) for variant in (card, card.upgrade) if variant is not None
 }
