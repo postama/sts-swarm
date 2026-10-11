@@ -444,7 +444,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if attack and effect.damage_kind != DamageKind.THORNS and lost_hp:
             _trigger(state, Trigger.ENEMY_HP_DAMAGE_DEALT)
     elif (effect.type == EffectType.GAIN_BLOCK
-          and effect.target in (Target.SELF, Target.ANY_PLAYER)):
+          and effect.target in (Target.SELF, Target.PLAYER, Target.ANY_PLAYER)):
         _gain_player_block(state, max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
                                       + (state.player_dexterity if card_effect else 0)))
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY and effect.target == Target.SELF:

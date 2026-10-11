@@ -9,7 +9,7 @@ from spire_rl.game.engine import _resolve
 
 SHIFT = PowerDefinition("test-shift", (), (
     TriggeredEffect(Trigger.ENEMY_HP_LOST, 1.0, (
-        Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),
+        Effect(EffectType.GAIN_BLOCK, 1, Target.PLAYER),
     ), scale_with_trigger_amount=True),
 ))
 FADING = PowerDefinition("test-fading", (), defeat_enemy_when_stacks_expire=True)
@@ -49,6 +49,8 @@ def test_hp_loss_and_fading_encode_resource_and_timing():
     shift_tokens = mechanic_tokens(SHIFT)
     assert any(token.trigger == Trigger.ENEMY_HP_LOST for token in shift_tokens)
     assert any(token.kind == 59 and token.resource == 8 for token in shift_tokens)
+    assert any(token.effect_type == EffectType.GAIN_BLOCK
+               and token.target == Target.PLAYER for token in shift_tokens)
     fading_tokens = mechanic_tokens(FADING)
     assert any(token.kind == 109 and token.trigger == Trigger.ENEMY_TURN_END
                for token in fading_tokens)
