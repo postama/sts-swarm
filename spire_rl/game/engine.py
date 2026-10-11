@@ -1361,7 +1361,12 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             (DeclineDieCopy(),) if state.die_copy_any else ())
         return copies + declines
     playable = []
+    card_play_blocked = any(
+        power.blocks_card_play and state.power_stacks.get(key, 0) > 0
+        for key, power in state.player_power_definitions.items())
     for i, key in enumerate(state.hand):
+        if card_play_blocked:
+            break
         card = state.cards[key]
         free_power_keys = _free_power_keys(state, card)
         cost = (0 if i in state.free_hand_indices or free_power_keys or
