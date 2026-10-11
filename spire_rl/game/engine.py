@@ -332,6 +332,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.enemy_block = max(0, state.enemy_block - damage)
         state.enemy_hp = max(0, state.enemy_hp - lost_hp)
         killed_by_damage = enemy_hp_before > 0 and state.enemy_hp == 0
+        if effect.gain_block_equal_enemy_hp_lost:
+            _gain_player_block(state, enemy_hp_before - state.enemy_hp)
         if attack and effect.damage_kind == DamageKind.NORMAL:
             _trigger(state, Trigger.PLAYER_NORMAL_ATTACK)
         if 0 < lost_hp < state.enemy_hp + lost_hp and state.enemy_curl_up:

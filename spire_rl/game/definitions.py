@@ -286,10 +286,14 @@ class Effect:
     requires_nonempty_hand_before_effects: bool = False
     min_player_gold: int | None = None
     bonus_if_player_gold: int = 0
+    gain_block_equal_enemy_hp_lost: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.gain_block_equal_enemy_hp_lost
+                and (self.type != EffectType.DEAL_DAMAGE or self.target != Target.ENEMY)):
+            raise ValueError("damage-to-Block requires damage to one enemy")
         if self.type == EffectType.GAIN_GOLD and self.target != Target.SELF:
             raise ValueError("Gold gain requires self target")
         if (self.type == EffectType.SET_MAX_HP
