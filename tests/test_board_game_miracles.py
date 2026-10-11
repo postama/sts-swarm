@@ -3,10 +3,10 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, PlayCard, Resource,
-                           Target, UseMiracle, legal_actions, new_game, step)
+from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard, Resource,
+                           Target, Trigger, UseMiracle, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.relics import MIRACLES
-from spire_rl.game.content.board_game.cards import CARDS, PRAY, PROSTRATE
+from spire_rl.game.content.board_game.cards import CARDS, DEVA_FORM, PRAY, PROSTRATE
 
 
 def test_miracle_relic_starts_with_one_and_converts_it_to_energy():
@@ -87,3 +87,21 @@ def test_pray_gains_miracles_before_drawing_then_prevents_further_draw(card, mir
     assert any(token.effect_type == EffectType.GAIN_MIRACLES
                and token.amount == pytest.approx(math.log1p(miracles))
                for token in mechanic_tokens(card))
+
+
+@pytest.mark.parametrize(("card", "per_turn"), ((DEVA_FORM, 1), (DEVA_FORM.upgraded(), 2)))
+def test_deva_form_stacks_miracle_gain_on_turn_start_without_overflow_energy(card, per_turn):
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [card.key]
+    played = step(state, PlayCard(0))
+    assert played.miracles == 0
+    assert played.power_stacks["BGDevaFormPower"] == per_turn
+    next_turn = step(played, EndTurn())
+    assert next_turn.miracles == per_turn
+    next_turn.miracles = 5
+    capped = step(next_turn, EndTurn())
+    assert (capped.miracles, capped.energy) == (5, 3)
+    tokens = mechanic_tokens(card)
+    assert any(token.trigger == Trigger.TURN_START for token in tokens)
+    assert any(token.effect_type == EffectType.GAIN_MIRACLES
+               and token.resource == Resource.MIRACLES for token in tokens)
