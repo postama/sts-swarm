@@ -138,6 +138,8 @@ class GameState:
     timed_power_instances: list[tuple[PowerDefinition, int, str | None]] = field(default_factory=list)
     pending_autoplay_cards: tuple[str, ...] = ()
     autoplay_queue: tuple[str, ...] = ()
+    pending_autoplay_exhaust: bool = False
+    autoplay_exhaust_queue: tuple[bool, ...] = ()
 
     @property
     def terminal(self) -> bool:
@@ -244,4 +246,6 @@ class GameState:
             self.timed_power_instances.copy(),
             self.pending_autoplay_cards,
             self.autoplay_queue,
+            self.pending_autoplay_exhaust,
+            self.autoplay_exhaust_queue,
         )

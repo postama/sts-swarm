@@ -643,6 +643,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         drawn = _draw(state, effect.amount)
         if drawn:
             state.pending_autoplay_cards = drawn
+            state.pending_autoplay_exhaust = effect.exhaust_queued_played
     elif effect.type == EffectType.SCRY and effect.target == Target.SELF:
         if state.terminal:
             return
@@ -2009,8 +2010,12 @@ def step(state: GameState, action: Action) -> GameState:
     elif isinstance(action, ChooseAutoplayOrder):
         selected = tuple(result.pending_autoplay_cards[index]
                          for index in action.drawn_indices)
+        exhaust = result.pending_autoplay_exhaust
         result.pending_autoplay_cards = ()
+        result.pending_autoplay_exhaust = False
         result.autoplay_queue = selected + result.autoplay_queue
+        result.autoplay_exhaust_queue = ((exhaust,) * len(selected)
+                                         + result.autoplay_exhaust_queue)
     elif isinstance(action, ChooseExhaustCard):
         result.hand.append(result.exhaust_pile.pop(action.exhaust_index))
         result.pending_exhaust_choice = False
@@ -2093,6 +2098,8 @@ def step(state: GameState, action: Action) -> GameState:
     elif isinstance(action, PlayQueuedCard):
         key = result.autoplay_queue[0]
         result.autoplay_queue = result.autoplay_queue[1:]
+        exhaust_after_play = result.autoplay_exhaust_queue[0]
+        result.autoplay_exhaust_queue = result.autoplay_exhaust_queue[1:]
         card = result.cards[key]
         playable = _queued_card_playable(result, card)
         if key in result.hand:
@@ -2112,8 +2119,9 @@ def step(state: GameState, action: Action) -> GameState:
             in_discard = False
         if playable:
             result.current_play_miracles = result.miracles
-            exhaust_due_to_power = (card.is_skill and
-                                    _active_power_has(result, "exhaust_skills_on_play"))
+            exhaust_due_to_power = (exhaust_after_play or
+                                    (card.is_skill and
+                                     _active_power_has(result, "exhaust_skills_on_play")))
             _consume_free_powers(result, _free_power_keys(result, card))
             queued_action = PlayCard(0, action.orb_index, 0, action.hand_indices,
                                      action.discard_index, action.discard_indices)

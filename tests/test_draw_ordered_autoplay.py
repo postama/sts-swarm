@@ -18,7 +18,13 @@ SCRY = CardDefinition("queued_scry", 0, (Effect(EffectType.SCRY, 1, Target.SELF)
 X_CARD = CardDefinition("queued_x", -1, (
     Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY,
            x_repeat_per_energy=1, x_bonus_repeats=1),), min_x_energy=1)
-CARDS = {card.key: card for card in (FIRST, SECOND, BLOCK, UNPLAYABLE, SCRY, X_CARD)}
+EXHAUST_DRAW = CardDefinition("exhaust_draw", 0, (
+    Effect(EffectType.DRAW_AND_QUEUE_PLAY, 1, Target.SELF,
+           exhaust_queued_played=True),))
+POWER = CardDefinition("queued_power", 0, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),),
+                       power=True)
+CARDS = {card.key: card for card in (FIRST, SECOND, BLOCK, UNPLAYABLE, SCRY,
+                                      X_CARD, EXHAUST_DRAW, POWER)}
 
 
 def test_drawn_cards_play_in_selected_order_without_energy_cost():
@@ -79,6 +85,53 @@ def test_queued_x_cost_card_uses_zero_energy_even_with_normal_minimum():
     assert (played.enemy_hp, played.energy) == (19, 3)
 
 
+def test_nested_queued_play_exhausts_its_drawn_card():
+    one = PotionDefinition("draw_nested", (
+        Effect(EffectType.DRAW_AND_QUEUE_PLAY, 1, Target.SELF),))
+    state = new_game(deck=(), cards=CARDS, potions=(one,), enemy_hp=20, enemy_attack=0)
+    state.hand = []
+    state.draw_pile = [FIRST.key, EXHAUST_DRAW.key]
+    outer = step(step(state, UsePotion(0)), ChooseAutoplayOrder((0,)))
+    inner = step(outer, PlayQueuedCard())
+    assert inner.discard_pile == [EXHAUST_DRAW.key]
+    assert inner.pending_autoplay_exhaust
+    chosen = step(inner, ChooseAutoplayOrder((0,)))
+    final = step(chosen, PlayQueuedCard())
+    assert final.exhaust_pile == [FIRST.key]
+    assert final.discard_pile == [EXHAUST_DRAW.key]
+    assert (final.enemy_hp, final.energy) == (18, 3)
+
+
+def test_queued_power_stays_active_when_other_drawn_cards_exhaust():
+    one = PotionDefinition("draw_exhaust", (
+        Effect(EffectType.DRAW_AND_QUEUE_PLAY, 1, Target.SELF,
+               exhaust_queued_played=True),))
+    state = new_game(deck=(), cards=CARDS, potions=(one,), enemy_hp=20, enemy_attack=0)
+    state.hand = []
+    state.draw_pile = [POWER.key]
+    chosen = step(step(state, UsePotion(0)), ChooseAutoplayOrder((0,)))
+    played = step(chosen, PlayQueuedCard())
+    assert played.block == 2
+    assert played.exhaust_pile == []
+    assert played.active_powers == [POWER.key]
+
+
+def test_exhausting_queued_play_waits_for_scry_choice_before_placement():
+    one = PotionDefinition("draw_exhaust_scry", (
+        Effect(EffectType.DRAW_AND_QUEUE_PLAY, 1, Target.SELF,
+               exhaust_queued_played=True),))
+    state = new_game(deck=(), cards=CARDS, potions=(one,), enemy_attack=0)
+    state.hand = []
+    state.draw_pile = [BLOCK.key, SCRY.key]
+    chosen = step(step(state, UsePotion(0)), ChooseAutoplayOrder((0,)))
+    pending = step(chosen, PlayQueuedCard())
+    assert pending.pending_scry_cards == (BLOCK.key,)
+    assert pending.exhaust_pile == []
+    resolved = step(pending, ChooseScryDiscards())
+    assert resolved.exhaust_pile == [SCRY.key]
+    assert resolved.discard_pile == []
+
+
 def test_ordered_autoplay_encoder_exposes_draw_count_and_free_play():
     tokens = mechanic_tokens(POTION)
     assert any(token.effect_type == EffectType.DRAW_AND_QUEUE_PLAY
@@ -89,3 +142,10 @@ def test_ordered_autoplay_encoder_exposes_draw_count_and_free_play():
                for token in tokens)
     assert any(token.kind == 100 and token.resource == Resource.ENERGY
                for token in tokens)
+
+
+def test_exhausting_autoplay_encoder_adds_exhaust_destination():
+    tokens = mechanic_tokens(EXHAUST_DRAW)
+    assert any(token.kind == 101 and token.resource == Resource.EXHAUST_PILE_CARDS
+               for token in tokens)
+    assert not any(token.kind == 101 for token in mechanic_tokens(POTION))
