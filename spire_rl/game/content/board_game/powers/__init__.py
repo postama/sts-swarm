@@ -52,13 +52,14 @@ from .sadistic import POWER as SADISTIC
 from .simmering_fury import POWER as SIMMERING_FURY
 from .slow import POWER as SLOW
 from .spiker import POWER as SPIKER
+from .flight import POWER as FLIGHT
 from .rushdown import POWER as RUSHDOWN
 from .juggernaut import POWER as JUGGERNAUT
 
 POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, BATTLE_HYMN, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
                                     COMBUST, CONCLUSION, CORRUPTION, DEVA_FORM, DEVOTION, DISTRACTION, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM, ESTABLISHMENT, FREE_ATTACK, FREE_CARD,
-                                    FORESIGHT, INVINCIBLE_PLAYER, INFINITE_BLADES, JUGGERNAUT,
+                                    FLIGHT, FORESIGHT, INVINCIBLE_PLAYER, INFINITE_BLADES, JUGGERNAUT,
                                     LIKE_WATER, LOOP, MAYHEM, METALLICIZE_2, ONE_TURN_RETAIN_CARDS, OMEGA, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS, RUSHDOWN, SADISTIC, SIMMERING_FURY, SLOW, SPIKER,
                                     PANACHE,
