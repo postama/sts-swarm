@@ -138,6 +138,7 @@ class EffectType(IntEnum):
     DEAL_DAMAGE_PER_RESOURCE = 126
     GAIN_BLOCK_PER_RESOURCE = 127
     SCRY = 128
+    PLAY_SCRIED_CARD = 129
 
 
 class Target(IntEnum):
@@ -218,6 +219,7 @@ class Trigger(IntEnum):
     PRE_VICTORY = 41
     STANCE_CHANGED = 42
     SCRY = 43
+    SCRY_DISCARD = 44
 
 
 class Resource(IntEnum):
@@ -539,6 +541,9 @@ class Effect:
                 self.target not in (Target.ENEMY, Target.ALL_ENEMIES)
                 or self.amount == 0 or not self.card.is_attack):
             raise ValueError("virtual attack requires an attack card and positive count")
+        if self.type == EffectType.PLAY_SCRIED_CARD and (
+                self.target != Target.ENEMY or self.amount < 0):
+            raise ValueError("Scry autoplay requires an enemy target and nonnegative bonus")
         if self.type == EffectType.THROW_ALL_SHIVS and (
                 self.target not in (Target.ENEMY, Target.ALL_ENEMIES)
                 or not self.card.is_attack):
@@ -864,6 +869,7 @@ class CardDefinition:
     blocked_by_power: PowerDefinition | None = None
     requires_empty_draw_pile: bool = False
     on_manual_discard_effects: tuple[Effect, ...] = ()
+    on_scry_discard_effects: tuple[Effect, ...] = ()
     cost_if_player_lost_hp: int | None = None
     recoverable_from_exhaust: bool = True
     cost_reduction_per_power_played: int = 0
@@ -882,6 +888,9 @@ class CardDefinition:
             raise ValueError("minimum X Energy requires an X-cost card")
         if self.upgrade is not None and self.upgrade.key == self.key:
             raise ValueError("upgraded card needs a distinct key")
+        if (any(effect.type == EffectType.PLAY_SCRIED_CARD
+                for effect in self.on_scry_discard_effects) and not self.is_attack):
+            raise ValueError("Scry autoplay requires an Attack card")
 
     def upgraded(self) -> CardDefinition:
         if self.upgrade is None:

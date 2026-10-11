@@ -1,0 +1,36 @@
+import math
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (CardDefinition, ChooseScryDiscards, Effect, EffectType,
+                           PlayCard, Target, Trigger, new_game, step)
+
+
+SCRY = CardDefinition("scry_source", 0, (Effect(EffectType.SCRY, 2, Target.SELF),))
+AUTO = CardDefinition(
+    "scry_attack", 0, (Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),),
+    on_scry_discard_effects=(Effect(EffectType.PLAY_SCRIED_CARD, 5, Target.ENEMY),))
+PLAIN = CardDefinition("plain_attack", 0, (Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),))
+
+
+def test_scry_discard_autoplays_only_selected_copy_with_attack_rules():
+    state = new_game(deck=(), cards={card.key: card for card in (SCRY, AUTO, PLAIN)},
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = [SCRY.key]
+    state.draw_pile = [PLAIN.key, AUTO.key]
+    state.player_strength = 1
+    pending = step(state, PlayCard(0))
+    assert pending.pending_scry_cards == (AUTO.key, PLAIN.key)
+    played = step(pending, ChooseScryDiscards((0,)))
+    assert played.enemy_hp == 13
+    assert played.attacks_played_this_turn == 1
+    assert played.cards_played_this_turn == 2
+    assert played.energy == pending.energy
+    assert played.draw_pile == [PLAIN.key]
+    assert played.discard_pile.count(AUTO.key) == 1
+
+
+def test_scry_autoplay_hook_exposes_trigger_and_bonus_to_encoder():
+    tokens = mechanic_tokens(AUTO)
+    assert any(token.trigger == Trigger.SCRY_DISCARD for token in tokens)
+    assert any(token.effect_type == EffectType.PLAY_SCRIED_CARD
+               and token.amount == math.log1p(5) for token in tokens)

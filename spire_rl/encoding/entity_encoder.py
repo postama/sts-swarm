@@ -489,6 +489,10 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
         tokens.append(MechanicToken(4, trigger=int(Trigger.MANUAL_DISCARD), probability=1.0))
         for effect in card.on_manual_discard_effects:
             tokens.extend(_nested_effect_tokens(effect))
+    if card.on_scry_discard_effects:
+        tokens.append(MechanicToken(4, trigger=int(Trigger.SCRY_DISCARD), probability=1.0))
+        for effect in card.on_scry_discard_effects:
+            tokens.extend(_nested_effect_tokens(effect))
     if card.exhaust:
         tokens.append(MechanicToken(7))
     if not card.recoverable_from_exhaust:

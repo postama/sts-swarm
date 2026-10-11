@@ -1761,8 +1761,23 @@ def step(state: GameState, action: Action) -> GameState:
         original_draw_count = len(result.draw_pile)
         for index in action.revealed_indices:
             result.draw_pile.pop(original_draw_count - 1 - index)
-        result.discard_pile.extend(discarded)
         result.pending_scry_cards = ()
+        for key in discarded:
+            card = result.cards[key]
+            autoplay = False
+            for effect in card.on_scry_discard_effects:
+                if effect.type == EffectType.PLAY_SCRIED_CARD:
+                    autoplay = True
+                    boosted = replace(card, effects=tuple(
+                        replace(card_effect, amount=card_effect.amount + effect.amount)
+                        if card_effect.type == EffectType.DEAL_DAMAGE else card_effect
+                        for card_effect in card.effects))
+                    _play_card_effects(result, boosted, PlayCard(0), played_cost=0)
+                    _place_played_card(result, card)
+                else:
+                    _resolve(result, effect, card=card)
+            if not autoplay:
+                result.discard_pile.append(key)
         _resume_scry_continuation(result)
         if result.pending_turn_start_after_scry and not result.pending_scry_cards:
             result.pending_turn_start_after_scry = False
