@@ -983,6 +983,8 @@ class RelicDefinition:
     passive_effects: tuple[Effect, ...] = ()
     active_effects: tuple[Effect, ...] = ()
     active_uses_per_combat: int = 0
+    active_uses_per_turn: int = 0
+    active_die_rolls: tuple[int, ...] = ()
     die_ability_effects: tuple[Effect, ...] = ()
     die_ability_options: tuple[tuple[Effect, ...], ...] = ()
     die_two_ability_effects: tuple[Effect, ...] = ()
@@ -1001,8 +1003,17 @@ class RelicDefinition:
             raise ValueError("stored relic resource capacity must be positive")
         if bool(self.resource_action_effects) != (self.stored_resource is not None):
             raise ValueError("stored relic resource requires an action")
-        if (self.active_uses_per_combat > 0) != bool(self.active_effects):
+        if bool(self.active_effects) != bool(self.active_uses_per_combat or
+                                             self.active_uses_per_turn):
             raise ValueError("active relic effects and use limit must be defined together")
+        if self.active_uses_per_turn < 0:
+            raise ValueError("per-turn relic use limit cannot be negative")
+        if self.active_die_rolls and (not self.active_effects or
+                                      not self.active_uses_per_turn or
+                                      len(set(self.active_die_rolls)) != len(self.active_die_rolls)
+                                      or any(roll not in range(1, 7)
+                                             for roll in self.active_die_rolls)):
+            raise ValueError("die-gated relic requires unique rolls and per-turn use")
         if self.active_requires_player_hp_loss and not self.active_effects:
             raise ValueError("HP-loss activation requires an active relic effect")
         if self.active_requires_power_played_this_turn and not self.active_effects:

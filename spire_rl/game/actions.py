@@ -133,6 +133,7 @@ class SelectDieRoll:
 class CopyDieAbility:
     relic_index: int
     option_index: int = 0
+    hand_indices: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

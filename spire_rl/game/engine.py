@@ -1271,6 +1271,7 @@ def _choose_enemy_move(state: GameState) -> None:
                     for relic in state.relics for triggered in relic.triggered_effects) or any(
                         effect.type in _DIE_MODIFIERS
                         for relic in state.relics for effect in relic.active_effects) or any(
+                            relic.active_die_rolls for relic in state.relics) or any(
                             effect.type == EffectType.SELECT_DIE_ROLL
                             for potion in state.potions for effect in potion.effects)
     roll = (int(state.rng.random() * 6) + 1
@@ -1309,6 +1310,7 @@ def _start_turn(state: GameState) -> None:
     state.power_cards_played_this_turn = 0
     state.stance_changed_this_turn = False
     state.power_uses_this_turn.clear()
+    state.relic_uses_this_turn = [0] * len(state.relics)
     state.trigger_uses_this_turn.clear()
     state.energy = min(ENERGY_CAP, state.max_energy +
                        state.extra_energy_per_turn + leftover_energy)
@@ -1356,7 +1358,8 @@ def new_game(
                       max_energy, max_energy, 0, 0, [], list(deck), [],
                       definitions, relics, enemy, RNG(seed), hand_size,
                       potions=list(potions), orb_slots=orb_slots,
-                      relic_uses=[0] * len(relics), player_gold=player_gold)
+                      relic_uses=[0] * len(relics),
+                      relic_uses_this_turn=[0] * len(relics), player_gold=player_gold)
     if enemy is not None:
         for effect in enemy.prebattle_effects:
             _resolve(state, effect)
@@ -1471,13 +1474,20 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         return modifiers + selectors + (LockDieRoll(),)
     if state.die_copy_any or state.die_copy_two:
         copies = tuple(
-            CopyDieAbility(index, option_index)
+            CopyDieAbility(index, option_index, indices)
             for index, relic in enumerate(state.relics)
             if relic.die_ability_effects or relic.die_ability_options
             for option_index in range(
                 1 if state.die_copy_two and relic.die_two_compatible else
                 len(relic.die_ability_options) or 1)
             if state.die_copy_any or relic.die_two_compatible
+            for effects in ((relic.die_two_ability_effects
+                             if state.die_copy_two and relic.die_two_compatible
+                             and relic.die_two_ability_effects else
+                             relic.die_ability_options[option_index]
+                             if relic.die_ability_options else relic.die_ability_effects),)
+            if all(effect.min_chosen_cards <= len(state.hand) for effect in effects)
+            for indices in _hand_choices(effects, len(state.hand))
         )
         declines = ((DeclineTwoDieCopy(),) if state.die_copy_two else ()) + (
             (DeclineDieCopy(),) if state.die_copy_any else ())
@@ -1591,7 +1601,15 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                                                                          len(state.discard_pile)))
     relic_actions = []
     for index, relic in enumerate(state.relics):
-        if (state.relic_uses[index] >= relic.active_uses_per_combat
+        if ((not relic.active_effects)
+                or (relic.active_uses_per_combat and
+                    state.relic_uses[index] >= relic.active_uses_per_combat)
+                or (relic.active_uses_per_turn and
+                    state.relic_uses_this_turn[index] >= relic.active_uses_per_turn)
+                or (relic.active_die_rolls and
+                    (not state.die_roll_locked or
+                     state.enemy_roll not in relic.active_die_rolls or
+                     not state.hand))
                 or (relic.active_requires_player_hp_loss
                     and not state.player_lost_hp_this_combat)
                 or (relic.active_requires_power_played_this_turn
@@ -2084,7 +2102,7 @@ def step(state: GameState, action: Action) -> GameState:
                        if used_two and relic.die_two_ability_effects else
                        relic.die_ability_options[action.option_index]
                        if relic.die_ability_options else relic.die_ability_effects):
-            _resolve(result, effect)
+            _resolve(result, effect, chosen_hand_indices=action.hand_indices)
     elif isinstance(action, DeclineDieCopy):
         _trigger(result, Trigger.DIE_COPY_DECLINED)
         _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_ANY, 0, Target.SELF))
@@ -2184,7 +2202,10 @@ def step(state: GameState, action: Action) -> GameState:
         relic = result.relics[action.relic_index]
         if relic.active_effects[0].type not in (EffectType.ADJUST_DIE_UP,
                                                 EffectType.ADJUST_DIE_DOWN):
-            result.relic_uses[action.relic_index] += 1
+            if relic.active_uses_per_combat:
+                result.relic_uses[action.relic_index] += 1
+            if relic.active_uses_per_turn:
+                result.relic_uses_this_turn[action.relic_index] += 1
         for effect in relic.active_effects:
             _resolve(result, effect, chosen_hand_indices=action.hand_indices,
                      chosen_discard_index=action.discard_index,

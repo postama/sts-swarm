@@ -143,6 +143,7 @@ class GameState:
     autoplay_chain_remaining: int = 0
     pending_end_turn_after_autoplay: bool = False
     pending_end_turn_orb_choices: tuple[int, ...] = ()
+    relic_uses_this_turn: list[int] = field(default_factory=list)
 
     @property
     def terminal(self) -> bool:
@@ -254,4 +255,5 @@ class GameState:
             self.autoplay_chain_remaining,
             self.pending_end_turn_after_autoplay,
             self.pending_end_turn_orb_choices,
+            self.relic_uses_this_turn.copy(),
         )
