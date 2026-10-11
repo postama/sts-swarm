@@ -6,7 +6,7 @@ from itertools import combinations, product
 from .actions import (Action, ChooseDrawPileCards, ChooseExhaustCard, ChooseRetainCards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, PutHandCardOnDrawTop, ReplayCard, SelectDieRoll,
-                      UsePotion, UseRelic, UsePower, UseShiv)
+                      UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Stance, Target, Trigger
@@ -55,6 +55,12 @@ def _effective_card_cost(state: GameState, card: CardDefinition) -> int:
             else card.cost)
     return max(0, cost - state.powers_played_this_combat *
                card.cost_reduction_per_power_played) if cost >= 0 else cost
+
+
+def _spend_card_energy(state: GameState, amount: int) -> None:
+    energy_spent = min(state.energy, amount)
+    state.energy -= energy_spent
+    state.miracles -= amount - energy_spent
 
 
 def _active_power_has(state: GameState, attribute: str) -> bool:
@@ -400,6 +406,17 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.relics += (SHIVS,)
             state.relic_uses.append(0)
         state.shivs += gained
+    elif effect.type == EffectType.GAIN_MIRACLES and effect.target == Target.SELF:
+        if not effect.amount:
+            return
+        from .content.board_game.relics.miracles import RELIC as MIRACLES
+        if all(relic.key != MIRACLES.key for relic in state.relics):
+            state.relics += (MIRACLES,)
+            state.relic_uses.append(0)
+        surplus = max(0, state.miracles + effect.amount - 5)
+        state.miracles = min(5, state.miracles + effect.amount)
+        if card_effect:
+            _gain_energy(state, surplus)
     elif effect.type == EffectType.GAIN_SHIV_DAMAGE_BONUS and effect.target == Target.SELF:
         state.shiv_damage_bonus += effect.amount
     elif effect.type == EffectType.GAIN_BLOCK_IF_DISCARDED_THIS_TURN and effect.target == Target.SELF:
@@ -1302,7 +1319,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         cost = (0 if i in state.free_hand_indices or free_power_keys or
                 (card.is_skill and _active_power_has(state, "free_skills")) else
                 _effective_card_cost(state, card))
-        if not card.playable or (cost != -1 and cost > state.energy):
+        if not card.playable or (cost != -1 and cost > state.energy + state.miracles):
             continue
         if (card.blocked_by_power is not None
                 and state.power_stacks.get(card.blocked_by_power.key, 0)):
@@ -1320,7 +1337,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                                 (card.is_skill and _active_power_has(state, "free_skills"))):
             energy_choices = (0,)
         elif cost == -1:
-            energy_choices = range(card.min_x_energy, state.energy + 1)
+            energy_choices = range(card.min_x_energy, state.energy + state.miracles + 1)
         else:
             energy_choices = (None,)
         for energy in energy_choices:
@@ -1378,7 +1395,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                           if state.power_stacks.get(key, 0) > 0 and power.active_effects
                           and state.power_uses_this_turn.get(key, 0) < power.active_uses_per_turn)
     shiv_actions = (UseShiv(),) if state.shivs else ()
-    return tuple(playable) + potion_actions + tuple(relic_actions) + power_actions + shiv_actions + end_turns
+    miracle_actions = (UseMiracle(),) if state.miracles else ()
+    return tuple(playable) + potion_actions + tuple(relic_actions) + power_actions + shiv_actions + miracle_actions + end_turns
 
 
 def _hand_choices(effects: tuple[Effect, ...], hand_count: int) -> tuple[tuple[int, ...], ...]:
@@ -1622,6 +1640,9 @@ def step(state: GameState, action: Action) -> GameState:
     if isinstance(action, UseShiv):
         from .content.board_game.cards.shiv_surrogate import CARD as SHIV
         _use_shiv(result, SHIV)
+    elif isinstance(action, UseMiracle):
+        result.miracles -= 1
+        _gain_energy(result, 1)
     elif isinstance(action, DiscardExcessShiv):
         result.shivs -= 1
     elif isinstance(action, DiscardCard):
@@ -1690,7 +1711,7 @@ def step(state: GameState, action: Action) -> GameState:
                 (card.is_skill and _active_power_has(result, "free_skills"))
                 else _effective_card_cost(result, card))
         _consume_free_powers(result, free_power_keys)
-        result.energy -= action.x_energy if cost == -1 else cost
+        _spend_card_energy(result, action.x_energy if cost == -1 else cost)
         repeat_count = 1
         if card.is_attack and card.copyable and result.triple_attack_replays > 0:
             repeat_count = 3

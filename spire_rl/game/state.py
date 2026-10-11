@@ -115,6 +115,7 @@ class GameState:
     prevent_gold_gain: bool = False
     stance: Stance = Stance.NEUTRAL
     stance_changed_this_turn: bool = False
+    miracles: int = 0
 
     @property
     def terminal(self) -> bool:
@@ -211,4 +212,5 @@ class GameState:
             self.prevent_gold_gain,
             self.stance,
             self.stance_changed_this_turn,
+            self.miracles,
         )

@@ -134,6 +134,7 @@ class EffectType(IntEnum):
     GAIN_BLOCK_PER_CARD_IN_HAND = 122
     DEFEAT_ENEMY_IF_HP_AT_MOST = 123
     CHANGE_STANCE = 124
+    GAIN_MIRACLES = 125
 
 
 class Target(IntEnum):
@@ -251,6 +252,7 @@ class Resource(IntEnum):
     PLAYER_MAX_HP = 33
     PLAYER_STANCE = 34
     STANCE_CHANGED_THIS_TURN = 35
+    MIRACLES = 36
 
 
 class CardTag(IntEnum):
@@ -321,6 +323,8 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if self.type == EffectType.GAIN_MIRACLES and self.target != Target.SELF:
+            raise ValueError("Miracle gain requires self target")
         if (self.bonus_if_retained_last_turn < 0 or
                 (self.bonus_if_retained_last_turn and
                  (self.type != EffectType.DEAL_DAMAGE or

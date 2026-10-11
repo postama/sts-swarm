@@ -78,6 +78,11 @@ class UseShiv:
 
 
 @dataclass(frozen=True, slots=True)
+class UseMiracle:
+    pass
+
+
+@dataclass(frozen=True, slots=True)
 class DiscardExcessShiv:
     pass
 
@@ -112,6 +117,6 @@ Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDraw
           ChooseDrawPileCards |
           ChooseExhaustCard |
           ChooseRetainCards |
-          UsePotion | UseRelic | UsePower | UseShiv |
+          UsePotion | UseRelic | UsePower | UseShiv | UseMiracle |
           DiscardExcessShiv | EndTurn | LockDieRoll |
           SelectDieRoll | CopyDieAbility | DeclineDieCopy | DeclineTwoDieCopy)

@@ -32,6 +32,7 @@ from .loaded_die import RELIC as LOADED_DIE
 from .mark_of_pain import RELIC as MARK_OF_PAIN
 from .mercury_hourglass import RELIC as MERCURY_HOURGLASS
 from .meat_on_the_bone import RELIC as MEAT_ON_THE_BONE
+from .miracles import RELIC as MIRACLES
 from .mutagenic_strength import RELIC as MUTAGENIC_STRENGTH
 from .mummified_hand import RELIC as MUMMIFIED_HAND
 from .necronomicon import RELIC as NECRONOMICON
@@ -67,7 +68,7 @@ RELICS: dict[str, RelicDefinition] = {
                                    GAMBLING_CHIP, GOLDEN_IDOL, GREMLIN_HORN, HAPPY_FLOWER, HORN_CLEAT, HOLY_WATER,
                                    ICE_CREAM, INCENSE_BURNER, INK_BOTTLE,
                                    LANTERN, LOADED_DIE, MARK_OF_PAIN,
-                                   MEAT_ON_THE_BONE, MERCURY_HOURGLASS, MUMMIFIED_HAND, MUTAGENIC_STRENGTH, NECRONOMICON,
+                                   MEAT_ON_THE_BONE, MERCURY_HOURGLASS, MIRACLES, MUMMIFIED_HAND, MUTAGENIC_STRENGTH, NECRONOMICON,
                                    NILRYS_CODEX, NINJA_SCROLL,
                                    ODDLY_SMOOTH_STONE, ORICHALCUM, PEN_NIB,
                                    POCKETWATCH, RED_MASK, RED_SKULL, RING_OF_THE_SERPENT, RUNIC_PYRAMID, SNAKE_RING, SNECKO_EYE,
