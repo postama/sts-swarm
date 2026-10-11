@@ -209,6 +209,12 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
         damage += effect.bonus_if_shivs
     if effect.damage_kind == DamageKind.NORMAL:
         damage += STANCE_RULES[state.stance].normal_attack_damage_bonus
+        if attack:
+            damage += sum(
+                state.enemy_power_stacks.get(key, 0)
+                * power.incoming_normal_attack_damage_bonus_per_stack
+                for key, power in state.enemy_power_definitions.items()
+            )
         if state.stance == Stance.WRATH:
             damage += sum(
                 state.power_stacks.get(key, 0) * power.wrath_normal_damage_bonus_per_stack
