@@ -29,6 +29,7 @@ from .ice_cream import RELIC as ICE_CREAM
 from .ink_bottle import RELIC as INK_BOTTLE
 from .lantern import RELIC as LANTERN
 from .loaded_die import RELIC as LOADED_DIE
+from .mark_of_pain import RELIC as MARK_OF_PAIN
 from .mercury_hourglass import RELIC as MERCURY_HOURGLASS
 from .meat_on_the_bone import RELIC as MEAT_ON_THE_BONE
 from .mutagenic_strength import RELIC as MUTAGENIC_STRENGTH
@@ -65,7 +66,7 @@ RELICS: dict[str, RelicDefinition] = {
                                    BURNING_BLOOD, CALIPERS, CAPTAINS_WHEEL, CENTENNIAL_PUZZLE, FROZEN_CORE,
                                    GAMBLING_CHIP, GOLDEN_IDOL, GREMLIN_HORN, HAPPY_FLOWER, HORN_CLEAT, HOLY_WATER,
                                    ICE_CREAM, INCENSE_BURNER, INK_BOTTLE,
-                                   LANTERN, LOADED_DIE,
+                                   LANTERN, LOADED_DIE, MARK_OF_PAIN,
                                    MEAT_ON_THE_BONE, MERCURY_HOURGLASS, MUMMIFIED_HAND, MUTAGENIC_STRENGTH, NECRONOMICON,
                                    NILRYS_CODEX, NINJA_SCROLL,
                                    ODDLY_SMOOTH_STONE, ORICHALCUM, PEN_NIB,
