@@ -1,3 +1,7 @@
+import math
+
+import pytest
+
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
                            ReplayCard, Resource, Target, new_game, step)
@@ -59,3 +63,25 @@ def test_exhaust_drawn_duplicate_preserves_retained_copy():
                            Target.SELF), card=CARD)
     assert state.hand == [CARD.key]
     assert state.retained_hand_indices == {0}
+
+
+def test_retained_damage_bonus_is_part_of_one_hit_and_explicit_model_input():
+    card = CardDefinition("retained-damage", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY,
+               bonus_if_retained_last_turn=3),), retain=True)
+    state = new_game(deck=(), cards={card.key: card}, enemy_hp=12, enemy_attack=0)
+    state.hand = [card.key]
+    state.enemy_block = 4
+    state.enemy_vulnerable = 1
+    unretained = step(state, PlayCard(0))
+    assert (unretained.enemy_hp, unretained.enemy_block) == (12, 0)
+    retained = state.clone()
+    retained.retained_hand_indices = {0}
+    played = step(retained, PlayCard(0))
+    assert (played.enemy_hp, played.enemy_block) == (6, 0)
+    assert any(token.kind == 78 and token.effect_type == EffectType.DEAL_DAMAGE
+               and token.amount == pytest.approx(math.log1p(3))
+               for token in mechanic_tokens(card))
+    with pytest.raises(ValueError, match="retained-card bonus"):
+        Effect(EffectType.GAIN_BLOCK, 1, Target.SELF,
+               bonus_if_retained_last_turn=3)

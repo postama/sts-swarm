@@ -142,12 +142,15 @@ def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
 
 
 def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
-                     card: CardDefinition | None) -> int:
+                     card: CardDefinition | None,
+                     was_retained_last_turn: bool = False) -> int:
     damage = (state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else
               len(state.hand) + effect.amount
               if effect.type == EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE else
               len(state.exhaust_pile) + effect.amount
               if effect.type == EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE else effect.amount)
+    if was_retained_last_turn:
+        damage += effect.bonus_if_retained_last_turn
     if state.enemy_hp == state.enemy_max_hp:
         damage += effect.bonus_if_enemy_full_hp
     if (state.discard_pile and
@@ -335,7 +338,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         enemy_hp_before = state.enemy_hp
         damage = (fixed_damage if fixed_damage is not None else
-                  _outgoing_damage(state, effect, attack=attack, card=card))
+                  _outgoing_damage(state, effect, attack=attack, card=card,
+                                   was_retained_last_turn=was_retained_last_turn))
         lost_hp = max(0, damage - state.enemy_block)
         state.enemy_block = max(0, state.enemy_block - damage)
         state.enemy_hp = max(0, state.enemy_hp - lost_hp)
@@ -1406,7 +1410,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     for index, effect in enumerate(card.effects):
         if effect.snapshot_before_effects:
             snapshots[index] = (
-                _outgoing_damage(state, effect, attack=card.is_attack, card=card)
+                _outgoing_damage(state, effect, attack=card.is_attack, card=card,
+                                 was_retained_last_turn=was_retained_last_turn)
                 if effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                    EffectType.DEAL_DAMAGE_PER_ORB,
                                    EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND) else
