@@ -133,6 +133,7 @@ class GameState:
     pending_scry_cards: tuple[str, ...] = ()
     pending_scry_continuation: ScryContinuation | None = None
     pending_turn_start_after_scry: bool = False
+    pending_power_stacks: dict[str, int] = field(default_factory=dict)
 
     @property
     def terminal(self) -> bool:
@@ -234,4 +235,5 @@ class GameState:
             self.pending_scry_cards,
             self.pending_scry_continuation,
             self.pending_turn_start_after_scry,
+            self.pending_power_stacks.copy(),
         )

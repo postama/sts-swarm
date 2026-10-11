@@ -820,6 +820,8 @@ class PowerDefinition:
     free_skills: bool = False
     exhaust_skills_on_play: bool = False
     blocks_card_play: bool = False
+    retained_card_cost_discount_per_stack: int = 0
+    defer_stacks_until_end_turn: bool = False
     is_minion: bool = False
     wrath_normal_damage_bonus_per_stack: int = 0
 
@@ -828,9 +830,11 @@ class PowerDefinition:
             raise ValueError("source-card exhaustion requires HP-loss prevention")
         if self.wrath_normal_damage_bonus_per_stack < 0:
             raise ValueError("Wrath damage bonus must be nonnegative")
+        if self.retained_card_cost_discount_per_stack < 0:
+            raise ValueError("retained-card discount must be nonnegative")
         if not (self.stack_effects or self.triggered_effects or self.prevent_hp_loss
                 or self.active_effects or self.free_skills or self.exhaust_skills_on_play
-                or self.blocks_card_play
+                or self.blocks_card_play or self.retained_card_cost_discount_per_stack
                 or self.is_minion or self.wrath_normal_damage_bonus_per_stack):
             raise ValueError("power must define stack behavior or triggers")
         if bool(self.active_effects) != bool(self.active_uses_per_turn):
