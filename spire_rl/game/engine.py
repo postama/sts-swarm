@@ -404,6 +404,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         damage = (fixed_damage if fixed_damage is not None else
                   _outgoing_damage(state, effect, attack=attack, card=card,
                                    was_retained_last_turn=was_retained_last_turn))
+        if effect.damage_kind == DamageKind.NORMAL:
+            caps = (power.incoming_normal_damage_cap
+                    for key, power in state.enemy_power_definitions.items()
+                    if state.enemy_power_stacks.get(key, 0) > 0
+                    and power.incoming_normal_damage_cap is not None)
+            damage = min((damage, *caps))
         lost_hp = max(0, damage - state.enemy_block)
         state.enemy_block = max(0, state.enemy_block - damage)
         state.enemy_hp = max(0, state.enemy_hp - lost_hp)

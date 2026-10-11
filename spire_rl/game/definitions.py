@@ -865,6 +865,7 @@ class PowerDefinition:
     remove_power_play_count_on_expiry: bool = False
     skip_final_timed_trigger: bool = False
     incoming_normal_attack_damage_bonus_per_stack: int = 0
+    incoming_normal_damage_cap: int | None = None
 
     def __post_init__(self) -> None:
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
@@ -875,6 +876,8 @@ class PowerDefinition:
             raise ValueError("retained-card discount must be nonnegative")
         if self.incoming_normal_attack_damage_bonus_per_stack < 0:
             raise ValueError("incoming Attack damage bonus must be nonnegative")
+        if self.incoming_normal_damage_cap is not None and self.incoming_normal_damage_cap <= 0:
+            raise ValueError("incoming normal damage cap must be positive")
         if ((self.exhaust_source_on_expiry or self.remove_power_play_count_on_expiry)
                 and not self.triggered_effects):
             raise ValueError("expiry effects require a triggered power")
@@ -884,6 +887,7 @@ class PowerDefinition:
                 or self.active_effects or self.free_skills or self.exhaust_skills_on_play
                 or self.blocks_card_play or self.retained_card_cost_discount_per_stack
                 or self.incoming_normal_attack_damage_bonus_per_stack
+                or self.incoming_normal_damage_cap is not None
                 or self.is_minion or self.wrath_normal_damage_bonus_per_stack):
             raise ValueError("power must define stack behavior or triggers")
         if bool(self.active_effects) != bool(self.active_uses_per_turn):
