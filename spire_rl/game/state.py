@@ -135,6 +135,7 @@ class GameState:
     pending_turn_start_after_scry: bool = False
     pending_power_stacks: dict[str, int] = field(default_factory=dict)
     forced_retain_hand_indices: set[int] = field(default_factory=set)
+    timed_power_instances: list[tuple[PowerDefinition, int, str | None]] = field(default_factory=list)
 
     @property
     def terminal(self) -> bool:
@@ -238,4 +239,5 @@ class GameState:
             self.pending_turn_start_after_scry,
             self.pending_power_stacks.copy(),
             self.forced_retain_hand_indices.copy(),
+            self.timed_power_instances.copy(),
         )

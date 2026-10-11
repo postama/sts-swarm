@@ -552,6 +552,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if not effect.power.defer_stacks_until_end_turn:
                 for stack_effect in effect.power.stack_effects:
                     _resolve(state, replace(stack_effect, amount=stack_effect.amount * applied))
+    elif effect.type == EffectType.APPLY_TIMED_POWER and effect.target == Target.SELF:
+        assert effect.power is not None
+        state.player_power_definitions[effect.power.key] = effect.power
+        source_key = card.key if card_effect and card is not None else None
+        state.timed_power_instances.append((effect.power, effect.amount, source_key))
     elif effect.type == EffectType.REMOVE_POWER and effect.target in (Target.SELF, Target.ENEMY):
         assert effect.power is not None
         stacks = state.power_stacks if effect.target == Target.SELF else state.enemy_power_stacks
@@ -1077,6 +1082,38 @@ def _trigger(state: GameState, trigger: Trigger, *,
                                               and effect.power is not None
                                               and effect.power.key == key
                                               for effect in state.cards[source].effects)]
+
+    if trigger == Trigger.TURN_START_AFTER_DRAW and state.timed_power_instances:
+        active_instances = tuple(state.timed_power_instances)
+        state.timed_power_instances.clear()
+        expired_keys = set()
+        for power, remaining, source_key in active_instances:
+            if remaining == 1 and power.exhaust_source_on_expiry and source_key is not None:
+                if source_key in state.active_powers:
+                    state.active_powers.remove(source_key)
+                _exhaust_card(state, source_key)
+            for triggered in power.triggered_effects:
+                if (triggered.trigger == trigger
+                        and (triggered.requires_stance is None
+                             or state.stance == triggered.requires_stance)
+                        and (not triggered.requires_living_enemy or state.enemy_hp > 0)
+                        and (triggered.max_player_hp_exclusive is None
+                             or state.player_hp < triggered.max_player_hp_exclusive)
+                        and (triggered.probability == 1.0 or
+                             (triggered.probability > 0.0
+                              and state.rng.random() < triggered.probability))):
+                    for effect in triggered.effects:
+                        _resolve(state, effect)
+            if remaining > 1:
+                state.timed_power_instances.append((power, remaining - 1, source_key))
+            else:
+                expired_keys.add(power.key)
+                if power.remove_power_play_count_on_expiry:
+                    state.powers_played_this_combat = max(0, state.powers_played_this_combat - 1)
+        for key in expired_keys:
+            if (not any(power.key == key for power, _, _ in state.timed_power_instances)
+                    and not state.power_stacks.get(key, 0)):
+                state.player_power_definitions.pop(key, None)
 
     if trigger == Trigger.END_TURN:
         for key, pending in tuple(state.pending_power_stacks.items()):

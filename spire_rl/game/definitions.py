@@ -141,6 +141,7 @@ class EffectType(IntEnum):
     PLAY_SCRIED_CARD = 129
     DISCARD_NON_RETAIN_HAND = 130
     MOVE_CHOSEN_DISCARD_TO_HAND_RETAIN = 131
+    APPLY_TIMED_POWER = 132
 
 
 class Target(IntEnum):
@@ -591,11 +592,26 @@ class Effect:
                 self.orb is not None and not required_orb
                 and self.type != EffectType.DEAL_DAMAGE_PER_ORB):
             raise ValueError("orb is required only for channel, orb-type bonus, or orb damage effects")
-        power_effect = self.type in (EffectType.APPLY_POWER, EffectType.REMOVE_POWER)
+        power_effect = self.type in (EffectType.APPLY_POWER, EffectType.REMOVE_POWER,
+                                     EffectType.APPLY_TIMED_POWER)
         if power_effect != (self.power is not None):
             raise ValueError("power is required only for power apply/removal effects")
         if power_effect and self.target not in (Target.SELF, Target.ENEMY):
             raise ValueError("power apply/removal must target self or enemy")
+        if (self.type == EffectType.APPLY_TIMED_POWER
+                and (self.target != Target.SELF or self.amount <= 0)):
+            raise ValueError("timed power requires positive self-targeted duration")
+        if (self.type == EffectType.APPLY_TIMED_POWER
+                and (not self.power.triggered_effects or any(
+                    triggered.trigger != Trigger.TURN_START_AFTER_DRAW
+                    for triggered in self.power.triggered_effects))):
+            raise ValueError("timed powers currently require after-draw turn-start triggers")
+        if (self.type == EffectType.APPLY_TIMED_POWER and any(
+                triggered.defer_to_action_end
+                or triggered.max_triggers_per_turn is not None
+                or triggered.max_triggers_per_combat is not None
+                for triggered in self.power.triggered_effects)):
+            raise ValueError("timed powers do not support deferred or limited triggers")
         if (self.type == EffectType.REMOVE_POWER
                 and (self.amount != 0 or self.power.stack_effects)):
             raise ValueError("power removal requires zero amount and a trigger-only power")
@@ -832,6 +848,8 @@ class PowerDefinition:
     defer_stacks_until_end_turn: bool = False
     is_minion: bool = False
     wrath_normal_damage_bonus_per_stack: int = 0
+    exhaust_source_on_expiry: bool = False
+    remove_power_play_count_on_expiry: bool = False
 
     def __post_init__(self) -> None:
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
@@ -840,6 +858,9 @@ class PowerDefinition:
             raise ValueError("Wrath damage bonus must be nonnegative")
         if self.retained_card_cost_discount_per_stack < 0:
             raise ValueError("retained-card discount must be nonnegative")
+        if ((self.exhaust_source_on_expiry or self.remove_power_play_count_on_expiry)
+                and not self.triggered_effects):
+            raise ValueError("expiry effects require a triggered power")
         if not (self.stack_effects or self.triggered_effects or self.prevent_hp_loss
                 or self.active_effects or self.free_skills or self.exhaust_skills_on_play
                 or self.blocks_card_play or self.retained_card_cost_discount_per_stack

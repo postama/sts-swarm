@@ -78,6 +78,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.GAIN_BLOCK_PER_CARD_IN_HAND
                                    else int(Resource.PLAYER_STANCE)
                                    if effect.type == EffectType.CHANGE_STANCE
+                                   else int(Resource.TURN_NUMBER)
+                                   if effect.type == EffectType.APPLY_TIMED_POWER
                                    else int(Resource.ENEMY_HP)
                                    if (effect.requires_enemy_dead or
                                        effect.requires_previous_damage_kill or
@@ -315,6 +317,10 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
                                     amount=math.log1p(1)))
     if power.exhaust_source_on_depletion:
         tokens.append(MechanicToken(44, resource=int(Resource.EXHAUST_PILE_CARDS)))
+    if power.exhaust_source_on_expiry:
+        tokens.append(MechanicToken(96, resource=int(Resource.EXHAUST_PILE_CARDS)))
+    if power.remove_power_play_count_on_expiry:
+        tokens.append(MechanicToken(97, resource=int(Resource.POWERS_PLAYED_THIS_COMBAT)))
     if power.expires_after_end_turn:
         tokens.append(MechanicToken(54, trigger=int(Trigger.END_TURN)))
     if power.max_stacks is not None:
@@ -713,7 +719,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(96, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(98, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
