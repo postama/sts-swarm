@@ -170,6 +170,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    or effect.min_shivs or effect.bonus_if_shivs
                                    else int(Resource.MIRACLES)
                                    if effect.type == EffectType.GAIN_MIRACLES
+                                   else int(effect.repeat_resource)
+                                   if effect.repeat_resource is not None
                                    else int(Resource.ORBS_IN_PLAY)
                                    if effect.bonus_per_orb or effect.type in (
                                        EffectType.DEAL_DAMAGE_PER_ORB, EffectType.DRAW_PER_ORB_TYPE)
@@ -178,7 +180,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED)
                                    else 0),
                          damage_kind=(int(effect.damage_kind)
-                                      if effect.type in (EffectType.DEAL_DAMAGE,
+                                     if effect.type in (EffectType.DEAL_DAMAGE,
+                                                        EffectType.DEAL_DAMAGE_PER_RESOURCE,
                                                          EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
                                                          EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                                          EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
@@ -211,6 +214,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          amount=math.log1p(effect.amount),
                          strength_multiplier=(math.log1p(effect.strength_multiplier)
                                               if effect.type in (EffectType.DEAL_DAMAGE,
+                                                                 EffectType.DEAL_DAMAGE_PER_RESOURCE,
                                                                  EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                                                  EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                                                  EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
@@ -377,6 +381,11 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
                                     target=int(effect.target),
                                     resource=int(effect.scaling_resource),
                                     amount=math.log1p(effect.bonus_per_resource_unit)))
+    if effect.repeat_resource is not None:
+        tokens.append(MechanicToken(86, effect_type=int(EffectType.DEAL_DAMAGE),
+                                    target=int(effect.target),
+                                    resource=int(effect.repeat_resource),
+                                    amount=math.log1p(1)))
     if effect.type == EffectType.CHANGE_STANCE:
         assert effect.stance is not None
         rules = STANCE_RULES[effect.stance]
@@ -671,7 +680,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(86, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(87, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

@@ -135,6 +135,7 @@ class EffectType(IntEnum):
     DEFEAT_ENEMY_IF_HP_AT_MOST = 123
     CHANGE_STANCE = 124
     GAIN_MIRACLES = 125
+    DEAL_DAMAGE_PER_RESOURCE = 126
 
 
 class Target(IntEnum):
@@ -321,10 +322,20 @@ class Effect:
     requires_stance_changed_this_turn: bool = False
     scaling_resource: Resource | None = None
     bonus_per_resource_unit: int = 0
+    repeat_resource: Resource | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if ((self.type == EffectType.DEAL_DAMAGE_PER_RESOURCE) !=
+                (self.repeat_resource is not None)):
+            raise ValueError("resource-hit damage requires a repeat resource")
+        if (self.repeat_resource is not None
+                and (self.repeat_resource not in (Resource.MIRACLES, Resource.SHIVS,
+                                                  Resource.ENERGY, Resource.ENEMY_POISON,
+                                                  Resource.PLAYER_BLOCK, Resource.HAND_CARDS)
+                     or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
+            raise ValueError("resource-hit damage requires a supported resource and enemy target")
         if ((self.scaling_resource is None) != (self.bonus_per_resource_unit == 0)
                 or self.bonus_per_resource_unit < 0
                 or (self.scaling_resource is not None
@@ -497,7 +508,8 @@ class Effect:
                                           EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY))):
             raise ValueError("invalid minimum chosen-card count")
         if (self.damage_kind != DamageKind.NORMAL
-                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
+                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_PER_RESOURCE,
+                                      EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
                                       EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                       EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                       EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
@@ -872,6 +884,7 @@ class CardDefinition:
         if self.card_kind is not None:
             return self.card_kind == CardKind.ATTACK
         return any(effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                                   EffectType.DEAL_DAMAGE_PER_RESOURCE,
                                    EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
                                    EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
                                    EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,

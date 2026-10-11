@@ -57,6 +57,19 @@ def _effective_card_cost(state: GameState, card: CardDefinition) -> int:
                card.cost_reduction_per_power_played) if cost >= 0 else cost
 
 
+def _resource_amount(state: GameState, resource: Resource, *, pre_payment: bool = False) -> int:
+    return {
+        Resource.MIRACLES: (state.current_play_miracles
+                            if pre_payment and state.current_play_miracles is not None
+                            else state.miracles),
+        Resource.SHIVS: state.shivs,
+        Resource.ENERGY: state.energy,
+        Resource.ENEMY_POISON: state.enemy_poison,
+        Resource.PLAYER_BLOCK: state.block,
+        Resource.HAND_CARDS: len(state.hand),
+    }[resource]
+
+
 def _spend_card_energy(state: GameState, amount: int) -> None:
     energy_spent = min(state.energy, amount)
     state.energy -= energy_spent
@@ -163,16 +176,8 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
         state.cards[key].retain for key in state.hand
     )
     if effect.scaling_resource is not None:
-        resource_amount = {
-            Resource.MIRACLES: (state.current_play_miracles
-                                if state.current_play_miracles is not None else state.miracles),
-            Resource.SHIVS: state.shivs,
-            Resource.ENERGY: state.energy,
-            Resource.ENEMY_POISON: state.enemy_poison,
-            Resource.PLAYER_BLOCK: state.block,
-            Resource.HAND_CARDS: len(state.hand),
-        }[effect.scaling_resource]
-        damage += effect.bonus_per_resource_unit * resource_amount
+        damage += effect.bonus_per_resource_unit * _resource_amount(
+            state, effect.scaling_resource, pre_payment=True)
     if state.enemy_hp == state.enemy_max_hp:
         damage += effect.bonus_if_enemy_full_hp
     if (state.discard_pile and
@@ -301,6 +306,16 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         effect = replace(effect, amount=effect.amount + effect.x_amount_per_energy * x_energy,
                          x_amount_per_energy=0)
     if len(state.orbs) < effect.min_orbs:
+        return
+    if effect.type == EffectType.DEAL_DAMAGE_PER_RESOURCE:
+        assert effect.repeat_resource is not None
+        hits = _resource_amount(state, effect.repeat_resource)
+        repeated = replace(effect, type=EffectType.DEAL_DAMAGE, repeat_resource=None)
+        for _ in range(hits):
+            if state.enemy_hp <= 0:
+                break
+            _resolve(state, repeated, attack=attack, card_effect=card_effect,
+                     card=card, was_retained_last_turn=was_retained_last_turn)
         return
     if (effect.type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
@@ -1478,6 +1493,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             state.player_weak = max(0, state.player_weak - 1)
             weak_consumed = True
         if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE,
+                                              EffectType.DEAL_DAMAGE_PER_RESOURCE,
                                               EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
                                               EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                                               EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
