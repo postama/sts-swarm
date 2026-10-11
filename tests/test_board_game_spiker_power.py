@@ -1,0 +1,45 @@
+"""Source-backed Spiker Thorns power behavior."""
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType, PlayCard,
+                           Target, new_game, step)
+from spire_rl.game.content.board_game.powers import POWERS, SPIKER
+from spire_rl.game.definitions import DamageKind, EnemyDefinition
+
+
+ATTACK = CardDefinition("test-spiker-attack", 0, (
+    Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
+    Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
+), card_kind=CardKind.ATTACK)
+SKILL = CardDefinition("test-spiker-skill", 0, (
+    Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
+), card_kind=CardKind.SKILL)
+
+
+def _state(stacks=1):
+    enemy = EnemyDefinition("test-spiker-power-holder", 10, 0,
+                            prebattle_effects=(
+                                Effect(EffectType.APPLY_POWER, stacks,
+                                       Target.ENEMY, power=SPIKER),))
+    state = new_game(deck=(), cards={ATTACK.key: ATTACK, SKILL.key: SKILL},
+                     enemy=enemy, player_hp=10)
+    state.hand = [ATTACK.key, SKILL.key]
+    return state
+
+
+def test_spiker_thorns_reflects_once_per_attack_card_and_caps_at_five():
+    state = _state(8)
+    assert state.enemy_power_stacks[SPIKER.key] == 5
+    state.block = 2
+    played = step(state, PlayCard(0))
+    assert (played.enemy_hp, played.block, played.player_hp) == (8, 0, 7)
+    assert step(played, PlayCard(0)).player_hp == 7
+
+
+def test_spiker_power_encodes_thorns_timing_and_limit():
+    assert POWERS[SPIKER.key] is SPIKER
+    tokens = mechanic_tokens(SPIKER)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.damage_kind == DamageKind.THORNS for token in tokens)
+    assert any(token.kind == 107 for token in tokens)
+    assert any(token.kind == 29 for token in tokens)
