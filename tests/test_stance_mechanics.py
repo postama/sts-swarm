@@ -61,3 +61,23 @@ def test_stance_change_and_consequences_are_encoded():
     assert SemanticEntityEncoder()(WRATH).shape == (64,)
     with pytest.raises(ValueError, match="stance change"):
         Effect(EffectType.CHANGE_STANCE, 0, Target.SELF)
+
+
+def test_stance_exclusion_executes_and_encodes_as_distinct_condition():
+    gated = CardDefinition("not-calm-test", 0, (
+        Effect(EffectType.GAIN_BLOCK, 2, Target.SELF,
+               excludes_stance=Stance.CALM),
+    ))
+    state = new_game(deck=(), cards={gated.key: gated}, enemy_attack=0)
+    state.hand = [gated.key]
+    assert step(state, PlayCard(0)).block == 2
+    calm = state.clone()
+    calm.stance = Stance.CALM
+    assert step(calm, PlayCard(0)).block == 0
+    tokens = mechanic_tokens(gated)
+    assert any(token.kind == 76 and token.resource == Resource.PLAYER_STANCE
+               and token.stance == Stance.CALM for token in tokens)
+    assert SemanticEntityEncoder()(gated).shape == (64,)
+    with pytest.raises(ValueError, match="require and exclude"):
+        Effect(EffectType.GAIN_BLOCK, 2, Target.SELF,
+               requires_stance=Stance.CALM, excludes_stance=Stance.CALM)

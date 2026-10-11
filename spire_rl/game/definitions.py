@@ -311,6 +311,7 @@ class Effect:
     gain_block_equal_enemy_hp_lost: bool = False
     stance: Stance | None = None
     requires_stance: Stance | None = None
+    excludes_stance: Stance | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -320,6 +321,9 @@ class Effect:
                 raise ValueError("stance change requires zero amount, self target, and stance")
         elif self.stance is not None:
             raise ValueError("stance target requires a stance-change effect")
+        if (self.requires_stance is not None and self.excludes_stance is not None
+                and self.requires_stance == self.excludes_stance):
+            raise ValueError("an effect cannot require and exclude the same stance")
         if (self.gain_block_equal_enemy_hp_lost
                 and (self.type != EffectType.DEAL_DAMAGE or self.target != Target.ENEMY)):
             raise ValueError("damage-to-Block requires damage to one enemy")

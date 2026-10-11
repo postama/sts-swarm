@@ -227,6 +227,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         return
     if effect.requires_stance is not None and state.stance != effect.requires_stance:
         return
+    if effect.excludes_stance is not None and state.stance == effect.excludes_stance:
+        return
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
         return
     if effect.requires_enemy_dead and state.enemy_hp > 0:
