@@ -413,6 +413,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         lost_hp = max(0, damage - state.enemy_block)
         state.enemy_block = max(0, state.enemy_block - damage)
         state.enemy_hp = max(0, state.enemy_hp - lost_hp)
+        actual_hp_lost = enemy_hp_before - state.enemy_hp
+        if actual_hp_lost:
+            _trigger(state, Trigger.ENEMY_HP_LOST, trigger_amount=actual_hp_lost)
         killed_by_damage = enemy_hp_before > 0 and state.enemy_hp == 0
         if effect.gain_block_equal_enemy_hp_lost:
             _gain_player_block(state, enemy_hp_before - state.enemy_hp)
@@ -1143,7 +1146,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                 _resolve(state, replace(stack_effect, amount=stack_effect.amount * pending))
             state.pending_power_stacks.pop(key)
 
-    if state.enemy_hp <= 0 and trigger != Trigger.PLAYER_NORMAL_ATTACK:
+    if state.enemy_hp <= 0 and trigger not in (Trigger.PLAYER_NORMAL_ATTACK,
+                                               Trigger.ENEMY_HP_LOST):
         return
     for key, power in tuple(state.enemy_power_definitions.items()):
         stacks = state.enemy_power_stacks.get(key, 0)
@@ -1192,6 +1196,13 @@ def _trigger(state: GameState, trigger: Trigger, *,
                             state.deferred_effects[previous] = pending
                     else:
                         _resolve(state, resolved)
+        if trigger == Trigger.ENEMY_TURN_END and power.defeat_enemy_when_stacks_expire:
+            if stacks == 1:
+                state.enemy_power_stacks.pop(key, None)
+                state.enemy_power_definitions.pop(key, None)
+                state.enemy_hp = 0
+                break
+            state.enemy_power_stacks[key] = stacks - 1
 
 
 def _flush_deferred_effects(state: GameState) -> None:
@@ -1957,7 +1968,11 @@ def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...]) -> 
             break
         _resolve_orb_effects(state, orb, evoke=False)
     if state.enemy_poison:
+        hp_before_poison = state.enemy_hp
         state.enemy_hp = max(0, state.enemy_hp - state.enemy_poison)
+        if hp_before_poison > state.enemy_hp:
+            _trigger(state, Trigger.ENEMY_HP_LOST,
+                     trigger_amount=hp_before_poison - state.enemy_hp)
     state.block += state.player_metallicize
     _trigger(state, Trigger.END_TURN_BEFORE_CARDS)
     for key in state.hand:

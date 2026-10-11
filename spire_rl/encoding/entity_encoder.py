@@ -335,6 +335,11 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
             108, effect_type=int(EffectType.DEAL_DAMAGE), target=int(Target.ENEMY),
             resource=int(Resource.ENEMY_HP), damage_kind=int(DamageKind.NORMAL),
             amount=math.log1p(power.incoming_normal_damage_cap)))
+    if power.defeat_enemy_when_stacks_expire:
+        tokens.append(MechanicToken(109, trigger=int(Trigger.ENEMY_TURN_END),
+                                    effect_type=int(EffectType.DEFEAT_SELF),
+                                    target=int(Target.ENEMY),
+                                    resource=int(Resource.TURN_NUMBER)))
     if power.expires_after_end_turn:
         tokens.append(MechanicToken(54, trigger=int(Trigger.END_TURN)))
     if power.max_stacks is not None:
@@ -367,7 +372,9 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
         if triggered.scale_with_power_stacks:
             tokens.append(MechanicToken(25))
         if triggered.scale_with_trigger_amount:
-            tokens.append(MechanicToken(59, resource=int(Resource.ENEMY_DEBUFF_TOKENS)))
+            resource = (Resource.ENEMY_HP if triggered.trigger == Trigger.ENEMY_HP_LOST
+                        else Resource.ENEMY_DEBUFF_TOKENS)
+            tokens.append(MechanicToken(59, resource=int(resource)))
         if triggered.max_triggers_per_turn is not None:
             tokens.append(MechanicToken(60, resource=int(Resource.TRIGGER_USES_THIS_TURN),
                                         amount=math.log1p(triggered.max_triggers_per_turn)))
@@ -647,7 +654,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             if triggered.defer_to_action_end:
                 tokens.append(MechanicToken(40))
             if triggered.scale_with_trigger_amount:
-                tokens.append(MechanicToken(59, resource=int(Resource.ENEMY_DEBUFF_TOKENS)))
+                resource = (Resource.ENEMY_HP if triggered.trigger == Trigger.ENEMY_HP_LOST
+                            else Resource.ENEMY_DEBUFF_TOKENS)
+                tokens.append(MechanicToken(59, resource=int(resource)))
             if triggered.max_triggers_per_turn is not None:
                 tokens.append(MechanicToken(60, resource=int(Resource.TRIGGER_USES_THIS_TURN),
                                             amount=math.log1p(triggered.max_triggers_per_turn)))
@@ -753,7 +762,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(109, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(110, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

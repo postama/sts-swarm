@@ -224,6 +224,7 @@ class Trigger(IntEnum):
     STANCE_CHANGED = 42
     SCRY = 43
     SCRY_DISCARD = 44
+    ENEMY_HP_LOST = 45
 
 
 class Resource(IntEnum):
@@ -813,8 +814,9 @@ class TriggeredEffect:
         if len(set(self.drawn_card_kinds)) != len(self.drawn_card_kinds):
             raise ValueError("drawn-card kinds must be unique")
         if (self.scale_with_trigger_amount
-                and self.trigger != Trigger.ENEMY_DEBUFF_TOKENS_APPLIED):
-            raise ValueError("trigger amount scaling requires enemy debuff tokens")
+                and self.trigger not in (Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
+                                         Trigger.ENEMY_HP_LOST)):
+            raise ValueError("trigger amount scaling requires a quantitative trigger")
         if self.max_triggers_per_turn is not None and self.max_triggers_per_turn <= 0:
             raise ValueError("per-turn trigger limit must be positive")
         if self.max_triggers_per_combat is not None and self.max_triggers_per_combat <= 0:
@@ -866,6 +868,7 @@ class PowerDefinition:
     skip_final_timed_trigger: bool = False
     incoming_normal_attack_damage_bonus_per_stack: int = 0
     incoming_normal_damage_cap: int | None = None
+    defeat_enemy_when_stacks_expire: bool = False
 
     def __post_init__(self) -> None:
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
@@ -888,6 +891,7 @@ class PowerDefinition:
                 or self.blocks_card_play or self.retained_card_cost_discount_per_stack
                 or self.incoming_normal_attack_damage_bonus_per_stack
                 or self.incoming_normal_damage_cap is not None
+                or self.defeat_enemy_when_stacks_expire
                 or self.is_minion or self.wrath_normal_damage_bonus_per_stack):
             raise ValueError("power must define stack behavior or triggers")
         if bool(self.active_effects) != bool(self.active_uses_per_turn):
