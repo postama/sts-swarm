@@ -39,6 +39,7 @@ from .free_attack import POWER as FREE_ATTACK
 from .distraction import POWER as DISTRACTION
 from .panache import POWER as PANACHE
 from .sadistic import POWER as SADISTIC
+from .simmering_fury import POWER as SIMMERING_FURY
 from .rushdown import POWER as RUSHDOWN
 from .juggernaut import POWER as JUGGERNAUT
 
@@ -47,7 +48,7 @@ POWERS: dict[str, PowerDefinition] = {
                                     COMBUST, CORRUPTION, DISTRACTION, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM, FREE_ATTACK, FREE_CARD,
                                     INVINCIBLE_PLAYER, INFINITE_BLADES, JUGGERNAUT,
                                     LIKE_WATER, LOOP, METALLICIZE_2, ONE_TURN_RETAIN_CARDS, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
-                                    PAINFUL_STABS, RUSHDOWN, SADISTIC,
+                                    PAINFUL_STABS, RUSHDOWN, SADISTIC, SIMMERING_FURY,
                                     PANACHE,
                                     STATIC_DISCHARGE, STORM, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
                                     TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK)
