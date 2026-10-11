@@ -74,6 +74,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.MAKE_CURRENT_HAND_FREE
                                    else int(Resource.ENEMY_HP)
                                    if effect.requires_enemy_dead or effect.requires_previous_damage_kill
+                                   else int(Resource.PLAYER_MAX_HP)
+                                   if effect.type == EffectType.SET_MAX_HP
                                    else int(Resource.ENERGY)
                                    if effect.type in (EffectType.GAIN_ENERGY,
                                                       EffectType.MULTIPLY_ENERGY,

@@ -130,6 +130,7 @@ class EffectType(IntEnum):
     HEAL_TO_HP = 118
     GAIN_GOLD = 119
     PREVENT_GOLD_GAIN = 120
+    SET_MAX_HP = 121
 
 
 class Target(IntEnum):
@@ -223,6 +224,7 @@ class Resource(IntEnum):
     TRIGGER_USES_THIS_TURN = 30
     TRIGGER_USES_THIS_COMBAT = 31
     POWERS_PLAYED_THIS_TURN = 32
+    PLAYER_MAX_HP = 33
 
 
 class CardTag(IntEnum):
@@ -288,6 +290,9 @@ class Effect:
             raise ValueError("effect amount must be nonnegative")
         if self.type == EffectType.GAIN_GOLD and self.target != Target.SELF:
             raise ValueError("Gold gain requires self target")
+        if (self.type == EffectType.SET_MAX_HP
+                and (self.amount <= 0 or self.target != Target.SELF)):
+            raise ValueError("maximum HP setting requires positive amount and self target")
         if (self.type == EffectType.PREVENT_GOLD_GAIN
                 and (self.amount != 0 or self.target != Target.SELF)):
             raise ValueError("Gold gain prevention requires zero amount and self target")
