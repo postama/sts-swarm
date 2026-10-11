@@ -140,6 +140,7 @@ class EffectType(IntEnum):
     SCRY = 128
     PLAY_SCRIED_CARD = 129
     DISCARD_NON_RETAIN_HAND = 130
+    MOVE_CHOSEN_DISCARD_TO_HAND_RETAIN = 131
 
 
 class Target(IntEnum):
@@ -572,6 +573,9 @@ class Effect:
         if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_HAND
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("chosen discard-to-hand transfer requires one self-targeted card")
+        if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_HAND_RETAIN
+                and (self.target != Target.SELF or self.amount <= 0)):
+            raise ValueError("retained discard-to-hand transfer requires positive self-targeted count")
         if self.make_moved_card_free and self.type != EffectType.MOVE_CHOSEN_DISCARD_TO_HAND:
             raise ValueError("free moved card requires chosen discard-to-hand transfer")
         if (self.type == EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND

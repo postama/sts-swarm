@@ -32,6 +32,10 @@ def _pop_hand(state: GameState, index: int) -> str:
         held if held < index else held - 1
         for held in state.free_hand_indices if held != index
     }
+    state.forced_retain_hand_indices = {
+        held if held < index else held - 1
+        for held in state.forced_retain_hand_indices if held != index
+    }
     return key
 
 
@@ -39,6 +43,7 @@ def _clear_hand(state: GameState) -> None:
     state.hand.clear()
     state.retained_hand_indices.clear()
     state.free_hand_indices.clear()
+    state.forced_retain_hand_indices.clear()
 
 
 def _advance_draw_discard_choices(state: GameState) -> None:
@@ -261,6 +266,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              orb_index: int | None = None, x_energy: int | None = None,
              chosen_hand_indices: tuple[int, ...] | None = None,
              chosen_discard_index: int | None = None,
+             chosen_discard_indices: tuple[int, ...] | None = None,
              snapshot_amount: int | None = None,
              fixed_damage: int | None = None,
              hand_was_nonempty_before_effects: bool | None = None,
@@ -826,6 +832,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             new_index for new_index, (old_index, _) in enumerate(kept)
             if old_index in state.free_hand_indices
         }
+        state.forced_retain_hand_indices = {
+            new_index for new_index, (old_index, _) in enumerate(kept)
+            if old_index in state.forced_retain_hand_indices
+        }
         state.hand = [key for _, key in kept]
         state.last_hand_exhaust_count = len(keys)
         for key in keys:
@@ -851,6 +861,21 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if effect.make_moved_card_free:
                 state.free_hand_indices.add(len(state.hand))
             state.hand.append(state.discard_pile.pop(chosen_discard_index))
+    elif (effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_HAND_RETAIN
+          and effect.target == Target.SELF):
+        if chosen_discard_indices is None:
+            raise ValueError("retained discard-to-hand transfer requires chosen cards")
+        if (len(chosen_discard_indices) > effect.amount
+                or tuple(sorted(set(chosen_discard_indices))) != chosen_discard_indices
+                or any(index < 0 or index >= len(state.discard_pile)
+                       for index in chosen_discard_indices)):
+            raise ValueError("invalid retained discard-to-hand choice")
+        selected = tuple(state.discard_pile[index] for index in chosen_discard_indices)
+        for index in reversed(chosen_discard_indices):
+            state.discard_pile.pop(index)
+        for key in selected:
+            state.forced_retain_hand_indices.add(len(state.hand))
+            state.hand.append(key)
     elif effect.type == EffectType.RETURN_CHOSEN_EXHAUST_TO_HAND and effect.target == Target.SELF:
         eligible = [index for index, key in enumerate(state.exhaust_pile)
                     if state.cards[key].recoverable_from_exhaust]
@@ -1311,7 +1336,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                      for indices in combinations(range(len(state.pending_scry_cards)), count))
     if state.pending_retain_choice:
         candidates = tuple(index for index, key in enumerate(state.hand)
-                           if not state.cards[key].retain)
+                           if not state.cards[key].retain
+                           and index not in state.forced_retain_hand_indices)
         capacity = (len(candidates) if state.temporary_retain_all else
                     state.chosen_retain_capacity +
                     state.temporary_chosen_retain_capacity)
@@ -1354,11 +1380,13 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             orb_choices = (0,)
         else:
             orb_choices = range(len(state.orbs))
-        return tuple(ReplayCard(orb, indices, discard_index, energy)
+        return tuple(ReplayCard(orb, indices, discard_index, energy, discard_indices)
                      for orb in orb_choices
                      for indices in _hand_choices(card.effects, len(state.hand))
                      for discard_index in _discard_choices(card.effects,
-                                                          len(state.discard_pile)))
+                                                          len(state.discard_pile))
+                     for discard_indices in _multi_discard_choices(card.effects,
+                                                                   len(state.discard_pile)))
     if not state.die_roll_locked:
         modifiers = tuple(UseRelic(index)
                           for index, relic in enumerate(state.relics)
@@ -1439,11 +1467,14 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                 orb_choices = (0,)
             else:
                 orb_choices = range(len(state.orbs))
-            playable.extend(PlayCard(i, orb, energy, indices, discard_index)
+            playable.extend(PlayCard(i, orb, energy, indices, discard_index,
+                                     discard_indices)
                             for orb in orb_choices
                             for indices in _hand_choices(card.effects, len(state.hand) - 1)
                             for discard_index in _discard_choices(card.effects,
-                                                                 len(state.discard_pile)))
+                                                                 len(state.discard_pile))
+                            for discard_indices in _multi_discard_choices(card.effects,
+                                                                          len(state.discard_pile)))
     loop_slots = [i for i, orb in enumerate(state.orbs) if orb.loop_eligible]
     if not state.orb_loops or not loop_slots:
         end_turns = (EndTurn(),)
@@ -1452,13 +1483,15 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     else:
         end_turns = tuple(EndTurn(choices) for choices in
                           product(loop_slots, repeat=len(state.orb_loops)))
-    potion_actions = tuple(UsePotion(index, indices, discard_index)
+    potion_actions = tuple(UsePotion(index, indices, discard_index, discard_indices)
                            for index, potion in enumerate(state.potions)
                            if potion.effects and not any(effect.type == EffectType.SELECT_DIE_ROLL
                                       for effect in potion.effects)
                            for indices in _hand_choices(potion.effects, len(state.hand))
                            for discard_index in _discard_choices(potion.effects,
-                                                                 len(state.discard_pile)))
+                                                                 len(state.discard_pile))
+                           for discard_indices in _multi_discard_choices(potion.effects,
+                                                                         len(state.discard_pile)))
     relic_actions = []
     for index, relic in enumerate(state.relics):
         if (state.relic_uses[index] >= relic.active_uses_per_combat
@@ -1469,10 +1502,12 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                 or any(effect.type in _DIE_MODIFIERS
                        for effect in relic.active_effects)):
             continue
-        relic_actions.extend(UseRelic(index, indices, discard_index)
+        relic_actions.extend(UseRelic(index, indices, discard_index, discard_indices)
                              for indices in _hand_choices(relic.active_effects, len(state.hand))
                              for discard_index in _discard_choices(relic.active_effects,
-                                                                   len(state.discard_pile)))
+                                                                   len(state.discard_pile))
+                             for discard_indices in _multi_discard_choices(relic.active_effects,
+                                                                           len(state.discard_pile)))
     power_actions = tuple(UsePower(key) for key, power in state.player_power_definitions.items()
                           if state.power_stacks.get(key, 0) > 0 and power.active_effects
                           and state.power_uses_this_turn.get(key, 0) < power.active_uses_per_turn)
@@ -1497,6 +1532,14 @@ def _discard_choices(effects: tuple[Effect, ...], discard_count: int):
                                        EffectType.MOVE_CHOSEN_DISCARD_TO_HAND)
                        for effect in effects)
     return range(discard_count) if needs_choice and discard_count else (None,)
+
+
+def _multi_discard_choices(effects: tuple[Effect, ...], discard_count: int) -> tuple[tuple[int, ...], ...]:
+    choice = next((effect for effect in effects
+                   if effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_HAND_RETAIN), None)
+    if choice is None:
+        return ((),)
+    return tuple(combinations(range(discard_count), min(choice.amount, discard_count)))
 
 
 def _committed_die_adjustment_index(state: GameState) -> int | None:
@@ -1567,6 +1610,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             orb_index=action.orb_index, x_energy=action.x_energy,
             chosen_hand_indices=action.hand_indices,
             chosen_discard_index=action.discard_index,
+            chosen_discard_indices=action.discard_indices,
             snapshot_amount=snapshots.get(index),
             hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
             previous_effect_killed_enemy=previous_effect_killed_enemy))
@@ -1611,7 +1655,8 @@ def _resume_scry_continuation(state: GameState) -> None:
                  orb_index=continuation.action.orb_index,
                  x_energy=continuation.action.x_energy,
                  chosen_hand_indices=continuation.action.hand_indices,
-                 chosen_discard_index=continuation.action.discard_index)
+                 chosen_discard_index=continuation.action.discard_index,
+                 chosen_discard_indices=continuation.action.discard_indices)
         if state.pending_scry_cards:
             state.pending_scry_continuation = replace(
                 continuation, remaining_effects=continuation.remaining_effects[index + 1:])
@@ -1713,7 +1758,7 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
     exhausted = []
     for index, key in enumerate(state.hand):
         card = state.cards[key]
-        if index in chosen:
+        if index in chosen or index in state.forced_retain_hand_indices:
             retained.append(key)
         elif card.ethereal:
             exhausted.append(key)
@@ -1724,6 +1769,7 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
     state.hand = retained
     state.retained_hand_indices = set(range(len(retained)))
     state.free_hand_indices.clear()
+    state.forced_retain_hand_indices.clear()
     for key in exhausted:
         _exhaust_card(state, key)
     if not state.terminal:
@@ -1946,7 +1992,8 @@ def step(state: GameState, action: Action) -> GameState:
         potion = result.potions.pop(action.potion_index)
         for effect in potion.effects:
             _resolve(result, effect, chosen_hand_indices=action.hand_indices,
-                     chosen_discard_index=action.discard_index)
+                     chosen_discard_index=action.discard_index,
+                     chosen_discard_indices=action.discard_indices)
     elif isinstance(action, UseRelic):
         relic = result.relics[action.relic_index]
         if relic.active_effects[0].type not in (EffectType.ADJUST_DIE_UP,
@@ -1954,7 +2001,8 @@ def step(state: GameState, action: Action) -> GameState:
             result.relic_uses[action.relic_index] += 1
         for effect in relic.active_effects:
             _resolve(result, effect, chosen_hand_indices=action.hand_indices,
-                     chosen_discard_index=action.discard_index)
+                     chosen_discard_index=action.discard_index,
+                     chosen_discard_indices=action.discard_indices)
     elif isinstance(action, UsePower):
         _activate_power(result, action.power_key)
     elif isinstance(action, ChooseRetainCards):

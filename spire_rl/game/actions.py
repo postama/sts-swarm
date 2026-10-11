@@ -8,6 +8,7 @@ class PlayCard:
     x_energy: int | None = None
     hand_indices: tuple[int, ...] = ()
     discard_index: int | None = None
+    discard_indices: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -16,6 +17,7 @@ class ReplayCard:
     hand_indices: tuple[int, ...] = ()
     discard_index: int | None = None
     x_energy: int | None = None
+    discard_indices: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +65,7 @@ class UsePotion:
     potion_index: int
     hand_indices: tuple[int, ...] = ()
     discard_index: int | None = None
+    discard_indices: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +73,7 @@ class UseRelic:
     relic_index: int
     hand_indices: tuple[int, ...] = ()
     discard_index: int | None = None
+    discard_indices: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
