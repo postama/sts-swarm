@@ -1,0 +1,35 @@
+import math
+
+import pytest
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import ChooseScryDiscards, EffectType, PlayCard, Trigger, new_game, step
+from spire_rl.game.content.board_game.cards import CARDS, THIRD_EYE, WEAVE
+
+
+@pytest.mark.parametrize(("card", "normal_damage", "scry_damage"), (
+    (WEAVE, 1, 6), (WEAVE.upgraded(), 2, 8),
+))
+def test_weave_normal_play_and_scry_autoplay(card, normal_damage, scry_damage):
+    state = new_game(deck=(), cards=CARDS, enemy_hp=30, enemy_attack=0)
+    state.hand = [card.key]
+    normal = step(state, PlayCard(0))
+    assert normal.enemy_hp == 30 - normal_damage
+
+    state.hand = [THIRD_EYE.key]
+    state.draw_pile = [card.key]
+    pending = step(state, PlayCard(0))
+    played = step(pending, ChooseScryDiscards((0,)))
+    assert played.enemy_hp == 30 - scry_damage
+    assert played.discard_pile.count(card.key) == 1
+    assert played.attacks_played_this_turn == 1
+
+
+def test_weave_scry_trigger_and_damage_bonus_are_model_inputs():
+    for card, bonus in ((WEAVE, 5), (WEAVE.upgraded(), 6)):
+        assert CARDS[card.key] is card
+        tokens = mechanic_tokens(card)
+        assert any(token.trigger == Trigger.SCRY_DISCARD for token in tokens)
+        assert any(token.effect_type == EffectType.PLAY_SCRIED_CARD
+                   and token.amount == pytest.approx(math.log1p(bonus))
+                   for token in tokens)
