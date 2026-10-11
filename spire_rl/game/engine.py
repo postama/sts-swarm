@@ -363,6 +363,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY and effect.target == Target.SELF:
         if _enemy_intended_hit_count(state) > 0:
             _gain_player_block(state, max(0, effect.amount + (state.player_dexterity if card_effect else 0)))
+    elif effect.type == EffectType.GAIN_BLOCK_PER_CARD_IN_HAND and effect.target == Target.SELF:
+        for _ in tuple(state.hand):
+            _gain_player_block(state, max(0, effect.amount +
+                                          (state.player_dexterity if card_effect else 0)))
     elif effect.type == EffectType.GAIN_SHIV and effect.target == Target.SELF:
         gained = effect.amount + effect.per_hand_discard * state.last_hand_discard_count
         if not gained:

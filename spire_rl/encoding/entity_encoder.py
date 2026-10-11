@@ -72,6 +72,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.GRANT_NEXT_ATTACK_FREE)
                                    else int(Resource.HAND_CARDS)
                                    if effect.type == EffectType.MAKE_CURRENT_HAND_FREE
+                                   else int(Resource.HAND_CARDS)
+                                   if effect.type == EffectType.GAIN_BLOCK_PER_CARD_IN_HAND
                                    else int(Resource.ENEMY_HP)
                                    if effect.requires_enemy_dead or effect.requires_previous_damage_kill
                                    else int(Resource.PLAYER_MAX_HP)

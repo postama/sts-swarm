@@ -131,6 +131,7 @@ class EffectType(IntEnum):
     GAIN_GOLD = 119
     PREVENT_GOLD_GAIN = 120
     SET_MAX_HP = 121
+    GAIN_BLOCK_PER_CARD_IN_HAND = 122
 
 
 class Target(IntEnum):
@@ -293,6 +294,9 @@ class Effect:
         if (self.type == EffectType.SET_MAX_HP
                 and (self.amount <= 0 or self.target != Target.SELF)):
             raise ValueError("maximum HP setting requires positive amount and self target")
+        if (self.type == EffectType.GAIN_BLOCK_PER_CARD_IN_HAND
+                and (self.amount <= 0 or self.target != Target.SELF)):
+            raise ValueError("per-card Block requires positive amount and self target")
         if (self.type == EffectType.PREVENT_GOLD_GAIN
                 and (self.amount != 0 or self.target != Target.SELF)):
             raise ValueError("Gold gain prevention requires zero amount and self target")
