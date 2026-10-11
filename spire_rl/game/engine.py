@@ -9,7 +9,7 @@ from .actions import (Action, ChooseDrawPileCards, ChooseExhaustCard, ChooseReta
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Stance, Target, Trigger
+from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Resource, Stance, Target, Trigger
 from .rng import RNG
 from .state import GameState
 
@@ -162,6 +162,17 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
     damage += effect.bonus_per_retain_in_hand * sum(
         state.cards[key].retain for key in state.hand
     )
+    if effect.scaling_resource is not None:
+        resource_amount = {
+            Resource.MIRACLES: (state.current_play_miracles
+                                if state.current_play_miracles is not None else state.miracles),
+            Resource.SHIVS: state.shivs,
+            Resource.ENERGY: state.energy,
+            Resource.ENEMY_POISON: state.enemy_poison,
+            Resource.PLAYER_BLOCK: state.block,
+            Resource.HAND_CARDS: len(state.hand),
+        }[effect.scaling_resource]
+        damage += effect.bonus_per_resource_unit * resource_amount
     if state.enemy_hp == state.enemy_max_hp:
         damage += effect.bonus_if_enemy_full_hp
     if (state.discard_pile and
@@ -1700,6 +1711,7 @@ def step(state: GameState, action: Action) -> GameState:
         _trigger(result, Trigger.DIE_COPY_TWO_DECLINED)
         _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_TWO, 0, Target.SELF))
     elif isinstance(action, PlayCard):
+        result.current_play_miracles = result.miracles
         was_retained_last_turn = action.hand_index in result.retained_hand_indices
         was_free = action.hand_index in result.free_hand_indices
         key = _pop_hand(result, action.hand_index)
@@ -1749,6 +1761,7 @@ def step(state: GameState, action: Action) -> GameState:
         else:
             _place_played_card(result, card,
                                exhaust_due_to_power=exhaust_due_to_power)
+        result.current_play_miracles = None
     elif isinstance(action, ReplayCard):
         assert result.pending_skill_replay is not None
         key = result.pending_skill_replay

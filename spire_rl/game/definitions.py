@@ -319,10 +319,22 @@ class Effect:
     requires_stance: Stance | None = None
     excludes_stance: Stance | None = None
     requires_stance_changed_this_turn: bool = False
+    scaling_resource: Resource | None = None
+    bonus_per_resource_unit: int = 0
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if ((self.scaling_resource is None) != (self.bonus_per_resource_unit == 0)
+                or self.bonus_per_resource_unit < 0
+                or (self.scaling_resource is not None
+                    and self.scaling_resource not in (Resource.MIRACLES, Resource.SHIVS,
+                                                      Resource.ENERGY, Resource.ENEMY_POISON,
+                                                      Resource.PLAYER_BLOCK, Resource.HAND_CARDS))
+                or (self.scaling_resource is not None
+                    and (self.type != EffectType.DEAL_DAMAGE
+                         or self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
+            raise ValueError("resource-scaled damage requires a supported resource and enemy damage")
         if self.type == EffectType.GAIN_MIRACLES and self.target != Target.SELF:
             raise ValueError("Miracle gain requires self target")
         if (self.bonus_if_retained_last_turn < 0 or
