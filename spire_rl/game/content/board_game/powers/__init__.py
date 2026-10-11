@@ -8,6 +8,7 @@ from .a_thousand_cuts import POWER as A_THOUSAND_CUTS
 from .energy_up import POWER as ENERGY_UP
 from .envenom import POWER as ENVENOM
 from .loop import POWER as LOOP
+from .like_water import POWER as LIKE_WATER
 from .metallicize_2 import POWER as METALLICIZE_2
 from .orb_end_of_turn import POWER as ORB_END_OF_TURN
 from .orb_evoke import POWER as ORB_EVOKE
@@ -45,7 +46,7 @@ POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
                                     COMBUST, CORRUPTION, DISTRACTION, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM, FREE_ATTACK, FREE_CARD,
                                     INVINCIBLE_PLAYER, INFINITE_BLADES, JUGGERNAUT,
-                                    LOOP, METALLICIZE_2, ONE_TURN_RETAIN_CARDS, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
+                                    LIKE_WATER, LOOP, METALLICIZE_2, ONE_TURN_RETAIN_CARDS, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS, RUSHDOWN, SADISTIC,
                                     PANACHE,
                                     STATIC_DISCHARGE, STORM, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
