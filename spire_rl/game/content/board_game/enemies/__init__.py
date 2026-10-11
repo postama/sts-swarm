@@ -8,6 +8,7 @@ from .jaw_worm import ENEMY as JAW_WORM
 from .fat_gremlin import ENEMY as FAT_GREMLIN
 from .giant_head import ENEMY as GIANT_HEAD, VARIANTS as GIANT_HEAD_VARIANTS
 from .spiker import ENEMY as SPIKER, VARIANTS as SPIKER_VARIANTS
+from .byrd import ENEMY as BYRD, VARIANTS as BYRD_VARIANTS
 from .red_louse import ENEMY as RED_LOUSE, VARIANTS as RED_LOUSE_VARIANTS
 from .red_slaver import ENEMY as RED_SLAVER
 from .repulsor import ENEMY as REPULSOR, VARIANTS as REPULSOR_VARIANTS
@@ -32,6 +33,7 @@ from .book_of_stabbing import ENEMY as BOOK_OF_STABBING, VARIANTS as BOOK_OF_STA
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_MEDIUM_VARIANTS, *BLUE_SLAVER_VARIANTS,
+                                   *BYRD_VARIANTS,
                                    *BOOK_OF_STABBING_VARIANTS,
                                    CHOSEN, CULTIST, EXPLODER,
                                    FAT_GREMLIN, *GIANT_HEAD_VARIANTS, *GREMLIN_NOB_VARIANTS,
