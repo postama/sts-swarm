@@ -2,7 +2,8 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
-                           Resource, Stance, Target, new_game, step)
+                           PowerDefinition, Resource, Stance, Target, Trigger,
+                           TriggeredEffect, new_game, step)
 
 
 WRATH = CardDefinition("enter-wrath-test", 0, (
@@ -105,3 +106,28 @@ def test_stance_change_history_tracks_actual_changes_and_resets_next_turn():
     assert any(token.kind == 77 and token.resource == Resource.STANCE_CHANGED_THIS_TURN
                for token in mechanic_tokens(gated))
     assert SemanticEntityEncoder()(gated).shape == (64,)
+
+
+def test_stance_change_trigger_fires_only_on_real_transition():
+    power = PowerDefinition("stance-trigger-test", (), (
+        TriggeredEffect(Trigger.STANCE_CHANGED, 1.0, (
+            Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),
+        ), scale_with_power_stacks=True),
+    ))
+    setup = CardDefinition("setup-stance-power", 0, (
+        Effect(EffectType.APPLY_POWER, 2, Target.SELF, power=power),
+    ))
+    cards = {card.key: card for card in (setup, CALM, NEUTRAL)}
+    state = new_game(deck=(), cards=cards, enemy_attack=0)
+    state.hand = [setup.key, CALM.key, CALM.key, NEUTRAL.key]
+    powered = step(state, PlayCard(0))
+    entered = step(powered, PlayCard(0))
+    repeated = step(entered, PlayCard(0))
+    exited = step(repeated, PlayCard(0))
+    assert (powered.block, entered.block, repeated.block, exited.block) == (
+        0, 2, 2, 4)
+    assert (entered.stance, exited.stance, exited.energy) == (
+        Stance.CALM, Stance.NEUTRAL, 5)
+    assert any(token.trigger == Trigger.STANCE_CHANGED
+               for token in mechanic_tokens(power))
+    assert SemanticEntityEncoder()(power).shape == (64,)

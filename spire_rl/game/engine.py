@@ -538,6 +538,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _gain_energy(state, STANCE_RULES[state.stance].exit_energy)
             state.stance = effect.stance
             state.stance_changed_this_turn = True
+            _trigger(state, Trigger.STANCE_CHANGED)
     elif effect.type == EffectType.DISCARD_ANY_HAND and effect.target == Target.SELF:
         indices = chosen_hand_indices or ()
         if len(indices) > effect.amount:

@@ -212,6 +212,7 @@ class Trigger(IntEnum):
     ENEMY_DEBUFF_TOKENS_APPLIED = 39
     PLAYER_BLOCK_GAINED = 40
     PRE_VICTORY = 41
+    STANCE_CHANGED = 42
 
 
 class Resource(IntEnum):
