@@ -1,11 +1,11 @@
 """Pure step API: actions return a new state and never alter their input."""
 
 from dataclasses import replace
-from itertools import combinations, product
+from itertools import combinations, permutations, product
 
-from .actions import (Action, ChooseDrawPileCards, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
+from .actions import (Action, ChooseAutoplayOrder, ChooseDrawPileCards, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
-                      LockDieRoll, PlayCard, PutHandCardOnDrawTop, ReplayCard, SelectDieRoll,
+                      LockDieRoll, PlayCard, PlayQueuedCard, PutHandCardOnDrawTop, ReplayCard, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
@@ -639,6 +639,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.energy = min(ENERGY_CAP, state.energy * effect.amount)
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
+    elif effect.type == EffectType.DRAW_AND_QUEUE_PLAY and effect.target == Target.SELF:
+        drawn = _draw(state, effect.amount)
+        if drawn:
+            state.pending_autoplay_cards = drawn
     elif effect.type == EffectType.SCRY and effect.target == Target.SELF:
         if state.terminal:
             return
@@ -1364,6 +1368,28 @@ def new_game(
     return state
 
 
+def _queued_card_playable(state: GameState, card: CardDefinition) -> bool:
+    if not card.playable or card.min_x_energy > 0:
+        return False
+    if any(power.blocks_card_play and state.power_stacks.get(key, 0) > 0
+           for key, power in state.player_power_definitions.items()):
+        return False
+    if (card.blocked_by_power is not None
+            and state.power_stacks.get(card.blocked_by_power.key, 0)):
+        return False
+    if card.requires_empty_draw_pile and state.draw_pile:
+        return False
+    other_hand = state.hand.copy()
+    if card.key in other_hand:
+        other_hand.pop(len(other_hand) - 1 - other_hand[::-1].index(card.key))
+    if card.attack_only_hand and any(not state.cards[key].is_attack for key in other_hand):
+        return False
+    if card.requires_no_other_attacks and any(state.cards[key].is_attack
+                                               for key in other_hand):
+        return False
+    return True
+
+
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
@@ -1453,6 +1479,33 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         declines = ((DeclineTwoDieCopy(),) if state.die_copy_two else ()) + (
             (DeclineDieCopy(),) if state.die_copy_any else ())
         return copies + declines
+    if state.pending_autoplay_cards:
+        return tuple(ChooseAutoplayOrder(order)
+                     for order in permutations(range(len(state.pending_autoplay_cards))))
+    if state.autoplay_queue:
+        key = state.autoplay_queue[0]
+        card = state.cards[key]
+        if not _queued_card_playable(state, card):
+            return (PlayQueuedCard(),)
+        hand_count = len(state.hand) - int(key in state.hand)
+        chosen_orb_effects = tuple(effect for effect in card.effects
+                                   if effect.type in (EffectType.EVOKE_ORB,
+                                                      EffectType.RECURSE_ORB))
+        needs_orb = any(effect.x_bonus_repeats or effect.amount
+                        for effect in chosen_orb_effects)
+        if not needs_orb or not state.orbs:
+            orb_choices = (None,)
+        elif len({orb.key for orb in state.orbs}) == 1:
+            orb_choices = (0,)
+        else:
+            orb_choices = range(len(state.orbs))
+        return tuple(PlayQueuedCard(orb, indices, discard_index, discard_indices)
+                     for orb in orb_choices
+                     for indices in _hand_choices(card.effects, hand_count)
+                     for discard_index in _discard_choices(card.effects,
+                                                          len(state.discard_pile))
+                     for discard_indices in _multi_discard_choices(card.effects,
+                                                                   len(state.discard_pile)))
     playable = []
     card_play_blocked = any(
         power.blocks_card_play and state.power_stacks.get(key, 0) > 0
@@ -1846,6 +1899,56 @@ def _activate_power(state: GameState, key: str) -> None:
         _resolve(state, replace(effect, amount=amount))
 
 
+def _resolve_played_card(state: GameState, card: CardDefinition,
+                         action: PlayCard, *, cost: int,
+                         was_retained_last_turn: bool = False,
+                         exhaust_due_to_power: bool = False) -> None:
+    repeat_count = 1
+    if card.is_attack and card.copyable and state.triple_attack_replays > 0:
+        repeat_count = 3
+        _resolve(state, Effect(EffectType.CLEAR_ATTACK_TRIPLE, 1, Target.SELF))
+        _trigger(state, Trigger.ATTACK_REPLAY_USED)
+    elif card.is_attack and card.copyable and state.attack_replays > 0:
+        repeat_count = 2
+        _resolve(state, Effect(EffectType.CLEAR_ATTACK_REPLAY, 1, Target.SELF))
+        _trigger(state, Trigger.ATTACK_REPLAY_USED)
+    elif card.is_attack and card.copyable and state.echo_form_uses > 0:
+        repeat_count = 2
+        state.echo_form_uses -= 1
+        _trigger(state, Trigger.ATTACK_REPLAY_USED)
+    skill_replay = False
+    if card.is_skill and card.copyable:
+        if state.skill_replays > 0:
+            skill_replay = True
+            _resolve(state, Effect(EffectType.CLEAR_SKILL_REPLAY, 1, Target.SELF))
+            _trigger(state, Trigger.SKILL_REPLAY_USED)
+        elif state.echo_form_uses > 0:
+            skill_replay = True
+            state.echo_form_uses -= 1
+            _trigger(state, Trigger.SKILL_REPLAY_USED)
+    for replay_index in range(repeat_count):
+        if state.terminal:
+            break
+        remaining = _play_card_effects(state, card, action,
+                                       was_retained_last_turn=was_retained_last_turn,
+                                       played_cost=cost)
+        if state.pending_scry_cards:
+            state.pending_scry_continuation = ScryContinuation(
+                card.key, action, remaining, repeat_count - replay_index - 1,
+                was_retained_last_turn, cost, exhaust_due_to_power, skill_replay)
+            break
+    if state.pending_scry_cards:
+        return
+    if skill_replay and not state.terminal:
+        state.pending_skill_replay = card.key
+        state.pending_skill_x_energy = action.x_energy
+        state.pending_skill_was_retained_last_turn = was_retained_last_turn
+        state.pending_skill_exhaust_due_to_power = exhaust_due_to_power
+    else:
+        _place_played_card(state, card, exhaust_due_to_power=exhaust_due_to_power)
+    state.current_play_miracles = None
+
+
 def step(state: GameState, action: Action) -> GameState:
     if action not in legal_actions(state):
         raise IllegalAction(f"illegal action: {action}")
@@ -1903,6 +2006,11 @@ def step(state: GameState, action: Action) -> GameState:
         if result.pending_turn_start_after_scry and not result.pending_scry_cards:
             result.pending_turn_start_after_scry = False
             _complete_start_turn(result)
+    elif isinstance(action, ChooseAutoplayOrder):
+        selected = tuple(result.pending_autoplay_cards[index]
+                         for index in action.drawn_indices)
+        result.pending_autoplay_cards = ()
+        result.autoplay_queue = selected + result.autoplay_queue
     elif isinstance(action, ChooseExhaustCard):
         result.hand.append(result.exhaust_pile.pop(action.exhaust_index))
         result.pending_exhaust_choice = False
@@ -1956,52 +2064,9 @@ def step(state: GameState, action: Action) -> GameState:
                                           retained_last_turn=was_retained_last_turn))
         _consume_free_powers(result, free_power_keys)
         _spend_card_energy(result, action.x_energy if cost == -1 else cost)
-        repeat_count = 1
-        if card.is_attack and card.copyable and result.triple_attack_replays > 0:
-            repeat_count = 3
-            _resolve(result, Effect(EffectType.CLEAR_ATTACK_TRIPLE, 1, Target.SELF))
-            _trigger(result, Trigger.ATTACK_REPLAY_USED)
-        elif card.is_attack and card.copyable and result.attack_replays > 0:
-            repeat_count = 2
-            _resolve(result, Effect(EffectType.CLEAR_ATTACK_REPLAY, 1, Target.SELF))
-            _trigger(result, Trigger.ATTACK_REPLAY_USED)
-        elif card.is_attack and card.copyable and result.echo_form_uses > 0:
-            repeat_count = 2
-            result.echo_form_uses -= 1
-            _trigger(result, Trigger.ATTACK_REPLAY_USED)
-        skill_replay = False
-        if card.is_skill and card.copyable:
-            if result.skill_replays > 0:
-                skill_replay = True
-                _resolve(result, Effect(EffectType.CLEAR_SKILL_REPLAY, 1, Target.SELF))
-                _trigger(result, Trigger.SKILL_REPLAY_USED)
-            elif result.echo_form_uses > 0:
-                skill_replay = True
-                result.echo_form_uses -= 1
-                _trigger(result, Trigger.SKILL_REPLAY_USED)
-        for replay_index in range(repeat_count):
-            if result.terminal:
-                break
-            remaining = _play_card_effects(result, card, action,
-                                           was_retained_last_turn=was_retained_last_turn,
-                                           played_cost=cost)
-            if result.pending_scry_cards:
-                result.pending_scry_continuation = ScryContinuation(
-                    key, action, remaining, repeat_count - replay_index - 1,
-                    was_retained_last_turn, cost, exhaust_due_to_power, skill_replay)
-                break
-        if result.pending_scry_cards:
-            pass
-        elif skill_replay and not result.terminal:
-            result.pending_skill_replay = key
-            result.pending_skill_x_energy = action.x_energy
-            result.pending_skill_was_retained_last_turn = was_retained_last_turn
-            result.pending_skill_exhaust_due_to_power = exhaust_due_to_power
-        else:
-            _place_played_card(result, card,
-                               exhaust_due_to_power=exhaust_due_to_power)
-        if not result.pending_scry_cards:
-            result.current_play_miracles = None
+        _resolve_played_card(result, card, action, cost=cost,
+                             was_retained_last_turn=was_retained_last_turn,
+                             exhaust_due_to_power=exhaust_due_to_power)
     elif isinstance(action, ReplayCard):
         assert result.pending_skill_replay is not None
         key = result.pending_skill_replay
@@ -2025,6 +2090,37 @@ def step(state: GameState, action: Action) -> GameState:
         else:
             _place_played_card(result, card,
                                exhaust_due_to_power=exhaust_due_to_power)
+    elif isinstance(action, PlayQueuedCard):
+        key = result.autoplay_queue[0]
+        result.autoplay_queue = result.autoplay_queue[1:]
+        card = result.cards[key]
+        playable = _queued_card_playable(result, card)
+        if key in result.hand:
+            index = len(result.hand) - 1 - result.hand[::-1].index(key)
+            _pop_hand(result, index)
+            in_discard = False
+        elif key in result.discard_pile:
+            in_discard = True
+            if playable:
+                result.discard_pile.pop(len(result.discard_pile) - 1 -
+                                        result.discard_pile[::-1].index(key))
+        elif key in result.draw_pile:
+            result.draw_pile.pop(len(result.draw_pile) - 1 -
+                                 result.draw_pile[::-1].index(key))
+            in_discard = False
+        else:
+            in_discard = False
+        if playable:
+            result.current_play_miracles = result.miracles
+            exhaust_due_to_power = (card.is_skill and
+                                    _active_power_has(result, "exhaust_skills_on_play"))
+            _consume_free_powers(result, _free_power_keys(result, card))
+            queued_action = PlayCard(0, action.orb_index, 0, action.hand_indices,
+                                     action.discard_index, action.discard_indices)
+            _resolve_played_card(result, card, queued_action, cost=0,
+                                 exhaust_due_to_power=exhaust_due_to_power)
+        elif not in_discard:
+            result.discard_pile.append(key)
     elif isinstance(action, UsePotion):
         potion = result.potions.pop(action.potion_index)
         for effect in potion.effects:

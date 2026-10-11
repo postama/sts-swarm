@@ -46,6 +46,19 @@ class ChooseScryDiscards:
 
 
 @dataclass(frozen=True, slots=True)
+class ChooseAutoplayOrder:
+    drawn_indices: tuple[int, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class PlayQueuedCard:
+    orb_index: int | None = None
+    hand_indices: tuple[int, ...] = ()
+    discard_index: int | None = None
+    discard_indices: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class ChooseExhaustCard:
     exhaust_index: int
 
@@ -123,7 +136,7 @@ class DeclineTwoDieCopy:
 
 
 Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDrawTop |
-          ChooseDrawPileCards | ChooseScryDiscards |
+          ChooseDrawPileCards | ChooseScryDiscards | ChooseAutoplayOrder | PlayQueuedCard |
           ChooseExhaustCard |
           ChooseRetainCards |
           UsePotion | UseRelic | UsePower | UseShiv | UseMiracle |

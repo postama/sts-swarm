@@ -142,6 +142,7 @@ class EffectType(IntEnum):
     DISCARD_NON_RETAIN_HAND = 130
     MOVE_CHOSEN_DISCARD_TO_HAND_RETAIN = 131
     APPLY_TIMED_POWER = 132
+    DRAW_AND_QUEUE_PLAY = 133
 
 
 class Target(IntEnum):
@@ -612,6 +613,9 @@ class Effect:
                 or triggered.max_triggers_per_combat is not None
                 for triggered in self.power.triggered_effects)):
             raise ValueError("timed powers do not support deferred or limited triggers")
+        if (self.type == EffectType.DRAW_AND_QUEUE_PLAY
+                and (self.target != Target.SELF or self.amount <= 0)):
+            raise ValueError("draw-and-play requires positive self-targeted count")
         if (self.type == EffectType.REMOVE_POWER
                 and (self.amount != 0 or self.power.stack_effects)):
             raise ValueError("power removal requires zero amount and a trigger-only power")
