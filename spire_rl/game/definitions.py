@@ -137,6 +137,7 @@ class EffectType(IntEnum):
     GAIN_MIRACLES = 125
     DEAL_DAMAGE_PER_RESOURCE = 126
     GAIN_BLOCK_PER_RESOURCE = 127
+    SCRY = 128
 
 
 class Target(IntEnum):
@@ -353,6 +354,8 @@ class Effect:
             raise ValueError("resource-scaled damage requires a supported resource and enemy damage")
         if self.type == EffectType.GAIN_MIRACLES and self.target != Target.SELF:
             raise ValueError("Miracle gain requires self target")
+        if self.type == EffectType.SCRY and self.target != Target.SELF:
+            raise ValueError("Scry requires self target")
         if (self.bonus_if_retained_last_turn < 0 or
                 (self.bonus_if_retained_last_turn and
                  (self.type != EffectType.DEAL_DAMAGE or

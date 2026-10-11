@@ -117,6 +117,7 @@ class GameState:
     stance_changed_this_turn: bool = False
     miracles: int = 0
     current_play_miracles: int | None = None
+    pending_scry_cards: tuple[str, ...] = ()
 
     @property
     def terminal(self) -> bool:
@@ -215,4 +216,5 @@ class GameState:
             self.stance_changed_this_turn,
             self.miracles,
             self.current_play_miracles,
+            self.pending_scry_cards,
         )

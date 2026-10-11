@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, product
 
-from .actions import (Action, ChooseDrawPileCards, ChooseExhaustCard, ChooseRetainCards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
+from .actions import (Action, ChooseDrawPileCards, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, PutHandCardOnDrawTop, ReplayCard, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
@@ -614,6 +614,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.energy = min(ENERGY_CAP, state.energy * effect.amount)
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
+    elif effect.type == EffectType.SCRY and effect.target == Target.SELF:
+        if state.pending_scry_cards:
+            raise ValueError("Scry choice is already pending")
+        state.pending_scry_cards = tuple(reversed(state.draw_pile[-effect.amount:])) if effect.amount else ()
     elif effect.type == EffectType.SEARCH_DRAW_TO_HAND and effect.target == Target.SELF:
         if state.pending_draw_search_count:
             raise ValueError("draw-pile search choice is already pending")
@@ -1262,6 +1266,10 @@ def new_game(
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
+    if state.pending_scry_cards:
+        return tuple(ChooseScryDiscards(indices)
+                     for count in range(len(state.pending_scry_cards) + 1)
+                     for indices in combinations(range(len(state.pending_scry_cards)), count))
     if state.pending_retain_choice:
         candidates = tuple(index for index, key in enumerate(state.hand)
                            if not state.cards[key].retain)
@@ -1691,6 +1699,14 @@ def step(state: GameState, action: Action) -> GameState:
         if result.pending_draw_shuffle:
             result.pending_draw_shuffle = False
             _shuffle_draw_pile(result)
+    elif isinstance(action, ChooseScryDiscards):
+        discarded = tuple(result.pending_scry_cards[index]
+                          for index in action.revealed_indices)
+        original_draw_count = len(result.draw_pile)
+        for index in action.revealed_indices:
+            result.draw_pile.pop(original_draw_count - 1 - index)
+        result.discard_pile.extend(discarded)
+        result.pending_scry_cards = ()
     elif isinstance(action, ChooseExhaustCard):
         result.hand.append(result.exhaust_pile.pop(action.exhaust_index))
         result.pending_exhaust_choice = False
