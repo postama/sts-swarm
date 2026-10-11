@@ -794,6 +794,7 @@ class TriggeredEffect:
     scale_with_power_stacks: bool = False
     requires_living_enemy: bool = False
     defer_to_action_end: bool = False
+    replace_deferred_from_same_source: bool = False
     drawn_card_kinds: tuple[CardKind, ...] = ()
     scale_with_trigger_amount: bool = False
     max_triggers_per_turn: int | None = None
@@ -807,6 +808,8 @@ class TriggeredEffect:
             raise ValueError("trigger probability must be in [0, 1]")
         if self.drawn_card_kinds and self.trigger != Trigger.CARD_DRAW:
             raise ValueError("drawn-card condition requires the card-draw trigger")
+        if self.replace_deferred_from_same_source and not self.defer_to_action_end:
+            raise ValueError("deferred replacement requires action-end timing")
         if len(set(self.drawn_card_kinds)) != len(self.drawn_card_kinds):
             raise ValueError("drawn-card kinds must be unique")
         if (self.scale_with_trigger_amount

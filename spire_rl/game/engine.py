@@ -168,7 +168,7 @@ def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
                 state.potions.pop(index)
                 for effect in triggered.effects:
                     if triggered.defer_to_action_end:
-                        state.deferred_effects.append((effect, triggered.requires_living_enemy))
+                        state.deferred_effects.append((effect, triggered.requires_living_enemy, None))
                     else:
                         _resolve(state, effect)
                 return
@@ -1040,7 +1040,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     resolved = (replace(effect, amount=effect.amount * trigger_amount)
                                 if triggered.scale_with_trigger_amount else effect)
                     if triggered.defer_to_action_end:
-                        state.deferred_effects.append((resolved, triggered.requires_living_enemy))
+                        state.deferred_effects.append((resolved, triggered.requires_living_enemy, None))
                     else:
                         _resolve(state, resolved)
 
@@ -1084,7 +1084,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
                         amount *= trigger_amount
                     resolved = replace(effect, amount=amount)
                     if triggered.defer_to_action_end:
-                        state.deferred_effects.append((resolved, triggered.requires_living_enemy))
+                        state.deferred_effects.append((resolved, triggered.requires_living_enemy, None))
                     else:
                         _resolve(state, resolved)
         if trigger == Trigger.END_TURN and power.expires_after_end_turn:
@@ -1137,7 +1137,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
                 _resolve(state, replace(stack_effect, amount=stack_effect.amount * pending))
             state.pending_power_stacks.pop(key)
 
-    if state.enemy_hp <= 0:
+    if state.enemy_hp <= 0 and trigger != Trigger.PLAYER_NORMAL_ATTACK:
         return
     for key, power in tuple(state.enemy_power_definitions.items()):
         stacks = state.enemy_power_stacks.get(key, 0)
@@ -1174,7 +1174,16 @@ def _trigger(state: GameState, trigger: Trigger, *,
                         amount *= trigger_amount
                     resolved = replace(effect, amount=amount)
                     if triggered.defer_to_action_end:
-                        state.deferred_effects.append((resolved, triggered.requires_living_enemy))
+                        source = (f"enemy_power:{key}:{trigger_index}"
+                                  if triggered.replace_deferred_from_same_source else None)
+                        pending = (resolved, triggered.requires_living_enemy, source)
+                        previous = next((index for index, (_, _, queued_source)
+                                         in enumerate(state.deferred_effects)
+                                         if source is not None and queued_source == source), None)
+                        if previous is None:
+                            state.deferred_effects.append(pending)
+                        else:
+                            state.deferred_effects[previous] = pending
                     else:
                         _resolve(state, resolved)
 
@@ -1183,7 +1192,7 @@ def _flush_deferred_effects(state: GameState) -> None:
     while state.deferred_effects:
         pending = state.deferred_effects
         state.deferred_effects = []
-        for effect, requires_living_enemy in pending:
+        for effect, requires_living_enemy, _ in pending:
             if not requires_living_enemy or state.enemy_hp > 0:
                 _resolve(state, effect)
 
