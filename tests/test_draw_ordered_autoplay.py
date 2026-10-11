@@ -15,7 +15,10 @@ SECOND = CardDefinition("second_attack", 1, (Effect(EffectType.DEAL_DAMAGE, 3, T
 BLOCK = CardDefinition("block_skill", 1, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),))
 UNPLAYABLE = CardDefinition("unplayable_status", 0, (), playable=False)
 SCRY = CardDefinition("queued_scry", 0, (Effect(EffectType.SCRY, 1, Target.SELF),))
-CARDS = {card.key: card for card in (FIRST, SECOND, BLOCK, UNPLAYABLE, SCRY)}
+X_CARD = CardDefinition("queued_x", -1, (
+    Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY,
+           x_repeat_per_energy=1, x_bonus_repeats=1),), min_x_energy=1)
+CARDS = {card.key: card for card in (FIRST, SECOND, BLOCK, UNPLAYABLE, SCRY, X_CARD)}
 
 
 def test_drawn_cards_play_in_selected_order_without_energy_cost():
@@ -63,6 +66,17 @@ def test_queued_play_waits_for_scry_then_resumes_next_card():
     assert PlayQueuedCard() in legal_actions(resolved)
     final = step(resolved, PlayQueuedCard())
     assert (final.enemy_hp, final.energy, final.cards_played_this_turn) == (18, 3, 2)
+
+
+def test_queued_x_cost_card_uses_zero_energy_even_with_normal_minimum():
+    one = PotionDefinition("draw_x_play", (
+        Effect(EffectType.DRAW_AND_QUEUE_PLAY, 1, Target.SELF),))
+    state = new_game(deck=(), cards=CARDS, potions=(one,), enemy_hp=20, enemy_attack=0)
+    state.hand = []
+    state.draw_pile = [X_CARD.key]
+    chosen = step(step(state, UsePotion(0)), ChooseAutoplayOrder((0,)))
+    played = step(chosen, PlayQueuedCard())
+    assert (played.enemy_hp, played.energy) == (19, 3)
 
 
 def test_ordered_autoplay_encoder_exposes_draw_count_and_free_play():

@@ -1369,7 +1369,7 @@ def new_game(
 
 
 def _queued_card_playable(state: GameState, card: CardDefinition) -> bool:
-    if not card.playable or card.min_x_energy > 0:
+    if not card.playable:
         return False
     if any(power.blocks_card_play and state.power_stacks.get(key, 0) > 0
            for key, power in state.player_power_definitions.items()):
