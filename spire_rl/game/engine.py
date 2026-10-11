@@ -307,12 +307,15 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                          x_amount_per_energy=0)
     if len(state.orbs) < effect.min_orbs:
         return
-    if effect.type == EffectType.DEAL_DAMAGE_PER_RESOURCE:
+    if effect.type in (EffectType.DEAL_DAMAGE_PER_RESOURCE,
+                       EffectType.GAIN_BLOCK_PER_RESOURCE):
         assert effect.repeat_resource is not None
         hits = _resource_amount(state, effect.repeat_resource)
-        repeated = replace(effect, type=EffectType.DEAL_DAMAGE, repeat_resource=None)
+        repeated = replace(effect, type=(EffectType.DEAL_DAMAGE
+                                         if effect.type == EffectType.DEAL_DAMAGE_PER_RESOURCE
+                                         else EffectType.GAIN_BLOCK), repeat_resource=None)
         for _ in range(hits):
-            if state.enemy_hp <= 0:
+            if state.enemy_hp <= 0 and effect.type == EffectType.DEAL_DAMAGE_PER_RESOURCE:
                 break
             _resolve(state, repeated, attack=attack, card_effect=card_effect,
                      card=card, was_retained_last_turn=was_retained_last_turn)

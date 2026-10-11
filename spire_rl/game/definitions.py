@@ -136,6 +136,7 @@ class EffectType(IntEnum):
     CHANGE_STANCE = 124
     GAIN_MIRACLES = 125
     DEAL_DAMAGE_PER_RESOURCE = 126
+    GAIN_BLOCK_PER_RESOURCE = 127
 
 
 class Target(IntEnum):
@@ -327,15 +328,19 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
-        if ((self.type == EffectType.DEAL_DAMAGE_PER_RESOURCE) !=
+        if ((self.type in (EffectType.DEAL_DAMAGE_PER_RESOURCE,
+                          EffectType.GAIN_BLOCK_PER_RESOURCE)) !=
                 (self.repeat_resource is not None)):
-            raise ValueError("resource-hit damage requires a repeat resource")
+            raise ValueError("resource-repeat effects require a repeat resource")
         if (self.repeat_resource is not None
                 and (self.repeat_resource not in (Resource.MIRACLES, Resource.SHIVS,
                                                   Resource.ENERGY, Resource.ENEMY_POISON,
                                                   Resource.PLAYER_BLOCK, Resource.HAND_CARDS)
-                     or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
-            raise ValueError("resource-hit damage requires a supported resource and enemy target")
+                     or (self.type == EffectType.DEAL_DAMAGE_PER_RESOURCE
+                         and self.target not in (Target.ENEMY, Target.ALL_ENEMIES))
+                     or (self.type == EffectType.GAIN_BLOCK_PER_RESOURCE
+                         and self.target != Target.SELF))):
+            raise ValueError("resource-repeat effect requires a supported resource and target")
         if ((self.scaling_resource is None) != (self.bonus_per_resource_unit == 0)
                 or self.bonus_per_resource_unit < 0
                 or (self.scaling_resource is not None

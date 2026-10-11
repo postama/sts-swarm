@@ -62,3 +62,19 @@ def test_resource_hits_require_enemy_damage():
     with pytest.raises(ValueError):
         Effect(EffectType.DEAL_DAMAGE_PER_RESOURCE, 1, Target.SELF,
                repeat_resource=Resource.MIRACLES)
+
+
+def test_resource_repeated_block_grants_block_per_miracle():
+    card = CardDefinition("resource_block_test", 0, (
+        Effect(EffectType.GAIN_BLOCK_PER_RESOURCE, 1, Target.SELF,
+               repeat_resource=Resource.MIRACLES),
+    ))
+    state = new_game(deck=(), cards={card.key: card}, enemy_attack=0)
+    state.hand = [card.key]
+    state.miracles = 3
+    state.player_dexterity = 1
+    played = step(state, PlayCard(0))
+    assert played.block == 6
+    assert any(token.kind == 86 and token.resource == Resource.MIRACLES
+               and token.effect_type == EffectType.GAIN_BLOCK
+               for token in mechanic_tokens(card))
