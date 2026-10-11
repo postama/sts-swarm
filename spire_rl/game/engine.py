@@ -1179,6 +1179,26 @@ def _choose_enemy_move(state: GameState) -> None:
     _set_enemy_move_for_roll(state, roll)
 
 
+def _complete_start_turn(state: GameState) -> None:
+    if state.turn == 1:
+        _trigger(state, Trigger.FIRST_TURN_START)
+    _draw(state, state.hand_size + state.extra_draw_per_turn)
+    _trigger(state, Trigger.TURN_START_AFTER_DRAW)
+    fumes_poison = state.noxious_fumes_single + state.noxious_fumes_area
+    if fumes_poison:
+        _resolve(state, Effect(EffectType.APPLY_POISON, fumes_poison, Target.ENEMY))
+    _choose_enemy_move(state)
+    state.initial_die_roll = state.enemy_roll
+    state.die_roll_locked = not any(
+        state.relic_uses[index] < relic.active_uses_per_combat
+        and any(effect.type in _DIE_MODIFIERS for effect in relic.active_effects)
+        for index, relic in enumerate(state.relics)
+    ) and not any(effect.type == EffectType.SELECT_DIE_ROLL
+                  for potion in state.potions for effect in potion.effects)
+    if state.die_roll_locked:
+        _trigger(state, Trigger.DIE_LOCK)
+
+
 def _start_turn(state: GameState) -> None:
     leftover_energy = (state.energy if state.turn > 0 and
                        any(relic.retain_unused_energy for relic in state.relics)
@@ -1199,23 +1219,10 @@ def _start_turn(state: GameState) -> None:
     state.no_draw = False
     state.player_strength = min(8, state.player_strength + state.player_demon_form)
     _trigger(state, Trigger.TURN_START)
-    if state.turn == 1:
-        _trigger(state, Trigger.FIRST_TURN_START)
-    _draw(state, state.hand_size + state.extra_draw_per_turn)
-    _trigger(state, Trigger.TURN_START_AFTER_DRAW)
-    fumes_poison = state.noxious_fumes_single + state.noxious_fumes_area
-    if fumes_poison:
-        _resolve(state, Effect(EffectType.APPLY_POISON, fumes_poison, Target.ENEMY))
-    _choose_enemy_move(state)
-    state.initial_die_roll = state.enemy_roll
-    state.die_roll_locked = not any(
-        state.relic_uses[index] < relic.active_uses_per_combat
-        and any(effect.type in _DIE_MODIFIERS for effect in relic.active_effects)
-        for index, relic in enumerate(state.relics)
-    ) and not any(effect.type == EffectType.SELECT_DIE_ROLL
-                  for potion in state.potions for effect in potion.effects)
-    if state.die_roll_locked:
-        _trigger(state, Trigger.DIE_LOCK)
+    if state.pending_scry_cards:
+        state.pending_turn_start_after_scry = True
+        return
+    _complete_start_turn(state)
 
 
 def new_game(
@@ -1755,6 +1762,9 @@ def step(state: GameState, action: Action) -> GameState:
         result.discard_pile.extend(discarded)
         result.pending_scry_cards = ()
         _resume_scry_continuation(result)
+        if result.pending_turn_start_after_scry and not result.pending_scry_cards:
+            result.pending_turn_start_after_scry = False
+            _complete_start_turn(result)
     elif isinstance(action, ChooseExhaustCard):
         result.hand.append(result.exhaust_pile.pop(action.exhaust_index))
         result.pending_exhaust_choice = False

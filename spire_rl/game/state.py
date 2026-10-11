@@ -132,6 +132,7 @@ class GameState:
     current_play_miracles: int | None = None
     pending_scry_cards: tuple[str, ...] = ()
     pending_scry_continuation: ScryContinuation | None = None
+    pending_turn_start_after_scry: bool = False
 
     @property
     def terminal(self) -> bool:
@@ -232,4 +233,5 @@ class GameState:
             self.current_play_miracles,
             self.pending_scry_cards,
             self.pending_scry_continuation,
+            self.pending_turn_start_after_scry,
         )
