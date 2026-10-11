@@ -217,6 +217,7 @@ class Trigger(IntEnum):
     PLAYER_BLOCK_GAINED = 40
     PRE_VICTORY = 41
     STANCE_CHANGED = 42
+    SCRY = 43
 
 
 class Resource(IntEnum):

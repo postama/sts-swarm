@@ -620,6 +620,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if state.pending_scry_cards:
             raise ValueError("Scry choice is already pending")
         state.pending_scry_cards = tuple(reversed(state.draw_pile[-effect.amount:])) if effect.amount else ()
+        if state.pending_scry_cards:
+            _trigger(state, Trigger.SCRY)
     elif effect.type == EffectType.SEARCH_DRAW_TO_HAND and effect.target == Target.SELF:
         if state.pending_draw_search_count:
             raise ValueError("draw-pile search choice is already pending")
