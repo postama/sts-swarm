@@ -140,6 +140,9 @@ class GameState:
     autoplay_queue: tuple[str, ...] = ()
     pending_autoplay_exhaust: bool = False
     autoplay_exhaust_queue: tuple[bool, ...] = ()
+    autoplay_chain_remaining: int = 0
+    pending_end_turn_after_autoplay: bool = False
+    pending_end_turn_orb_choices: tuple[int, ...] = ()
 
     @property
     def terminal(self) -> bool:
@@ -248,4 +251,7 @@ class GameState:
             self.autoplay_queue,
             self.pending_autoplay_exhaust,
             self.autoplay_exhaust_queue,
+            self.autoplay_chain_remaining,
+            self.pending_end_turn_after_autoplay,
+            self.pending_end_turn_orb_choices,
         )

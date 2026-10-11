@@ -59,6 +59,16 @@ class PlayQueuedCard:
 
 
 @dataclass(frozen=True, slots=True)
+class ContinueAutoplay:
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class ResolvePendingEndTurn:
+    pass
+
+
+@dataclass(frozen=True, slots=True)
 class ChooseExhaustCard:
     exhaust_index: int
 
@@ -137,6 +147,7 @@ class DeclineTwoDieCopy:
 
 Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDrawTop |
           ChooseDrawPileCards | ChooseScryDiscards | ChooseAutoplayOrder | PlayQueuedCard |
+          ContinueAutoplay | ResolvePendingEndTurn |
           ChooseExhaustCard |
           ChooseRetainCards |
           UsePotion | UseRelic | UsePower | UseShiv | UseMiracle |

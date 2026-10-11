@@ -3,9 +3,9 @@
 from dataclasses import replace
 from itertools import combinations, permutations, product
 
-from .actions import (Action, ChooseAutoplayOrder, ChooseDrawPileCards, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
+from .actions import (Action, ChooseAutoplayOrder, ChooseDrawPileCards, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
-                      LockDieRoll, PlayCard, PlayQueuedCard, PutHandCardOnDrawTop, ReplayCard, SelectDieRoll,
+                      LockDieRoll, PlayCard, PlayQueuedCard, PutHandCardOnDrawTop, ReplayCard, ResolvePendingEndTurn, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
@@ -640,7 +640,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.DRAW_CARDS and effect.target == Target.SELF:
         _draw(state, effect.amount)
     elif effect.type == EffectType.DRAW_AND_QUEUE_PLAY and effect.target == Target.SELF:
-        drawn = _draw(state, effect.amount)
+        if effect.sequential_queued_play:
+            state.autoplay_chain_remaining += effect.amount - 1
+        drawn = _draw(state, 1 if effect.sequential_queued_play else effect.amount)
         if drawn:
             state.pending_autoplay_cards = drawn
             state.pending_autoplay_exhaust = effect.exhaust_queued_played
@@ -1507,6 +1509,10 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                                                           len(state.discard_pile))
                      for discard_indices in _multi_discard_choices(card.effects,
                                                                    len(state.discard_pile)))
+    if state.autoplay_chain_remaining:
+        return (ContinueAutoplay(),)
+    if state.pending_end_turn_after_autoplay:
+        return (ResolvePendingEndTurn(),)
     playable = []
     card_play_blocked = any(
         power.blocks_card_play and state.power_stacks.get(key, 0) > 0
@@ -1900,6 +1906,37 @@ def _activate_power(state: GameState, key: str) -> None:
         _resolve(state, replace(effect, amount=amount))
 
 
+def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...]) -> None:
+    for slot, repeats in zip(orb_choices, state.orb_loops):
+        for _ in range(repeats):
+            if state.enemy_hp <= 0:
+                break
+            _resolve_orb_effects(state, state.orbs[slot], evoke=False)
+    for orb in tuple(state.orbs):
+        if state.enemy_hp <= 0:
+            break
+        _resolve_orb_effects(state, orb, evoke=False)
+    if state.enemy_poison:
+        state.enemy_hp = max(0, state.enemy_hp - state.enemy_poison)
+    state.block += state.player_metallicize
+    _trigger(state, Trigger.END_TURN_BEFORE_CARDS)
+    for key in state.hand:
+        for effect in state.cards[key].end_turn_effects:
+            _resolve(state, effect)
+    _trigger(state, Trigger.END_TURN)
+    if not state.terminal and STANCE_RULES[state.stance].end_turn_self_damage:
+        _resolve(state, Effect(EffectType.DEAL_DAMAGE,
+                               STANCE_RULES[state.stance].end_turn_self_damage,
+                               Target.PLAYER, damage_kind=DamageKind.THORNS))
+    if (not state.terminal and (state.temporary_retain_all or
+                               state.chosen_retain_capacity +
+                               state.temporary_chosen_retain_capacity)
+            and any(not state.cards[key].retain for key in state.hand)):
+        state.pending_retain_choice = True
+    else:
+        _finish_end_turn(state)
+
+
 def _resolve_played_card(state: GameState, card: CardDefinition,
                          action: PlayCard, *, cost: int,
                          was_retained_last_turn: bool = False,
@@ -2129,6 +2166,14 @@ def step(state: GameState, action: Action) -> GameState:
                                  exhaust_due_to_power=exhaust_due_to_power)
         elif not in_discard:
             result.discard_pile.append(key)
+    elif isinstance(action, ContinueAutoplay):
+        result.autoplay_chain_remaining -= 1
+        _resolve(result, Effect(EffectType.DRAW_AND_QUEUE_PLAY, 1, Target.SELF))
+    elif isinstance(action, ResolvePendingEndTurn):
+        result.pending_end_turn_after_autoplay = False
+        choices = result.pending_end_turn_orb_choices
+        result.pending_end_turn_orb_choices = ()
+        _resolve_end_turn_events(result, choices)
     elif isinstance(action, UsePotion):
         potion = result.potions.pop(action.potion_index)
         for effect in potion.effects:
@@ -2155,34 +2200,12 @@ def step(state: GameState, action: Action) -> GameState:
                     and power.auto_activate_at_end_turn
                     and result.power_uses_this_turn.get(key, 0) < power.active_uses_per_turn):
                 _activate_power(result, key)
-        for slot, repeats in zip(action.orb_choices, result.orb_loops):
-            for _ in range(repeats):
-                if result.enemy_hp <= 0:
-                    break
-                _resolve_orb_effects(result, result.orbs[slot], evoke=False)
-        for orb in tuple(result.orbs):
-            if result.enemy_hp <= 0:
-                break
-            _resolve_orb_effects(result, orb, evoke=False)
-        if result.enemy_poison:
-            result.enemy_hp = max(0, result.enemy_hp - result.enemy_poison)
-        result.block += result.player_metallicize
-        _trigger(result, Trigger.END_TURN_BEFORE_CARDS)
-        for key in result.hand:
-            for effect in result.cards[key].end_turn_effects:
-                _resolve(result, effect)
-        _trigger(result, Trigger.END_TURN)
-        if not result.terminal and STANCE_RULES[result.stance].end_turn_self_damage:
-            _resolve(result, Effect(EffectType.DEAL_DAMAGE,
-                                    STANCE_RULES[result.stance].end_turn_self_damage,
-                                    Target.PLAYER, damage_kind=DamageKind.THORNS))
-        if (not result.terminal and (result.temporary_retain_all or
-                                    result.chosen_retain_capacity +
-                                    result.temporary_chosen_retain_capacity)
-                and any(not result.cards[key].retain for key in result.hand)):
-            result.pending_retain_choice = True
+        if (result.pending_autoplay_cards or result.autoplay_queue
+                or result.autoplay_chain_remaining):
+            result.pending_end_turn_after_autoplay = True
+            result.pending_end_turn_orb_choices = action.orb_choices
         else:
-            _finish_end_turn(result)
+            _resolve_end_turn_events(result, action.orb_choices)
     _flush_deferred_effects(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:
         _trigger(result, Trigger.PRE_VICTORY)

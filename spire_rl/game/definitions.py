@@ -333,6 +333,7 @@ class Effect:
     bonus_per_resource_unit: int = 0
     repeat_resource: Resource | None = None
     exhaust_queued_played: bool = False
+    sequential_queued_play: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -619,6 +620,8 @@ class Effect:
             raise ValueError("draw-and-play requires positive self-targeted count")
         if self.exhaust_queued_played and self.type != EffectType.DRAW_AND_QUEUE_PLAY:
             raise ValueError("queued-play exhaustion requires draw-and-play")
+        if self.sequential_queued_play and self.type != EffectType.DRAW_AND_QUEUE_PLAY:
+            raise ValueError("sequential queued play requires draw-and-play")
         if (self.type == EffectType.REMOVE_POWER
                 and (self.amount != 0 or self.power.stack_effects)):
             raise ValueError("power removal requires zero amount and a trigger-only power")
