@@ -53,6 +53,7 @@ from .simmering_fury import POWER as SIMMERING_FURY
 from .slow import POWER as SLOW
 from .spiker import POWER as SPIKER
 from .flight import POWER as FLIGHT
+from .shifting import POWER as SHIFTING
 from .rushdown import POWER as RUSHDOWN
 from .juggernaut import POWER as JUGGERNAUT
 
@@ -61,7 +62,7 @@ POWERS: dict[str, PowerDefinition] = {
                                     COMBUST, CONCLUSION, CORRUPTION, DEVA_FORM, DEVOTION, DISTRACTION, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM, ESTABLISHMENT, FREE_ATTACK, FREE_CARD,
                                     FLIGHT, FORESIGHT, INVINCIBLE_PLAYER, INFINITE_BLADES, JUGGERNAUT,
                                     LIKE_WATER, LOOP, MAYHEM, METALLICIZE_2, ONE_TURN_RETAIN_CARDS, OMEGA, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
-                                    PAINFUL_STABS, RUSHDOWN, SADISTIC, SIMMERING_FURY, SLOW, SPIKER,
+                                    PAINFUL_STABS, RUSHDOWN, SADISTIC, SHIFTING, SIMMERING_FURY, SLOW, SPIKER,
                                     PANACHE,
                                     STATIC_DISCHARGE, STORM, STUDY, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
                                     TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK, WRAITH_FORM)
