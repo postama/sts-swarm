@@ -234,6 +234,7 @@ from .unload import CARD as UNLOAD
 from .void_card import CARD as VOID_CARD
 from .vigilance import CARD as VIGILANCE
 from .wild_strike import CARD as WILD_STRIKE
+from .windmill_strike import CARD as WINDMILL_STRIKE
 from .whirlwind import CARD as WHIRLWIND
 from .well_laid_plans import CARD as WELL_LAID_PLANS
 from .warcry import CARD as WARCRY
@@ -272,7 +273,7 @@ CARDS: dict[str, CardDefinition] = {
         STRIKE_RED, STRIKE_WATCHER, STORM_OF_STEEL,
         SUNDER, SURVIVOR, SWEEPING_BEAM, SWIFT_STRIKE, SWIVEL, TACTICIAN, TEMPEST, TERROR, THINKING_AHEAD, THUNDER_STRIKE, TRANQUILITY, TRIP, TRUE_GRIT, TURBO, TWIN_STRIKE, UPPERCUT,
         UNLOAD, TOOLS_OF_THE_TRADE, VIGILANCE, VOID_CARD, WELL_LAID_PLANS, WARCRY, WALLOP,
-        WHIRLWIND, WILD_STRIKE, WRITHE,
+        WHIRLWIND, WILD_STRIKE, WINDMILL_STRIKE, WRITHE,
         ZAP,
     ) for variant in (card, card.upgrade) if variant is not None
 }
