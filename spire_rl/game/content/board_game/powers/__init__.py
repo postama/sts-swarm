@@ -18,6 +18,7 @@ from .curl_up import POWER as CURL_UP
 from .berserk import POWER as BERSERK
 from .burst import POWER as BURST
 from .buffer import POWER as BUFFER
+from .battle_hymn import POWER as BATTLE_HYMN
 from .combust import POWER as COMBUST
 from .corruption import POWER as CORRUPTION
 from .dark_embrace import POWER as DARK_EMBRACE
@@ -45,7 +46,7 @@ from .rushdown import POWER as RUSHDOWN
 from .juggernaut import POWER as JUGGERNAUT
 
 POWERS: dict[str, PowerDefinition] = {
-    power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
+    power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, BATTLE_HYMN, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
                                     COMBUST, CORRUPTION, DEVA_FORM, DISTRACTION, DOUBLE_ATTACK, ECHO_FORM, ENERGY_UP, ENVENOM, FREE_ATTACK, FREE_CARD,
                                     INVINCIBLE_PLAYER, INFINITE_BLADES, JUGGERNAUT,
                                     LIKE_WATER, LOOP, METALLICIZE_2, ONE_TURN_RETAIN_CARDS, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
