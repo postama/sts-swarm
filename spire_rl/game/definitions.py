@@ -128,6 +128,7 @@ class EffectType(IntEnum):
     GRANT_NEXT_ATTACK_FREE = 116
     MAKE_CURRENT_HAND_FREE = 117
     HEAL_TO_HP = 118
+    GAIN_GOLD = 119
 
 
 class Target(IntEnum):
@@ -284,6 +285,8 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if self.type == EffectType.GAIN_GOLD and self.target != Target.SELF:
+            raise ValueError("Gold gain requires self target")
         if (self.type == EffectType.MAKE_CURRENT_HAND_FREE
                 and (self.amount != 0 or self.target != Target.SELF)):
             raise ValueError("current-hand cost waiver requires zero amount and self target")

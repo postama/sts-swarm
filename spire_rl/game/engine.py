@@ -500,6 +500,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     elif effect.type == EffectType.HEAL_TO_HP and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, max(state.player_hp, effect.amount))
+    elif effect.type == EffectType.GAIN_GOLD and effect.target == Target.SELF:
+        state.player_gold += effect.amount
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
         _gain_energy(state, effect.amount +
                      effect.per_hand_discard * state.last_hand_discard_count)
