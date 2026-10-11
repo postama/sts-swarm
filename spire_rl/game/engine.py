@@ -229,6 +229,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         return
     if effect.excludes_stance is not None and state.stance == effect.excludes_stance:
         return
+    if effect.requires_stance_changed_this_turn and not state.stance_changed_this_turn:
+        return
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
         return
     if effect.requires_enemy_dead and state.enemy_hp > 0:
@@ -531,6 +533,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if state.stance != effect.stance:
             _gain_energy(state, STANCE_RULES[state.stance].exit_energy)
             state.stance = effect.stance
+            state.stance_changed_this_turn = True
     elif effect.type == EffectType.DISCARD_ANY_HAND and effect.target == Target.SELF:
         indices = chosen_hand_indices or ()
         if len(indices) > effect.amount:
@@ -1112,6 +1115,7 @@ def _start_turn(state: GameState) -> None:
     state.attacks_played_this_turn = 0
     state.cards_discarded_this_turn = 0
     state.power_cards_played_this_turn = 0
+    state.stance_changed_this_turn = False
     state.power_uses_this_turn.clear()
     state.trigger_uses_this_turn.clear()
     state.energy = min(ENERGY_CAP, state.max_energy +

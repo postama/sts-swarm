@@ -249,6 +249,7 @@ class Resource(IntEnum):
     POWERS_PLAYED_THIS_TURN = 32
     PLAYER_MAX_HP = 33
     PLAYER_STANCE = 34
+    STANCE_CHANGED_THIS_TURN = 35
 
 
 class CardTag(IntEnum):
@@ -312,6 +313,7 @@ class Effect:
     stance: Stance | None = None
     requires_stance: Stance | None = None
     excludes_stance: Stance | None = None
+    requires_stance_changed_this_turn: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:

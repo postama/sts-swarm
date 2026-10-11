@@ -81,3 +81,27 @@ def test_stance_exclusion_executes_and_encodes_as_distinct_condition():
     with pytest.raises(ValueError, match="require and exclude"):
         Effect(EffectType.GAIN_BLOCK, 2, Target.SELF,
                requires_stance=Stance.CALM, excludes_stance=Stance.CALM)
+
+
+def test_stance_change_history_tracks_actual_changes_and_resets_next_turn():
+    gated = CardDefinition("changed-stance-test", 0, (
+        Effect(EffectType.GAIN_BLOCK, 2, Target.SELF,
+               requires_stance_changed_this_turn=True),
+    ))
+    cards = {card.key: card for card in (CALM, gated)}
+    state = new_game(deck=(), cards=cards, enemy_attack=0)
+    state.hand = [gated.key, CALM.key, CALM.key]
+    assert not state.stance_changed_this_turn
+    unchanged = step(state, PlayCard(0))
+    assert unchanged.block == 0
+    entered = step(unchanged, PlayCard(0))
+    assert (entered.stance, entered.stance_changed_this_turn) == (Stance.CALM, True)
+    repeated = step(entered, PlayCard(0))
+    assert repeated.stance_changed_this_turn
+    repeated.hand = [gated.key]
+    assert step(repeated, PlayCard(0)).block == 2
+    next_turn = step(repeated, EndTurn())
+    assert (next_turn.stance, next_turn.stance_changed_this_turn) == (Stance.CALM, False)
+    assert any(token.kind == 77 and token.resource == Resource.STANCE_CHANGED_THIS_TURN
+               for token in mechanic_tokens(gated))
+    assert SemanticEntityEncoder()(gated).shape == (64,)
