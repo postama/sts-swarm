@@ -128,6 +128,8 @@ def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
     for index, potion in enumerate(state.potions):
         for triggered in potion.triggered_effects:
             if (triggered.trigger == trigger
+                    and (triggered.requires_stance is None or
+                         state.stance == triggered.requires_stance)
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
@@ -884,6 +886,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
         for trigger_index, triggered in enumerate(relic.triggered_effects):
             usage_key = ("relic", relic_index, trigger_index)
             if (triggered.trigger == trigger
+                    and (triggered.requires_stance is None or
+                         state.stance == triggered.requires_stance)
                     and (triggered.max_triggers_per_turn is None or
                          state.trigger_uses_this_turn.get(usage_key, 0)
                          < triggered.max_triggers_per_turn)
@@ -922,6 +926,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
         for trigger_index, triggered in enumerate(power.triggered_effects):
             usage_key = ("player_power", key, trigger_index)
             if (triggered.trigger == trigger
+                    and (triggered.requires_stance is None or
+                         state.stance == triggered.requires_stance)
                     and (triggered.max_triggers_per_turn is None or
                          state.trigger_uses_this_turn.get(usage_key, 0)
                          < triggered.max_triggers_per_turn)
@@ -974,6 +980,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
         for trigger_index, triggered in enumerate(power.triggered_effects):
             usage_key = ("enemy_power", key, trigger_index)
             if (triggered.trigger == trigger
+                    and (triggered.requires_stance is None or
+                         state.stance == triggered.requires_stance)
                     and (triggered.max_triggers_per_turn is None or
                          state.trigger_uses_this_turn.get(usage_key, 0)
                          < triggered.max_triggers_per_turn)

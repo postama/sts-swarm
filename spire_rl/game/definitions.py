@@ -718,6 +718,7 @@ class TriggeredEffect:
     max_triggers_per_combat: int | None = None
     max_player_block_exclusive: int | None = None
     max_player_hp_exclusive: int | None = None
+    requires_stance: Stance | None = None
 
     def __post_init__(self) -> None:
         if not 0 <= self.probability <= 1:

@@ -131,3 +131,27 @@ def test_stance_change_trigger_fires_only_on_real_transition():
     assert any(token.trigger == Trigger.STANCE_CHANGED
                for token in mechanic_tokens(power))
     assert SemanticEntityEncoder()(power).shape == (64,)
+
+
+def test_stance_conditional_trigger_filters_before_usage_limit():
+    power = PowerDefinition("wrath-trigger-test", (), (
+        TriggeredEffect(Trigger.STANCE_CHANGED, 1.0, (
+            Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),
+        ), requires_stance=Stance.WRATH, max_triggers_per_turn=1),
+    ))
+    setup = CardDefinition("setup-wrath-trigger", 0, (
+        Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=power),
+    ))
+    cards = {card.key: card for card in (setup, CALM, NEUTRAL, WRATH)}
+    state = new_game(deck=(), cards=cards, enemy_attack=0)
+    state.hand = [setup.key, CALM.key, WRATH.key, NEUTRAL.key, WRATH.key]
+    powered = step(state, PlayCard(0))
+    calm = step(powered, PlayCard(0))
+    first_wrath = step(calm, PlayCard(0))
+    neutral = step(first_wrath, PlayCard(0))
+    second_wrath = step(neutral, PlayCard(0))
+    assert (calm.block, first_wrath.block, neutral.block,
+            second_wrath.block) == (0, 2, 2, 2)
+    assert any(token.kind == 80 and token.resource == Resource.PLAYER_STANCE
+               and token.stance == Stance.WRATH for token in mechanic_tokens(power))
+    assert SemanticEntityEncoder()(power).shape == (64,)
