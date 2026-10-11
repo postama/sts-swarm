@@ -9,7 +9,7 @@ from .actions import (Action, ChooseDrawPileCards, ChooseExhaustCard, ChooseReta
                       UsePotion, UseRelic, UsePower, UseShiv)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import ENERGY_CAP, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Target, Trigger
+from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Stance, Target, Trigger
 from .rng import RNG
 from .state import GameState
 
@@ -167,6 +167,8 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
         damage += effect.bonus_if_shivs
     if attack:
         damage += state.player_strength * effect.strength_multiplier
+        if effect.damage_kind == DamageKind.NORMAL:
+            damage += STANCE_RULES[state.stance].normal_attack_damage_bonus
         if card is not None:
             damage += sum(state.card_damage_bonuses.get(tag, 0) for tag in card.tags)
             if state.current_play_cost == 0 and card.cost != -1:
@@ -222,6 +224,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              hand_was_nonempty_before_effects: bool | None = None,
              previous_effect_killed_enemy: bool = False) -> bool | None:
     if state.shivs < effect.min_shivs:
+        return
+    if effect.requires_stance is not None and state.stance != effect.requires_stance:
         return
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
         return
@@ -520,6 +524,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
         _gain_energy(state, effect.amount +
                      effect.per_hand_discard * state.last_hand_discard_count)
+    elif effect.type == EffectType.CHANGE_STANCE and effect.target == Target.SELF:
+        assert effect.stance is not None
+        if state.stance != effect.stance:
+            _gain_energy(state, STANCE_RULES[state.stance].exit_energy)
+            state.stance = effect.stance
     elif effect.type == EffectType.DISCARD_ANY_HAND and effect.target == Target.SELF:
         indices = chosen_hand_indices or ()
         if len(indices) > effect.amount:
@@ -1746,6 +1755,10 @@ def step(state: GameState, action: Action) -> GameState:
             for effect in result.cards[key].end_turn_effects:
                 _resolve(result, effect)
         _trigger(result, Trigger.END_TURN)
+        if not result.terminal and STANCE_RULES[result.stance].end_turn_self_damage:
+            _resolve(result, Effect(EffectType.DEAL_DAMAGE,
+                                    STANCE_RULES[result.stance].end_turn_self_damage,
+                                    Target.PLAYER, damage_kind=DamageKind.THORNS))
         if (not result.terminal and (result.temporary_retain_all or
                                     result.chosen_retain_capacity +
                                     result.temporary_chosen_retain_capacity)

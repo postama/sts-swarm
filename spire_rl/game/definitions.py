@@ -133,6 +133,7 @@ class EffectType(IntEnum):
     SET_MAX_HP = 121
     GAIN_BLOCK_PER_CARD_IN_HAND = 122
     DEFEAT_ENEMY_IF_HP_AT_MOST = 123
+    CHANGE_STANCE = 124
 
 
 class Target(IntEnum):
@@ -142,6 +143,26 @@ class Target(IntEnum):
     ALL_ENEMIES = 4
     CHOSEN_ORB = 5
     ANY_PLAYER = 6
+
+
+class Stance(IntEnum):
+    NEUTRAL = 1
+    WRATH = 2
+    CALM = 3
+
+
+@dataclass(frozen=True, slots=True)
+class StanceRule:
+    normal_attack_damage_bonus: int = 0
+    end_turn_self_damage: int = 0
+    exit_energy: int = 0
+
+
+STANCE_RULES = {
+    Stance.NEUTRAL: StanceRule(),
+    Stance.WRATH: StanceRule(normal_attack_damage_bonus=1, end_turn_self_damage=1),
+    Stance.CALM: StanceRule(exit_energy=2),
+}
 
 
 class DamageKind(IntEnum):
@@ -227,6 +248,7 @@ class Resource(IntEnum):
     TRIGGER_USES_THIS_COMBAT = 31
     POWERS_PLAYED_THIS_TURN = 32
     PLAYER_MAX_HP = 33
+    PLAYER_STANCE = 34
 
 
 class CardTag(IntEnum):
@@ -287,10 +309,17 @@ class Effect:
     min_player_gold: int | None = None
     bonus_if_player_gold: int = 0
     gain_block_equal_enemy_hp_lost: bool = False
+    stance: Stance | None = None
+    requires_stance: Stance | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if self.type == EffectType.CHANGE_STANCE:
+            if self.amount != 0 or self.target != Target.SELF or self.stance is None:
+                raise ValueError("stance change requires zero amount, self target, and stance")
+        elif self.stance is not None:
+            raise ValueError("stance target requires a stance-change effect")
         if (self.gain_block_equal_enemy_hp_lost
                 and (self.type != EffectType.DEAL_DAMAGE or self.target != Target.ENEMY)):
             raise ValueError("damage-to-Block requires damage to one enemy")

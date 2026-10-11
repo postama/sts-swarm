@@ -7,7 +7,7 @@ from typing import Sequence
 import torch
 from torch import Tensor, nn
 
-from spire_rl.game.definitions import ENERGY_CAP, CardDefinition, CardKind, CardTag, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, Target, Trigger
+from spire_rl.game.definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, CardKind, CardTag, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, Stance, Target, Trigger
 
 Entity = CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition | OrbDefinition | PowerDefinition
 
@@ -31,6 +31,7 @@ class MechanicToken:
     enemy_defeat_condition: int = 0
     retained_last_turn_condition: int = 0
     moved_card_cost_zero: int = 0
+    stance: int = 0
     min_chosen_cards: float = 0.0
     max_enemy_roll: float = 0.0
     min_enemy_roll: float = 0.0
@@ -60,6 +61,7 @@ class MechanicToken:
 
 def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
+                         stance=int(effect.stance) if effect.stance is not None else 0,
                          resource=(int(Resource.PLAYER_GOLD)
                                    if (effect.min_player_gold is not None
                                        or effect.type in (EffectType.GAIN_GOLD,
@@ -74,6 +76,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.MAKE_CURRENT_HAND_FREE
                                    else int(Resource.HAND_CARDS)
                                    if effect.type == EffectType.GAIN_BLOCK_PER_CARD_IN_HAND
+                                   else int(Resource.PLAYER_STANCE)
+                                   if effect.type == EffectType.CHANGE_STANCE
                                    else int(Resource.ENEMY_HP)
                                    if (effect.requires_enemy_dead or
                                        effect.requires_previous_damage_kill or
@@ -335,6 +339,26 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
 
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens = [_effect_token(effect)]
+    if effect.requires_stance is not None:
+        tokens.append(MechanicToken(72, resource=int(Resource.PLAYER_STANCE),
+                                    stance=int(effect.requires_stance)))
+    if effect.type == EffectType.CHANGE_STANCE:
+        assert effect.stance is not None
+        rules = STANCE_RULES[effect.stance]
+        if rules.normal_attack_damage_bonus:
+            tokens.append(MechanicToken(73, effect_type=int(EffectType.DEAL_DAMAGE),
+                                        target=int(Target.ENEMY), stance=int(effect.stance),
+                                        amount=math.log1p(rules.normal_attack_damage_bonus)))
+        if rules.end_turn_self_damage:
+            tokens.append(MechanicToken(74, effect_type=int(EffectType.DEAL_DAMAGE),
+                                        target=int(Target.PLAYER), trigger=int(Trigger.END_TURN),
+                                        stance=int(effect.stance),
+                                        amount=math.log1p(rules.end_turn_self_damage)))
+        if rules.exit_energy:
+            tokens.append(MechanicToken(75, effect_type=int(EffectType.GAIN_ENERGY),
+                                        target=int(Target.SELF), resource=int(Resource.ENERGY),
+                                        stance=int(effect.stance),
+                                        amount=math.log1p(rules.exit_energy)))
     if effect.gain_block_equal_enemy_hp_lost:
         tokens.append(MechanicToken(71, target=int(Target.SELF),
                                     resource=int(Resource.PLAYER_BLOCK)))
@@ -596,7 +620,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(72, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(76, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -605,6 +629,7 @@ class SemanticEntityEncoder(nn.Module):
         self.card_tag_embedding = nn.Embedding(max(CardTag) + 1, embedding_dim, padding_idx=0)
         self.card_kind_embedding = nn.Embedding(max(CardKind) + 1, embedding_dim, padding_idx=0)
         self.damage_kind_embedding = nn.Embedding(max(DamageKind) + 1, embedding_dim, padding_idx=0)
+        self.stance_embedding = nn.Embedding(max(Stance) + 1, embedding_dim, padding_idx=0)
         self.hand_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.snapshot_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.enemy_roll_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
@@ -630,7 +655,7 @@ class SemanticEntityEncoder(nn.Module):
         if width > self.max_tokens:
             raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
         device = self.kind_embedding.weight.device
-        categories = torch.zeros((len(batch), width, 16), dtype=torch.long, device=device)
+        categories = torch.zeros((len(batch), width, 17), dtype=torch.long, device=device)
         numbers = torch.zeros((len(batch), width, 26), dtype=torch.float32, device=device)
         padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
         for row, sequence in enumerate(sequences):
@@ -643,7 +668,7 @@ class SemanticEntityEncoder(nn.Module):
                      token.attacks_in_hand_condition,
                      token.enemy_defeat_condition, token.card_kind,
                      token.retained_last_turn_condition,
-                     token.moved_card_cost_zero], device=device)
+                     token.moved_card_cost_zero, token.stance], device=device)
                 numbers[row, col] = torch.tensor(
                     [token.amount, token.probability, token.strength_multiplier,
                      token.bonus_if_enemy_full_hp, token.bonus_per_strike_in_hand,
@@ -678,6 +703,7 @@ class SemanticEntityEncoder(nn.Module):
              self.enemy_defeat_condition_embedding(categories[..., 12]) +
              self.retained_last_turn_condition_embedding(categories[..., 14]) +
              self.moved_card_cost_zero_embedding(categories[..., 15]) +
+             self.stance_embedding(categories[..., 16]) +
              self.position_embedding(positions) + self.numeric(numbers))
         x = self.transformer(x, src_key_padding_mask=padding)
         result = self.output_norm(x[:, 0])
