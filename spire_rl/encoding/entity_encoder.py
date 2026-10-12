@@ -520,6 +520,11 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     if effect.card is not None:
         tokens.append(MechanicToken(12))
         tokens.extend(_card_tokens(effect.card, include_generated=False))
+    if effect.options:
+        tokens.append(MechanicToken(115, amount=math.log1p(len(effect.options))))
+        for option in effect.options:
+            tokens.append(MechanicToken(116))
+            tokens.extend(_card_tokens(option, include_generated=False))
     if effect.orb is not None:
         tokens.append(MechanicToken(17))
         tokens.extend(_orb_tokens(effect.orb))
@@ -784,7 +789,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(115, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(117, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

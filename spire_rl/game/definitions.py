@@ -144,6 +144,7 @@ class EffectType(IntEnum):
     APPLY_TIMED_POWER = 132
     DRAW_AND_QUEUE_PLAY = 133
     GAIN_CARD_BLOCK_BONUS = 134
+    CHOOSE_CARD_OPTION = 135
 
 
 class Target(IntEnum):
@@ -338,10 +339,17 @@ class Effect:
     repeat_resource: Resource | None = None
     exhaust_queued_played: bool = False
     sequential_queued_play: bool = False
+    options: tuple[CardDefinition, ...] = ()
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if self.type == EffectType.CHOOSE_CARD_OPTION:
+            if (not self.options or self.amount or self.target != Target.SELF
+                    or any(option.playable for option in self.options)):
+                raise ValueError("card choice needs unplayable options and self target")
+        elif self.options:
+            raise ValueError("options require a card-choice effect")
         if ((self.type in (EffectType.DEAL_DAMAGE_PER_RESOURCE,
                           EffectType.GAIN_BLOCK_PER_RESOURCE)) !=
                 (self.repeat_resource is not None)):

@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, permutations, product
 
-from .actions import (Action, ChooseAutoplayOrder, ChooseDrawPileCards, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
+from .actions import (Action, ChooseAutoplayOrder, ChooseCardOption, ChooseDrawPileCards, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, PlayQueuedCard, PutHandCardOnDrawTop, ReplayCard, ResolvePendingEndTurn, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
@@ -497,8 +497,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.relic_uses.append(0)
         surplus = max(0, state.miracles + effect.amount - 5)
         state.miracles = min(5, state.miracles + effect.amount)
-        if card_effect:
+        if card_effect and not state.pending_card_options_autoplay:
             _gain_energy(state, surplus)
+    elif effect.type == EffectType.CHOOSE_CARD_OPTION and effect.target == Target.SELF:
+        state.pending_card_options = effect.options
     elif effect.type == EffectType.GAIN_SHIV_DAMAGE_BONUS and effect.target == Target.SELF:
         state.shiv_damage_bonus += effect.amount
     elif effect.type == EffectType.GAIN_BLOCK_IF_DISCARDED_THIS_TURN and effect.target == Target.SELF:
@@ -1483,6 +1485,9 @@ def _queued_card_playable(state: GameState, card: CardDefinition) -> bool:
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
+    if state.pending_card_options:
+        return tuple(ChooseCardOption(index)
+                     for index in range(len(state.pending_card_options)))
     if state.pending_scry_cards:
         return tuple(ChooseScryDiscards(indices)
                      for count in range(len(state.pending_scry_cards) + 1)
@@ -2174,6 +2179,12 @@ def step(state: GameState, action: Action) -> GameState:
     elif isinstance(action, ChooseExhaustCard):
         result.hand.append(result.exhaust_pile.pop(action.exhaust_index))
         result.pending_exhaust_choice = False
+    elif isinstance(action, ChooseCardOption):
+        option = result.pending_card_options[action.option_index]
+        result.pending_card_options = ()
+        for effect in option.effects:
+            _resolve(result, effect, card_effect=True, card=option)
+        result.pending_card_options_autoplay = False
     elif isinstance(action, LockDieRoll):
         result.die_roll_locked = True
         if result.enemy_roll != result.initial_die_roll:
@@ -2285,6 +2296,8 @@ def step(state: GameState, action: Action) -> GameState:
                                      action.discard_index, action.discard_indices)
             _resolve_played_card(result, card, queued_action, cost=0,
                                  exhaust_due_to_power=exhaust_due_to_power)
+            if result.pending_card_options:
+                result.pending_card_options_autoplay = True
         elif not in_discard:
             result.discard_pile.append(key)
     elif isinstance(action, ContinueAutoplay):
