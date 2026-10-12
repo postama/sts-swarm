@@ -1,5 +1,8 @@
+import math
+
+from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import EndTurn, PlayCard, new_game, step
-from spire_rl.game.definitions import CardDefinition, Effect, EffectType, Target
+from spire_rl.game.definitions import CardDefinition, Effect, EffectType, Resource, Target, Trigger
 
 
 def test_poison_caps_at_thirty_and_damages_through_block_each_turn():
@@ -22,3 +25,17 @@ def test_poison_can_win_before_enemy_attack():
     applied = step(state, PlayCard(0))
     won = step(applied, EndTurn())
     assert (won.winner, won.player_hp) == ("player", 1)
+
+
+def test_poison_model_input_exposes_delayed_hp_loss_and_token_cap():
+    card = CardDefinition("poison", 0, (
+        Effect(EffectType.APPLY_POISON, 2, Target.ENEMY),
+    ))
+    tokens = mechanic_tokens(card)
+    assert any(token.kind == 117 and token.effect_type == EffectType.LOSE_HP
+               and token.target == Target.ENEMY
+               and token.trigger == Trigger.END_TURN_BEFORE_CARDS
+               and token.resource == Resource.ENEMY_POISON for token in tokens)
+    assert any(token.kind == 118 and token.resource == Resource.ENEMY_POISON
+               and token.amount == math.log1p(30) for token in tokens)
+    assert SemanticEntityEncoder()(card).shape == (64,)
