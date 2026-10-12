@@ -1,7 +1,8 @@
 """Source: cards/BGGreen/BGDefend_Green.java."""
 
-from ....definitions import CardDefinition, Effect, EffectType, Target
+from ....definitions import CardDefinition, CardTag, Effect, EffectType, Target
 
-UPGRADED = CardDefinition("BGDefend_G+", 1, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),))
+UPGRADED = CardDefinition("BGDefend_G+", 1, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),),
+                          tags=(CardTag.STARTER_DEFEND,))
 CARD = CardDefinition("BGDefend_G", 1, (Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),),
-                      upgrade=UPGRADED)
+                      upgrade=UPGRADED, tags=(CardTag.STARTER_DEFEND,))
