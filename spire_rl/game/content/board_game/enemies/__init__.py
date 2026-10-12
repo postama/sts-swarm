@@ -31,6 +31,7 @@ from .snake_dagger import ENEMY as SNAKE_DAGGER
 from .maw import ENEMY as MAW, VARIANTS as MAW_VARIANTS
 from .sentry import ENEMY as SENTRY, VARIANTS as SENTRY_VARIANTS
 from .book_of_stabbing import ENEMY as BOOK_OF_STABBING, VARIANTS as BOOK_OF_STABBING_VARIANTS
+from .hexaghost import ENEMY as HEXAGHOST, VARIANTS as HEXAGHOST_VARIANTS
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_MEDIUM_VARIANTS, *BLUE_SLAVER_VARIANTS,
@@ -38,6 +39,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    *BOOK_OF_STABBING_VARIANTS,
                                    CHOSEN, CULTIST, EXPLODER,
                                    FAT_GREMLIN, *GIANT_HEAD_VARIANTS, *GREMLIN_NOB_VARIANTS,
+                                   *HEXAGHOST_VARIANTS,
                                    GREMLIN_WIZARD, JAW_WORM, *MAW_VARIANTS,
                                    *ORB_WALKER_VARIANTS, *SENTRY_VARIANTS, SNEAKY_GREMLIN,
                                    SNAKE_DAGGER, SNAKE_PLANT, SPHERIC_GUARDIAN, SPIRE_GROWTH, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
