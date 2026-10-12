@@ -554,6 +554,11 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
                             resource=int(Resource.ENERGY))]
     for effect in card.effects:
         tokens.extend(_nested_effect_tokens(effect) if include_generated else (_effect_token(effect),))
+        if effect.type == EffectType.GAIN_BLOCK and effect.target in (Target.SELF, Target.PLAYER, Target.ANY_PLAYER):
+            tokens.append(MechanicToken(120 if effect.ignore_card_dexterity else 119,
+                                        resource=int(Resource.PLAYER_DEXTERITY),
+                                        effect_type=int(EffectType.GAIN_BLOCK),
+                                        target=int(effect.target), amount=math.log1p(1)))
     if card.end_turn_effects:
         tokens.append(MechanicToken(4, trigger=int(Trigger.END_TURN), probability=1.0))
         tokens.extend(_effect_token(effect) for effect in card.end_turn_effects)
@@ -797,7 +802,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(119, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(121, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

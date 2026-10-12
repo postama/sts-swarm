@@ -267,6 +267,7 @@ class Resource(IntEnum):
     PLAYER_STANCE = 34
     STANCE_CHANGED_THIS_TURN = 35
     MIRACLES = 36
+    PLAYER_DEXTERITY = 37
 
 
 class CardTag(IntEnum):
@@ -340,10 +341,16 @@ class Effect:
     exhaust_queued_played: bool = False
     sequential_queued_play: bool = False
     options: tuple[CardDefinition, ...] = ()
+    ignore_card_dexterity: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if self.ignore_card_dexterity and (
+                self.type != EffectType.GAIN_BLOCK
+                or self.target not in (Target.SELF, Target.PLAYER,
+                                       Target.ANY_PLAYER)):
+            raise ValueError("Dexterity bypass requires player Block")
         if self.type == EffectType.CHOOSE_CARD_OPTION:
             if (not self.options or self.amount or self.target != Target.SELF
                     or any(option.playable for option in self.options)):

@@ -470,7 +470,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         tagged_bonus = (sum(state.card_block_bonuses.get(tag, 0) for tag in card.tags)
                         if card_effect and card is not None else 0)
         _gain_player_block(state, max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
-                                      + (state.player_dexterity if card_effect else 0)
+                                      + (state.player_dexterity if card_effect and not effect.ignore_card_dexterity else 0)
                                       + tagged_bonus))
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY and effect.target == Target.SELF:
         if _enemy_intended_hit_count(state) > 0:

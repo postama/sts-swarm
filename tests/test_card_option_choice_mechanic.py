@@ -56,3 +56,31 @@ def test_choice_model_tokens_include_all_option_mechanics():
     assert any(token.effect_type == EffectType.GAIN_BLOCK for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_MIRACLES for token in tokens)
     assert SemanticEntityEncoder()(CHOICE).shape == (64,)
+
+
+def test_choice_option_can_gain_fixed_block_without_dexterity():
+    fixed = CardDefinition("fixed_block_option", 0, (
+        Effect(EffectType.GAIN_BLOCK, 2, Target.SELF, ignore_card_dexterity=True),
+    ), playable=False, card_kind=CardKind.STATUS)
+    scaling = CardDefinition("scaling_block_option", 0, (
+        Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),
+    ), playable=False, card_kind=CardKind.STATUS)
+    choice = CardDefinition("block_choice_fixture", 0, (
+        Effect(EffectType.CHOOSE_CARD_OPTION, 0, Target.SELF,
+               options=(fixed, scaling)),
+    ))
+    state = new_game(deck=(), cards={choice.key: choice})
+    state.hand = [choice.key]
+    state.player_dexterity = 2
+    pending = step(state, PlayCard(0))
+    assert step(pending, ChooseCardOption(0)).block == 2
+    assert step(pending, ChooseCardOption(1)).block == 4
+    kinds = {token.kind for token in mechanic_tokens(choice)}
+    assert {119, 120} <= kinds
+    assert SemanticEntityEncoder()(choice).shape == (64,)
+
+
+def test_fixed_block_flag_only_applies_to_player_block():
+    with pytest.raises(ValueError):
+        Effect(EffectType.GAIN_BLOCK, 2, Target.ENEMY,
+               ignore_card_dexterity=True)
