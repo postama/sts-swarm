@@ -284,6 +284,7 @@ from .the_bomb import CARD as THE_BOMB
 from .become_almighty import CARD as BECOME_ALMIGHTY
 from .live_forever import CARD as LIVE_FOREVER
 from .fame_and_fortune import CARD as FAME_AND_FORTUNE
+from .wish import CARD as WISH
 
 CARDS: dict[str, CardDefinition] = {
     variant.key: variant for card in (
@@ -316,7 +317,7 @@ CARDS: dict[str, CardDefinition] = {
         STRIKE_RED, STRIKE_WATCHER, STORM_OF_STEEL,
         SUNDER, SURVIVOR, SWEEPING_BEAM, SWIFT_STRIKE, SWIVEL, TACTICIAN, TANTRUM, TALK_TO_THE_HAND, TEMPEST, TERROR, THE_BOMB, THINKING_AHEAD, THIRD_EYE, THUNDER_STRIKE, TRANQUILITY, TRIP, TRUE_GRIT, TURBO, TWIN_STRIKE, UPPERCUT,
         UNLOAD, TOOLS_OF_THE_TRADE, VAULT, VIGILANCE, VOID_CARD, WELL_LAID_PLANS, WEAVE, WARCRY, WALLOP,
-        WHIRLWIND, WILD_STRIKE, WINDMILL_STRIKE, WORSHIP, WREATH_OF_FLAME, WRAITH_FORM, WRITHE,
+        WHIRLWIND, WILD_STRIKE, WINDMILL_STRIKE, WISH, WORSHIP, WREATH_OF_FLAME, WRAITH_FORM, WRITHE,
         ZAP,
     ) for variant in (card, card.upgrade) if variant is not None
 }
