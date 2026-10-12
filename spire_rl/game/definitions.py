@@ -609,9 +609,13 @@ class Effect:
             raise ValueError("timed power requires positive self-targeted duration")
         if (self.type == EffectType.APPLY_TIMED_POWER
                 and (not self.power.triggered_effects or any(
-                    triggered.trigger != Trigger.TURN_START_AFTER_DRAW
+                    triggered.trigger not in (Trigger.TURN_START_AFTER_DRAW,
+                                              Trigger.END_TURN_BEFORE_CARDS)
                     for triggered in self.power.triggered_effects))):
-            raise ValueError("timed powers currently require after-draw turn-start triggers")
+            raise ValueError("timed powers require a supported turn phase")
+        if (self.type == EffectType.APPLY_TIMED_POWER and len({
+                triggered.trigger for triggered in self.power.triggered_effects}) != 1):
+            raise ValueError("timed power triggers must share one turn phase")
         if (self.type == EffectType.APPLY_TIMED_POWER and any(
                 triggered.defer_to_action_end
                 or triggered.max_triggers_per_turn is not None

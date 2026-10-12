@@ -1119,15 +1119,15 @@ def _trigger(state: GameState, trigger: Trigger, *,
                                               and effect.power.key == key
                                               for effect in state.cards[source].effects)]
 
-    if trigger == Trigger.TURN_START_AFTER_DRAW and state.timed_power_instances:
+    if (trigger in (Trigger.TURN_START_AFTER_DRAW, Trigger.END_TURN_BEFORE_CARDS)
+            and state.timed_power_instances):
         active_instances = tuple(state.timed_power_instances)
         state.timed_power_instances.clear()
         expired_keys = set()
         for power, remaining, source_key in active_instances:
-            if remaining == 1 and power.exhaust_source_on_expiry and source_key is not None:
-                if source_key in state.active_powers:
-                    state.active_powers.remove(source_key)
-                _exhaust_card(state, source_key)
+            if power.triggered_effects[0].trigger != trigger:
+                state.timed_power_instances.append((power, remaining, source_key))
+                continue
             for triggered in power.triggered_effects:
                 if (not (remaining == 1 and power.skip_final_timed_trigger)
                         and triggered.trigger == trigger
@@ -1144,6 +1144,10 @@ def _trigger(state: GameState, trigger: Trigger, *,
             if remaining > 1:
                 state.timed_power_instances.append((power, remaining - 1, source_key))
             else:
+                if power.exhaust_source_on_expiry and source_key is not None:
+                    if source_key in state.active_powers:
+                        state.active_powers.remove(source_key)
+                    _exhaust_card(state, source_key)
                 expired_keys.add(power.key)
                 if power.remove_power_play_count_on_expiry:
                     state.powers_played_this_combat = max(0, state.powers_played_this_combat - 1)
