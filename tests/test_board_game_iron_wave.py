@@ -1,5 +1,6 @@
+from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (CardDefinition, ChooseCardOption, Effect, EffectType,
-                           PlayCard, Target, new_game, step)
+                           PlayCard, Target, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import (CARDS, IRON_WAVE,
                                                     IRON_WAVE_SHIELD,
                                                     IRON_WAVE_SPEAR)
@@ -38,3 +39,23 @@ def test_iron_wave_shield_option_scales_damage_and_block():
     state.player_dexterity = 2
     result = step(step(state, PlayCard(0)), ChooseCardOption(0))
     assert (result.enemy_hp, result.block) == (7, 4)
+
+
+def test_upgraded_iron_wave_offers_spear_and_shield():
+    upgraded = IRON_WAVE.upgraded()
+    assert CARDS[upgraded.key] is upgraded
+    assert upgraded.is_attack
+    assert upgraded.effects[0].options == (IRON_WAVE_SPEAR, IRON_WAVE_SHIELD)
+    state = new_game(deck=(upgraded.key,), cards=CARDS, hand_size=1,
+                     enemy_hp=10)
+    state.player_strength = 1
+    state.player_dexterity = 1
+    pending = step(state, PlayCard(0))
+    assert legal_actions(pending) == (ChooseCardOption(0), ChooseCardOption(1))
+    spear = step(pending, ChooseCardOption(0))
+    shield = step(pending, ChooseCardOption(1))
+    assert (spear.enemy_hp, spear.block) == (7, 2)
+    assert (shield.enemy_hp, shield.block) == (8, 3)
+    assert sum(token.kind == 116 for token in mechanic_tokens(upgraded)) == 2
+    assert sum(token.kind == 121 for token in mechanic_tokens(upgraded)) == 2
+    assert SemanticEntityEncoder()(upgraded).shape == (64,)
