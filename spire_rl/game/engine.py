@@ -69,6 +69,22 @@ def _effective_card_cost(state: GameState, card: CardDefinition, *,
     return max(0, cost - discount)
 
 
+def _next_card_energy_requirement(state: GameState) -> int | None:
+    requirements = (
+        state.power_stacks.get(key, 0) * power.next_card_energy_cost_per_stack
+        for key, power in state.player_power_definitions.items()
+        if power.next_card_energy_cost_per_stack
+    )
+    return max(requirements, default=None)
+
+
+def _consume_card_play_powers(state: GameState) -> None:
+    for key, power in tuple(state.player_power_definitions.items()):
+        if power.consume_on_card_play and state.power_stacks.get(key, 0):
+            state.power_stacks.pop(key, None)
+            state.player_power_definitions.pop(key, None)
+
+
 def _resource_amount(state: GameState, resource: Resource, *, pre_payment: bool = False) -> int:
     return {
         Resource.MIRACLES: (state.current_play_miracles
@@ -546,23 +562,29 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.orb_type_evoke_bonuses[effect.orb.key] = (
             state.orb_type_evoke_bonuses.get(effect.orb.key, 0) + effect.amount
         )
-    elif effect.type == EffectType.APPLY_POWER and effect.target in (Target.SELF, Target.ENEMY):
+    elif effect.type == EffectType.APPLY_POWER and effect.target in (Target.SELF, Target.PLAYER,
+                                                                     Target.ENEMY):
         assert effect.power is not None
         if effect.amount:
-            stacks = state.power_stacks if effect.target == Target.SELF else state.enemy_power_stacks
+            player_target = effect.target in (Target.SELF, Target.PLAYER)
+            stacks = state.power_stacks if player_target else state.enemy_power_stacks
             existing = stacks.get(effect.power.key, 0)
             pending = (state.pending_power_stacks.get(effect.power.key, 0)
-                       if effect.target == Target.SELF and effect.power.defer_stacks_until_end_turn
+                       if player_target and effect.power.defer_stacks_until_end_turn
                        else 0)
-            applied = (effect.amount if effect.power.max_stacks is None else
+            applied = (min(effect.amount, effect.power.max_stacks)
+                       if effect.power.replace_stacks_on_apply
+                       and effect.power.max_stacks is not None else
+                       effect.amount if effect.power.max_stacks is None else
                        min(effect.amount, max(0, effect.power.max_stacks - existing - pending)))
             if applied == 0:
                 return
-            if effect.target == Target.SELF and effect.power.defer_stacks_until_end_turn:
+            if player_target and effect.power.defer_stacks_until_end_turn:
                 state.pending_power_stacks[effect.power.key] = pending + applied
             else:
-                stacks[effect.power.key] = existing + applied
-            if effect.target == Target.SELF:
+                stacks[effect.power.key] = (applied if effect.power.replace_stacks_on_apply
+                                            else existing + applied)
+            if player_target:
                 state.player_power_definitions[effect.power.key] = effect.power
                 if effect.power.prevent_hp_loss:
                     source_key = card.key if card_effect and card is not None else None
@@ -581,10 +603,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.player_power_definitions[effect.power.key] = effect.power
         source_key = card.key if card_effect and card is not None else None
         state.timed_power_instances.append((effect.power, effect.amount, source_key))
-    elif effect.type == EffectType.REMOVE_POWER and effect.target in (Target.SELF, Target.ENEMY):
+    elif effect.type == EffectType.REMOVE_POWER and effect.target in (Target.SELF, Target.PLAYER,
+                                                                      Target.ENEMY):
         assert effect.power is not None
-        stacks = state.power_stacks if effect.target == Target.SELF else state.enemy_power_stacks
-        definitions = (state.player_power_definitions if effect.target == Target.SELF
+        stacks = (state.power_stacks if effect.target in (Target.SELF, Target.PLAYER)
+                  else state.enemy_power_stacks)
+        definitions = (state.player_power_definitions if effect.target in (Target.SELF, Target.PLAYER)
                        else state.enemy_power_definitions)
         stacks.pop(effect.power.key, None)
         definitions.pop(effect.power.key, None)
@@ -1586,6 +1610,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.pending_end_turn_after_autoplay:
         return (ResolvePendingEndTurn(),)
     playable = []
+    next_card_requirement = _next_card_energy_requirement(state)
     card_play_blocked = any(
         power.blocks_card_play and state.power_stacks.get(key, 0) > 0
         for key, power in state.player_power_definitions.items())
@@ -1596,9 +1621,12 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         free_power_keys = _free_power_keys(state, card)
         cost = (0 if i in state.free_hand_indices or free_power_keys or
                 (card.is_skill and _active_power_has(state, "free_skills")) else
+                next_card_requirement if next_card_requirement is not None else
                 _effective_card_cost(state, card,
                                      retained_last_turn=i in state.retained_hand_indices))
-        if not card.playable or (cost != -1 and cost > state.energy + state.miracles):
+        if (not card.playable or (cost != -1 and cost > state.energy + state.miracles)
+                or (next_card_requirement is not None
+                    and next_card_requirement > state.energy + state.miracles)):
             continue
         if (card.blocked_by_power is not None
                 and state.power_stacks.get(card.blocked_by_power.key, 0)):
@@ -1612,7 +1640,9 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             continue
         if card.requires_empty_draw_pile and state.draw_pile:
             continue
-        if card.cost == -1 and (i in state.free_hand_indices or free_power_keys or
+        if card.cost == -1 and next_card_requirement is not None:
+            energy_choices = (next_card_requirement,)
+        elif card.cost == -1 and (i in state.free_hand_indices or free_power_keys or
                                 (card.is_skill and _active_power_has(state, "free_skills"))):
             energy_choices = (0,)
         elif cost == -1:
@@ -1818,6 +1848,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                                               for effect in state.cards[source].effects)]
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
+    _trigger(state, Trigger.CARD_PLAYED)
+    _consume_card_play_powers(state)
     state.current_play_cost = previous_play_cost
     return remaining_effects
 
@@ -2187,8 +2219,10 @@ def step(state: GameState, action: Action) -> GameState:
         exhaust_due_to_power = (card.is_skill and
                                 _active_power_has(result, "exhaust_skills_on_play"))
         free_power_keys = _free_power_keys(result, card)
+        next_card_requirement = _next_card_energy_requirement(result)
         cost = (0 if was_free or free_power_keys or
                 (card.is_skill and _active_power_has(result, "free_skills"))
+                else next_card_requirement if next_card_requirement is not None
                 else _effective_card_cost(result, card,
                                           retained_last_turn=was_retained_last_turn))
         _consume_free_powers(result, free_power_keys)

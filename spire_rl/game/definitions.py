@@ -226,6 +226,7 @@ class Trigger(IntEnum):
     SCRY = 43
     SCRY_DISCARD = 44
     ENEMY_HP_LOST = 45
+    CARD_PLAYED = 46
 
 
 class Resource(IntEnum):
@@ -602,8 +603,11 @@ class Effect:
                                      EffectType.APPLY_TIMED_POWER)
         if power_effect != (self.power is not None):
             raise ValueError("power is required only for power apply/removal effects")
-        if power_effect and self.target not in (Target.SELF, Target.ENEMY):
-            raise ValueError("power apply/removal must target self or enemy")
+        if power_effect and self.target not in (Target.SELF, Target.ENEMY,
+                                                Target.PLAYER):
+            raise ValueError("power apply/removal must target self, player, or enemy")
+        if self.type == EffectType.APPLY_TIMED_POWER and self.target == Target.PLAYER:
+            raise ValueError("timed power must target self")
         if (self.type == EffectType.APPLY_TIMED_POWER
                 and (self.target != Target.SELF or self.amount <= 0)):
             raise ValueError("timed power requires positive self-targeted duration")
@@ -878,6 +882,9 @@ class PowerDefinition:
     incoming_normal_attack_damage_bonus_per_stack: int = 0
     incoming_normal_damage_cap: int | None = None
     defeat_enemy_when_stacks_expire: bool = False
+    replace_stacks_on_apply: bool = False
+    next_card_energy_cost_per_stack: int = 0
+    consume_on_card_play: bool = False
 
     def __post_init__(self) -> None:
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
@@ -890,6 +897,12 @@ class PowerDefinition:
             raise ValueError("incoming Attack damage bonus must be nonnegative")
         if self.incoming_normal_damage_cap is not None and self.incoming_normal_damage_cap <= 0:
             raise ValueError("incoming normal damage cap must be positive")
+        if self.next_card_energy_cost_per_stack < 0:
+            raise ValueError("next-card Energy requirement must be nonnegative")
+        if self.consume_on_card_play and not self.next_card_energy_cost_per_stack:
+            raise ValueError("card-play consumption requires a next-card Energy rule")
+        if self.replace_stacks_on_apply and self.stack_effects:
+            raise ValueError("replacing power stacks cannot replay stack effects")
         if ((self.exhaust_source_on_expiry or self.remove_power_play_count_on_expiry)
                 and not self.triggered_effects):
             raise ValueError("expiry effects require a triggered power")
@@ -903,6 +916,7 @@ class PowerDefinition:
                 or self.blocks_card_play or self.retained_card_cost_discount_per_stack
                 or self.incoming_normal_attack_damage_bonus_per_stack
                 or self.incoming_normal_damage_cap is not None
+                or self.next_card_energy_cost_per_stack
                 or self.defeat_enemy_when_stacks_expire
                 or self.is_minion or self.wrath_normal_damage_bonus_per_stack):
             raise ValueError("power must define stack behavior or triggers")
