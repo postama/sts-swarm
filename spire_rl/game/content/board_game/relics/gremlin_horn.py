@@ -1,6 +1,7 @@
 """Gremlin Horn; source: relics/BGGremlinHorn.java."""
 
 from ....definitions import Effect, EffectType, RelicDefinition, Target, Trigger, TriggeredEffect
+from ..cards.gremlin_horn_gain_energy import CARD as GAIN_ENERGY
 
 
 RELIC = RelicDefinition("BGGremlin Horn", (
@@ -12,5 +13,5 @@ RELIC = RelicDefinition("BGGremlin Horn", (
     )),
 ), die_ability_options=(
     (Effect(EffectType.DRAW_CARDS, 1, Target.SELF),),
-    (Effect(EffectType.GAIN_ENERGY, 1, Target.SELF),),
+    GAIN_ENERGY.effects,
 ))
