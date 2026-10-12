@@ -977,8 +977,16 @@ class CardDefinition:
     cost_if_player_lost_hp: int | None = None
     recoverable_from_exhaust: bool = True
     cost_reduction_per_power_played: int = 0
+    option_damage_uses_attack_modifiers: bool = False
 
     def __post_init__(self) -> None:
+        if self.option_damage_uses_attack_modifiers and (
+                self.playable or not any(
+                    effect.type == EffectType.DEAL_DAMAGE
+                    and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
+                    and effect.damage_kind == DamageKind.NORMAL
+                    for effect in self.effects)):
+            raise ValueError("option attack modifiers require an unplayable normal-damage option")
         if self.cost < -1:
             raise ValueError("card cost must be fixed or X")
         if self.requires_no_other_attacks and not self.is_attack:

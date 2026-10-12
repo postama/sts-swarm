@@ -2183,7 +2183,10 @@ def step(state: GameState, action: Action) -> GameState:
         option = result.pending_card_options[action.option_index]
         result.pending_card_options = ()
         for effect in option.effects:
-            _resolve(result, effect, card_effect=True, card=option)
+            _resolve(result, effect,
+                     attack=(option.option_damage_uses_attack_modifiers
+                             and effect.type == EffectType.DEAL_DAMAGE),
+                     card_effect=True, card=option)
         result.pending_card_options_autoplay = False
     elif isinstance(action, LockDieRoll):
         result.die_roll_locked = True

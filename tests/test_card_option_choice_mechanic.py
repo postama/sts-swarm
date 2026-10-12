@@ -84,3 +84,29 @@ def test_fixed_block_flag_only_applies_to_player_block():
     with pytest.raises(ValueError):
         Effect(EffectType.GAIN_BLOCK, 2, Target.ENEMY,
                ignore_card_dexterity=True)
+
+
+def test_status_option_can_calculate_damage_with_attack_modifiers():
+    attack_option = CardDefinition("attack_scaled_option", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+    ), playable=False, card_kind=CardKind.STATUS,
+        option_damage_uses_attack_modifiers=True)
+    choice = CardDefinition("attack_choice_fixture", 0, (
+        Effect(EffectType.CHOOSE_CARD_OPTION, 0, Target.SELF,
+               options=(attack_option,)),
+    ))
+    state = new_game(deck=(), cards={choice.key: choice}, enemy_hp=10)
+    state.hand = [choice.key]
+    state.player_strength = 2
+    result = step(step(state, PlayCard(0)), ChooseCardOption(0))
+    assert result.enemy_hp == 6
+    assert attack_option.kind == CardKind.STATUS
+    assert any(token.kind == 121 for token in mechanic_tokens(choice))
+    assert SemanticEntityEncoder()(choice).shape == (64,)
+
+
+def test_attack_scaled_option_requires_unplayable_normal_damage():
+    with pytest.raises(ValueError):
+        CardDefinition("bad_option", 0, (
+            Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),
+        ), playable=False, option_damage_uses_attack_modifiers=True)
