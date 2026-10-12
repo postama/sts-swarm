@@ -881,7 +881,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _exhaust_card(state, state.draw_pile.pop())
     elif effect.type == EffectType.LOSE_HP and effect.target == Target.SELF:
         _lose_player_hp(state, effect.amount)
-    elif effect.type == EffectType.ADD_TO_DISCARD and effect.target == Target.SELF:
+    elif effect.type == EffectType.ADD_TO_DISCARD and effect.target in (Target.SELF, Target.PLAYER):
         assert effect.card is not None
         state.cards[effect.card.key] = effect.card
         state.discard_pile.extend([effect.card.key] * effect.amount)
