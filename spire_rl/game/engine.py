@@ -451,8 +451,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _trigger(state, Trigger.ENEMY_HP_DAMAGE_DEALT)
     elif (effect.type == EffectType.GAIN_BLOCK
           and effect.target in (Target.SELF, Target.PLAYER, Target.ANY_PLAYER)):
+        tagged_bonus = (sum(state.card_block_bonuses.get(tag, 0) for tag in card.tags)
+                        if card_effect and card is not None else 0)
         _gain_player_block(state, max(0, effect.amount + effect.bonus_per_orb * len(state.orbs)
-                                      + (state.player_dexterity if card_effect else 0)))
+                                      + (state.player_dexterity if card_effect else 0)
+                                      + tagged_bonus))
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY and effect.target == Target.SELF:
         if _enemy_intended_hit_count(state) > 0:
             _gain_player_block(state, max(0, effect.amount + (state.player_dexterity if card_effect else 0)))
@@ -978,6 +981,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         assert effect.required_card_tag is not None
         state.card_damage_bonuses[effect.required_card_tag] = (
             state.card_damage_bonuses.get(effect.required_card_tag, 0) + effect.amount
+        )
+    elif effect.type == EffectType.GAIN_CARD_BLOCK_BONUS and effect.target == Target.SELF:
+        assert effect.required_card_tag is not None
+        state.card_block_bonuses[effect.required_card_tag] = (
+            state.card_block_bonuses.get(effect.required_card_tag, 0) + effect.amount
         )
     elif (effect.type == EffectType.GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS
           and effect.target == Target.SELF):

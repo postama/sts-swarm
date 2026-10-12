@@ -143,6 +143,7 @@ class EffectType(IntEnum):
     MOVE_CHOSEN_DISCARD_TO_HAND_RETAIN = 131
     APPLY_TIMED_POWER = 132
     DRAW_AND_QUEUE_PLAY = 133
+    GAIN_CARD_BLOCK_BONUS = 134
 
 
 class Target(IntEnum):
@@ -269,6 +270,7 @@ class Resource(IntEnum):
 class CardTag(IntEnum):
     STARTER_STRIKE = 1
     CLAW_2 = 2
+    STARTER_DEFEND = 3
 
 
 class CardKind(IntEnum):
@@ -771,10 +773,12 @@ class Effect:
                 and (self.type != EffectType.DEAL_DAMAGE
                      or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
             raise ValueError("Strike bonus requires damage to enemies")
-        if (self.type == EffectType.GAIN_CARD_DAMAGE_BONUS) != (self.required_card_tag is not None):
-            raise ValueError("card damage bonus requires a card tag")
-        if self.type == EffectType.GAIN_CARD_DAMAGE_BONUS and self.target != Target.SELF:
-            raise ValueError("card damage bonus must target self")
+        tagged_bonus = self.type in (EffectType.GAIN_CARD_DAMAGE_BONUS,
+                                     EffectType.GAIN_CARD_BLOCK_BONUS)
+        if tagged_bonus != (self.required_card_tag is not None):
+            raise ValueError("card bonus requires a card tag")
+        if tagged_bonus and self.target != Target.SELF:
+            raise ValueError("card bonus must target self")
         if self.type == EffectType.RECURSE_ORB and self.amount != 1:
             raise ValueError("recurse must evoke its orb exactly once")
         all_orb_types = (EffectType.REMOVE_ALL_ORBS, EffectType.EVOKE_ALL_ORBS)
