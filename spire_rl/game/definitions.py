@@ -874,6 +874,7 @@ class PowerDefinition:
     exhaust_source_on_expiry: bool = False
     remove_power_play_count_on_expiry: bool = False
     skip_final_timed_trigger: bool = False
+    timed_trigger_on_expiry_only: bool = False
     incoming_normal_attack_damage_bonus_per_stack: int = 0
     incoming_normal_damage_cap: int | None = None
     defeat_enemy_when_stacks_expire: bool = False
@@ -894,6 +895,9 @@ class PowerDefinition:
             raise ValueError("expiry effects require a triggered power")
         if self.skip_final_timed_trigger and not self.triggered_effects:
             raise ValueError("final-tick suppression requires a triggered power")
+        if self.timed_trigger_on_expiry_only and (
+                not self.triggered_effects or self.skip_final_timed_trigger):
+            raise ValueError("expiry-only trigger requires a timed power trigger")
         if not (self.stack_effects or self.triggered_effects or self.prevent_hp_loss
                 or self.active_effects or self.free_skills or self.exhaust_skills_on_play
                 or self.blocks_card_play or self.retained_card_cost_discount_per_stack

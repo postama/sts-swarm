@@ -1130,6 +1130,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
                 continue
             for triggered in power.triggered_effects:
                 if (not (remaining == 1 and power.skip_final_timed_trigger)
+                        and (remaining == 1 or not power.timed_trigger_on_expiry_only)
                         and triggered.trigger == trigger
                         and (triggered.requires_stance is None
                              or state.stance == triggered.requires_stance)
