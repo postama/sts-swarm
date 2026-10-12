@@ -2,9 +2,10 @@
 
 from ....definitions import (DamageKind, Effect, EffectType, RelicDefinition,
                              Target, Trigger, TriggeredEffect)
+from ..cards.duality_2_block import CARD as BLOCK_OPTION
 
 
-_BLOCK = Effect(EffectType.GAIN_BLOCK, 2, Target.SELF)
+_BLOCK = BLOCK_OPTION.effects[0]
 _DAMAGE = Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY,
                  damage_kind=DamageKind.THORNS)
 

@@ -1,5 +1,8 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import CopyDieAbility, EffectType, Trigger, legal_actions, new_game, step
+from spire_rl.game import (CardDefinition, ChooseCardOption, CopyDieAbility,
+                           Effect, EffectType, PlayCard, Target, Trigger,
+                           legal_actions, new_game, step)
+from spire_rl.game.content.board_game.cards import CARDS, DUALITY_2_BLOCK
 from spire_rl.game.content.board_game.relics import (DUALITY, LOADED_DIE,
                                                      NILRYS_CODEX, RELICS)
 
@@ -40,3 +43,17 @@ def test_duality_encoder_preserves_choice_and_two_copy():
     assert sum(t.kind == 31 for t in tokens) == 2
     assert any(t.trigger == Trigger.DIE_COPY_TWO_USED for t in tokens)
     assert sum(t.effect_type == EffectType.GAIN_BLOCK for t in tokens) == 3
+
+
+def test_duality_block_option_is_fixed_with_dexterity():
+    assert CARDS[DUALITY_2_BLOCK.key] is DUALITY_2_BLOCK
+    assert DUALITY.die_ability_options[0] == DUALITY_2_BLOCK.effects
+    choice = CardDefinition("duality_block_choice_fixture", 0, (
+        Effect(EffectType.CHOOSE_CARD_OPTION, 0, Target.SELF,
+               options=(DUALITY_2_BLOCK,)),
+    ))
+    state = new_game(deck=(), cards={choice.key: choice})
+    state.hand = [choice.key]
+    state.player_dexterity = 3
+    assert step(step(state, PlayCard(0)), ChooseCardOption(0)).block == 2
+    assert any(t.kind == 120 for t in mechanic_tokens(choice))
