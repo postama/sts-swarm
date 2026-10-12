@@ -32,6 +32,7 @@ from .maw import ENEMY as MAW, VARIANTS as MAW_VARIANTS
 from .sentry import ENEMY as SENTRY, VARIANTS as SENTRY_VARIANTS
 from .book_of_stabbing import ENEMY as BOOK_OF_STABBING, VARIANTS as BOOK_OF_STABBING_VARIANTS
 from .hexaghost import ENEMY as HEXAGHOST, VARIANTS as HEXAGHOST_VARIANTS
+from .snecko import ENEMY as SNECKO
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_MEDIUM_VARIANTS, *BLUE_SLAVER_VARIANTS,
@@ -42,7 +43,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    *HEXAGHOST_VARIANTS,
                                    GREMLIN_WIZARD, JAW_WORM, *MAW_VARIANTS,
                                    *ORB_WALKER_VARIANTS, *SENTRY_VARIANTS, SNEAKY_GREMLIN,
-                                   SNAKE_DAGGER, SNAKE_PLANT, SPHERIC_GUARDIAN, SPIRE_GROWTH, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
+                                   SNAKE_DAGGER, SNAKE_PLANT, SNECKO, SPHERIC_GUARDIAN, SPIRE_GROWTH, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
                                    *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
                                    *GREEN_LOUSE_VARIANTS, *RED_LOUSE_VARIANTS,
                                    RED_SLAVER, *REPULSOR_VARIANTS, *TASKMASTER_VARIANTS)
