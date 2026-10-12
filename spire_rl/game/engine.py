@@ -9,7 +9,7 @@ from .actions import (Action, ChooseAutoplayOrder, ChooseDrawPileCards, ChooseEx
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, RelicDefinition, Resource, Stance, Target, Trigger
+from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, Stance, Target, Trigger
 from .rng import RNG
 from .state import GameState, ScryContinuation
 
@@ -1281,6 +1281,13 @@ def _current_enemy_move(state: GameState):
     return move_set[state.enemy_move_index]
 
 
+def _apply_enemy_intent_effects(state: GameState) -> None:
+    move = _current_enemy_move(state)
+    if isinstance(move, EnemyMove) and state.die_roll_locked and state.enemy_hp > 0:
+        for effect in move.intent_effects:
+            _resolve(state, effect)
+
+
 def _enemy_intended_hit_count(state: GameState) -> int:
     move = _current_enemy_move(state)
     if move is None:
@@ -1349,6 +1356,7 @@ def _complete_start_turn(state: GameState) -> None:
                   for potion in state.potions for effect in potion.effects)
     if state.die_roll_locked:
         _trigger(state, Trigger.DIE_LOCK)
+        _apply_enemy_intent_effects(state)
 
 
 def _start_turn(state: GameState) -> None:
@@ -2147,6 +2155,7 @@ def step(state: GameState, action: Action) -> GameState:
                 if potion_index is not None:
                     result.potions.pop(potion_index)
         _trigger(result, Trigger.DIE_LOCK)
+        _apply_enemy_intent_effects(result)
     elif isinstance(action, SelectDieRoll):
         _set_enemy_move_for_roll(result, action.roll)
     elif isinstance(action, CopyDieAbility):

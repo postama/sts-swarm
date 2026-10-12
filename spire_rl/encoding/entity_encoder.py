@@ -725,6 +725,13 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             for move in entity.moves:
                 tokens.append(MechanicToken(4, probability=len(move.rolls) / 6))
                 tokens.extend(MechanicToken(14, amount=float(roll)) for roll in sorted(move.rolls))
+                if move.intent_effects:
+                    tokens.append(MechanicToken(4, trigger=int(Trigger.DIE_LOCK),
+                                                probability=1.0))
+                    for effect in move.intent_effects:
+                        tokens.extend(_nested_effect_tokens(effect))
+                    tokens.append(MechanicToken(4, trigger=int(Trigger.ENEMY_TURN),
+                                                probability=1.0))
                 for effect in move.effects:
                     tokens.extend(_nested_effect_tokens(effect))
         if not entity.scripted_moves and not entity.moves:

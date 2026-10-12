@@ -1101,6 +1101,7 @@ class EnemyMove:
     key: str
     rolls: tuple[int, ...]
     effects: tuple[Effect, ...]
+    intent_effects: tuple[Effect, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.rolls or any(roll not in range(1, 7) for roll in self.rolls):
