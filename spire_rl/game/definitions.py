@@ -1013,8 +1013,11 @@ class RelicDefinition:
     active_requires_player_hp_loss: bool = False
     active_requires_power_played_this_turn: bool = False
     retain_unused_energy: bool = False
+    x_effect_bonus: int = 0
 
     def __post_init__(self) -> None:
+        if self.x_effect_bonus < 0:
+            raise ValueError("X-effect bonus must be nonnegative")
         if (self.stored_resource is None) != (self.resource_capacity is None):
             raise ValueError("stored relic resource requires a capacity")
         if self.resource_capacity is not None and self.resource_capacity <= 0:

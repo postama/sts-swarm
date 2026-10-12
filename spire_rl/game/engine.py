@@ -257,6 +257,10 @@ def _gain_player_block(state: GameState, amount: int) -> None:
     _trigger(state, Trigger.PLAYER_BLOCK_GAINED, trigger_amount=amount)
 
 
+def _effective_x_energy(state: GameState, chosen_energy: int) -> int:
+    return chosen_energy + sum(relic.x_effect_bonus for relic in state.relics)
+
+
 def _enemy_is_minion(state: GameState) -> bool:
     return any(state.enemy_power_stacks.get(key, 0) > 0 and power.is_minion
                for key, power in state.enemy_power_definitions.items())
@@ -312,7 +316,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if x_energy is None:
             raise ValueError("X repetition requires chosen Energy")
         repeated = replace(effect, x_repeat_per_energy=0, x_bonus_repeats=0)
-        for _ in range(effect.x_repeat_per_energy * x_energy + effect.x_bonus_repeats):
+        for _ in range(effect.x_repeat_per_energy * _effective_x_energy(state, x_energy)
+                       + effect.x_bonus_repeats):
             if state.terminal:
                 break
             _resolve(state, repeated, attack=attack, card_effect=card_effect,
@@ -322,7 +327,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if effect.x_amount_per_energy:
         if x_energy is None:
             raise ValueError("X amount scaling requires chosen Energy")
-        effect = replace(effect, amount=effect.amount + effect.x_amount_per_energy * x_energy,
+        effect = replace(effect, amount=(effect.amount + effect.x_amount_per_energy
+                                         * _effective_x_energy(state, x_energy)),
                          x_amount_per_energy=0)
     if len(state.orbs) < effect.min_orbs:
         return
@@ -1471,9 +1477,11 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             if effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
         )
         needs_orb = any(
-            (effect.x_repeat_per_energy * energy + effect.x_bonus_repeats > 0)
+            (effect.x_repeat_per_energy * _effective_x_energy(state, energy)
+             + effect.x_bonus_repeats > 0)
             if effect.x_repeat_per_energy else
-            (effect.amount + effect.x_amount_per_energy * (energy or 0) > 0)
+            (effect.amount + effect.x_amount_per_energy
+             * _effective_x_energy(state, energy or 0) > 0)
             for effect in chosen_orb_effects
         )
         if not needs_orb or not state.orbs:
@@ -1596,9 +1604,11 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                 if effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
             )
             needs_orb = any(
-                (effect.x_repeat_per_energy * energy + effect.x_bonus_repeats > 0)
+                (effect.x_repeat_per_energy * _effective_x_energy(state, energy)
+                 + effect.x_bonus_repeats > 0)
                 if effect.x_repeat_per_energy else
-                (effect.amount + effect.x_amount_per_energy * (energy or 0) > 0)
+                (effect.amount + effect.x_amount_per_energy
+                 * _effective_x_energy(state, energy or 0) > 0)
                 for effect in chosen_orb_effects
             )
             if not needs_orb or not state.orbs:
