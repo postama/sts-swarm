@@ -3,11 +3,11 @@
 from ....definitions import (DamageKind, Effect, EffectType, RelicDefinition,
                              Target, Trigger, TriggeredEffect)
 from ..cards.duality_2_block import CARD as BLOCK_OPTION
+from ..cards.duality_2_damage import CARD as DAMAGE_OPTION
 
 
 _BLOCK = BLOCK_OPTION.effects[0]
-_DAMAGE = Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY,
-                 damage_kind=DamageKind.THORNS)
+_DAMAGE = DAMAGE_OPTION.effects[0]
 
 RELIC = RelicDefinition("BGDuality", (
     TriggeredEffect(Trigger.DIE_LOCK, 1.0, (
