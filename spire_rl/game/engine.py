@@ -453,6 +453,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 state.enemy_curl_up_power_key = None
         return killed_by_damage
     elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
+        if card_effect and _active_power_has(state, "zero_non_hp_loss_damage"):
+            return False
         incoming = effect.amount
         if attack:
             incoming += state.enemy_strength
