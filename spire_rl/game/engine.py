@@ -533,6 +533,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                     if state.enemy_power_stacks.get(key, 0) > 0
                     and power.incoming_normal_damage_cap is not None)
             damage = min((damage, *caps))
+        if any(power.negate_incoming_damage
+               and state.enemy_power_stacks.get(key, 0) > 0
+               for key, power in state.enemy_power_definitions.items()):
+            damage = 0
         lost_hp = max(0, damage - state.enemy_block)
         state.enemy_block = max(0, state.enemy_block - damage)
         budgets = [key for key, power in state.enemy_power_definitions.items()
@@ -721,6 +725,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                     state.hp_loss_prevention_sources.append((effect.power, source_key, applied))
             else:
                 state.enemy_power_definitions[effect.power.key] = effect.power
+                if effect.power.enemy_turn_ends_to_expire is not None:
+                    state.enemy_power_turn_ends_remaining[effect.power.key] = (
+                        effect.power.enemy_turn_ends_to_expire)
             if effect.target == Target.ENEMY and any(
                 nested.type == EffectType.GAIN_CURL_UP for nested in effect.power.stack_effects
             ):
@@ -745,6 +752,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                        else state.enemy_power_definitions)
         stacks.pop(effect.power.key, None)
         definitions.pop(effect.power.key, None)
+        if effect.target == Target.ENEMY:
+            state.enemy_power_turn_ends_remaining.pop(effect.power.key, None)
         if effect.power.tracks_player_dexterity:
             state.player_dexterity = 0
         if effect.power.status_effect in (EffectType.APPLY_WEAK,
@@ -1455,6 +1464,16 @@ def _trigger(state: GameState, trigger: Trigger, *,
                 _recover_enemy_from_first_defeat(state)
                 break
             state.enemy_power_stacks[key] = stacks - 1
+    if trigger == Trigger.ENEMY_TURN_END:
+        for key, remaining in tuple(state.enemy_power_turn_ends_remaining.items()):
+            if key not in state.enemy_power_stacks:
+                state.enemy_power_turn_ends_remaining.pop(key, None)
+            elif remaining == 1:
+                state.enemy_power_turn_ends_remaining.pop(key, None)
+                state.enemy_power_stacks.pop(key, None)
+                state.enemy_power_definitions.pop(key, None)
+            else:
+                state.enemy_power_turn_ends_remaining[key] = remaining - 1
 
 
 def _flush_deferred_effects(state: GameState) -> None:
