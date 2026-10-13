@@ -30,6 +30,7 @@ from .devotion import POWER as DEVOTION
 from .double_attack import POWER as DOUBLE_ATTACK
 from .echo_form import POWER as ECHO_FORM
 from .invincible_player import POWER as INVINCIBLE_PLAYER
+from .invincible_enemy import POWER as INVINCIBLE_ENEMY
 from .infinite_blades import POWER as INFINITE_BLADES
 from .storm import POWER as STORM
 from .study import POWER as STUDY
@@ -73,7 +74,8 @@ from .dexterity import POWER as DEXTERITY
 POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, APOTHEOSIS, BATTLE_HYMN, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
                                     COMBUST, CONCLUSION, CONJURE_BLADE, CONFUSION, CORRUPTION, CURIOSITY, DEXTERITY, DEVA_FORM, DEVOTION, DISTRACTION, DOUBLE_ATTACK, ECHO_FORM, ELECTRO, ENERGY_UP, ENVENOM, ESTABLISHMENT, FREE_ATTACK, FREE_CARD,
-                                    FLIGHT, FORESIGHT, INVINCIBLE_PLAYER, INFINITE_BLADES, JUGGERNAUT,
+                                    FLIGHT, FORESIGHT, INVINCIBLE_PLAYER, INVINCIBLE_ENEMY,
+                                    INFINITE_BLADES, JUGGERNAUT,
                                     LIKE_WATER, LOOP, MAYHEM, METALLICIZE_2, ONE_TURN_RETAIN_CARDS, OMEGA, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS, POISON, POISON_PROCCER, RUSHDOWN, SADISTIC, SHIFTING, SIMMERING_FURY, SLOW, SPIKER,
                                     PANACHE,
