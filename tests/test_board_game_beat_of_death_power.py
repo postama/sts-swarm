@@ -4,6 +4,7 @@ from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tok
 from spire_rl.game import (Effect, EffectType, EndTurn, Target, Trigger,
                            new_game, step)
 from spire_rl.game.content.board_game.powers import BEAT_OF_DEATH, POWERS
+from spire_rl.game.content.board_game.powers.beat_of_death import HARD_POWER
 from spire_rl.game.definitions import DamageKind, EnemyDefinition
 from spire_rl.game.engine import _resolve
 
@@ -29,6 +30,14 @@ def test_standard_beat_stacks_cap_at_three():
     state.enemy_attack = 0
     result = step(state, EndTurn())
     assert result.player_hp == 27
+
+
+def test_higher_difficulty_beat_stacks_cap_at_five():
+    state = new_game(deck=(), enemy=ENEMY)
+    _resolve(state, Effect(EffectType.APPLY_POWER, 5, Target.ENEMY,
+                           power=HARD_POWER))
+    assert state.enemy_power_stacks[HARD_POWER.key] == 5
+    assert HARD_POWER.max_stacks == 5
 
 
 def test_beat_is_registered_and_encodes_enemy_turn_thorns():
