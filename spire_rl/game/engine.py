@@ -1464,6 +1464,10 @@ def _trigger(state: GameState, trigger: Trigger, *,
                 _recover_enemy_from_first_defeat(state)
                 break
             state.enemy_power_stacks[key] = stacks - 1
+        if (trigger == Trigger.ENEMY_TURN_END
+                and power.decrement_stacks_on_enemy_turn_end
+                and stacks > 1):
+            state.enemy_power_stacks[key] = stacks - 1
     if trigger == Trigger.ENEMY_TURN_END:
         for key, remaining in tuple(state.enemy_power_turn_ends_remaining.items()):
             if key not in state.enemy_power_stacks:

@@ -938,6 +938,7 @@ class PowerDefinition:
     escape_gold_loss_per_stack: int = 0
     negate_incoming_damage: bool = False
     enemy_turn_ends_to_expire: int | None = None
+    decrement_stacks_on_enemy_turn_end: bool = False
 
     def __post_init__(self) -> None:
         if self.status_effect is not None and self.status_effect not in (
@@ -966,6 +967,9 @@ class PowerDefinition:
         if (self.enemy_turn_ends_to_expire is not None
                 and self.enemy_turn_ends_to_expire <= 0):
             raise ValueError("enemy power expiry must take a positive number of turns")
+        if (self.decrement_stacks_on_enemy_turn_end
+                and self.defeat_enemy_when_stacks_expire):
+            raise ValueError("enemy power countdown cannot also cause defeat")
         if ((self.exhaust_source_on_expiry or self.remove_power_play_count_on_expiry)
                 and not self.triggered_effects):
             raise ValueError("expiry effects require a triggered power")
@@ -987,7 +991,8 @@ class PowerDefinition:
                 or self.enemy_hp_loss_budget or self.card_play_budget
                 or self.prevents_weak or self.escape_gold_loss_per_stack
                 or self.negate_incoming_damage
-                or self.enemy_turn_ends_to_expire is not None):
+                or self.enemy_turn_ends_to_expire is not None
+                or self.decrement_stacks_on_enemy_turn_end):
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE
