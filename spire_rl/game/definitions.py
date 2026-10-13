@@ -273,6 +273,7 @@ class Resource(IntEnum):
     ENEMY_STRENGTH = 38
     OUTGOING_NORMAL_DAMAGE = 39
     INCOMING_NORMAL_DAMAGE = 40
+    ENEMY_BLOCK = 41
 
 
 class CardTag(IntEnum):
@@ -919,6 +920,8 @@ class PowerDefinition:
     orb_damage_all_enemies: OrbDefinition | None = None
     status_effect: EffectType | None = None
     tracks_player_dexterity: bool = False
+    enemy_hp_loss_budget: bool = False
+    reapply_stacks: int | None = None
 
     def __post_init__(self) -> None:
         if self.status_effect is not None and self.status_effect not in (
@@ -940,6 +943,8 @@ class PowerDefinition:
             raise ValueError("card-play consumption requires a next-card Energy rule")
         if self.replace_stacks_on_apply and self.stack_effects:
             raise ValueError("replacing power stacks cannot replay stack effects")
+        if self.reapply_stacks is not None and self.reapply_stacks < 0:
+            raise ValueError("reapplication stacks must be nonnegative")
         if ((self.exhaust_source_on_expiry or self.remove_power_play_count_on_expiry)
                 and not self.triggered_effects):
             raise ValueError("expiry effects require a triggered power")
@@ -957,7 +962,8 @@ class PowerDefinition:
                 or self.defeat_enemy_when_stacks_expire
                 or self.is_minion or self.wrath_normal_damage_bonus_per_stack
                 or self.zero_non_hp_loss_damage or self.orb_damage_all_enemies
-                or self.status_effect is not None or self.tracks_player_dexterity):
+                or self.status_effect is not None or self.tracks_player_dexterity
+                or self.enemy_hp_loss_budget):
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE

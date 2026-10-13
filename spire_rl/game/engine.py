@@ -520,6 +520,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             damage = min((damage, *caps))
         lost_hp = max(0, damage - state.enemy_block)
         state.enemy_block = max(0, state.enemy_block - damage)
+        budgets = [key for key, power in state.enemy_power_definitions.items()
+                   if power.enemy_hp_loss_budget and key in state.enemy_power_stacks]
+        if budgets:
+            lost_hp = min(lost_hp, *(state.enemy_power_stacks[key] for key in budgets))
+            for key in budgets:
+                state.enemy_power_stacks[key] -= lost_hp
         state.enemy_hp = max(0, state.enemy_hp - lost_hp)
         actual_hp_lost = enemy_hp_before - state.enemy_hp
         if actual_hp_lost:
@@ -655,6 +661,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.APPLY_POWER and effect.target in (Target.SELF, Target.PLAYER,
                                                                      Target.ENEMY):
         assert effect.power is not None
+        player_target = effect.target in (Target.SELF, Target.PLAYER)
+        definitions = (state.player_power_definitions if player_target
+                       else state.enemy_power_definitions)
+        if (effect.power.reapply_stacks is not None
+                and effect.power.key in definitions):
+            stacks = state.power_stacks if player_target else state.enemy_power_stacks
+            stacks[effect.power.key] = effect.power.reapply_stacks
+            return
         if effect.power.tracks_player_dexterity:
             if effect.target == Target.ENEMY:
                 raise ValueError("player Dexterity power requires player target")
@@ -664,7 +678,6 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _sync_dexterity_power(state)
             return
         if effect.amount:
-            player_target = effect.target in (Target.SELF, Target.PLAYER)
             stacks = state.power_stacks if player_target else state.enemy_power_stacks
             existing = stacks.get(effect.power.key, 0)
             pending = (state.pending_power_stacks.get(effect.power.key, 0)
