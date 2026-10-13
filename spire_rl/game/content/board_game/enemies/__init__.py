@@ -5,6 +5,7 @@ from .torch_head import ENEMY as TORCH_HEAD
 from .spike_slime_small import ENEMY as SPIKE_SLIME_SMALL
 from .sneaky_gremlin import ENEMY as SNEAKY_GREMLIN
 from .jaw_worm import ENEMY as JAW_WORM
+from .looter import ENEMY as LOOTER, VARIANTS as LOOTER_VARIANTS
 from .fat_gremlin import ENEMY as FAT_GREMLIN
 from .giant_head import ENEMY as GIANT_HEAD, VARIANTS as GIANT_HEAD_VARIANTS
 from .spiker import ENEMY as SPIKER, VARIANTS as SPIKER_VARIANTS
@@ -44,7 +45,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    CHOSEN, CULTIST, *CORRUPT_HEART_VARIANTS, EXPLODER,
                                    FAT_GREMLIN, *GIANT_HEAD_VARIANTS, *GREMLIN_NOB_VARIANTS,
                                    *HEXAGHOST_VARIANTS,
-                                   GREMLIN_WIZARD, JAW_WORM, *MAW_VARIANTS,
+                                   GREMLIN_WIZARD, JAW_WORM, *LOOTER_VARIANTS, *MAW_VARIANTS,
                                    *ORB_WALKER_VARIANTS, *SENTRY_VARIANTS, SNEAKY_GREMLIN,
                                    SNAKE_DAGGER, SNAKE_PLANT, SNECKO, SPHERIC_GUARDIAN, SPIRE_GROWTH, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
                                    *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
