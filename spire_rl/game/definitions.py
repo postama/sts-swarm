@@ -270,6 +270,7 @@ class Resource(IntEnum):
     MIRACLES = 36
     PLAYER_DEXTERITY = 37
     ENEMY_STRENGTH = 38
+    OUTGOING_NORMAL_DAMAGE = 39
 
 
 class CardTag(IntEnum):
@@ -912,8 +913,11 @@ class PowerDefinition:
     consume_on_card_play: bool = False
     zero_non_hp_loss_damage: bool = False
     orb_damage_all_enemies: OrbDefinition | None = None
+    status_effect: EffectType | None = None
 
     def __post_init__(self) -> None:
+        if self.status_effect is not None and self.status_effect != EffectType.APPLY_WEAK:
+            raise ValueError("unsupported owner-relative status effect")
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
             raise ValueError("source-card exhaustion requires HP-loss prevention")
         if self.wrath_normal_damage_bonus_per_stack < 0:
@@ -946,7 +950,8 @@ class PowerDefinition:
                 or self.next_card_energy_cost_per_stack
                 or self.defeat_enemy_when_stacks_expire
                 or self.is_minion or self.wrath_normal_damage_bonus_per_stack
-                or self.zero_non_hp_loss_damage or self.orb_damage_all_enemies):
+                or self.zero_non_hp_loss_damage or self.orb_damage_all_enemies
+                or self.status_effect is not None):
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE

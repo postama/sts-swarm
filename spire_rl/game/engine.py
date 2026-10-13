@@ -140,6 +140,21 @@ def _sync_enemy_poison_power(state: GameState) -> None:
         state.enemy_power_stacks[POISON.key] = state.enemy_poison
 
 
+def _sync_status_power(state: GameState, *, player: bool,
+                       status_effect: EffectType, amount: int) -> None:
+    definitions = (state.player_power_definitions if player
+                   else state.enemy_power_definitions)
+    stacks = state.power_stacks if player else state.enemy_power_stacks
+    for key, power in tuple(definitions.items()):
+        if power.status_effect != status_effect:
+            continue
+        if amount:
+            stacks[key] = amount
+        else:
+            stacks.pop(key, None)
+            definitions.pop(key, None)
+
+
 def _free_power_keys(state: GameState, card: CardDefinition) -> tuple[str, ...]:
     return tuple(key for key, power in state.player_power_definitions.items()
                  if state.power_stacks.get(key, 0) > 0
@@ -644,6 +659,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if not effect.power.defer_stacks_until_end_turn:
                 for stack_effect in effect.power.stack_effects:
                     _resolve(state, replace(stack_effect, amount=stack_effect.amount * applied))
+                if effect.power.status_effect is not None:
+                    _resolve(state, Effect(effect.power.status_effect, applied,
+                                           Target.PLAYER if player_target else Target.ENEMY))
     elif effect.type == EffectType.APPLY_TIMED_POWER and effect.target == Target.SELF:
         assert effect.power is not None
         state.player_power_definitions[effect.power.key] = effect.power
@@ -658,6 +676,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                        else state.enemy_power_definitions)
         stacks.pop(effect.power.key, None)
         definitions.pop(effect.power.key, None)
+        if effect.power.status_effect == EffectType.APPLY_WEAK:
+            if effect.target in (Target.SELF, Target.PLAYER):
+                state.player_weak = 0
+            else:
+                state.enemy_weak = 0
         if effect.target == Target.SELF and effect.power.prevent_hp_loss:
             state.hp_loss_prevention_sources = [
                 entry for entry in state.hp_loss_prevention_sources
@@ -1010,11 +1033,15 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.APPLY_WEAK and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         before = state.enemy_weak
         state.enemy_weak = min(3, state.enemy_weak + effect.amount)
+        _sync_status_power(state, player=False, status_effect=EffectType.APPLY_WEAK,
+                           amount=state.enemy_weak)
         if state.enemy_weak > before:
             _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
                      trigger_amount=state.enemy_weak - before)
     elif effect.type == EffectType.APPLY_WEAK and effect.target == Target.PLAYER:
         state.player_weak = min(3, state.player_weak + effect.amount)
+        _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
+                           amount=state.player_weak)
     elif effect.type == EffectType.APPLY_VULNERABLE and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         before = state.enemy_vulnerable
         state.enemy_vulnerable = min(3, state.enemy_vulnerable + effect.amount)
@@ -1051,6 +1078,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.noxious_fumes_area += effect.amount
     elif effect.type == EffectType.CLEAR_WEAK and effect.target == Target.PLAYER:
         state.player_weak = 0
+        _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
+                           amount=0)
     elif effect.type == EffectType.CLEAR_VULNERABLE and effect.target == Target.PLAYER:
         state.player_vulnerable = 0
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.SELF:
@@ -1863,6 +1892,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                 state.enemy_vulnerable -= 1
                 vulnerable_used = False
             state.player_weak = max(0, state.player_weak - 1)
+            _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
+                               amount=state.player_weak)
             weak_consumed = True
         if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE,
                                               EffectType.DEAL_DAMAGE_PER_RESOURCE,
@@ -1894,6 +1925,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     if card.is_attack:
         if not weak_consumed:
             state.player_weak = max(0, state.player_weak - 1)
+            _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
+                               amount=state.player_weak)
         if state.next_attack_strength:
             state.player_strength -= state.next_attack_strength
             state.next_attack_strength = 0
@@ -2056,11 +2089,17 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
                 _resolve(state, effect, attack=is_attack)
                 if is_attack:
                     state.enemy_weak = max(0, state.enemy_weak - 1)
+                    _sync_status_power(state, player=False,
+                                       status_effect=EffectType.APPLY_WEAK,
+                                       amount=state.enemy_weak)
                     state.player_vulnerable = max(0, state.player_vulnerable - 1)
         else:
             _resolve(state, Effect(EffectType.DEAL_DAMAGE, state.enemy_attack, Target.PLAYER),
                      attack=True)
             state.enemy_weak = max(0, state.enemy_weak - 1)
+            _sync_status_power(state, player=False,
+                               status_effect=EffectType.APPLY_WEAK,
+                               amount=state.enemy_weak)
             state.player_vulnerable = max(0, state.player_vulnerable - 1)
         state.enemy_turns_taken += 1
         if state.enemy_turns_taken > 1 and state.enemy_ritual:
