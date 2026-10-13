@@ -129,6 +129,17 @@ def _ensure_poison_proccer(state: GameState) -> None:
     state.power_stacks[POISON_PROCCER.key] = 1
 
 
+def _sync_enemy_poison_power(state: GameState) -> None:
+    from .content.board_game.powers.poison import POWER as POISON
+
+    if state.enemy_poison <= 0:
+        state.enemy_power_stacks.pop(POISON.key, None)
+        state.enemy_power_definitions.pop(POISON.key, None)
+    else:
+        state.enemy_power_definitions[POISON.key] = POISON
+        state.enemy_power_stacks[POISON.key] = state.enemy_poison
+
+
 def _free_power_keys(state: GameState, card: CardDefinition) -> tuple[str, ...]:
     return tuple(key for key, power in state.player_power_definitions.items()
                  if state.power_stacks.get(key, 0) > 0
@@ -1015,6 +1026,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.APPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         before = state.enemy_poison
         state.enemy_poison = min(30, state.enemy_poison + effect.amount)
+        _sync_enemy_poison_power(state)
         _ensure_poison_proccer(state)
         if state.enemy_poison > before:
             _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
@@ -1022,6 +1034,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.MULTIPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         before = state.enemy_poison
         state.enemy_poison = min(30, state.enemy_poison * effect.amount)
+        _sync_enemy_poison_power(state)
         _ensure_poison_proccer(state)
         if state.enemy_poison > before:
             _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
