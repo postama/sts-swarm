@@ -900,6 +900,7 @@ class PowerDefinition:
     replace_stacks_on_apply: bool = False
     next_card_energy_cost_per_stack: int = 0
     consume_on_card_play: bool = False
+    zero_non_hp_loss_damage: bool = False
 
     def __post_init__(self) -> None:
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
@@ -933,7 +934,8 @@ class PowerDefinition:
                 or self.incoming_normal_damage_cap is not None
                 or self.next_card_energy_cost_per_stack
                 or self.defeat_enemy_when_stacks_expire
-                or self.is_minion or self.wrath_normal_damage_bonus_per_stack):
+                or self.is_minion or self.wrath_normal_damage_bonus_per_stack
+                or self.zero_non_hp_loss_damage):
             raise ValueError("power must define stack behavior or triggers")
         if bool(self.active_effects) != bool(self.active_uses_per_turn):
             raise ValueError("active effects require a per-turn use limit")

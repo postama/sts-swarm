@@ -193,6 +193,8 @@ def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
 def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
                      card: CardDefinition | None,
                      was_retained_last_turn: bool = False) -> int:
+    if _active_power_has(state, "zero_non_hp_loss_damage"):
+        return 0
     damage = (state.block if effect.type == EffectType.DEAL_DAMAGE_EQUAL_BLOCK else
               len(state.hand) + effect.amount
               if effect.type == EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE else
