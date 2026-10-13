@@ -146,6 +146,7 @@ class EffectType(IntEnum):
     GAIN_CARD_BLOCK_BONUS = 134
     CHOOSE_CARD_OPTION = 135
     PROC_POISON = 136
+    LOSE_DEXTERITY = 137
 
 
 class Target(IntEnum):
@@ -363,6 +364,8 @@ class Effect:
         if self.type == EffectType.PROC_POISON and (
                 self.amount != 0 or self.target != Target.ENEMY):
             raise ValueError("Poison proc requires zero amount and enemy target")
+        if self.type == EffectType.LOSE_DEXTERITY and self.target != Target.SELF:
+            raise ValueError("Dexterity loss requires self target")
         if self.type == EffectType.CHOOSE_CARD_OPTION:
             if (not self.options or self.amount or self.target != Target.SELF
                     or any(option.playable for option in self.options)):
@@ -915,6 +918,7 @@ class PowerDefinition:
     zero_non_hp_loss_damage: bool = False
     orb_damage_all_enemies: OrbDefinition | None = None
     status_effect: EffectType | None = None
+    tracks_player_dexterity: bool = False
 
     def __post_init__(self) -> None:
         if self.status_effect is not None and self.status_effect not in (
@@ -953,7 +957,7 @@ class PowerDefinition:
                 or self.defeat_enemy_when_stacks_expire
                 or self.is_minion or self.wrath_normal_damage_bonus_per_stack
                 or self.zero_non_hp_loss_damage or self.orb_damage_all_enemies
-                or self.status_effect is not None):
+                or self.status_effect is not None or self.tracks_player_dexterity):
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE

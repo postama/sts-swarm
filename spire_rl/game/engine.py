@@ -166,6 +166,17 @@ def _sync_status_power(state: GameState, *, player: bool,
         stacks[STATUS.key] = amount
 
 
+def _sync_dexterity_power(state: GameState) -> None:
+    for key, power in tuple(state.player_power_definitions.items()):
+        if not power.tracks_player_dexterity:
+            continue
+        if state.player_dexterity:
+            state.power_stacks[key] = state.player_dexterity
+        else:
+            state.power_stacks.pop(key, None)
+            state.player_power_definitions.pop(key, None)
+
+
 def _free_power_keys(state: GameState, card: CardDefinition) -> tuple[str, ...]:
     return tuple(key for key, power in state.player_power_definitions.items()
                  if state.power_stacks.get(key, 0) > 0
@@ -637,6 +648,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.APPLY_POWER and effect.target in (Target.SELF, Target.PLAYER,
                                                                      Target.ENEMY):
         assert effect.power is not None
+        if effect.power.tracks_player_dexterity:
+            if effect.target == Target.ENEMY:
+                raise ValueError("player Dexterity power requires player target")
+            state.player_power_definitions[effect.power.key] = effect.power
+            state.player_dexterity = min(999, max(-999,
+                                                 state.player_dexterity + effect.amount))
+            _sync_dexterity_power(state)
+            return
         if effect.amount:
             player_target = effect.target in (Target.SELF, Target.PLAYER)
             stacks = state.power_stacks if player_target else state.enemy_power_stacks
@@ -687,6 +706,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                        else state.enemy_power_definitions)
         stacks.pop(effect.power.key, None)
         definitions.pop(effect.power.key, None)
+        if effect.power.tracks_player_dexterity:
+            state.player_dexterity = 0
         if effect.power.status_effect in (EffectType.APPLY_WEAK,
                                           EffectType.APPLY_VULNERABLE):
             if effect.target in (Target.SELF, Target.PLAYER):
@@ -1114,6 +1135,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                                  min(8, state.player_strength + effect.amount))
     elif effect.type == EffectType.GAIN_DEXTERITY and effect.target == Target.SELF:
         state.player_dexterity = min(999, state.player_dexterity + effect.amount)
+        _sync_dexterity_power(state)
+    elif effect.type == EffectType.LOSE_DEXTERITY and effect.target == Target.SELF:
+        state.player_dexterity = max(-999, state.player_dexterity - effect.amount)
+        _sync_dexterity_power(state)
     elif effect.type == EffectType.GAIN_CARD_DAMAGE_BONUS and effect.target == Target.SELF:
         assert effect.required_card_tag is not None
         state.card_damage_bonuses[effect.required_card_tag] = (
