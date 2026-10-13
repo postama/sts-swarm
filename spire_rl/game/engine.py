@@ -145,14 +145,21 @@ def _sync_status_power(state: GameState, *, player: bool,
     definitions = (state.player_power_definitions if player
                    else state.enemy_power_definitions)
     stacks = state.power_stacks if player else state.enemy_power_stacks
+    found = False
     for key, power in tuple(definitions.items()):
         if power.status_effect != status_effect:
             continue
+        found = True
         if amount:
             stacks[key] = amount
         else:
             stacks.pop(key, None)
             definitions.pop(key, None)
+    if amount and not found and status_effect == EffectType.APPLY_WEAK:
+        from .content.board_game.powers.weak import POWER as WEAK
+
+        definitions[WEAK.key] = WEAK
+        stacks[WEAK.key] = amount
 
 
 def _free_power_keys(state: GameState, card: CardDefinition) -> tuple[str, ...]:
