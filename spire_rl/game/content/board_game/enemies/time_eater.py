@@ -1,0 +1,49 @@
+"""Time Eater's cycle and Haste; source: monsters/bgbeyond/BGTimeEater.java."""
+
+from ....definitions import (Effect, EffectType, EnemyDefinition,
+                             ScriptedEnemyMove, Target)
+from ..cards.dazed import CARD as DAZED
+from ..cards.slimed import CARD as SLIMED
+from ..powers.time_warp import POWER as TIME_WARP
+
+
+def make_time_eater(ascension: int = 0) -> EnemyDefinition:
+    if not 0 <= ascension <= 20:
+        raise ValueError("ascension must be from 0 to 20")
+    hard = ascension >= 10
+    reverb = 3 if hard else 2
+    return EnemyDefinition(
+        f"BGTimeEater{'_a10' if hard else ''}", 64 if hard else 60, 0,
+        prebattle_effects=(Effect(EffectType.APPLY_POWER, 5, Target.PLAYER,
+                                  power=TIME_WARP),),
+        scripted_moves=(
+            ScriptedEnemyMove("reverberate", (
+                Effect(EffectType.DEAL_DAMAGE, reverb, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, reverb, Target.PLAYER),
+                Effect(EffectType.APPLY_POWER, 4, Target.PLAYER,
+                       power=TIME_WARP),
+            )),
+            ScriptedEnemyMove("ripple", (
+                Effect(EffectType.ADD_TO_DISCARD, 3, Target.PLAYER, card=SLIMED),
+                Effect(EffectType.APPLY_POWER, 3, Target.PLAYER,
+                       power=TIME_WARP),
+            )),
+            ScriptedEnemyMove("head_slam", (
+                Effect(EffectType.DEAL_DAMAGE, 6, Target.PLAYER),
+                Effect(EffectType.ADD_TO_DRAW_TOP, 1, Target.PLAYER, card=DAZED),
+                Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
+                Effect(EffectType.APPLY_POWER, 5, Target.PLAYER,
+                       power=TIME_WARP),
+            )),
+        ), scripted_loop_start=0,
+        on_first_defeat_effects=(
+            Effect(EffectType.HEAL, 32 if hard else 30, Target.ENEMY),
+            Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
+            Effect(EffectType.CLEAR_WEAK, 0, Target.ENEMY),
+            Effect(EffectType.CLEAR_VULNERABLE, 0, Target.ENEMY),
+        ),
+    )
+
+
+VARIANTS = tuple(make_time_eater(ascension) for ascension in (0, 10))
+ENEMY = VARIANTS[0]
