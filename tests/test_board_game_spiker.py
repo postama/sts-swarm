@@ -32,7 +32,7 @@ def test_spiker_gains_thorns_and_attacks_for_two():
     assert attacked.player_hp == 8
 
 
-def test_spiker_reflects_killing_attack_and_encodes_both_moves():
+def test_spiker_skips_delayed_reflection_on_killing_attack_and_encodes_moves():
     attack = CardDefinition("test-kill-spiker", 0, (
         Effect(EffectType.DEAL_DAMAGE, 10, Target.ENEMY),),
         card_kind=CardKind.ATTACK)
@@ -40,7 +40,7 @@ def test_spiker_reflects_killing_attack_and_encodes_both_moves():
                      enemy=SPIKER_VARIANTS[1], player_hp=10)
     state.hand = [attack.key]
     played = step(state, PlayCard(0))
-    assert (played.enemy_hp, played.player_hp, played.winner) == (0, 9, "player")
+    assert (played.enemy_hp, played.player_hp, played.winner) == (0, 10, "player")
     tokens = mechanic_tokens(SPIKER_VARIANTS[1])
     assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
     assert any(token.effect_type == EffectType.APPLY_POWER for token in tokens)

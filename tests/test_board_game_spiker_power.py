@@ -2,7 +2,7 @@
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType, PlayCard,
-                           Target, new_game, step)
+                           Target, Trigger, new_game, step)
 from spire_rl.game.content.board_game.powers import POWERS, SPIKER
 from spire_rl.game.definitions import DamageKind, EnemyDefinition
 
@@ -27,13 +27,21 @@ def _state(stacks=1):
     return state
 
 
-def test_spiker_thorns_reflects_once_per_attack_card_and_caps_at_five():
+def test_spiker_thorns_reflects_once_per_damaging_card_and_caps_at_five():
     state = _state(8)
     assert state.enemy_power_stacks[SPIKER.key] == 5
     state.block = 2
     played = step(state, PlayCard(0))
     assert (played.enemy_hp, played.block, played.player_hp) == (8, 0, 7)
-    assert step(played, PlayCard(0)).player_hp == 7
+    assert step(played, PlayCard(0)).player_hp == 2
+
+
+def test_spiker_delayed_reflection_skips_fight_ending_hit():
+    state = _state(2)
+    state.enemy_hp = 1
+    killed = step(state, PlayCard(0))
+    assert killed.winner == "player"
+    assert killed.player_hp == 10
 
 
 def test_spiker_power_encodes_thorns_timing_and_limit():
@@ -43,3 +51,5 @@ def test_spiker_power_encodes_thorns_timing_and_limit():
                and token.damage_kind == DamageKind.THORNS for token in tokens)
     assert any(token.kind == 107 for token in tokens)
     assert any(token.kind == 29 for token in tokens)
+    assert any(token.trigger == Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED
+               for token in tokens)

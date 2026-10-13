@@ -59,13 +59,14 @@ def report() -> dict[str, object]:
             if module.name == "__init__.py":
                 continue
             module_path = str(module.relative_to(ROOT))
-            match = SOURCE_PATTERN.search(module.read_text())
-            if match is None:
+            cited_paths = tuple(dict.fromkeys(
+                match.group(1) for match in SOURCE_PATTERN.finditer(module.read_text())))
+            if not cited_paths:
                 missing_provenance.append(module_path)
                 continue
-            path = match.group(1)
-            if path not in source_paths or not path.startswith(kind + "/"):
-                raise ValueError(f"unknown source path {path} in {module}")
+            for path in cited_paths:
+                if path not in source_paths or not path.startswith(kind + "/"):
+                    raise ValueError(f"unknown source path {path} in {module}")
             content_module = importlib.import_module(f"{package_name}.{module.stem}")
             entity = getattr(content_module, entity_name, None)
             if kind == "cards" and entity:
@@ -83,7 +84,8 @@ def report() -> dict[str, object]:
             ):
                 unregistered_modules.append(module_path)
                 continue
-            mapped.setdefault(path, []).append(module_path)
+            for path in cited_paths:
+                mapped.setdefault(path, []).append(module_path)
     totals = Counter(path.split("/", 1)[0] for path in files)
     represented = Counter(path.split("/", 1)[0] for path in mapped)
     return {
