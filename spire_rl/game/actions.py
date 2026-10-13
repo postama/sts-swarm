@@ -41,6 +41,11 @@ class ChooseDrawPileCards:
 
 
 @dataclass(frozen=True, slots=True)
+class ChooseDrawPileCardToPlayTwice:
+    draw_index: int
+
+
+@dataclass(frozen=True, slots=True)
 class ChooseScryDiscards:
     revealed_indices: tuple[int, ...] = ()
 
@@ -152,7 +157,8 @@ class DeclineTwoDieCopy:
 
 
 Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDrawTop |
-          ChooseDrawPileCards | ChooseScryDiscards | ChooseAutoplayOrder | PlayQueuedCard |
+          ChooseDrawPileCards | ChooseDrawPileCardToPlayTwice | ChooseScryDiscards |
+          ChooseAutoplayOrder | PlayQueuedCard |
           ContinueAutoplay | ResolvePendingEndTurn |
           ChooseExhaustCard | ChooseCardOption |
           ChooseRetainCards |

@@ -149,6 +149,8 @@ class GameState:
     pending_card_options_autoplay: bool = False
     enemy_first_defeat_used: bool = False
     enemy_escaped: bool = False
+    pending_draw_double_play: bool = False
+    purged_queued_cards: set[str] = field(default_factory=set)
 
     @property
     def terminal(self) -> bool:
@@ -268,4 +270,6 @@ class GameState:
             self.pending_card_options_autoplay,
             self.enemy_first_defeat_used,
             self.enemy_escaped,
+            self.pending_draw_double_play,
+            self.purged_queued_cards.copy(),
         )

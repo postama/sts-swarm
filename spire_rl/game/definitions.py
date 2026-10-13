@@ -148,6 +148,7 @@ class EffectType(IntEnum):
     PROC_POISON = 136
     LOSE_DEXTERITY = 137
     ESCAPE = 138
+    SEARCH_DRAW_TO_PLAY_TWICE = 139
 
 
 class Target(IntEnum):
@@ -607,6 +608,9 @@ class Effect:
         if (self.type == EffectType.SEARCH_DRAW_TO_HAND
                 and (self.target != Target.SELF or self.amount == 0)):
             raise ValueError("draw-pile search requires a positive self-targeted count")
+        if (self.type == EffectType.SEARCH_DRAW_TO_PLAY_TWICE
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("draw-pile double play requires one self-targeted card")
         if (self.type == EffectType.SHUFFLE_DRAW_PILE
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("draw-pile shuffle requires zero amount and self target")

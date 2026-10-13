@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, permutations, product
 
-from .actions import (Action, ChooseAutoplayOrder, ChooseCardOption, ChooseDrawPileCards, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
+from .actions import (Action, ChooseAutoplayOrder, ChooseCardOption, ChooseDrawPileCards, ChooseDrawPileCardToPlayTwice, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, PlayQueuedCard, PutHandCardOnDrawTop, ReplayCard, ResolvePendingEndTurn, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
@@ -867,8 +867,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.draw_pile.clear()
         else:
             state.pending_draw_search_count = effect.amount
+    elif effect.type == EffectType.SEARCH_DRAW_TO_PLAY_TWICE and effect.target == Target.SELF:
+        if state.pending_draw_double_play:
+            raise ValueError("draw-pile double-play choice is already pending")
+        state.pending_draw_double_play = any(
+            state.cards[key].is_attack or state.cards[key].is_skill
+            for key in state.draw_pile)
     elif effect.type == EffectType.SHUFFLE_DRAW_PILE and effect.target == Target.SELF:
-        if state.pending_draw_search_count:
+        if state.pending_draw_search_count or state.pending_draw_double_play:
             state.pending_draw_shuffle = True
         else:
             _shuffle_draw_pile(state)
@@ -1717,6 +1723,10 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         return tuple(ChooseDrawPileCards(indices) for indices in
                      combinations(range(len(state.draw_pile)),
                                   state.pending_draw_search_count))
+    if state.pending_draw_double_play:
+        return tuple(ChooseDrawPileCardToPlayTwice(index)
+                     for index, key in enumerate(state.draw_pile)
+                     if state.cards[key].is_attack or state.cards[key].is_skill)
     if state.pending_exhaust_choice:
         return tuple(ChooseExhaustCard(index) for index, key
                      in enumerate(state.exhaust_pile)
@@ -2146,6 +2156,10 @@ def _use_shiv(state: GameState, card: CardDefinition, *, bonus_damage: int = 0) 
 
 def _place_played_card(state: GameState, card: CardDefinition, *,
                        exhaust_due_to_power: bool = False) -> None:
+    if card.key in state.purged_queued_cards:
+        state.purged_queued_cards.remove(card.key)
+        state.cards.pop(card.key)
+        return
     if card.power:
         state.active_powers.append(card.key)
     elif card.exhaust or exhaust_due_to_power:
@@ -2379,6 +2393,19 @@ def step(state: GameState, action: Action) -> GameState:
         if result.pending_draw_shuffle:
             result.pending_draw_shuffle = False
             _shuffle_draw_pile(result)
+    elif isinstance(action, ChooseDrawPileCardToPlayTwice):
+        key = result.draw_pile.pop(action.draw_index)
+        copy_key = f"{key}#queued-copy"
+        while copy_key in result.cards:
+            copy_key += "#"
+        result.cards[copy_key] = replace(result.cards[key], key=copy_key)
+        result.purged_queued_cards.add(copy_key)
+        result.autoplay_queue = (copy_key, key) + result.autoplay_queue
+        result.autoplay_exhaust_queue = (False, True) + result.autoplay_exhaust_queue
+        result.pending_draw_double_play = False
+        if result.pending_draw_shuffle:
+            result.pending_draw_shuffle = False
+            _shuffle_draw_pile(result)
     elif isinstance(action, ChooseScryDiscards):
         discarded = tuple(result.pending_scry_cards[index]
                           for index in action.revealed_indices)
@@ -2540,6 +2567,9 @@ def step(state: GameState, action: Action) -> GameState:
                                  exhaust_due_to_power=exhaust_due_to_power)
             if result.pending_card_options:
                 result.pending_card_options_autoplay = True
+        elif key in result.purged_queued_cards:
+            result.purged_queued_cards.remove(key)
+            result.cards.pop(key)
         elif not in_discard:
             result.discard_pile.append(key)
     elif isinstance(action, ContinueAutoplay):
