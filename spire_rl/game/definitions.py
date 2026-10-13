@@ -268,6 +268,7 @@ class Resource(IntEnum):
     STANCE_CHANGED_THIS_TURN = 35
     MIRACLES = 36
     PLAYER_DEXTERITY = 37
+    ENEMY_STRENGTH = 38
 
 
 class CardTag(IntEnum):
@@ -342,6 +343,7 @@ class Effect:
     sequential_queued_play: bool = False
     options: tuple[CardDefinition, ...] = ()
     ignore_card_dexterity: bool = False
+    ignore_strength_cap: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -351,6 +353,10 @@ class Effect:
                 or self.target not in (Target.SELF, Target.PLAYER,
                                        Target.ANY_PLAYER)):
             raise ValueError("Dexterity bypass requires player Block")
+        if self.ignore_strength_cap and (
+                self.type != EffectType.GAIN_STRENGTH
+                or self.target not in (Target.SELF, Target.ENEMY)):
+            raise ValueError("uncapped Strength requires a Strength gain")
         if self.type == EffectType.CHOOSE_CARD_OPTION:
             if (not self.options or self.amount or self.target != Target.SELF
                     or any(option.playable for option in self.options)):

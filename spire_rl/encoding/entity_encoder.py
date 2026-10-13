@@ -413,6 +413,11 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
 
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens = [_effect_token(effect)]
+    if effect.ignore_strength_cap:
+        tokens.append(MechanicToken(
+            123, target=int(effect.target),
+            resource=int(Resource.ENEMY_STRENGTH if effect.target == Target.ENEMY
+                         else Resource.PLAYER_STRENGTH)))
     if effect.type in (EffectType.APPLY_POISON, EffectType.MULTIPLY_POISON):
         tokens.append(MechanicToken(117, effect_type=int(EffectType.LOSE_HP),
                                     target=int(Target.ENEMY),
@@ -808,7 +813,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(123, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(124, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

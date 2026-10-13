@@ -1004,7 +1004,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.CLEAR_VULNERABLE and effect.target == Target.PLAYER:
         state.player_vulnerable = 0
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.SELF:
-        state.player_strength = min(8, state.player_strength + effect.amount)
+        state.player_strength = (state.player_strength + effect.amount
+                                 if effect.ignore_strength_cap else
+                                 min(8, state.player_strength + effect.amount))
     elif effect.type == EffectType.GAIN_DEXTERITY and effect.target == Target.SELF:
         state.player_dexterity = min(999, state.player_dexterity + effect.amount)
     elif effect.type == EffectType.GAIN_CARD_DAMAGE_BONUS and effect.target == Target.SELF:
@@ -1027,7 +1029,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.MAKE_CURRENT_HAND_FREE and effect.target == Target.SELF:
         state.free_hand_indices.update(range(len(state.hand)))
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.ENEMY:
-        state.enemy_strength = min(8, state.enemy_strength + effect.amount)
+        state.enemy_strength = (state.enemy_strength + effect.amount
+                                if effect.ignore_strength_cap else
+                                min(8, state.enemy_strength + effect.amount))
     elif effect.type == EffectType.GAIN_TEMP_STRENGTH and effect.target == Target.SELF:
         gained = min(effect.amount, 8 - state.player_strength)
         state.player_strength += gained
