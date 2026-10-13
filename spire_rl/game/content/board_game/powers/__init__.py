@@ -60,6 +60,7 @@ from .rushdown import POWER as RUSHDOWN
 from .juggernaut import POWER as JUGGERNAUT
 from .the_bomb import POWER as THE_BOMB, UPGRADED_POWER as THE_BOMB_UPGRADED
 from .confusion import POWER as CONFUSION
+from .zero_damage import POWER as ZERO_DAMAGE
 
 POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, APOTHEOSIS, BATTLE_HYMN, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
@@ -70,5 +71,5 @@ POWERS: dict[str, PowerDefinition] = {
                                     PANACHE,
                                     STATIC_DISCHARGE, STORM, STUDY, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
                                     TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK, WRAITH_FORM,
-                                    THE_BOMB, THE_BOMB_UPGRADED)
+                                    THE_BOMB, THE_BOMB_UPGRADED, ZERO_DAMAGE)
 }
