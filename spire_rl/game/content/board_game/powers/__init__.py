@@ -71,6 +71,7 @@ from .zero_damage import POWER as ZERO_DAMAGE
 from .uncapped_strength import POWER as UNCAPPED_STRENGTH
 from .curiosity import POWER as CURIOSITY
 from .electro import POWER as ELECTRO
+from .explosive import POWER as EXPLOSIVE
 from .poison_proccer import POWER as POISON_PROCCER
 from .poison import POWER as POISON
 from .weak import POWER as WEAK
@@ -80,7 +81,7 @@ from .dexterity import POWER as DEXTERITY
 POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, APOTHEOSIS, BATTLE_HYMN, BEAT_OF_DEATH, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
                                     COMBUST, CONCLUSION, CONJURE_BLADE, CONFUSION, CORRUPTION, CURIOSITY, DEXTERITY, DEVA_FORM, DEVOTION, DISTRACTION, DOUBLE_ATTACK, ECHO_FORM, ELECTRO, ENERGY_UP, ENVENOM, ESTABLISHMENT, FREE_ATTACK, FREE_CARD,
-                                    FLIGHT, FORESIGHT, INVINCIBLE_PLAYER, INVINCIBLE_ENEMY,
+                                    EXPLOSIVE, FLIGHT, FORESIGHT, INVINCIBLE_PLAYER, INVINCIBLE_ENEMY,
                                     INTANGIBLE_ENEMY,
                                     INFINITE_BLADES, JUGGERNAUT,
                                     LIKE_WATER, LOOP, MAYHEM, METALLICIZE_2, NOXIOUS_FUMES, NOXIOUS_FUMES_AOE, ONE_TURN_RETAIN_CARDS, OMEGA, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
