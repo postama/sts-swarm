@@ -31,6 +31,7 @@ from .gremlin_nob import ENEMY as GREMLIN_NOB, VARIANTS as GREMLIN_NOB_VARIANTS
 from .snake_plant import ENEMY as SNAKE_PLANT
 from .snake_dagger import ENEMY as SNAKE_DAGGER
 from .maw import ENEMY as MAW, VARIANTS as MAW_VARIANTS
+from .mugger import ENEMY as MUGGER
 from .sentry import ENEMY as SENTRY, VARIANTS as SENTRY_VARIANTS
 from .book_of_stabbing import ENEMY as BOOK_OF_STABBING, VARIANTS as BOOK_OF_STABBING_VARIANTS
 from .hexaghost import ENEMY as HEXAGHOST, VARIANTS as HEXAGHOST_VARIANTS
@@ -46,7 +47,8 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    FAT_GREMLIN, *GIANT_HEAD_VARIANTS, *GREMLIN_NOB_VARIANTS,
                                    *HEXAGHOST_VARIANTS,
                                    GREMLIN_WIZARD, JAW_WORM, *LOOTER_VARIANTS, *MAW_VARIANTS,
-                                   *ORB_WALKER_VARIANTS, *SENTRY_VARIANTS, SNEAKY_GREMLIN,
+                                   MUGGER, *ORB_WALKER_VARIANTS, *SENTRY_VARIANTS,
+                                   SNEAKY_GREMLIN,
                                    SNAKE_DAGGER, SNAKE_PLANT, SNECKO, SPHERIC_GUARDIAN, SPIRE_GROWTH, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
                                    *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
                                    *GREEN_LOUSE_VARIANTS, *RED_LOUSE_VARIANTS,
