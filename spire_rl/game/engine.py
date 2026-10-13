@@ -167,14 +167,21 @@ def _sync_status_power(state: GameState, *, player: bool,
 
 
 def _sync_dexterity_power(state: GameState) -> None:
+    found = False
     for key, power in tuple(state.player_power_definitions.items()):
         if not power.tracks_player_dexterity:
             continue
+        found = True
         if state.player_dexterity:
             state.power_stacks[key] = state.player_dexterity
         else:
             state.power_stacks.pop(key, None)
             state.player_power_definitions.pop(key, None)
+    if state.player_dexterity and not found:
+        from .content.board_game.powers.dexterity import POWER as DEXTERITY
+
+        state.player_power_definitions[DEXTERITY.key] = DEXTERITY
+        state.power_stacks[DEXTERITY.key] = state.player_dexterity
 
 
 def _free_power_keys(state: GameState, card: CardDefinition) -> tuple[str, ...]:
