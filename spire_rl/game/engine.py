@@ -549,6 +549,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         actual_hp_lost = enemy_hp_before - state.enemy_hp
         if actual_hp_lost:
             _trigger(state, Trigger.ENEMY_HP_LOST, trigger_amount=actual_hp_lost)
+            if effect.damage_kind == DamageKind.NORMAL and state.enemy_hp > 0:
+                _trigger(state, Trigger.ENEMY_NONLETHAL_NORMAL_HP_LOST,
+                         trigger_amount=actual_hp_lost)
         if effect.damage_kind == DamageKind.NORMAL:
             _trigger(state, Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED,
                      trigger_amount=damage)
@@ -916,6 +919,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             raise ValueError("die can only be rerolled before lock")
         _choose_enemy_move(state)
         state.initial_die_roll = state.enemy_roll
+    elif effect.type == EffectType.REROLL_ENEMY_DIE and effect.target == Target.ENEMY:
+        _choose_enemy_move(state)
+        state.initial_die_roll = state.enemy_roll
+        _apply_enemy_intent_effects(state)
     elif effect.type in (EffectType.ADJUST_DIE_UP, EffectType.ADJUST_DIE_DOWN):
         if state.die_roll_locked:
             raise ValueError("die can only be adjusted before lock")

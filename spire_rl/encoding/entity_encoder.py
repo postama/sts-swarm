@@ -94,6 +94,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY)
                                    else int(Resource.DIE_ROLL)
                                    if effect.type in (EffectType.REROLL_DIE,
+                                                      EffectType.REROLL_ENEMY_DIE,
                                                       EffectType.SELECT_DIE_ROLL,
                                                       EffectType.ADJUST_DIE_UP,
                                                       EffectType.ADJUST_DIE_DOWN)

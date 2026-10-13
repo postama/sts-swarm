@@ -149,6 +149,7 @@ class EffectType(IntEnum):
     LOSE_DEXTERITY = 137
     ESCAPE = 138
     SEARCH_DRAW_TO_PLAY_TWICE = 139
+    REROLL_ENEMY_DIE = 140
 
 
 class Target(IntEnum):
@@ -235,6 +236,7 @@ class Trigger(IntEnum):
     ENEMY_DEFEATED = 47
     ENEMY_ESCAPE = 48
     ENEMY_NORMAL_DAMAGE_RECEIVED = 49
+    ENEMY_NONLETHAL_NORMAL_HP_LOST = 50
 
 
 class Resource(IntEnum):
@@ -430,6 +432,9 @@ class Effect:
             raise ValueError("damage-to-Block requires damage to one enemy")
         if self.type == EffectType.GAIN_GOLD and self.target != Target.SELF:
             raise ValueError("Gold gain requires self target")
+        if (self.type == EffectType.REROLL_ENEMY_DIE
+                and (self.amount != 0 or self.target != Target.ENEMY)):
+            raise ValueError("enemy die reroll requires zero amount and enemy target")
         if (self.type == EffectType.SET_MAX_HP
                 and (self.amount <= 0 or self.target != Target.SELF)):
             raise ValueError("maximum HP setting requires positive amount and self target")
