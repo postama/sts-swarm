@@ -38,10 +38,11 @@ from .hexaghost import ENEMY as HEXAGHOST, VARIANTS as HEXAGHOST_VARIANTS
 from .snecko import ENEMY as SNECKO
 from .test_louse import ENEMY as TEST_LOUSE, VARIANTS as TEST_LOUSE_VARIANTS
 from .time_eater import ENEMY as TIME_EATER, VARIANTS as TIME_EATER_VARIANTS
+from .nemesis import ENEMY as NEMESIS, VARIANTS as NEMESIS_VARIANTS
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_MEDIUM_VARIANTS, *BLUE_SLAVER_VARIANTS,
-                                   *BYRD_VARIANTS,
+                                   *BYRD_VARIANTS, *NEMESIS_VARIANTS,
                                    *BOOK_OF_STABBING_VARIANTS,
                                    CHOSEN, CULTIST, *CORRUPT_HEART_VARIANTS, EXPLODER,
                                    FAT_GREMLIN, *GIANT_HEAD_VARIANTS, *GREMLIN_NOB_VARIANTS,
