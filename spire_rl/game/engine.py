@@ -372,6 +372,16 @@ def _gain_energy(state: GameState, amount: int) -> None:
     state.energy = min(ENERGY_CAP, state.energy + amount)
 
 
+def _recover_enemy_from_first_defeat(state: GameState) -> None:
+    enemy = state.enemy_definition
+    if (state.enemy_hp > 0 or state.enemy_first_defeat_used or enemy is None
+            or not enemy.on_first_defeat_effects):
+        return
+    state.enemy_first_defeat_used = True
+    for effect in enemy.on_first_defeat_effects:
+        _resolve(state, effect)
+
+
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
              was_retained_last_turn: bool = False,
@@ -530,9 +540,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         actual_hp_lost = enemy_hp_before - state.enemy_hp
         if actual_hp_lost:
             _trigger(state, Trigger.ENEMY_HP_LOST, trigger_amount=actual_hp_lost)
-        killed_by_damage = enemy_hp_before > 0 and state.enemy_hp == 0
         if effect.gain_block_equal_enemy_hp_lost:
-            _gain_player_block(state, enemy_hp_before - state.enemy_hp)
+            _gain_player_block(state, actual_hp_lost)
         if attack and effect.damage_kind == DamageKind.NORMAL:
             _trigger(state, Trigger.PLAYER_NORMAL_ATTACK)
         if 0 < lost_hp < state.enemy_hp + lost_hp and state.enemy_curl_up:
@@ -541,7 +550,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if state.enemy_curl_up_power_key is not None:
                 state.enemy_power_stacks.pop(state.enemy_curl_up_power_key, None)
                 state.enemy_curl_up_power_key = None
-        return killed_by_damage
+        _recover_enemy_from_first_defeat(state)
+        return enemy_hp_before > 0 and state.enemy_hp == 0
     elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
         if card_effect and _active_power_has(state, "zero_non_hp_loss_damage"):
             return False
@@ -758,9 +768,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.enemy_ritual += effect.amount
     elif effect.type == EffectType.DEFEAT_SELF and effect.target == Target.ENEMY:
         state.enemy_hp = 0
+        _recover_enemy_from_first_defeat(state)
     elif effect.type == EffectType.DEFEAT_ENEMY_IF_HP_AT_MOST and effect.target == Target.ENEMY:
         if 0 < state.enemy_hp <= effect.amount:
             state.enemy_hp = 0
+            _recover_enemy_from_first_defeat(state)
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
@@ -775,6 +787,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _gain_player_block(state, effect.amount)
     elif effect.type == EffectType.HEAL and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
+    elif effect.type == EffectType.HEAL and effect.target == Target.ENEMY:
+        state.enemy_hp = min(state.enemy_max_hp, state.enemy_hp + effect.amount)
     elif effect.type == EffectType.HEAL_TO_HP and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, max(state.player_hp, effect.amount))
     elif effect.type == EffectType.SET_MAX_HP and effect.target == Target.SELF:
@@ -1136,6 +1150,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if hp_before_poison > state.enemy_hp:
             _trigger(state, Trigger.ENEMY_HP_LOST,
                      trigger_amount=hp_before_poison - state.enemy_hp)
+        _recover_enemy_from_first_defeat(state)
     elif effect.type == EffectType.GAIN_NOXIOUS_FUMES and effect.target == Target.ENEMY:
         state.noxious_fumes_single += effect.amount
     elif effect.type == EffectType.GAIN_NOXIOUS_FUMES and effect.target == Target.ALL_ENEMIES:
@@ -1144,9 +1159,18 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.player_weak = 0
         _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
                            amount=0)
+    elif effect.type == EffectType.CLEAR_WEAK and effect.target == Target.ENEMY:
+        state.enemy_weak = 0
+        _sync_status_power(state, player=False, status_effect=EffectType.APPLY_WEAK,
+                           amount=0)
     elif effect.type == EffectType.CLEAR_VULNERABLE and effect.target == Target.PLAYER:
         state.player_vulnerable = 0
         _sync_status_power(state, player=True,
+                           status_effect=EffectType.APPLY_VULNERABLE,
+                           amount=0)
+    elif effect.type == EffectType.CLEAR_VULNERABLE and effect.target == Target.ENEMY:
+        state.enemy_vulnerable = 0
+        _sync_status_power(state, player=False,
                            status_effect=EffectType.APPLY_VULNERABLE,
                            amount=0)
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.SELF:
@@ -1404,6 +1428,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
                 state.enemy_power_stacks.pop(key, None)
                 state.enemy_power_definitions.pop(key, None)
                 state.enemy_hp = 0
+                _recover_enemy_from_first_defeat(state)
                 break
             state.enemy_power_stacks[key] = stacks - 1
 

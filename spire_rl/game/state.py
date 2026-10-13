@@ -147,6 +147,7 @@ class GameState:
     card_block_bonuses: dict[CardTag, int] = field(default_factory=dict)
     pending_card_options: tuple[CardDefinition, ...] = ()
     pending_card_options_autoplay: bool = False
+    enemy_first_defeat_used: bool = False
 
     @property
     def terminal(self) -> bool:
@@ -262,4 +263,5 @@ class GameState:
             self.card_block_bonuses.copy(),
             self.pending_card_options,
             self.pending_card_options_autoplay,
+            self.enemy_first_defeat_used,
         )

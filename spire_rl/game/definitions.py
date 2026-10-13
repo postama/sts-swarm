@@ -230,6 +230,7 @@ class Trigger(IntEnum):
     SCRY_DISCARD = 44
     ENEMY_HP_LOST = 45
     CARD_PLAYED = 46
+    ENEMY_DEFEATED = 47
 
 
 class Resource(IntEnum):
@@ -275,6 +276,7 @@ class Resource(IntEnum):
     INCOMING_NORMAL_DAMAGE = 40
     ENEMY_BLOCK = 41
     CARD_PLAYS_REMAINING = 42
+    ENEMY_PHASE = 43
 
 
 class CardTag(IntEnum):
@@ -1200,6 +1202,7 @@ class EnemyDefinition:
     prebattle_effects: tuple[Effect, ...] = ()
     scripted_moves: tuple[ScriptedEnemyMove, ...] = ()
     scripted_loop_start: int | None = None
+    on_first_defeat_effects: tuple[Effect, ...] = ()
 
     def __post_init__(self) -> None:
         if self.hp <= 0 or self.attack < 0:
@@ -1211,6 +1214,11 @@ class EnemyDefinition:
         if (self.scripted_loop_start is not None
                 and not 0 <= self.scripted_loop_start < len(self.scripted_moves)):
             raise ValueError("scripted loop start must name a scripted move")
+        if self.on_first_defeat_effects and (
+                self.on_first_defeat_effects[0].type != EffectType.HEAL
+                or self.on_first_defeat_effects[0].target != Target.ENEMY
+                or self.on_first_defeat_effects[0].amount <= 0):
+            raise ValueError("first-defeat effects must begin with enemy healing")
 
 
 @dataclass(frozen=True, slots=True)
