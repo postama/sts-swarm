@@ -1,15 +1,19 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EffectType, EndTurn, new_game, step
 from spire_rl.game.content.board_game.enemies import ENEMIES, EXPLODER
+from spire_rl.game.content.board_game.powers import EXPLOSIVE
 
 
 def test_exploder_attacks_pauses_then_explodes_and_dies():
     state = new_game(deck=(), enemy=EXPLODER)
     assert (state.enemy_hp, state.enemy_attack) == (8, 3)
+    assert state.enemy_power_stacks[EXPLOSIVE.key] == 3
     state = step(state, EndTurn())
     assert (state.player_hp, state.enemy_hp, state.enemy_attack) == (27, 8, 0)
+    assert state.enemy_power_stacks[EXPLOSIVE.key] == 2
     state = step(state, EndTurn())
     assert (state.player_hp, state.enemy_hp, state.enemy_attack) == (27, 8, 10)
+    assert state.enemy_power_stacks[EXPLOSIVE.key] == 1
     state = step(state, EndTurn())
     assert (state.player_hp, state.enemy_hp, state.winner) == (17, 0, "player")
 
@@ -31,3 +35,4 @@ def test_exploder_encodes_full_sequence_and_self_defeat():
     assert any(token.kind == 23 for token in tokens)
     assert sum(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens) == 2
     assert any(token.effect_type == EffectType.DEFEAT_SELF for token in tokens)
+    assert any(token.kind == 144 for token in tokens)

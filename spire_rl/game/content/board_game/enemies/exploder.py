@@ -1,14 +1,19 @@
 """Exploder; source: monsters/bgbeyond/BGExploder.java.
 
-Its Explosive power displays a countdown, while the source's scripted move
-sequence performs the final attack and self-destruction.
+Its Explosive power counts down, while the source's scripted move sequence
+performs the final attack and self-destruction.
 """
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
                              ScriptedEnemyMove, Target)
+from ..powers.explosive import POWER as EXPLOSIVE
 
 
-ENEMY = EnemyDefinition("BGExploder", hp=8, attack=0, scripted_moves=(
+ENEMY = EnemyDefinition("BGExploder", hp=8, attack=0,
+                        prebattle_effects=(
+                            Effect(EffectType.APPLY_POWER, 3, Target.ENEMY,
+                                   power=EXPLOSIVE),
+                        ), scripted_moves=(
     ScriptedEnemyMove("attack", (
         Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),
     )),
