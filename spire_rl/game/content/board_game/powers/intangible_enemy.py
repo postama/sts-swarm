@@ -9,6 +9,5 @@ from ....definitions import PowerDefinition
 
 
 POWER = PowerDefinition("BGIntangibleEnemy", (), max_stacks=1,
-                        replace_stacks_on_apply=True,
                         negate_incoming_damage=True,
                         enemy_turn_ends_to_expire=2)

@@ -23,6 +23,9 @@ def test_intangible_negates_damage_and_expires_after_next_enemy_turn():
     assert protected.enemy_hp == 10
     after_first_enemy_turn = step(protected, EndTurn())
     assert INTANGIBLE_ENEMY.key in after_first_enemy_turn.enemy_power_stacks
+    _resolve(after_first_enemy_turn, Effect(EffectType.APPLY_POWER, 1, Target.ENEMY,
+                                           power=INTANGIBLE_ENEMY))
+    assert after_first_enemy_turn.enemy_power_turn_ends_remaining[INTANGIBLE_ENEMY.key] == 1
     after_second_enemy_turn = step(after_first_enemy_turn, EndTurn())
     assert INTANGIBLE_ENEMY.key not in after_second_enemy_turn.enemy_power_stacks
     hit = step(after_second_enemy_turn, PlayCard(0))
