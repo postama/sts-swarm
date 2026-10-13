@@ -271,6 +271,7 @@ class Resource(IntEnum):
     PLAYER_DEXTERITY = 37
     ENEMY_STRENGTH = 38
     OUTGOING_NORMAL_DAMAGE = 39
+    INCOMING_NORMAL_DAMAGE = 40
 
 
 class CardTag(IntEnum):
@@ -916,7 +917,8 @@ class PowerDefinition:
     status_effect: EffectType | None = None
 
     def __post_init__(self) -> None:
-        if self.status_effect is not None and self.status_effect != EffectType.APPLY_WEAK:
+        if self.status_effect is not None and self.status_effect not in (
+                EffectType.APPLY_WEAK, EffectType.APPLY_VULNERABLE):
             raise ValueError("unsupported owner-relative status effect")
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
             raise ValueError("source-card exhaustion requires HP-loss prevention")

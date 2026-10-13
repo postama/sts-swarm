@@ -683,11 +683,17 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                        else state.enemy_power_definitions)
         stacks.pop(effect.power.key, None)
         definitions.pop(effect.power.key, None)
-        if effect.power.status_effect == EffectType.APPLY_WEAK:
+        if effect.power.status_effect in (EffectType.APPLY_WEAK,
+                                          EffectType.APPLY_VULNERABLE):
             if effect.target in (Target.SELF, Target.PLAYER):
-                state.player_weak = 0
-            else:
+                if effect.power.status_effect == EffectType.APPLY_WEAK:
+                    state.player_weak = 0
+                else:
+                    state.player_vulnerable = 0
+            elif effect.power.status_effect == EffectType.APPLY_WEAK:
                 state.enemy_weak = 0
+            else:
+                state.enemy_vulnerable = 0
         if effect.target == Target.SELF and effect.power.prevent_hp_loss:
             state.hp_loss_prevention_sources = [
                 entry for entry in state.hp_loss_prevention_sources
@@ -1052,11 +1058,17 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.APPLY_VULNERABLE and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         before = state.enemy_vulnerable
         state.enemy_vulnerable = min(3, state.enemy_vulnerable + effect.amount)
+        _sync_status_power(state, player=False,
+                           status_effect=EffectType.APPLY_VULNERABLE,
+                           amount=state.enemy_vulnerable)
         if state.enemy_vulnerable > before:
             _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
                      trigger_amount=state.enemy_vulnerable - before)
     elif effect.type == EffectType.APPLY_VULNERABLE and effect.target == Target.PLAYER:
         state.player_vulnerable = min(3, state.player_vulnerable + effect.amount)
+        _sync_status_power(state, player=True,
+                           status_effect=EffectType.APPLY_VULNERABLE,
+                           amount=state.player_vulnerable)
     elif effect.type == EffectType.APPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         before = state.enemy_poison
         state.enemy_poison = min(30, state.enemy_poison + effect.amount)
@@ -1089,6 +1101,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                            amount=0)
     elif effect.type == EffectType.CLEAR_VULNERABLE and effect.target == Target.PLAYER:
         state.player_vulnerable = 0
+        _sync_status_power(state, player=True,
+                           status_effect=EffectType.APPLY_VULNERABLE,
+                           amount=0)
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.SELF:
         state.player_strength = (state.player_strength + effect.amount
                                  if effect.ignore_strength_cap else
@@ -1897,6 +1912,9 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         if effect.type == EffectType.THROW_ALL_SHIVS and card.is_attack:
             if vulnerable_used:
                 state.enemy_vulnerable -= 1
+                _sync_status_power(state, player=False,
+                                   status_effect=EffectType.APPLY_VULNERABLE,
+                                   amount=state.enemy_vulnerable)
                 vulnerable_used = False
             state.player_weak = max(0, state.player_weak - 1)
             _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
@@ -1906,6 +1924,9 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                 and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
                 and vulnerable_used):
             state.enemy_vulnerable -= 1
+            _sync_status_power(state, player=False,
+                               status_effect=EffectType.APPLY_VULNERABLE,
+                               amount=state.enemy_vulnerable)
             vulnerable_used = False
         if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE,
                                               EffectType.DEAL_DAMAGE_PER_RESOURCE,
@@ -1934,6 +1955,9 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             break
     if vulnerable_used:
         state.enemy_vulnerable -= 1
+        _sync_status_power(state, player=False,
+                           status_effect=EffectType.APPLY_VULNERABLE,
+                           amount=state.enemy_vulnerable)
     if card.is_attack:
         if not weak_consumed:
             state.player_weak = max(0, state.player_weak - 1)
@@ -2105,6 +2129,9 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
                                        status_effect=EffectType.APPLY_WEAK,
                                        amount=state.enemy_weak)
                     state.player_vulnerable = max(0, state.player_vulnerable - 1)
+                    _sync_status_power(state, player=True,
+                                       status_effect=EffectType.APPLY_VULNERABLE,
+                                       amount=state.player_vulnerable)
         else:
             _resolve(state, Effect(EffectType.DEAL_DAMAGE, state.enemy_attack, Target.PLAYER),
                      attack=True)
@@ -2113,6 +2140,9 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
                                status_effect=EffectType.APPLY_WEAK,
                                amount=state.enemy_weak)
             state.player_vulnerable = max(0, state.player_vulnerable - 1)
+            _sync_status_power(state, player=True,
+                               status_effect=EffectType.APPLY_VULNERABLE,
+                               amount=state.player_vulnerable)
         state.enemy_turns_taken += 1
         if state.enemy_turns_taken > 1 and state.enemy_ritual:
             state.enemy_strength = min(8, state.enemy_strength + state.enemy_ritual)
