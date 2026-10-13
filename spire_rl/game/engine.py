@@ -109,6 +109,26 @@ def _active_power_has(state: GameState, attribute: str) -> bool:
                for key, power in state.player_power_definitions.items())
 
 
+def _has_poison_proccer(state: GameState) -> bool:
+    return any(
+        state.power_stacks.get(key, 0) > 0
+        and any(triggered.trigger == Trigger.END_TURN_BEFORE_CARDS
+                and any(effect.type == EffectType.PROC_POISON
+                        for effect in triggered.effects)
+                for triggered in power.triggered_effects)
+        for key, power in state.player_power_definitions.items()
+    )
+
+
+def _ensure_poison_proccer(state: GameState) -> None:
+    if state.enemy_poison <= 0 or state.enemy_hp <= 0 or _has_poison_proccer(state):
+        return
+    from .content.board_game.powers.poison_proccer import POWER as POISON_PROCCER
+
+    state.player_power_definitions[POISON_PROCCER.key] = POISON_PROCCER
+    state.power_stacks[POISON_PROCCER.key] = 1
+
+
 def _free_power_keys(state: GameState, card: CardDefinition) -> tuple[str, ...]:
     return tuple(key for key, power in state.player_power_definitions.items()
                  if state.power_stacks.get(key, 0) > 0
@@ -995,12 +1015,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.APPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         before = state.enemy_poison
         state.enemy_poison = min(30, state.enemy_poison + effect.amount)
+        _ensure_poison_proccer(state)
         if state.enemy_poison > before:
             _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
                      trigger_amount=state.enemy_poison - before)
     elif effect.type == EffectType.MULTIPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         before = state.enemy_poison
         state.enemy_poison = min(30, state.enemy_poison * effect.amount)
+        _ensure_poison_proccer(state)
         if state.enemy_poison > before:
             _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
                      trigger_amount=state.enemy_poison - before)
@@ -2058,15 +2080,7 @@ def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...]) -> 
         if state.enemy_hp <= 0:
             break
         _resolve_orb_effects(state, orb, evoke=False)
-    poison_proccer_active = any(
-        state.power_stacks.get(key, 0) > 0
-        and any(triggered.trigger == Trigger.END_TURN_BEFORE_CARDS
-                and any(effect.type == EffectType.PROC_POISON
-                        for effect in triggered.effects)
-                for triggered in power.triggered_effects)
-        for key, power in state.player_power_definitions.items()
-    )
-    if state.enemy_poison and not poison_proccer_active:
+    if state.enemy_poison and not _has_poison_proccer(state):
         _resolve(state, Effect(EffectType.PROC_POISON, 0, Target.ENEMY))
     state.block += state.player_metallicize
     _trigger(state, Trigger.END_TURN_BEFORE_CARDS)
