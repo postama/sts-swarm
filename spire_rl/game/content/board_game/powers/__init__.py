@@ -21,6 +21,7 @@ from .berserk import POWER as BERSERK
 from .burst import POWER as BURST
 from .buffer import POWER as BUFFER
 from .battle_hymn import POWER as BATTLE_HYMN
+from .beat_of_death import POWER as BEAT_OF_DEATH
 from .combust import POWER as COMBUST
 from .conclusion import POWER as CONCLUSION
 from .corruption import POWER as CORRUPTION
@@ -72,7 +73,7 @@ from .vulnerable import POWER as VULNERABLE
 from .dexterity import POWER as DEXTERITY
 
 POWERS: dict[str, PowerDefinition] = {
-    power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, APOTHEOSIS, BATTLE_HYMN, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
+    power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, APOTHEOSIS, BATTLE_HYMN, BEAT_OF_DEATH, BERSERK, BURST, BUFFER, CURL_UP, DARK_EMBRACE,
                                     COMBUST, CONCLUSION, CONJURE_BLADE, CONFUSION, CORRUPTION, CURIOSITY, DEXTERITY, DEVA_FORM, DEVOTION, DISTRACTION, DOUBLE_ATTACK, ECHO_FORM, ELECTRO, ENERGY_UP, ENVENOM, ESTABLISHMENT, FREE_ATTACK, FREE_CARD,
                                     FLIGHT, FORESIGHT, INVINCIBLE_PLAYER, INVINCIBLE_ENEMY,
                                     INFINITE_BLADES, JUGGERNAUT,
