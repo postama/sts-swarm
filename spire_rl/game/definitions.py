@@ -234,6 +234,7 @@ class Trigger(IntEnum):
     CARD_PLAYED = 46
     ENEMY_DEFEATED = 47
     ENEMY_ESCAPE = 48
+    ENEMY_NORMAL_DAMAGE_RECEIVED = 49
 
 
 class Resource(IntEnum):

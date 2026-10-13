@@ -549,6 +549,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         actual_hp_lost = enemy_hp_before - state.enemy_hp
         if actual_hp_lost:
             _trigger(state, Trigger.ENEMY_HP_LOST, trigger_amount=actual_hp_lost)
+        if effect.damage_kind == DamageKind.NORMAL:
+            _trigger(state, Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED,
+                     trigger_amount=damage)
         if effect.gain_block_equal_enemy_hp_lost:
             _gain_player_block(state, actual_hp_lost)
         if attack and effect.damage_kind == DamageKind.NORMAL:
@@ -1407,7 +1410,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
             state.pending_power_stacks.pop(key)
 
     if state.enemy_hp <= 0 and trigger not in (Trigger.PLAYER_NORMAL_ATTACK,
-                                               Trigger.ENEMY_HP_LOST):
+                                               Trigger.ENEMY_HP_LOST,
+                                               Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED):
         return
     for key, power in tuple(state.enemy_power_definitions.items()):
         stacks = state.enemy_power_stacks.get(key, 0)
