@@ -1933,7 +1933,8 @@ def _committed_die_adjustment_index(state: GameState) -> int | None:
 def _play_card_effects(state: GameState, card: CardDefinition,
                        action: PlayCard | ReplayCard, *,
                        was_retained_last_turn: bool = False,
-                       played_cost: int | None = None) -> tuple[Effect, ...]:
+                       played_cost: int | None = None,
+                       count_for_card_play_budget: bool = True) -> tuple[Effect, ...]:
     previous_play_cost = state.current_play_cost
     state.current_play_cost = (_effective_card_cost(state, card)
                                if played_cost is None else played_cost)
@@ -2032,9 +2033,10 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
     _trigger(state, Trigger.CARD_PLAYED)
-    for key, power in state.player_power_definitions.items():
-        if power.card_play_budget:
-            state.power_stacks[key] = max(0, state.power_stacks.get(key, 0) - 1)
+    if count_for_card_play_budget:
+        for key, power in state.player_power_definitions.items():
+            if power.card_play_budget:
+                state.power_stacks[key] = max(0, state.power_stacks.get(key, 0) - 1)
     _consume_card_play_powers(state)
     state.current_play_cost = previous_play_cost
     return remaining_effects
@@ -2081,9 +2083,11 @@ def _resume_scry_continuation(state: GameState) -> None:
     state.current_play_miracles = None
 
 
-def _play_virtual_attack(state: GameState, card: CardDefinition) -> None:
+def _play_virtual_attack(state: GameState, card: CardDefinition, *,
+                         count_for_card_play_budget: bool = True) -> None:
     """Resolve an attack surrogate without counting it as a played hand card."""
-    _play_card_effects(state, card, PlayCard(0))
+    _play_card_effects(state, card, PlayCard(0),
+                       count_for_card_play_budget=count_for_card_play_budget)
     state.cards_played_this_turn -= 1
 
 
@@ -2094,7 +2098,7 @@ def _use_shiv(state: GameState, card: CardDefinition, *, bonus_damage: int = 0) 
         if effect.type == EffectType.DEAL_DAMAGE else effect
         for effect in card.effects
     ))
-    _play_virtual_attack(state, boosted)
+    _play_virtual_attack(state, boosted, count_for_card_play_budget=False)
 
 
 def _place_played_card(state: GameState, card: CardDefinition, *,
