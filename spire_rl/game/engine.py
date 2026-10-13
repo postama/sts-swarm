@@ -2167,6 +2167,9 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
     if not state.terminal:
         if not state.enemy_barricade:
             state.enemy_block = 0
+        _trigger(state, Trigger.ENEMY_TURN)
+        if state.terminal:
+            return
         move = _current_enemy_move(state)
         if move is not None:
             for effect in move.effects:
