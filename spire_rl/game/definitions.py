@@ -926,6 +926,7 @@ class PowerDefinition:
     enemy_hp_loss_budget: bool = False
     reapply_stacks: int | None = None
     card_play_budget: bool = False
+    prevents_weak: bool = False
 
     def __post_init__(self) -> None:
         if self.status_effect is not None and self.status_effect not in (
@@ -967,7 +968,8 @@ class PowerDefinition:
                 or self.is_minion or self.wrath_normal_damage_bonus_per_stack
                 or self.zero_non_hp_loss_damage or self.orb_damage_all_enemies
                 or self.status_effect is not None or self.tracks_player_dexterity
-                or self.enemy_hp_loss_budget or self.card_play_budget):
+                or self.enemy_hp_loss_budget or self.card_play_budget
+                or self.prevents_weak):
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE

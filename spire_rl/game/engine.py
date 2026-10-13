@@ -109,6 +109,11 @@ def _active_power_has(state: GameState, attribute: str) -> bool:
                for key, power in state.player_power_definitions.items())
 
 
+def _enemy_prevents_weak(state: GameState) -> bool:
+    return any(power.prevents_weak and key in state.enemy_power_stacks
+               for key, power in state.enemy_power_definitions.items())
+
+
 def _has_poison_proccer(state: GameState) -> bool:
     return any(
         state.power_stacks.get(key, 0) > 0
@@ -671,6 +676,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.APPLY_POWER and effect.target in (Target.SELF, Target.PLAYER,
                                                                      Target.ENEMY):
         assert effect.power is not None
+        if (effect.target == Target.ENEMY
+                and effect.power.status_effect == EffectType.APPLY_WEAK
+                and _enemy_prevents_weak(state)):
+            return
         player_target = effect.target in (Target.SELF, Target.PLAYER)
         definitions = (state.player_power_definitions if player_target
                        else state.enemy_power_definitions)
@@ -1103,6 +1112,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 _effective_card_cost(state, state.cards[state.discard_pile[-1]]) == effect.amount):
             state.hand.append(state.discard_pile.pop())
     elif effect.type == EffectType.APPLY_WEAK and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
+        if _enemy_prevents_weak(state):
+            return
         before = state.enemy_weak
         state.enemy_weak = min(3, state.enemy_weak + effect.amount)
         _sync_status_power(state, player=False, status_effect=EffectType.APPLY_WEAK,
