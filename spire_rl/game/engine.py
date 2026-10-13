@@ -261,8 +261,17 @@ def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -
     else:
         bonus += state.orb_type_passive_bonuses.get(orb.key, 0)
     effects = orb.evoke_effects if evoke else orb.passive_effects
+    area_damage = any(
+        state.power_stacks.get(key, 0) > 0
+        and power.orb_damage_all_enemies is not None
+        and power.orb_damage_all_enemies.key == orb.key
+        for key, power in state.player_power_definitions.items()
+    )
     for effect in effects:
         _resolve(state, replace(effect, amount=max(0, effect.amount + bonus),
+                                target=(Target.ALL_ENEMIES
+                                        if area_damage and effect.type == EffectType.DEAL_DAMAGE
+                                        and effect.target == Target.ENEMY else effect.target),
                                 damage_kind=(DamageKind.THORNS
                                              if effect.type == EffectType.DEAL_DAMAGE
                                              else effect.damage_kind)))

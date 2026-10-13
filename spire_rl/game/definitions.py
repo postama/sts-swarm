@@ -907,6 +907,7 @@ class PowerDefinition:
     next_card_energy_cost_per_stack: int = 0
     consume_on_card_play: bool = False
     zero_non_hp_loss_damage: bool = False
+    orb_damage_all_enemies: OrbDefinition | None = None
 
     def __post_init__(self) -> None:
         if self.exhaust_source_on_depletion and not self.prevent_hp_loss:
@@ -941,8 +942,14 @@ class PowerDefinition:
                 or self.next_card_energy_cost_per_stack
                 or self.defeat_enemy_when_stacks_expire
                 or self.is_minion or self.wrath_normal_damage_bonus_per_stack
-                or self.zero_non_hp_loss_damage):
+                or self.zero_non_hp_loss_damage or self.orb_damage_all_enemies):
             raise ValueError("power must define stack behavior or triggers")
+        if self.orb_damage_all_enemies is not None and not any(
+                effect.type == EffectType.DEAL_DAMAGE
+                and effect.target == Target.ENEMY
+                for effect in (self.orb_damage_all_enemies.passive_effects
+                               + self.orb_damage_all_enemies.evoke_effects)):
+            raise ValueError("area orb modifier requires single-enemy orb damage")
         if bool(self.active_effects) != bool(self.active_uses_per_turn):
             raise ValueError("active effects require a per-turn use limit")
         if self.active_uses_per_turn < 0:
