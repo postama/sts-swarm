@@ -1621,7 +1621,8 @@ def new_game(
 def _queued_card_playable(state: GameState, card: CardDefinition) -> bool:
     if not card.playable:
         return False
-    if any(power.blocks_card_play and state.power_stacks.get(key, 0) > 0
+    if any((power.blocks_card_play and state.power_stacks.get(key, 0) > 0)
+           or (power.card_play_budget and state.power_stacks.get(key, 0) <= 0)
            for key, power in state.player_power_definitions.items()):
         return False
     if (card.blocked_by_power is not None
@@ -1775,7 +1776,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     playable = []
     next_card_requirement = _next_card_energy_requirement(state)
     card_play_blocked = any(
-        power.blocks_card_play and state.power_stacks.get(key, 0) > 0
+        (power.blocks_card_play and state.power_stacks.get(key, 0) > 0)
+        or (power.card_play_budget and state.power_stacks.get(key, 0) <= 0)
         for key, power in state.player_power_definitions.items())
     for i, key in enumerate(state.hand):
         if card_play_blocked:
@@ -2030,6 +2032,9 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
     _trigger(state, Trigger.CARD_PLAYED)
+    for key, power in state.player_power_definitions.items():
+        if power.card_play_budget:
+            state.power_stacks[key] = max(0, state.power_stacks.get(key, 0) - 1)
     _consume_card_play_powers(state)
     state.current_play_cost = previous_play_cost
     return remaining_effects
