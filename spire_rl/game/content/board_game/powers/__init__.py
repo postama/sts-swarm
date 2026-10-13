@@ -63,6 +63,7 @@ from .apotheosis import POWER as APOTHEOSIS
 from .rushdown import POWER as RUSHDOWN
 from .juggernaut import POWER as JUGGERNAUT
 from .the_bomb import POWER as THE_BOMB, UPGRADED_POWER as THE_BOMB_UPGRADED
+from .time_warp import POWER as TIME_WARP
 from .confusion import POWER as CONFUSION
 from .zero_damage import POWER as ZERO_DAMAGE
 from .uncapped_strength import POWER as UNCAPPED_STRENGTH
@@ -84,5 +85,5 @@ POWERS: dict[str, PowerDefinition] = {
                                     PANACHE,
                                     STATIC_DISCHARGE, STORM, STUDY, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
                                     TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK, VULNERABLE, WEAK, WRAITH_FORM,
-                                    THE_BOMB, THE_BOMB_UPGRADED, UNCAPPED_STRENGTH, ZERO_DAMAGE)
+                                    THE_BOMB, THE_BOMB_UPGRADED, TIME_WARP, UNCAPPED_STRENGTH, ZERO_DAMAGE)
 }
