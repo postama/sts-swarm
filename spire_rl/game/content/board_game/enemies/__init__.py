@@ -16,6 +16,7 @@ from .repulsor import ENEMY as REPULSOR, VARIANTS as REPULSOR_VARIANTS
 from .green_louse import ENEMY as GREEN_LOUSE, VARIANTS as GREEN_LOUSE_VARIANTS
 from .gremlin_wizard import ENEMY as GREMLIN_WIZARD
 from .cultist import ENEMY as CULTIST
+from .corrupt_heart import ENEMY as CORRUPT_HEART, VARIANTS as CORRUPT_HEART_VARIANTS
 from .spike_slime_medium import ENEMY as SPIKE_SLIME_MEDIUM, VARIANTS as SPIKE_SLIME_MEDIUM_VARIANTS
 from .acid_slime_medium import ENEMY as ACID_SLIME_MEDIUM, VARIANTS as ACID_SLIME_MEDIUM_VARIANTS
 from .blue_slaver import ENEMY as BLUE_SLAVER, VARIANTS as BLUE_SLAVER_VARIANTS
@@ -40,7 +41,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_MEDIUM_VARIANTS, *BLUE_SLAVER_VARIANTS,
                                    *BYRD_VARIANTS,
                                    *BOOK_OF_STABBING_VARIANTS,
-                                   CHOSEN, CULTIST, EXPLODER,
+                                   CHOSEN, CULTIST, *CORRUPT_HEART_VARIANTS, EXPLODER,
                                    FAT_GREMLIN, *GIANT_HEAD_VARIANTS, *GREMLIN_NOB_VARIANTS,
                                    *HEXAGHOST_VARIANTS,
                                    GREMLIN_WIZARD, JAW_WORM, *MAW_VARIANTS,
