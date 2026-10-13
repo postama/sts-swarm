@@ -1004,6 +1004,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if state.enemy_poison > before:
             _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
                      trigger_amount=state.enemy_poison - before)
+    elif effect.type == EffectType.PROC_POISON and effect.target == Target.ENEMY:
+        hp_before_poison = state.enemy_hp
+        state.enemy_hp = max(0, state.enemy_hp - state.enemy_poison)
+        if hp_before_poison > state.enemy_hp:
+            _trigger(state, Trigger.ENEMY_HP_LOST,
+                     trigger_amount=hp_before_poison - state.enemy_hp)
     elif effect.type == EffectType.GAIN_NOXIOUS_FUMES and effect.target == Target.ENEMY:
         state.noxious_fumes_single += effect.amount
     elif effect.type == EffectType.GAIN_NOXIOUS_FUMES and effect.target == Target.ALL_ENEMIES:
@@ -2052,12 +2058,16 @@ def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...]) -> 
         if state.enemy_hp <= 0:
             break
         _resolve_orb_effects(state, orb, evoke=False)
-    if state.enemy_poison:
-        hp_before_poison = state.enemy_hp
-        state.enemy_hp = max(0, state.enemy_hp - state.enemy_poison)
-        if hp_before_poison > state.enemy_hp:
-            _trigger(state, Trigger.ENEMY_HP_LOST,
-                     trigger_amount=hp_before_poison - state.enemy_hp)
+    poison_proccer_active = any(
+        state.power_stacks.get(key, 0) > 0
+        and any(triggered.trigger == Trigger.END_TURN_BEFORE_CARDS
+                and any(effect.type == EffectType.PROC_POISON
+                        for effect in triggered.effects)
+                for triggered in power.triggered_effects)
+        for key, power in state.player_power_definitions.items()
+    )
+    if state.enemy_poison and not poison_proccer_active:
+        _resolve(state, Effect(EffectType.PROC_POISON, 0, Target.ENEMY))
     state.block += state.player_metallicize
     _trigger(state, Trigger.END_TURN_BEFORE_CARDS)
     for key in state.hand:

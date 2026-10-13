@@ -145,6 +145,7 @@ class EffectType(IntEnum):
     DRAW_AND_QUEUE_PLAY = 133
     GAIN_CARD_BLOCK_BONUS = 134
     CHOOSE_CARD_OPTION = 135
+    PROC_POISON = 136
 
 
 class Target(IntEnum):
@@ -357,6 +358,9 @@ class Effect:
                 self.type != EffectType.GAIN_STRENGTH
                 or self.target not in (Target.SELF, Target.ENEMY)):
             raise ValueError("uncapped Strength requires a Strength gain")
+        if self.type == EffectType.PROC_POISON and (
+                self.amount != 0 or self.target != Target.ENEMY):
+            raise ValueError("Poison proc requires zero amount and enemy target")
         if self.type == EffectType.CHOOSE_CARD_OPTION:
             if (not self.options or self.amount or self.target != Target.SELF
                     or any(option.playable for option in self.options)):
