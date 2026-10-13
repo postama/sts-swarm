@@ -72,6 +72,7 @@ from .uncapped_strength import POWER as UNCAPPED_STRENGTH
 from .curiosity import POWER as CURIOSITY
 from .electro import POWER as ELECTRO
 from .explosive import POWER as EXPLOSIVE
+from .reactive import POWER as REACTIVE
 from .poison_proccer import POWER as POISON_PROCCER
 from .poison import POWER as POISON
 from .weak import POWER as WEAK
@@ -85,7 +86,7 @@ POWERS: dict[str, PowerDefinition] = {
                                     INTANGIBLE_ENEMY,
                                     INFINITE_BLADES, JUGGERNAUT,
                                     LIKE_WATER, LOOP, MAYHEM, METALLICIZE_2, NOXIOUS_FUMES, NOXIOUS_FUMES_AOE, ONE_TURN_RETAIN_CARDS, OMEGA, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
-                                    PAINFUL_STABS, POISON, POISON_PROCCER, RUSHDOWN, SADISTIC, SHIFTING, SIMMERING_FURY, SLOW, SPIKER,
+                                    PAINFUL_STABS, POISON, POISON_PROCCER, REACTIVE, RUSHDOWN, SADISTIC, SHIFTING, SIMMERING_FURY, SLOW, SPIKER,
                                     PANACHE,
                                     STATIC_DISCHARGE, STORM, STUDY, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
                                     TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK, VULNERABLE, WEAK, WRAITH_FORM,
