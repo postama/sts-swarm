@@ -148,15 +148,18 @@ class GameState:
     pending_card_options: tuple[CardDefinition, ...] = ()
     pending_card_options_autoplay: bool = False
     enemy_first_defeat_used: bool = False
+    enemy_escaped: bool = False
 
     @property
     def terminal(self) -> bool:
-        return self.player_hp <= 0 or self.enemy_hp <= 0
+        return self.player_hp <= 0 or self.enemy_hp <= 0 or self.enemy_escaped
 
     @property
     def winner(self) -> str | None:
         if self.player_hp <= 0:
             return "enemy"
+        if self.enemy_escaped:
+            return "escaped"
         if self.enemy_hp <= 0:
             return "player"
         return None
@@ -264,4 +267,5 @@ class GameState:
             self.pending_card_options,
             self.pending_card_options_autoplay,
             self.enemy_first_defeat_used,
+            self.enemy_escaped,
         )

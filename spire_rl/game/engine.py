@@ -778,6 +778,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.DEFEAT_SELF and effect.target == Target.ENEMY:
         state.enemy_hp = 0
         _recover_enemy_from_first_defeat(state)
+    elif effect.type == EffectType.ESCAPE and effect.target == Target.ENEMY:
+        stolen = sum(state.enemy_power_stacks.get(key, 0)
+                     * power.escape_gold_loss_per_stack
+                     for key, power in state.enemy_power_definitions.items())
+        state.player_gold = max(0, state.player_gold - stolen)
+        state.enemy_escaped = True
+        _trigger(state, Trigger.ENEMY_ESCAPE)
     elif effect.type == EffectType.DEFEAT_ENEMY_IF_HP_AT_MOST and effect.target == Target.ENEMY:
         if 0 < state.enemy_hp <= effect.amount:
             state.enemy_hp = 0

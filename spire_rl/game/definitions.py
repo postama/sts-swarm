@@ -147,6 +147,7 @@ class EffectType(IntEnum):
     CHOOSE_CARD_OPTION = 135
     PROC_POISON = 136
     LOSE_DEXTERITY = 137
+    ESCAPE = 138
 
 
 class Target(IntEnum):
@@ -231,6 +232,7 @@ class Trigger(IntEnum):
     ENEMY_HP_LOST = 45
     CARD_PLAYED = 46
     ENEMY_DEFEATED = 47
+    ENEMY_ESCAPE = 48
 
 
 class Resource(IntEnum):
@@ -550,6 +552,8 @@ class Effect:
             raise ValueError("HP-loss cap removal requires zero amount and self target")
         if self.type == EffectType.HEAL_TO_HP and (self.target != Target.SELF or self.amount <= 0):
             raise ValueError("healing to HP requires a positive self-targeted amount")
+        if self.type == EffectType.ESCAPE and (self.target != Target.ENEMY or self.amount != 0):
+            raise ValueError("enemy escape requires zero amount and enemy target")
         if self.max_enemy_roll is not None and not 1 <= self.max_enemy_roll <= 6:
             raise ValueError("maximum enemy die roll must be in 1..6")
         if self.min_enemy_roll is not None and not 1 <= self.min_enemy_roll <= 6:
@@ -927,6 +931,7 @@ class PowerDefinition:
     reapply_stacks: int | None = None
     card_play_budget: bool = False
     prevents_weak: bool = False
+    escape_gold_loss_per_stack: int = 0
 
     def __post_init__(self) -> None:
         if self.status_effect is not None and self.status_effect not in (
@@ -950,6 +955,8 @@ class PowerDefinition:
             raise ValueError("replacing power stacks cannot replay stack effects")
         if self.reapply_stacks is not None and self.reapply_stacks < 0:
             raise ValueError("reapplication stacks must be nonnegative")
+        if self.escape_gold_loss_per_stack < 0:
+            raise ValueError("escape gold loss must be nonnegative")
         if ((self.exhaust_source_on_expiry or self.remove_power_play_count_on_expiry)
                 and not self.triggered_effects):
             raise ValueError("expiry effects require a triggered power")
@@ -969,7 +976,7 @@ class PowerDefinition:
                 or self.zero_non_hp_loss_damage or self.orb_damage_all_enemies
                 or self.status_effect is not None or self.tracks_player_dexterity
                 or self.enemy_hp_loss_budget or self.card_play_budget
-                or self.prevents_weak):
+                or self.prevents_weak or self.escape_gold_loss_per_stack):
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE
