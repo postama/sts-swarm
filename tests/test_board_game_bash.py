@@ -17,3 +17,11 @@ def test_upgraded_bash_deals_four_before_applying_vulnerable():
     state = new_game(deck=(upgraded.key,), cards=CARDS, hand_size=1)
     result = step(state, PlayCard(0))
     assert (result.enemy_hp, result.enemy_vulnerable, result.energy) == (26, 1, 1)
+
+
+def test_bash_reapplies_vulnerable_after_spending_existing_token_at_cap():
+    state = new_game(deck=(BASH.key,), cards=CARDS, hand_size=1,
+                     enemy_hp=20)
+    state.enemy_vulnerable = 3
+    result = step(state, PlayCard(0))
+    assert (result.enemy_hp, result.enemy_vulnerable) == (16, 3)

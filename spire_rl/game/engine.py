@@ -1902,6 +1902,11 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
                                amount=state.player_weak)
             weak_consumed = True
+        if (effect.type == EffectType.APPLY_VULNERABLE
+                and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
+                and vulnerable_used):
+            state.enemy_vulnerable -= 1
+            vulnerable_used = False
         if (card.is_attack and effect.type in (EffectType.DEAL_DAMAGE,
                                               EffectType.DEAL_DAMAGE_PER_RESOURCE,
                                               EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
