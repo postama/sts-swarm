@@ -1163,6 +1163,7 @@ class RelicDefinition:
     x_effect_bonus: int = 0
     usable_as_payment: bool | None = None
     prevent_card_obtain_kinds: tuple[CardKind, ...] = ()
+    prevents_campfire_rest: bool = False
 
     def __post_init__(self) -> None:
         if len(set(self.prevent_card_obtain_kinds)) != len(self.prevent_card_obtain_kinds):

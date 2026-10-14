@@ -129,6 +129,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
 
 def rest_at_campfire(state: RunState) -> RunState:
     """Resolve the board-game Rest action and owned relic bonuses."""
+    if any(relic.prevents_campfire_rest for relic in state.relics):
+        raise ValueError("campfire Rest is disabled by an owned relic")
     result = _resolve_run_effect(state, Effect(EffectType.HEAL, 3, Target.SELF))
     for relic in state.relics:
         for triggered in relic.triggered_effects:
