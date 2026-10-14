@@ -67,6 +67,7 @@ from .sundial import RELIC as SUNDIAL
 from .the_abacus import RELIC as THE_ABACUS
 from .the_boot import RELIC as THE_BOOT
 from .toolbox import RELIC as TOOLBOX
+from .toxic_egg import RELIC as TOXIC_EGG
 from .tungsten_rod import RELIC as TUNGSTEN_ROD
 from .vajra import RELIC as VAJRA
 from .wrist_blade import RELIC as WRIST_BLADE
@@ -85,5 +86,5 @@ RELICS: dict[str, RelicDefinition] = {
                                    POCKETWATCH, RED_MASK, RED_SKULL, REGAL_PILLOW, RING_OF_THE_SERPENT, RUNIC_PYRAMID, SNAKE_RING, SNECKO_EYE,
                                    SELF_FORMING_CLAY, SHIVS, SSSERPENT_HEAD, STRIKE_DUMMY,
                                    STONE_CALENDAR, SUNDIAL,
-                                   THE_ABACUS, THE_BOOT, TOOLBOX, TUNGSTEN_ROD, VAJRA, WRIST_BLADE)
+                                   THE_ABACUS, THE_BOOT, TOOLBOX, TOXIC_EGG, TUNGSTEN_ROD, VAJRA, WRIST_BLADE)
 }
