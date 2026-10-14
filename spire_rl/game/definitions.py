@@ -285,6 +285,7 @@ class Resource(IntEnum):
     CARD_PLAYS_REMAINING = 42
     ENEMY_PHASE = 43
     MASTER_DECK_CARDS = 44
+    OWNED_RELICS = 45
 
 
 class CardTag(IntEnum):
@@ -1137,6 +1138,7 @@ class RelicDefinition:
     active_requires_power_played_this_turn: bool = False
     retain_unused_energy: bool = False
     x_effect_bonus: int = 0
+    usable_as_payment: bool | None = None
 
     def __post_init__(self) -> None:
         if self.x_effect_bonus < 0:

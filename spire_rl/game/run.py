@@ -74,6 +74,18 @@ def equip_relic(state: RunState, relic: RelicDefinition) -> RunState:
     return result
 
 
+def pay_relic(state: RunState, index: int) -> RunState:
+    """Surrender one source-eligible relic for an event payment."""
+    if not 0 <= index < len(state.relics):
+        raise IndexError("relic index out of range")
+    relic = state.relics[index]
+    if relic.usable_as_payment is None:
+        raise NotImplementedError("relic payment eligibility has not been mapped")
+    if not relic.usable_as_payment:
+        raise ValueError("relic cannot be used as payment")
+    return replace(state, relics=state.relics[:index] + state.relics[index + 1:])
+
+
 def begin_combat(state: RunState, enemy: EnemyDefinition, *,
                  seed: int = 0) -> GameState:
     if state.player_hp <= 0:
