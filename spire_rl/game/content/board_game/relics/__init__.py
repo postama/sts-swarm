@@ -76,6 +76,7 @@ from .vajra import RELIC as VAJRA
 from .war_paint import RELIC as WAR_PAINT
 from .wrist_blade import RELIC as WRIST_BLADE
 from .white_beast import RELIC as WHITE_BEAST
+from .whetstone import RELIC as WHETSTONE
 
 RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (AKABEKO, ANCHOR, ASTROLABE, BAG_OF_PREPARATION, BIRD_FACED_URN,
@@ -91,5 +92,5 @@ RELICS: dict[str, RelicDefinition] = {
                                    POCKETWATCH, RED_MASK, RED_SKULL, REGAL_PILLOW, RING_OF_THE_SERPENT, RUNIC_PYRAMID, SNAKE_RING, SNECKO_EYE,
                                    SELF_FORMING_CLAY, SHIVS, SOZU, SSSERPENT_HEAD, STRIKE_DUMMY,
                                    STONE_CALENDAR, SUNDIAL,
-                                   THE_ABACUS, THE_BOOT, TOOLBOX, TOXIC_EGG, TUNGSTEN_ROD, VAJRA, WAR_PAINT, WRIST_BLADE, WHITE_BEAST)
+                                   THE_ABACUS, THE_BOOT, TOOLBOX, TOXIC_EGG, TUNGSTEN_ROD, VAJRA, WAR_PAINT, WHETSTONE, WRIST_BLADE, WHITE_BEAST)
 }
