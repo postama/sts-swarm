@@ -1668,7 +1668,11 @@ def new_game(
     potions: tuple[PotionDefinition, ...] = (),
     orb_slots: int = 3,
     player_gold: int = 0,
+    potion_capacity: int = 3,
+    potion_deck: tuple[str, ...] | None = None,
 ) -> GameState:
+    from .potion_deck import shuffled_potion_deck
+
     if enemy is not None:
         enemy_hp, enemy_attack = enemy.hp, enemy.attack
     if player_max_hp is None:
@@ -1679,14 +1683,20 @@ def new_game(
     if (min(player_hp, enemy_hp, max_energy, hand_size) <= 0
             or max_energy > ENERGY_CAP
             or enemy_attack < 0 or player_max_hp < player_hp or orb_slots < 0
-            or player_gold < 0):
+            or player_gold < 0 or type(potion_capacity) is not int
+            or potion_capacity <= 0 or len(potions) > potion_capacity):
         raise ValueError("invalid initial game values")
+    if potion_deck is None:
+        potion_deck = shuffled_potion_deck(seed)
+    if not potion_deck or any(not isinstance(key, str) or not key for key in potion_deck):
+        raise ValueError("potion deck must contain potion keys")
     state = GameState(player_hp, player_max_hp, enemy_hp, enemy_hp, enemy_attack,
                       max_energy, max_energy, 0, 0, [], list(deck), [],
                       definitions, relics, enemy, RNG(seed), hand_size,
                       potions=list(potions), orb_slots=orb_slots,
                       relic_uses=[0] * len(relics),
-                      relic_uses_this_turn=[0] * len(relics), player_gold=player_gold)
+                      relic_uses_this_turn=[0] * len(relics), player_gold=player_gold,
+                      potion_capacity=potion_capacity, potion_deck=tuple(potion_deck))
     if enemy is not None:
         for effect in enemy.prebattle_effects:
             _resolve(state, effect)

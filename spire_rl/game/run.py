@@ -8,6 +8,7 @@ from .definitions import (CardDefinition, Effect, EffectType, EnemyDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunRegion,
                           Target, Trigger)
 from .engine import new_game
+from .potion_deck import shuffled_potion_deck
 from .state import GameState
 
 
@@ -25,6 +26,7 @@ class RunState:
     campfire_action_used: bool = False
     relic_charges: tuple[int | None, ...] = ()
     potion_capacity: int = 3
+    potion_deck: tuple[str, ...] = ()
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -33,7 +35,9 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             potions: tuple[PotionDefinition, ...] = (),
             region: RunRegion = RunRegion.EXORDIUM,
             relic_charges: tuple[int | None, ...] | None = None,
-            potion_capacity: int = 3) -> RunState:
+            potion_capacity: int = 3,
+            potion_seed: int = 0,
+            potion_deck: tuple[str, ...] | None = None) -> RunState:
     if player_max_hp is None:
         player_max_hp = player_hp
     if (player_hp <= 0 or player_max_hp < player_hp or gold < 0
@@ -44,6 +48,10 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         raise ValueError("invalid run resources or master deck")
     if relic_charges is None:
         relic_charges = tuple(relic.initial_charges for relic in relics)
+    if potion_deck is None:
+        potion_deck = shuffled_potion_deck(potion_seed)
+    if not potion_deck or any(not isinstance(key, str) or not key for key in potion_deck):
+        raise ValueError("potion deck must contain potion keys")
     if (len(relic_charges) != len(relics)
             or any((charge is None) != (relic.initial_charges is None)
                    or (charge is not None
@@ -55,7 +63,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
     return RunState(tuple(deck), cards.copy(), player_hp, player_max_hp,
                     gold, tuple(relics), tuple(potions), region,
                     relic_charges=tuple(relic_charges),
-                    potion_capacity=potion_capacity)
+                    potion_capacity=potion_capacity,
+                    potion_deck=tuple(potion_deck))
 
 
 def _resolve_run_effect(state: RunState, effect: Effect) -> RunState:
@@ -293,4 +302,6 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
     return new_game(seed=seed, deck=state.deck, cards=state.cards,
                     relics=state.relics, player_hp=state.player_hp,
                     player_max_hp=state.player_max_hp, player_gold=state.gold,
-                    potions=state.potions, enemy=enemy)
+                    potions=state.potions, enemy=enemy,
+                    potion_capacity=state.potion_capacity,
+                    potion_deck=state.potion_deck)

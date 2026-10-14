@@ -152,6 +152,8 @@ class GameState:
     pending_draw_double_play: bool = False
     purged_queued_cards: set[str] = field(default_factory=set)
     enemy_power_turn_ends_remaining: dict[str, int] = field(default_factory=dict)
+    potion_capacity: int = 3
+    potion_deck: tuple[str, ...] = ()
 
     @property
     def terminal(self) -> bool:
@@ -274,4 +276,6 @@ class GameState:
             self.pending_draw_double_play,
             self.purged_queued_cards.copy(),
             self.enemy_power_turn_ends_remaining.copy(),
+            self.potion_capacity,
+            self.potion_deck,
         )
