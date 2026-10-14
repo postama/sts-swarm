@@ -92,7 +92,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.MASTER_DECK_CARDS)
                                    if effect.type in (EffectType.OFFER_MASTER_DECK_CARD_REMOVAL,
                                                       EffectType.REMOVE_MASTER_DECK_CARDS,
-                                                      EffectType.UPGRADE_MASTER_DECK_CARDS)
+                                                      EffectType.UPGRADE_MASTER_DECK_CARDS,
+                                                      EffectType.UPGRADE_FIRST_MASTER_DECK_CARD)
                                    else int(Resource.ENERGY)
                                    if effect.type in (EffectType.GAIN_ENERGY,
                                                       EffectType.MULTIPLY_ENERGY,
@@ -224,7 +225,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                   else int(Trigger.ENEMY_TURN_END_AFTER_FIRST)
                                   if effect.type == EffectType.GAIN_RITUAL else 0),
                          card_tag=int(effect.required_card_tag or 0),
-                         card_kind=(int(CardKind.SKILL)
+                         card_kind=(int(effect.required_card_kind)
+                                    if effect.required_card_kind is not None
+                                    else int(CardKind.SKILL)
                                     if effect.type in (EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL,
                                                        EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND)
                                     else int(CardKind.ATTACK)
@@ -762,6 +765,15 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                                         resource=int(Resource.MASTER_DECK_CARDS)))
         if entity.consumed_on_equip:
             tokens.append(MechanicToken(152, trigger=int(Trigger.EQUIP),
+                                        resource=int(Resource.OWNED_RELICS)))
+        if entity.run_active_effects:
+            tokens.append(MechanicToken(4, trigger=int(Trigger.RUN_RELIC_ACTIVATE),
+                                        probability=1.0))
+            for effect in entity.run_active_effects:
+                tokens.extend(_nested_effect_tokens(effect))
+        if entity.consumed_on_run_activation:
+            tokens.append(MechanicToken(160,
+                                        trigger=int(Trigger.RUN_RELIC_ACTIVATE),
                                         resource=int(Resource.OWNED_RELICS)))
         if entity.retain_unused_energy:
             tokens.append(MechanicToken(67, trigger=int(Trigger.TURN_START),

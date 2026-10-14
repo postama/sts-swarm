@@ -154,6 +154,7 @@ class EffectType(IntEnum):
     REMOVE_MASTER_DECK_CARDS = 142
     GAIN_RANDOM_POTIONS = 143
     UPGRADE_MASTER_DECK_CARDS = 144
+    UPGRADE_FIRST_MASTER_DECK_CARD = 145
 
 
 class Target(IntEnum):
@@ -248,6 +249,7 @@ class Trigger(IntEnum):
     CAMPFIRE_SMITH = 55
     POTION_OBTAIN_ATTEMPT = 56
     COMBAT_REWARD = 57
+    RUN_RELIC_ACTIVATE = 58
 
 
 class Resource(IntEnum):
@@ -393,6 +395,7 @@ class Effect:
     options: tuple[CardDefinition, ...] = ()
     ignore_card_dexterity: bool = False
     ignore_strength_cap: bool = False
+    required_card_kind: CardKind | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -409,6 +412,14 @@ class Effect:
         if (self.type == EffectType.UPGRADE_MASTER_DECK_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("master-deck upgrade needs a positive count and self target")
+        if (self.type == EffectType.UPGRADE_FIRST_MASTER_DECK_CARD
+                and (self.amount != 1 or self.target != Target.SELF
+                     or self.required_card_tag is None)):
+            raise ValueError("first master-deck upgrade needs one tagged self target")
+        if (self.required_card_kind is not None
+                and (self.type != EffectType.UPGRADE_MASTER_DECK_CARDS
+                     or self.required_card_kind not in (CardKind.ATTACK, CardKind.SKILL))):
+            raise ValueError("card-kind filter requires an Attack or Skill deck upgrade")
         if self.ignore_card_dexterity and (
                 self.type != EffectType.GAIN_BLOCK
                 or self.target not in (Target.SELF, Target.PLAYER,
@@ -878,8 +889,9 @@ class Effect:
             raise ValueError("Strike bonus requires damage to enemies")
         tagged_bonus = self.type in (EffectType.GAIN_CARD_DAMAGE_BONUS,
                                      EffectType.GAIN_CARD_BLOCK_BONUS)
-        if tagged_bonus != (self.required_card_tag is not None):
-            raise ValueError("card bonus requires a card tag")
+        tagged_upgrade = self.type == EffectType.UPGRADE_FIRST_MASTER_DECK_CARD
+        if (tagged_bonus or tagged_upgrade) != (self.required_card_tag is not None):
+            raise ValueError("tagged card effect requires a card tag")
         if tagged_bonus and self.target != Target.SELF:
             raise ValueError("card bonus must target self")
         if self.type == EffectType.RECURSE_ORB and self.amount != 1:
@@ -1197,8 +1209,12 @@ class RelicDefinition:
     payment_requires_charge: bool = False
     consumed_when_charges_deplete: bool = False
     prevents_potion_obtain: bool = False
+    run_active_effects: tuple[Effect, ...] = ()
+    consumed_on_run_activation: bool = False
 
     def __post_init__(self) -> None:
+        if self.consumed_on_run_activation and not self.run_active_effects:
+            raise ValueError("consumed run relic needs active effects")
         if (self.initial_charges is not None
                 and (type(self.initial_charges) is not int
                      or self.initial_charges <= 0)):

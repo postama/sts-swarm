@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .definitions import (CardDefinition, Effect, EffectType, EnemyDefinition,
+from .definitions import (CardDefinition, CardKind, CardTag, Effect, EffectType, EnemyDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunRegion,
                           Target, Trigger)
 from .engine import new_game
@@ -256,11 +256,20 @@ def _remove_chosen_deck_cards(state: RunState, count: int,
 
 
 def _upgrade_chosen_deck_cards(state: RunState, count: int,
-                               indices: tuple[int, ...] | None) -> RunState:
+                               indices: tuple[int, ...] | None, *,
+                               card_kind: CardKind | None = None,
+                               card_tag: CardTag | None = None,
+                               choose_first: bool = False) -> RunState:
     eligible = tuple(index for index, key in enumerate(state.deck)
-                     if state.cards[key].upgrade is not None)
+                     if state.cards[key].upgrade is not None
+                     and (card_kind is None or state.cards[key].kind == card_kind)
+                     and (card_tag is None or card_tag in state.cards[key].tags))
     upgrade_count = min(count, len(eligible))
-    if len(eligible) <= count:
+    if choose_first:
+        if indices is not None:
+            raise ValueError("first eligible upgrade does not take a choice")
+        chosen = eligible[:upgrade_count]
+    elif len(eligible) <= count:
         chosen = eligible
         if indices is not None and tuple(sorted(indices)) != chosen:
             raise ValueError("all remaining upgradable cards must be upgraded")
@@ -282,6 +291,42 @@ def _upgrade_chosen_deck_cards(state: RunState, count: int,
         cards[upgraded.key] = upgraded
         deck[index] = upgraded.key
     return replace(state, cards=cards, deck=tuple(deck))
+
+
+def activate_run_relic(state: RunState, relic_index: int, *,
+                       upgrade_card_indices: tuple[int, ...] | None = None) -> RunState:
+    """Resolve an out-of-combat relic activation and its ordered effects."""
+    if not 0 <= relic_index < len(state.relics):
+        raise IndexError("relic index out of range")
+    if state.pending_potions or state.pending_potion_rewards:
+        raise ValueError("resolve pending potions before activating a relic")
+    relic = state.relics[relic_index]
+    if not relic.run_active_effects:
+        raise ValueError("relic has no run activation")
+    result = state
+    used_upgrade_choice = False
+    for effect in relic.run_active_effects:
+        if effect.type == EffectType.UPGRADE_FIRST_MASTER_DECK_CARD:
+            result = _upgrade_chosen_deck_cards(result, effect.amount, None,
+                                                 card_tag=effect.required_card_tag,
+                                                 choose_first=True)
+        elif effect.type == EffectType.UPGRADE_MASTER_DECK_CARDS:
+            if used_upgrade_choice:
+                raise NotImplementedError("multiple run relic upgrade choices")
+            result = _upgrade_chosen_deck_cards(result, effect.amount,
+                                                 upgrade_card_indices,
+                                                 card_kind=effect.required_card_kind)
+            used_upgrade_choice = True
+        else:
+            result = _resolve_run_effect(result, effect)
+    if upgrade_card_indices is not None and not used_upgrade_choice:
+        raise ValueError("relic does not offer deck upgrades")
+    if relic.consumed_on_run_activation:
+        result = replace(result,
+                         relics=result.relics[:relic_index] + result.relics[relic_index + 1:],
+                         relic_charges=(result.relic_charges[:relic_index]
+                                        + result.relic_charges[relic_index + 1:]))
+    return result
 
 
 def equip_relic(state: RunState, relic: RelicDefinition, *,
