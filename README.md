@@ -28,6 +28,13 @@ Board-game potions are passed to `new_game(potions=(...))` and consumed with
 `UsePotion(index)`. Combat still simulates one enemy; area targets retain their
 distinct definition so multiple-enemy execution can be added later.
 
+`spire_rl.game.run` now handles a limited set of run transitions: acquiring
+cards, removing cards from the master deck, equipping relics, and carrying run
+resources into a combat. It resolves supported acquisition and removal effects
+such as Omamori, Parasite, and Old Coin. This is not yet a full map, reward,
+shop, or campfire simulation. The run transitions raise for effect types they
+cannot resolve.
+
 ```bash
 uv sync --extra test
 uv run pytest -q
