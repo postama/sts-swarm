@@ -61,6 +61,18 @@ def remove_deck_card(state: RunState, index: int) -> RunState:
     return result
 
 
+def obtain_card(state: RunState, card: CardDefinition) -> RunState:
+    """Attempt to add one card to the master deck, honoring owned relic rules."""
+    existing = state.cards.get(card.key)
+    if existing is not None and existing != card:
+        raise ValueError("card key already has a different definition")
+    if any(card.kind in relic.prevent_card_obtain_kinds for relic in state.relics):
+        return state
+    cards = state.cards.copy()
+    cards[card.key] = card
+    return replace(state, deck=state.deck + (card.key,), cards=cards)
+
+
 def equip_relic(state: RunState, relic: RelicDefinition) -> RunState:
     if any(owned.key == relic.key for owned in state.relics):
         raise ValueError("relic is already equipped")

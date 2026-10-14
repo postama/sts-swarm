@@ -238,6 +238,7 @@ class Trigger(IntEnum):
     ENEMY_NORMAL_DAMAGE_RECEIVED = 49
     ENEMY_NONLETHAL_NORMAL_HP_LOST = 50
     MASTER_DECK_CARD_REMOVED = 51
+    CARD_OBTAIN_ATTEMPT = 52
 
 
 class Resource(IntEnum):
@@ -1139,8 +1140,11 @@ class RelicDefinition:
     retain_unused_energy: bool = False
     x_effect_bonus: int = 0
     usable_as_payment: bool | None = None
+    prevent_card_obtain_kinds: tuple[CardKind, ...] = ()
 
     def __post_init__(self) -> None:
+        if len(set(self.prevent_card_obtain_kinds)) != len(self.prevent_card_obtain_kinds):
+            raise ValueError("duplicate prevented card kinds")
         if self.x_effect_bonus < 0:
             raise ValueError("X-effect bonus must be nonnegative")
         if (self.stored_resource is None) != (self.resource_capacity is None):

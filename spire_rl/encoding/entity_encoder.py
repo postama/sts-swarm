@@ -722,6 +722,10 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         if entity.usable_as_payment is not None:
             tokens.append(MechanicToken(146 if entity.usable_as_payment else 147,
                                         resource=int(Resource.OWNED_RELICS)))
+        for card_kind in entity.prevent_card_obtain_kinds:
+            tokens.append(MechanicToken(148, trigger=int(Trigger.CARD_OBTAIN_ATTEMPT),
+                                        resource=int(Resource.MASTER_DECK_CARDS),
+                                        card_kind=int(card_kind)))
         if entity.retain_unused_energy:
             tokens.append(MechanicToken(67, trigger=int(Trigger.TURN_START),
                                         resource=int(Resource.ENERGY),
@@ -904,7 +908,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(148, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(149, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
