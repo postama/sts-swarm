@@ -151,6 +151,7 @@ class EffectType(IntEnum):
     SEARCH_DRAW_TO_PLAY_TWICE = 139
     REROLL_ENEMY_DIE = 140
     OFFER_MASTER_DECK_CARD_REMOVAL = 141
+    REMOVE_MASTER_DECK_CARDS = 142
 
 
 class Target(IntEnum):
@@ -390,6 +391,9 @@ class Effect:
         if (self.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("optional master-deck removal offers one card")
+        if (self.type == EffectType.REMOVE_MASTER_DECK_CARDS
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("master-deck removal needs a positive count and self target")
         if self.ignore_card_dexterity and (
                 self.type != EffectType.GAIN_BLOCK
                 or self.target not in (Target.SELF, Target.PLAYER,
@@ -1170,6 +1174,7 @@ class RelicDefinition:
     prevent_card_obtain_kinds: tuple[CardKind, ...] = ()
     prevents_campfire_rest: bool = False
     prevents_campfire_smith: bool = False
+    consumed_on_equip: bool = False
 
     def __post_init__(self) -> None:
         if len(set(self.prevent_card_obtain_kinds)) != len(self.prevent_card_obtain_kinds):

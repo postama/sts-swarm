@@ -79,16 +79,52 @@ def obtain_card(state: RunState, card: CardDefinition) -> RunState:
     return replace(state, deck=state.deck + (card.key,), cards=cards)
 
 
-def equip_relic(state: RunState, relic: RelicDefinition) -> RunState:
+def _remove_chosen_deck_cards(state: RunState, count: int,
+                              indices: tuple[int, ...] | None) -> RunState:
+    remove_count = min(count, len(state.deck))
+    if len(state.deck) <= count:
+        chosen = tuple(range(len(state.deck)))
+        if indices is not None and tuple(sorted(indices)) != chosen:
+            raise ValueError("all remaining cards must be removed")
+    else:
+        if indices is None or len(indices) != remove_count:
+            raise ValueError("choose the required number of cards to remove")
+        chosen = indices
+    if (len(set(chosen)) != len(chosen)
+            or any(not 0 <= index < len(state.deck) for index in chosen)):
+        raise ValueError("card removal choices must be distinct deck indices")
+    result = state
+    removed_original_indices: list[int] = []
+    for index in chosen:
+        adjusted = index - sum(previous < index for previous in removed_original_indices)
+        result = remove_deck_card(result, adjusted)
+        removed_original_indices.append(index)
+    return result
+
+
+def equip_relic(state: RunState, relic: RelicDefinition, *,
+                remove_card_indices: tuple[int, ...] | None = None) -> RunState:
     if any(owned.key == relic.key for owned in state.relics):
         raise ValueError("relic is already equipped")
     result = replace(state, relics=state.relics + (relic,))
+    used_removal_choice = False
     for triggered in relic.triggered_effects:
         if triggered.trigger == Trigger.EQUIP:
             if triggered.probability != 1.0:
                 raise NotImplementedError("probabilistic equip effect requires run RNG")
             for effect in triggered.effects:
-                result = _resolve_run_effect(result, effect)
+                if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS:
+                    if used_removal_choice:
+                        raise NotImplementedError("multiple equip removal choices")
+                    result = _remove_chosen_deck_cards(result, effect.amount,
+                                                        remove_card_indices)
+                    used_removal_choice = True
+                else:
+                    result = _resolve_run_effect(result, effect)
+    if remove_card_indices is not None and not used_removal_choice:
+        raise ValueError("relic does not offer deck removal")
+    if relic.consumed_on_equip:
+        result = replace(result, relics=result.relics[:-1])
     return result
 
 

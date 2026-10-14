@@ -87,7 +87,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.PLAYER_MAX_HP)
                                    if effect.type == EffectType.SET_MAX_HP
                                    else int(Resource.MASTER_DECK_CARDS)
-                                   if effect.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
+                                   if effect.type in (EffectType.OFFER_MASTER_DECK_CARD_REMOVAL,
+                                                      EffectType.REMOVE_MASTER_DECK_CARDS)
                                    else int(Resource.ENERGY)
                                    if effect.type in (EffectType.GAIN_ENERGY,
                                                       EffectType.MULTIPLY_ENERGY,
@@ -734,6 +735,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         if entity.prevents_campfire_smith:
             tokens.append(MechanicToken(151, trigger=int(Trigger.CAMPFIRE_SMITH),
                                         resource=int(Resource.MASTER_DECK_CARDS)))
+        if entity.consumed_on_equip:
+            tokens.append(MechanicToken(152, trigger=int(Trigger.EQUIP),
+                                        resource=int(Resource.OWNED_RELICS)))
         if entity.retain_unused_energy:
             tokens.append(MechanicToken(67, trigger=int(Trigger.TURN_START),
                                         resource=int(Resource.ENERGY),
@@ -918,7 +922,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(152, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(153, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

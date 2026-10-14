@@ -1,0 +1,56 @@
+"""Equip-time card removal takes explicit choices and resolves removal effects."""
+
+import pytest
+
+from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
+from spire_rl.game import (Effect, EffectType, RelicDefinition, Resource, Target,
+                           Trigger, TriggeredEffect, equip_relic, new_run)
+from spire_rl.game.content.board_game.cards import CARDS, DEFEND_RED, PARASITE, STRIKE_RED
+
+
+REMOVE_TWO = RelicDefinition("remove-two", (
+    TriggeredEffect(Trigger.EQUIP, 1.0, (
+        Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 2, Target.SELF),
+    )),
+), consumed_on_equip=True)
+
+
+def test_equip_removes_chosen_physical_cards_and_consumes_relic():
+    state = new_run((STRIKE_RED.key, DEFEND_RED.key, PARASITE.key), CARDS,
+                    player_hp=5)
+    result = equip_relic(state, REMOVE_TWO, remove_card_indices=(2, 0))
+    assert result.deck == (DEFEND_RED.key,)
+    assert result.player_hp == 3
+    assert result.relics == ()
+    assert (state.deck, state.player_hp, state.relics) == (
+        (STRIKE_RED.key, DEFEND_RED.key, PARASITE.key), 5, ())
+    with pytest.raises(ValueError, match="required number"):
+        equip_relic(state, REMOVE_TWO)
+    with pytest.raises(ValueError, match="distinct"):
+        equip_relic(state, REMOVE_TWO, remove_card_indices=(0, 0))
+
+
+def test_equip_removes_all_when_fewer_than_requested():
+    state = new_run((PARASITE.key,), CARDS, player_hp=5)
+    result = equip_relic(state, REMOVE_TWO)
+    assert (result.deck, result.player_hp, result.relics) == ((), 3, ())
+    empty = new_run((), CARDS, player_hp=5)
+    assert equip_relic(empty, REMOVE_TWO).deck == ()
+
+
+def test_equip_removal_count_consumption_and_resource_are_encoded():
+    tokens = mechanic_tokens(REMOVE_TWO)
+    assert any(token.trigger == Trigger.EQUIP for token in tokens)
+    assert any(token.effect_type == EffectType.REMOVE_MASTER_DECK_CARDS
+               and token.resource == Resource.MASTER_DECK_CARDS
+               and token.amount > 0 for token in tokens)
+    assert any(token.kind == 152 and token.resource == Resource.OWNED_RELICS
+               for token in tokens)
+    assert SemanticEntityEncoder(embedding_dim=16, layers=1)(REMOVE_TWO).shape == (16,)
+
+
+def test_equip_removal_effect_requires_positive_self_target():
+    with pytest.raises(ValueError, match="positive count"):
+        Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 0, Target.SELF)
+    with pytest.raises(ValueError, match="positive count"):
+        Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 2, Target.ENEMY)
