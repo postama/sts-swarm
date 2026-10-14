@@ -44,7 +44,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             or any((charge is None) != (relic.initial_charges is None)
                    or (charge is not None
                        and (type(charge) is not int
-                            or not 0 <= charge <= relic.initial_charges))
+                            or not 0 <= charge <= relic.initial_charges
+                            or (charge == 0 and relic.consumed_when_charges_deplete)))
                    for relic, charge in zip(relics, relic_charges))):
         raise ValueError("relic charges must match owned relics")
     return RunState(tuple(deck), cards.copy(), player_hp, player_max_hp,
@@ -89,6 +90,7 @@ def obtain_card(state: RunState, card: CardDefinition) -> RunState:
     if any(card.kind in relic.prevent_card_obtain_kinds for relic in state.relics):
         return state
     charges = list(state.relic_charges)
+    consumed_relic_index: int | None = None
     for index, relic in enumerate(state.relics):
         if (card.kind in relic.upgrade_obtained_kinds
                 and card.upgrade is not None and charges[index] is not None
@@ -98,14 +100,21 @@ def obtain_card(state: RunState, card: CardDefinition) -> RunState:
                     and state.current_room == RoomKind.ELITE
                     and state.region >= RunRegion.CITY):
                 charges[index] -= 1
+                if charges[index] == 0 and relic.consumed_when_charges_deplete:
+                    consumed_relic_index = index
             break
     existing = state.cards.get(card.key)
     if existing is not None and existing != card:
         raise ValueError("upgraded card key already has a different definition")
     cards = state.cards.copy()
     cards[card.key] = card
+    relics = state.relics
+    if consumed_relic_index is not None:
+        relics = (relics[:consumed_relic_index]
+                  + relics[consumed_relic_index + 1:])
+        del charges[consumed_relic_index]
     return replace(state, deck=state.deck + (card.key,), cards=cards,
-                   relic_charges=tuple(charges))
+                   relics=relics, relic_charges=tuple(charges))
 
 
 def _remove_chosen_deck_cards(state: RunState, count: int,

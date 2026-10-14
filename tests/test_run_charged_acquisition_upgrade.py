@@ -73,3 +73,19 @@ def test_upgrade_kind_charge_and_elite_condition_are_encoded():
     assert any(token.kind == 157 and token.resource == Resource.RELIC_CHARGES
                for token in tokens)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(EGG).shape == (16,)
+
+
+def test_consumed_relic_leaves_inventory_on_last_charge():
+    one_use = RelicDefinition("one-use-egg", (), initial_charges=1,
+                              upgrade_obtained_kinds=(CardKind.ATTACK,),
+                              consumed_when_charges_deplete=True)
+    state = new_run((), CARDS, player_hp=10, relics=(one_use,))
+    result = obtain_card(state, STRIKE_RED)
+    assert result.deck == (STRIKE_RED.upgrade.key,)
+    assert (result.relics, result.relic_charges) == ((), ())
+    assert state.relic_charges == (1,)
+    with pytest.raises(ValueError, match="charges"):
+        new_run((), CARDS, player_hp=10, relics=(one_use,), relic_charges=(0,))
+    tokens = mechanic_tokens(one_use)
+    assert any(token.kind == 158 and token.resource == Resource.OWNED_RELICS
+               for token in tokens)

@@ -1183,6 +1183,7 @@ class RelicDefinition:
     upgrade_obtained_kinds: tuple[CardKind, ...] = ()
     free_upgrade_in_late_elite: bool = False
     payment_requires_charge: bool = False
+    consumed_when_charges_deplete: bool = False
 
     def __post_init__(self) -> None:
         if (self.initial_charges is not None
@@ -1197,6 +1198,8 @@ class RelicDefinition:
             raise ValueError("elite upgrade exemption requires acquisition upgrade")
         if self.payment_requires_charge and self.initial_charges is None:
             raise ValueError("charged payment requires relic charges")
+        if self.consumed_when_charges_deplete and self.initial_charges is None:
+            raise ValueError("charge depletion requires relic charges")
         if len(set(self.prevent_card_obtain_kinds)) != len(self.prevent_card_obtain_kinds):
             raise ValueError("duplicate prevented card kinds")
         if self.x_effect_bonus < 0:
