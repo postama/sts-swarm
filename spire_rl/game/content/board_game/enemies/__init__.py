@@ -39,6 +39,7 @@ from .snecko import ENEMY as SNECKO
 from .test_louse import ENEMY as TEST_LOUSE, VARIANTS as TEST_LOUSE_VARIANTS
 from .time_eater import ENEMY as TIME_EATER, VARIANTS as TIME_EATER_VARIANTS
 from .nemesis import ENEMY as NEMESIS, VARIANTS as NEMESIS_VARIANTS
+from .writhing_mass import ENEMY as WRITHING_MASS
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_MEDIUM_VARIANTS, *BLUE_SLAVER_VARIANTS,
@@ -49,6 +50,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    *HEXAGHOST_VARIANTS,
                                    GREMLIN_WIZARD, JAW_WORM, *LOOTER_VARIANTS, *MAW_VARIANTS,
                                    MUGGER, *ORB_WALKER_VARIANTS, *SENTRY_VARIANTS,
+                                   WRITHING_MASS,
                                    SNEAKY_GREMLIN,
                                    SNAKE_DAGGER, SNAKE_PLANT, SNECKO, SPHERIC_GUARDIAN, SPIRE_GROWTH, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
                                    *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
