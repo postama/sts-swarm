@@ -18,6 +18,7 @@ from .burning_blood import RELIC as BURNING_BLOOD
 from .calipers import RELIC as CALIPERS
 from .captains_wheel import RELIC as CAPTAINS_WHEEL
 from .centennial_puzzle import RELIC as CENTENNIAL_PUZZLE
+from .coffee_dripper import RELIC as COFFEE_DRIPPER
 from .frozen_core import RELIC as FROZEN_CORE
 from .gambling_chip import RELIC as GAMBLING_CHIP
 from .golden_idol import RELIC as GOLDEN_IDOL
@@ -71,7 +72,7 @@ RELICS: dict[str, RelicDefinition] = {
                                    BLACK_BLOOD, BLUE_CANDLE, BLOOD_VIAL,
                                    CRACKED_CORE, DEAD_BRANCH, DUALITY, DU_VU_DOLL, ECTOPLASM,
                                    BURNING_BLOOD, CALIPERS, CAPTAINS_WHEEL, CENTENNIAL_PUZZLE, CHARONS_ASHES, FROZEN_CORE,
-                                   GAMBLING_CHIP, GOLDEN_EYE, GOLDEN_IDOL, GREMLIN_HORN, HAPPY_FLOWER, HORN_CLEAT, HOLY_WATER,
+                                   COFFEE_DRIPPER, GAMBLING_CHIP, GOLDEN_EYE, GOLDEN_IDOL, GREMLIN_HORN, HAPPY_FLOWER, HORN_CLEAT, HOLY_WATER,
                                    ICE_CREAM, INCENSE_BURNER, INK_BOTTLE,
                                    LANTERN, LOADED_DIE, MARK_OF_PAIN,
                                    MEAT_ON_THE_BONE, MERCURY_HOURGLASS, MIRACLES, MUMMIFIED_HAND, MUTAGENIC_STRENGTH, NECRONOMICON,
