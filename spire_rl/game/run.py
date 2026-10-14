@@ -397,3 +397,20 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
                     potion_capacity=state.potion_capacity,
                     potion_deck=state.potion_deck,
                     potion_catalog=state.potion_catalog)
+
+
+def finish_combat(state: RunState, combat: GameState) -> RunState:
+    """Carry persistent resources from a won combat back into the run."""
+    if combat.winner != "player" or combat.player_hp <= 0:
+        raise ValueError("only a won combat can be finished")
+    if combat.pending_potions:
+        raise ValueError("resolve pending combat potions before finishing")
+    if combat.potion_capacity != state.potion_capacity:
+        raise ValueError("combat potion capacity does not match the run")
+    if tuple(combat.relics) != state.relics:
+        raise ValueError("combat relics do not match the run")
+    return replace(state, player_hp=combat.player_hp,
+                   player_max_hp=combat.player_max_hp,
+                   gold=combat.player_gold,
+                   potions=tuple(combat.potions),
+                   potion_deck=combat.potion_deck)
