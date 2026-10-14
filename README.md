@@ -30,11 +30,12 @@ distinct definition so multiple-enemy execution can be added later.
 
 `spire_rl.game.run` handles a limited set of run transitions: acquiring cards,
 removing cards from the master deck, equipping relics, advancing regions,
-entering rooms, resting at campfires, and carrying run resources into a combat.
+entering rooms, resting or Smithing at campfires, and carrying run resources
+into a combat.
 It resolves supported effects such as Omamori, Parasite, Old Coin, Ssserpent
-Head, Regal Pillow, and Coffee Dripper. This is not yet a full map, reward,
-shop, or campfire simulation. The run transitions raise for effect types they
-cannot resolve.
+Head, Regal Pillow, Peace Pipe, Coffee Dripper, and Fusion Hammer. This is not
+yet a full map, reward, shop, or campfire simulation. The run transitions raise
+for effect types they cannot resolve.
 
 ```bash
 uv sync --extra test
