@@ -20,6 +20,7 @@ from .captains_wheel import RELIC as CAPTAINS_WHEEL
 from .centennial_puzzle import RELIC as CENTENNIAL_PUZZLE
 from .coffee_dripper import RELIC as COFFEE_DRIPPER
 from .frozen_core import RELIC as FROZEN_CORE
+from .fusion_hammer import RELIC as FUSION_HAMMER
 from .gambling_chip import RELIC as GAMBLING_CHIP
 from .golden_idol import RELIC as GOLDEN_IDOL
 from .golden_eye import RELIC as GOLDEN_EYE
@@ -72,7 +73,7 @@ RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (AKABEKO, ANCHOR, BAG_OF_PREPARATION, BIRD_FACED_URN,
                                    BLACK_BLOOD, BLUE_CANDLE, BLOOD_VIAL,
                                    CRACKED_CORE, DEAD_BRANCH, DUALITY, DU_VU_DOLL, ECTOPLASM,
-                                   BURNING_BLOOD, CALIPERS, CAPTAINS_WHEEL, CENTENNIAL_PUZZLE, CHARONS_ASHES, FROZEN_CORE,
+                                   BURNING_BLOOD, CALIPERS, CAPTAINS_WHEEL, CENTENNIAL_PUZZLE, CHARONS_ASHES, FROZEN_CORE, FUSION_HAMMER,
                                    COFFEE_DRIPPER, GAMBLING_CHIP, GOLDEN_EYE, GOLDEN_IDOL, GREMLIN_HORN, HAPPY_FLOWER, HORN_CLEAT, HOLY_WATER,
                                    ICE_CREAM, INCENSE_BURNER, INK_BOTTLE,
                                    LANTERN, LOADED_DIE, MARK_OF_PAIN,
