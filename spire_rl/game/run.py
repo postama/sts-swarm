@@ -127,10 +127,19 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
     return result
 
 
-def rest_at_campfire(state: RunState) -> RunState:
-    """Resolve the board-game Rest action and owned relic bonuses."""
+def rest_at_campfire(state: RunState, *,
+                     remove_card_index: int | None = None) -> RunState:
+    """Resolve Rest, including an optional master-deck removal offer."""
     if any(relic.prevents_campfire_rest for relic in state.relics):
         raise ValueError("campfire Rest is disabled by an owned relic")
+    offers_removal = any(
+        effect.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
+        for relic in state.relics for triggered in relic.triggered_effects
+        if triggered.trigger == Trigger.CAMPFIRE_REST
+        for effect in triggered.effects
+    )
+    if remove_card_index is not None and not offers_removal:
+        raise ValueError("no card-removal offer is available at Rest")
     result = _resolve_run_effect(state, Effect(EffectType.HEAL, 3, Target.SELF))
     for relic in state.relics:
         for triggered in relic.triggered_effects:
@@ -138,7 +147,11 @@ def rest_at_campfire(state: RunState) -> RunState:
                 if triggered.probability != 1.0:
                     raise NotImplementedError("probabilistic Rest effect requires run RNG")
                 for effect in triggered.effects:
-                    result = _resolve_run_effect(result, effect)
+                    if effect.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL:
+                        if remove_card_index is not None:
+                            result = remove_deck_card(result, remove_card_index)
+                    else:
+                        result = _resolve_run_effect(result, effect)
     return result
 
 

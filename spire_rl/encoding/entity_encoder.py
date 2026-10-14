@@ -86,6 +86,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                        effect.type == EffectType.DEFEAT_ENEMY_IF_HP_AT_MOST)
                                    else int(Resource.PLAYER_MAX_HP)
                                    if effect.type == EffectType.SET_MAX_HP
+                                   else int(Resource.MASTER_DECK_CARDS)
+                                   if effect.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
                                    else int(Resource.ENERGY)
                                    if effect.type in (EffectType.GAIN_ENERGY,
                                                       EffectType.MULTIPLY_ENERGY,

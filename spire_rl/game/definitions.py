@@ -150,6 +150,7 @@ class EffectType(IntEnum):
     ESCAPE = 138
     SEARCH_DRAW_TO_PLAY_TWICE = 139
     REROLL_ENEMY_DIE = 140
+    OFFER_MASTER_DECK_CARD_REMOVAL = 141
 
 
 class Target(IntEnum):
@@ -385,6 +386,9 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("optional master-deck removal offers one card")
         if self.ignore_card_dexterity and (
                 self.type != EffectType.GAIN_BLOCK
                 or self.target not in (Target.SELF, Target.PLAYER,
