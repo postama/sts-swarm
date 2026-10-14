@@ -28,12 +28,16 @@ Board-game potions are passed to `new_game(potions=(...))` and consumed with
 `UsePotion(index)`. Combat still simulates one enemy; area targets retain their
 distinct definition so multiple-enemy execution can be added later.
 
-`spire_rl.game.run` handles a limited set of run transitions: acquiring cards,
-removing cards from the master deck, equipping relics, advancing regions,
-entering rooms, resting or Smithing at campfires, and carrying run resources
-into a combat. Rest and Smith require a campfire room and use its one action.
+`spire_rl.game.run` handles a limited set of run transitions: acquiring cards
+and potions, removing cards from the master deck, equipping relics, advancing
+regions, entering rooms, resting or Smithing at campfires, and carrying run
+resources into a combat. Rest and Smith require a campfire room and use its one
+action.
 It resolves supported effects such as Omamori, Parasite, Old Coin, Ssserpent
-Head, Regal Pillow, Peace Pipe, Coffee Dripper, Fusion Hammer, and Empty Cage.
+Head, Regal Pillow, Peace Pipe, Coffee Dripper, Fusion Hammer, Empty Cage,
+Molten Egg, Toxic Egg, and Sozu. Potion inventory defaults to three slots and
+can be configured for the [board game's reduced-limit modifier](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf); a full solo
+inventory can skip a gain or replace an owned potion.
 This is not yet a full map, reward, shop, or campfire simulation. The run
 transitions raise for effect types they cannot resolve.
 
