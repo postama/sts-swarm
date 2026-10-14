@@ -55,6 +55,7 @@ from .snecko_eye import RELIC as SNECKO_EYE
 from .self_forming_clay import RELIC as SELF_FORMING_CLAY
 from .shivs import RELIC as SHIVS
 from .strike_dummy import RELIC as STRIKE_DUMMY
+from .ssserpent_head import RELIC as SSSERPENT_HEAD
 from .stone_calendar import RELIC as STONE_CALENDAR
 from .sundial import RELIC as SUNDIAL
 from .the_abacus import RELIC as THE_ABACUS
@@ -76,7 +77,7 @@ RELICS: dict[str, RelicDefinition] = {
                                    NILRYS_CODEX, NINJA_SCROLL,
                                    ODDLY_SMOOTH_STONE, OLD_COIN, OMAMORI, ORICHALCUM, PEN_NIB,
                                    POCKETWATCH, RED_MASK, RED_SKULL, RING_OF_THE_SERPENT, RUNIC_PYRAMID, SNAKE_RING, SNECKO_EYE,
-                                   SELF_FORMING_CLAY, SHIVS, STRIKE_DUMMY,
+                                   SELF_FORMING_CLAY, SHIVS, SSSERPENT_HEAD, STRIKE_DUMMY,
                                    STONE_CALENDAR, SUNDIAL,
                                    THE_ABACUS, THE_BOOT, TOOLBOX, TUNGSTEN_ROD, VAJRA, WRIST_BLADE)
 }
