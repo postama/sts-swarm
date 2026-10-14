@@ -91,7 +91,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.SET_MAX_HP
                                    else int(Resource.MASTER_DECK_CARDS)
                                    if effect.type in (EffectType.OFFER_MASTER_DECK_CARD_REMOVAL,
-                                                      EffectType.REMOVE_MASTER_DECK_CARDS)
+                                                      EffectType.REMOVE_MASTER_DECK_CARDS,
+                                                      EffectType.UPGRADE_MASTER_DECK_CARDS)
                                    else int(Resource.ENERGY)
                                    if effect.type in (EffectType.GAIN_ENERGY,
                                                       EffectType.MULTIPLY_ENERGY,

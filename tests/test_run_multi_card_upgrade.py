@@ -1,0 +1,61 @@
+"""Equip effects can upgrade chosen physical master-deck cards."""
+
+import math
+
+import pytest
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (Effect, EffectType, RelicDefinition, Resource,
+                           Target, Trigger, TriggeredEffect, equip_relic,
+                           new_run)
+from spire_rl.game.content.board_game.cards import (CARDS, DEFEND_RED,
+                                                      PARASITE, STRIKE_RED)
+
+UPGRADE_THREE = RelicDefinition("test-upgrade-three", (
+    TriggeredEffect(Trigger.EQUIP, 1.0, (
+        Effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 3, Target.SELF),
+    )),
+), consumed_on_equip=True)
+
+
+def test_equip_upgrades_chosen_physical_cards_and_preserves_duplicates() -> None:
+    state = new_run((STRIKE_RED.key, STRIKE_RED.key, DEFEND_RED.key,
+                     PARASITE.key, DEFEND_RED.key), CARDS, player_hp=10)
+    upgraded = equip_relic(state, UPGRADE_THREE,
+                           upgrade_card_indices=(0, 1, 4))
+    assert upgraded.deck == (STRIKE_RED.upgrade.key, STRIKE_RED.upgrade.key,
+                             DEFEND_RED.key, PARASITE.key, DEFEND_RED.upgrade.key)
+    assert upgraded.cards[STRIKE_RED.upgrade.key] is STRIKE_RED.upgrade
+    assert upgraded.relics == ()
+    assert state.deck[0] == STRIKE_RED.key
+
+
+def test_auto_upgrade_when_at_most_three_cards_eligible() -> None:
+    state = new_run((STRIKE_RED.key, PARASITE.key, DEFEND_RED.key), CARDS,
+                    player_hp=10)
+    upgraded = equip_relic(state, UPGRADE_THREE)
+    assert upgraded.deck == (STRIKE_RED.upgrade.key, PARASITE.key,
+                             DEFEND_RED.upgrade.key)
+
+
+def test_upgrade_selection_rejects_duplicate_ineligible_and_wrong_count() -> None:
+    state = new_run((STRIKE_RED.key, STRIKE_RED.key, DEFEND_RED.key,
+                     PARASITE.key, DEFEND_RED.key), CARDS, player_hp=10)
+    for choice in (None, (0, 0, 1), (0, 1, 3), (0, 1)):
+        with pytest.raises(ValueError):
+            equip_relic(state, UPGRADE_THREE, upgrade_card_indices=choice)
+    assert state.relics == ()
+    with pytest.raises(ValueError, match="does not offer"):
+        equip_relic(state, RelicDefinition("plain", ()),
+                    upgrade_card_indices=(0, 1, 2))
+
+
+def test_upgrade_effect_encodes_deck_resource_and_count() -> None:
+    assert any(token.effect_type == EffectType.UPGRADE_MASTER_DECK_CARDS
+               and token.resource == Resource.MASTER_DECK_CARDS
+               and token.amount == math.log1p(3)
+               for token in mechanic_tokens(UPGRADE_THREE))
+    with pytest.raises(ValueError, match="master-deck upgrade"):
+        Effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 0, Target.SELF)
+    with pytest.raises(ValueError, match="master-deck upgrade"):
+        Effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 3, Target.ENEMY)

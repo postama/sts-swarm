@@ -153,6 +153,7 @@ class EffectType(IntEnum):
     OFFER_MASTER_DECK_CARD_REMOVAL = 141
     REMOVE_MASTER_DECK_CARDS = 142
     GAIN_RANDOM_POTIONS = 143
+    UPGRADE_MASTER_DECK_CARDS = 144
 
 
 class Target(IntEnum):
@@ -404,6 +405,9 @@ class Effect:
         if (self.type == EffectType.REMOVE_MASTER_DECK_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("master-deck removal needs a positive count and self target")
+        if (self.type == EffectType.UPGRADE_MASTER_DECK_CARDS
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("master-deck upgrade needs a positive count and self target")
         if self.ignore_card_dexterity and (
                 self.type != EffectType.GAIN_BLOCK
                 or self.target not in (Target.SELF, Target.PLAYER,

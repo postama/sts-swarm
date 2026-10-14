@@ -231,13 +231,44 @@ def _remove_chosen_deck_cards(state: RunState, count: int,
     return result
 
 
+def _upgrade_chosen_deck_cards(state: RunState, count: int,
+                               indices: tuple[int, ...] | None) -> RunState:
+    eligible = tuple(index for index, key in enumerate(state.deck)
+                     if state.cards[key].upgrade is not None)
+    upgrade_count = min(count, len(eligible))
+    if len(eligible) <= count:
+        chosen = eligible
+        if indices is not None and tuple(sorted(indices)) != chosen:
+            raise ValueError("all remaining upgradable cards must be upgraded")
+    else:
+        if indices is None or len(indices) != upgrade_count:
+            raise ValueError("choose the required number of cards to upgrade")
+        chosen = indices
+    if (len(set(chosen)) != len(chosen)
+            or any(index not in eligible for index in chosen)):
+        raise ValueError("upgrade choices must be distinct upgradable deck indices")
+    cards = state.cards.copy()
+    deck = list(state.deck)
+    for index in chosen:
+        upgraded = state.cards[state.deck[index]].upgrade
+        assert upgraded is not None
+        existing = cards.get(upgraded.key)
+        if existing is not None and existing != upgraded:
+            raise ValueError("upgraded card key already has a different definition")
+        cards[upgraded.key] = upgraded
+        deck[index] = upgraded.key
+    return replace(state, cards=cards, deck=tuple(deck))
+
+
 def equip_relic(state: RunState, relic: RelicDefinition, *,
-                remove_card_indices: tuple[int, ...] | None = None) -> RunState:
+                remove_card_indices: tuple[int, ...] | None = None,
+                upgrade_card_indices: tuple[int, ...] | None = None) -> RunState:
     if any(owned.key == relic.key for owned in state.relics):
         raise ValueError("relic is already equipped")
     result = replace(state, relics=state.relics + (relic,),
                      relic_charges=state.relic_charges + (relic.initial_charges,))
     used_removal_choice = False
+    used_upgrade_choice = False
     for triggered in relic.triggered_effects:
         if triggered.trigger == Trigger.EQUIP:
             if triggered.probability != 1.0:
@@ -249,10 +280,18 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
                     result = _remove_chosen_deck_cards(result, effect.amount,
                                                         remove_card_indices)
                     used_removal_choice = True
+                elif effect.type == EffectType.UPGRADE_MASTER_DECK_CARDS:
+                    if used_upgrade_choice:
+                        raise NotImplementedError("multiple equip upgrade choices")
+                    result = _upgrade_chosen_deck_cards(result, effect.amount,
+                                                         upgrade_card_indices)
+                    used_upgrade_choice = True
                 else:
                     result = _resolve_run_effect(result, effect)
     if remove_card_indices is not None and not used_removal_choice:
         raise ValueError("relic does not offer deck removal")
+    if upgrade_card_indices is not None and not used_upgrade_choice:
+        raise ValueError("relic does not offer deck upgrades")
     if relic.consumed_on_equip:
         result = replace(result, relics=result.relics[:-1],
                          relic_charges=result.relic_charges[:-1])
@@ -339,17 +378,10 @@ def smith_at_campfire(state: RunState, card_index: int) -> RunState:
         raise ValueError("campfire Smith is disabled by an owned relic")
     if not 0 <= card_index < len(state.deck):
         raise IndexError("master deck index out of range")
-    card = state.cards[state.deck[card_index]]
-    if card.upgrade is None:
+    if state.cards[state.deck[card_index]].upgrade is None:
         raise ValueError("chosen card cannot be upgraded")
-    upgraded = card.upgrade
-    existing = state.cards.get(upgraded.key)
-    if existing is not None and existing != upgraded:
-        raise ValueError("upgraded card key already has a different definition")
-    cards = state.cards.copy()
-    cards[upgraded.key] = upgraded
-    deck = state.deck[:card_index] + (upgraded.key,) + state.deck[card_index + 1:]
-    return replace(state, cards=cards, deck=deck, campfire_action_used=True)
+    return replace(_upgrade_chosen_deck_cards(state, 1, (card_index,)),
+                   campfire_action_used=True)
 
 
 def begin_combat(state: RunState, enemy: EnemyDefinition, *,
