@@ -156,6 +156,7 @@ class EffectType(IntEnum):
     UPGRADE_MASTER_DECK_CARDS = 144
     UPGRADE_FIRST_MASTER_DECK_CARD = 145
     ENSURE_MIN_ORB_SLOTS = 146
+    GAIN_RANDOM_CURSES = 147
 
 
 class Target(IntEnum):
@@ -408,6 +409,9 @@ class Effect:
         if (self.type == EffectType.GAIN_RANDOM_POTIONS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random potion gain requires a positive self-targeted count")
+        if (self.type == EffectType.GAIN_RANDOM_CURSES
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("random Curse gain requires a positive self-targeted count")
         if (self.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("optional master-deck removal offers one card")

@@ -93,7 +93,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type in (EffectType.OFFER_MASTER_DECK_CARD_REMOVAL,
                                                       EffectType.REMOVE_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_MASTER_DECK_CARDS,
-                                                      EffectType.UPGRADE_FIRST_MASTER_DECK_CARD)
+                                                      EffectType.UPGRADE_FIRST_MASTER_DECK_CARD,
+                                                      EffectType.GAIN_RANDOM_CURSES)
                                    else int(Resource.ORB_SLOTS)
                                    if effect.type in (EffectType.INCREASE_ORB_SLOTS,
                                                       EffectType.ENSURE_MIN_ORB_SLOTS)
@@ -228,7 +229,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                   else int(Trigger.ENEMY_TURN_END_AFTER_FIRST)
                                   if effect.type == EffectType.GAIN_RITUAL else 0),
                          card_tag=int(effect.required_card_tag or 0),
-                         card_kind=(int(effect.required_card_kind)
+                         card_kind=(int(CardKind.CURSE)
+                                    if effect.type == EffectType.GAIN_RANDOM_CURSES
+                                    else int(effect.required_card_kind)
                                     if effect.required_card_kind is not None
                                     else int(CardKind.SKILL)
                                     if effect.type in (EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL,

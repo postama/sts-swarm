@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 from .definitions import (CardDefinition, CardKind, CardTag, Effect, EffectType, EnemyDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunRegion,
                           Target, Trigger)
+from .curse_deck import draw_curse_keys, shuffled_curse_deck
 from .engine import new_game
 from .potion_deck import draw_potion_key, shuffled_potion_deck
 from .state import GameState
@@ -31,6 +32,8 @@ class RunState:
     potion_catalog: dict[str, PotionDefinition] | None = None
     pending_potion_rewards: tuple[PotionDefinition, ...] = ()
     orb_slots: int = 3
+    curse_deck: tuple[str, ...] = ()
+    curse_catalog: dict[str, CardDefinition] | None = None
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -43,8 +46,14 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             potion_seed: int = 0,
             potion_deck: tuple[str, ...] | None = None,
             potion_catalog: dict[str, PotionDefinition] | None = None,
-            orb_slots: int = 3) -> RunState:
+            orb_slots: int = 3,
+            curse_seed: int = 0,
+            curse_deck: tuple[str, ...] | None = None,
+            curse_catalog: dict[str, CardDefinition] | None = None) -> RunState:
     from .content.board_game.potions import POTIONS
+    from .content.board_game.cards import (CLUMSY, DECAY, DOUBT, INJURY,
+                                            PAIN, PARASITE, REGRET, SHAME,
+                                            WRITHE)
 
     if player_max_hp is None:
         player_max_hp = player_hp
@@ -61,6 +70,15 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         potion_deck = shuffled_potion_deck(potion_seed)
     if potion_catalog is None:
         potion_catalog = POTIONS
+    if curse_deck is None:
+        curse_deck = shuffled_curse_deck(curse_seed)
+    if curse_catalog is None:
+        curse_catalog = {card.key: card for card in
+                         (INJURY, CLUMSY, PARASITE, REGRET, WRITHE,
+                          DOUBT, PAIN, SHAME, DECAY)}
+    if any(key not in curse_catalog or curse_catalog[key].kind != CardKind.CURSE
+           for key in curse_deck):
+        raise ValueError("curse deck needs defined Curse cards")
     if not potion_deck or any(not isinstance(key, str) or not key for key in potion_deck):
         raise ValueError("potion deck must contain potion keys")
     if (len(relic_charges) != len(relics)
@@ -76,7 +94,9 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     relic_charges=tuple(relic_charges),
                     potion_capacity=potion_capacity,
                     potion_deck=tuple(potion_deck),
-                    potion_catalog=potion_catalog.copy(), orb_slots=orb_slots)
+                    potion_catalog=potion_catalog.copy(), orb_slots=orb_slots,
+                    curse_deck=tuple(curse_deck),
+                    curse_catalog=curse_catalog.copy())
 
 
 def _resolve_run_effect(state: RunState, effect: Effect) -> RunState:
@@ -94,6 +114,13 @@ def _resolve_run_effect(state: RunState, effect: Effect) -> RunState:
         return replace(state, gold=state.gold + effect.amount)
     if effect.type == EffectType.ENSURE_MIN_ORB_SLOTS:
         return replace(state, orb_slots=max(state.orb_slots, effect.amount))
+    if effect.type == EffectType.GAIN_RANDOM_CURSES:
+        drawn, remaining = draw_curse_keys(state.curse_deck, effect.amount)
+        result = replace(state, curse_deck=remaining)
+        assert result.curse_catalog is not None
+        for key in drawn:
+            result = obtain_card(result, result.curse_catalog[key])
+        return result
     raise NotImplementedError(f"unsupported run effect: {effect.type.name}")
 
 
