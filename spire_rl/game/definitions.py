@@ -244,6 +244,7 @@ class Trigger(IntEnum):
     EVENT_ROOM_ENTERED = 53
     CAMPFIRE_REST = 54
     CAMPFIRE_SMITH = 55
+    POTION_OBTAIN_ATTEMPT = 56
 
 
 class Resource(IntEnum):
@@ -295,6 +296,8 @@ class Resource(IntEnum):
     RUN_REGION = 46
     RUN_ROOM = 47
     RELIC_CHARGES = 48
+    OWNED_POTIONS = 49
+    POTION_CAPACITY = 50
 
 
 class CardTag(IntEnum):
@@ -1184,6 +1187,7 @@ class RelicDefinition:
     free_upgrade_in_late_elite: bool = False
     payment_requires_charge: bool = False
     consumed_when_charges_deplete: bool = False
+    prevents_potion_obtain: bool = False
 
     def __post_init__(self) -> None:
         if (self.initial_charges is not None

@@ -24,6 +24,7 @@ class RunState:
     current_room: RoomKind | None = None
     campfire_action_used: bool = False
     relic_charges: tuple[int | None, ...] = ()
+    potion_capacity: int = 3
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -31,12 +32,15 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             gold: int = 0, relics: tuple[RelicDefinition, ...] = (),
             potions: tuple[PotionDefinition, ...] = (),
             region: RunRegion = RunRegion.EXORDIUM,
-            relic_charges: tuple[int | None, ...] | None = None) -> RunState:
+            relic_charges: tuple[int | None, ...] | None = None,
+            potion_capacity: int = 3) -> RunState:
     if player_max_hp is None:
         player_max_hp = player_hp
     if (player_hp <= 0 or player_max_hp < player_hp or gold < 0
             or any(key not in cards for key in deck)
-            or not isinstance(region, RunRegion)):
+            or not isinstance(region, RunRegion)
+            or type(potion_capacity) is not int or potion_capacity <= 0
+            or len(potions) > potion_capacity):
         raise ValueError("invalid run resources or master deck")
     if relic_charges is None:
         relic_charges = tuple(relic.initial_charges for relic in relics)
@@ -50,7 +54,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         raise ValueError("relic charges must match owned relics")
     return RunState(tuple(deck), cards.copy(), player_hp, player_max_hp,
                     gold, tuple(relics), tuple(potions), region,
-                    relic_charges=tuple(relic_charges))
+                    relic_charges=tuple(relic_charges),
+                    potion_capacity=potion_capacity)
 
 
 def _resolve_run_effect(state: RunState, effect: Effect) -> RunState:
@@ -115,6 +120,24 @@ def obtain_card(state: RunState, card: CardDefinition) -> RunState:
         del charges[consumed_relic_index]
     return replace(state, deck=state.deck + (card.key,), cards=cards,
                    relics=relics, relic_charges=tuple(charges))
+
+
+def obtain_potion(state: RunState, potion: PotionDefinition, *,
+                  replace_index: int | None = None) -> RunState:
+    """Gain a potion, optionally replacing one when inventory is full."""
+    if any(relic.prevents_potion_obtain for relic in state.relics):
+        return state
+    if len(state.potions) < state.potion_capacity:
+        if replace_index is not None:
+            raise ValueError("replacement requires a full potion inventory")
+        return replace(state, potions=state.potions + (potion,))
+    if replace_index is None:
+        return state
+    if not 0 <= replace_index < len(state.potions):
+        raise IndexError("potion index out of range")
+    potions = (state.potions[:replace_index] + (potion,)
+               + state.potions[replace_index + 1:])
+    return replace(state, potions=potions)
 
 
 def _remove_chosen_deck_cards(state: RunState, count: int,
