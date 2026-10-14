@@ -145,6 +145,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.PLAYER_HP)
                                    if effect.type in (EffectType.SET_HP_LOSS_CAP,
                                                       EffectType.CLEAR_HP_LOSS_CAP,
+                                                      EffectType.LOSE_HP,
                                                       EffectType.HEAL_TO_HP,
                                                       EffectType.HEAL)
                                    else int(Resource.TURN_NUMBER)
@@ -663,6 +664,11 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
         tokens.append(MechanicToken(4, trigger=int(Trigger.SCRY_DISCARD), probability=1.0))
         for effect in card.on_scry_discard_effects:
             tokens.extend(_nested_effect_tokens(effect))
+    if card.on_master_deck_remove_effects:
+        tokens.append(MechanicToken(145, trigger=int(Trigger.MASTER_DECK_CARD_REMOVED),
+                                    resource=int(Resource.MASTER_DECK_CARDS)))
+        for effect in card.on_master_deck_remove_effects:
+            tokens.extend(_nested_effect_tokens(effect))
     if card.exhaust:
         tokens.append(MechanicToken(7))
     if not card.recoverable_from_exhaust:
@@ -895,7 +901,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(145, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(146, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

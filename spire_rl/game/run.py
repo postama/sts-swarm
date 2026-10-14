@@ -1,0 +1,84 @@
+"""Run-level transitions for the master deck, relic acquisition, and resources."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+
+from .definitions import (CardDefinition, Effect, EffectType, EnemyDefinition,
+                          PotionDefinition, RelicDefinition, Target, Trigger)
+from .engine import new_game
+from .state import GameState
+
+
+@dataclass(frozen=True, slots=True)
+class RunState:
+    deck: tuple[str, ...]
+    cards: dict[str, CardDefinition]
+    player_hp: int
+    player_max_hp: int
+    gold: int = 0
+    relics: tuple[RelicDefinition, ...] = ()
+    potions: tuple[PotionDefinition, ...] = ()
+
+
+def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
+            player_hp: int, player_max_hp: int | None = None,
+            gold: int = 0, relics: tuple[RelicDefinition, ...] = (),
+            potions: tuple[PotionDefinition, ...] = ()) -> RunState:
+    if player_max_hp is None:
+        player_max_hp = player_hp
+    if (player_hp <= 0 or player_max_hp < player_hp or gold < 0
+            or any(key not in cards for key in deck)):
+        raise ValueError("invalid run resources or master deck")
+    return RunState(tuple(deck), cards.copy(), player_hp, player_max_hp,
+                    gold, tuple(relics), tuple(potions))
+
+
+def _resolve_run_effect(state: RunState, effect: Effect) -> RunState:
+    if effect.target != Target.SELF:
+        raise NotImplementedError("run effect must target the player")
+    if effect.type == EffectType.LOSE_HP:
+        return replace(state, player_hp=max(0, state.player_hp - effect.amount))
+    if effect.type == EffectType.HEAL:
+        return replace(state, player_hp=min(state.player_max_hp,
+                                            state.player_hp + effect.amount))
+    if effect.type == EffectType.SET_MAX_HP:
+        return replace(state, player_max_hp=effect.amount,
+                       player_hp=min(state.player_hp, effect.amount))
+    if effect.type == EffectType.GAIN_GOLD:
+        return replace(state, gold=state.gold + effect.amount)
+    raise NotImplementedError(f"unsupported run effect: {effect.type.name}")
+
+
+def remove_deck_card(state: RunState, index: int) -> RunState:
+    """Remove one physical card from the master deck and resolve its loss effect."""
+    if not 0 <= index < len(state.deck):
+        raise IndexError("master deck index out of range")
+    key = state.deck[index]
+    result = replace(state, deck=state.deck[:index] + state.deck[index + 1:])
+    for effect in state.cards[key].on_master_deck_remove_effects:
+        result = _resolve_run_effect(result, effect)
+    return result
+
+
+def equip_relic(state: RunState, relic: RelicDefinition) -> RunState:
+    if any(owned.key == relic.key for owned in state.relics):
+        raise ValueError("relic is already equipped")
+    result = replace(state, relics=state.relics + (relic,))
+    for triggered in relic.triggered_effects:
+        if triggered.trigger == Trigger.EQUIP:
+            if triggered.probability != 1.0:
+                raise NotImplementedError("probabilistic equip effect requires run RNG")
+            for effect in triggered.effects:
+                result = _resolve_run_effect(result, effect)
+    return result
+
+
+def begin_combat(state: RunState, enemy: EnemyDefinition, *,
+                 seed: int = 0) -> GameState:
+    if state.player_hp <= 0:
+        raise ValueError("a defeated player cannot start combat")
+    return new_game(seed=seed, deck=state.deck, cards=state.cards,
+                    relics=state.relics, player_hp=state.player_hp,
+                    player_max_hp=state.player_max_hp, player_gold=state.gold,
+                    potions=state.potions, enemy=enemy)

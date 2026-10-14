@@ -237,6 +237,7 @@ class Trigger(IntEnum):
     ENEMY_ESCAPE = 48
     ENEMY_NORMAL_DAMAGE_RECEIVED = 49
     ENEMY_NONLETHAL_NORMAL_HP_LOST = 50
+    MASTER_DECK_CARD_REMOVED = 51
 
 
 class Resource(IntEnum):
@@ -283,6 +284,7 @@ class Resource(IntEnum):
     ENEMY_BLOCK = 41
     CARD_PLAYS_REMAINING = 42
     ENEMY_PHASE = 43
+    MASTER_DECK_CARDS = 44
 
 
 class CardTag(IntEnum):
@@ -1049,6 +1051,7 @@ class CardDefinition:
     recoverable_from_exhaust: bool = True
     cost_reduction_per_power_played: int = 0
     option_damage_uses_attack_modifiers: bool = False
+    on_master_deck_remove_effects: tuple[Effect, ...] = ()
 
     def __post_init__(self) -> None:
         if self.option_damage_uses_attack_modifiers and (
