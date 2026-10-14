@@ -240,6 +240,7 @@ class Trigger(IntEnum):
     MASTER_DECK_CARD_REMOVED = 51
     CARD_OBTAIN_ATTEMPT = 52
     EVENT_ROOM_ENTERED = 53
+    CAMPFIRE_REST = 54
 
 
 class Resource(IntEnum):

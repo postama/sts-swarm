@@ -127,6 +127,19 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
     return result
 
 
+def rest_at_campfire(state: RunState) -> RunState:
+    """Resolve the board-game Rest action and owned relic bonuses."""
+    result = _resolve_run_effect(state, Effect(EffectType.HEAL, 3, Target.SELF))
+    for relic in state.relics:
+        for triggered in relic.triggered_effects:
+            if triggered.trigger == Trigger.CAMPFIRE_REST:
+                if triggered.probability != 1.0:
+                    raise NotImplementedError("probabilistic Rest effect requires run RNG")
+                for effect in triggered.effects:
+                    result = _resolve_run_effect(result, effect)
+    return result
+
+
 def begin_combat(state: RunState, enemy: EnemyDefinition, *,
                  seed: int = 0) -> GameState:
     if state.player_hp <= 0:
