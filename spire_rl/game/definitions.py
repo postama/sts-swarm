@@ -155,6 +155,7 @@ class EffectType(IntEnum):
     GAIN_RANDOM_POTIONS = 143
     UPGRADE_MASTER_DECK_CARDS = 144
     UPGRADE_FIRST_MASTER_DECK_CARD = 145
+    ENSURE_MIN_ORB_SLOTS = 146
 
 
 class Target(IntEnum):
@@ -303,6 +304,7 @@ class Resource(IntEnum):
     RELIC_CHARGES = 48
     OWNED_POTIONS = 49
     POTION_CAPACITY = 50
+    ORB_SLOTS = 51
 
 
 class CardTag(IntEnum):
@@ -400,6 +402,9 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.type == EffectType.ENSURE_MIN_ORB_SLOTS
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("minimum Orb slots require a positive self target")
         if (self.type == EffectType.GAIN_RANDOM_POTIONS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random potion gain requires a positive self-targeted count")

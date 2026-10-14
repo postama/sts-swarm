@@ -30,6 +30,7 @@ class RunState:
     pending_potions: tuple[PotionDefinition, ...] = ()
     potion_catalog: dict[str, PotionDefinition] | None = None
     pending_potion_rewards: tuple[PotionDefinition, ...] = ()
+    orb_slots: int = 3
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -41,7 +42,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             potion_capacity: int = 3,
             potion_seed: int = 0,
             potion_deck: tuple[str, ...] | None = None,
-            potion_catalog: dict[str, PotionDefinition] | None = None) -> RunState:
+            potion_catalog: dict[str, PotionDefinition] | None = None,
+            orb_slots: int = 3) -> RunState:
     from .content.board_game.potions import POTIONS
 
     if player_max_hp is None:
@@ -50,7 +52,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             or any(key not in cards for key in deck)
             or not isinstance(region, RunRegion)
             or type(potion_capacity) is not int or potion_capacity <= 0
-            or len(potions) > potion_capacity):
+            or len(potions) > potion_capacity
+            or type(orb_slots) is not int or orb_slots < 0):
         raise ValueError("invalid run resources or master deck")
     if relic_charges is None:
         relic_charges = tuple(relic.initial_charges for relic in relics)
@@ -73,7 +76,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     relic_charges=tuple(relic_charges),
                     potion_capacity=potion_capacity,
                     potion_deck=tuple(potion_deck),
-                    potion_catalog=potion_catalog.copy())
+                    potion_catalog=potion_catalog.copy(), orb_slots=orb_slots)
 
 
 def _resolve_run_effect(state: RunState, effect: Effect) -> RunState:
@@ -89,6 +92,8 @@ def _resolve_run_effect(state: RunState, effect: Effect) -> RunState:
                        player_hp=min(state.player_hp, effect.amount))
     if effect.type == EffectType.GAIN_GOLD:
         return replace(state, gold=state.gold + effect.amount)
+    if effect.type == EffectType.ENSURE_MIN_ORB_SLOTS:
+        return replace(state, orb_slots=max(state.orb_slots, effect.amount))
     raise NotImplementedError(f"unsupported run effect: {effect.type.name}")
 
 
@@ -471,7 +476,8 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
                     potions=state.potions, enemy=enemy,
                     potion_capacity=state.potion_capacity,
                     potion_deck=state.potion_deck,
-                    potion_catalog=state.potion_catalog)
+                    potion_catalog=state.potion_catalog,
+                    orb_slots=state.orb_slots)
 
 
 def finish_combat(state: RunState, combat: GameState) -> RunState:

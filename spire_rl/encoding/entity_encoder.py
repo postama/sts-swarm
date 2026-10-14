@@ -94,6 +94,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.REMOVE_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_FIRST_MASTER_DECK_CARD)
+                                   else int(Resource.ORB_SLOTS)
+                                   if effect.type in (EffectType.INCREASE_ORB_SLOTS,
+                                                      EffectType.ENSURE_MIN_ORB_SLOTS)
                                    else int(Resource.ENERGY)
                                    if effect.type in (EffectType.GAIN_ENERGY,
                                                       EffectType.MULTIPLY_ENERGY,

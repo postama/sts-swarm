@@ -650,6 +650,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.orbs.append(effect.orb)
     elif effect.type == EffectType.INCREASE_ORB_SLOTS and effect.target == Target.SELF:
         state.orb_slots += effect.amount
+    elif effect.type == EffectType.ENSURE_MIN_ORB_SLOTS and effect.target == Target.SELF:
+        state.orb_slots = max(state.orb_slots, effect.amount)
     elif effect.type == EffectType.EVOKE_ORB and effect.target == Target.CHOSEN_ORB:
         if orb_index is not None and effect.amount > 0:
             orb = state.orbs.pop(orb_index)
