@@ -889,6 +889,11 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                                         resource=int(Resource.ENEMY_PHASE)))
             for effect in entity.on_first_defeat_effects:
                 tokens.extend(_nested_effect_tokens(effect))
+        if entity.on_first_hp_loss_move is not None:
+            tokens.append(MechanicToken(161, trigger=int(Trigger.ENEMY_HP_LOST),
+                                        resource=int(Resource.ENEMY_PHASE)))
+            for effect in entity.on_first_hp_loss_move.effects:
+                tokens.extend(_nested_effect_tokens(effect))
         if entity.prebattle_effects:
             tokens.append(MechanicToken(4, trigger=int(Trigger.PRE_BATTLE), probability=1.0))
             for effect in entity.prebattle_effects:

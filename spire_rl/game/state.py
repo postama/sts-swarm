@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 
 from .actions import PlayCard, ReplayCard
-from .definitions import CardDefinition, CardTag, Effect, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Stance
+from .definitions import CardDefinition, CardTag, Effect, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, ScriptedEnemyMove, Stance
 from .rng import RNG
 
 
@@ -152,6 +152,7 @@ class GameState:
     pending_draw_double_play: bool = False
     purged_queued_cards: set[str] = field(default_factory=set)
     enemy_power_turn_ends_remaining: dict[str, int] = field(default_factory=dict)
+    enemy_override_move: ScriptedEnemyMove | None = None
     potion_capacity: int = 3
     potion_deck: tuple[str, ...] = ()
     pending_potions: list[PotionDefinition] = field(default_factory=list)
@@ -278,6 +279,7 @@ class GameState:
             self.pending_draw_double_play,
             self.purged_queued_cards.copy(),
             self.enemy_power_turn_ends_remaining.copy(),
+            self.enemy_override_move,
             self.potion_capacity,
             self.potion_deck,
             self.pending_potions.copy(),

@@ -387,6 +387,20 @@ def _recover_enemy_from_first_defeat(state: GameState) -> None:
         _resolve(state, effect)
 
 
+def _react_to_first_enemy_hp_loss(state: GameState) -> None:
+    enemy = state.enemy_definition
+    if (enemy is None or enemy.on_first_hp_loss_move is None
+            or state.enemy_turns_taken != 0 or state.enemy_hp <= 0
+            or state.enemy_override_move is not None):
+        return
+    state.enemy_override_move = enemy.on_first_hp_loss_move
+    state.enemy_attack = sum(
+        effect.amount + state.enemy_strength
+        for effect in enemy.on_first_hp_loss_move.effects
+        if effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
+    )
+
+
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
              was_retained_last_turn: bool = False,
@@ -549,6 +563,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.enemy_hp = max(0, state.enemy_hp - lost_hp)
         actual_hp_lost = enemy_hp_before - state.enemy_hp
         if actual_hp_lost:
+            _react_to_first_enemy_hp_loss(state)
             _trigger(state, Trigger.ENEMY_HP_LOST, trigger_amount=actual_hp_lost)
             if effect.damage_kind == DamageKind.NORMAL and state.enemy_hp > 0:
                 _trigger(state, Trigger.ENEMY_NONLETHAL_NORMAL_HP_LOST,
@@ -1205,6 +1220,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         hp_before_poison = state.enemy_hp
         state.enemy_hp = max(0, state.enemy_hp - state.enemy_poison)
         if hp_before_poison > state.enemy_hp:
+            _react_to_first_enemy_hp_loss(state)
             _trigger(state, Trigger.ENEMY_HP_LOST,
                      trigger_amount=hp_before_poison - state.enemy_hp)
         _recover_enemy_from_first_defeat(state)
@@ -1552,6 +1568,8 @@ def _draw(state: GameState, count: int) -> tuple[str, ...]:
 
 
 def _current_enemy_move(state: GameState):
+    if state.enemy_override_move is not None:
+        return state.enemy_override_move
     enemy = state.enemy_definition
     if enemy is None or state.enemy_move_index is None:
         return None
@@ -1578,6 +1596,7 @@ def _enemy_intended_hit_count(state: GameState) -> int:
 
 
 def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
+    state.enemy_override_move = None
     state.enemy_roll = roll
     enemy = state.enemy_definition
     if enemy is None or not (enemy.moves or enemy.scripted_moves):

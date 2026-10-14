@@ -1334,6 +1334,7 @@ class EnemyDefinition:
     scripted_moves: tuple[ScriptedEnemyMove, ...] = ()
     scripted_loop_start: int | None = None
     on_first_defeat_effects: tuple[Effect, ...] = ()
+    on_first_hp_loss_move: ScriptedEnemyMove | None = None
 
     def __post_init__(self) -> None:
         if self.hp <= 0 or self.attack < 0:
@@ -1350,6 +1351,8 @@ class EnemyDefinition:
                 or self.on_first_defeat_effects[0].target != Target.ENEMY
                 or self.on_first_defeat_effects[0].amount <= 0):
             raise ValueError("first-defeat effects must begin with enemy healing")
+        if self.on_first_hp_loss_move is not None and not self.scripted_moves:
+            raise ValueError("first HP-loss move requires scripted enemy moves")
 
 
 @dataclass(frozen=True, slots=True)
