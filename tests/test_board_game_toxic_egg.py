@@ -13,13 +13,17 @@ def test_toxic_egg_upgrades_skills_for_three_uses_only():
     state = new_run((), CARDS, player_hp=10, relics=(TOXIC_EGG,))
     attack = obtain_card(state, STRIKE_RED)
     assert (attack.deck[-1], attack.relic_charges) == (STRIKE_RED.key, (3,))
-    for charge in (2, 1, 0):
+    for charge in (2, 1):
         attack = obtain_card(attack, DEFEND_RED)
         assert (attack.deck[-1], attack.relic_charges) == (
             DEFEND_RED.upgrade.key, (charge,))
-    spent = obtain_card(attack, DEFEND_RED)
-    assert (spent.deck[-1], spent.relic_charges) == (DEFEND_RED.key, (0,))
-    with pytest.raises(ValueError, match="spent"):
+    assert pay_relic(attack, 0).relics == ()
+    depleted = obtain_card(attack, DEFEND_RED)
+    assert (depleted.deck[-1], depleted.relic_charges, depleted.relics) == (
+        DEFEND_RED.upgrade.key, (), ())
+    spent = obtain_card(depleted, DEFEND_RED)
+    assert spent.deck[-1] == DEFEND_RED.key
+    with pytest.raises(IndexError):
         pay_relic(spent, 0)
 
 
@@ -41,3 +45,5 @@ def test_toxic_egg_model_input_has_kind_charges_and_exception():
                and token.trigger == Trigger.CARD_OBTAIN_ATTEMPT for token in tokens)
     assert any(token.kind == 156 and token.room_kind == RoomKind.ELITE
                and token.resource == Resource.RUN_REGION for token in tokens)
+    assert any(token.kind == 158 and token.resource == Resource.OWNED_RELICS
+               for token in tokens)
