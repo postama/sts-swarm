@@ -13,13 +13,17 @@ def test_molten_egg_upgrades_attacks_for_three_uses_only():
     state = new_run((), CARDS, player_hp=10, relics=(MOLTEN_EGG,))
     skill = obtain_card(state, DEFEND_RED)
     assert (skill.deck[-1], skill.relic_charges) == (DEFEND_RED.key, (3,))
-    for charge in (2, 1, 0):
+    for charge in (2, 1):
         skill = obtain_card(skill, STRIKE_RED)
         assert (skill.deck[-1], skill.relic_charges) == (
             STRIKE_RED.upgrade.key, (charge,))
-    spent = obtain_card(skill, STRIKE_RED)
-    assert (spent.deck[-1], spent.relic_charges) == (STRIKE_RED.key, (0,))
-    with pytest.raises(ValueError, match="spent"):
+    assert pay_relic(skill, 0).relics == ()
+    depleted = obtain_card(skill, STRIKE_RED)
+    assert (depleted.deck[-1], depleted.relic_charges, depleted.relics) == (
+        STRIKE_RED.upgrade.key, (), ())
+    spent = obtain_card(depleted, STRIKE_RED)
+    assert spent.deck[-1] == STRIKE_RED.key
+    with pytest.raises(IndexError):
         pay_relic(spent, 0)
 
 
@@ -41,3 +45,5 @@ def test_molten_egg_model_input_has_kind_charges_and_exception():
                and token.trigger == Trigger.CARD_OBTAIN_ATTEMPT for token in tokens)
     assert any(token.kind == 156 and token.room_kind == RoomKind.ELITE
                and token.resource == Resource.RUN_REGION for token in tokens)
+    assert any(token.kind == 158 and token.resource == Resource.OWNED_RELICS
+               for token in tokens)
