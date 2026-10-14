@@ -102,6 +102,16 @@ class UsePotion:
 
 
 @dataclass(frozen=True, slots=True)
+class DiscardPotion:
+    potion_index: int
+
+
+@dataclass(frozen=True, slots=True)
+class ClaimPendingPotion:
+    pending_index: int
+
+
+@dataclass(frozen=True, slots=True)
 class UseRelic:
     relic_index: int
     hand_indices: tuple[int, ...] = ()
@@ -162,6 +172,7 @@ Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDraw
           ContinueAutoplay | ResolvePendingEndTurn |
           ChooseExhaustCard | ChooseCardOption |
           ChooseRetainCards |
-          UsePotion | UseRelic | UsePower | UseShiv | UseMiracle |
+          UsePotion | DiscardPotion | ClaimPendingPotion |
+          UseRelic | UsePower | UseShiv | UseMiracle |
           DiscardExcessShiv | EndTurn | LockDieRoll |
           SelectDieRoll | CopyDieAbility | DeclineDieCopy | DeclineTwoDieCopy)

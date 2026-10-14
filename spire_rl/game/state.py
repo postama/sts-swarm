@@ -154,6 +154,8 @@ class GameState:
     enemy_power_turn_ends_remaining: dict[str, int] = field(default_factory=dict)
     potion_capacity: int = 3
     potion_deck: tuple[str, ...] = ()
+    pending_potions: list[PotionDefinition] = field(default_factory=list)
+    potion_catalog: dict[str, PotionDefinition] = field(default_factory=dict, repr=False)
 
     @property
     def terminal(self) -> bool:
@@ -278,4 +280,6 @@ class GameState:
             self.enemy_power_turn_ends_remaining.copy(),
             self.potion_capacity,
             self.potion_deck,
+            self.pending_potions.copy(),
+            self.potion_catalog.copy(),
         )

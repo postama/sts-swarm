@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, permutations, product
 
-from .actions import (Action, ChooseAutoplayOrder, ChooseCardOption, ChooseDrawPileCards, ChooseDrawPileCardToPlayTwice, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv,
+from .actions import (Action, ClaimPendingPotion, ChooseAutoplayOrder, ChooseCardOption, ChooseDrawPileCards, ChooseDrawPileCardToPlayTwice, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv, DiscardPotion,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, PlayQueuedCard, PutHandCardOnDrawTop, ReplayCard, ResolvePendingEndTurn, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
@@ -397,7 +397,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              snapshot_amount: int | None = None,
              fixed_damage: int | None = None,
              hand_was_nonempty_before_effects: bool | None = None,
-             previous_effect_killed_enemy: bool = False) -> bool | None:
+             previous_effect_killed_enemy: bool = False,
+             potion_draw_pending: bool = False) -> bool | None:
     if state.shivs < effect.min_shivs:
         return
     if effect.requires_stance is not None and state.stance != effect.requires_stance:
@@ -830,6 +831,17 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.player_gold += effect.amount
     elif effect.type == EffectType.PREVENT_GOLD_GAIN and effect.target == Target.SELF:
         state.prevent_gold_gain = True
+    elif effect.type == EffectType.GAIN_RANDOM_POTIONS and effect.target == Target.SELF:
+        if not any(relic.prevents_potion_obtain for relic in state.relics):
+            from .potion_deck import draw_potion_key
+
+            for _ in range(effect.amount):
+                key, state.potion_deck = draw_potion_key(state.potion_deck)
+                potion = state.potion_catalog[key]
+                if potion_draw_pending or len(state.potions) >= state.potion_capacity:
+                    state.pending_potions.append(potion)
+                else:
+                    state.potions.append(potion)
     elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
         _gain_energy(state, effect.amount +
                      effect.per_hand_discard * state.last_hand_discard_count)
@@ -1670,8 +1682,10 @@ def new_game(
     player_gold: int = 0,
     potion_capacity: int = 3,
     potion_deck: tuple[str, ...] | None = None,
+    potion_catalog: dict[str, PotionDefinition] | None = None,
 ) -> GameState:
     from .potion_deck import shuffled_potion_deck
+    from .content.board_game.potions import POTIONS
 
     if enemy is not None:
         enemy_hp, enemy_attack = enemy.hp, enemy.attack
@@ -1690,13 +1704,16 @@ def new_game(
         potion_deck = shuffled_potion_deck(seed)
     if not potion_deck or any(not isinstance(key, str) or not key for key in potion_deck):
         raise ValueError("potion deck must contain potion keys")
+    if potion_catalog is None:
+        potion_catalog = POTIONS
     state = GameState(player_hp, player_max_hp, enemy_hp, enemy_hp, enemy_attack,
                       max_energy, max_energy, 0, 0, [], list(deck), [],
                       definitions, relics, enemy, RNG(seed), hand_size,
                       potions=list(potions), orb_slots=orb_slots,
                       relic_uses=[0] * len(relics),
                       relic_uses_this_turn=[0] * len(relics), player_gold=player_gold,
-                      potion_capacity=potion_capacity, potion_deck=tuple(potion_deck))
+                      potion_capacity=potion_capacity, potion_deck=tuple(potion_deck),
+                      potion_catalog=potion_catalog.copy())
     if enemy is not None:
         for effect in enemy.prebattle_effects:
             _resolve(state, effect)
@@ -1737,6 +1754,21 @@ def _queued_card_playable(state: GameState, card: CardDefinition) -> bool:
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
+    if state.pending_potions:
+        claims = (tuple(ClaimPendingPotion(index)
+                        for index in range(len(state.pending_potions)))
+                  if len(state.potions) < state.potion_capacity else ())
+        discards = tuple(DiscardPotion(index) for index in range(len(state.potions)))
+        uses = tuple(UsePotion(index, indices, discard_index, discard_indices)
+                     for index, potion in enumerate(state.potions)
+                     if potion.effects and not any(effect.type == EffectType.SELECT_DIE_ROLL
+                                                   for effect in potion.effects)
+                     for indices in _hand_choices(potion.effects, len(state.hand))
+                     for discard_index in _discard_choices(potion.effects,
+                                                           len(state.discard_pile))
+                     for discard_indices in _multi_discard_choices(potion.effects,
+                                                                   len(state.discard_pile)))
+        return claims + discards + uses
     if state.pending_card_options:
         return tuple(ChooseCardOption(index)
                      for index in range(len(state.pending_card_options)))
@@ -2625,11 +2657,17 @@ def step(state: GameState, action: Action) -> GameState:
         result.pending_end_turn_orb_choices = ()
         _resolve_end_turn_events(result, choices)
     elif isinstance(action, UsePotion):
+        had_full_inventory = len(result.potions) >= result.potion_capacity
         potion = result.potions.pop(action.potion_index)
         for effect in potion.effects:
             _resolve(result, effect, chosen_hand_indices=action.hand_indices,
                      chosen_discard_index=action.discard_index,
-                     chosen_discard_indices=action.discard_indices)
+                     chosen_discard_indices=action.discard_indices,
+                     potion_draw_pending=had_full_inventory)
+    elif isinstance(action, DiscardPotion):
+        result.potions.pop(action.potion_index)
+    elif isinstance(action, ClaimPendingPotion):
+        result.potions.append(result.pending_potions.pop(action.pending_index))
     elif isinstance(action, UseRelic):
         relic = result.relics[action.relic_index]
         if relic.active_effects[0].type not in (EffectType.ADJUST_DIE_UP,
