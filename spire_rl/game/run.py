@@ -8,7 +8,7 @@ from .definitions import (CardDefinition, Effect, EffectType, EnemyDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunRegion,
                           Target, Trigger)
 from .engine import new_game
-from .potion_deck import shuffled_potion_deck
+from .potion_deck import draw_potion_key, shuffled_potion_deck
 from .state import GameState
 
 
@@ -27,6 +27,8 @@ class RunState:
     relic_charges: tuple[int | None, ...] = ()
     potion_capacity: int = 3
     potion_deck: tuple[str, ...] = ()
+    pending_potions: tuple[PotionDefinition, ...] = ()
+    potion_catalog: dict[str, PotionDefinition] | None = None
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -37,7 +39,10 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             relic_charges: tuple[int | None, ...] | None = None,
             potion_capacity: int = 3,
             potion_seed: int = 0,
-            potion_deck: tuple[str, ...] | None = None) -> RunState:
+            potion_deck: tuple[str, ...] | None = None,
+            potion_catalog: dict[str, PotionDefinition] | None = None) -> RunState:
+    from .content.board_game.potions import POTIONS
+
     if player_max_hp is None:
         player_max_hp = player_hp
     if (player_hp <= 0 or player_max_hp < player_hp or gold < 0
@@ -50,6 +55,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         relic_charges = tuple(relic.initial_charges for relic in relics)
     if potion_deck is None:
         potion_deck = shuffled_potion_deck(potion_seed)
+    if potion_catalog is None:
+        potion_catalog = POTIONS
     if not potion_deck or any(not isinstance(key, str) or not key for key in potion_deck):
         raise ValueError("potion deck must contain potion keys")
     if (len(relic_charges) != len(relics)
@@ -64,7 +71,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     gold, tuple(relics), tuple(potions), region,
                     relic_charges=tuple(relic_charges),
                     potion_capacity=potion_capacity,
-                    potion_deck=tuple(potion_deck))
+                    potion_deck=tuple(potion_deck),
+                    potion_catalog=potion_catalog.copy())
 
 
 def _resolve_run_effect(state: RunState, effect: Effect) -> RunState:
@@ -147,6 +155,55 @@ def obtain_potion(state: RunState, potion: PotionDefinition, *,
     potions = (state.potions[:replace_index] + (potion,)
                + state.potions[replace_index + 1:])
     return replace(state, potions=potions)
+
+
+def use_run_potion(state: RunState, potion_index: int) -> RunState:
+    """Use an out-of-combat potion with run-supported effects."""
+    if not 0 <= potion_index < len(state.potions):
+        raise IndexError("potion index out of range")
+    potion = state.potions[potion_index]
+    if not potion.effects or any(effect.type not in
+                                 (EffectType.HEAL, EffectType.GAIN_RANDOM_POTIONS)
+                                 for effect in potion.effects):
+        raise ValueError("potion cannot be used outside combat")
+    was_full = len(state.potions) == state.potion_capacity
+    result = replace(state, potions=state.potions[:potion_index]
+                     + state.potions[potion_index + 1:])
+    for effect in potion.effects:
+        if effect.target != Target.SELF:
+            raise ValueError("run potion effect must target self")
+        if effect.type == EffectType.HEAL:
+            result = _resolve_run_effect(result, effect)
+        elif not any(relic.prevents_potion_obtain for relic in result.relics):
+            for _ in range(effect.amount):
+                key, deck = draw_potion_key(result.potion_deck)
+                assert result.potion_catalog is not None
+                drawn = result.potion_catalog[key]
+                if was_full or len(result.potions) >= result.potion_capacity:
+                    result = replace(result, potion_deck=deck,
+                                     pending_potions=result.pending_potions + (drawn,))
+                else:
+                    result = replace(result, potion_deck=deck,
+                                     potions=result.potions + (drawn,))
+    return result
+
+
+def discard_run_potion(state: RunState, potion_index: int) -> RunState:
+    if not 0 <= potion_index < len(state.potions):
+        raise IndexError("potion index out of range")
+    return replace(state, potions=state.potions[:potion_index]
+                   + state.potions[potion_index + 1:])
+
+
+def claim_run_pending_potion(state: RunState, pending_index: int) -> RunState:
+    if not 0 <= pending_index < len(state.pending_potions):
+        raise IndexError("pending potion index out of range")
+    if len(state.potions) >= state.potion_capacity:
+        raise ValueError("open a potion slot before claiming a pending potion")
+    potion = state.pending_potions[pending_index]
+    return replace(state, potions=state.potions + (potion,),
+                   pending_potions=state.pending_potions[:pending_index]
+                   + state.pending_potions[pending_index + 1:])
 
 
 def _remove_chosen_deck_cards(state: RunState, count: int,
@@ -299,9 +356,12 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
                  seed: int = 0) -> GameState:
     if state.player_hp <= 0:
         raise ValueError("a defeated player cannot start combat")
+    if state.pending_potions:
+        raise ValueError("resolve pending potions before starting combat")
     return new_game(seed=seed, deck=state.deck, cards=state.cards,
                     relics=state.relics, player_hp=state.player_hp,
                     player_max_hp=state.player_max_hp, player_gold=state.gold,
                     potions=state.potions, enemy=enemy,
                     potion_capacity=state.potion_capacity,
-                    potion_deck=state.potion_deck)
+                    potion_deck=state.potion_deck,
+                    potion_catalog=state.potion_catalog)
