@@ -155,6 +155,25 @@ def rest_at_campfire(state: RunState, *,
     return result
 
 
+def smith_at_campfire(state: RunState, card_index: int) -> RunState:
+    """Upgrade one chosen master-deck card at a campfire."""
+    if any(relic.prevents_campfire_smith for relic in state.relics):
+        raise ValueError("campfire Smith is disabled by an owned relic")
+    if not 0 <= card_index < len(state.deck):
+        raise IndexError("master deck index out of range")
+    card = state.cards[state.deck[card_index]]
+    if card.upgrade is None:
+        raise ValueError("chosen card cannot be upgraded")
+    upgraded = card.upgrade
+    existing = state.cards.get(upgraded.key)
+    if existing is not None and existing != upgraded:
+        raise ValueError("upgraded card key already has a different definition")
+    cards = state.cards.copy()
+    cards[upgraded.key] = upgraded
+    deck = state.deck[:card_index] + (upgraded.key,) + state.deck[card_index + 1:]
+    return replace(state, cards=cards, deck=deck)
+
+
 def begin_combat(state: RunState, enemy: EnemyDefinition, *,
                  seed: int = 0) -> GameState:
     if state.player_hp <= 0:

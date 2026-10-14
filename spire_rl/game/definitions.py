@@ -242,6 +242,7 @@ class Trigger(IntEnum):
     CARD_OBTAIN_ATTEMPT = 52
     EVENT_ROOM_ENTERED = 53
     CAMPFIRE_REST = 54
+    CAMPFIRE_SMITH = 55
 
 
 class Resource(IntEnum):
@@ -1168,6 +1169,7 @@ class RelicDefinition:
     usable_as_payment: bool | None = None
     prevent_card_obtain_kinds: tuple[CardKind, ...] = ()
     prevents_campfire_rest: bool = False
+    prevents_campfire_smith: bool = False
 
     def __post_init__(self) -> None:
         if len(set(self.prevent_card_obtain_kinds)) != len(self.prevent_card_obtain_kinds):
