@@ -1,7 +1,8 @@
 """Regal Pillow adds 3 HP to the board-game Rest action."""
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import EffectType, Resource, Trigger, new_run, rest_at_campfire
+from spire_rl.game import (EffectType, Resource, RoomKind, Trigger, enter_room,
+                           new_run, rest_at_campfire)
 from spire_rl.game.content.board_game.relics import RELICS
 
 
@@ -9,11 +10,11 @@ REGAL_PILLOW = RELICS["BGRegal Pillow"]
 
 
 def test_regal_pillow_adds_three_to_base_rest_and_caps_at_max_hp():
-    state = new_run((), {}, player_hp=2, player_max_hp=10,
-                    relics=(REGAL_PILLOW,))
+    state = enter_room(new_run((), {}, player_hp=2, player_max_hp=10,
+                               relics=(REGAL_PILLOW,)), RoomKind.CAMPFIRE)
     assert rest_at_campfire(state).player_hp == 8
-    near_full = new_run((), {}, player_hp=7, player_max_hp=10,
-                        relics=(REGAL_PILLOW,))
+    near_full = enter_room(new_run((), {}, player_hp=7, player_max_hp=10,
+                                   relics=(REGAL_PILLOW,)), RoomKind.CAMPFIRE)
     assert rest_at_campfire(near_full).player_hp == 10
 
 

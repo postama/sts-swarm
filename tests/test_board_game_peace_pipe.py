@@ -1,14 +1,16 @@
 """Peace Pipe may remove a card after Rest; removal keeps its own effects."""
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, Resource, Trigger, new_run, rest_at_campfire
+from spire_rl.game import (EffectType, Resource, RoomKind, Trigger, enter_room,
+                           new_run, rest_at_campfire)
 from spire_rl.game.content.board_game.cards import CARDS, PARASITE
 from spire_rl.game.content.board_game.relics import PEACE_PIPE, RELICS
 
 
 def test_peace_pipe_offers_optional_rest_removal():
-    state = new_run((PARASITE.key,), CARDS, player_hp=1, player_max_hp=10,
-                    relics=(PEACE_PIPE,))
+    state = enter_room(new_run((PARASITE.key,), CARDS, player_hp=1,
+                               player_max_hp=10, relics=(PEACE_PIPE,)),
+                       RoomKind.CAMPFIRE)
     skipped = rest_at_campfire(state)
     removed = rest_at_campfire(state, remove_card_index=0)
     assert (skipped.player_hp, skipped.deck) == (4, (PARASITE.key,))

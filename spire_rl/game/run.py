@@ -21,6 +21,8 @@ class RunState:
     relics: tuple[RelicDefinition, ...] = ()
     potions: tuple[PotionDefinition, ...] = ()
     region: RunRegion = RunRegion.EXORDIUM
+    current_room: RoomKind | None = None
+    campfire_action_used: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -105,16 +107,17 @@ def pay_relic(state: RunState, index: int) -> RunState:
 def advance_region(state: RunState, region: RunRegion) -> RunState:
     if not isinstance(region, RunRegion) or region.value != state.region.value + 1:
         raise ValueError("run must advance to the next region")
-    return replace(state, region=region)
+    return replace(state, region=region, current_room=None,
+                   campfire_action_used=False)
 
 
 def enter_room(state: RunState, kind: RoomKind) -> RunState:
     """Resolve mapped relic effects when the run enters a room."""
     if not isinstance(kind, RoomKind):
         raise ValueError("unknown room kind")
+    result = replace(state, current_room=kind, campfire_action_used=False)
     if kind != RoomKind.EVENT:
-        return state
-    result = state
+        return result
     for relic in state.relics:
         for triggered in relic.triggered_effects:
             if (triggered.trigger == Trigger.EVENT_ROOM_ENTERED
@@ -130,6 +133,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
 def rest_at_campfire(state: RunState, *,
                      remove_card_index: int | None = None) -> RunState:
     """Resolve Rest, including an optional master-deck removal offer."""
+    if state.current_room != RoomKind.CAMPFIRE or state.campfire_action_used:
+        raise ValueError("Rest requires an unused campfire action")
     if any(relic.prevents_campfire_rest for relic in state.relics):
         raise ValueError("campfire Rest is disabled by an owned relic")
     offers_removal = any(
@@ -152,11 +157,13 @@ def rest_at_campfire(state: RunState, *,
                             result = remove_deck_card(result, remove_card_index)
                     else:
                         result = _resolve_run_effect(result, effect)
-    return result
+    return replace(result, campfire_action_used=True)
 
 
 def smith_at_campfire(state: RunState, card_index: int) -> RunState:
     """Upgrade one chosen master-deck card at a campfire."""
+    if state.current_room != RoomKind.CAMPFIRE or state.campfire_action_used:
+        raise ValueError("Smith requires an unused campfire action")
     if any(relic.prevents_campfire_smith for relic in state.relics):
         raise ValueError("campfire Smith is disabled by an owned relic")
     if not 0 <= card_index < len(state.deck):
@@ -171,7 +178,7 @@ def smith_at_campfire(state: RunState, card_index: int) -> RunState:
     cards = state.cards.copy()
     cards[upgraded.key] = upgraded
     deck = state.deck[:card_index] + (upgraded.key,) + state.deck[card_index + 1:]
-    return replace(state, cards=cards, deck=deck)
+    return replace(state, cards=cards, deck=deck, campfire_action_used=True)
 
 
 def begin_combat(state: RunState, enemy: EnemyDefinition, *,

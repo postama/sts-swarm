@@ -17,13 +17,13 @@ EVENT_RELIC = RelicDefinition("event-gold", (
 
 def test_event_entry_grants_gold_outside_ending_only():
     state = new_run((), {}, player_hp=10, relics=(EVENT_RELIC,))
-    assert enter_room(state, RoomKind.COMBAT) is state
+    assert enter_room(state, RoomKind.COMBAT).current_room == RoomKind.COMBAT
     first = enter_room(state, RoomKind.EVENT)
     assert (state.gold, first.gold) == (0, 2)
     city = advance_region(first, RunRegion.CITY)
     beyond = advance_region(city, RunRegion.BEYOND)
     ending = advance_region(beyond, RunRegion.ENDING)
-    assert enter_room(ending, RoomKind.EVENT) is ending
+    assert enter_room(ending, RoomKind.EVENT).gold == ending.gold
     assert ending.gold == 2
     assert enter_room(first, RoomKind.EVENT).gold == 4
 

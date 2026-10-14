@@ -4,7 +4,7 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, EndTurn, Resource, Trigger, new_game,
-                           new_run, smith_at_campfire, step)
+                           RoomKind, enter_room, new_run, smith_at_campfire, step)
 from spire_rl.game.content.board_game.cards import CARDS, STRIKE_RED
 from spire_rl.game.content.board_game.relics import FUSION_HAMMER, RELICS
 
@@ -17,8 +17,8 @@ def test_fusion_hammer_grants_one_energy_at_each_turn_start():
 
 
 def test_fusion_hammer_disables_smith_and_encodes_both_rules():
-    state = new_run((STRIKE_RED.key,), CARDS, player_hp=10,
-                    relics=(FUSION_HAMMER,))
+    state = enter_room(new_run((STRIKE_RED.key,), CARDS, player_hp=10,
+                               relics=(FUSION_HAMMER,)), RoomKind.CAMPFIRE)
     with pytest.raises(ValueError, match="disabled"):
         smith_at_campfire(state, 0)
     assert state.deck == (STRIKE_RED.key,)

@@ -4,7 +4,7 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, EndTurn, Resource, Trigger, new_game,
-                           new_run, rest_at_campfire, step)
+                           RoomKind, enter_room, new_run, rest_at_campfire, step)
 from spire_rl.game.content.board_game.relics import COFFEE_DRIPPER, RELICS
 
 
@@ -16,8 +16,8 @@ def test_coffee_dripper_grants_one_energy_each_turn():
 
 
 def test_coffee_dripper_disables_rest_and_encodes_both_rules():
-    state = new_run((), {}, player_hp=3, player_max_hp=10,
-                    relics=(COFFEE_DRIPPER,))
+    state = enter_room(new_run((), {}, player_hp=3, player_max_hp=10,
+                               relics=(COFFEE_DRIPPER,)), RoomKind.CAMPFIRE)
     with pytest.raises(ValueError, match="disabled"):
         rest_at_campfire(state)
     assert state.player_hp == 3
