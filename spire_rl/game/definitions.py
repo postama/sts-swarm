@@ -293,6 +293,8 @@ class Resource(IntEnum):
     MASTER_DECK_CARDS = 44
     OWNED_RELICS = 45
     RUN_REGION = 46
+    RUN_ROOM = 47
+    RELIC_CHARGES = 48
 
 
 class CardTag(IntEnum):
@@ -323,6 +325,7 @@ class RoomKind(IntEnum):
     CAMPFIRE = 4
     TREASURE = 5
     BOSS = 6
+    ELITE = 7
 
 
 @dataclass(frozen=True, slots=True)
@@ -1176,8 +1179,24 @@ class RelicDefinition:
     prevents_campfire_rest: bool = False
     prevents_campfire_smith: bool = False
     consumed_on_equip: bool = False
+    initial_charges: int | None = None
+    upgrade_obtained_kinds: tuple[CardKind, ...] = ()
+    free_upgrade_in_late_elite: bool = False
+    payment_requires_charge: bool = False
 
     def __post_init__(self) -> None:
+        if (self.initial_charges is not None
+                and (type(self.initial_charges) is not int
+                     or self.initial_charges <= 0)):
+            raise ValueError("relic charges must be positive")
+        if len(set(self.upgrade_obtained_kinds)) != len(self.upgrade_obtained_kinds):
+            raise ValueError("duplicate card kinds for acquisition upgrade")
+        if self.upgrade_obtained_kinds and self.initial_charges is None:
+            raise ValueError("acquisition upgrade requires relic charges")
+        if self.free_upgrade_in_late_elite and not self.upgrade_obtained_kinds:
+            raise ValueError("elite upgrade exemption requires acquisition upgrade")
+        if self.payment_requires_charge and self.initial_charges is None:
+            raise ValueError("charged payment requires relic charges")
         if len(set(self.prevent_card_obtain_kinds)) != len(self.prevent_card_obtain_kinds):
             raise ValueError("duplicate prevented card kinds")
         if self.x_effect_bonus < 0:

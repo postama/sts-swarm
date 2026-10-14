@@ -23,21 +23,33 @@ class RunState:
     region: RunRegion = RunRegion.EXORDIUM
     current_room: RoomKind | None = None
     campfire_action_used: bool = False
+    relic_charges: tuple[int | None, ...] = ()
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             player_hp: int, player_max_hp: int | None = None,
             gold: int = 0, relics: tuple[RelicDefinition, ...] = (),
             potions: tuple[PotionDefinition, ...] = (),
-            region: RunRegion = RunRegion.EXORDIUM) -> RunState:
+            region: RunRegion = RunRegion.EXORDIUM,
+            relic_charges: tuple[int | None, ...] | None = None) -> RunState:
     if player_max_hp is None:
         player_max_hp = player_hp
     if (player_hp <= 0 or player_max_hp < player_hp or gold < 0
             or any(key not in cards for key in deck)
             or not isinstance(region, RunRegion)):
         raise ValueError("invalid run resources or master deck")
+    if relic_charges is None:
+        relic_charges = tuple(relic.initial_charges for relic in relics)
+    if (len(relic_charges) != len(relics)
+            or any((charge is None) != (relic.initial_charges is None)
+                   or (charge is not None
+                       and (type(charge) is not int
+                            or not 0 <= charge <= relic.initial_charges))
+                   for relic, charge in zip(relics, relic_charges))):
+        raise ValueError("relic charges must match owned relics")
     return RunState(tuple(deck), cards.copy(), player_hp, player_max_hp,
-                    gold, tuple(relics), tuple(potions), region)
+                    gold, tuple(relics), tuple(potions), region,
+                    relic_charges=tuple(relic_charges))
 
 
 def _resolve_run_effect(state: RunState, effect: Effect) -> RunState:
@@ -76,9 +88,24 @@ def obtain_card(state: RunState, card: CardDefinition) -> RunState:
         raise ValueError("card key already has a different definition")
     if any(card.kind in relic.prevent_card_obtain_kinds for relic in state.relics):
         return state
+    charges = list(state.relic_charges)
+    for index, relic in enumerate(state.relics):
+        if (card.kind in relic.upgrade_obtained_kinds
+                and card.upgrade is not None and charges[index] is not None
+                and charges[index] > 0):
+            card = card.upgrade
+            if not (relic.free_upgrade_in_late_elite
+                    and state.current_room == RoomKind.ELITE
+                    and state.region >= RunRegion.CITY):
+                charges[index] -= 1
+            break
+    existing = state.cards.get(card.key)
+    if existing is not None and existing != card:
+        raise ValueError("upgraded card key already has a different definition")
     cards = state.cards.copy()
     cards[card.key] = card
-    return replace(state, deck=state.deck + (card.key,), cards=cards)
+    return replace(state, deck=state.deck + (card.key,), cards=cards,
+                   relic_charges=tuple(charges))
 
 
 def _remove_chosen_deck_cards(state: RunState, count: int,
@@ -110,7 +137,8 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
                 remove_card_indices: tuple[int, ...] | None = None) -> RunState:
     if any(owned.key == relic.key for owned in state.relics):
         raise ValueError("relic is already equipped")
-    result = replace(state, relics=state.relics + (relic,))
+    result = replace(state, relics=state.relics + (relic,),
+                     relic_charges=state.relic_charges + (relic.initial_charges,))
     used_removal_choice = False
     for triggered in relic.triggered_effects:
         if triggered.trigger == Trigger.EQUIP:
@@ -128,7 +156,8 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
     if remove_card_indices is not None and not used_removal_choice:
         raise ValueError("relic does not offer deck removal")
     if relic.consumed_on_equip:
-        result = replace(result, relics=result.relics[:-1])
+        result = replace(result, relics=result.relics[:-1],
+                         relic_charges=result.relic_charges[:-1])
     return result
 
 
@@ -141,7 +170,11 @@ def pay_relic(state: RunState, index: int) -> RunState:
         raise NotImplementedError("relic payment eligibility has not been mapped")
     if not relic.usable_as_payment:
         raise ValueError("relic cannot be used as payment")
-    return replace(state, relics=state.relics[:index] + state.relics[index + 1:])
+    if relic.payment_requires_charge and state.relic_charges[index] == 0:
+        raise ValueError("spent relic cannot be used as payment")
+    return replace(state, relics=state.relics[:index] + state.relics[index + 1:],
+                   relic_charges=(state.relic_charges[:index]
+                                  + state.relic_charges[index + 1:]))
 
 
 def advance_region(state: RunState, region: RunRegion) -> RunState:

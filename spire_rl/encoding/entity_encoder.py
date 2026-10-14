@@ -7,7 +7,7 @@ from typing import Sequence
 import torch
 from torch import Tensor, nn
 
-from spire_rl.game.definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, CardKind, CardTag, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, Stance, Target, Trigger
+from spire_rl.game.definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, CardKind, CardTag, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, Stance, Target, Trigger
 
 Entity = CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition | OrbDefinition | PowerDefinition
 
@@ -32,6 +32,7 @@ class MechanicToken:
     retained_last_turn_condition: int = 0
     moved_card_cost_zero: int = 0
     stance: int = 0
+    room_kind: int = 0
     min_chosen_cards: float = 0.0
     max_enemy_roll: float = 0.0
     min_enemy_roll: float = 0.0
@@ -724,6 +725,19 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         return _card_tokens(entity)
     if isinstance(entity, RelicDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=2)]
+        if entity.initial_charges is not None:
+            tokens.append(MechanicToken(154, resource=int(Resource.RELIC_CHARGES),
+                                        amount=math.log1p(entity.initial_charges)))
+        for card_kind in entity.upgrade_obtained_kinds:
+            tokens.append(MechanicToken(155, trigger=int(Trigger.CARD_OBTAIN_ATTEMPT),
+                                        resource=int(Resource.MASTER_DECK_CARDS),
+                                        card_kind=int(card_kind), amount=math.log1p(1)))
+        if entity.free_upgrade_in_late_elite:
+            tokens.append(MechanicToken(156, resource=int(Resource.RUN_REGION),
+                                        room_kind=int(RoomKind.ELITE),
+                                        amount=math.log1p(RunRegion.CITY)))
+        if entity.payment_requires_charge:
+            tokens.append(MechanicToken(157, resource=int(Resource.RELIC_CHARGES)))
         if entity.usable_as_payment is not None:
             tokens.append(MechanicToken(146 if entity.usable_as_payment else 147,
                                         resource=int(Resource.OWNED_RELICS)))
@@ -924,7 +938,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(154, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(158, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -934,6 +948,7 @@ class SemanticEntityEncoder(nn.Module):
         self.card_kind_embedding = nn.Embedding(max(CardKind) + 1, embedding_dim, padding_idx=0)
         self.damage_kind_embedding = nn.Embedding(max(DamageKind) + 1, embedding_dim, padding_idx=0)
         self.stance_embedding = nn.Embedding(max(Stance) + 1, embedding_dim, padding_idx=0)
+        self.room_kind_embedding = nn.Embedding(max(RoomKind) + 1, embedding_dim, padding_idx=0)
         self.hand_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.snapshot_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
         self.enemy_roll_condition_embedding = nn.Embedding(2, embedding_dim, padding_idx=0)
@@ -959,7 +974,7 @@ class SemanticEntityEncoder(nn.Module):
         if width > self.max_tokens:
             raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
         device = self.kind_embedding.weight.device
-        categories = torch.zeros((len(batch), width, 17), dtype=torch.long, device=device)
+        categories = torch.zeros((len(batch), width, 18), dtype=torch.long, device=device)
         numbers = torch.zeros((len(batch), width, 26), dtype=torch.float32, device=device)
         padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
         for row, sequence in enumerate(sequences):
@@ -972,7 +987,8 @@ class SemanticEntityEncoder(nn.Module):
                      token.attacks_in_hand_condition,
                      token.enemy_defeat_condition, token.card_kind,
                      token.retained_last_turn_condition,
-                     token.moved_card_cost_zero, token.stance], device=device)
+                     token.moved_card_cost_zero, token.stance,
+                     token.room_kind], device=device)
                 numbers[row, col] = torch.tensor(
                     [token.amount, token.probability, token.strength_multiplier,
                      token.bonus_if_enemy_full_hp, token.bonus_per_strike_in_hand,
@@ -1008,6 +1024,7 @@ class SemanticEntityEncoder(nn.Module):
              self.retained_last_turn_condition_embedding(categories[..., 14]) +
              self.moved_card_cost_zero_embedding(categories[..., 15]) +
              self.stance_embedding(categories[..., 16]) +
+             self.room_kind_embedding(categories[..., 17]) +
              self.position_embedding(positions) + self.numeric(numbers))
         x = self.transformer(x, src_key_padding_mask=padding)
         result = self.output_norm(x[:, 0])
