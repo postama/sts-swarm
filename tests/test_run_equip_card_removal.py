@@ -3,8 +3,9 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (Effect, EffectType, RelicDefinition, Resource, Target,
-                           Trigger, TriggeredEffect, equip_relic, new_run)
+from spire_rl.game import (CardDefinition, Effect, EffectType, RelicDefinition,
+                           Resource, Target, Trigger, TriggeredEffect,
+                           equip_relic, new_run, remove_deck_card)
 from spire_rl.game.content.board_game.cards import CARDS, DEFEND_RED, PARASITE, STRIKE_RED
 
 
@@ -54,3 +55,20 @@ def test_equip_removal_effect_requires_positive_self_target():
         Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 0, Target.SELF)
     with pytest.raises(ValueError, match="positive count"):
         Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 2, Target.ENEMY)
+
+
+def test_equip_only_selects_purgeable_cards():
+    locked = CardDefinition("locked", 0, (), purgeable=False)
+    cards = {**CARDS, locked.key: locked}
+    state = new_run((locked.key, STRIKE_RED.key, PARASITE.key), cards,
+                    player_hp=5)
+    result = equip_relic(state, REMOVE_TWO)
+    assert (result.deck, result.player_hp) == ((locked.key,), 3)
+    with pytest.raises(ValueError, match="cannot be removed"):
+        remove_deck_card(state, 0)
+    with pytest.raises(ValueError, match="purgeable"):
+        equip_relic(state, REMOVE_TWO, remove_card_indices=(0, 1))
+    tokens = mechanic_tokens(locked)
+    assert any(token.kind == 153 and token.resource == Resource.MASTER_DECK_CARDS
+               for token in tokens)
+    assert SemanticEntityEncoder(embedding_dim=16, layers=1)(locked).shape == (16,)

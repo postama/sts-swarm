@@ -1085,6 +1085,7 @@ class CardDefinition:
     cost_reduction_per_power_played: int = 0
     option_damage_uses_attack_modifiers: bool = False
     on_master_deck_remove_effects: tuple[Effect, ...] = ()
+    purgeable: bool = True
 
     def __post_init__(self) -> None:
         if self.option_damage_uses_attack_modifiers and (

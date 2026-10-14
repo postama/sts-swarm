@@ -61,6 +61,8 @@ def remove_deck_card(state: RunState, index: int) -> RunState:
     if not 0 <= index < len(state.deck):
         raise IndexError("master deck index out of range")
     key = state.deck[index]
+    if not state.cards[key].purgeable:
+        raise ValueError("chosen card cannot be removed from the master deck")
     result = replace(state, deck=state.deck[:index] + state.deck[index + 1:])
     for effect in state.cards[key].on_master_deck_remove_effects:
         result = _resolve_run_effect(result, effect)
@@ -81,18 +83,20 @@ def obtain_card(state: RunState, card: CardDefinition) -> RunState:
 
 def _remove_chosen_deck_cards(state: RunState, count: int,
                               indices: tuple[int, ...] | None) -> RunState:
-    remove_count = min(count, len(state.deck))
-    if len(state.deck) <= count:
-        chosen = tuple(range(len(state.deck)))
+    eligible = tuple(index for index, key in enumerate(state.deck)
+                     if state.cards[key].purgeable)
+    remove_count = min(count, len(eligible))
+    if len(eligible) <= count:
+        chosen = eligible
         if indices is not None and tuple(sorted(indices)) != chosen:
-            raise ValueError("all remaining cards must be removed")
+            raise ValueError("all remaining purgeable cards must be removed")
     else:
         if indices is None or len(indices) != remove_count:
             raise ValueError("choose the required number of cards to remove")
         chosen = indices
     if (len(set(chosen)) != len(chosen)
-            or any(not 0 <= index < len(state.deck) for index in chosen)):
-        raise ValueError("card removal choices must be distinct deck indices")
+            or any(index not in eligible for index in chosen)):
+        raise ValueError("card removal choices must be distinct purgeable deck indices")
     result = state
     removed_original_indices: list[int] = []
     for index in chosen:
