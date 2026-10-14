@@ -247,6 +247,7 @@ class Trigger(IntEnum):
     CAMPFIRE_REST = 54
     CAMPFIRE_SMITH = 55
     POTION_OBTAIN_ATTEMPT = 56
+    COMBAT_REWARD = 57
 
 
 class Resource(IntEnum):

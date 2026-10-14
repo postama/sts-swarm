@@ -29,6 +29,7 @@ class RunState:
     potion_deck: tuple[str, ...] = ()
     pending_potions: tuple[PotionDefinition, ...] = ()
     potion_catalog: dict[str, PotionDefinition] | None = None
+    pending_potion_rewards: tuple[PotionDefinition, ...] = ()
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -206,6 +207,29 @@ def claim_run_pending_potion(state: RunState, pending_index: int) -> RunState:
                    + state.pending_potions[pending_index + 1:])
 
 
+def claim_potion_reward(state: RunState, reward_index: int, *,
+                        replace_index: int | None = None) -> RunState:
+    """Take a combat potion reward, replacing inventory if explicitly chosen."""
+    if not 0 <= reward_index < len(state.pending_potion_rewards):
+        raise IndexError("potion reward index out of range")
+    if (len(state.potions) >= state.potion_capacity
+            and replace_index is None
+            and not any(relic.prevents_potion_obtain for relic in state.relics)):
+        raise ValueError("choose a potion to replace or skip the reward")
+    result = obtain_potion(state, state.pending_potion_rewards[reward_index],
+                           replace_index=replace_index)
+    return replace(result,
+                   pending_potion_rewards=(result.pending_potion_rewards[:reward_index]
+                                           + result.pending_potion_rewards[reward_index + 1:]))
+
+
+def skip_potion_reward(state: RunState, reward_index: int) -> RunState:
+    if not 0 <= reward_index < len(state.pending_potion_rewards):
+        raise IndexError("potion reward index out of range")
+    return replace(state, pending_potion_rewards=(state.pending_potion_rewards[:reward_index]
+                                                 + state.pending_potion_rewards[reward_index + 1:]))
+
+
 def _remove_chosen_deck_cards(state: RunState, count: int,
                               indices: tuple[int, ...] | None) -> RunState:
     eligible = tuple(index for index, key in enumerate(state.deck)
@@ -315,6 +339,8 @@ def pay_relic(state: RunState, index: int) -> RunState:
 
 
 def advance_region(state: RunState, region: RunRegion) -> RunState:
+    if state.pending_potion_rewards:
+        raise ValueError("resolve potion rewards before advancing")
     if not isinstance(region, RunRegion) or region.value != state.region.value + 1:
         raise ValueError("run must advance to the next region")
     return replace(state, region=region, current_room=None,
@@ -323,6 +349,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
 
 def enter_room(state: RunState, kind: RoomKind) -> RunState:
     """Resolve mapped relic effects when the run enters a room."""
+    if state.pending_potion_rewards:
+        raise ValueError("resolve potion rewards before entering another room")
     if not isinstance(kind, RoomKind):
         raise ValueError("unknown room kind")
     result = replace(state, current_room=kind, campfire_action_used=False)
@@ -390,6 +418,8 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
         raise ValueError("a defeated player cannot start combat")
     if state.pending_potions:
         raise ValueError("resolve pending potions before starting combat")
+    if state.pending_potion_rewards:
+        raise ValueError("resolve potion rewards before starting combat")
     return new_game(seed=seed, deck=state.deck, cards=state.cards,
                     relics=state.relics, player_hp=state.player_hp,
                     player_max_hp=state.player_max_hp, player_gold=state.gold,
@@ -409,8 +439,25 @@ def finish_combat(state: RunState, combat: GameState) -> RunState:
         raise ValueError("combat potion capacity does not match the run")
     if tuple(combat.relics) != state.relics:
         raise ValueError("combat relics do not match the run")
-    return replace(state, player_hp=combat.player_hp,
-                   player_max_hp=combat.player_max_hp,
-                   gold=combat.player_gold,
-                   potions=tuple(combat.potions),
-                   potion_deck=combat.potion_deck)
+    result = replace(state, player_hp=combat.player_hp,
+                     player_max_hp=combat.player_max_hp,
+                     gold=combat.player_gold,
+                     potions=tuple(combat.potions),
+                     potion_deck=combat.potion_deck)
+    for relic in result.relics:
+        for triggered in relic.triggered_effects:
+            if triggered.trigger != Trigger.COMBAT_REWARD:
+                continue
+            if triggered.probability != 1.0:
+                raise NotImplementedError("probabilistic potion rewards require run RNG")
+            for effect in triggered.effects:
+                if effect.type != EffectType.GAIN_RANDOM_POTIONS or effect.target != Target.SELF:
+                    raise NotImplementedError("unsupported combat reward effect")
+                for _ in range(effect.amount):
+                    key, deck = draw_potion_key(result.potion_deck)
+                    assert result.potion_catalog is not None
+                    potion = result.potion_catalog[key]
+                    result = replace(result, potion_deck=deck,
+                                     pending_potion_rewards=result.pending_potion_rewards
+                                     + (potion,))
+    return result
