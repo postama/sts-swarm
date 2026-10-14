@@ -3,6 +3,7 @@
 from ....definitions import RelicDefinition
 from .akabeko import RELIC as AKABEKO
 from .anchor import RELIC as ANCHOR
+from .astrolabe import RELIC as ASTROLABE
 from .bag_of_preparation import RELIC as BAG_OF_PREPARATION
 from .bird_faced_urn import RELIC as BIRD_FACED_URN
 from .black_blood import RELIC as BLACK_BLOOD
@@ -75,7 +76,7 @@ from .vajra import RELIC as VAJRA
 from .wrist_blade import RELIC as WRIST_BLADE
 
 RELICS: dict[str, RelicDefinition] = {
-    relic.key: relic for relic in (AKABEKO, ANCHOR, BAG_OF_PREPARATION, BIRD_FACED_URN,
+    relic.key: relic for relic in (AKABEKO, ANCHOR, ASTROLABE, BAG_OF_PREPARATION, BIRD_FACED_URN,
                                    BLACK_BLOOD, BLUE_CANDLE, BLOOD_VIAL,
                                    CRACKED_CORE, DEAD_BRANCH, DOLLYS_MIRROR, DUALITY, DU_VU_DOLL, ECTOPLASM, EMPTY_CAGE,
                                    BURNING_BLOOD, CALIPERS, CAPTAINS_WHEEL, CENTENNIAL_PUZZLE, CHARONS_ASHES, FROZEN_CORE, FUSION_HAMMER,
