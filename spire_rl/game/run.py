@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 from .definitions import (CardDefinition, Effect, EffectType, EnemyDefinition,
-                          PotionDefinition, RelicDefinition, Target, Trigger)
+                          PotionDefinition, RelicDefinition, RoomKind, RunRegion,
+                          Target, Trigger)
 from .engine import new_game
 from .state import GameState
 
@@ -19,19 +20,22 @@ class RunState:
     gold: int = 0
     relics: tuple[RelicDefinition, ...] = ()
     potions: tuple[PotionDefinition, ...] = ()
+    region: RunRegion = RunRegion.EXORDIUM
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             player_hp: int, player_max_hp: int | None = None,
             gold: int = 0, relics: tuple[RelicDefinition, ...] = (),
-            potions: tuple[PotionDefinition, ...] = ()) -> RunState:
+            potions: tuple[PotionDefinition, ...] = (),
+            region: RunRegion = RunRegion.EXORDIUM) -> RunState:
     if player_max_hp is None:
         player_max_hp = player_hp
     if (player_hp <= 0 or player_max_hp < player_hp or gold < 0
-            or any(key not in cards for key in deck)):
+            or any(key not in cards for key in deck)
+            or not isinstance(region, RunRegion)):
         raise ValueError("invalid run resources or master deck")
     return RunState(tuple(deck), cards.copy(), player_hp, player_max_hp,
-                    gold, tuple(relics), tuple(potions))
+                    gold, tuple(relics), tuple(potions), region)
 
 
 def _resolve_run_effect(state: RunState, effect: Effect) -> RunState:
@@ -96,6 +100,31 @@ def pay_relic(state: RunState, index: int) -> RunState:
     if not relic.usable_as_payment:
         raise ValueError("relic cannot be used as payment")
     return replace(state, relics=state.relics[:index] + state.relics[index + 1:])
+
+
+def advance_region(state: RunState, region: RunRegion) -> RunState:
+    if not isinstance(region, RunRegion) or region.value != state.region.value + 1:
+        raise ValueError("run must advance to the next region")
+    return replace(state, region=region)
+
+
+def enter_room(state: RunState, kind: RoomKind) -> RunState:
+    """Resolve mapped relic effects when the run enters a room."""
+    if not isinstance(kind, RoomKind):
+        raise ValueError("unknown room kind")
+    if kind != RoomKind.EVENT:
+        return state
+    result = state
+    for relic in state.relics:
+        for triggered in relic.triggered_effects:
+            if (triggered.trigger == Trigger.EVENT_ROOM_ENTERED
+                    and (not triggered.requires_non_ending_region
+                         or state.region != RunRegion.ENDING)):
+                if triggered.probability != 1.0:
+                    raise NotImplementedError("probabilistic room effect requires run RNG")
+                for effect in triggered.effects:
+                    result = _resolve_run_effect(result, effect)
+    return result
 
 
 def begin_combat(state: RunState, enemy: EnemyDefinition, *,

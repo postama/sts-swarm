@@ -239,6 +239,7 @@ class Trigger(IntEnum):
     ENEMY_NONLETHAL_NORMAL_HP_LOST = 50
     MASTER_DECK_CARD_REMOVED = 51
     CARD_OBTAIN_ATTEMPT = 52
+    EVENT_ROOM_ENTERED = 53
 
 
 class Resource(IntEnum):
@@ -287,6 +288,7 @@ class Resource(IntEnum):
     ENEMY_PHASE = 43
     MASTER_DECK_CARDS = 44
     OWNED_RELICS = 45
+    RUN_REGION = 46
 
 
 class CardTag(IntEnum):
@@ -301,6 +303,22 @@ class CardKind(IntEnum):
     POWER = 3
     STATUS = 4
     CURSE = 5
+
+
+class RunRegion(IntEnum):
+    EXORDIUM = 1
+    CITY = 2
+    BEYOND = 3
+    ENDING = 4
+
+
+class RoomKind(IntEnum):
+    COMBAT = 1
+    EVENT = 2
+    SHOP = 3
+    CAMPFIRE = 4
+    TREASURE = 5
+    BOSS = 6
 
 
 @dataclass(frozen=True, slots=True)
@@ -867,8 +885,11 @@ class TriggeredEffect:
     max_player_block_exclusive: int | None = None
     max_player_hp_exclusive: int | None = None
     requires_stance: Stance | None = None
+    requires_non_ending_region: bool = False
 
     def __post_init__(self) -> None:
+        if self.requires_non_ending_region and self.trigger != Trigger.EVENT_ROOM_ENTERED:
+            raise ValueError("region condition requires an event-room trigger")
         if not 0 <= self.probability <= 1:
             raise ValueError("trigger probability must be in [0, 1]")
         if self.drawn_card_kinds and self.trigger != Trigger.CARD_DRAW:
