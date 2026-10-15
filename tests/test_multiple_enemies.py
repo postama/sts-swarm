@@ -1,0 +1,85 @@
+"""Shared combat state for encounters with more than one enemy."""
+
+from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn,
+                           EnemyDefinition, PlayCard, Target, legal_actions,
+                           new_game, step)
+from spire_rl.game.definitions import EnemyMove
+
+
+STRIKE = CardDefinition("multi_enemy_test_strike", 1, (
+    Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),
+))
+ENEMIES = (EnemyDefinition("first", 3, 2), EnemyDefinition("second", 6, 4))
+
+
+def encounter():
+    state = new_game(deck=(), cards={STRIKE.key: STRIKE}, enemies=ENEMIES,
+                     player_hp=20)
+    state.hand = [STRIKE.key]
+    return state
+
+
+def test_targeted_play_preserves_each_enemy_and_combat_continues():
+    state = encounter()
+    assert {action.enemy_index for action in legal_actions(state)
+            if isinstance(action, PlayCard)} == {0, 1}
+    result = step(state, PlayCard(0, enemy_index=0))
+    assert result.enemy_hp == 0
+    assert not result.terminal
+    result.switch_enemy(1)
+    assert result.enemy_hp == 6
+    result.hand = [STRIKE.key]
+    result = step(result, PlayCard(0, enemy_index=1))
+    assert result.enemy_hp == 3
+    assert state.enemy_hp == 3
+
+
+def test_clone_keeps_enemy_states_independent():
+    state = encounter()
+    clone = state.clone()
+    clone.switch_enemy(1)
+    clone.enemy_block = 2
+    clone.enemy_hp = 4
+    clone.switch_enemy(0)
+    state.switch_enemy(1)
+    assert (state.enemy_hp, state.enemy_block) == (6, 0)
+    clone.switch_enemy(1)
+    assert (clone.enemy_hp, clone.enemy_block) == (4, 2)
+
+
+def test_each_living_enemy_takes_its_turn():
+    state = encounter()
+    state.hand.clear()
+    result = step(state, EndTurn())
+    assert result.player_hp == 14
+    assert result.turn == 2
+
+
+def test_combat_ends_after_final_enemy_defeat():
+    state = encounter()
+    state.enemy_hp = 0
+    state.switch_enemy(1)
+    state.enemy_hp = 0
+    assert state.terminal
+    assert state.winner == "player"
+
+
+def test_die_roll_selects_move_for_each_enemy():
+    first = EnemyDefinition("first_die", 6, 0, moves=(
+        EnemyMove("first_low", (1, 2, 3), (Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),)),
+        EnemyMove("first_high", (4, 5, 6), (Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),)),
+    ))
+    second = EnemyDefinition("second_die", 6, 0, moves=(
+        EnemyMove("second_low", (1, 2, 3), (Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),)),
+        EnemyMove("second_high", (4, 5, 6), (Effect(EffectType.DEAL_DAMAGE, 4, Target.PLAYER),)),
+    ))
+    state = new_game(deck=(), enemies=(first, second), player_hp=20)
+    roll = state.enemy_roll
+    first_attack = state.enemy_attack
+    state.switch_enemy(1)
+    assert state.enemy_roll == roll
+    assert state.enemy_attack == (3 if roll <= 3 else 4)
+    state.switch_enemy(0)
+    assert first_attack == (1 if roll <= 3 else 2)
+    result = step(state, EndTurn())
+    assert result.player_hp == 20 - first_attack - (3 if roll <= 3 else 4)

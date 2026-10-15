@@ -31,6 +31,45 @@ class ScryContinuation:
 
 
 @dataclass(slots=True)
+class EnemyMember:
+    """One enemy's mutable combat values, separate from shared player state."""
+
+    hp: int
+    max_hp: int
+    attack: int
+    definition: EnemyDefinition | None = None
+    block: int = 0
+    strength: int = 0
+    weak: int = 0
+    vulnerable: int = 0
+    poison: int = 0
+    roll: int = 0
+    move_index: int | None = None
+    power_stacks: dict[str, int] = field(default_factory=dict)
+    power_definitions: dict[str, PowerDefinition] = field(default_factory=dict)
+    power_turn_ends_remaining: dict[str, int] = field(default_factory=dict)
+    curl_up: int = 0
+    curl_up_power_key: str | None = None
+    ritual: int = 0
+    turns_taken: int = 0
+    barricade: bool = False
+    first_defeat_used: bool = False
+    escaped: bool = False
+    override_move: ScriptedEnemyMove | None = None
+
+    def clone(self) -> "EnemyMember":
+        return EnemyMember(
+            self.hp, self.max_hp, self.attack, self.definition, self.block,
+            self.strength, self.weak, self.vulnerable, self.poison, self.roll,
+            self.move_index, self.power_stacks.copy(),
+            self.power_definitions.copy(), self.power_turn_ends_remaining.copy(),
+            self.curl_up, self.curl_up_power_key, self.ritual, self.turns_taken,
+            self.barricade, self.first_defeat_used, self.escaped,
+            self.override_move,
+        )
+
+
+@dataclass(slots=True)
 class GameState:
     player_hp: int
     player_max_hp: int
@@ -174,18 +213,81 @@ class GameState:
     pending_purchase_offer: PurchaseOffer | None = None
     purchased_relics: tuple[RelicDefinition, ...] = ()
     played_cards_this_turn: tuple[CardDefinition, ...] = ()
+    enemy_members: list[EnemyMember] = field(default_factory=list)
+    active_enemy_index: int = 0
+
+    def enemy_snapshot(self) -> EnemyMember:
+        return EnemyMember(
+            self.enemy_hp, self.enemy_max_hp, self.enemy_attack,
+            self.enemy_definition, self.enemy_block, self.enemy_strength,
+            self.enemy_weak, self.enemy_vulnerable, self.enemy_poison,
+            self.enemy_roll, self.enemy_move_index,
+            self.enemy_power_stacks.copy(), self.enemy_power_definitions.copy(),
+            self.enemy_power_turn_ends_remaining.copy(), self.enemy_curl_up,
+            self.enemy_curl_up_power_key, self.enemy_ritual,
+            self.enemy_turns_taken, self.enemy_barricade,
+            self.enemy_first_defeat_used, self.enemy_escaped,
+            self.enemy_override_move,
+        )
+
+    def load_enemy(self, member: EnemyMember) -> None:
+        self.enemy_hp, self.enemy_max_hp, self.enemy_attack = (
+            member.hp, member.max_hp, member.attack)
+        self.enemy_definition = member.definition
+        self.enemy_block, self.enemy_strength = member.block, member.strength
+        self.enemy_weak, self.enemy_vulnerable = member.weak, member.vulnerable
+        self.enemy_poison, self.enemy_roll = member.poison, member.roll
+        self.enemy_move_index = member.move_index
+        self.enemy_power_stacks = member.power_stacks.copy()
+        self.enemy_power_definitions = member.power_definitions.copy()
+        self.enemy_power_turn_ends_remaining = member.power_turn_ends_remaining.copy()
+        self.enemy_curl_up = member.curl_up
+        self.enemy_curl_up_power_key = member.curl_up_power_key
+        self.enemy_ritual, self.enemy_turns_taken = member.ritual, member.turns_taken
+        self.enemy_barricade = member.barricade
+        self.enemy_first_defeat_used = member.first_defeat_used
+        self.enemy_escaped = member.escaped
+        self.enemy_override_move = member.override_move
+
+    def switch_enemy(self, index: int) -> None:
+        if not self.enemy_members:
+            if index != 0:
+                raise IndexError("enemy index out of range")
+            return
+        if not 0 <= index < len(self.enemy_members):
+            raise IndexError("enemy index out of range")
+        if index == self.active_enemy_index:
+            return
+        self.enemy_members[self.active_enemy_index] = self.enemy_snapshot()
+        self.load_enemy(self.enemy_members[index])
+        self.active_enemy_index = index
+
+    def living_enemy_indices(self) -> tuple[int, ...]:
+        if not self.enemy_members:
+            return (0,) if self.enemy_hp > 0 and not self.enemy_escaped else ()
+        living = []
+        for index, member in enumerate(self.enemy_members):
+            if index == self.active_enemy_index:
+                alive = self.enemy_hp > 0 and not self.enemy_escaped
+            else:
+                alive = member.hp > 0 and not member.escaped
+            if alive:
+                living.append(index)
+        return tuple(living)
 
     @property
     def terminal(self) -> bool:
-        return self.player_hp <= 0 or self.enemy_hp <= 0 or self.enemy_escaped
+        return self.player_hp <= 0 or not self.living_enemy_indices()
 
     @property
     def winner(self) -> str | None:
         if self.player_hp <= 0:
             return "enemy"
-        if self.enemy_escaped:
+        if self.enemy_escaped and not self.enemy_members:
             return "escaped"
-        if self.enemy_hp <= 0:
+        if not self.living_enemy_indices():
+            if self.enemy_escaped or any(member.escaped for member in self.enemy_members):
+                return "escaped"
             return "player"
         return None
 
@@ -307,4 +409,6 @@ class GameState:
             self.pending_purchase_offer,
             self.purchased_relics,
             self.played_cards_this_turn,
+            [member.clone() for member in self.enemy_members],
+            self.active_enemy_index,
         )

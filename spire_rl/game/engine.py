@@ -1,5 +1,6 @@
 """Pure step API: actions return a new state and never alter their input."""
 
+from contextlib import contextmanager
 from dataclasses import replace
 from itertools import combinations, permutations, product
 
@@ -11,11 +12,21 @@ from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, Stance, Target, Trigger
 from .rng import RNG
-from .state import GameState, PurchaseOffer, ScryContinuation
+from .state import EnemyMember, GameState, PurchaseOffer, ScryContinuation
 
 
 class IllegalAction(ValueError):
     pass
+
+
+@contextmanager
+def _target_enemy(state: GameState, index: int):
+    previous = state.active_enemy_index
+    state.switch_enemy(index)
+    try:
+        yield
+    finally:
+        state.switch_enemy(previous)
 
 
 _DIE_MODIFIERS = (EffectType.REROLL_DIE, EffectType.ADJUST_DIE_UP,
@@ -1648,7 +1659,8 @@ def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
 
 
 def _choose_enemy_move(state: GameState) -> None:
-    enemy = state.enemy_definition
+    enemies = (tuple(member.definition for member in state.enemy_members)
+               if state.enemy_members else (state.enemy_definition,))
     needs_die = any(triggered.trigger == Trigger.DIE_LOCK
                     for relic in state.relics for triggered in relic.triggered_effects) or any(
                         effect.type in _DIE_MODIFIERS
@@ -1657,8 +1669,11 @@ def _choose_enemy_move(state: GameState) -> None:
                             effect.type == EffectType.SELECT_DIE_ROLL
                             for potion in state.potions for effect in potion.effects)
     roll = (int(state.rng.random() * 6) + 1
-            if needs_die or (enemy is not None and enemy.moves) else 0)
-    _set_enemy_move_for_roll(state, roll)
+            if needs_die or any(enemy is not None and enemy.moves
+                                for enemy in enemies) else 0)
+    for index in state.living_enemy_indices():
+        with _target_enemy(state, index):
+            _set_enemy_move_for_roll(state, roll)
 
 
 def _complete_start_turn(state: GameState) -> None:
@@ -1679,7 +1694,9 @@ def _complete_start_turn(state: GameState) -> None:
                   for potion in state.potions for effect in potion.effects)
     if state.die_roll_locked:
         _trigger(state, Trigger.DIE_LOCK)
-        _apply_enemy_intent_effects(state)
+        for index in state.living_enemy_indices():
+            with _target_enemy(state, index):
+                _apply_enemy_intent_effects(state)
 
 
 def _start_turn(state: GameState) -> None:
@@ -1730,12 +1747,18 @@ def new_game(
     potion_catalog: dict[str, PotionDefinition] | None = None,
     relic_deck: tuple[str, ...] | None = None,
     relic_catalog: dict[str, RelicDefinition] | None = None,
+    enemies: tuple[EnemyDefinition, ...] | None = None,
 ) -> GameState:
     from .potion_deck import shuffled_potion_deck
     from .relic_deck import shuffled_relic_deck
     from .content.board_game.potions import POTIONS
     from .content.board_game.relics import RELICS
 
+    if enemies is not None:
+        if enemy is not None or not enemies or any(
+                not isinstance(member, EnemyDefinition) for member in enemies):
+            raise ValueError("enemies must be a nonempty tuple of enemy definitions")
+        enemy = enemies[0]
     if enemy is not None:
         enemy_hp, enemy_attack = enemy.hp, enemy.attack
     if player_max_hp is None:
@@ -1770,7 +1793,15 @@ def new_game(
                       potion_capacity=potion_capacity, potion_deck=tuple(potion_deck),
                       potion_catalog=potion_catalog.copy(),
                       relic_deck=tuple(relic_deck), relic_catalog=relic_catalog.copy())
-    if enemy is not None:
+    if enemies is not None:
+        state.enemy_members = [state.enemy_snapshot()] + [
+            EnemyMember(member.hp, member.hp, member.attack, member)
+            for member in enemies[1:]]
+        for index, member in enumerate(enemies):
+            with _target_enemy(state, index):
+                for effect in member.prebattle_effects:
+                    _resolve(state, effect)
+    elif enemy is not None:
         for effect in enemy.prebattle_effects:
             _resolve(state, effect)
     for relic in relics:
@@ -2048,14 +2079,18 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                 orb_choices = (0,)
             else:
                 orb_choices = range(len(state.orbs))
+            enemy_choices = (state.living_enemy_indices()
+                             if any(effect.target == Target.ENEMY
+                                    for effect in choice_effects) else (0,))
             playable.extend(PlayCard(i, orb, energy, indices, discard_index,
-                                     discard_indices)
+                                     discard_indices, enemy_index)
                             for orb in orb_choices
                             for indices in _hand_choices(choice_effects, len(state.hand) - 1)
                             for discard_index in _discard_choices(choice_effects,
                                                                  len(state.discard_pile))
                             for discard_indices in _multi_discard_choices(choice_effects,
-                                                                          len(state.discard_pile)))
+                                                                          len(state.discard_pile))
+                            for enemy_index in enemy_choices)
     loop_slots = [i for i, orb in enumerate(state.orbs) if orb.loop_eligible]
     if not state.orb_loops or not loop_slots:
         end_turns = (EndTurn(),)
@@ -2369,6 +2404,46 @@ def _discard_chosen_hand(state: GameState, indices: tuple[int, ...],
     _advance_draw_discard_choices(state)
 
 
+def _take_enemy_turn(state: GameState) -> None:
+    if state.enemy_hp <= 0 or state.enemy_escaped:
+        return
+    if not state.enemy_barricade:
+        state.enemy_block = 0
+    _trigger(state, Trigger.ENEMY_TURN)
+    if state.terminal or state.enemy_hp <= 0 or state.enemy_escaped:
+        return
+    move = _current_enemy_move(state)
+    if move is not None:
+        for effect in move.effects:
+            is_attack = effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
+            _resolve(state, effect, attack=is_attack)
+            if is_attack:
+                state.enemy_weak = max(0, state.enemy_weak - 1)
+                _sync_status_power(state, player=False,
+                                   status_effect=EffectType.APPLY_WEAK,
+                                   amount=state.enemy_weak)
+                state.player_vulnerable = max(0, state.player_vulnerable - 1)
+                _sync_status_power(state, player=True,
+                                   status_effect=EffectType.APPLY_VULNERABLE,
+                                   amount=state.player_vulnerable)
+    else:
+        _resolve(state, Effect(EffectType.DEAL_DAMAGE, state.enemy_attack, Target.PLAYER),
+                 attack=True)
+        state.enemy_weak = max(0, state.enemy_weak - 1)
+        _sync_status_power(state, player=False,
+                           status_effect=EffectType.APPLY_WEAK,
+                           amount=state.enemy_weak)
+        state.player_vulnerable = max(0, state.player_vulnerable - 1)
+        _sync_status_power(state, player=True,
+                           status_effect=EffectType.APPLY_VULNERABLE,
+                           amount=state.player_vulnerable)
+    state.enemy_turns_taken += 1
+    if state.enemy_turns_taken > 1 and state.enemy_ritual:
+        state.enemy_strength = min(8, state.enemy_strength + state.enemy_ritual)
+    if not state.terminal:
+        _trigger(state, Trigger.ENEMY_TURN_END)
+
+
 def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = ()) -> None:
     if state.attack_replays:
         _resolve(state, Effect(EffectType.CLEAR_ATTACK_REPLAY, 0, Target.SELF))
@@ -2400,41 +2475,11 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
     for key in exhausted:
         _exhaust_card(state, key)
     if not state.terminal:
-        if not state.enemy_barricade:
-            state.enemy_block = 0
-        _trigger(state, Trigger.ENEMY_TURN)
-        if state.terminal:
-            return
-        move = _current_enemy_move(state)
-        if move is not None:
-            for effect in move.effects:
-                is_attack = effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
-                _resolve(state, effect, attack=is_attack)
-                if is_attack:
-                    state.enemy_weak = max(0, state.enemy_weak - 1)
-                    _sync_status_power(state, player=False,
-                                       status_effect=EffectType.APPLY_WEAK,
-                                       amount=state.enemy_weak)
-                    state.player_vulnerable = max(0, state.player_vulnerable - 1)
-                    _sync_status_power(state, player=True,
-                                       status_effect=EffectType.APPLY_VULNERABLE,
-                                       amount=state.player_vulnerable)
-        else:
-            _resolve(state, Effect(EffectType.DEAL_DAMAGE, state.enemy_attack, Target.PLAYER),
-                     attack=True)
-            state.enemy_weak = max(0, state.enemy_weak - 1)
-            _sync_status_power(state, player=False,
-                               status_effect=EffectType.APPLY_WEAK,
-                               amount=state.enemy_weak)
-            state.player_vulnerable = max(0, state.player_vulnerable - 1)
-            _sync_status_power(state, player=True,
-                               status_effect=EffectType.APPLY_VULNERABLE,
-                               amount=state.player_vulnerable)
-        state.enemy_turns_taken += 1
-        if state.enemy_turns_taken > 1 and state.enemy_ritual:
-            state.enemy_strength = min(8, state.enemy_strength + state.enemy_ritual)
-        if not state.terminal:
-            _trigger(state, Trigger.ENEMY_TURN_END)
+        for enemy_index in state.living_enemy_indices():
+            with _target_enemy(state, enemy_index):
+                _take_enemy_turn(state)
+            if state.player_hp <= 0:
+                break
     if not state.terminal:
         _flush_deferred_effects(state)
         _start_turn(state)
@@ -2680,9 +2725,10 @@ def step(state: GameState, action: Action) -> GameState:
                                           retained_last_turn=was_retained_last_turn))
         _consume_free_powers(result, free_power_keys)
         _spend_card_energy(result, action.x_energy if cost == -1 else cost)
-        _resolve_played_card(result, card, action, cost=cost,
-                             was_retained_last_turn=was_retained_last_turn,
-                             exhaust_due_to_power=exhaust_due_to_power)
+        with _target_enemy(result, action.enemy_index):
+            _resolve_played_card(result, card, action, cost=cost,
+                                 was_retained_last_turn=was_retained_last_turn,
+                                 exhaust_due_to_power=exhaust_due_to_power)
     elif isinstance(action, ReplayCard):
         assert result.pending_skill_replay is not None
         key = result.pending_skill_replay
