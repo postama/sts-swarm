@@ -491,7 +491,7 @@ class Effect:
                 or self.target not in (Target.SELF, Target.ENEMY)):
             raise ValueError("uncapped Strength requires a Strength gain")
         if self.type == EffectType.PROC_POISON and (
-                self.amount != 0 or self.target != Target.ENEMY):
+                self.amount != 0 or self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
             raise ValueError("Poison proc requires zero amount and enemy target")
         if self.type == EffectType.LOSE_DEXTERITY and self.target != Target.SELF:
             raise ValueError("Dexterity loss requires self target")

@@ -1227,6 +1227,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if state.enemy_poison > before:
             _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
                      trigger_amount=state.enemy_poison - before)
+    elif effect.type == EffectType.PROC_POISON and effect.target == Target.ALL_ENEMIES:
+        for index in state.living_enemy_indices():
+            with _target_enemy(state, index):
+                _resolve(state, replace(effect, target=Target.ENEMY))
     elif effect.type == EffectType.PROC_POISON and effect.target == Target.ENEMY:
         hp_before_poison = state.enemy_hp
         state.enemy_hp = max(0, state.enemy_hp - state.enemy_poison)
@@ -2506,8 +2510,9 @@ def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...]) -> 
         if state.enemy_hp <= 0:
             break
         _resolve_orb_effects(state, orb, evoke=False)
-    if state.enemy_poison and not _has_poison_proccer(state):
-        _resolve(state, Effect(EffectType.PROC_POISON, 0, Target.ENEMY))
+    if not _has_poison_proccer(state) and (
+            state.enemy_poison or any(member.poison for member in state.enemy_members)):
+        _resolve(state, Effect(EffectType.PROC_POISON, 0, Target.ALL_ENEMIES))
     state.block += state.player_metallicize
     _trigger(state, Trigger.END_TURN_BEFORE_CARDS)
     for key in state.hand:

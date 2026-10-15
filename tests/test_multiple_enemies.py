@@ -9,6 +9,9 @@ from spire_rl.game.definitions import EnemyMove
 STRIKE = CardDefinition("multi_enemy_test_strike", 1, (
     Effect(EffectType.DEAL_DAMAGE, 3, Target.ENEMY),
 ))
+POISON = CardDefinition("multi_enemy_test_poison", 1, (
+    Effect(EffectType.APPLY_POISON, 2, Target.ENEMY),
+))
 ENEMIES = (EnemyDefinition("first", 3, 2), EnemyDefinition("second", 6, 4))
 
 
@@ -83,3 +86,26 @@ def test_die_roll_selects_move_for_each_enemy():
     assert first_attack == (1 if roll <= 3 else 2)
     result = step(state, EndTurn())
     assert result.player_hp == 20 - first_attack - (3 if roll <= 3 else 4)
+
+
+def test_poison_resolves_for_each_enemy_at_end_of_turn():
+    state = encounter()
+    state.hand.clear()
+    state.enemy_poison = 2
+    state.switch_enemy(1)
+    state.enemy_poison = 3
+    state.switch_enemy(0)
+    result = step(state, EndTurn())
+    assert result.enemy_hp == 1
+    result.switch_enemy(1)
+    assert result.enemy_hp == 3
+
+
+def test_poison_trigger_reaches_nonprimary_enemy():
+    state = new_game(deck=(), cards={POISON.key: POISON}, enemies=ENEMIES,
+                     player_hp=20)
+    state.hand = [POISON.key]
+    poisoned = step(state, PlayCard(0, enemy_index=1))
+    result = step(poisoned, EndTurn())
+    result.switch_enemy(1)
+    assert (result.enemy_hp, result.enemy_poison) == (4, 2)
