@@ -10,7 +10,8 @@ from spire_rl.game import (BuyPurchaseOffer, ChooseCourierDeck,
                            legal_actions, new_run, step)
 from spire_rl.game.content.board_game.potions import WEAK_POTION
 from spire_rl.game.content.board_game.relics import (ANCHOR, DISCARDED_OLD_COIN,
-                                                      SOZU)
+                                                      LOADED_DIE, SOZU,
+                                                      TOOLBOX)
 
 
 SOURCE = RelicDefinition("test Courier source", (), active_effects=(
@@ -86,3 +87,12 @@ def test_offer_encoder_exposes_gold_and_both_item_decks():
                  if token.effect_type == EffectType.OFFER_COURIER_PURCHASE}
     assert resources == {Resource.PLAYER_GOLD, Resource.OWNED_POTIONS,
                          Resource.OWNED_RELICS}
+
+
+def test_courier_locks_loaded_die_before_opening_deck_choice():
+    _, combat = _combat(relics=(SOURCE, LOADED_DIE, TOOLBOX))
+    assert not combat.die_roll_locked
+    choosing = step(combat, UseRelic(0))
+    assert choosing.die_roll_locked
+    assert choosing.pending_courier_deck_choice
+    assert not combat.die_roll_locked

@@ -1307,6 +1307,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.OFFER_COURIER_PURCHASE and effect.target == Target.SELF:
         if state.pending_courier_deck_choice or state.pending_purchase_offer is not None:
             raise ValueError("Courier purchase choice is already pending")
+        if (not state.die_roll_locked
+                and any(relic.key == "BoardGame:BGTheDieRelic" for relic in state.relics)):
+            _lock_die_roll(state)
         state.pending_courier_deck_choice = True
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
@@ -1902,7 +1905,12 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                      if any(effect.type == EffectType.SELECT_DIE_ROLL
                             for potion in state.potions for effect in potion.effects)
                      else ())
-        return modifiers + selectors + (LockDieRoll(),)
+        couriers = tuple(UseRelic(index)
+                         for index, relic in enumerate(state.relics)
+                         if any(effect.type == EffectType.OFFER_COURIER_PURCHASE
+                                for effect in relic.active_effects)
+                         and state.relic_uses[index] < relic.active_uses_per_combat)
+        return modifiers + selectors + couriers + (LockDieRoll(),)
     if state.die_copy_any or state.die_copy_two:
         copies = tuple(
             CopyDieAbility(index, option_index, indices)
@@ -2491,6 +2499,22 @@ def _resolve_played_card(state: GameState, card: CardDefinition,
     state.current_play_miracles = None
 
 
+def _lock_die_roll(state: GameState) -> None:
+    state.die_roll_locked = True
+    if state.enemy_roll != state.initial_die_roll:
+        modifier_index = _committed_die_adjustment_index(state)
+        if modifier_index is not None:
+            state.relic_uses[modifier_index] += 1
+        else:
+            potion_index = next((index for index, potion in enumerate(state.potions)
+                                 if any(effect.type == EffectType.SELECT_DIE_ROLL
+                                        for effect in potion.effects)), None)
+            if potion_index is not None:
+                state.potions.pop(potion_index)
+    _trigger(state, Trigger.DIE_LOCK)
+    _apply_enemy_intent_effects(state)
+
+
 def step(state: GameState, action: Action) -> GameState:
     if action not in legal_actions(state):
         raise IllegalAction(f"illegal action: {action}")
@@ -2583,19 +2607,7 @@ def step(state: GameState, action: Action) -> GameState:
                      card_effect=True, card=option)
         result.pending_card_options_autoplay = False
     elif isinstance(action, LockDieRoll):
-        result.die_roll_locked = True
-        if result.enemy_roll != result.initial_die_roll:
-            modifier_index = _committed_die_adjustment_index(result)
-            if modifier_index is not None:
-                result.relic_uses[modifier_index] += 1
-            else:
-                potion_index = next((index for index, potion in enumerate(result.potions)
-                                     if any(effect.type == EffectType.SELECT_DIE_ROLL
-                                            for effect in potion.effects)), None)
-                if potion_index is not None:
-                    result.potions.pop(potion_index)
-        _trigger(result, Trigger.DIE_LOCK)
-        _apply_enemy_intent_effects(result)
+        _lock_die_roll(result)
     elif isinstance(action, SelectDieRoll):
         _set_enemy_move_for_roll(result, action.roll)
     elif isinstance(action, CopyDieAbility):
