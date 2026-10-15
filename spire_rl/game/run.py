@@ -513,12 +513,23 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
 
 
 def move_to_map_room(state: RunState, destination: str) -> RunState:
-    """Enter a connected next-row room, spending a path override if needed."""
+    """Enter a higher room via a path, charged override, or one-use portal."""
     if state.run_map is None or state.map_position is None:
         raise ValueError("run has no active map")
     run_map = state.run_map
     origin = state.map_position
     room = run_map.room(destination)
+    portal_index = next((index for index, relic in enumerate(state.relics)
+                         if any(effect.type == EffectType.TELEPORT_TO_HIGHER_MAP_ROOM
+                                for effect in relic.passive_effects)), None)
+    if portal_index is not None:
+        if room.row <= run_map.room(origin).row:
+            raise ValueError("portal destination must be above the current room")
+        result = replace(state,
+                         relics=state.relics[:portal_index] + state.relics[portal_index + 1:],
+                         relic_charges=(state.relic_charges[:portal_index]
+                                        + state.relic_charges[portal_index + 1:]))
+        return replace(enter_room(result, room.kind), map_position=destination)
     if room.row != run_map.room(origin).row + 1:
         raise ValueError("map movement must advance one row")
     result = state

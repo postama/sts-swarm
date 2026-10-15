@@ -1758,7 +1758,8 @@ def new_game(
             _resolve(state, effect)
     for relic in relics:
         for effect in relic.passive_effects:
-            if effect.type != EffectType.IGNORE_MAP_PATHS:
+            if effect.type not in (EffectType.IGNORE_MAP_PATHS,
+                                   EffectType.TELEPORT_TO_HIGHER_MAP_ROOM):
                 _resolve(state, effect)
     _trigger(state, Trigger.PRE_BATTLE)
     state.rng.shuffle(state.draw_pile)
@@ -2775,7 +2776,8 @@ def step(state: GameState, action: Action) -> GameState:
             result.relic_uses_this_turn.append(0)
             result.purchased_relics += (relic,)
             for effect in relic.passive_effects:
-                if effect.type != EffectType.IGNORE_MAP_PATHS:
+                if effect.type not in (EffectType.IGNORE_MAP_PATHS,
+                                       EffectType.TELEPORT_TO_HIGHER_MAP_ROOM):
                     _resolve(result, effect)
             for triggered in relic.triggered_effects:
                 if triggered.trigger == Trigger.EQUIP:

@@ -160,6 +160,7 @@ class EffectType(IntEnum):
     GAIN_RANDOM_RELIC_REWARDS = 148
     IGNORE_MAP_PATHS = 149
     OFFER_COURIER_PURCHASE = 150
+    TELEPORT_TO_HIGHER_MAP_ROOM = 151
 
 
 class Target(IntEnum):
@@ -426,6 +427,9 @@ class Effect:
         if (self.type == EffectType.OFFER_COURIER_PURCHASE
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("Courier purchase requires one self-targeted offer")
+        if (self.type == EffectType.TELEPORT_TO_HIGHER_MAP_ROOM
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("map teleport requires one self-targeted effect")
         if (self.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("optional master-deck removal offers one card")
