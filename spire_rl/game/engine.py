@@ -850,11 +850,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.prevent_gold_gain = True
     elif effect.type == EffectType.GAIN_RANDOM_POTIONS and effect.target == Target.SELF:
         if not any(relic.prevents_potion_obtain for relic in state.relics):
-            from .potion_deck import draw_potion_key
+            from .potion_deck import draw_potion_key, potion_from_draw_key
 
             for _ in range(effect.amount):
                 key, state.potion_deck = draw_potion_key(state.potion_deck)
-                potion = state.potion_catalog[key]
+                potion = potion_from_draw_key(state.potion_catalog, key)
                 if potion_draw_pending or len(state.potions) >= state.potion_capacity:
                     state.pending_potions.append(potion)
                 else:

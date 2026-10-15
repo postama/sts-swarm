@@ -1,6 +1,7 @@
 """Board-game potion draw deck, separate from the combat random stream."""
 
 from .rng import RNG
+from .definitions import PotionDefinition
 
 
 # Physical copies, in the order listed by PotionHelperPatch at the pinned source.
@@ -14,6 +15,15 @@ BOARD_GAME_POTION_DECK: tuple[str, ...] = (
     "BGFearPotion", "BGSteroidPotion", "BGLiquidMemories", "BGSneckoOil",
     "BGElixirPotion", "BGCunningPotion",
 )
+
+
+# PotionHelperPatch uses this lookup label, but BGWeakenPotion's runtime ID
+# (and therefore its playable definition key) is BGWeak_Potion.
+POTION_DRAW_ID: dict[str, str] = {"BGWeak Potion": "BGWeak_Potion"}
+
+
+def potion_from_draw_key(catalog: dict[str, PotionDefinition], key: str) -> PotionDefinition:
+    return catalog[POTION_DRAW_ID.get(key, key)]
 
 
 def shuffled_potion_deck(seed: int) -> tuple[str, ...]:

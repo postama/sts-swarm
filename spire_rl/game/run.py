@@ -9,7 +9,7 @@ from .definitions import (CardDefinition, CardKind, CardTag, Effect, EffectType,
                           Target, Trigger)
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
 from .engine import new_game
-from .potion_deck import draw_potion_key, shuffled_potion_deck
+from .potion_deck import draw_potion_key, potion_from_draw_key, shuffled_potion_deck
 from .relic_deck import draw_relic_key, shuffled_relic_deck
 from .run_map import RunMap
 from .state import GameState
@@ -248,7 +248,7 @@ def use_run_potion(state: RunState, potion_index: int) -> RunState:
             for _ in range(effect.amount):
                 key, deck = draw_potion_key(result.potion_deck)
                 assert result.potion_catalog is not None
-                drawn = result.potion_catalog[key]
+                drawn = potion_from_draw_key(result.potion_catalog, key)
                 if was_full or len(result.potions) >= result.potion_capacity:
                     result = replace(result, potion_deck=deck,
                                      pending_potions=result.pending_potions + (drawn,))
@@ -656,7 +656,7 @@ def finish_combat(state: RunState, combat: GameState) -> RunState:
                 for _ in range(effect.amount):
                     key, deck = draw_potion_key(result.potion_deck)
                     assert result.potion_catalog is not None
-                    potion = result.potion_catalog[key]
+                    potion = potion_from_draw_key(result.potion_catalog, key)
                     result = replace(result, potion_deck=deck,
                                      pending_potion_rewards=result.pending_potion_rewards
                                      + (potion,))
