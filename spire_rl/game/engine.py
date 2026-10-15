@@ -1704,9 +1704,13 @@ def new_game(
     potion_capacity: int = 3,
     potion_deck: tuple[str, ...] | None = None,
     potion_catalog: dict[str, PotionDefinition] | None = None,
+    relic_deck: tuple[str, ...] | None = None,
+    relic_catalog: dict[str, RelicDefinition] | None = None,
 ) -> GameState:
     from .potion_deck import shuffled_potion_deck
+    from .relic_deck import shuffled_relic_deck
     from .content.board_game.potions import POTIONS
+    from .content.board_game.relics import RELICS
 
     if enemy is not None:
         enemy_hp, enemy_attack = enemy.hp, enemy.attack
@@ -1727,6 +1731,12 @@ def new_game(
         raise ValueError("potion deck must contain potion keys")
     if potion_catalog is None:
         potion_catalog = POTIONS
+    if relic_deck is None:
+        relic_deck = shuffled_relic_deck(seed)
+    if not relic_deck or any(not isinstance(key, str) or not key for key in relic_deck):
+        raise ValueError("relic deck must contain relic keys")
+    if relic_catalog is None:
+        relic_catalog = RELICS
     state = GameState(player_hp, player_max_hp, enemy_hp, enemy_hp, enemy_attack,
                       max_energy, max_energy, 0, 0, [], list(deck), [],
                       definitions, relics, enemy, RNG(seed), hand_size,
@@ -1734,7 +1744,8 @@ def new_game(
                       relic_uses=[0] * len(relics),
                       relic_uses_this_turn=[0] * len(relics), player_gold=player_gold,
                       potion_capacity=potion_capacity, potion_deck=tuple(potion_deck),
-                      potion_catalog=potion_catalog.copy())
+                      potion_catalog=potion_catalog.copy(),
+                      relic_deck=tuple(relic_deck), relic_catalog=relic_catalog.copy())
     if enemy is not None:
         for effect in enemy.prebattle_effects:
             _resolve(state, effect)

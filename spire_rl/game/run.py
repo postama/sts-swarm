@@ -626,6 +626,8 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
                     potion_capacity=state.potion_capacity,
                     potion_deck=state.potion_deck,
                     potion_catalog=state.potion_catalog,
+                    relic_deck=state.relic_deck,
+                    relic_catalog=state.relic_catalog,
                     orb_slots=state.orb_slots)
 
 
@@ -643,7 +645,8 @@ def finish_combat(state: RunState, combat: GameState) -> RunState:
                      player_max_hp=combat.player_max_hp,
                      gold=combat.player_gold,
                      potions=tuple(combat.potions),
-                     potion_deck=combat.potion_deck)
+                     potion_deck=combat.potion_deck,
+                     relic_deck=combat.relic_deck)
     for relic in result.relics:
         for triggered in relic.triggered_effects:
             if triggered.trigger != Trigger.COMBAT_REWARD:

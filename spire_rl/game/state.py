@@ -157,6 +157,8 @@ class GameState:
     potion_deck: tuple[str, ...] = ()
     pending_potions: list[PotionDefinition] = field(default_factory=list)
     potion_catalog: dict[str, PotionDefinition] = field(default_factory=dict, repr=False)
+    relic_deck: tuple[str, ...] = ()
+    relic_catalog: dict[str, RelicDefinition] = field(default_factory=dict, repr=False)
 
     @property
     def terminal(self) -> bool:
@@ -284,4 +286,6 @@ class GameState:
             self.potion_deck,
             self.pending_potions.copy(),
             self.potion_catalog.copy(),
+            self.relic_deck,
+            self.relic_catalog.copy(),
         )
