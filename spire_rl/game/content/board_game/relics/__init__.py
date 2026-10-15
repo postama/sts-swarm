@@ -54,6 +54,7 @@ from .old_coin import RELIC as OLD_COIN
 from .peace_pipe import RELIC as PEACE_PIPE
 from .omamori import RELIC as OMAMORI
 from .orichalcum import RELIC as ORICHALCUM
+from .orrery import RELIC as ORRERY
 from .pen_nib import RELIC as PEN_NIB
 from .pocketwatch import RELIC as POCKETWATCH
 from .prismatic_shard import RELIC as PRISMATIC_SHARD
@@ -96,7 +97,7 @@ RELICS: dict[str, RelicDefinition] = {
                                    LANTERN, LOADED_DIE, MARK_OF_PAIN,
                                    MEAT_ON_THE_BONE, MERCURY_HOURGLASS, MIRACLES, MOLTEN_EGG, MUMMIFIED_HAND, MUTAGENIC_STRENGTH, NECRONOMICON,
                                    NILRYS_CODEX, NINJA_SCROLL,
-                                   ODDLY_SMOOTH_STONE, OLD_COIN, OMAMORI, ORICHALCUM, PEACE_PIPE, PEN_NIB,
+                                   ODDLY_SMOOTH_STONE, OLD_COIN, OMAMORI, ORICHALCUM, ORRERY, PEACE_PIPE, PEN_NIB,
                                    POCKETWATCH, PRISMATIC_SHARD, RED_MASK, RED_SKULL, REGAL_PILLOW, RING_OF_THE_SERPENT, RUNIC_PYRAMID, SNAKE_RING, SNECKO_EYE,
                                    SECRET_PORTAL, SELF_FORMING_CLAY, SHIVS, SOZU, SSSERPENT_HEAD, STRIKE_DUMMY,
                                    STONE_CALENDAR, SUNDIAL,
