@@ -11,6 +11,7 @@ from .curse_deck import draw_curse_keys, shuffled_curse_deck
 from .engine import new_game
 from .potion_deck import draw_potion_key, shuffled_potion_deck
 from .relic_deck import draw_relic_key, shuffled_relic_deck
+from .run_map import RunMap
 from .state import GameState
 
 
@@ -39,6 +40,8 @@ class RunState:
     relic_catalog: dict[str, RelicDefinition] | None = None
     pending_relic_rewards: tuple[str, ...] = ()
     pending_relic_reward_source: str | None = None
+    run_map: RunMap | None = None
+    map_position: str | None = None
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -57,7 +60,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             curse_catalog: dict[str, CardDefinition] | None = None,
             relic_seed: int = 0,
             relic_deck: tuple[str, ...] | None = None,
-            relic_catalog: dict[str, RelicDefinition] | None = None) -> RunState:
+            relic_catalog: dict[str, RelicDefinition] | None = None,
+            run_map: RunMap | None = None) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.relics import RELICS
     from .content.board_game.cards import (CLUMSY, DECAY, DOUBT, INJURY,
@@ -96,6 +100,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         raise ValueError("potion deck must contain potion keys")
     if not relic_deck or any(not isinstance(key, str) or not key for key in relic_deck):
         raise ValueError("relic deck must contain relic keys")
+    if run_map is not None and not isinstance(run_map, RunMap):
+        raise ValueError("run map must be a RunMap")
     if (len(relic_charges) != len(relics)
             or any((charge is None) != (relic.initial_charges is None)
                    or (charge is not None
@@ -113,7 +119,9 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     curse_deck=tuple(curse_deck),
                     curse_catalog=curse_catalog.copy(),
                     relic_deck=tuple(relic_deck),
-                    relic_catalog=relic_catalog.copy())
+                    relic_catalog=relic_catalog.copy(),
+                    run_map=run_map,
+                    map_position=run_map.start if run_map else None)
 
 
 def _resolve_run_effect(state: RunState, effect: Effect, *,
@@ -501,7 +509,37 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
     if not isinstance(region, RunRegion) or region.value != state.region.value + 1:
         raise ValueError("run must advance to the next region")
     return replace(state, region=region, current_room=None,
-                   campfire_action_used=False)
+                   campfire_action_used=False, run_map=None, map_position=None)
+
+
+def move_to_map_room(state: RunState, destination: str) -> RunState:
+    """Enter a connected next-row room, spending a path override if needed."""
+    if state.run_map is None or state.map_position is None:
+        raise ValueError("run has no active map")
+    run_map = state.run_map
+    origin = state.map_position
+    room = run_map.room(destination)
+    if room.row != run_map.room(origin).row + 1:
+        raise ValueError("map movement must advance one row")
+    result = state
+    if not run_map.has_path(origin, destination):
+        if not run_map.has_exit_to_row(origin, room.row):
+            raise ValueError("no path to the next row")
+        override_index = next((index for index, relic in enumerate(state.relics)
+                               if any(effect.type == EffectType.IGNORE_MAP_PATHS
+                                      for effect in relic.passive_effects)
+                               and state.relic_charges[index] is not None
+                               and state.relic_charges[index] > 0), None)
+        if override_index is None:
+            raise ValueError("destination has no path or available path override")
+        charges = list(state.relic_charges)
+        charges[override_index] -= 1
+        relics = state.relics
+        if charges[override_index] == 0 and relics[override_index].consumed_when_charges_deplete:
+            relics = relics[:override_index] + relics[override_index + 1:]
+            del charges[override_index]
+        result = replace(state, relics=relics, relic_charges=tuple(charges))
+    return replace(enter_room(result, room.kind), map_position=destination)
 
 
 def enter_room(state: RunState, kind: RoomKind) -> RunState:

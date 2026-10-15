@@ -71,6 +71,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.GAIN_RANDOM_POTIONS
                                    else int(Resource.OWNED_RELICS)
                                    if effect.type == EffectType.GAIN_RANDOM_RELIC_REWARDS
+                                   else int(Resource.MAP_PATHS)
+                                   if effect.type == EffectType.IGNORE_MAP_PATHS
                                    else int(Resource.ENEMIES_ATTACKING)
                                    if effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY
                                    else int(Resource.CARD_COST)

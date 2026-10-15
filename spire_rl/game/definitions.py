@@ -158,6 +158,7 @@ class EffectType(IntEnum):
     ENSURE_MIN_ORB_SLOTS = 146
     GAIN_RANDOM_CURSES = 147
     GAIN_RANDOM_RELIC_REWARDS = 148
+    IGNORE_MAP_PATHS = 149
 
 
 class Target(IntEnum):
@@ -308,6 +309,7 @@ class Resource(IntEnum):
     OWNED_POTIONS = 49
     POTION_CAPACITY = 50
     ORB_SLOTS = 51
+    MAP_PATHS = 52
 
 
 class CardTag(IntEnum):
@@ -417,6 +419,9 @@ class Effect:
         if (self.type == EffectType.GAIN_RANDOM_RELIC_REWARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random relic rewards require a positive self-targeted count")
+        if (self.type == EffectType.IGNORE_MAP_PATHS
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("path override requires one self-targeted effect")
         if (self.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("optional master-deck removal offers one card")
