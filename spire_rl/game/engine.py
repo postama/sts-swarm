@@ -266,6 +266,8 @@ def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
     for index, potion in enumerate(state.potions):
         for triggered in potion.triggered_effects:
             if (triggered.trigger == trigger
+                    and (not triggered.requires_other_living_enemy
+                         or bool(state.living_enemy_indices()))
                     and (triggered.requires_stance is None or
                          state.stance == triggered.requires_stance)
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
@@ -390,12 +392,16 @@ def _gain_energy(state: GameState, amount: int) -> None:
 
 def _recover_enemy_from_first_defeat(state: GameState) -> None:
     enemy = state.enemy_definition
-    if (state.enemy_hp > 0 or state.enemy_first_defeat_used or enemy is None
-            or not enemy.on_first_defeat_effects):
+    if state.enemy_hp > 0:
         return
-    state.enemy_first_defeat_used = True
-    for effect in enemy.on_first_defeat_effects:
-        _resolve(state, effect)
+    if (not state.enemy_first_defeat_used and enemy is not None
+            and enemy.on_first_defeat_effects):
+        state.enemy_first_defeat_used = True
+        for effect in enemy.on_first_defeat_effects:
+            _resolve(state, effect)
+    if state.enemy_hp == 0 and not state.enemy_death_triggered:
+        state.enemy_death_triggered = True
+        _trigger(state, Trigger.ENEMY_DEFEATED)
 
 
 def _react_to_first_enemy_hp_loss(state: GameState) -> None:
@@ -1382,6 +1388,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
         for trigger_index, triggered in enumerate(relic.triggered_effects):
             usage_key = ("relic", relic_index, trigger_index)
             if (triggered.trigger == trigger
+                    and (not triggered.requires_other_living_enemy
+                         or bool(state.living_enemy_indices()))
                     and (triggered.requires_stance is None or
                          state.stance == triggered.requires_stance)
                     and (triggered.max_triggers_per_turn is None or
@@ -1422,6 +1430,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
         for trigger_index, triggered in enumerate(power.triggered_effects):
             usage_key = ("player_power", key, trigger_index)
             if (triggered.trigger == trigger
+                    and (not triggered.requires_other_living_enemy
+                         or bool(state.living_enemy_indices()))
                     and (triggered.requires_stance is None or
                          state.stance == triggered.requires_stance)
                     and (triggered.max_triggers_per_turn is None or
@@ -1515,6 +1525,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
 
     if state.enemy_hp <= 0 and trigger not in (Trigger.PLAYER_NORMAL_ATTACK,
                                                Trigger.ENEMY_HP_LOST,
+                                               Trigger.ENEMY_DEFEATED,
                                                Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED):
         return
     for key, power in tuple(state.enemy_power_definitions.items()):
@@ -1524,6 +1535,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
         for trigger_index, triggered in enumerate(power.triggered_effects):
             usage_key = ("enemy_power", key, trigger_index)
             if (triggered.trigger == trigger
+                    and (not triggered.requires_other_living_enemy
+                         or bool(state.living_enemy_indices()))
                     and (triggered.requires_stance is None or
                          state.stance == triggered.requires_stance)
                     and (triggered.max_triggers_per_turn is None or

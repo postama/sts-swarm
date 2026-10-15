@@ -479,6 +479,10 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
                                         stance=int(triggered.requires_stance)))
         if triggered.requires_living_enemy:
             tokens.append(MechanicToken(28))
+        if triggered.requires_other_living_enemy:
+            tokens.append(MechanicToken(162, trigger=int(Trigger.ENEMY_DEFEATED),
+                                        resource=int(Resource.LIVING_ENEMIES),
+                                        amount=math.log1p(1)))
         if triggered.defer_to_action_end:
             tokens.append(MechanicToken(40))
         if triggered.replace_deferred_from_same_source:
@@ -1006,7 +1010,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(160, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(163, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

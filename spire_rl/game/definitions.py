@@ -323,6 +323,7 @@ class Resource(IntEnum):
     RARE_REWARD_CARDS = 53
     CARDS_PLAYED_THIS_TURN = 54
     NORMAL_REWARD_CARDS = 55
+    LIVING_ENEMIES = 56
 
 
 class BoardGameClass(IntEnum):
@@ -992,8 +993,12 @@ class TriggeredEffect:
     max_player_hp_exclusive: int | None = None
     requires_stance: Stance | None = None
     requires_non_ending_region: bool = False
+    requires_other_living_enemy: bool = False
 
     def __post_init__(self) -> None:
+        if (self.requires_other_living_enemy
+                and self.trigger != Trigger.ENEMY_DEFEATED):
+            raise ValueError("other living enemy requires enemy-defeat trigger")
         if self.requires_non_ending_region and self.trigger != Trigger.EVENT_ROOM_ENTERED:
             raise ValueError("region condition requires an event-room trigger")
         if not 0 <= self.probability <= 1:
