@@ -11,6 +11,7 @@ from .blue_candle import RELIC as BLUE_CANDLE
 from .charons_ashes import RELIC as CHARONS_ASHES
 from .blood_vial import RELIC as BLOOD_VIAL
 from .cracked_core import RELIC as CRACKED_CORE
+from .cursed_key import RELIC as CURSED_KEY
 from .dead_branch import RELIC as DEAD_BRANCH
 from .dollys_mirror import RELIC as DOLLYS_MIRROR
 from .duality import RELIC as DUALITY
@@ -82,7 +83,7 @@ from .whetstone import RELIC as WHETSTONE
 RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (AKABEKO, ANCHOR, ASTROLABE, BAG_OF_PREPARATION, BIRD_FACED_URN,
                                    BLACK_BLOOD, BLUE_CANDLE, BLOOD_VIAL,
-                                   CRACKED_CORE, DEAD_BRANCH, DOLLYS_MIRROR, DUALITY, DU_VU_DOLL, ECTOPLASM, EMPTY_CAGE,
+                                   CRACKED_CORE, CURSED_KEY, DEAD_BRANCH, DOLLYS_MIRROR, DUALITY, DU_VU_DOLL, ECTOPLASM, EMPTY_CAGE,
                                    BURNING_BLOOD, CALIPERS, CAPTAINS_WHEEL, CENTENNIAL_PUZZLE, CHARONS_ASHES, FROZEN_CORE, FUSION_HAMMER,
                                    COFFEE_DRIPPER, GAMBLING_CHIP, GOLDEN_EYE, GOLDEN_IDOL, GREMLIN_HORN, HAPPY_FLOWER, HORN_CLEAT, HOLY_WATER,
                                    ICE_CREAM, INCENSE_BURNER, INK_BOTTLE,
