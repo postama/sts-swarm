@@ -52,6 +52,7 @@ from .ninja_scroll import RELIC as NINJA_SCROLL
 from .oddly_smooth_stone import RELIC as ODDLY_SMOOTH_STONE
 from .old_coin import RELIC as OLD_COIN
 from .peace_pipe import RELIC as PEACE_PIPE
+from .pandoras_box import RELIC as PANDORAS_BOX
 from .omamori import RELIC as OMAMORI
 from .orichalcum import RELIC as ORICHALCUM
 from .orrery import RELIC as ORRERY
@@ -97,7 +98,7 @@ RELICS: dict[str, RelicDefinition] = {
                                    LANTERN, LOADED_DIE, MARK_OF_PAIN,
                                    MEAT_ON_THE_BONE, MERCURY_HOURGLASS, MIRACLES, MOLTEN_EGG, MUMMIFIED_HAND, MUTAGENIC_STRENGTH, NECRONOMICON,
                                    NILRYS_CODEX, NINJA_SCROLL,
-                                   ODDLY_SMOOTH_STONE, OLD_COIN, OMAMORI, ORICHALCUM, ORRERY, PEACE_PIPE, PEN_NIB,
+                                   ODDLY_SMOOTH_STONE, OLD_COIN, OMAMORI, ORICHALCUM, ORRERY, PANDORAS_BOX, PEACE_PIPE, PEN_NIB,
                                    POCKETWATCH, PRISMATIC_SHARD, RED_MASK, RED_SKULL, REGAL_PILLOW, RING_OF_THE_SERPENT, RUNIC_PYRAMID, SNAKE_RING, SNECKO_EYE,
                                    SECRET_PORTAL, SELF_FORMING_CLAY, SHIVS, SOZU, SSSERPENT_HEAD, STRIKE_DUMMY,
                                    STONE_CALENDAR, SUNDIAL,
