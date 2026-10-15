@@ -109,3 +109,31 @@ def test_poison_trigger_reaches_nonprimary_enemy():
     result = step(poisoned, EndTurn())
     result.switch_enemy(1)
     assert (result.enemy_hp, result.enemy_poison) == (4, 2)
+
+
+def test_area_damage_hits_each_enemy_and_preserves_per_enemy_block():
+    from spire_rl.game.content.board_game.cards.cleave import CARD as CLEAVE
+
+    state = new_game(deck=(), cards={CLEAVE.key: CLEAVE}, enemies=ENEMIES,
+                     player_hp=20)
+    state.hand = [CLEAVE.key]
+    state.switch_enemy(1)
+    state.enemy_block = 1
+    state.switch_enemy(0)
+    result = step(state, PlayCard(0))
+    assert result.enemy_hp == 1
+    result.switch_enemy(1)
+    assert (result.enemy_hp, result.enemy_block) == (5, 0)
+
+
+def test_area_debuff_applies_to_each_enemy():
+    from spire_rl.game.content.board_game.cards.crippling_cloud import CARD as CLOUD
+
+    state = new_game(deck=(), cards={CLOUD.key: CLOUD}, enemies=ENEMIES,
+                     player_hp=20)
+    state.hand = [CLOUD.key]
+    result = step(state, PlayCard(0))
+    first = (result.enemy_poison, result.enemy_weak)
+    result.switch_enemy(1)
+    assert (result.enemy_poison, result.enemy_weak) == first
+    assert first[0] > 0 and first[1] > 0

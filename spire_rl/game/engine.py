@@ -424,6 +424,35 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              hand_was_nonempty_before_effects: bool | None = None,
              previous_effect_killed_enemy: bool = False,
              potion_draw_pending: bool = False) -> bool | None:
+    if (len(state.enemy_members) > 1 and effect.target == Target.ALL_ENEMIES
+            and effect.type in (
+            EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
+            EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+            EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
+            EffectType.DEAL_DAMAGE_PER_RESOURCE,
+            EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+            EffectType.DEAL_DAMAGE_PER_ORB,
+            EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND,
+            EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
+            EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT,
+            EffectType.APPLY_WEAK, EffectType.APPLY_VULNERABLE,
+            EffectType.APPLY_POISON, EffectType.MULTIPLY_POISON,
+            EffectType.PROC_POISON)):
+        killed_enemy = False
+        for index in state.living_enemy_indices():
+            with _target_enemy(state, index):
+                killed_enemy = bool(_resolve(state, replace(effect, target=Target.ENEMY),
+                         attack=attack, card_effect=card_effect, card=card,
+                         was_retained_last_turn=was_retained_last_turn,
+                         orb_index=orb_index, x_energy=x_energy,
+                         chosen_hand_indices=chosen_hand_indices,
+                         chosen_discard_index=chosen_discard_index,
+                         chosen_discard_indices=chosen_discard_indices,
+                         snapshot_amount=snapshot_amount, fixed_damage=fixed_damage,
+                         hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
+                         previous_effect_killed_enemy=previous_effect_killed_enemy,
+                         potion_draw_pending=potion_draw_pending)) or killed_enemy
+        return killed_enemy
     if state.shivs < effect.min_shivs:
         return
     if effect.requires_stance is not None and state.stance != effect.requires_stance:
@@ -1227,11 +1256,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if state.enemy_poison > before:
             _trigger(state, Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
                      trigger_amount=state.enemy_poison - before)
-    elif effect.type == EffectType.PROC_POISON and effect.target == Target.ALL_ENEMIES:
-        for index in state.living_enemy_indices():
-            with _target_enemy(state, index):
-                _resolve(state, replace(effect, target=Target.ENEMY))
-    elif effect.type == EffectType.PROC_POISON and effect.target == Target.ENEMY:
+    elif (effect.type == EffectType.PROC_POISON
+          and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         hp_before_poison = state.enemy_hp
         state.enemy_hp = max(0, state.enemy_hp - state.enemy_poison)
         if hp_before_poison > state.enemy_hp:
