@@ -298,15 +298,14 @@ def _finish_relic_rewards(state: RunState) -> RunState:
     result = replace(state, pending_relic_reward_source=None)
     if source is None:
         return result
-    for relic in result.relics:
-        if relic.key != source:
-            continue
-        for triggered in relic.triggered_effects:
-            if triggered.trigger == Trigger.RELIC_REWARDS_RESOLVED:
-                if triggered.probability != 1.0:
-                    raise NotImplementedError("probabilistic relic reward closure")
-                for effect in triggered.effects:
-                    result = _resolve_run_effect(result, effect)
+    assert result.relic_catalog is not None
+    relic = result.relic_catalog[source]
+    for triggered in relic.triggered_effects:
+        if triggered.trigger == Trigger.RELIC_REWARDS_RESOLVED:
+            if triggered.probability != 1.0:
+                raise NotImplementedError("probabilistic relic reward closure")
+            for effect in triggered.effects:
+                result = _resolve_run_effect(result, effect)
     return result
 
 
@@ -438,8 +437,15 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
                 upgrade_card_indices: tuple[int, ...] | None = None) -> RunState:
     if any(owned.key == relic.key for owned in state.relics):
         raise ValueError("relic is already equipped")
+    assert state.relic_catalog is not None
+    existing = state.relic_catalog.get(relic.key)
+    if existing is not None and existing != relic:
+        raise ValueError("relic key already has a different definition")
+    catalog = state.relic_catalog.copy()
+    catalog[relic.key] = relic
     result = replace(state, relics=state.relics + (relic,),
-                     relic_charges=state.relic_charges + (relic.initial_charges,))
+                     relic_charges=state.relic_charges + (relic.initial_charges,),
+                     relic_catalog=catalog)
     used_removal_choice = False
     used_upgrade_choice = False
     for triggered in relic.triggered_effects:

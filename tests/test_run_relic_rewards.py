@@ -50,6 +50,23 @@ def test_unmapped_relic_reward_remains_explicit():
     assert skip_relic_reward(skip_relic_reward(offered, 0), 0).gold == 3
 
 
+def test_consumed_reward_source_still_runs_closure_effect():
+    consumed = RelicDefinition("one-shot reward source", (
+        TriggeredEffect(Trigger.EQUIP, 1.0, (
+            Effect(EffectType.GAIN_RANDOM_RELIC_REWARDS, 1, Target.SELF),
+        )),
+        TriggeredEffect(Trigger.RELIC_REWARDS_RESOLVED, 1.0, (
+            Effect(EffectType.GAIN_GOLD, 2, Target.SELF),
+        )),
+    ), consumed_on_equip=True)
+    state = new_run((), {}, player_hp=10, relic_deck=(ANCHOR.key,))
+    offered = equip_relic(state, consumed)
+    assert consumed not in offered.relics
+    closed = skip_relic_reward(offered, 0)
+    assert closed.gold == 2
+    assert closed.relics == ()
+
+
 def test_relic_reward_count_is_typed_and_encoded():
     tokens = mechanic_tokens(REWARD_SOURCE)
     assert any(token.effect_type == EffectType.GAIN_RANDOM_RELIC_REWARDS
