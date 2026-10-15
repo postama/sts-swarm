@@ -1740,7 +1740,8 @@ def new_game(
             _resolve(state, effect)
     for relic in relics:
         for effect in relic.passive_effects:
-            _resolve(state, effect)
+            if effect.type != EffectType.IGNORE_MAP_PATHS:
+                _resolve(state, effect)
     _trigger(state, Trigger.PRE_BATTLE)
     state.rng.shuffle(state.draw_pile)
     _start_turn(state)

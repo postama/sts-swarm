@@ -3,8 +3,9 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (EffectType, MapRoom, Resource, RoomKind, RunMap,
-                           move_to_map_room, new_run, pay_relic)
+from spire_rl.game import (EffectType, EnemyDefinition, MapRoom, Resource,
+                           RoomKind, RunMap, begin_combat, move_to_map_room,
+                           new_run, pay_relic)
 from spire_rl.game.content.board_game.relics import RELICS, WING_BOOTS
 
 
@@ -40,6 +41,7 @@ def test_wing_boots_uses_three_charges_only_on_unconnected_moves():
 
 def test_wing_boots_can_be_paid_while_charged_and_encodes_map_rule():
     state = new_run((), {}, player_hp=10, relics=(WING_BOOTS,))
+    assert begin_combat(state, EnemyDefinition("dummy", 5, 0)).relics == (WING_BOOTS,)
     assert pay_relic(state, 0).relics == ()
     assert RELICS[WING_BOOTS.key] is WING_BOOTS
     tokens = mechanic_tokens(WING_BOOTS)
