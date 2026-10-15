@@ -112,6 +112,26 @@ class ClaimPendingPotion:
 
 
 @dataclass(frozen=True, slots=True)
+class DiscardPendingPotion:
+    pending_index: int
+
+
+@dataclass(frozen=True, slots=True)
+class ChooseCourierDeck:
+    kind: str
+
+
+@dataclass(frozen=True, slots=True)
+class BuyPurchaseOffer:
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class DiscardPurchaseOffer:
+    pass
+
+
+@dataclass(frozen=True, slots=True)
 class UseRelic:
     relic_index: int
     hand_indices: tuple[int, ...] = ()
@@ -172,7 +192,8 @@ Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDraw
           ContinueAutoplay | ResolvePendingEndTurn |
           ChooseExhaustCard | ChooseCardOption |
           ChooseRetainCards |
-          UsePotion | DiscardPotion | ClaimPendingPotion |
+          UsePotion | DiscardPotion | ClaimPendingPotion | DiscardPendingPotion |
+          ChooseCourierDeck | BuyPurchaseOffer | DiscardPurchaseOffer |
           UseRelic | UsePower | UseShiv | UseMiracle |
           DiscardExcessShiv | EndTurn | LockDieRoll |
           SelectDieRoll | CopyDieAbility | DeclineDieCopy | DeclineTwoDieCopy)

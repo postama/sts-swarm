@@ -3,7 +3,7 @@
 from dataclasses import replace
 from itertools import combinations, permutations, product
 
-from .actions import (Action, ClaimPendingPotion, ChooseAutoplayOrder, ChooseCardOption, ChooseDrawPileCards, ChooseDrawPileCardToPlayTwice, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv, DiscardPotion,
+from .actions import (Action, BuyPurchaseOffer, ClaimPendingPotion, ChooseAutoplayOrder, ChooseCardOption, ChooseCourierDeck, ChooseDrawPileCards, ChooseDrawPileCardToPlayTwice, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv, DiscardPendingPotion, DiscardPotion, DiscardPurchaseOffer,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, PlayQueuedCard, PutHandCardOnDrawTop, ReplayCard, ResolvePendingEndTurn, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
@@ -11,7 +11,7 @@ from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, Stance, Target, Trigger
 from .rng import RNG
-from .state import GameState, ScryContinuation
+from .state import GameState, PurchaseOffer, ScryContinuation
 
 
 class IllegalAction(ValueError):
@@ -1304,6 +1304,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.player_demon_form += effect.amount
     elif effect.type == EffectType.INCREASE_HAND_SIZE and effect.target == Target.SELF:
         state.hand_size += effect.amount
+    elif effect.type == EffectType.OFFER_COURIER_PURCHASE and effect.target == Target.SELF:
+        if state.pending_courier_deck_choice or state.pending_purchase_offer is not None:
+            raise ValueError("Courier purchase choice is already pending")
+        state.pending_courier_deck_choice = True
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -1787,10 +1791,25 @@ def _queued_card_playable(state: GameState, card: CardDefinition) -> bool:
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
+    if state.pending_purchase_offer is not None:
+        offer = state.pending_purchase_offer
+        buy = ((BuyPurchaseOffer(),)
+               if state.player_gold >= offer.price
+               and (offer.kind != "relic" or
+                    (offer.key in state.relic_catalog
+                     and all(relic.key != offer.key for relic in state.relics)))
+               else ())
+        return buy + (DiscardPurchaseOffer(),)
+    if state.pending_courier_deck_choice:
+        kinds = ("relic",) if any(relic.prevents_potion_obtain
+                                  for relic in state.relics) else ("potion", "relic")
+        return tuple(ChooseCourierDeck(kind) for kind in kinds)
     if state.pending_potions:
         claims = (tuple(ClaimPendingPotion(index)
                         for index in range(len(state.pending_potions)))
                   if len(state.potions) < state.potion_capacity else ())
+        pending_discards = tuple(DiscardPendingPotion(index)
+                                 for index in range(len(state.pending_potions)))
         discards = tuple(DiscardPotion(index) for index in range(len(state.potions)))
         uses = tuple(UsePotion(index, indices, discard_index, discard_indices)
                      for index, potion in enumerate(state.potions)
@@ -1801,7 +1820,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                                                            len(state.discard_pile))
                      for discard_indices in _multi_discard_choices(potion.effects,
                                                                    len(state.discard_pile)))
-        return claims + discards + uses
+        return claims + pending_discards + discards + uses
     if state.pending_card_options:
         return tuple(ChooseCardOption(index)
                      for index in range(len(state.pending_card_options)))
@@ -2701,6 +2720,59 @@ def step(state: GameState, action: Action) -> GameState:
         result.potions.pop(action.potion_index)
     elif isinstance(action, ClaimPendingPotion):
         result.potions.append(result.pending_potions.pop(action.pending_index))
+    elif isinstance(action, DiscardPendingPotion):
+        result.pending_potions.pop(action.pending_index)
+    elif isinstance(action, ChooseCourierDeck):
+        from .potion_deck import draw_potion_key, potion_from_draw_key
+        from .relic_deck import draw_relic_key
+        from .shop_prices import POTION_PRICES, RELIC_PRICES
+        result.pending_courier_deck_choice = False
+        if action.kind == "potion":
+            key, result.potion_deck = draw_potion_key(result.potion_deck)
+            potion = potion_from_draw_key(result.potion_catalog, key)
+            result.pending_purchase_offer = PurchaseOffer("potion", potion.key,
+                                                          POTION_PRICES[potion.key])
+        else:
+            key, result.relic_deck = draw_relic_key(result.relic_deck)
+            if key == "BGOld Coin":
+                from .content.board_game.relics import DISCARDED_OLD_COIN
+                result.relics += (DISCARDED_OLD_COIN,)
+                result.relic_uses.append(0)
+                result.relic_uses_this_turn.append(0)
+                result.purchased_relics += (DISCARDED_OLD_COIN,)
+                key, result.relic_deck = draw_relic_key(result.relic_deck)
+            if key not in RELIC_PRICES:
+                raise NotImplementedError(f"relic has no Courier price: {key}")
+            result.pending_purchase_offer = PurchaseOffer("relic", key,
+                                                          RELIC_PRICES[key])
+    elif isinstance(action, BuyPurchaseOffer):
+        offer = result.pending_purchase_offer
+        assert offer is not None
+        result.pending_purchase_offer = None
+        result.player_gold -= offer.price
+        if offer.kind == "potion":
+            potion = result.potion_catalog[offer.key]
+            if len(result.potions) < result.potion_capacity:
+                result.potions.append(potion)
+            else:
+                result.pending_potions.append(potion)
+        else:
+            relic = result.relic_catalog[offer.key]
+            result.relics += (relic,)
+            result.relic_uses.append(0)
+            result.relic_uses_this_turn.append(0)
+            result.purchased_relics += (relic,)
+            for effect in relic.passive_effects:
+                if effect.type != EffectType.IGNORE_MAP_PATHS:
+                    _resolve(result, effect)
+            for triggered in relic.triggered_effects:
+                if triggered.trigger == Trigger.EQUIP:
+                    if triggered.probability != 1.0:
+                        raise NotImplementedError("probabilistic combat relic acquisition")
+                    for effect in triggered.effects:
+                        _resolve(result, effect)
+    elif isinstance(action, DiscardPurchaseOffer):
+        result.pending_purchase_offer = None
     elif isinstance(action, UseRelic):
         relic = result.relics[action.relic_index]
         if relic.active_effects[0].type not in (EffectType.ADJUST_DIE_UP,

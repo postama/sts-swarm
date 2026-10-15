@@ -637,16 +637,22 @@ def finish_combat(state: RunState, combat: GameState) -> RunState:
         raise ValueError("only a won combat can be finished")
     if combat.pending_potions:
         raise ValueError("resolve pending combat potions before finishing")
+    if combat.pending_courier_deck_choice or combat.pending_purchase_offer is not None:
+        raise ValueError("resolve combat purchase before finishing")
     if combat.potion_capacity != state.potion_capacity:
         raise ValueError("combat potion capacity does not match the run")
-    if tuple(combat.relics) != state.relics:
+    if tuple(combat.relics) != state.relics + combat.purchased_relics:
         raise ValueError("combat relics do not match the run")
     result = replace(state, player_hp=combat.player_hp,
                      player_max_hp=combat.player_max_hp,
                      gold=combat.player_gold,
                      potions=tuple(combat.potions),
                      potion_deck=combat.potion_deck,
-                     relic_deck=combat.relic_deck)
+                     relic_deck=combat.relic_deck,
+                     relics=state.relics + combat.purchased_relics,
+                     relic_charges=(state.relic_charges
+                                    + tuple(relic.initial_charges
+                                            for relic in combat.purchased_relics)))
     for relic in result.relics:
         for triggered in relic.triggered_effects:
             if triggered.trigger != Trigger.COMBAT_REWARD:

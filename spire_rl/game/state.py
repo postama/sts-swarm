@@ -8,6 +8,17 @@ from .rng import RNG
 
 
 @dataclass(frozen=True, slots=True)
+class PurchaseOffer:
+    kind: str
+    key: str
+    price: int
+
+    def __post_init__(self) -> None:
+        if self.kind not in ("potion", "relic") or not self.key or self.price < 0:
+            raise ValueError("invalid purchase offer")
+
+
+@dataclass(frozen=True, slots=True)
 class ScryContinuation:
     card_key: str
     action: PlayCard | ReplayCard
@@ -159,6 +170,9 @@ class GameState:
     potion_catalog: dict[str, PotionDefinition] = field(default_factory=dict, repr=False)
     relic_deck: tuple[str, ...] = ()
     relic_catalog: dict[str, RelicDefinition] = field(default_factory=dict, repr=False)
+    pending_courier_deck_choice: bool = False
+    pending_purchase_offer: PurchaseOffer | None = None
+    purchased_relics: tuple[RelicDefinition, ...] = ()
 
     @property
     def terminal(self) -> bool:
@@ -288,4 +302,7 @@ class GameState:
             self.potion_catalog.copy(),
             self.relic_deck,
             self.relic_catalog.copy(),
+            self.pending_courier_deck_choice,
+            self.pending_purchase_offer,
+            self.purchased_relics,
         )

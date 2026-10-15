@@ -1,6 +1,8 @@
 from .actions import (ClaimPendingPotion, ChooseAutoplayOrder, ChooseCardOption, ChooseDrawPileCards, ChooseDrawPileCardToPlayTwice, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DeclineTwoDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv, DiscardPotion,
                       EndTurn, LockDieRoll, ResolvePendingEndTurn,
                       PlayCard, PlayQueuedCard, PutHandCardOnDrawTop, ReplayCard, SelectDieRoll, UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
+from .actions import (BuyPurchaseOffer, ChooseCourierDeck, DiscardPendingPotion,
+                      DiscardPurchaseOffer)
 from .content import CARDS, LUCKY_SHIELD, RELICS, STARTER_COMBAT
 from .definitions import CardDefinition, CardKind, CardTag, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, ScenarioDefinition, Stance, Target, Trigger, TriggeredEffect
 from .engine import IllegalAction, legal_actions, new_game, step
@@ -9,3 +11,5 @@ from .run import RunState, new_run, remove_deck_card, obtain_card, obtain_potion
 from .run_map import MapRoom, RunMap
 
 __all__ = ["CARDS", "LUCKY_SHIELD", "RELICS", "STARTER_COMBAT", "CardDefinition", "CardKind", "CardTag", "Effect", "EffectType", "EnemyDefinition", "OrbDefinition", "PotionDefinition", "PowerDefinition", "RelicDefinition", "Resource", "RoomKind", "RunRegion", "ScenarioDefinition", "Stance", "Target", "Trigger", "TriggeredEffect", "ChooseAutoplayOrder", "ChooseCardOption", "ChooseDrawPileCards", "ChooseDrawPileCardToPlayTwice", "ChooseExhaustCard", "ChooseRetainCards", "ChooseScryDiscards", "ContinueAutoplay", "CopyDieAbility", "DeclineDieCopy", "DeclineTwoDieCopy", "DiscardCard", "DiscardCards", "DiscardExcessShiv", "DiscardPotion", "ClaimPendingPotion", "EndTurn", "LockDieRoll", "ResolvePendingEndTurn", "SelectDieRoll", "PlayCard", "PlayQueuedCard", "PutHandCardOnDrawTop", "ReplayCard", "UsePotion", "UseRelic", "UsePower", "UseShiv", "UseMiracle", "IllegalAction", "legal_actions", "new_game", "step", "GameState", "RunState", "MapRoom", "RunMap", "new_run", "remove_deck_card", "obtain_card", "obtain_potion", "use_run_potion", "discard_run_potion", "claim_run_pending_potion", "claim_potion_reward", "skip_potion_reward", "claim_relic_reward", "skip_relic_reward", "equip_relic", "activate_run_relic", "pay_relic", "advance_region", "enter_room", "move_to_map_room", "rest_at_campfire", "smith_at_campfire", "begin_combat", "finish_combat"]
+__all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
+            "DiscardPurchaseOffer"]

@@ -73,6 +73,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.GAIN_RANDOM_RELIC_REWARDS
                                    else int(Resource.MAP_PATHS)
                                    if effect.type == EffectType.IGNORE_MAP_PATHS
+                                   else int(Resource.PLAYER_GOLD)
+                                   if effect.type == EffectType.OFFER_COURIER_PURCHASE
                                    else int(Resource.ENEMIES_ATTACKING)
                                    if effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY
                                    else int(Resource.CARD_COST)
@@ -500,6 +502,13 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
 
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens = [_effect_token(effect)]
+    if effect.type == EffectType.OFFER_COURIER_PURCHASE:
+        tokens.extend((
+            MechanicToken(5, effect_type=int(effect.type),
+                          target=int(effect.target), resource=int(Resource.OWNED_POTIONS)),
+            MechanicToken(5, effect_type=int(effect.type),
+                          target=int(effect.target), resource=int(Resource.OWNED_RELICS)),
+        ))
     if effect.type == EffectType.PROC_POISON:
         tokens.append(MechanicToken(125, effect_type=int(EffectType.LOSE_HP),
                                     target=int(Target.ENEMY),

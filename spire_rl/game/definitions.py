@@ -159,6 +159,7 @@ class EffectType(IntEnum):
     GAIN_RANDOM_CURSES = 147
     GAIN_RANDOM_RELIC_REWARDS = 148
     IGNORE_MAP_PATHS = 149
+    OFFER_COURIER_PURCHASE = 150
 
 
 class Target(IntEnum):
@@ -422,6 +423,9 @@ class Effect:
         if (self.type == EffectType.IGNORE_MAP_PATHS
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("path override requires one self-targeted effect")
+        if (self.type == EffectType.OFFER_COURIER_PURCHASE
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("Courier purchase requires one self-targeted offer")
         if (self.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("optional master-deck removal offers one card")
