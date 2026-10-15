@@ -465,6 +465,45 @@ def _remove_chosen_deck_cards(state: RunState, count: int,
     return result
 
 
+def _transform_chosen_deck_cards(state: RunState, count: int,
+                                 indices: tuple[int, ...] | None) -> RunState:
+    eligible = tuple(index for index, key in enumerate(state.deck)
+                     if state.cards[key].purgeable
+                     and state.cards[key].kind != CardKind.CURSE)
+    transform_count = min(count, len(eligible))
+    if len(eligible) <= count:
+        chosen = eligible
+        if indices is not None and tuple(sorted(indices)) != chosen:
+            raise ValueError("all remaining transformable cards must be transformed")
+    else:
+        if indices is None or len(indices) != transform_count:
+            raise ValueError("choose the required number of cards to transform")
+        chosen = indices
+    if (len(set(chosen)) != len(chosen)
+            or any(index not in eligible for index in chosen)):
+        raise ValueError("transform choices must be distinct non-Curse deck indices")
+    result = state
+    removed_original_indices: list[int] = []
+    for index in chosen:
+        adjusted = index - sum(previous < index for previous in removed_original_indices)
+        result = remove_deck_card(result, adjusted)
+        removed_original_indices.append(index)
+        options, normal_deck, rare_deck = draw_normal_offer(
+            result.normal_reward_deck, result.rare_reward_deck, 1)
+        key = options[0]
+        assert result.reward_card_catalog is not None
+        if key not in result.reward_card_catalog:
+            raise NotImplementedError(f"transformed card has no playable definition: {key}")
+        result = obtain_card(result, result.reward_card_catalog[key])
+        if key in normal_deck:
+            normal_deck = remove_normal_reward_copy(normal_deck, key)
+        if key in rare_deck:
+            rare_deck = remove_rare_reward_copy(rare_deck, key)
+        result = replace(result, normal_reward_deck=normal_deck,
+                         rare_reward_deck=rare_deck)
+    return result
+
+
 def _upgrade_chosen_deck_cards(state: RunState, count: int,
                                indices: tuple[int, ...] | None, *,
                                card_kind: CardKind | None = None,
@@ -541,7 +580,8 @@ def activate_run_relic(state: RunState, relic_index: int, *,
 
 def equip_relic(state: RunState, relic: RelicDefinition, *,
                 remove_card_indices: tuple[int, ...] | None = None,
-                upgrade_card_indices: tuple[int, ...] | None = None) -> RunState:
+                upgrade_card_indices: tuple[int, ...] | None = None,
+                transform_card_indices: tuple[int, ...] | None = None) -> RunState:
     if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before equipping another relic")
     if state.pending_normal_card_packs:
@@ -559,6 +599,7 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
                      relic_catalog=catalog)
     used_removal_choice = False
     used_upgrade_choice = False
+    used_transform_choice = False
     for triggered in relic.triggered_effects:
         if triggered.trigger == Trigger.EQUIP:
             if triggered.probability != 1.0:
@@ -576,12 +617,20 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
                     result = _upgrade_chosen_deck_cards(result, effect.amount,
                                                          upgrade_card_indices)
                     used_upgrade_choice = True
+                elif effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS:
+                    if used_transform_choice:
+                        raise NotImplementedError("multiple equip transform choices")
+                    result = _transform_chosen_deck_cards(result, effect.amount,
+                                                           transform_card_indices)
+                    used_transform_choice = True
                 else:
                     result = _resolve_run_effect(result, effect, reward_source=relic.key)
     if remove_card_indices is not None and not used_removal_choice:
         raise ValueError("relic does not offer deck removal")
     if upgrade_card_indices is not None and not used_upgrade_choice:
         raise ValueError("relic does not offer deck upgrades")
+    if transform_card_indices is not None and not used_transform_choice:
+        raise ValueError("relic does not offer deck transforms")
     if relic.consumed_on_equip:
         result = replace(result, relics=result.relics[:-1],
                          relic_charges=result.relic_charges[:-1])

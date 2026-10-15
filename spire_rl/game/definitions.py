@@ -164,6 +164,7 @@ class EffectType(IntEnum):
     OFFER_RARE_CARD_CHOICE = 152
     PLAY_COPY_LAST_CARD_AT_X_COST = 153
     OFFER_NORMAL_CARD_PACKS = 154
+    TRANSFORM_MASTER_DECK_CARDS = 155
 
 
 class Target(IntEnum):
@@ -458,6 +459,9 @@ class Effect:
         if (self.type == EffectType.REMOVE_MASTER_DECK_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("master-deck removal needs a positive count and self target")
+        if (self.type == EffectType.TRANSFORM_MASTER_DECK_CARDS
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("master-deck transform needs a positive count and self target")
         if (self.type == EffectType.UPGRADE_MASTER_DECK_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("master-deck upgrade needs a positive count and self target")
