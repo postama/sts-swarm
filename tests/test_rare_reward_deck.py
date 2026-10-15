@@ -18,7 +18,7 @@ def test_each_character_has_15_distinct_source_rare_cards():
         assert Counter(shuffled_rare_reward_deck(character, 17)) == Counter(pool)
         assert shuffled_rare_reward_deck(character, 17) == shuffled_rare_reward_deck(character, 17)
     assert set(RARE_CARDS[BoardGameClass.SILENT]) - set(CARDS) == {
-        "BGCorpseExplosion", "BGDoppelganger"}
+        "BGCorpseExplosion"}
     assert all(set(pool) <= set(CARDS) for character, pool in RARE_CARDS.items()
                if character != BoardGameClass.SILENT)
 
