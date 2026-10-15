@@ -314,6 +314,13 @@ class Resource(IntEnum):
     MAP_PATHS = 52
 
 
+class BoardGameClass(IntEnum):
+    IRONCLAD = 1
+    SILENT = 2
+    DEFECT = 3
+    WATCHER = 4
+
+
 class CardTag(IntEnum):
     STARTER_STRIKE = 1
     CLAW_2 = 2

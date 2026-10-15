@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .definitions import (CardDefinition, CardKind, CardTag, Effect, EffectType, EnemyDefinition,
+from .definitions import (BoardGameClass, CardDefinition, CardKind, CardTag, Effect, EffectType, EnemyDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunRegion,
                           Target, Trigger)
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
 from .engine import new_game
 from .potion_deck import draw_potion_key, potion_from_draw_key, shuffled_potion_deck
 from .relic_deck import draw_relic_key, shuffled_relic_deck
+from .rare_reward_deck import shuffled_rare_reward_deck
 from .run_map import RunMap
 from .state import GameState
 
@@ -42,6 +43,9 @@ class RunState:
     pending_relic_reward_source: str | None = None
     run_map: RunMap | None = None
     map_position: str | None = None
+    character: BoardGameClass | None = None
+    rare_reward_deck: tuple[str, ...] = ()
+    reward_card_catalog: dict[str, CardDefinition] | None = None
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -61,8 +65,13 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             relic_seed: int = 0,
             relic_deck: tuple[str, ...] | None = None,
             relic_catalog: dict[str, RelicDefinition] | None = None,
-            run_map: RunMap | None = None) -> RunState:
+            run_map: RunMap | None = None,
+            character: BoardGameClass | None = None,
+            rare_reward_seed: int = 0,
+            rare_reward_deck: tuple[str, ...] | None = None,
+            reward_card_catalog: dict[str, CardDefinition] | None = None) -> RunState:
     from .content.board_game.potions import POTIONS
+    from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
     from .content.board_game.relics import RELICS
     from .content.board_game.cards import (CLUMSY, DECAY, DOUBT, INJURY,
                                             PAIN, PARASITE, REGRET, SHAME,
@@ -93,6 +102,15 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         relic_deck = shuffled_relic_deck(relic_seed)
     if relic_catalog is None:
         relic_catalog = RELICS
+    if character is not None and not isinstance(character, BoardGameClass):
+        raise ValueError("invalid board-game character")
+    if rare_reward_deck is None:
+        rare_reward_deck = (shuffled_rare_reward_deck(character, rare_reward_seed)
+                            if character is not None else ())
+    if reward_card_catalog is None:
+        reward_card_catalog = BOARD_GAME_CARDS
+    if any(not isinstance(key, str) or not key for key in rare_reward_deck):
+        raise ValueError("rare reward deck must contain card keys")
     if any(key not in curse_catalog or curse_catalog[key].kind != CardKind.CURSE
            for key in curse_deck):
         raise ValueError("curse deck needs defined Curse cards")
@@ -121,7 +139,10 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     relic_deck=tuple(relic_deck),
                     relic_catalog=relic_catalog.copy(),
                     run_map=run_map,
-                    map_position=run_map.start if run_map else None)
+                    map_position=run_map.start if run_map else None,
+                    character=character,
+                    rare_reward_deck=tuple(rare_reward_deck),
+                    reward_card_catalog=reward_card_catalog.copy())
 
 
 def _resolve_run_effect(state: RunState, effect: Effect, *,
