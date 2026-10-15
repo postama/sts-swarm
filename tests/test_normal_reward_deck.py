@@ -30,8 +30,7 @@ def test_source_pool_has_two_commons_one_uncommon_and_two_tickets(
     assert all(counts[key] == 1 for key in UNCOMMON_CARDS[character])
     assert len(deck) == 2 + 2 * common_count + uncommon_count
     assert deck == shuffled_normal_reward_deck(character, 17)
-    assert (set(COMMON_CARDS[character]) | set(UNCOMMON_CARDS[character])) - set(CARDS) == (
-        {"BGCarveReality"} if character == BoardGameClass.WATCHER else set())
+    assert (set(COMMON_CARDS[character]) | set(UNCOMMON_CARDS[character])) <= set(CARDS)
 
 
 def test_defect_claw_pack_replaces_standard_claw_copies():

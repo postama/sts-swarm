@@ -23,7 +23,6 @@ def test_every_unmapped_source_file_is_pending_or_explicitly_triaged():
 def test_active_source_gaps_remain_visible_after_triage():
     pending = set(report()["pending_source_paths"])
     assert {"cards/BGGreen/BGCorpseExplosion.java",
-            "cards/BGPurple/BGCarveReality.java",
             "relics/BGEnchiridion.java",
             "monsters/bgbeyond/BGDarkling.java",
             "powers/BGCorpseExplosionPower.java"} <= pending
