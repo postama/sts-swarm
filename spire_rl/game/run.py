@@ -10,6 +10,7 @@ from .definitions import (CardDefinition, CardKind, CardTag, Effect, EffectType,
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
 from .engine import new_game
 from .potion_deck import draw_potion_key, shuffled_potion_deck
+from .relic_deck import shuffled_relic_deck
 from .state import GameState
 
 
@@ -34,6 +35,7 @@ class RunState:
     orb_slots: int = 3
     curse_deck: tuple[str, ...] = ()
     curse_catalog: dict[str, CardDefinition] | None = None
+    relic_deck: tuple[str, ...] = ()
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -49,7 +51,9 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             orb_slots: int = 3,
             curse_seed: int = 0,
             curse_deck: tuple[str, ...] | None = None,
-            curse_catalog: dict[str, CardDefinition] | None = None) -> RunState:
+            curse_catalog: dict[str, CardDefinition] | None = None,
+            relic_seed: int = 0,
+            relic_deck: tuple[str, ...] | None = None) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import (CLUMSY, DECAY, DOUBT, INJURY,
                                             PAIN, PARASITE, REGRET, SHAME,
@@ -76,11 +80,15 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         curse_catalog = {card.key: card for card in
                          (INJURY, CLUMSY, PARASITE, REGRET, WRITHE,
                           DOUBT, PAIN, SHAME, DECAY)}
+    if relic_deck is None:
+        relic_deck = shuffled_relic_deck(relic_seed)
     if any(key not in curse_catalog or curse_catalog[key].kind != CardKind.CURSE
            for key in curse_deck):
         raise ValueError("curse deck needs defined Curse cards")
     if not potion_deck or any(not isinstance(key, str) or not key for key in potion_deck):
         raise ValueError("potion deck must contain potion keys")
+    if not relic_deck or any(not isinstance(key, str) or not key for key in relic_deck):
+        raise ValueError("relic deck must contain relic keys")
     if (len(relic_charges) != len(relics)
             or any((charge is None) != (relic.initial_charges is None)
                    or (charge is not None
@@ -96,7 +104,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     potion_deck=tuple(potion_deck),
                     potion_catalog=potion_catalog.copy(), orb_slots=orb_slots,
                     curse_deck=tuple(curse_deck),
-                    curse_catalog=curse_catalog.copy())
+                    curse_catalog=curse_catalog.copy(),
+                    relic_deck=tuple(relic_deck))
 
 
 def _resolve_run_effect(state: RunState, effect: Effect) -> RunState:
