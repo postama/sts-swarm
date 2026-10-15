@@ -76,6 +76,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.TELEPORT_TO_HIGHER_MAP_ROOM)
                                    else int(Resource.PLAYER_GOLD)
                                    if effect.type == EffectType.OFFER_COURIER_PURCHASE
+                                   else int(Resource.RARE_REWARD_CARDS)
+                                   if effect.type == EffectType.OFFER_RARE_CARD_CHOICE
                                    else int(Resource.ENEMIES_ATTACKING)
                                    if effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY
                                    else int(Resource.CARD_COST)
@@ -510,6 +512,10 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
             MechanicToken(5, effect_type=int(effect.type),
                           target=int(effect.target), resource=int(Resource.OWNED_RELICS)),
         ))
+    if effect.type == EffectType.OFFER_RARE_CARD_CHOICE:
+        tokens.append(MechanicToken(5, effect_type=int(effect.type),
+                                    target=int(effect.target),
+                                    resource=int(Resource.MASTER_DECK_CARDS)))
     if effect.type == EffectType.PROC_POISON:
         tokens.append(MechanicToken(125, effect_type=int(EffectType.LOSE_HP),
                                     target=int(Target.ENEMY),

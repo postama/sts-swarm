@@ -1,0 +1,55 @@
+"""Run-level rare-card preview choices and physical copy removal."""
+
+import pytest
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (Effect, EffectType, EnemyDefinition,
+                           RelicDefinition, Resource, Target, Trigger,
+                           TriggeredEffect, begin_combat, claim_rare_card_choice,
+                           equip_relic, new_run)
+from spire_rl.game.content.board_game.cards import CARDS
+
+
+RARE_OFFER = RelicDefinition("test rare offer", (
+    TriggeredEffect(Trigger.EQUIP, 1.0, (
+        Effect(EffectType.OFFER_RARE_CARD_CHOICE, 5, Target.SELF),
+    )),
+), consumed_on_equip=True)
+
+
+def test_rare_offer_draws_five_then_claims_one_physical_card():
+    deck = ("BGFeed", "BGOffering", "BGImpervious", "BGBarricade",
+            "BGJuggernaut", "BGExhume")
+    run = new_run((), {}, player_hp=10, rare_reward_deck=deck)
+    offered = equip_relic(run, RARE_OFFER)
+    assert offered.pending_rare_card_options == deck[:5]
+    assert offered.rare_reward_deck == ("BGExhume",) + deck[:5]
+    assert RARE_OFFER not in offered.relics
+    with pytest.raises(ValueError, match="resolve rare card choice"):
+        begin_combat(offered, EnemyDefinition("dummy", 5, 0))
+    claimed = claim_rare_card_choice(offered, 1)
+    assert claimed.deck == ("BGOffering",)
+    assert claimed.cards["BGOffering"] is CARDS["BGOffering"]
+    assert claimed.pending_rare_card_options == ()
+    assert claimed.rare_reward_deck == ("BGExhume", "BGFeed", "BGImpervious",
+                                        "BGBarricade", "BGJuggernaut")
+    assert run.deck == ()
+
+
+def test_missing_green_rare_is_explicit_and_cannot_be_claimed():
+    run = new_run((), {}, player_hp=10,
+                  rare_reward_deck=("BGCorpseExplosion", "BGFeed"))
+    offered = equip_relic(run, RARE_OFFER)
+    assert offered.pending_rare_card_options == ("BGCorpseExplosion", "BGFeed")
+    with pytest.raises(NotImplementedError, match="BGCorpseExplosion"):
+        claim_rare_card_choice(offered, 0)
+    assert offered.pending_rare_card_options[0] == "BGCorpseExplosion"
+    assert claim_rare_card_choice(offered, 1).deck == ("BGFeed",)
+
+
+def test_rare_offer_encoder_exposes_pool_and_master_deck():
+    resources = {token.resource for token in mechanic_tokens(RARE_OFFER)
+                 if token.effect_type == EffectType.OFFER_RARE_CARD_CHOICE}
+    assert resources == {Resource.RARE_REWARD_CARDS, Resource.MASTER_DECK_CARDS}
+    with pytest.raises(ValueError, match="rare card offer"):
+        Effect(EffectType.OFFER_RARE_CARD_CHOICE, 0, Target.SELF)

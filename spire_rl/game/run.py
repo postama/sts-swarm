@@ -11,7 +11,8 @@ from .curse_deck import draw_curse_keys, shuffled_curse_deck
 from .engine import new_game
 from .potion_deck import draw_potion_key, potion_from_draw_key, shuffled_potion_deck
 from .relic_deck import draw_relic_key, shuffled_relic_deck
-from .rare_reward_deck import shuffled_rare_reward_deck
+from .rare_reward_deck import (draw_rare_offer, remove_rare_reward_copy,
+                               shuffled_rare_reward_deck)
 from .run_map import RunMap
 from .state import GameState
 
@@ -46,6 +47,7 @@ class RunState:
     character: BoardGameClass | None = None
     rare_reward_deck: tuple[str, ...] = ()
     reward_card_catalog: dict[str, CardDefinition] | None = None
+    pending_rare_card_options: tuple[str, ...] = ()
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -179,6 +181,12 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         return replace(state, relic_deck=deck,
                        pending_relic_rewards=tuple(drawn),
                        pending_relic_reward_source=reward_source)
+    if effect.type == EffectType.OFFER_RARE_CARD_CHOICE:
+        if state.pending_rare_card_options:
+            raise ValueError("rare card choice is already pending")
+        options, deck = draw_rare_offer(state.rare_reward_deck, effect.amount)
+        return replace(state, rare_reward_deck=deck,
+                       pending_rare_card_options=options)
     raise NotImplementedError(f"unsupported run effect: {effect.type.name}")
 
 
@@ -362,6 +370,20 @@ def skip_relic_reward(state: RunState, reward_index: int) -> RunState:
     return _finish_relic_rewards(result)
 
 
+def claim_rare_card_choice(state: RunState, option_index: int) -> RunState:
+    """Claim one rare preview and remove its physical copy from the deck."""
+    if not 0 <= option_index < len(state.pending_rare_card_options):
+        raise IndexError("rare card choice index out of range")
+    key = state.pending_rare_card_options[option_index]
+    assert state.reward_card_catalog is not None
+    if key not in state.reward_card_catalog:
+        raise NotImplementedError(f"rare reward has no playable definition: {key}")
+    result = obtain_card(state, state.reward_card_catalog[key])
+    return replace(result,
+                   rare_reward_deck=remove_rare_reward_copy(result.rare_reward_deck, key),
+                   pending_rare_card_options=())
+
+
 def _remove_chosen_deck_cards(state: RunState, count: int,
                               indices: tuple[int, ...] | None) -> RunState:
     eligible = tuple(index for index, key in enumerate(state.deck)
@@ -464,6 +486,8 @@ def activate_run_relic(state: RunState, relic_index: int, *,
 def equip_relic(state: RunState, relic: RelicDefinition, *,
                 remove_card_indices: tuple[int, ...] | None = None,
                 upgrade_card_indices: tuple[int, ...] | None = None) -> RunState:
+    if state.pending_rare_card_options:
+        raise ValueError("resolve rare card choice before equipping another relic")
     if any(owned.key == relic.key for owned in state.relics):
         raise ValueError("relic is already equipped")
     assert state.relic_catalog is not None
@@ -527,6 +551,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve potion rewards before advancing")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before advancing")
+    if state.pending_rare_card_options:
+        raise ValueError("resolve rare card choice before advancing")
     if not isinstance(region, RunRegion) or region.value != state.region.value + 1:
         raise ValueError("run must advance to the next region")
     return replace(state, region=region, current_room=None,
@@ -580,6 +606,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve potion rewards before entering another room")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before entering another room")
+    if state.pending_rare_card_options:
+        raise ValueError("resolve rare card choice before entering another room")
     if not isinstance(kind, RoomKind):
         raise ValueError("unknown room kind")
     result = replace(state, current_room=kind, campfire_action_used=False)
@@ -651,6 +679,8 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
         raise ValueError("resolve potion rewards before starting combat")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before starting combat")
+    if state.pending_rare_card_options:
+        raise ValueError("resolve rare card choice before starting combat")
     return new_game(seed=seed, deck=state.deck, cards=state.cards,
                     relics=state.relics, player_hp=state.player_hp,
                     player_max_hp=state.player_max_hp, player_gold=state.gold,

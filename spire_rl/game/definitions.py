@@ -161,6 +161,7 @@ class EffectType(IntEnum):
     IGNORE_MAP_PATHS = 149
     OFFER_COURIER_PURCHASE = 150
     TELEPORT_TO_HIGHER_MAP_ROOM = 151
+    OFFER_RARE_CARD_CHOICE = 152
 
 
 class Target(IntEnum):
@@ -312,6 +313,7 @@ class Resource(IntEnum):
     POTION_CAPACITY = 50
     ORB_SLOTS = 51
     MAP_PATHS = 52
+    RARE_REWARD_CARDS = 53
 
 
 class BoardGameClass(IntEnum):
@@ -437,6 +439,9 @@ class Effect:
         if (self.type == EffectType.TELEPORT_TO_HIGHER_MAP_ROOM
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("map teleport requires one self-targeted effect")
+        if (self.type == EffectType.OFFER_RARE_CARD_CHOICE
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("rare card offer needs a positive self-targeted count")
         if (self.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("optional master-deck removal offers one card")
