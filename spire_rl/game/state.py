@@ -57,6 +57,7 @@ class EnemyMember:
     escaped: bool = False
     override_move: ScriptedEnemyMove | None = None
     death_triggered: bool = False
+    row: int = 0
 
     def clone(self) -> "EnemyMember":
         return EnemyMember(
@@ -66,7 +67,7 @@ class EnemyMember:
             self.power_definitions.copy(), self.power_turn_ends_remaining.copy(),
             self.curl_up, self.curl_up_power_key, self.ritual, self.turns_taken,
             self.barricade, self.first_defeat_used, self.escaped,
-            self.override_move, self.death_triggered,
+            self.override_move, self.death_triggered, self.row,
         )
 
 
@@ -219,6 +220,7 @@ class GameState:
     pending_enemy_target_effects: list[Effect] = field(default_factory=list)
     pending_turn_start_after_enemy_choice: bool = False
     enemy_death_triggered: bool = False
+    enemy_row: int = 0
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -232,6 +234,7 @@ class GameState:
             self.enemy_turns_taken, self.enemy_barricade,
             self.enemy_first_defeat_used, self.enemy_escaped,
             self.enemy_override_move, self.enemy_death_triggered,
+            self.enemy_row,
         )
 
     def load_enemy(self, member: EnemyMember) -> None:
@@ -253,6 +256,7 @@ class GameState:
         self.enemy_escaped = member.escaped
         self.enemy_override_move = member.override_move
         self.enemy_death_triggered = member.death_triggered
+        self.enemy_row = member.row
 
     def switch_enemy(self, index: int) -> None:
         if not self.enemy_members:
@@ -419,4 +423,5 @@ class GameState:
             self.pending_enemy_target_effects.copy(),
             self.pending_turn_start_after_enemy_choice,
             self.enemy_death_triggered,
+            self.enemy_row,
         )

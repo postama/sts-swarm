@@ -178,6 +178,7 @@ class Target(IntEnum):
     ANY_PLAYER = 6
     OTHER_ENEMY = 7
     CHOSEN_ENEMY = 8
+    ENEMY_ROW = 9
 
 
 class Stance(IntEnum):
@@ -428,6 +429,9 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.target == Target.ENEMY_ROW
+                and self.type != EffectType.DEAL_DAMAGE):
+            raise ValueError("enemy-row target requires damage")
         if (self.target == Target.OTHER_ENEMY
                 and self.type != EffectType.DEAL_DAMAGE):
             raise ValueError("other-enemy target requires damage")

@@ -433,7 +433,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if effect.target == Target.CHOSEN_ENEMY:
         state.pending_enemy_target_effects.append(effect)
         return
-    if (len(state.enemy_members) > 1 and effect.target == Target.ALL_ENEMIES
+    if (len(state.enemy_members) > 1 and effect.target in (Target.ALL_ENEMIES,
+                                                          Target.ENEMY_ROW)
             and effect.type in (
             EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
             EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
@@ -448,8 +449,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             EffectType.APPLY_POISON, EffectType.MULTIPLY_POISON,
             EffectType.PROC_POISON)):
         killed_enemy = False
+        source_row = state.enemy_row
         for index in state.living_enemy_indices():
             with _target_enemy(state, index):
+                if effect.target == Target.ENEMY_ROW and state.enemy_row != source_row:
+                    continue
                 killed_enemy = bool(_resolve(state, replace(effect, target=Target.ENEMY),
                          attack=attack, card_effect=card_effect, card=card,
                          was_retained_last_turn=was_retained_last_turn,
@@ -586,7 +590,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
                           EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                           EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
-            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
+            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES,
+                                  Target.ENEMY_ROW)):
         enemy_hp_before = state.enemy_hp
         damage = (fixed_damage if fixed_damage is not None else
                   _outgoing_damage(state, effect, attack=attack, card=card,
@@ -1804,6 +1809,7 @@ def new_game(
     relic_deck: tuple[str, ...] | None = None,
     relic_catalog: dict[str, RelicDefinition] | None = None,
     enemies: tuple[EnemyDefinition, ...] | None = None,
+    enemy_rows: tuple[int, ...] | None = None,
 ) -> GameState:
     from .potion_deck import shuffled_potion_deck
     from .relic_deck import shuffled_relic_deck
@@ -1815,6 +1821,10 @@ def new_game(
                 not isinstance(member, EnemyDefinition) for member in enemies):
             raise ValueError("enemies must be a nonempty tuple of enemy definitions")
         enemy = enemies[0]
+    if enemy_rows is not None:
+        if (len(enemy_rows) != (len(enemies) if enemies is not None else 1)
+                or any(type(row) is not int or row < 0 for row in enemy_rows)):
+            raise ValueError("enemy rows must match encounter members")
     if enemy is not None:
         enemy_hp, enemy_attack = enemy.hp, enemy.attack
     if player_max_hp is None:
@@ -1853,6 +1863,10 @@ def new_game(
         state.enemy_members = [state.enemy_snapshot()] + [
             EnemyMember(member.hp, member.hp, member.attack, member)
             for member in enemies[1:]]
+        if enemy_rows is not None:
+            for member, row in zip(state.enemy_members, enemy_rows):
+                member.row = row
+            state.enemy_row = enemy_rows[0]
         for index, member in enumerate(enemies):
             with _target_enemy(state, index):
                 for effect in member.prebattle_effects:
@@ -1860,6 +1874,8 @@ def new_game(
     elif enemy is not None:
         for effect in enemy.prebattle_effects:
             _resolve(state, effect)
+    if enemies is None and enemy_rows is not None:
+        state.enemy_row = enemy_rows[0]
     for relic in relics:
         for effect in relic.passive_effects:
             if effect.type not in (EffectType.IGNORE_MAP_PATHS,
