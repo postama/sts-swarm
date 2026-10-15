@@ -36,13 +36,14 @@ def test_rare_offer_draws_five_then_claims_one_physical_card():
     assert run.deck == ()
 
 
-def test_missing_green_rare_is_explicit_and_cannot_be_claimed():
+def test_corpse_explosion_can_be_claimed_from_rare_offer():
     run = new_run((), {}, player_hp=10,
                   rare_reward_deck=("BGCorpseExplosion", "BGFeed"))
     offered = equip_relic(run, RARE_OFFER)
     assert offered.pending_rare_card_options == ("BGCorpseExplosion", "BGFeed")
-    with pytest.raises(NotImplementedError, match="BGCorpseExplosion"):
-        claim_rare_card_choice(offered, 0)
+    claimed = claim_rare_card_choice(offered, 0)
+    assert claimed.deck == ("BGCorpseExplosion",)
+    assert claimed.cards["BGCorpseExplosion"] is CARDS["BGCorpseExplosion"]
     assert offered.pending_rare_card_options[0] == "BGCorpseExplosion"
     assert claim_rare_card_choice(offered, 1).deck == ("BGFeed",)
 
