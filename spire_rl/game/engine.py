@@ -1710,9 +1710,12 @@ def _choose_enemy_move(state: GameState) -> None:
 
 
 def _finish_start_turn_after_draw(state: GameState) -> None:
-    fumes_poison = state.noxious_fumes_single + state.noxious_fumes_area
-    if fumes_poison:
-        _resolve(state, Effect(EffectType.APPLY_POISON, fumes_poison, Target.ENEMY))
+    if state.noxious_fumes_single:
+        _resolve(state, Effect(EffectType.APPLY_POISON,
+                               state.noxious_fumes_single, Target.ENEMY))
+    if state.noxious_fumes_area:
+        _resolve(state, Effect(EffectType.APPLY_POISON,
+                               state.noxious_fumes_area, Target.ALL_ENEMIES))
     _choose_enemy_move(state)
     state.initial_die_roll = state.enemy_roll
     state.die_roll_locked = not any(

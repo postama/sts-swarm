@@ -204,3 +204,14 @@ def test_other_enemy_damage_uses_its_own_vulnerability():
     assert (result.enemy_hp, result.enemy_vulnerable) == (4, 0)
     result.switch_enemy(1)
     assert (result.enemy_hp, result.enemy_vulnerable) == (4, 0)
+
+
+def test_area_fumes_counter_applies_to_both_enemies():
+    state = encounter()
+    state.hand.clear()
+    state.noxious_fumes_single = 1
+    state.noxious_fumes_area = 2
+    result = step(state, EndTurn())
+    assert result.enemy_poison == 3
+    result.switch_enemy(1)
+    assert result.enemy_poison == 2
