@@ -8,6 +8,7 @@ from .bag_of_preparation import RELIC as BAG_OF_PREPARATION
 from .bird_faced_urn import RELIC as BIRD_FACED_URN
 from .black_blood import RELIC as BLACK_BLOOD
 from .blue_candle import RELIC as BLUE_CANDLE
+from .calling_bell import RELIC as CALLING_BELL
 from .charons_ashes import RELIC as CHARONS_ASHES
 from .blood_vial import RELIC as BLOOD_VIAL
 from .cracked_core import RELIC as CRACKED_CORE
@@ -82,6 +83,7 @@ from .whetstone import RELIC as WHETSTONE
 
 RELICS: dict[str, RelicDefinition] = {
     relic.key: relic for relic in (AKABEKO, ANCHOR, ASTROLABE, BAG_OF_PREPARATION, BIRD_FACED_URN,
+                                   CALLING_BELL,
                                    BLACK_BLOOD, BLUE_CANDLE, BLOOD_VIAL,
                                    CRACKED_CORE, CURSED_KEY, DEAD_BRANCH, DOLLYS_MIRROR, DUALITY, DU_VU_DOLL, ECTOPLASM, EMPTY_CAGE,
                                    BURNING_BLOOD, CALIPERS, CAPTAINS_WHEEL, CENTENNIAL_PUZZLE, CHARONS_ASHES, FROZEN_CORE, FUSION_HAMMER,
