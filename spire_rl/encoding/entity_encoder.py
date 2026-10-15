@@ -66,6 +66,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          resource=(int(Resource.PLAYER_GOLD)
                                    if (effect.min_player_gold is not None
                                        or effect.type in (EffectType.GAIN_GOLD,
+                                                          EffectType.OFFER_GOLD_REWARD,
                                                           EffectType.PREVENT_GOLD_GAIN))
                                    else int(Resource.OWNED_POTIONS)
                                    if effect.type == EffectType.GAIN_RANDOM_POTIONS
@@ -107,6 +108,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.REMOVE_MASTER_DECK_CARDS,
                                                       EffectType.TRANSFORM_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_MASTER_DECK_CARDS,
+                                                      EffectType.OFFER_MASTER_DECK_CARD_UPGRADE,
                                                       EffectType.UPGRADE_FIRST_MASTER_DECK_CARD,
                                                       EffectType.GAIN_RANDOM_CURSES)
                                    else int(Resource.ORB_SLOTS)

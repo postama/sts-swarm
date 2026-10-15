@@ -165,6 +165,8 @@ class EffectType(IntEnum):
     PLAY_COPY_LAST_CARD_AT_X_COST = 153
     OFFER_NORMAL_CARD_PACKS = 154
     TRANSFORM_MASTER_DECK_CARDS = 155
+    OFFER_GOLD_REWARD = 156
+    OFFER_MASTER_DECK_CARD_UPGRADE = 157
 
 
 class Target(IntEnum):
@@ -462,6 +464,12 @@ class Effect:
         if (self.type == EffectType.TRANSFORM_MASTER_DECK_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("master-deck transform needs a positive count and self target")
+        if (self.type == EffectType.OFFER_GOLD_REWARD
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("gold reward needs a positive self-targeted amount")
+        if (self.type == EffectType.OFFER_MASTER_DECK_CARD_UPGRADE
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("card upgrade reward needs a positive self-targeted count")
         if (self.type == EffectType.UPGRADE_MASTER_DECK_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("master-deck upgrade needs a positive count and self target")

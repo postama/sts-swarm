@@ -53,6 +53,8 @@ class RunState:
     normal_reward_deck: tuple[str, ...] = ()
     pending_normal_card_packs: int = 0
     pending_normal_card_options: tuple[str, ...] = ()
+    pending_gold_rewards: tuple[int, ...] = ()
+    pending_upgrade_rewards: int = 0
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -173,6 +175,10 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         return replace(state, player_max_hp=effect.amount,
                        player_hp=min(state.player_hp, effect.amount))
     if effect.type == EffectType.GAIN_GOLD:
+        if any(any(passive.type == EffectType.PREVENT_GOLD_GAIN
+                   for passive in relic.passive_effects)
+               for relic in state.relics):
+            return state
         return replace(state, gold=state.gold + effect.amount)
     if effect.type == EffectType.ENSURE_MIN_ORB_SLOTS:
         return replace(state, orb_slots=max(state.orb_slots, effect.amount))
@@ -204,6 +210,21 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         if state.pending_normal_card_packs or state.pending_normal_card_options:
             raise ValueError("normal card packs are already pending")
         return replace(state, pending_normal_card_packs=effect.amount)
+    if effect.type == EffectType.GAIN_RANDOM_POTIONS:
+        result = state
+        for _ in range(effect.amount):
+            key, deck = draw_potion_key(result.potion_deck)
+            assert result.potion_catalog is not None
+            result = replace(result, potion_deck=deck,
+                             pending_potion_rewards=result.pending_potion_rewards
+                             + (potion_from_draw_key(result.potion_catalog, key),))
+        return result
+    if effect.type == EffectType.OFFER_GOLD_REWARD:
+        return replace(state, pending_gold_rewards=state.pending_gold_rewards
+                       + (effect.amount,))
+    if effect.type == EffectType.OFFER_MASTER_DECK_CARD_UPGRADE:
+        return replace(state, pending_upgrade_rewards=state.pending_upgrade_rewards
+                       + effect.amount)
     raise NotImplementedError(f"unsupported run effect: {effect.type.name}")
 
 
@@ -440,6 +461,37 @@ def skip_normal_card_pack(state: RunState) -> RunState:
                    pending_normal_card_packs=state.pending_normal_card_packs - 1)
 
 
+def claim_gold_reward(state: RunState, reward_index: int = 0) -> RunState:
+    if not 0 <= reward_index < len(state.pending_gold_rewards):
+        raise IndexError("gold reward index out of range")
+    amount = state.pending_gold_rewards[reward_index]
+    result = _resolve_run_effect(state, Effect(EffectType.GAIN_GOLD, amount, Target.SELF))
+    return replace(result, pending_gold_rewards=(
+        result.pending_gold_rewards[:reward_index]
+        + result.pending_gold_rewards[reward_index + 1:]))
+
+
+def skip_gold_reward(state: RunState, reward_index: int = 0) -> RunState:
+    if not 0 <= reward_index < len(state.pending_gold_rewards):
+        raise IndexError("gold reward index out of range")
+    return replace(state, pending_gold_rewards=(
+        state.pending_gold_rewards[:reward_index]
+        + state.pending_gold_rewards[reward_index + 1:]))
+
+
+def claim_upgrade_reward(state: RunState, card_index: int) -> RunState:
+    if state.pending_upgrade_rewards <= 0:
+        raise ValueError("no card upgrade reward is pending")
+    result = _upgrade_chosen_deck_cards(state, 1, (card_index,))
+    return replace(result, pending_upgrade_rewards=result.pending_upgrade_rewards - 1)
+
+
+def skip_upgrade_reward(state: RunState) -> RunState:
+    if state.pending_upgrade_rewards <= 0:
+        raise ValueError("no card upgrade reward is pending")
+    return replace(state, pending_upgrade_rewards=state.pending_upgrade_rewards - 1)
+
+
 def _remove_chosen_deck_cards(state: RunState, count: int,
                               indices: tuple[int, ...] | None) -> RunState:
     eligible = tuple(index for index, key in enumerate(state.deck)
@@ -547,7 +599,9 @@ def activate_run_relic(state: RunState, relic_index: int, *,
     """Resolve an out-of-combat relic activation and its ordered effects."""
     if not 0 <= relic_index < len(state.relics):
         raise IndexError("relic index out of range")
-    if state.pending_potions or state.pending_potion_rewards or state.pending_relic_rewards:
+    if (state.pending_potions or state.pending_potion_rewards
+            or state.pending_relic_rewards or state.pending_normal_card_packs
+            or state.pending_gold_rewards or state.pending_upgrade_rewards):
         raise ValueError("resolve pending rewards before activating a relic")
     relic = state.relics[relic_index]
     if not relic.run_active_effects:
@@ -586,6 +640,8 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
         raise ValueError("resolve rare card choice before equipping another relic")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before equipping another relic")
+    if state.pending_potion_rewards or state.pending_gold_rewards or state.pending_upgrade_rewards:
+        raise ValueError("resolve pending rewards before equipping another relic")
     if any(owned.key == relic.key for owned in state.relics):
         raise ValueError("relic is already equipped")
     assert state.relic_catalog is not None
@@ -662,6 +718,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve rare card choice before advancing")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before advancing")
+    if state.pending_gold_rewards or state.pending_upgrade_rewards:
+        raise ValueError("resolve remaining rewards before advancing")
     if not isinstance(region, RunRegion) or region.value != state.region.value + 1:
         raise ValueError("run must advance to the next region")
     return replace(state, region=region, current_room=None,
@@ -719,6 +777,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve rare card choice before entering another room")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before entering another room")
+    if state.pending_gold_rewards or state.pending_upgrade_rewards:
+        raise ValueError("resolve remaining rewards before entering another room")
     if not isinstance(kind, RoomKind):
         raise ValueError("unknown room kind")
     result = replace(state, current_room=kind, campfire_action_used=False)
@@ -739,6 +799,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
 def rest_at_campfire(state: RunState, *,
                      remove_card_index: int | None = None) -> RunState:
     """Resolve Rest, including an optional master-deck removal offer."""
+    if state.pending_gold_rewards or state.pending_upgrade_rewards:
+        raise ValueError("resolve remaining rewards before Rest")
     if state.current_room != RoomKind.CAMPFIRE or state.campfire_action_used:
         raise ValueError("Rest requires an unused campfire action")
     if any(relic.prevents_campfire_rest for relic in state.relics):
@@ -768,6 +830,8 @@ def rest_at_campfire(state: RunState, *,
 
 def smith_at_campfire(state: RunState, card_index: int) -> RunState:
     """Upgrade one chosen master-deck card at a campfire."""
+    if state.pending_gold_rewards or state.pending_upgrade_rewards:
+        raise ValueError("resolve remaining rewards before Smith")
     if state.current_room != RoomKind.CAMPFIRE or state.campfire_action_used:
         raise ValueError("Smith requires an unused campfire action")
     if any(relic.prevents_campfire_smith for relic in state.relics):
@@ -794,6 +858,8 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
         raise ValueError("resolve rare card choice before starting combat")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before starting combat")
+    if state.pending_gold_rewards or state.pending_upgrade_rewards:
+        raise ValueError("resolve remaining rewards before starting combat")
     return new_game(seed=seed, deck=state.deck, cards=state.cards,
                     relics=state.relics, player_hp=state.player_hp,
                     player_max_hp=state.player_max_hp, player_gold=state.gold,
