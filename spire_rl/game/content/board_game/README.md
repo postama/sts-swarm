@@ -16,10 +16,12 @@ prototype examples in the parent `content` package are separate.
 card, relic, potion, monster, power, and orb directories. Run
 `uv run python -m scripts.catalog_coverage` from the repository root to see which
 source files have a cited module in the playable registry; add `--missing` to
-list gaps. The
-inventory includes support classes that need triage. A cited module is a
-representation count, not proof that every interaction is implemented. Review
-the source and behavior tests before calling an entity complete.
+list pending files. `source_triage.json` records conservative classifications
+for support, disabled, and shared-mechanic files. Use `--all-unmapped` to see
+the raw inventory gaps. Active helpers and uncertain files remain pending.
+A cited or triaged file is an accounting entry, not proof that every gameplay
+interaction is implemented. Review source and behavioral tests before calling
+an entity complete.
 
 The orb inventory includes `DefaultOrb.java`, an unreferenced template in the
 pinned mod. It is tracked as an unmapped source file rather than a playable orb.

@@ -1,0 +1,46 @@
+{
+  "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
+  "support": {
+    "cards/AbstractBGAttackCardChoice.java": "Base class for card-choice options",
+    "cards/AbstractBGCard.java": "Base class for board-game cards",
+    "cards/AbstractDefaultCard.java": "Template base class",
+    "cards/AbstractDynamicCard.java": "Dynamic-card base class",
+    "cards/BGColorless/BGXCostChoice.java": "Choice-screen wrapper for X-cost cards",
+    "cards/CardDisappearsOnExhaust.java": "Marker interface for card behavior",
+    "cards/CardDoesNotDiscardWhenPlayed.java": "Marker interface for attached cards",
+    "cards/CardTemplate.java": "Example card template",
+    "cards/NotARealCard.java": "Internal non-card helper",
+    "relics/AbstractBGRelic.java": "Base class for board-game relics",
+    "relics/BottledPlaceholderRelic.java": "Template relic, not registered by the mod",
+    "relics/DefaultClickableRelic.java": "Example clickable relic, not registered by the mod",
+    "relics/DieControlledRelic.java": "Interface for die-controlled relics",
+    "relics/PlaceholderRelic2.java": "Example relic with commented-out registration",
+    "potions/AbstractBGPotion.java": "Base class for board-game potions",
+    "potions/PlaceholderPotion.java": "Example potion template",
+    "monsters/AbstractBGMonster.java": "Base class for board-game monsters",
+    "monsters/BGDamageIcons.java": "Interface for monster icon metadata",
+    "monsters/DieControlledMoves.java": "Interface for die-controlled moves",
+    "monsters/MixedAttacks.java": "Monster-move helper interface",
+    "monsters/bgcity/BGGremlinPlaceholder.java": "Zero-HP encounter placeholder with no turn behavior",
+    "powers/AbstractBGPower.java": "Base class for board-game powers",
+    "powers/AfterCompletelyResolveCardPower.java": "Power callback interface",
+    "powers/ManualStartTurnPhasePower.java": "Start-turn callback interface",
+    "powers/NilrysCodexCompatible.java": "Compatibility marker interface",
+    "orbs/DefaultOrb.java": "Unreferenced example orb template"
+  },
+  "disabled": {
+    "cards/BGStatus/BGDesync.java": "Entire class is commented out",
+    "relics/BGEternalFeather.java": "Entire class is commented out",
+    "relics/BGUpgrade1Card.java": "Entire class is commented out",
+    "powers/BGFooPower.java": "Entire class is commented out",
+    "powers/RarePower.java": "Entire class is commented out"
+  },
+  "shared": {
+    "cards/BGGoldenTicket.java": "spire_rl/game/normal_reward_deck.py",
+    "cards/BGGoldenTicket_B.java": "spire_rl/game/normal_reward_deck.py",
+    "cards/BGGoldenTicket_G.java": "spire_rl/game/normal_reward_deck.py",
+    "cards/BGGoldenTicket_R.java": "spire_rl/game/normal_reward_deck.py",
+    "cards/BGGoldenTicket_W.java": "spire_rl/game/normal_reward_deck.py",
+    "potions/PotionHelperPatch.java": "spire_rl/game/potion_deck.py"
+  }
+}
