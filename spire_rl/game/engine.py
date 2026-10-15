@@ -402,6 +402,9 @@ def _recover_enemy_from_first_defeat(state: GameState) -> None:
     if state.enemy_hp == 0 and not state.enemy_death_triggered:
         state.enemy_death_triggered = True
         _trigger(state, Trigger.ENEMY_DEFEATED)
+        for _, card_key in state.enemy_attached_cards:
+            state.discard_pile.append(card_key)
+        state.enemy_attached_cards.clear()
 
 
 def _react_to_first_enemy_hp_loss(state: GameState) -> None:
@@ -755,6 +758,20 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.orb_type_evoke_bonuses[effect.orb.key] = (
             state.orb_type_evoke_bonuses.get(effect.orb.key, 0) + effect.amount
         )
+    elif effect.type == EffectType.ATTACH_CARD_TO_ENEMY and effect.target == Target.ENEMY:
+        if card is None or effect.power is None:
+            raise ValueError("card attachment needs its source card and power")
+        if any(power_key == effect.power.key for power_key, _ in state.enemy_attached_cards):
+            return
+        if any(power_key == effect.power.key
+               for index, member in enumerate(state.enemy_members)
+               if index != state.active_enemy_index
+               for power_key, _ in member.attached_cards):
+            return
+        _resolve(state, Effect(EffectType.APPLY_POWER, effect.amount, Target.ENEMY,
+                               power=effect.power))
+        state.enemy_attached_cards.append((effect.power.key, card.key))
+        state.current_play_attached = True
     elif effect.type == EffectType.APPLY_POWER and effect.target in (Target.SELF, Target.PLAYER,
                                                                      Target.ENEMY):
         assert effect.power is not None
@@ -2464,6 +2481,9 @@ def _place_played_card(state: GameState, card: CardDefinition, *,
     if card.key in state.purged_queued_cards:
         state.purged_queued_cards.remove(card.key)
         state.cards.pop(card.key)
+        return
+    if state.current_play_attached:
+        state.current_play_attached = False
         return
     if card.power:
         state.active_powers.append(card.key)

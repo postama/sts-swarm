@@ -167,6 +167,7 @@ class EffectType(IntEnum):
     TRANSFORM_MASTER_DECK_CARDS = 155
     OFFER_GOLD_REWARD = 156
     OFFER_MASTER_DECK_CARD_UPGRADE = 157
+    ATTACH_CARD_TO_ENEMY = 158
 
 
 class Target(IntEnum):
@@ -429,6 +430,10 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.type == EffectType.ATTACH_CARD_TO_ENEMY
+                and (self.amount <= 0 or self.target != Target.ENEMY
+                     or self.power is None)):
+            raise ValueError("card attachment requires damage, enemy target, and power")
         if (self.target == Target.ENEMY_ROW
                 and self.type != EffectType.DEAL_DAMAGE):
             raise ValueError("enemy-row target requires damage")
@@ -780,7 +785,8 @@ class Effect:
                 and self.type != EffectType.DEAL_DAMAGE_PER_ORB):
             raise ValueError("orb is required only for channel, orb-type bonus, or orb damage effects")
         power_effect = self.type in (EffectType.APPLY_POWER, EffectType.REMOVE_POWER,
-                                     EffectType.APPLY_TIMED_POWER)
+                                     EffectType.APPLY_TIMED_POWER,
+                                     EffectType.ATTACH_CARD_TO_ENEMY)
         if power_effect != (self.power is not None):
             raise ValueError("power is required only for power apply/removal effects")
         if power_effect and self.target not in (Target.SELF, Target.ENEMY,
