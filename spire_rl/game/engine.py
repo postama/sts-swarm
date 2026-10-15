@@ -2113,14 +2113,19 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                              if any(effect.target == Target.ENEMY
                                     for effect in choice_effects) else (0,))
             playable.extend(PlayCard(i, orb, energy, indices, discard_index,
-                                     discard_indices, enemy_index)
+                                     discard_indices, enemy_index, other_enemy_index)
                             for orb in orb_choices
                             for indices in _hand_choices(choice_effects, len(state.hand) - 1)
                             for discard_index in _discard_choices(choice_effects,
                                                                  len(state.discard_pile))
                             for discard_indices in _multi_discard_choices(choice_effects,
                                                                           len(state.discard_pile))
-                            for enemy_index in enemy_choices)
+                            for enemy_index in enemy_choices
+                            for other_enemy_index in ((None,) + tuple(
+                                index for index in state.living_enemy_indices()
+                                if index != enemy_index)
+                                if any(effect.target == Target.OTHER_ENEMY
+                                       for effect in choice_effects) else (None,)))
     loop_slots = [i for i, orb in enumerate(state.orbs) if orb.loop_eligible]
     if not state.orb_loops or not loop_slots:
         end_turns = (EndTurn(),)
@@ -2247,6 +2252,27 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     previous_effect_killed_enemy = False
     remaining_effects: tuple[Effect, ...] = ()
     for index, effect in enumerate(card.effects):
+        if effect.target == Target.OTHER_ENEMY:
+            other_enemy_index = (action.other_enemy_index
+                                 if isinstance(action, PlayCard) else None)
+            if other_enemy_index is None:
+                continue
+            with _target_enemy(state, other_enemy_index):
+                if state.enemy_hp <= 0 or state.enemy_escaped:
+                    continue
+                vulnerable = state.enemy_vulnerable > 0
+                previous_effect_killed_enemy = bool(_resolve(
+                    state, replace(effect, target=Target.ENEMY),
+                    attack=card.is_attack, card_effect=True, card=card,
+                    was_retained_last_turn=was_retained_last_turn,
+                    x_energy=action.x_energy,
+                    previous_effect_killed_enemy=previous_effect_killed_enemy))
+                if card.is_attack and vulnerable:
+                    state.enemy_vulnerable = max(0, state.enemy_vulnerable - 1)
+                    _sync_status_power(state, player=False,
+                                       status_effect=EffectType.APPLY_VULNERABLE,
+                                       amount=state.enemy_vulnerable)
+            continue
         if effect.type == EffectType.THROW_ALL_SHIVS and card.is_attack:
             if vulnerable_used:
                 state.enemy_vulnerable -= 1

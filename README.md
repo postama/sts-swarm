@@ -25,8 +25,9 @@ Verified playable conversions from those assets live in
 [`spire_rl.game.content.board_game`](spire_rl/game/content/board_game/README.md).
 They can be passed to `new_game` independently of the prototype content.
 Board-game potions are passed to `new_game(potions=(...))` and consumed with
-`UsePotion(index)`. Combat still simulates one enemy; area targets retain their
-distinct definition so multiple-enemy execution can be added later.
+`UsePotion(index)`. Combat accepts multiple enemies through `new_game(enemies=...)`;
+targeted card plays and common area damage and debuffs distinguish enemy members.
+Other multi-enemy interactions are still being converted and verified.
 
 `spire_rl.game.run` handles a limited set of run transitions: acquiring cards
 and potions, removing cards from the master deck, equipping relics, advancing

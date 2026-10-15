@@ -1,9 +1,14 @@
 """Shared combat state for encounters with more than one enemy."""
 
+import math
+
+import pytest
+
 from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn,
                            EnemyDefinition, PlayCard, Target, legal_actions,
                            new_game, step)
 from spire_rl.game.definitions import EnemyMove
+from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 
 
 STRIKE = CardDefinition("multi_enemy_test_strike", 1, (
@@ -11,6 +16,10 @@ STRIKE = CardDefinition("multi_enemy_test_strike", 1, (
 ))
 POISON = CardDefinition("multi_enemy_test_poison", 1, (
     Effect(EffectType.APPLY_POISON, 2, Target.ENEMY),
+))
+TWO_TARGETS = CardDefinition("multi_enemy_test_two_targets", 1, (
+    Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+    Effect(EffectType.DEAL_DAMAGE, 2, Target.OTHER_ENEMY),
 ))
 ENEMIES = (EnemyDefinition("first", 3, 2), EnemyDefinition("second", 6, 4))
 
@@ -137,3 +146,61 @@ def test_area_debuff_applies_to_each_enemy():
     result.switch_enemy(1)
     assert (result.enemy_poison, result.enemy_weak) == first
     assert first[0] > 0 and first[1] > 0
+
+
+def test_optional_other_enemy_uses_same_damage_and_has_distinct_model_target():
+    state = new_game(deck=(), cards={TWO_TARGETS.key: TWO_TARGETS},
+                     enemies=ENEMIES, player_hp=20)
+    state.hand = [TWO_TARGETS.key]
+    state.switch_enemy(1)
+    state.enemy_block = 1
+    state.switch_enemy(0)
+    plays = {action for action in legal_actions(state)
+             if isinstance(action, PlayCard)}
+    assert plays == {PlayCard(0, enemy_index=0),
+                     PlayCard(0, enemy_index=0, other_enemy_index=1),
+                     PlayCard(0, enemy_index=1),
+                     PlayCard(0, enemy_index=1, other_enemy_index=0)}
+    result = step(state, PlayCard(0, enemy_index=0, other_enemy_index=1))
+    assert result.enemy_hp == 1
+    result.switch_enemy(1)
+    assert (result.enemy_hp, result.enemy_block) == (5, 0)
+    passed = step(state, PlayCard(0, enemy_index=0))
+    passed.switch_enemy(1)
+    assert (passed.enemy_hp, passed.enemy_block) == (6, 1)
+    damage_tokens = [token for token in mechanic_tokens(TWO_TARGETS)
+                     if token.effect_type == EffectType.DEAL_DAMAGE]
+    assert {(token.target, token.amount) for token in damage_tokens} == {
+        (Target.ENEMY, math.log1p(2)),
+        (Target.OTHER_ENEMY, math.log1p(2)),
+    }
+    assert SemanticEntityEncoder()(TWO_TARGETS).shape == (64,)
+    with pytest.raises(ValueError, match="other-enemy target"):
+        Effect(EffectType.APPLY_POISON, 1, Target.OTHER_ENEMY)
+
+
+def test_other_enemy_remains_available_after_first_target_defeated():
+    enemies = (EnemyDefinition("low_hp", 2, 0), ENEMIES[1])
+    state = new_game(deck=(), cards={TWO_TARGETS.key: TWO_TARGETS},
+                     enemies=enemies)
+    state.hand = [TWO_TARGETS.key]
+    result = step(state, PlayCard(0, enemy_index=0, other_enemy_index=1))
+    assert result.enemy_hp == 0
+    result.switch_enemy(1)
+    assert result.enemy_hp == 4
+
+
+def test_other_enemy_damage_uses_its_own_vulnerability():
+    enemies = (EnemyDefinition("first_tough", 8, 0),
+               EnemyDefinition("second_tough", 8, 0))
+    state = new_game(deck=(), cards={TWO_TARGETS.key: TWO_TARGETS},
+                     enemies=enemies)
+    state.hand = [TWO_TARGETS.key]
+    state.enemy_vulnerable = 1
+    state.switch_enemy(1)
+    state.enemy_vulnerable = 1
+    state.switch_enemy(0)
+    result = step(state, PlayCard(0, enemy_index=0, other_enemy_index=1))
+    assert (result.enemy_hp, result.enemy_vulnerable) == (4, 0)
+    result.switch_enemy(1)
+    assert (result.enemy_hp, result.enemy_vulnerable) == (4, 0)

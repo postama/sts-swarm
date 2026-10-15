@@ -176,6 +176,7 @@ class Target(IntEnum):
     ALL_ENEMIES = 4
     CHOSEN_ORB = 5
     ANY_PLAYER = 6
+    OTHER_ENEMY = 7
 
 
 class Stance(IntEnum):
@@ -425,6 +426,9 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.target == Target.OTHER_ENEMY
+                and self.type != EffectType.DEAL_DAMAGE):
+            raise ValueError("other-enemy target requires damage")
         if (self.type == EffectType.ENSURE_MIN_ORB_SLOTS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("minimum Orb slots require a positive self target")
