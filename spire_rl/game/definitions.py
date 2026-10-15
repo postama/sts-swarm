@@ -162,6 +162,7 @@ class EffectType(IntEnum):
     OFFER_COURIER_PURCHASE = 150
     TELEPORT_TO_HIGHER_MAP_ROOM = 151
     OFFER_RARE_CARD_CHOICE = 152
+    PLAY_COPY_LAST_CARD_AT_X_COST = 153
 
 
 class Target(IntEnum):
@@ -314,6 +315,7 @@ class Resource(IntEnum):
     ORB_SLOTS = 51
     MAP_PATHS = 52
     RARE_REWARD_CARDS = 53
+    CARDS_PLAYED_THIS_TURN = 54
 
 
 class BoardGameClass(IntEnum):
@@ -442,6 +444,9 @@ class Effect:
         if (self.type == EffectType.OFFER_RARE_CARD_CHOICE
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("rare card offer needs a positive self-targeted count")
+        if (self.type == EffectType.PLAY_COPY_LAST_CARD_AT_X_COST
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("played-card copy requires one self-targeted card")
         if (self.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("optional master-deck removal offers one card")

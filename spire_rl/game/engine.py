@@ -1311,6 +1311,22 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 and any(relic.key == "BoardGame:BGTheDieRelic" for relic in state.relics)):
             _lock_die_roll(state)
         state.pending_courier_deck_choice = True
+    elif effect.type == EffectType.PLAY_COPY_LAST_CARD_AT_X_COST and effect.target == Target.SELF:
+        if x_energy is None:
+            raise ValueError("played-card copy requires chosen X Energy")
+        source = _last_copyable_card_at_cost(state, x_energy)
+        if source is not None:
+            key = f"{source.key}#doppelganger-copy"
+            while key in state.cards:
+                key += "#"
+            copied = replace(source, key=key, copyable=False)
+            state.cards[key] = copied
+            state.purged_queued_cards.add(key)
+            copied_action = PlayCard(0, orb_index, None,
+                                     chosen_hand_indices or (),
+                                     chosen_discard_index,
+                                     chosen_discard_indices or ())
+            _resolve_played_card(state, copied, copied_action, cost=source.cost)
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
@@ -1672,6 +1688,7 @@ def _start_turn(state: GameState) -> None:
                        else 0)
     state.turn += 1
     state.cards_played_this_turn = 0
+    state.played_cards_this_turn = ()
     state.attacks_played_this_turn = 0
     state.cards_discarded_this_turn = 0
     state.power_cards_played_this_turn = 0
@@ -2005,8 +2022,16 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         else:
             energy_choices = (None,)
         for energy in energy_choices:
+            choice_effects = card.effects
+            if any(effect.type == EffectType.PLAY_COPY_LAST_CARD_AT_X_COST
+                   for effect in card.effects):
+                source = (None if energy is None else
+                          _last_copyable_card_at_cost(state, energy))
+                if source is None:
+                    continue
+                choice_effects = source.effects
             chosen_orb_effects = (
-                effect for effect in card.effects
+                effect for effect in choice_effects
                 if effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
             )
             needs_orb = any(
@@ -2026,10 +2051,10 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             playable.extend(PlayCard(i, orb, energy, indices, discard_index,
                                      discard_indices)
                             for orb in orb_choices
-                            for indices in _hand_choices(card.effects, len(state.hand) - 1)
-                            for discard_index in _discard_choices(card.effects,
+                            for indices in _hand_choices(choice_effects, len(state.hand) - 1)
+                            for discard_index in _discard_choices(choice_effects,
                                                                  len(state.discard_pile))
-                            for discard_indices in _multi_discard_choices(card.effects,
+                            for discard_indices in _multi_discard_choices(choice_effects,
                                                                           len(state.discard_pile)))
     loop_slots = [i for i, orb in enumerate(state.orbs) if orb.loop_eligible]
     if not state.orb_loops or not loop_slots:
@@ -2118,6 +2143,12 @@ def _committed_die_adjustment_index(state: GameState) -> int | None:
         if state.enemy_roll == (state.initial_die_roll - 1 + step) % 6 + 1:
             return index
     return None
+
+
+def _last_copyable_card_at_cost(state: GameState, cost: int) -> CardDefinition | None:
+    return next((played for played in reversed(state.played_cards_this_turn)
+                 if (played.is_attack or played.is_skill)
+                 and played.copyable and played.cost == cost), None)
 
 
 def _play_card_effects(state: GameState, card: CardDefinition,
@@ -2222,6 +2253,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                                               for effect in state.cards[source].effects)]
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
+    state.played_cards_this_turn += (card,)
     _trigger(state, Trigger.CARD_PLAYED)
     if count_for_card_play_budget:
         for key, power in state.player_power_definitions.items():

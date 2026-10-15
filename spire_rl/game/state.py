@@ -173,6 +173,7 @@ class GameState:
     pending_courier_deck_choice: bool = False
     pending_purchase_offer: PurchaseOffer | None = None
     purchased_relics: tuple[RelicDefinition, ...] = ()
+    played_cards_this_turn: tuple[CardDefinition, ...] = ()
 
     @property
     def terminal(self) -> bool:
@@ -305,4 +306,5 @@ class GameState:
             self.pending_courier_deck_choice,
             self.pending_purchase_offer,
             self.purchased_relics,
+            self.played_cards_this_turn,
         )
