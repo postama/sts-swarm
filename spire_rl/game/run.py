@@ -13,6 +13,8 @@ from .potion_deck import draw_potion_key, potion_from_draw_key, shuffled_potion_
 from .relic_deck import draw_relic_key, shuffled_relic_deck
 from .rare_reward_deck import (draw_rare_offer, remove_rare_reward_copy,
                                shuffled_rare_reward_deck)
+from .normal_reward_deck import (draw_normal_offer, remove_normal_reward_copy,
+                                 shuffled_normal_reward_deck)
 from .run_map import RunMap
 from .state import GameState
 
@@ -48,6 +50,9 @@ class RunState:
     rare_reward_deck: tuple[str, ...] = ()
     reward_card_catalog: dict[str, CardDefinition] | None = None
     pending_rare_card_options: tuple[str, ...] = ()
+    normal_reward_deck: tuple[str, ...] = ()
+    pending_normal_card_packs: int = 0
+    pending_normal_card_options: tuple[str, ...] = ()
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -71,6 +76,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             character: BoardGameClass | None = None,
             rare_reward_seed: int = 0,
             rare_reward_deck: tuple[str, ...] | None = None,
+            normal_reward_seed: int = 0,
+            normal_reward_deck: tuple[str, ...] | None = None,
             reward_card_catalog: dict[str, CardDefinition] | None = None) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
@@ -109,10 +116,15 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
     if rare_reward_deck is None:
         rare_reward_deck = (shuffled_rare_reward_deck(character, rare_reward_seed)
                             if character is not None else ())
+    if normal_reward_deck is None:
+        normal_reward_deck = (shuffled_normal_reward_deck(character, normal_reward_seed)
+                              if character is not None else ())
     if reward_card_catalog is None:
         reward_card_catalog = BOARD_GAME_CARDS
     if any(not isinstance(key, str) or not key for key in rare_reward_deck):
         raise ValueError("rare reward deck must contain card keys")
+    if any(not isinstance(key, str) or not key for key in normal_reward_deck):
+        raise ValueError("normal reward deck must contain card keys")
     if any(key not in curse_catalog or curse_catalog[key].kind != CardKind.CURSE
            for key in curse_deck):
         raise ValueError("curse deck needs defined Curse cards")
@@ -144,6 +156,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     map_position=run_map.start if run_map else None,
                     character=character,
                     rare_reward_deck=tuple(rare_reward_deck),
+                    normal_reward_deck=tuple(normal_reward_deck),
                     reward_card_catalog=reward_card_catalog.copy())
 
 
@@ -187,6 +200,10 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         options, deck = draw_rare_offer(state.rare_reward_deck, effect.amount)
         return replace(state, rare_reward_deck=deck,
                        pending_rare_card_options=options)
+    if effect.type == EffectType.OFFER_NORMAL_CARD_PACKS:
+        if state.pending_normal_card_packs or state.pending_normal_card_options:
+            raise ValueError("normal card packs are already pending")
+        return replace(state, pending_normal_card_packs=effect.amount)
     raise NotImplementedError(f"unsupported run effect: {effect.type.name}")
 
 
@@ -384,6 +401,45 @@ def claim_rare_card_choice(state: RunState, option_index: int) -> RunState:
                    pending_rare_card_options=())
 
 
+def open_normal_card_pack(state: RunState) -> RunState:
+    """Reveal the next pack's three physical card previews."""
+    if state.pending_normal_card_packs <= 0 or state.pending_normal_card_options:
+        raise ValueError("no unopened normal card pack")
+    options, deck, rare_deck = draw_normal_offer(
+        state.normal_reward_deck, state.rare_reward_deck)
+    return replace(state, normal_reward_deck=deck, rare_reward_deck=rare_deck,
+                   pending_normal_card_options=options)
+
+
+def claim_normal_card_choice(state: RunState, option_index: int) -> RunState:
+    """Claim one preview; acquiring removes up to two physical copies."""
+    if not 0 <= option_index < len(state.pending_normal_card_options):
+        raise IndexError("normal card option index out of range")
+    key = state.pending_normal_card_options[option_index]
+    assert state.reward_card_catalog is not None
+    if key not in state.reward_card_catalog:
+        raise NotImplementedError(f"card reward has no playable definition: {key}")
+    result = obtain_card(state, state.reward_card_catalog[key])
+    normal_deck, rare_deck = result.normal_reward_deck, result.rare_reward_deck
+    for _ in range(2):
+        if key in normal_deck:
+            normal_deck = remove_normal_reward_copy(normal_deck, key)
+        if key in rare_deck:
+            rare_deck = remove_rare_reward_copy(rare_deck, key)
+    return replace(result, normal_reward_deck=normal_deck,
+                   rare_reward_deck=rare_deck,
+                   pending_normal_card_options=(),
+                   pending_normal_card_packs=result.pending_normal_card_packs - 1)
+
+
+def skip_normal_card_pack(state: RunState) -> RunState:
+    """Close an opened pack, or skip an unopened one, without taking a card."""
+    if state.pending_normal_card_packs <= 0:
+        raise ValueError("no normal card pack to skip")
+    return replace(state, pending_normal_card_options=(),
+                   pending_normal_card_packs=state.pending_normal_card_packs - 1)
+
+
 def _remove_chosen_deck_cards(state: RunState, count: int,
                               indices: tuple[int, ...] | None) -> RunState:
     eligible = tuple(index for index, key in enumerate(state.deck)
@@ -488,6 +544,8 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
                 upgrade_card_indices: tuple[int, ...] | None = None) -> RunState:
     if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before equipping another relic")
+    if state.pending_normal_card_packs:
+        raise ValueError("resolve normal card packs before equipping another relic")
     if any(owned.key == relic.key for owned in state.relics):
         raise ValueError("relic is already equipped")
     assert state.relic_catalog is not None
@@ -553,6 +611,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve relic rewards before advancing")
     if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before advancing")
+    if state.pending_normal_card_packs:
+        raise ValueError("resolve normal card packs before advancing")
     if not isinstance(region, RunRegion) or region.value != state.region.value + 1:
         raise ValueError("run must advance to the next region")
     return replace(state, region=region, current_room=None,
@@ -608,6 +668,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve relic rewards before entering another room")
     if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before entering another room")
+    if state.pending_normal_card_packs:
+        raise ValueError("resolve normal card packs before entering another room")
     if not isinstance(kind, RoomKind):
         raise ValueError("unknown room kind")
     result = replace(state, current_room=kind, campfire_action_used=False)
@@ -681,6 +743,8 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
         raise ValueError("resolve relic rewards before starting combat")
     if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before starting combat")
+    if state.pending_normal_card_packs:
+        raise ValueError("resolve normal card packs before starting combat")
     return new_game(seed=seed, deck=state.deck, cards=state.cards,
                     relics=state.relics, player_hp=state.player_hp,
                     player_max_hp=state.player_max_hp, player_gold=state.gold,

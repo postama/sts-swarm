@@ -1,0 +1,73 @@
+"""Run card packs draw from physical rewards and claim a single option."""
+
+import pytest
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (BoardGameClass, Effect, EffectType, EnemyDefinition,
+                           RelicDefinition, Resource, Target, Trigger,
+                           TriggeredEffect, begin_combat,
+                           claim_normal_card_choice, equip_relic, new_run,
+                           open_normal_card_pack, skip_normal_card_pack)
+from spire_rl.game.content.board_game.cards import CARDS
+from spire_rl.game.normal_reward_deck import shuffled_normal_reward_deck
+
+
+PACKS = RelicDefinition("test-card-packs", (
+    TriggeredEffect(Trigger.EQUIP, 1.0, (
+        Effect(EffectType.OFFER_NORMAL_CARD_PACKS, 2, Target.SELF),
+    )),
+))
+
+
+def test_card_packs_draw_on_open_and_claim_removes_common_physical_copies():
+    run = new_run((), {}, player_hp=10, character=BoardGameClass.SILENT,
+                  normal_reward_deck=("BGDeflect", "BGGoldenTicket_G",
+                                      "BGDeflect", "BGAccuracy"),
+                  rare_reward_deck=("BGDoppelganger", "BGAdrenaline"))
+    offered = equip_relic(run, PACKS)
+    assert offered.pending_normal_card_packs == 2
+    assert offered.pending_normal_card_options == ()
+    with pytest.raises(ValueError, match="normal card packs"):
+        begin_combat(offered, EnemyDefinition("dummy", 5, 0))
+
+    opened = open_normal_card_pack(offered)
+    assert opened.pending_normal_card_options == (
+        "BGDeflect", "BGDoppelganger", "BGDeflect")
+    assert opened.rare_reward_deck == ("BGAdrenaline", "BGDoppelganger")
+    claimed = claim_normal_card_choice(opened, 0)
+    assert claimed.deck == ("BGDeflect",)
+    assert claimed.normal_reward_deck == ("BGAccuracy", "BGGoldenTicket_G")
+    assert claimed.pending_normal_card_packs == 1
+    assert claimed.pending_normal_card_options == ()
+
+    next_pack = open_normal_card_pack(claimed)
+    assert next_pack.pending_normal_card_options == (
+        "BGAccuracy", "BGAdrenaline", "BGAccuracy")
+    closed = skip_normal_card_pack(next_pack)
+    assert closed.pending_normal_card_packs == 0
+    assert closed.deck == claimed.deck
+    assert begin_combat(closed, EnemyDefinition("dummy", 5, 0)).player_hp == 10
+
+
+def test_golden_ticket_claim_removes_rare_copy_and_preserves_ticket():
+    run = new_run((), {}, player_hp=10, character=BoardGameClass.SILENT,
+                  normal_reward_deck=("BGGoldenTicket_G",),
+                  rare_reward_deck=("BGDoppelganger", "BGAdrenaline"))
+    opened = open_normal_card_pack(equip_relic(run, PACKS))
+    assert opened.pending_normal_card_options == (
+        "BGDoppelganger", "BGAdrenaline", "BGDoppelganger")
+    claimed = claim_normal_card_choice(opened, 0)
+    assert claimed.deck == ("BGDoppelganger",)
+    assert claimed.rare_reward_deck == ("BGAdrenaline",)
+    assert claimed.normal_reward_deck == ("BGGoldenTicket_G",)
+
+
+def test_default_normal_deck_and_encoder_pack_quantity():
+    run = new_run((), CARDS, player_hp=10, character=BoardGameClass.IRONCLAD)
+    assert run.normal_reward_deck == shuffled_normal_reward_deck(
+        BoardGameClass.IRONCLAD, 0)
+    resources = {token.resource for token in mechanic_tokens(PACKS)
+                 if token.effect_type == EffectType.OFFER_NORMAL_CARD_PACKS}
+    assert resources == {Resource.NORMAL_REWARD_CARDS, Resource.MASTER_DECK_CARDS}
+    with pytest.raises(ValueError, match="normal card packs"):
+        Effect(EffectType.OFFER_NORMAL_CARD_PACKS, 0, Target.SELF)
