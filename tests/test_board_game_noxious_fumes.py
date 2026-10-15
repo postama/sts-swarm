@@ -1,5 +1,5 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EndTurn, PlayCard, new_game, step
+from spire_rl.game import ChooseEnemyTarget, EndTurn, EnemyDefinition, PlayCard, legal_actions, new_game, step
 from spire_rl.game.content.board_game.cards import NOXIOUS_FUMES
 from spire_rl.game.content.board_game.cards.noxious_fumes import UPGRADED
 from spire_rl.game.content.board_game.powers import (
@@ -13,7 +13,9 @@ def test_noxious_fumes_poison_starts_on_next_turn():
     played = step(state, PlayCard(0))
     assert (played.enemy_poison, played.active_powers) == (0, [NOXIOUS_FUMES.key])
     assert played.power_stacks[NOXIOUS_FUMES_POWER.key] == 1
-    assert step(played, EndTurn()).enemy_poison == 1
+    pending = step(played, EndTurn())
+    assert legal_actions(pending) == (ChooseEnemyTarget(0),)
+    assert step(pending, ChooseEnemyTarget(0)).enemy_poison == 1
 
 
 def test_upgraded_noxious_fumes_targets_all_enemies():
@@ -30,6 +32,20 @@ def test_fumes_card_encoding_exposes_power_timing_and_target():
     normal = mechanic_tokens(NOXIOUS_FUMES)
     upgraded = mechanic_tokens(UPGRADED)
     assert any(token.effect_type == EffectType.APPLY_POISON
-               and token.target == Target.ENEMY for token in normal)
+               and token.target == Target.CHOSEN_ENEMY for token in normal)
     assert any(token.effect_type == EffectType.APPLY_POISON
                and token.target == Target.ALL_ENEMIES for token in upgraded)
+
+
+def test_single_target_fumes_chooses_a_living_enemy_after_draw():
+    state = new_game(deck=(), cards={NOXIOUS_FUMES.key: NOXIOUS_FUMES},
+                     enemies=(EnemyDefinition("first", 5, 0),
+                              EnemyDefinition("second", 5, 0)))
+    state.hand = [NOXIOUS_FUMES.key]
+    played = step(state, PlayCard(0))
+    pending = step(played, EndTurn())
+    assert set(legal_actions(pending)) == {ChooseEnemyTarget(0), ChooseEnemyTarget(1)}
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert (chosen.enemy_poison, chosen.turn) == (0, 2)
+    chosen.switch_enemy(1)
+    assert chosen.enemy_poison == 1

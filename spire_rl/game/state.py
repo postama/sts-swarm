@@ -215,6 +215,8 @@ class GameState:
     played_cards_this_turn: tuple[CardDefinition, ...] = ()
     enemy_members: list[EnemyMember] = field(default_factory=list)
     active_enemy_index: int = 0
+    pending_enemy_target_effects: list[Effect] = field(default_factory=list)
+    pending_turn_start_after_enemy_choice: bool = False
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -411,4 +413,6 @@ class GameState:
             self.played_cards_this_turn,
             [member.clone() for member in self.enemy_members],
             self.active_enemy_index,
+            self.pending_enemy_target_effects.copy(),
+            self.pending_turn_start_after_enemy_choice,
         )

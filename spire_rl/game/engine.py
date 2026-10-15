@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 from itertools import combinations, permutations, product
 
-from .actions import (Action, BuyPurchaseOffer, ClaimPendingPotion, ChooseAutoplayOrder, ChooseCardOption, ChooseCourierDeck, ChooseDrawPileCards, ChooseDrawPileCardToPlayTwice, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv, DiscardPendingPotion, DiscardPotion, DiscardPurchaseOffer,
+from .actions import (Action, BuyPurchaseOffer, ClaimPendingPotion, ChooseAutoplayOrder, ChooseCardOption, ChooseCourierDeck, ChooseDrawPileCards, ChooseDrawPileCardToPlayTwice, ChooseEnemyTarget, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv, DiscardPendingPotion, DiscardPotion, DiscardPurchaseOffer,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, PlayQueuedCard, PutHandCardOnDrawTop, ReplayCard, ResolvePendingEndTurn, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
@@ -424,6 +424,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              hand_was_nonempty_before_effects: bool | None = None,
              previous_effect_killed_enemy: bool = False,
              potion_draw_pending: bool = False) -> bool | None:
+    if effect.target == Target.CHOSEN_ENEMY:
+        state.pending_enemy_target_effects.append(effect)
+        return
     if (len(state.enemy_members) > 1 and effect.target == Target.ALL_ENEMIES
             and effect.type in (
             EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
@@ -1706,11 +1709,7 @@ def _choose_enemy_move(state: GameState) -> None:
             _set_enemy_move_for_roll(state, roll)
 
 
-def _complete_start_turn(state: GameState) -> None:
-    if state.turn == 1:
-        _trigger(state, Trigger.FIRST_TURN_START)
-    _draw(state, state.hand_size + state.extra_draw_per_turn)
-    _trigger(state, Trigger.TURN_START_AFTER_DRAW)
+def _finish_start_turn_after_draw(state: GameState) -> None:
     fumes_poison = state.noxious_fumes_single + state.noxious_fumes_area
     if fumes_poison:
         _resolve(state, Effect(EffectType.APPLY_POISON, fumes_poison, Target.ENEMY))
@@ -1727,6 +1726,17 @@ def _complete_start_turn(state: GameState) -> None:
         for index in state.living_enemy_indices():
             with _target_enemy(state, index):
                 _apply_enemy_intent_effects(state)
+
+
+def _complete_start_turn(state: GameState) -> None:
+    if state.turn == 1:
+        _trigger(state, Trigger.FIRST_TURN_START)
+    _draw(state, state.hand_size + state.extra_draw_per_turn)
+    _trigger(state, Trigger.TURN_START_AFTER_DRAW)
+    if state.pending_enemy_target_effects:
+        state.pending_turn_start_after_enemy_choice = True
+        return
+    _finish_start_turn_after_draw(state)
 
 
 def _start_turn(state: GameState) -> None:
@@ -1873,6 +1883,9 @@ def _queued_card_playable(state: GameState, card: CardDefinition) -> bool:
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
+    if state.pending_enemy_target_effects:
+        return tuple(ChooseEnemyTarget(index)
+                     for index in state.living_enemy_indices())
     if state.pending_purchase_offer is not None:
         offer = state.pending_purchase_offer
         buy = ((BuyPurchaseOffer(),)
@@ -2656,7 +2669,16 @@ def step(state: GameState, action: Action) -> GameState:
     result = state.clone()
     result.last_hand_exhaust_count = 0
     result.last_hand_discard_count = 0
-    if isinstance(action, UseShiv):
+    if isinstance(action, ChooseEnemyTarget):
+        effect = result.pending_enemy_target_effects.pop(0)
+        with _target_enemy(result, action.enemy_index):
+            _resolve(result, replace(effect, target=Target.ENEMY))
+        if (not result.pending_enemy_target_effects
+                and result.pending_turn_start_after_enemy_choice
+                and not result.terminal):
+            result.pending_turn_start_after_enemy_choice = False
+            _finish_start_turn_after_draw(result)
+    elif isinstance(action, UseShiv):
         from .content.board_game.cards.shiv_surrogate import CARD as SHIV
         _use_shiv(result, SHIV)
     elif isinstance(action, UseMiracle):

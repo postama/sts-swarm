@@ -14,6 +14,11 @@ class PlayCard:
 
 
 @dataclass(frozen=True, slots=True)
+class ChooseEnemyTarget:
+    enemy_index: int
+
+
+@dataclass(frozen=True, slots=True)
 class ReplayCard:
     orb_index: int | None = None
     hand_indices: tuple[int, ...] = ()
@@ -188,7 +193,7 @@ class DeclineTwoDieCopy:
     pass
 
 
-Action = (PlayCard | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDrawTop |
+Action = (PlayCard | ChooseEnemyTarget | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDrawTop |
           ChooseDrawPileCards | ChooseDrawPileCardToPlayTwice | ChooseScryDiscards |
           ChooseAutoplayOrder | PlayQueuedCard |
           ContinueAutoplay | ResolvePendingEndTurn |

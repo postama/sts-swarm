@@ -177,6 +177,7 @@ class Target(IntEnum):
     CHOSEN_ORB = 5
     ANY_PLAYER = 6
     OTHER_ENEMY = 7
+    CHOSEN_ENEMY = 8
 
 
 class Stance(IntEnum):
@@ -429,6 +430,9 @@ class Effect:
         if (self.target == Target.OTHER_ENEMY
                 and self.type != EffectType.DEAL_DAMAGE):
             raise ValueError("other-enemy target requires damage")
+        if (self.target == Target.CHOSEN_ENEMY
+                and self.type != EffectType.APPLY_POISON):
+            raise ValueError("chosen-enemy target requires Poison")
         if (self.type == EffectType.ENSURE_MIN_ORB_SLOTS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("minimum Orb slots require a positive self target")
