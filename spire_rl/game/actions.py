@@ -153,7 +153,7 @@ class UsePower:
 
 @dataclass(frozen=True, slots=True)
 class UseShiv:
-    pass
+    enemy_index: int = 0
 
 
 @dataclass(frozen=True, slots=True)

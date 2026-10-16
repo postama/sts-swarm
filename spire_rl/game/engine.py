@@ -2284,7 +2284,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                      for count in range(min(capacity, len(candidates)) + 1)
                      for indices in combinations(candidates, count))
     if state.shivs > 5:
-        return (UseShiv(), DiscardExcessShiv())
+        return (tuple(UseShiv(index) for index in state.living_enemy_indices())
+                + (DiscardExcessShiv(),))
     if state.pending_discard_count:
         if state.pending_discard_count == 1:
             return tuple(DiscardCard(index) for index in range(len(state.hand)))
@@ -2535,7 +2536,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     power_actions = tuple(UsePower(key) for key, power in state.player_power_definitions.items()
                           if state.power_stacks.get(key, 0) > 0 and power.active_effects
                           and state.power_uses_this_turn.get(key, 0) < power.active_uses_per_turn)
-    shiv_actions = (UseShiv(),) if state.shivs else ()
+    shiv_actions = (tuple(UseShiv(index) for index in state.living_enemy_indices())
+                    if state.shivs else ())
     miracle_actions = (UseMiracle(),) if state.miracles else ()
     return tuple(playable) + potion_actions + tuple(relic_actions) + power_actions + shiv_actions + miracle_actions + end_turns
 
@@ -3059,7 +3061,8 @@ def step(state: GameState, action: Action) -> GameState:
             _finish_start_turn_after_draw(result)
     elif isinstance(action, UseShiv):
         from .content.board_game.cards.shiv_surrogate import CARD as SHIV
-        _use_shiv(result, SHIV)
+        with _target_enemy(result, action.enemy_index):
+            _use_shiv(result, SHIV)
     elif isinstance(action, UseMiracle):
         result.miracles -= 1
         _gain_energy(result, 1)

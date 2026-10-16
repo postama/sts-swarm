@@ -1,7 +1,8 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (DiscardExcessShiv, Effect, EffectType, EndTurn, Target,
+from spire_rl.game import (DiscardExcessShiv, Effect, EffectType, EndTurn,
+                           EnemyDefinition, Target,
                            UseShiv, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.engine import IllegalAction, _resolve
@@ -51,3 +52,20 @@ def test_shivs_clear_after_victory():
     result = step(state, UseShiv())
     assert result.winner == "player"
     assert result.shivs == 0
+
+
+def test_shiv_target_choice_applies_to_selected_living_enemy_during_overflow():
+    state = new_game(deck=(), cards=CARDS,
+                     enemies=(EnemyDefinition("front", 4, 0),
+                              EnemyDefinition("rear", 4, 0)))
+    _resolve(state, Effect(EffectType.GAIN_SHIV, 6, Target.SELF))
+    assert legal_actions(state) == (UseShiv(0), UseShiv(1), DiscardExcessShiv())
+    used = step(state, UseShiv(1))
+    assert used.shivs == 5
+    assert used.enemy_hp == 4
+    assert used.enemy_members[1].hp == 3
+
+    used.enemy_members[1].hp = 0
+    assert UseShiv(1) not in legal_actions(used)
+    with pytest.raises(IllegalAction):
+        step(used, UseShiv(1))
