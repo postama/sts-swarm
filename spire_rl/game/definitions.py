@@ -276,6 +276,7 @@ class Trigger(IntEnum):
     ALLY_DEFEATED = 61
     LETHAL_HP_LOSS = 62
     ENEMY_ATTACK_HP_LOST = 63
+    ENEMY_BLOCK_BROKEN = 64
 
 
 class Resource(IntEnum):
@@ -1141,6 +1142,7 @@ class PowerDefinition:
     decrement_stacks_on_enemy_turn_end: bool = False
     revive_if_group_survives_hp: int = 0
     marks_first_defeat_revival: bool = False
+    marks_block_break_mode_shift: bool = False
 
     def __post_init__(self) -> None:
         if self.revive_if_group_survives_hp < 0:
@@ -1198,7 +1200,8 @@ class PowerDefinition:
                 or self.enemy_turn_ends_to_expire is not None
                 or self.decrement_stacks_on_enemy_turn_end
                 or self.revive_if_group_survives_hp
-                or self.marks_first_defeat_revival):
+                or self.marks_first_defeat_revival
+                or self.marks_block_break_mode_shift):
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE
@@ -1477,6 +1480,9 @@ class EnemyDefinition:
     on_ally_defeat_effects: tuple[Effect, ...] = ()
     on_ally_defeat_move: ScriptedEnemyMove | None = None
     on_lethal_move: ScriptedEnemyMove | None = None
+    on_block_broken_required_power: PowerDefinition | None = None
+    on_block_broken_effects: tuple[Effect, ...] = ()
+    on_block_broken_next_move_index: int | None = None
 
     def __post_init__(self) -> None:
         if (self.on_lethal_move is not None
@@ -1523,6 +1529,13 @@ class EnemyDefinition:
                 (not self.on_first_defeat_effects or
                  not 0 <= self.on_first_defeat_next_move_index < len(self.scripted_moves))):
             raise ValueError("first-defeat move must name a scripted move after recovery")
+        if (self.on_block_broken_next_move_index is not None and
+                not 0 <= self.on_block_broken_next_move_index < len(self.scripted_moves)):
+            raise ValueError("Block-break move must name a scripted move")
+        if (self.on_block_broken_required_power is not None and
+                not (self.on_block_broken_effects or
+                     self.on_block_broken_next_move_index is not None)):
+            raise ValueError("Block-break condition requires a reaction")
         if self.on_first_hp_loss_move is not None and not self.scripted_moves:
             raise ValueError("first HP-loss move requires scripted enemy moves")
 

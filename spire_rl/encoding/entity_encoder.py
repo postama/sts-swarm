@@ -332,6 +332,10 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
     if power.marks_first_defeat_revival:
         tokens.append(MechanicToken(176, trigger=int(Trigger.ENEMY_DEFEATED),
                                     resource=int(Resource.ENEMY_PHASE)))
+    if power.marks_block_break_mode_shift:
+        tokens.append(MechanicToken(178,
+                                    trigger=int(Trigger.ENEMY_BLOCK_BROKEN),
+                                    resource=int(Resource.ENEMY_BLOCK)))
     if power.free_skills:
         tokens.append(MechanicToken(62, card_kind=int(CardKind.SKILL),
                                     resource=int(Resource.ENERGY)))
@@ -976,6 +980,20 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                                         resource=int(Resource.ENEMY_PHASE)))
             for effect in entity.on_first_hp_loss_move.effects:
                 tokens.extend(_nested_effect_tokens(effect))
+        if (entity.on_block_broken_effects or
+                entity.on_block_broken_next_move_index is not None):
+            tokens.append(MechanicToken(177,
+                                        trigger=int(Trigger.ENEMY_BLOCK_BROKEN),
+                                        resource=int(Resource.ENEMY_BLOCK)))
+            if entity.on_block_broken_required_power is not None:
+                tokens.extend(_power_tokens(entity.on_block_broken_required_power))
+            for effect in entity.on_block_broken_effects:
+                tokens.extend(_nested_effect_tokens(effect))
+            if entity.on_block_broken_next_move_index is not None:
+                tokens.append(MechanicToken(
+                    175, trigger=int(Trigger.ENEMY_BLOCK_BROKEN),
+                    resource=int(Resource.ENEMY_PHASE),
+                    amount=math.log1p(entity.on_block_broken_next_move_index + 1)))
         if entity.on_ally_defeat_keys:
             tokens.append(MechanicToken(165, trigger=int(Trigger.ALLY_DEFEATED),
                                         resource=int(Resource.LIVING_ENEMIES)))
@@ -1072,7 +1090,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(177, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(179, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

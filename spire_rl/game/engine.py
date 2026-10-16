@@ -510,6 +510,28 @@ def _react_to_first_enemy_hp_loss(state: GameState) -> None:
     )
 
 
+def _react_to_enemy_block_broken(state: GameState) -> None:
+    enemy = state.enemy_definition
+    if enemy is None or state.enemy_hp <= 0:
+        return
+    required = enemy.on_block_broken_required_power
+    if (required is not None and
+            state.enemy_power_stacks.get(required.key, 0) <= 0):
+        return
+    for effect in enemy.on_block_broken_effects:
+        _resolve(state, effect)
+    if enemy.on_block_broken_next_move_index is not None:
+        index = enemy.on_block_broken_next_move_index
+        state.enemy_forced_move_index = index
+        state.enemy_move_index = index
+        state.enemy_override_move = None
+        state.enemy_attack = sum(
+            effect.amount + state.enemy_strength
+            for effect in enemy.scripted_moves[index].effects
+            if effect.type == EffectType.DEAL_DAMAGE
+            and effect.target == Target.PLAYER)
+
+
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
              was_retained_last_turn: bool = False,
@@ -726,8 +748,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                and state.enemy_power_stacks.get(key, 0) > 0
                for key, power in state.enemy_power_definitions.items()):
             damage = 0
-        lost_hp = max(0, damage - state.enemy_block)
+        block_before = state.enemy_block
+        lost_hp = max(0, damage - block_before)
         state.enemy_block = max(0, state.enemy_block - damage)
+        block_broken = block_before > 0 and state.enemy_block == 0
         budgets = [key for key, power in state.enemy_power_definitions.items()
                    if power.enemy_hp_loss_budget and key in state.enemy_power_stacks]
         if budgets:
@@ -745,6 +769,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if effect.damage_kind == DamageKind.NORMAL and state.enemy_hp > 0:
                 _trigger(state, Trigger.ENEMY_NONLETHAL_NORMAL_HP_LOST,
                          trigger_amount=actual_hp_lost)
+        if block_broken:
+            _trigger(state, Trigger.ENEMY_BLOCK_BROKEN,
+                     trigger_amount=block_before)
+            _react_to_enemy_block_broken(state)
         if effect.damage_kind == DamageKind.NORMAL:
             _trigger(state, Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED,
                      trigger_amount=damage)
@@ -1744,7 +1772,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                                                Trigger.ENEMY_HP_LOST,
                                                Trigger.ENEMY_ATTACK_HP_LOST,
                                                Trigger.ENEMY_DEFEATED,
-                                               Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED):
+                                               Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED,
+                                               Trigger.ENEMY_BLOCK_BROKEN):
         return
     for key, power in tuple(state.enemy_power_definitions.items()):
         stacks = state.enemy_power_stacks.get(key, 0)
