@@ -45,6 +45,7 @@
     "cards/BGGoldenTicket_R.java": "spire_rl/game/normal_reward_deck.py",
     "cards/BGGoldenTicket_W.java": "spire_rl/game/normal_reward_deck.py",
     "powers/BGTheDiePower.java": "spire_rl/game/state.py",
+    "powers/WeakVulnCancel.java": "spire_rl/game/engine.py",
     "potions/PotionHelperPatch.java": "spire_rl/game/potion_deck.py"
   }
 }
