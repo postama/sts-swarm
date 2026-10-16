@@ -7,9 +7,10 @@ from typing import Sequence
 import torch
 from torch import Tensor, nn
 
-from spire_rl.game.definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, CardKind, CardTag, DamageKind, Effect, EffectType, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, Stance, Target, Trigger
+from spire_rl.game.definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, CardKind, CardTag, DamageKind, Effect, EffectType, EncounterRewardDefinition, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, Stance, Target, Trigger
 
-Entity = CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition | OrbDefinition | PowerDefinition
+Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
+          | OrbDefinition | PowerDefinition | EncounterRewardDefinition)
 
 
 @dataclass(frozen=True)
@@ -846,6 +847,10 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
 
 def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     """No display key or entity ID enters the representation."""
+    if isinstance(entity, EncounterRewardDefinition):
+        return (MechanicToken(1), MechanicToken(2, entity_type=7),
+                *(token for effect in entity.effects
+                  for token in _nested_effect_tokens(effect)))
     if isinstance(entity, CardDefinition):
         return _card_tokens(entity)
     if isinstance(entity, RelicDefinition):
@@ -1149,7 +1154,7 @@ class SemanticEntityEncoder(nn.Module):
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
         self.kind_embedding = nn.Embedding(188, embedding_dim, padding_idx=0)
-        self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
+        self.entity_embedding = nn.Embedding(8, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
         self.trigger_embedding = nn.Embedding(max(Trigger) + 1, embedding_dim, padding_idx=0)

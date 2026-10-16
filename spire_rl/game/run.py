@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .definitions import (BoardGameClass, CardDefinition, CardKind, CardTag, Effect, EffectType, EnemyDefinition,
+from .definitions import (BoardGameClass, CardDefinition, CardKind, CardTag, Effect, EffectType, EncounterRewardDefinition, EnemyDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunRegion,
                           Target, Trigger)
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
@@ -872,8 +872,12 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
                     orb_slots=state.orb_slots)
 
 
-def finish_combat(state: RunState, combat: GameState) -> RunState:
+def finish_combat(state: RunState, combat: GameState, *,
+                  encounter_reward: EncounterRewardDefinition | None = None,
+                  ascension: int = 0) -> RunState:
     """Carry persistent resources from a won combat back into the run."""
+    if not 0 <= ascension <= 20:
+        raise ValueError("ascension must be from 0 to 20")
     if combat.winner != "player" or combat.player_hp <= 0:
         raise ValueError("only a won combat can be finished")
     if combat.pending_potions:
@@ -894,6 +898,16 @@ def finish_combat(state: RunState, combat: GameState) -> RunState:
                      relic_charges=(state.relic_charges
                                     + tuple(relic.initial_charges
                                             for relic in combat.purchased_relics)))
+    if encounter_reward is not None:
+        for effect in encounter_reward.effects:
+            if (effect.type == EffectType.OFFER_GOLD_REWARD
+                    and state.current_room == RoomKind.BOSS and ascension >= 10):
+                amount = max(0, effect.amount - 1)
+                if amount == 0:
+                    continue
+                effect = replace(effect, amount=amount)
+            result = _resolve_run_effect(
+                result, effect, reward_source=f"encounter:{encounter_reward.key}")
     for relic in result.relics:
         for triggered in relic.triggered_effects:
             if triggered.trigger != Trigger.COMBAT_REWARD:

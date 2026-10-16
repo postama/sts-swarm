@@ -1610,6 +1610,34 @@ class EnemyDefinition:
 
 
 @dataclass(frozen=True, slots=True)
+class EncounterRewardDefinition:
+    """Run rewards granted by one named board-game encounter."""
+
+    key: str
+    gold: int = 0
+    potion: bool = False
+    relic: bool = False
+    upgrade: bool = False
+
+    def __post_init__(self) -> None:
+        if not self.key or type(self.gold) is not int or self.gold < 0:
+            raise ValueError("encounter reward needs a key and nonnegative gold")
+
+    @property
+    def effects(self) -> tuple[Effect, ...]:
+        return (
+            *((Effect(EffectType.OFFER_GOLD_REWARD, self.gold, Target.SELF),)
+              if self.gold else ()),
+            *((Effect(EffectType.GAIN_RANDOM_POTIONS, 1, Target.SELF),)
+              if self.potion else ()),
+            *((Effect(EffectType.GAIN_RANDOM_RELIC_REWARDS, 1, Target.SELF),)
+              if self.relic else ()),
+            *((Effect(EffectType.OFFER_MASTER_DECK_CARD_UPGRADE, 1,
+                      Target.SELF),) if self.upgrade else ()),
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class ScenarioDefinition:
     deck: tuple[str, ...]
     player_hp: int
