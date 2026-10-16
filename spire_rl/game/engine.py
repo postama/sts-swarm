@@ -531,7 +531,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if effect.target == Target.CHOSEN_ENEMY:
         state.pending_enemy_target_effects.append(effect)
         return
-    if ((effect.target == Target.OTHER_ENEMIES
+    if ((effect.target in (Target.OTHER_ENEMIES, Target.OTHER_ATTACKING_ENEMIES)
          or (len(state.enemy_members) > 1 and effect.target in (
              Target.ALL_ENEMIES, Target.ENEMY_ROW)))
             and effect.type in (
@@ -547,7 +547,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             EffectType.APPLY_WEAK, EffectType.APPLY_VULNERABLE,
             EffectType.APPLY_POISON, EffectType.MULTIPLY_POISON,
             EffectType.PROC_POISON, EffectType.HEAL,
-            EffectType.GAIN_BLOCK, EffectType.GAIN_STRENGTH)):
+            EffectType.GAIN_BLOCK, EffectType.GAIN_STRENGTH,
+            EffectType.APPLY_POWER)):
         killed_enemy = False
         source_row = state.enemy_row
         source_index = state.active_enemy_index
@@ -555,7 +556,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             with _target_enemy(state, index):
                 if effect.target == Target.ENEMY_ROW and state.enemy_row != source_row:
                     continue
-                if effect.target == Target.OTHER_ENEMIES and index == source_index:
+                if effect.target in (Target.OTHER_ENEMIES,
+                                     Target.OTHER_ATTACKING_ENEMIES) and index == source_index:
+                    continue
+                if (effect.target == Target.OTHER_ATTACKING_ENEMIES
+                        and not _enemy_intended_hit_count(state)):
                     continue
                 killed_enemy = bool(_resolve(state, replace(effect, target=Target.ENEMY),
                          attack=attack, card_effect=card_effect, card=card,
@@ -576,6 +581,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if effect.excludes_stance is not None and state.stance == effect.excludes_stance:
         return
     if effect.requires_stance_changed_this_turn and not state.stance_changed_this_turn:
+        return
+    if effect.requires_enemy_attacking and not _enemy_intended_hit_count(state):
         return
     if effect.max_hand_size is not None and len(state.hand) > effect.max_hand_size:
         return
@@ -1419,6 +1426,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         _sync_status_power(state, player=True,
                            status_effect=EffectType.APPLY_VULNERABLE,
                            amount=0)
+    elif effect.type == EffectType.REDUCE_VULNERABLE and effect.target == Target.PLAYER:
+        state.player_vulnerable = max(0, state.player_vulnerable - effect.amount)
+        _sync_status_power(state, player=True,
+                           status_effect=EffectType.APPLY_VULNERABLE,
+                           amount=state.player_vulnerable)
     elif effect.type == EffectType.CLEAR_VULNERABLE and effect.target == Target.ENEMY:
         state.enemy_vulnerable = 0
         _sync_status_power(state, player=False,

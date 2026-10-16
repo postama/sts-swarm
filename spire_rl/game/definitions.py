@@ -169,6 +169,7 @@ class EffectType(IntEnum):
     OFFER_MASTER_DECK_CARD_UPGRADE = 157
     ATTACH_CARD_TO_ENEMY = 158
     SUMMON_ENEMY = 159
+    REDUCE_VULNERABLE = 160
 
 
 class Target(IntEnum):
@@ -183,6 +184,7 @@ class Target(IntEnum):
     ENEMY_ROW = 9
     OTHER_ENEMIES = 10
     SUMMONER = 11
+    OTHER_ATTACKING_ENEMIES = 12
 
 
 class Stance(IntEnum):
@@ -333,6 +335,7 @@ class Resource(IntEnum):
     CARDS_PLAYED_THIS_TURN = 54
     NORMAL_REWARD_CARDS = 55
     LIVING_ENEMIES = 56
+    PLAYER_VULNERABLE = 57
 
 
 class BoardGameClass(IntEnum):
@@ -438,10 +441,17 @@ class Effect:
     enemy_options: tuple[EnemyDefinition, ...] = ()
     summon_pool: str | None = None
     summon_slot_group: str | None = None
+    requires_enemy_attacking: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.type == EffectType.REDUCE_VULNERABLE
+                and (self.amount < 1 or self.target != Target.PLAYER)):
+            raise ValueError("Vulnerable reduction requires positive player amount")
+        if (self.target == Target.OTHER_ATTACKING_ENEMIES
+                and self.type != EffectType.APPLY_POWER):
+            raise ValueError("attacking-ally target requires a power")
         invalid_summon = (
             self.amount < 1 or self.target != Target.SELF
             or bool(self.enemy is not None) == bool(self.enemy_options)
@@ -826,7 +836,9 @@ class Effect:
         if power_effect != (self.power is not None):
             raise ValueError("power is required only for power apply/removal effects")
         if power_effect and self.target not in (Target.SELF, Target.ENEMY,
-                                                Target.PLAYER):
+                                                Target.PLAYER) and not (
+                self.type == EffectType.APPLY_POWER
+                and self.target == Target.OTHER_ATTACKING_ENEMIES):
             raise ValueError("power apply/removal must target self, player, or enemy")
         if self.type == EffectType.APPLY_TIMED_POWER and self.target == Target.PLAYER:
             raise ValueError("timed power must target self")

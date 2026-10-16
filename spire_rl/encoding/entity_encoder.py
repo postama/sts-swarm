@@ -63,7 +63,9 @@ class MechanicToken:
 def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
                          stance=int(effect.stance) if effect.stance is not None else 0,
-                         resource=(int(Resource.PLAYER_GOLD)
+                         resource=(int(Resource.PLAYER_VULNERABLE)
+                                   if effect.type == EffectType.REDUCE_VULNERABLE
+                                   else int(Resource.PLAYER_GOLD)
                                    if (effect.min_player_gold is not None
                                        or effect.type in (EffectType.GAIN_GOLD,
                                                           EffectType.OFFER_GOLD_REWARD,
@@ -697,6 +699,8 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
                                         amount=math.log1p(effect.amount)))
         for option in effect.enemy_options:
             tokens.extend(mechanic_tokens(option))
+    if effect.requires_enemy_attacking:
+        tokens.append(MechanicToken(171, resource=int(Resource.ENEMIES_ATTACKING)))
     if effect.options:
         tokens.append(MechanicToken(115, amount=math.log1p(len(effect.options))))
         for option in effect.options:
@@ -1052,7 +1056,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(171, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(172, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(7, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
