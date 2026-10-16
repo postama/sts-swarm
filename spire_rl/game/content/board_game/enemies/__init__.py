@@ -16,6 +16,7 @@ from .deca import ENEMY as DECA, VARIANTS as DECA_VARIANTS
 from .acid_slime_large import ENEMY as ACID_SLIME_LARGE, VARIANTS as ACID_SLIME_LARGE_VARIANTS
 from .slime_boss import ENEMY as SLIME_BOSS, VARIANTS as SLIME_BOSS_VARIANTS
 from .bronze_orb import ENEMY as BRONZE_ORB, VARIANTS as BRONZE_ORB_VARIANTS
+from .bronze_automaton import ENEMY as BRONZE_AUTOMATON, VARIANTS as BRONZE_AUTOMATON_VARIANTS
 from .fungi_beast import ENEMY as FUNGI_BEAST, VARIANTS as FUNGI_BEAST_VARIANTS
 from .giant_head import ENEMY as GIANT_HEAD, VARIANTS as GIANT_HEAD_VARIANTS
 from .spiker import ENEMY as SPIKER, VARIANTS as SPIKER_VARIANTS
@@ -53,7 +54,8 @@ from .writhing_mass import ENEMY as WRITHING_MASS
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_LARGE_VARIANTS, *ACID_SLIME_MEDIUM_VARIANTS,
-                                   *BLUE_SLAVER_VARIANTS, *BRONZE_ORB_VARIANTS,
+                                   *BLUE_SLAVER_VARIANTS, *BRONZE_AUTOMATON_VARIANTS,
+                                   *BRONZE_ORB_VARIANTS,
                                    *BYRD_VARIANTS, *NEMESIS_VARIANTS,
                                    *BOOK_OF_STABBING_VARIANTS,
                                    CHOSEN, CULTIST, *CENTURION_VARIANTS, *CORRUPT_HEART_VARIANTS, *DARKLING_VARIANTS,
