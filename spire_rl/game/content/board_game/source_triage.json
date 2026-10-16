@@ -48,6 +48,7 @@
     "powers/BGTheDiePower.java": "spire_rl/game/state.py",
     "powers/BGVulnerableProccedPower.java": "spire_rl/game/engine.py",
     "powers/StrengthCap.java": "spire_rl/game/engine.py",
+    "monsters/MonsterGroupRewardsList.java": "spire_rl/game/content/board_game/encounter_rewards.py",
     "powers/WeakVulnCancel.java": "spire_rl/game/engine.py",
     "potions/PotionHelperPatch.java": "spire_rl/game/potion_deck.py"
   }
