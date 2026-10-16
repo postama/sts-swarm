@@ -1521,7 +1521,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.SELF:
         state.player_strength = (state.player_strength + effect.amount
                                  if effect.ignore_strength_cap else
-                                 min(8, state.player_strength + effect.amount))
+                                 min(8, max(0, state.player_strength + effect.amount)))
     elif effect.type == EffectType.GAIN_DEXTERITY and effect.target == Target.SELF:
         state.player_dexterity = min(999, state.player_dexterity + effect.amount)
         _sync_dexterity_power(state)
@@ -1554,7 +1554,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                   if effect.scaling_resource is not None else effect.amount)
         state.enemy_strength = (state.enemy_strength + amount
                                 if effect.ignore_strength_cap else
-                                min(8, state.enemy_strength + amount))
+                                min(8, max(0, state.enemy_strength + amount)))
     elif effect.type == EffectType.GAIN_TEMP_STRENGTH and effect.target == Target.SELF:
         gained = min(effect.amount, 8 - state.player_strength)
         state.player_strength += gained
@@ -1565,7 +1565,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.next_attack_strength += gained
     elif effect.type == EffectType.DOUBLE_STRENGTH and effect.target == Target.SELF:
         base_strength = state.player_strength - state.next_attack_strength
-        state.player_strength = min(8, base_strength * 2 + state.next_attack_strength)
+        state.player_strength = min(8, max(0, base_strength * 2
+                                           + state.next_attack_strength))
     elif effect.type == EffectType.DOUBLE_BLOCK and effect.target == Target.SELF:
         state.block *= 2
     elif effect.type == EffectType.GAIN_METALLICIZE and effect.target == Target.SELF:
@@ -2083,7 +2084,8 @@ def _start_turn(state: GameState) -> None:
         state.block = 0
     state.block_retention_turns = max(0, state.block_retention_turns - 1)
     state.no_draw = False
-    state.player_strength = min(8, state.player_strength + state.player_demon_form)
+    state.player_strength = min(8, max(0, state.player_strength
+                                       + state.player_demon_form))
     _trigger(state, Trigger.TURN_START)
     if state.pending_scry_cards:
         state.pending_turn_start_after_scry = True
@@ -2676,7 +2678,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
                                amount=state.player_weak)
         if state.next_attack_strength:
-            state.player_strength -= state.next_attack_strength
+            state.player_strength = max(0, state.player_strength
+                                        - state.next_attack_strength)
             state.next_attack_strength = 0
         expired = tuple(key for key, power in state.player_power_definitions.items()
                         if any(effect.type == EffectType.GAIN_NEXT_ATTACK_STRENGTH
@@ -2862,7 +2865,8 @@ def _take_enemy_turn(state: GameState) -> None:
         else:
             state.enemy_forced_move_index = None
     if state.enemy_turns_taken > 1 and state.enemy_ritual:
-        state.enemy_strength = min(8, state.enemy_strength + state.enemy_ritual)
+        state.enemy_strength = min(8, max(0, state.enemy_strength
+                                           + state.enemy_ritual))
     if not state.terminal and state.enemy_hp > 0:
         _trigger(state, Trigger.ENEMY_TURN_END)
 
@@ -2874,7 +2878,7 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
         _resolve(state, Effect(EffectType.CLEAR_ATTACK_TRIPLE, 0, Target.SELF))
     if state.skill_replays:
         _resolve(state, Effect(EffectType.CLEAR_SKILL_REPLAY, 0, Target.SELF))
-    state.player_strength -= state.temporary_strength
+    state.player_strength = max(0, state.player_strength - state.temporary_strength)
     state.temporary_strength = 0
     state.temporary_chosen_retain_capacity = 0
     state.temporary_retain_all = False
