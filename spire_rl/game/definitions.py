@@ -267,6 +267,7 @@ class Trigger(IntEnum):
     COMBAT_REWARD = 57
     RUN_RELIC_ACTIVATE = 58
     RELIC_REWARDS_RESOLVED = 59
+    ROUND_END = 60
 
 
 class Resource(IntEnum):
@@ -1091,8 +1092,11 @@ class PowerDefinition:
     negate_incoming_damage: bool = False
     enemy_turn_ends_to_expire: int | None = None
     decrement_stacks_on_enemy_turn_end: bool = False
+    revive_if_group_survives_hp: int = 0
 
     def __post_init__(self) -> None:
+        if self.revive_if_group_survives_hp < 0:
+            raise ValueError("group revival HP must be nonnegative")
         if self.status_effect is not None and self.status_effect not in (
                 EffectType.APPLY_WEAK, EffectType.APPLY_VULNERABLE):
             raise ValueError("unsupported owner-relative status effect")
@@ -1144,7 +1148,8 @@ class PowerDefinition:
                 or self.prevents_weak or self.escape_gold_loss_per_stack
                 or self.negate_incoming_damage
                 or self.enemy_turn_ends_to_expire is not None
-                or self.decrement_stacks_on_enemy_turn_end):
+                or self.decrement_stacks_on_enemy_turn_end
+                or self.revive_if_group_survives_hp):
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE
@@ -1414,8 +1419,11 @@ class EnemyDefinition:
     scripted_loop_start: int | None = None
     on_first_defeat_effects: tuple[Effect, ...] = ()
     on_first_hp_loss_move: ScriptedEnemyMove | None = None
+    revival_group: str | None = None
 
     def __post_init__(self) -> None:
+        if self.revival_group is not None and not self.revival_group:
+            raise ValueError("revival group must be nonempty")
         if self.hp <= 0 or self.attack < 0:
             raise ValueError("invalid enemy HP or attack")
         if self.moves and sorted(roll for move in self.moves for roll in move.rolls) != list(range(1, 7)):

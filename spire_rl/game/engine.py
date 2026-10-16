@@ -405,6 +405,49 @@ def _recover_enemy_from_first_defeat(state: GameState) -> None:
         for _, card_key in state.enemy_attached_cards:
             state.discard_pile.append(card_key)
         state.enemy_attached_cards.clear()
+        regrow_power = next((power for key, power in state.enemy_power_definitions.items()
+                             if state.enemy_power_stacks.get(key, 0)
+                             and power.revive_if_group_survives_hp), None)
+        if regrow_power is not None and _has_living_revival_ally(state):
+            state.enemy_half_dead = True
+            state.enemy_regrow_power = regrow_power
+            state.enemy_power_stacks.clear()
+            state.enemy_power_definitions.clear()
+            state.enemy_power_turn_ends_remaining.clear()
+            state.enemy_block = 0
+            state.enemy_strength = 0
+            state.enemy_weak = 0
+            state.enemy_vulnerable = 0
+            state.enemy_poison = 0
+            state.enemy_curl_up = 0
+            state.enemy_curl_up_power_key = None
+            state.enemy_ritual = 0
+
+
+def _has_living_revival_ally(state: GameState) -> bool:
+    group = (state.enemy_definition.revival_group
+             if state.enemy_definition is not None else None)
+    if group is None:
+        return False
+    return any((state.enemy_definition if index == state.active_enemy_index
+                else state.enemy_members[index].definition).revival_group == group
+               for index in state.living_enemy_indices())
+
+
+def _revive_half_dead_enemies(state: GameState) -> None:
+    for index in range(len(state.enemy_members)):
+        with _target_enemy(state, index):
+            if not state.enemy_half_dead or not _has_living_revival_ally(state):
+                continue
+            power = state.enemy_regrow_power
+            assert power is not None
+            state.enemy_hp = min(state.enemy_max_hp, power.revive_if_group_survives_hp)
+            state.enemy_half_dead = False
+            state.enemy_regrow_power = None
+            state.enemy_death_triggered = False
+            state.enemy_turns_taken = 0
+            state.enemy_power_definitions[power.key] = power
+            state.enemy_power_stacks[power.key] = 1
 
 
 def _react_to_first_enemy_hp_loss(state: GameState) -> None:
@@ -2602,6 +2645,7 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
             if state.player_hp <= 0:
                 break
     if not state.terminal:
+        _revive_half_dead_enemies(state)
         _flush_deferred_effects(state)
         _start_turn(state)
 
