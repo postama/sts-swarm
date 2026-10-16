@@ -47,6 +47,7 @@ from .snake_dagger import ENEMY as SNAKE_DAGGER
 from .reptomancer import ENEMY as REPTOMANCER, VARIANTS as REPTOMANCER_VARIANTS
 from .the_collector import ENEMY as THE_COLLECTOR, VARIANTS as THE_COLLECTOR_VARIANTS
 from .champ import ENEMY as CHAMP, VARIANTS as CHAMP_VARIANTS
+from .the_guardian import ENEMY as THE_GUARDIAN, VARIANTS as THE_GUARDIAN_VARIANTS
 from .maw import ENEMY as MAW, VARIANTS as MAW_VARIANTS
 from .mugger import ENEMY as MUGGER
 from .sentry import ENEMY as SENTRY, VARIANTS as SENTRY_VARIANTS
@@ -67,7 +68,8 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    *BOOK_OF_STABBING_VARIANTS,
                                    CHOSEN, CULTIST, *CENTURION_VARIANTS, *CHAMP_VARIANTS, *CORRUPT_HEART_VARIANTS, *DARKLING_VARIANTS,
                                    *DECA_VARIANTS,
-                                   *DONU_VARIANTS, *THE_COLLECTOR_VARIANTS, EXPLODER,
+                                   *DONU_VARIANTS, *THE_COLLECTOR_VARIANTS,
+                                   *THE_GUARDIAN_VARIANTS, EXPLODER,
                                    FAT_GREMLIN, *FUNGI_BEAST_VARIANTS, *GIANT_HEAD_VARIANTS, *GREMLIN_NOB_VARIANTS,
                                    *HEXAGHOST_VARIANTS, *HEALER_VARIANTS,
                                    GREMLIN_WIZARD, *GREMLIN_LEADER_VARIANTS, JAW_WORM,
