@@ -12,6 +12,7 @@ from .darkling import ENEMY as DARKLING, VARIANTS as DARKLING_VARIANTS
 from .healer import ENEMY as HEALER, VARIANTS as HEALER_VARIANTS
 from .centurion import ENEMY as CENTURION, VARIANTS as CENTURION_VARIANTS
 from .donu import ENEMY as DONU, VARIANTS as DONU_VARIANTS
+from .deca import ENEMY as DECA, VARIANTS as DECA_VARIANTS
 from .fungi_beast import ENEMY as FUNGI_BEAST, VARIANTS as FUNGI_BEAST_VARIANTS
 from .giant_head import ENEMY as GIANT_HEAD, VARIANTS as GIANT_HEAD_VARIANTS
 from .spiker import ENEMY as SPIKER, VARIANTS as SPIKER_VARIANTS
@@ -52,6 +53,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    *BYRD_VARIANTS, *NEMESIS_VARIANTS,
                                    *BOOK_OF_STABBING_VARIANTS,
                                    CHOSEN, CULTIST, *CENTURION_VARIANTS, *CORRUPT_HEART_VARIANTS, *DARKLING_VARIANTS,
+                                   *DECA_VARIANTS,
                                    *DONU_VARIANTS, EXPLODER,
                                    FAT_GREMLIN, *FUNGI_BEAST_VARIANTS, *GIANT_HEAD_VARIANTS, *GREMLIN_NOB_VARIANTS,
                                    *HEXAGHOST_VARIANTS, *HEALER_VARIANTS,
