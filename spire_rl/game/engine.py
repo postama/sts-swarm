@@ -412,6 +412,16 @@ def _recover_enemy_from_first_defeat(state: GameState) -> None:
         state.enemy_first_defeat_used = True
         for effect in enemy.on_first_defeat_effects:
             _resolve(state, effect)
+        if state.enemy_hp > 0 and enemy.on_first_defeat_next_move_index is not None:
+            index = enemy.on_first_defeat_next_move_index
+            state.enemy_forced_move_index = index
+            state.enemy_move_index = index
+            state.enemy_override_move = None
+            state.enemy_attack = sum(
+                effect.amount + state.enemy_strength
+                for effect in enemy.scripted_moves[index].effects
+                if effect.type == EffectType.DEAL_DAMAGE
+                and effect.target == Target.PLAYER)
     if state.enemy_hp == 0 and not state.enemy_death_triggered:
         state.enemy_death_triggered = True
         _trigger(state, Trigger.ENEMY_DEFEATED)

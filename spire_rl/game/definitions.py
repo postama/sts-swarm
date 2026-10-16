@@ -1468,6 +1468,7 @@ class EnemyDefinition:
     scripted_moves: tuple[ScriptedEnemyMove, ...] = ()
     scripted_loop_start: int | None = None
     on_first_defeat_effects: tuple[Effect, ...] = ()
+    on_first_defeat_next_move_index: int | None = None
     on_first_hp_loss_move: ScriptedEnemyMove | None = None
     revival_group: str | None = None
     on_ally_defeat_keys: tuple[str, ...] = ()
@@ -1516,6 +1517,10 @@ class EnemyDefinition:
                 or self.on_first_defeat_effects[0].target != Target.ENEMY
                 or self.on_first_defeat_effects[0].amount <= 0):
             raise ValueError("first-defeat effects must begin with enemy healing")
+        if (self.on_first_defeat_next_move_index is not None and
+                (not self.on_first_defeat_effects or
+                 not 0 <= self.on_first_defeat_next_move_index < len(self.scripted_moves))):
+            raise ValueError("first-defeat move must name a scripted move after recovery")
         if self.on_first_hp_loss_move is not None and not self.scripted_moves:
             raise ValueError("first HP-loss move requires scripted enemy moves")
 

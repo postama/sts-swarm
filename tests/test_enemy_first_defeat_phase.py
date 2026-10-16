@@ -1,10 +1,12 @@
 """A scripted enemy can recover once when its HP first reaches zero."""
 
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import Effect, EffectType, Resource, Target, Trigger, new_game
-from spire_rl.game.definitions import EnemyDefinition
+from spire_rl.game import Effect, EffectType, EndTurn, Resource, Target, Trigger, new_game, step
+from spire_rl.game.definitions import EnemyDefinition, ScriptedEnemyMove
 from spire_rl.game.engine import _resolve
 
 
@@ -49,3 +51,33 @@ def test_first_defeat_requires_healing_and_is_encoded():
     assert any(token.effect_type == EffectType.HEAL
                and token.target == Target.ENEMY for token in tokens)
     assert SemanticEntityEncoder()(ENEMY).shape == (64,)
+
+
+def test_first_defeat_can_immediately_set_next_phase_intent():
+    enemy = EnemyDefinition("phase-intent", 10, 0, scripted_moves=(
+        ScriptedEnemyMove("opening", (Effect(EffectType.DEAL_DAMAGE, 1,
+                                              Target.PLAYER),)),
+        ScriptedEnemyMove("second", (Effect(EffectType.DEAL_DAMAGE, 3,
+                                             Target.PLAYER),), next_move_index=1),
+    ), on_first_defeat_effects=(Effect(EffectType.HEAL, 10, Target.ENEMY),),
+        on_first_defeat_next_move_index=1)
+    state = new_game(deck=(), enemy=enemy)
+    _resolve(state, Effect(EffectType.DEAL_DAMAGE, 10, Target.ENEMY))
+    assert (state.enemy_hp, state.enemy_move_index, state.enemy_attack) == (10, 1, 3)
+    clone = state.clone()
+    assert clone.enemy_forced_move_index == 1
+    state = step(state, EndTurn())
+    assert (state.player_hp, state.enemy_move_index) == (27, 1)
+    tokens = mechanic_tokens(enemy)
+    assert any(token.kind == 175 and token.trigger == Trigger.ENEMY_DEFEATED
+               and token.amount == math.log1p(2) for token in tokens)
+
+
+def test_first_defeat_move_requires_recovery_and_valid_index():
+    with pytest.raises(ValueError, match="first-defeat move"):
+        EnemyDefinition("invalid", 10, 0, on_first_defeat_next_move_index=0)
+    with pytest.raises(ValueError, match="first-defeat move"):
+        EnemyDefinition("invalid", 10, 0,
+                        on_first_defeat_effects=(Effect(EffectType.HEAL, 10,
+                                                        Target.ENEMY),),
+                        on_first_defeat_next_move_index=0)
