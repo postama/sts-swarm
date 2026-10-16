@@ -844,8 +844,10 @@ def smith_at_campfire(state: RunState, card_index: int) -> RunState:
                    campfire_action_used=True)
 
 
-def begin_combat(state: RunState, enemy: EnemyDefinition, *,
-                 seed: int = 0, encounter_key: str | None = None) -> GameState:
+def begin_combat(state: RunState,
+                 enemy: EnemyDefinition | tuple[EnemyDefinition, ...], *,
+                 seed: int = 0, encounter_key: str | None = None,
+                 enemy_rows: tuple[int, ...] | None = None) -> GameState:
     if state.player_hp <= 0:
         raise ValueError("a defeated player cannot start combat")
     if state.pending_potions:
@@ -862,19 +864,31 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
         raise ValueError("resolve remaining rewards before starting combat")
     from .content.board_game.encounter_rewards import ENCOUNTER_REWARDS
 
-    reward_key = enemy.key if encounter_key is None else encounter_key
+    if isinstance(enemy, tuple):
+        if not enemy or any(not isinstance(member, EnemyDefinition)
+                            for member in enemy):
+            raise ValueError("encounter must contain enemy definitions")
+        enemy_members = enemy
+        primary_enemy = enemy[0]
+    elif isinstance(enemy, EnemyDefinition):
+        enemy_members = None
+        primary_enemy = enemy
+    else:
+        raise ValueError("encounter must contain enemy definitions")
+    reward_key = primary_enemy.key if encounter_key is None and enemy_members is None else encounter_key
     if encounter_key is not None and encounter_key not in ENCOUNTER_REWARDS:
         raise ValueError(f"unknown encounter reward key: {encounter_key}")
     combat = new_game(seed=seed, deck=state.deck, cards=state.cards,
                     relics=state.relics, player_hp=state.player_hp,
                     player_max_hp=state.player_max_hp, player_gold=state.gold,
-                    potions=state.potions, enemy=enemy,
+                    potions=state.potions, enemy=primary_enemy if enemy_members is None else None,
                     potion_capacity=state.potion_capacity,
                     potion_deck=state.potion_deck,
                     potion_catalog=state.potion_catalog,
                     relic_deck=state.relic_deck,
                     relic_catalog=state.relic_catalog,
-                    orb_slots=state.orb_slots)
+                    orb_slots=state.orb_slots, enemies=enemy_members,
+                    enemy_rows=enemy_rows)
     combat.encounter_reward_key = (reward_key
                                    if reward_key in ENCOUNTER_REWARDS else None)
     return combat

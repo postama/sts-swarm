@@ -40,7 +40,8 @@ Molten Egg, Toxic Egg, and Sozu. Potion inventory defaults to three slots and
 can be configured for the [board game's reduced-limit modifier](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf); a full solo
 inventory can skip a gain or replace an owned potion.
 Matching board-game encounter rewards are queued when a run combat ends;
-multi-enemy encounters can supply their group key at combat start. This is not
+multi-enemy encounters can start from a tuple of enemies and supply their group
+key at combat start. This is not
 yet a full map, reward, shop, or campfire simulation. The run
 transitions raise for effect types they cannot resolve.
 

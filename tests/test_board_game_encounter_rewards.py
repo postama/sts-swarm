@@ -63,12 +63,17 @@ def test_run_combat_uses_matching_enemy_reward_without_manual_lookup():
 def test_group_encounter_key_selects_its_reward_row():
     run = enter_room(new_run((), {}, player_hp=10,
                              potion_deck=(BLOCK_POTION.key,)), RoomKind.COMBAT)
-    enemy = EnemyDefinition("one member", 1, 0)
+    enemies = (EnemyDefinition("first member", 1, 0),
+               EnemyDefinition("second member", 1, 0))
     with pytest.raises(ValueError, match="unknown encounter reward key"):
-        begin_combat(run, enemy, encounter_key="missing group")
-    combat = begin_combat(run, enemy,
+        begin_combat(run, enemies, encounter_key="missing group")
+    combat = begin_combat(run, enemies, enemy_rows=(0, 1),
                           encounter_key="BoardGame:Easy Small Slimes")
+    assert len(combat.enemy_members) == 2
+    assert combat.encounter_reward_key == "BoardGame:Easy Small Slimes"
+    assert [member.row for member in combat.enemy_members] == [0, 1]
     combat.enemy_hp = 0
+    combat.enemy_members[1].hp = 0
     finished = finish_combat(run, combat)
     assert finished.pending_gold_rewards == ()
     assert finished.pending_potion_rewards == (BLOCK_POTION,)
