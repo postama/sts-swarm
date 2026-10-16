@@ -536,7 +536,7 @@ def _react_to_enemy_block_broken(state: GameState) -> None:
 
 
 def _trigger_zero_hit_attack_status(state: GameState, target: Target) -> None:
-    if target == Target.ENEMY and state.enemy_hp > 0:
+    if target in (Target.ENEMY, Target.ALL_ENEMIES) and state.enemy_hp > 0:
         _trigger(state, Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED, trigger_amount=0)
 
 

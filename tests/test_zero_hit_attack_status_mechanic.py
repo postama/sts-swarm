@@ -8,6 +8,7 @@ from spire_rl.game import (CardDefinition, CardKind, Effect,
                            Target, new_game, step)
 from spire_rl.game.definitions import DamageKind
 from spire_rl.game.content.board_game.powers import SPIKER
+from spire_rl.game.content.board_game.orbs import FROST
 
 
 ZERO_HIT = CardDefinition("zero_hit_fixture", -1, (
@@ -39,3 +40,15 @@ def test_zero_hit_marker_requires_variable_hit_count():
     with pytest.raises(ValueError, match="variable damage hits"):
         Effect(EffectType.DEAL_DAMAGE, 0, Target.ENEMY,
                zero_hit_attack_status=True)
+
+
+def test_zero_hit_area_attack_reaches_single_enemy():
+    area = CardDefinition("zero_hit_area_fixture", 1, (
+        Effect(EffectType.DEAL_DAMAGE_PER_ORB, 2, Target.ALL_ENEMIES,
+               orb=FROST, zero_hit_attack_status=True),
+    ), card_kind=CardKind.ATTACK)
+    state = new_game(deck=(), cards={area.key: area},
+                     enemy=SPIKER_ENEMY, player_hp=20)
+    state.hand = [area.key]
+    result = step(state, PlayCard(0))
+    assert (result.enemy_hp, result.player_hp) == (10, 19)
