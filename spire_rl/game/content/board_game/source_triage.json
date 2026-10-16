@@ -36,6 +36,7 @@
     "powers/BGFooPower.java": "Entire class is commented out",
     "powers/BGDoubleTapPower_DEPRECATED.java": "Deprecated power has no construction site in the pinned source; active Double Tap uses BGDouble Attack",
     "powers/BGInstantReboundPower.java": "Only construction sites in Anger and Tantrum are commented out; both cards implement rebound directly",
+    "powers/CommonPower.java": "Only constructed by UncommonPowerAction, which has no construction site in the pinned source",
     "powers/RarePower.java": "Entire class is commented out"
   },
   "shared": {
