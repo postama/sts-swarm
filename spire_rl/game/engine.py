@@ -843,7 +843,19 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if card_effect and not state.pending_card_options_autoplay:
             _gain_energy(state, surplus)
     elif effect.type == EffectType.CHOOSE_CARD_OPTION and effect.target == Target.SELF:
-        state.pending_card_options = effect.options
+        required = effect.required_living_enemy_index
+        if required is None or required in state.living_enemy_indices():
+            state.pending_card_options = effect.options
+    elif effect.type == EffectType.RESOLVE_FACING_EFFECTS and effect.target == Target.SELF:
+        if effect.amount in state.living_enemy_indices():
+            with _target_enemy(state, effect.amount):
+                enemy = state.enemy_definition
+                if (enemy is not None and enemy.facing_effects_by_move
+                        and state.enemy_move_index < len(enemy.facing_effects_by_move)):
+                    for facing_effect in enemy.facing_effects_by_move[state.enemy_move_index]:
+                        _resolve(state, facing_effect)
+    elif effect.type == EffectType.LOSE_ENERGY and effect.target == Target.SELF:
+        state.energy = max(0, state.energy - effect.amount)
     elif effect.type == EffectType.GAIN_SHIV_DAMAGE_BONUS and effect.target == Target.SELF:
         state.shiv_damage_bonus += effect.amount
     elif effect.type == EffectType.GAIN_BLOCK_IF_DISCARDED_THIS_TURN and effect.target == Target.SELF:
@@ -2025,6 +2037,7 @@ def _finish_start_turn_after_draw(state: GameState) -> None:
         for index in state.living_enemy_indices():
             with _target_enemy(state, index):
                 _apply_enemy_intent_effects(state)
+        _trigger(state, Trigger.TURN_START_AFTER_INTENT)
 
 
 def _complete_start_turn(state: GameState) -> None:
@@ -2995,6 +3008,7 @@ def _lock_die_roll(state: GameState) -> None:
                 state.potions.pop(potion_index)
     _trigger(state, Trigger.DIE_LOCK)
     _apply_enemy_intent_effects(state)
+    _trigger(state, Trigger.TURN_START_AFTER_INTENT)
 
 
 def step(state: GameState, action: Action) -> GameState:

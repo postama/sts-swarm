@@ -172,6 +172,8 @@ class EffectType(IntEnum):
     REDUCE_VULNERABLE = 160
     CLEAR_BLOCK = 161
     CLEAR_ALL_ENEMY_POWERS = 162
+    RESOLVE_FACING_EFFECTS = 163
+    LOSE_ENERGY = 164
 
 
 class Target(IntEnum):
@@ -279,6 +281,7 @@ class Trigger(IntEnum):
     LETHAL_HP_LOSS = 62
     ENEMY_ATTACK_HP_LOST = 63
     ENEMY_BLOCK_BROKEN = 64
+    TURN_START_AFTER_INTENT = 65
 
 
 class Resource(IntEnum):
@@ -447,10 +450,21 @@ class Effect:
     summon_pool: str | None = None
     summon_slot_group: str | None = None
     requires_enemy_attacking: bool = False
+    required_living_enemy_index: int | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.required_living_enemy_index is not None
+                and (self.required_living_enemy_index < 0
+                     or self.type != EffectType.CHOOSE_CARD_OPTION)):
+            raise ValueError("living enemy requirement needs a card choice")
+        if (self.type == EffectType.RESOLVE_FACING_EFFECTS
+                and self.target != Target.SELF):
+            raise ValueError("facing choice must target self")
+        if (self.type == EffectType.LOSE_ENERGY
+                and (self.target != Target.SELF or self.amount < 1)):
+            raise ValueError("Energy loss requires positive self amount")
         if (self.type == EffectType.CLEAR_BLOCK and
                 (self.amount != 0 or self.target not in
                  (Target.SELF, Target.PLAYER, Target.ENEMY))):
@@ -1502,10 +1516,15 @@ class EnemyDefinition:
     on_block_broken_required_power: PowerDefinition | None = None
     on_block_broken_effects: tuple[Effect, ...] = ()
     on_block_broken_next_move_index: int | None = None
+    facing_effects_by_move: tuple[tuple[Effect, ...], ...] = ()
 
     def __post_init__(self) -> None:
         if self.on_lethal_effects and self.on_lethal_move is None:
             raise ValueError("lethal effects require a queued lethal move")
+        if self.facing_effects_by_move and (
+                len(self.facing_effects_by_move) != len(self.scripted_moves)
+                or not any(self.facing_effects_by_move)):
+            raise ValueError("facing effects must match scripted moves")
         if self.on_lethal_move is not None:
             move = self.on_lethal_move
             self_defeat = (bool(move.effects)
