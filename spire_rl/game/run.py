@@ -845,7 +845,7 @@ def smith_at_campfire(state: RunState, card_index: int) -> RunState:
 
 
 def begin_combat(state: RunState, enemy: EnemyDefinition, *,
-                 seed: int = 0) -> GameState:
+                 seed: int = 0, encounter_key: str | None = None) -> GameState:
     if state.player_hp <= 0:
         raise ValueError("a defeated player cannot start combat")
     if state.pending_potions:
@@ -860,7 +860,12 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
         raise ValueError("resolve normal card packs before starting combat")
     if state.pending_gold_rewards or state.pending_upgrade_rewards:
         raise ValueError("resolve remaining rewards before starting combat")
-    return new_game(seed=seed, deck=state.deck, cards=state.cards,
+    from .content.board_game.encounter_rewards import ENCOUNTER_REWARDS
+
+    reward_key = enemy.key if encounter_key is None else encounter_key
+    if encounter_key is not None and encounter_key not in ENCOUNTER_REWARDS:
+        raise ValueError(f"unknown encounter reward key: {encounter_key}")
+    combat = new_game(seed=seed, deck=state.deck, cards=state.cards,
                     relics=state.relics, player_hp=state.player_hp,
                     player_max_hp=state.player_max_hp, player_gold=state.gold,
                     potions=state.potions, enemy=enemy,
@@ -870,6 +875,9 @@ def begin_combat(state: RunState, enemy: EnemyDefinition, *,
                     relic_deck=state.relic_deck,
                     relic_catalog=state.relic_catalog,
                     orb_slots=state.orb_slots)
+    combat.encounter_reward_key = (reward_key
+                                   if reward_key in ENCOUNTER_REWARDS else None)
+    return combat
 
 
 def finish_combat(state: RunState, combat: GameState, *,
@@ -898,6 +906,9 @@ def finish_combat(state: RunState, combat: GameState, *,
                      relic_charges=(state.relic_charges
                                     + tuple(relic.initial_charges
                                             for relic in combat.purchased_relics)))
+    if encounter_reward is None and combat.encounter_reward_key is not None:
+        from .content.board_game.encounter_rewards import ENCOUNTER_REWARDS
+        encounter_reward = ENCOUNTER_REWARDS[combat.encounter_reward_key]
     if encounter_reward is not None:
         for effect in encounter_reward.effects:
             if (effect.type == EffectType.OFFER_GOLD_REWARD

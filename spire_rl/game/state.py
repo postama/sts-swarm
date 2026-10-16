@@ -251,6 +251,8 @@ class GameState:
     summon_slot_choices: dict[tuple[int, str, int], EnemyDefinition] = field(default_factory=dict)
     enemy_forced_move_index: int | None = None
 
+    encounter_reward_key: str | None = None
+
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
             self.enemy_hp, self.enemy_max_hp, self.enemy_attack,
@@ -498,4 +500,5 @@ class GameState:
             self.enemy_summon_slot,
             self.summon_slot_choices.copy(),
             self.enemy_forced_move_index,
+            self.encounter_reward_key,
         )

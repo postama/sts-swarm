@@ -1,5 +1,7 @@
 """Pinned encounter reward rows resolve through run reward queues."""
 
+import pytest
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EnemyDefinition, EffectType, RoomKind,
                            begin_combat, enter_room, finish_combat, new_run)
@@ -47,3 +49,26 @@ def test_boss_gold_reduction_uses_room_and_ascension():
     assert _finish(run, "The Guardian", ascension=0).pending_gold_rewards == (3,)
     assert _finish(run, "The Guardian", ascension=10).pending_gold_rewards == (2,)
     assert _finish(run, "Time Eater", ascension=10).pending_gold_rewards == ()
+
+
+def test_run_combat_uses_matching_enemy_reward_without_manual_lookup():
+    run = enter_room(new_run((), {}, player_hp=10), RoomKind.COMBAT)
+    combat = begin_combat(run, EnemyDefinition("BGCultist", 1, 0))
+    assert combat.clone().encounter_reward_key == "BGCultist"
+    combat.enemy_hp = 0
+    finished = finish_combat(run, combat)
+    assert finished.pending_gold_rewards == (1,)
+
+
+def test_group_encounter_key_selects_its_reward_row():
+    run = enter_room(new_run((), {}, player_hp=10,
+                             potion_deck=(BLOCK_POTION.key,)), RoomKind.COMBAT)
+    enemy = EnemyDefinition("one member", 1, 0)
+    with pytest.raises(ValueError, match="unknown encounter reward key"):
+        begin_combat(run, enemy, encounter_key="missing group")
+    combat = begin_combat(run, enemy,
+                          encounter_key="BoardGame:Easy Small Slimes")
+    combat.enemy_hp = 0
+    finished = finish_combat(run, combat)
+    assert finished.pending_gold_rewards == ()
+    assert finished.pending_potion_rewards == (BLOCK_POTION,)
