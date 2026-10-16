@@ -405,6 +405,7 @@ def _recover_enemy_from_first_defeat(state: GameState) -> None:
         for _, card_key in state.enemy_attached_cards:
             state.discard_pile.append(card_key)
         state.enemy_attached_cards.clear()
+        _react_to_ally_defeat(state)
         regrow_power = next((power for key, power in state.enemy_power_definitions.items()
                              if state.enemy_power_stacks.get(key, 0)
                              and power.revive_if_group_survives_hp), None)
@@ -432,6 +433,28 @@ def _has_living_revival_ally(state: GameState) -> bool:
     return any((state.enemy_definition if index == state.active_enemy_index
                 else state.enemy_members[index].definition).revival_group == group
                for index in state.living_enemy_indices())
+
+
+def _react_to_ally_defeat(state: GameState) -> None:
+    defeated_key = (state.enemy_definition.key
+                    if state.enemy_definition is not None else None)
+    if defeated_key is None:
+        return
+    for index in state.living_enemy_indices():
+        with _target_enemy(state, index):
+            enemy = state.enemy_definition
+            if enemy is None or defeated_key not in enemy.on_ally_defeat_keys:
+                continue
+            for effect in enemy.on_ally_defeat_effects:
+                _resolve(state, effect)
+            if enemy.on_ally_defeat_move is not None:
+                state.enemy_ally_defeat_move_active = True
+                state.enemy_override_move = enemy.on_ally_defeat_move
+                state.enemy_attack = sum(
+                    effect.amount + state.enemy_strength
+                    for effect in enemy.on_ally_defeat_move.effects
+                    if effect.type == EffectType.DEAL_DAMAGE
+                    and effect.target == Target.PLAYER)
 
 
 def _revive_half_dead_enemies(state: GameState) -> None:
@@ -1752,6 +1775,15 @@ def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
     state.enemy_override_move = None
     state.enemy_roll = roll
     enemy = state.enemy_definition
+    if (state.enemy_ally_defeat_move_active and enemy is not None
+            and enemy.on_ally_defeat_move is not None):
+        state.enemy_override_move = enemy.on_ally_defeat_move
+        state.enemy_attack = sum(
+            effect.amount + state.enemy_strength
+            for effect in enemy.on_ally_defeat_move.effects
+            if effect.type == EffectType.DEAL_DAMAGE
+            and effect.target == Target.PLAYER)
+        return
     if enemy is None or not (enemy.moves or enemy.scripted_moves):
         return
     if enemy.scripted_moves and (not enemy.moves

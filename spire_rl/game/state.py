@@ -61,6 +61,7 @@ class EnemyMember:
     attached_cards: list[tuple[str, str]] = field(default_factory=list)
     half_dead: bool = False
     regrow_power: PowerDefinition | None = None
+    ally_defeat_move_active: bool = False
 
     def clone(self) -> "EnemyMember":
         return EnemyMember(
@@ -73,6 +74,7 @@ class EnemyMember:
             self.override_move, self.death_triggered, self.row,
             self.attached_cards.copy(),
             self.half_dead, self.regrow_power,
+            self.ally_defeat_move_active,
         )
 
 
@@ -230,6 +232,7 @@ class GameState:
     current_play_attached: bool = False
     enemy_half_dead: bool = False
     enemy_regrow_power: PowerDefinition | None = None
+    enemy_ally_defeat_move_active: bool = False
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -245,6 +248,7 @@ class GameState:
             self.enemy_override_move, self.enemy_death_triggered,
             self.enemy_row, self.enemy_attached_cards.copy(),
             self.enemy_half_dead, self.enemy_regrow_power,
+            self.enemy_ally_defeat_move_active,
         )
 
     def load_enemy(self, member: EnemyMember) -> None:
@@ -270,6 +274,7 @@ class GameState:
         self.enemy_attached_cards = member.attached_cards.copy()
         self.enemy_half_dead = member.half_dead
         self.enemy_regrow_power = member.regrow_power
+        self.enemy_ally_defeat_move_active = member.ally_defeat_move_active
 
     def switch_enemy(self, index: int) -> None:
         if not self.enemy_members:
@@ -441,4 +446,5 @@ class GameState:
             self.current_play_attached,
             self.enemy_half_dead,
             self.enemy_regrow_power,
+            self.enemy_ally_defeat_move_active,
         )

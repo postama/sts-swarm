@@ -269,6 +269,7 @@ class Trigger(IntEnum):
     RUN_RELIC_ACTIVATE = 58
     RELIC_REWARDS_RESOLVED = 59
     ROUND_END = 60
+    ALLY_DEFEATED = 61
 
 
 class Resource(IntEnum):
@@ -1421,8 +1422,16 @@ class EnemyDefinition:
     on_first_defeat_effects: tuple[Effect, ...] = ()
     on_first_hp_loss_move: ScriptedEnemyMove | None = None
     revival_group: str | None = None
+    on_ally_defeat_keys: tuple[str, ...] = ()
+    on_ally_defeat_effects: tuple[Effect, ...] = ()
+    on_ally_defeat_move: ScriptedEnemyMove | None = None
 
     def __post_init__(self) -> None:
+        if bool(self.on_ally_defeat_keys) != bool(
+                self.on_ally_defeat_effects or self.on_ally_defeat_move):
+            raise ValueError("ally-defeat reaction needs source keys and behavior")
+        if len(set(self.on_ally_defeat_keys)) != len(self.on_ally_defeat_keys):
+            raise ValueError("ally-defeat source keys must be unique")
         if self.revival_group is not None and not self.revival_group:
             raise ValueError("revival group must be nonempty")
         if self.hp <= 0 or self.attack < 0:
