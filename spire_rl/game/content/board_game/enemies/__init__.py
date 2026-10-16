@@ -18,6 +18,7 @@ from .slime_boss import ENEMY as SLIME_BOSS, VARIANTS as SLIME_BOSS_VARIANTS
 from .bronze_orb import ENEMY as BRONZE_ORB, VARIANTS as BRONZE_ORB_VARIANTS
 from .bronze_automaton import ENEMY as BRONZE_AUTOMATON, VARIANTS as BRONZE_AUTOMATON_VARIANTS
 from .angry_gremlin import ENEMY as ANGRY_GREMLIN, VARIANTS as ANGRY_GREMLIN_VARIANTS
+from .gremlin_leader import ENEMY as GREMLIN_LEADER, VARIANTS as GREMLIN_LEADER_VARIANTS
 from .fungi_beast import ENEMY as FUNGI_BEAST, VARIANTS as FUNGI_BEAST_VARIANTS
 from .giant_head import ENEMY as GIANT_HEAD, VARIANTS as GIANT_HEAD_VARIANTS
 from .spiker import ENEMY as SPIKER, VARIANTS as SPIKER_VARIANTS
@@ -65,7 +66,8 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    *DONU_VARIANTS, EXPLODER,
                                    FAT_GREMLIN, *FUNGI_BEAST_VARIANTS, *GIANT_HEAD_VARIANTS, *GREMLIN_NOB_VARIANTS,
                                    *HEXAGHOST_VARIANTS, *HEALER_VARIANTS,
-                                   GREMLIN_WIZARD, JAW_WORM, *LAGAVULIN_VARIANTS, *LOOTER_VARIANTS, *MAW_VARIANTS,
+                                   GREMLIN_WIZARD, *GREMLIN_LEADER_VARIANTS, JAW_WORM,
+                                   *LAGAVULIN_VARIANTS, *LOOTER_VARIANTS, *MAW_VARIANTS,
                                    MUGGER, *ORB_WALKER_VARIANTS, *SENTRY_VARIANTS,
                                    WRITHING_MASS,
                                    SNEAKY_GREMLIN, *SLIME_BOSS_VARIANTS,
