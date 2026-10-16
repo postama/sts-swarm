@@ -1495,17 +1495,26 @@ class EnemyDefinition:
     on_ally_defeat_effects: tuple[Effect, ...] = ()
     on_ally_defeat_move: ScriptedEnemyMove | None = None
     on_lethal_move: ScriptedEnemyMove | None = None
+    on_lethal_effects: tuple[Effect, ...] = ()
     on_block_broken_required_power: PowerDefinition | None = None
     on_block_broken_effects: tuple[Effect, ...] = ()
     on_block_broken_next_move_index: int | None = None
 
     def __post_init__(self) -> None:
-        if (self.on_lethal_move is not None
-                and (not self.on_lethal_move.effects
-                     or self.on_lethal_move.effects[-1].type != EffectType.DEFEAT_SELF
-                     or self.on_lethal_move.effects[-1].target != Target.ENEMY
-                     or self.on_first_defeat_effects)):
-            raise ValueError("lethal move must finish with self defeat")
+        if self.on_lethal_effects and self.on_lethal_move is None:
+            raise ValueError("lethal effects require a queued lethal move")
+        if self.on_lethal_move is not None:
+            move = self.on_lethal_move
+            self_defeat = (bool(move.effects)
+                           and move.effects[-1].type == EffectType.DEFEAT_SELF
+                           and move.effects[-1].target == Target.ENEMY)
+            revival = (any(effect.type == EffectType.HEAL
+                           and effect.target == Target.ENEMY and effect.amount > 0
+                           for effect in move.effects)
+                       and move.next_move_index is not None
+                       and 0 <= move.next_move_index < len(self.scripted_moves))
+            if self.on_first_defeat_effects or not (self_defeat or revival):
+                raise ValueError("lethal move must defeat self or heal into a scripted phase")
         if bool(self.on_ally_defeat_keys) != bool(
                 self.on_ally_defeat_effects or self.on_ally_defeat_move):
             raise ValueError("ally-defeat reaction needs source keys and behavior")

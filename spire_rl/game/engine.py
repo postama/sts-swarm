@@ -407,6 +407,8 @@ def _recover_enemy_from_first_defeat(state: GameState) -> None:
             for effect in enemy.on_lethal_move.effects
             if effect.type == EffectType.DEAL_DAMAGE
             and effect.target == Target.PLAYER)
+        for effect in enemy.on_lethal_effects:
+            _resolve(state, effect)
         return
     if (not state.enemy_first_defeat_used and enemy is not None
             and enemy.on_first_defeat_effects):
@@ -2816,6 +2818,8 @@ def _take_enemy_turn(state: GameState) -> None:
         _sync_status_power(state, player=True,
                            status_effect=EffectType.APPLY_VULNERABLE,
                            amount=state.player_vulnerable)
+    if state.enemy_pending_lethal_move and state.enemy_hp > 0:
+        state.enemy_pending_lethal_move = False
     state.enemy_turns_taken += 1
     if isinstance(move, ScriptedEnemyMove):
         if move.next_move_index is not None:
