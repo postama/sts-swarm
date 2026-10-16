@@ -180,6 +180,7 @@ class Target(IntEnum):
     OTHER_ENEMY = 7
     CHOSEN_ENEMY = 8
     ENEMY_ROW = 9
+    OTHER_ENEMIES = 10
 
 
 class Stance(IntEnum):

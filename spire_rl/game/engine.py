@@ -479,8 +479,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if effect.target == Target.CHOSEN_ENEMY:
         state.pending_enemy_target_effects.append(effect)
         return
-    if (len(state.enemy_members) > 1 and effect.target in (Target.ALL_ENEMIES,
-                                                          Target.ENEMY_ROW)
+    if ((effect.target == Target.OTHER_ENEMIES
+         or (len(state.enemy_members) > 1 and effect.target in (
+             Target.ALL_ENEMIES, Target.ENEMY_ROW)))
             and effect.type in (
             EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
             EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
@@ -493,12 +494,16 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT,
             EffectType.APPLY_WEAK, EffectType.APPLY_VULNERABLE,
             EffectType.APPLY_POISON, EffectType.MULTIPLY_POISON,
-            EffectType.PROC_POISON)):
+            EffectType.PROC_POISON, EffectType.HEAL,
+            EffectType.GAIN_BLOCK, EffectType.GAIN_STRENGTH)):
         killed_enemy = False
         source_row = state.enemy_row
+        source_index = state.active_enemy_index
         for index in state.living_enemy_indices():
             with _target_enemy(state, index):
                 if effect.target == Target.ENEMY_ROW and state.enemy_row != source_row:
+                    continue
+                if effect.target == Target.OTHER_ENEMIES and index == source_index:
                     continue
                 killed_enemy = bool(_resolve(state, replace(effect, target=Target.ENEMY),
                          attack=attack, card_effect=card_effect, card=card,
@@ -745,7 +750,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         per_card = (snapshot_amount if snapshot_amount is not None else
                     max(0, effect.amount + (state.player_dexterity if card_effect else 0)))
         _gain_player_block(state, state.last_hand_exhaust_count * per_card)
-    elif effect.type == EffectType.GAIN_BLOCK and effect.target == Target.ENEMY:
+    elif (effect.type == EffectType.GAIN_BLOCK
+          and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         state.enemy_block += effect.amount
     elif effect.type == EffectType.LOSE_BLOCK and effect.target in (Target.SELF, Target.PLAYER):
         state.block = max(0, state.block - effect.amount)
@@ -950,7 +956,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _gain_player_block(state, effect.amount)
     elif effect.type == EffectType.HEAL and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
-    elif effect.type == EffectType.HEAL and effect.target == Target.ENEMY:
+    elif (effect.type == EffectType.HEAL
+          and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         state.enemy_hp = min(state.enemy_max_hp, state.enemy_hp + effect.amount)
     elif effect.type == EffectType.HEAL_TO_HP and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, max(state.player_hp, effect.amount))
@@ -1390,7 +1397,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         pass  # The active power stack is the pending cost waiver.
     elif effect.type == EffectType.MAKE_CURRENT_HAND_FREE and effect.target == Target.SELF:
         state.free_hand_indices.update(range(len(state.hand)))
-    elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.ENEMY:
+    elif (effect.type == EffectType.GAIN_STRENGTH
+          and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         state.enemy_strength = (state.enemy_strength + effect.amount
                                 if effect.ignore_strength_cap else
                                 min(8, state.enemy_strength + effect.amount))
