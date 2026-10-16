@@ -96,6 +96,13 @@ def _consume_card_play_powers(state: GameState) -> None:
             state.player_power_definitions.pop(key, None)
 
 
+def _expire_manual_play_powers(state: GameState) -> None:
+    for key, power in tuple(state.player_power_definitions.items()):
+        if power.expires_on_manual_card_play and state.power_stacks.get(key, 0):
+            state.power_stacks.pop(key, None)
+            state.player_power_definitions.pop(key, None)
+
+
 def _resource_amount(state: GameState, resource: Resource, *, pre_payment: bool = False) -> int:
     return {
         Resource.MIRACLES: (state.current_play_miracles
@@ -267,6 +274,8 @@ def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
     for index, potion in enumerate(state.potions):
         for triggered in potion.triggered_effects:
             if (triggered.trigger == trigger
+                    and (not triggered.requires_die_rolls
+                         or state.enemy_roll in triggered.requires_die_rolls)
                     and (not triggered.requires_other_living_enemy
                          or bool(state.living_enemy_indices()))
                     and (triggered.requires_stance is None or
@@ -1681,6 +1690,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
         for trigger_index, triggered in enumerate(relic.triggered_effects):
             usage_key = ("relic", relic_index, trigger_index)
             if (triggered.trigger == trigger
+                    and (not triggered.requires_die_rolls
+                         or state.enemy_roll in triggered.requires_die_rolls)
                     and (not triggered.requires_other_living_enemy
                          or bool(state.living_enemy_indices()))
                     and (triggered.requires_stance is None or
@@ -1723,6 +1734,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
         for trigger_index, triggered in enumerate(power.triggered_effects):
             usage_key = ("player_power", key, trigger_index)
             if (triggered.trigger == trigger
+                    and (not triggered.requires_die_rolls
+                         or state.enemy_roll in triggered.requires_die_rolls)
                     and (not triggered.requires_other_living_enemy
                          or bool(state.living_enemy_indices()))
                     and (triggered.requires_stance is None or
@@ -2508,6 +2521,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                     and not state.player_lost_hp_this_combat)
                 or (relic.active_requires_power_played_this_turn
                     and not state.power_cards_played_this_turn)
+                or (relic.active_window_power is not None
+                    and not state.power_stacks.get(relic.active_window_power.key, 0))
                 or any(effect.type in _DIE_MODIFIERS
                        for effect in relic.active_effects)):
             continue
@@ -3152,6 +3167,7 @@ def step(state: GameState, action: Action) -> GameState:
         _trigger(result, Trigger.DIE_COPY_TWO_DECLINED)
         _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_TWO, 0, Target.SELF))
     elif isinstance(action, PlayCard):
+        _expire_manual_play_powers(result)
         result.current_play_miracles = result.miracles
         was_retained_last_turn = action.hand_index in result.retained_hand_indices
         was_free = action.hand_index in result.free_hand_indices
@@ -3310,6 +3326,9 @@ def step(state: GameState, action: Action) -> GameState:
         result.pending_purchase_offer = None
     elif isinstance(action, UseRelic):
         relic = result.relics[action.relic_index]
+        if relic.active_window_power is not None:
+            result.power_stacks.pop(relic.active_window_power.key, None)
+            result.player_power_definitions.pop(relic.active_window_power.key, None)
         if relic.active_effects[0].type not in (EffectType.ADJUST_DIE_UP,
                                                 EffectType.ADJUST_DIE_DOWN):
             if relic.active_uses_per_combat:

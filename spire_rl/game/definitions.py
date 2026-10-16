@@ -1095,8 +1095,14 @@ class TriggeredEffect:
     requires_stance: Stance | None = None
     requires_non_ending_region: bool = False
     requires_other_living_enemy: bool = False
+    requires_die_rolls: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
+        if self.requires_die_rolls and (
+                self.trigger != Trigger.DIE_LOCK
+                or len(set(self.requires_die_rolls)) != len(self.requires_die_rolls)
+                or any(roll not in range(1, 7) for roll in self.requires_die_rolls)):
+            raise ValueError("die-roll trigger condition requires unique rolls 1..6")
         if (self.requires_other_living_enemy
                 and self.trigger != Trigger.ENEMY_DEFEATED):
             raise ValueError("other living enemy requires enemy-defeat trigger")
@@ -1186,6 +1192,7 @@ class PowerDefinition:
     marks_first_defeat_revival: bool = False
     marks_block_break_mode_shift: bool = False
     marks_different_enemy_rows: bool = False
+    expires_on_manual_card_play: bool = False
 
     def __post_init__(self) -> None:
         if self.revive_if_group_survives_hp < 0:
@@ -1245,7 +1252,8 @@ class PowerDefinition:
                 or self.revive_if_group_survives_hp
                 or self.marks_first_defeat_revival
                 or self.marks_block_break_mode_shift
-                or self.marks_different_enemy_rows):
+                or self.marks_different_enemy_rows
+                or self.expires_on_manual_card_play):
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE
@@ -1396,8 +1404,11 @@ class RelicDefinition:
     prevents_potion_obtain: bool = False
     run_active_effects: tuple[Effect, ...] = ()
     consumed_on_run_activation: bool = False
+    active_window_power: PowerDefinition | None = None
 
     def __post_init__(self) -> None:
+        if self.active_window_power is not None and not self.active_effects:
+            raise ValueError("relic activation window needs active effects")
         if self.consumed_on_run_activation and not self.run_active_effects:
             raise ValueError("consumed run relic needs active effects")
         if (self.initial_charges is not None
