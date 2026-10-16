@@ -27,3 +27,12 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
     assert coverage["triaged_source_paths"]["cards/BGColorless/BGDistilledChaosChoice.java"] == "shared"
     assert coverage["triaged_source_paths"]["cards/BGColorless/BGShivsUseExtraShiv.java"] == "shared"
     assert coverage["triaged_source_paths"]["cards/BGColorless/BGTheCourierConfirmPurchase.java"] == "shared"
+
+
+def test_registered_encounters_are_a_separate_coverage_gap():
+    coverage = report()
+    assert coverage["registered_encounters"] == 65
+    assert coverage["playable_encounters"] == 2
+    assert "BoardGame:Shield and Spear" not in coverage["pending_encounter_keys"]
+    assert "BoardGame:Donu and Deca" not in coverage["pending_encounter_keys"]
+    assert "BoardGame:Easy Small Slimes" in coverage["pending_encounter_keys"]

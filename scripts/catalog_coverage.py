@@ -37,7 +37,24 @@ def refresh(source_root: Path) -> None:
         for kind in KINDS
         for path in sorted((java_root / kind).rglob("*.java"))
     ]
-    INVENTORY.write_text(json.dumps({"source_commit": commit, "files": files},
+    source = (java_root / "BoardGame.java").read_text()
+    encounters = []
+    for match in re.finditer(r'addMonster\(\s*(?:"([^"]+)"|([A-Za-z]\w*)\.ID)', source):
+        if match.group(1):
+            encounters.append(match.group(1))
+        else:
+            class_name = match.group(2)
+            sources = list((java_root / "monsters").rglob(f"{class_name}.java"))
+            if len(sources) != 1:
+                raise ValueError(f"cannot resolve monster ID: {class_name}")
+            identifier = re.search(r'\bID\s*=\s*"([^"]+)"', sources[0].read_text())
+            if identifier is None:
+                raise ValueError(f"missing monster ID: {class_name}")
+            encounters.append(identifier.group(1))
+    if len(encounters) != len(set(encounters)):
+        raise ValueError("duplicate registered encounter")
+    INVENTORY.write_text(json.dumps({"source_commit": commit, "files": files,
+                                     "encounters": encounters},
                                     indent=2) + "\n")
 
 
@@ -46,6 +63,13 @@ def report() -> dict[str, object]:
     if inventory["source_commit"] != SOURCE_COMMIT:
         raise ValueError("inventory commit differs from pinned source")
     files = inventory["files"]
+    encounters = inventory["encounters"]
+    from spire_rl.game.content.board_game.encounters import ENCOUNTERS
+    if len(encounters) != len(set(encounters)):
+        raise ValueError("duplicate registered encounter in inventory")
+    unknown_encounters = set(ENCOUNTERS) - set(encounters)
+    if unknown_encounters:
+        raise ValueError(f"unregistered encounter definitions: {unknown_encounters}")
     source_paths = set(files)
     if len(source_paths) != len(files):
         raise ValueError("duplicate source path in inventory")
@@ -114,6 +138,9 @@ def report() -> dict[str, object]:
         "triage_counts": dict(Counter(triaged.values())),
         "modules_without_source_citation": missing_provenance,
         "unregistered_modules": unregistered_modules,
+        "registered_encounters": len(encounters),
+        "playable_encounters": len(ENCOUNTERS),
+        "pending_encounter_keys": [key for key in encounters if key not in ENCOUNTERS],
     }
 
 
@@ -134,6 +161,8 @@ def main() -> None:
         total = data["source_files"].get(kind, 0)
         mapped = data["with_playable_module"].get(kind, 0)
         print(f"{kind}: {mapped}/{total} source files have a registered, cited module")
+    print(f"encounters: {data['playable_encounters']}/{data['registered_encounters']} "
+          "registered groups have a playable definition")
     print(f"Playable modules without source citation: "
           f"{len(data['modules_without_source_citation'])}")
     print(f"Cited modules missing from registry: {len(data['unregistered_modules'])}")
@@ -144,6 +173,8 @@ def main() -> None:
     if args.missing:
         for path in data["pending_source_paths"]:
             print(path)
+        for key in data["pending_encounter_keys"]:
+            print(f"encounter: {key}")
     if args.all_unmapped:
         for path in data["unmapped_source_paths"]:
             print(path)
