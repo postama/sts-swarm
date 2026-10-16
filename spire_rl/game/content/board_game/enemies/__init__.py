@@ -13,6 +13,7 @@ from .healer import ENEMY as HEALER, VARIANTS as HEALER_VARIANTS
 from .centurion import ENEMY as CENTURION, VARIANTS as CENTURION_VARIANTS
 from .donu import ENEMY as DONU, VARIANTS as DONU_VARIANTS
 from .deca import ENEMY as DECA, VARIANTS as DECA_VARIANTS
+from .acid_slime_large import ENEMY as ACID_SLIME_LARGE, VARIANTS as ACID_SLIME_LARGE_VARIANTS
 from .fungi_beast import ENEMY as FUNGI_BEAST, VARIANTS as FUNGI_BEAST_VARIANTS
 from .giant_head import ENEMY as GIANT_HEAD, VARIANTS as GIANT_HEAD_VARIANTS
 from .spiker import ENEMY as SPIKER, VARIANTS as SPIKER_VARIANTS
@@ -49,7 +50,8 @@ from .nemesis import ENEMY as NEMESIS, VARIANTS as NEMESIS_VARIANTS
 from .writhing_mass import ENEMY as WRITHING_MASS
 
 ENEMIES: dict[str, EnemyDefinition] = {
-    enemy.key: enemy for enemy in (*ACID_SLIME_MEDIUM_VARIANTS, *BLUE_SLAVER_VARIANTS,
+    enemy.key: enemy for enemy in (*ACID_SLIME_LARGE_VARIANTS, *ACID_SLIME_MEDIUM_VARIANTS,
+                                   *BLUE_SLAVER_VARIANTS,
                                    *BYRD_VARIANTS, *NEMESIS_VARIANTS,
                                    *BOOK_OF_STABBING_VARIANTS,
                                    CHOSEN, CULTIST, *CENTURION_VARIANTS, *CORRUPT_HEART_VARIANTS, *DARKLING_VARIANTS,
