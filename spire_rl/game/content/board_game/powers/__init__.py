@@ -86,6 +86,7 @@ from .champ_phase2_warning import POWER as CHAMP_PHASE2_WARNING
 from .time_eater_phase2_warning import POWER as TIME_EATER_PHASE2_WARNING
 from .different_rows import POWER as DIFFERENT_ROWS
 from .surrounded import POWER as SURROUNDED
+from .trigger_charons_ashes import POWER as TRIGGER_CHARONS_ASHES
 from .mode_shift import POWER as MODE_SHIFT
 
 POWERS: dict[str, PowerDefinition] = {
@@ -96,7 +97,7 @@ POWERS: dict[str, PowerDefinition] = {
                                     INFINITE_BLADES, JUGGERNAUT,
                                     LIKE_WATER, LOOP, MAYHEM, METALLICIZE_2, MODE_SHIFT, NOXIOUS_FUMES, NOXIOUS_FUMES_AOE, ONE_TURN_RETAIN_CARDS, OMEGA, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS, POISON, POISON_PROCCER, REACTIVE, REGROW, RUSHDOWN, SADISTIC, SHIFTING, SIMMERING_FURY, SLOW, SPIKER, SPORE_CLOUD,
-                                    PANACHE, SURROUNDED,
+                                    PANACHE, SURROUNDED, TRIGGER_CHARONS_ASHES,
                                     STATIC_DISCHARGE, STORM, STUDY, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
                                     TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK, VULNERABLE,
                                     VULNERABLE_WATCH_PLAYER, WEAK, WRAITH_FORM,
