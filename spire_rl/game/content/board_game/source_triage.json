@@ -43,6 +43,7 @@
     "cards/BGColorless/BGDistilledChaosChoice.java": "spire_rl/game/engine.py",
     "cards/BGColorless/BGShivsDiscardExtraShiv.java": "spire_rl/game/engine.py",
     "cards/BGColorless/BGShivsUseExtraShiv.java": "spire_rl/game/engine.py",
+    "cards/BGColorless/BGTheCourierPotion.java": "spire_rl/game/engine.py",
     "cards/BGGoldenTicket.java": "spire_rl/game/normal_reward_deck.py",
     "cards/BGGoldenTicket_B.java": "spire_rl/game/normal_reward_deck.py",
     "cards/BGGoldenTicket_G.java": "spire_rl/game/normal_reward_deck.py",
