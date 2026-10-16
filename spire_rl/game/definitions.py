@@ -273,6 +273,7 @@ class Trigger(IntEnum):
     ROUND_END = 60
     ALLY_DEFEATED = 61
     LETHAL_HP_LOSS = 62
+    ENEMY_ATTACK_HP_LOST = 63
 
 
 class Resource(IntEnum):
