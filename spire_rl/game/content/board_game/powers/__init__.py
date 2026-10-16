@@ -80,6 +80,7 @@ from .spore_cloud import POWER as SPORE_CLOUD
 from .regrow import POWER as REGROW
 from .weak import POWER as WEAK
 from .vulnerable import POWER as VULNERABLE
+from .vulnerable_watch_player import POWER as VULNERABLE_WATCH_PLAYER
 from .dexterity import POWER as DEXTERITY
 
 POWERS: dict[str, PowerDefinition] = {
@@ -92,7 +93,8 @@ POWERS: dict[str, PowerDefinition] = {
                                     PAINFUL_STABS, POISON, POISON_PROCCER, REACTIVE, REGROW, RUSHDOWN, SADISTIC, SHIFTING, SIMMERING_FURY, SLOW, SPIKER, SPORE_CLOUD,
                                     PANACHE,
                                     STATIC_DISCHARGE, STORM, STUDY, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
-                                    TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK, VULNERABLE, WEAK, WRAITH_FORM,
+                                    TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK, VULNERABLE,
+                                    VULNERABLE_WATCH_PLAYER, WEAK, WRAITH_FORM,
                                     THE_BOMB, THE_BOMB_UPGRADED, THIEVERY, TIME_WARP,
                                     UNCAPPED_STRENGTH, ZERO_DAMAGE)
 }
