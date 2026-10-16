@@ -512,6 +512,22 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              hand_was_nonempty_before_effects: bool | None = None,
              previous_effect_killed_enemy: bool = False,
              potion_draw_pending: bool = False) -> bool | None:
+    if effect.target == Target.SUMMONER:
+        index = state.enemy_summoner_index
+        if index is None or index not in state.living_enemy_indices():
+            return None
+        with _target_enemy(state, index):
+            return _resolve(state, replace(effect, target=Target.ENEMY),
+                            attack=attack, card_effect=card_effect, card=card,
+                            was_retained_last_turn=was_retained_last_turn,
+                            orb_index=orb_index, x_energy=x_energy,
+                            chosen_hand_indices=chosen_hand_indices,
+                            chosen_discard_index=chosen_discard_index,
+                            chosen_discard_indices=chosen_discard_indices,
+                            snapshot_amount=snapshot_amount, fixed_damage=fixed_damage,
+                            hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
+                            previous_effect_killed_enemy=previous_effect_killed_enemy,
+                            potion_draw_pending=potion_draw_pending)
     if effect.target == Target.CHOSEN_ENEMY:
         state.pending_enemy_target_effects.append(effect)
         return

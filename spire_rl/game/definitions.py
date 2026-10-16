@@ -182,6 +182,7 @@ class Target(IntEnum):
     CHOSEN_ENEMY = 8
     ENEMY_ROW = 9
     OTHER_ENEMIES = 10
+    SUMMONER = 11
 
 
 class Stance(IntEnum):
@@ -461,6 +462,10 @@ class Effect:
         if (self.target == Target.OTHER_ENEMY
                 and self.type != EffectType.DEAL_DAMAGE):
             raise ValueError("other-enemy target requires damage")
+        if (self.target == Target.SUMMONER
+                and self.type not in (EffectType.GAIN_BLOCK, EffectType.HEAL,
+                                      EffectType.GAIN_STRENGTH)):
+            raise ValueError("summoner target requires Block, healing, or Strength")
         if (self.target == Target.CHOSEN_ENEMY
                 and self.type != EffectType.APPLY_POISON):
             raise ValueError("chosen-enemy target requires Poison")
