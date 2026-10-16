@@ -48,6 +48,7 @@ from .reptomancer import ENEMY as REPTOMANCER, VARIANTS as REPTOMANCER_VARIANTS
 from .the_collector import ENEMY as THE_COLLECTOR, VARIANTS as THE_COLLECTOR_VARIANTS
 from .champ import ENEMY as CHAMP, VARIANTS as CHAMP_VARIANTS
 from .the_guardian import ENEMY as THE_GUARDIAN, VARIANTS as THE_GUARDIAN_VARIANTS
+from .awakened_one import ENEMY as AWAKENED_ONE, VARIANTS as AWAKENED_ONE_VARIANTS
 from .maw import ENEMY as MAW, VARIANTS as MAW_VARIANTS
 from .mugger import ENEMY as MUGGER
 from .sentry import ENEMY as SENTRY, VARIANTS as SENTRY_VARIANTS
@@ -61,6 +62,7 @@ from .writhing_mass import ENEMY as WRITHING_MASS
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_LARGE_VARIANTS, *ACID_SLIME_MEDIUM_VARIANTS,
+                                   *AWAKENED_ONE_VARIANTS,
                                    *ANGRY_GREMLIN_VARIANTS,
                                    *BLUE_SLAVER_VARIANTS, *BRONZE_AUTOMATON_VARIANTS,
                                    *BRONZE_ORB_VARIANTS,
