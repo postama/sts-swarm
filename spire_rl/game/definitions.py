@@ -168,6 +168,7 @@ class EffectType(IntEnum):
     OFFER_GOLD_REWARD = 156
     OFFER_MASTER_DECK_CARD_UPGRADE = 157
     ATTACH_CARD_TO_ENEMY = 158
+    SUMMON_ENEMY = 159
 
 
 class Target(IntEnum):
@@ -429,10 +430,21 @@ class Effect:
     ignore_card_dexterity: bool = False
     ignore_strength_cap: bool = False
     required_card_kind: CardKind | None = None
+    enemy: EnemyDefinition | None = None
+    max_living_summons: int | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.type == EffectType.SUMMON_ENEMY
+                and (self.amount < 1 or self.target != Target.SELF
+                     or self.enemy is None
+                     or (self.max_living_summons is not None
+                         and self.max_living_summons < 1))):
+            raise ValueError("summon requires enemy, count, and positive live limit")
+        if (self.type != EffectType.SUMMON_ENEMY
+                and (self.enemy is not None or self.max_living_summons is not None)):
+            raise ValueError("summoned enemy and live limit require a summon effect")
         if (self.type == EffectType.ATTACH_CARD_TO_ENEMY
                 and (self.amount <= 0 or self.target != Target.ENEMY
                      or self.power is None)):

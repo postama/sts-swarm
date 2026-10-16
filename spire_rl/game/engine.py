@@ -1473,6 +1473,30 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                                      chosen_discard_index,
                                      chosen_discard_indices or ())
             _resolve_played_card(state, copied, copied_action, cost=source.cost)
+    elif effect.type == EffectType.SUMMON_ENEMY and effect.target == Target.SELF:
+        if state.enemy_definition is None or effect.enemy is None:
+            raise ValueError("summon needs a living enemy source and definition")
+        if not state.enemy_members:
+            state.enemy_members = [state.enemy_snapshot()]
+        summoner_index = state.active_enemy_index
+        for _ in range(effect.amount):
+            living_summons = sum(
+                (state.enemy_summoner_index if index == state.active_enemy_index
+                 else state.enemy_members[index].summoner_index) == summoner_index
+                and (state.enemy_definition if index == state.active_enemy_index
+                     else state.enemy_members[index].definition) == effect.enemy
+                for index in state.living_enemy_indices())
+            if (effect.max_living_summons is not None
+                    and living_summons >= effect.max_living_summons):
+                break
+            summoned = effect.enemy
+            index = len(state.enemy_members)
+            state.enemy_members.append(EnemyMember(
+                summoned.hp, summoned.hp, summoned.attack, summoned,
+                summoner_index=summoner_index))
+            with _target_enemy(state, index):
+                for opening in summoned.prebattle_effects:
+                    _resolve(state, opening)
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 
