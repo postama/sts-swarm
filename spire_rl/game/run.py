@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .definitions import (BoardGameClass, CardDefinition, CardKind, CardTag, Effect, EffectType, EncounterRewardDefinition, EnemyDefinition,
+from .definitions import (BoardGameClass, CardDefinition, CardKind, CardTag, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunRegion,
                           Target, Trigger)
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
@@ -845,7 +845,7 @@ def smith_at_campfire(state: RunState, card_index: int) -> RunState:
 
 
 def begin_combat(state: RunState,
-                 enemy: EnemyDefinition | tuple[EnemyDefinition, ...], *,
+                 enemy: EncounterDefinition | EnemyDefinition | tuple[EnemyDefinition, ...], *,
                  seed: int = 0, encounter_key: str | None = None,
                  enemy_rows: tuple[int, ...] | None = None) -> GameState:
     if state.player_hp <= 0:
@@ -864,7 +864,16 @@ def begin_combat(state: RunState,
         raise ValueError("resolve remaining rewards before starting combat")
     from .content.board_game.encounter_rewards import ENCOUNTER_REWARDS
 
-    if isinstance(enemy, tuple):
+    defined_reward = None
+    if isinstance(enemy, EncounterDefinition):
+        if encounter_key is not None or enemy_rows is not None:
+            raise ValueError("encounter definition already sets key and rows")
+        encounter_key = enemy.key
+        enemy_rows = enemy.rows
+        enemy_members = enemy.enemies
+        primary_enemy = enemy.enemies[0]
+        defined_reward = enemy.reward
+    elif isinstance(enemy, tuple):
         if not enemy or any(not isinstance(member, EnemyDefinition)
                             for member in enemy):
             raise ValueError("encounter must contain enemy definitions")
@@ -876,7 +885,8 @@ def begin_combat(state: RunState,
     else:
         raise ValueError("encounter must contain enemy definitions")
     reward_key = primary_enemy.key if encounter_key is None and enemy_members is None else encounter_key
-    if encounter_key is not None and encounter_key not in ENCOUNTER_REWARDS:
+    if (encounter_key is not None and encounter_key not in ENCOUNTER_REWARDS
+            and defined_reward is None):
         raise ValueError(f"unknown encounter reward key: {encounter_key}")
     combat = new_game(seed=seed, deck=state.deck, cards=state.cards,
                     relics=state.relics, player_hp=state.player_hp,
@@ -890,7 +900,9 @@ def begin_combat(state: RunState,
                     orb_slots=state.orb_slots, enemies=enemy_members,
                     enemy_rows=enemy_rows)
     combat.encounter_reward_key = (reward_key
-                                   if reward_key in ENCOUNTER_REWARDS else None)
+                                   if reward_key in ENCOUNTER_REWARDS
+                                   or defined_reward is not None else None)
+    combat.encounter_reward = defined_reward
     return combat
 
 
@@ -920,6 +932,8 @@ def finish_combat(state: RunState, combat: GameState, *,
                      relic_charges=(state.relic_charges
                                     + tuple(relic.initial_charges
                                             for relic in combat.purchased_relics)))
+    if encounter_reward is None:
+        encounter_reward = combat.encounter_reward
     if encounter_reward is None and combat.encounter_reward_key is not None:
         from .content.board_game.encounter_rewards import ENCOUNTER_REWARDS
         encounter_reward = ENCOUNTER_REWARDS[combat.encounter_reward_key]

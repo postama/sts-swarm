@@ -1638,6 +1638,25 @@ class EncounterRewardDefinition:
 
 
 @dataclass(frozen=True, slots=True)
+class EncounterDefinition:
+    """A named combat group with member positions and its run reward."""
+
+    key: str
+    enemies: tuple[EnemyDefinition, ...]
+    rows: tuple[int, ...]
+    reward: EncounterRewardDefinition | None = None
+
+    def __post_init__(self) -> None:
+        if (not self.key or not self.enemies
+                or any(not isinstance(enemy, EnemyDefinition)
+                       for enemy in self.enemies)
+                or len(self.rows) != len(self.enemies)
+                or any(type(row) is not int or row < 0 for row in self.rows)
+                or (self.reward is not None and self.reward.key != self.key)):
+            raise ValueError("invalid encounter definition")
+
+
+@dataclass(frozen=True, slots=True)
 class ScenarioDefinition:
     deck: tuple[str, ...]
     player_hp: int

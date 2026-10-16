@@ -4,7 +4,7 @@ from .actions import (ClaimPendingPotion, ChooseAutoplayOrder, ChooseCardOption,
 from .actions import (BuyPurchaseOffer, ChooseCourierDeck, DiscardPendingPotion,
                       DiscardPurchaseOffer)
 from .content import CARDS, LUCKY_SHIELD, RELICS, STARTER_COMBAT
-from .definitions import BoardGameClass, CardDefinition, CardKind, CardTag, Effect, EffectType, EncounterRewardDefinition, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, ScenarioDefinition, Stance, Target, Trigger, TriggeredEffect
+from .definitions import BoardGameClass, CardDefinition, CardKind, CardTag, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, ScenarioDefinition, Stance, Target, Trigger, TriggeredEffect
 from .engine import IllegalAction, legal_actions, new_game, step
 from .state import GameState
 from .run import RunState, new_run, remove_deck_card, obtain_card, obtain_potion, use_run_potion, discard_run_potion, claim_run_pending_potion, claim_potion_reward, skip_potion_reward, claim_relic_reward, skip_relic_reward, claim_rare_card_choice, open_normal_card_pack, claim_normal_card_choice, skip_normal_card_pack, claim_gold_reward, skip_gold_reward, claim_upgrade_reward, skip_upgrade_reward, equip_relic, activate_run_relic, pay_relic, advance_region, enter_room, move_to_map_room, rest_at_campfire, smith_at_campfire, begin_combat, finish_combat
@@ -15,4 +15,4 @@ __all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
             "DiscardPurchaseOffer", "BoardGameClass", "claim_rare_card_choice",
             "open_normal_card_pack", "claim_normal_card_choice", "skip_normal_card_pack",
             "claim_gold_reward", "skip_gold_reward", "claim_upgrade_reward", "skip_upgrade_reward",
-            "EncounterRewardDefinition"]
+            "EncounterDefinition", "EncounterRewardDefinition"]

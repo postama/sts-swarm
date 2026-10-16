@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 
 from .actions import PlayCard, ReplayCard
-from .definitions import CardDefinition, CardTag, Effect, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, ScriptedEnemyMove, Stance
+from .definitions import CardDefinition, CardTag, Effect, EncounterRewardDefinition, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, ScriptedEnemyMove, Stance
 from .rng import RNG
 
 
@@ -252,6 +252,7 @@ class GameState:
     enemy_forced_move_index: int | None = None
 
     encounter_reward_key: str | None = None
+    encounter_reward: EncounterRewardDefinition | None = None
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -501,4 +502,5 @@ class GameState:
             self.summon_slot_choices.copy(),
             self.enemy_forced_move_index,
             self.encounter_reward_key,
+            self.encounter_reward,
         )
