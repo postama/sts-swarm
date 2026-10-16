@@ -10,7 +10,7 @@ from .actions import (Action, BuyPurchaseOffer, ClaimPendingPotion, ChooseAutopl
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, Stance, Target, Trigger
+from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger
 from .rng import RNG
 from .state import EnemyMember, GameState, PurchaseOffer, ScryContinuation
 
@@ -1900,7 +1900,9 @@ def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
         return
     if enemy.scripted_moves and (not enemy.moves
                                  or state.enemy_turns_taken < len(enemy.scripted_moves)):
-        if (enemy.scripted_loop_start is not None
+        if state.enemy_forced_move_index is not None:
+            state.enemy_move_index = state.enemy_forced_move_index
+        elif (enemy.scripted_loop_start is not None
                 and state.enemy_turns_taken >= len(enemy.scripted_moves)):
             start = enemy.scripted_loop_start
             state.enemy_move_index = start + ((state.enemy_turns_taken - start)
@@ -2753,6 +2755,21 @@ def _take_enemy_turn(state: GameState) -> None:
                            status_effect=EffectType.APPLY_VULNERABLE,
                            amount=state.player_vulnerable)
     state.enemy_turns_taken += 1
+    if isinstance(move, ScriptedEnemyMove):
+        if move.next_move_index is not None:
+            state.enemy_forced_move_index = move.next_move_index
+        elif move.next_if_summons_alive is not None:
+            has_living_summons = any(
+                (state.enemy_summoner_index if index == state.active_enemy_index
+                 else state.enemy_members[index].summoner_index) == state.active_enemy_index
+                for index in state.living_enemy_indices()
+                if index != state.active_enemy_index
+            )
+            state.enemy_forced_move_index = (
+                move.next_if_summons_alive if has_living_summons
+                else move.next_if_no_summons)
+        else:
+            state.enemy_forced_move_index = None
     if state.enemy_turns_taken > 1 and state.enemy_ritual:
         state.enemy_strength = min(8, state.enemy_strength + state.enemy_ritual)
     if not state.terminal and state.enemy_hp > 0:

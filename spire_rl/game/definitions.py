@@ -1451,6 +1451,9 @@ class EnemyMove:
 class ScriptedEnemyMove:
     key: str
     effects: tuple[Effect, ...]
+    next_move_index: int | None = None
+    next_if_summons_alive: int | None = None
+    next_if_no_summons: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1495,6 +1498,19 @@ class EnemyDefinition:
         if (self.scripted_loop_start is not None
                 and not 0 <= self.scripted_loop_start < len(self.scripted_moves)):
             raise ValueError("scripted loop start must name a scripted move")
+        for move in self.scripted_moves:
+            transitions = (move.next_move_index, move.next_if_summons_alive,
+                           move.next_if_no_summons)
+            if any(index is not None and not 0 <= index < len(self.scripted_moves)
+                   for index in transitions):
+                raise ValueError("scripted transition must name a scripted move")
+            if (move.next_move_index is not None and
+                    (move.next_if_summons_alive is not None or
+                     move.next_if_no_summons is not None)):
+                raise ValueError("scripted transition cannot mix fixed and conditional moves")
+            if ((move.next_if_summons_alive is None) !=
+                    (move.next_if_no_summons is None)):
+                raise ValueError("scripted summon transition requires both branches")
         if self.on_first_defeat_effects and (
                 self.on_first_defeat_effects[0].type != EffectType.HEAL
                 or self.on_first_defeat_effects[0].target != Target.ENEMY

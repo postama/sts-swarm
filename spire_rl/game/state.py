@@ -66,6 +66,7 @@ class EnemyMember:
     pending_lethal_move: bool = False
     summon_slot_group: str | None = None
     summon_slot: int | None = None
+    forced_move_index: int | None = None
 
     def clone(self) -> "EnemyMember":
         return EnemyMember(
@@ -83,6 +84,7 @@ class EnemyMember:
             self.pending_lethal_move,
             self.summon_slot_group,
             self.summon_slot,
+            self.forced_move_index,
         )
 
 
@@ -247,6 +249,7 @@ class GameState:
     enemy_summon_slot_group: str | None = None
     enemy_summon_slot: int | None = None
     summon_slot_choices: dict[tuple[int, str, int], EnemyDefinition] = field(default_factory=dict)
+    enemy_forced_move_index: int | None = None
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -267,6 +270,7 @@ class GameState:
             self.enemy_pending_lethal_move,
             self.enemy_summon_slot_group,
             self.enemy_summon_slot,
+            self.enemy_forced_move_index,
         )
 
     def load_enemy(self, member: EnemyMember) -> None:
@@ -297,6 +301,7 @@ class GameState:
         self.enemy_pending_lethal_move = member.pending_lethal_move
         self.enemy_summon_slot_group = member.summon_slot_group
         self.enemy_summon_slot = member.summon_slot
+        self.enemy_forced_move_index = member.forced_move_index
 
     def switch_enemy(self, index: int) -> None:
         if not self.enemy_members:
@@ -492,4 +497,5 @@ class GameState:
             self.enemy_summon_slot_group,
             self.enemy_summon_slot,
             self.summon_slot_choices.copy(),
+            self.enemy_forced_move_index,
         )
