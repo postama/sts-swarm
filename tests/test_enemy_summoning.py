@@ -1,6 +1,7 @@
 """Summoned enemies join combat with independent state and model mechanics."""
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -90,3 +91,15 @@ def test_summon_pool_draws_each_option_before_refilling_and_clones_pool():
     assert any(token.kind == 168 and token.amount == math.log1p(3)
                for token in mechanic_tokens(EnemyDefinition("source", 10, 0,
                    moves=(EnemyMove("summon", (1, 2, 3, 4, 5, 6), (summon,)),))))
+
+
+def test_default_encoder_retains_large_summoned_option_sets():
+    options = tuple(replace(SUMMONED, key=f"variant_{index}")
+                    for index in range(8))
+    summon = Effect(EffectType.SUMMON_ENEMY, 1, Target.SELF,
+                    enemy_options=options)
+    source = EnemyDefinition("source", 10, 0, moves=(
+        EnemyMove("summon", (1, 2, 3, 4, 5, 6), (summon,)),
+    ))
+    assert 64 < len(mechanic_tokens(source)) <= 128
+    assert SemanticEntityEncoder()(source).shape == (64,)
