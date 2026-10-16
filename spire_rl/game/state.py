@@ -63,6 +63,7 @@ class EnemyMember:
     regrow_power: PowerDefinition | None = None
     ally_defeat_move_active: bool = False
     summoner_index: int | None = None
+    pending_lethal_move: bool = False
 
     def clone(self) -> "EnemyMember":
         return EnemyMember(
@@ -77,6 +78,7 @@ class EnemyMember:
             self.half_dead, self.regrow_power,
             self.ally_defeat_move_active,
             self.summoner_index,
+            self.pending_lethal_move,
         )
 
 
@@ -237,6 +239,7 @@ class GameState:
     enemy_ally_defeat_move_active: bool = False
     enemy_summoner_index: int | None = None
     summon_pools: dict[str, list[EnemyDefinition]] = field(default_factory=dict)
+    enemy_pending_lethal_move: bool = False
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -254,6 +257,7 @@ class GameState:
             self.enemy_half_dead, self.enemy_regrow_power,
             self.enemy_ally_defeat_move_active,
             self.enemy_summoner_index,
+            self.enemy_pending_lethal_move,
         )
 
     def load_enemy(self, member: EnemyMember) -> None:
@@ -281,6 +285,7 @@ class GameState:
         self.enemy_regrow_power = member.regrow_power
         self.enemy_ally_defeat_move_active = member.ally_defeat_move_active
         self.enemy_summoner_index = member.summoner_index
+        self.enemy_pending_lethal_move = member.pending_lethal_move
 
     def switch_enemy(self, index: int) -> None:
         if not self.enemy_members:
@@ -308,9 +313,26 @@ class GameState:
                 living.append(index)
         return tuple(living)
 
+    def combat_enemy_indices(self) -> tuple[int, ...]:
+        """Enemies still keeping combat open, including a queued lethal move."""
+        if not self.enemy_members:
+            return ((0,) if (self.enemy_hp > 0 or self.enemy_pending_lethal_move)
+                    and not self.enemy_escaped else ())
+        active = []
+        for index, member in enumerate(self.enemy_members):
+            if index == self.active_enemy_index:
+                present = (self.enemy_hp > 0 or self.enemy_pending_lethal_move)
+                escaped = self.enemy_escaped
+            else:
+                present = member.hp > 0 or member.pending_lethal_move
+                escaped = member.escaped
+            if present and not escaped:
+                active.append(index)
+        return tuple(active)
+
     @property
     def terminal(self) -> bool:
-        return self.player_hp <= 0 or not self.living_enemy_indices()
+        return self.player_hp <= 0 or not self.combat_enemy_indices()
 
     @property
     def winner(self) -> str | None:
@@ -318,7 +340,7 @@ class GameState:
             return "enemy"
         if self.enemy_escaped and not self.enemy_members:
             return "escaped"
-        if not self.living_enemy_indices():
+        if not self.combat_enemy_indices():
             if self.enemy_escaped or any(member.escaped for member in self.enemy_members):
                 return "escaped"
             return "player"
@@ -455,4 +477,5 @@ class GameState:
             self.enemy_ally_defeat_move_active,
             self.enemy_summoner_index,
             {key: pool.copy() for key, pool in self.summon_pools.items()},
+            self.enemy_pending_lethal_move,
         )

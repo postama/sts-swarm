@@ -271,6 +271,7 @@ class Trigger(IntEnum):
     RELIC_REWARDS_RESOLVED = 59
     ROUND_END = 60
     ALLY_DEFEATED = 61
+    LETHAL_HP_LOSS = 62
 
 
 class Resource(IntEnum):
@@ -1442,8 +1443,15 @@ class EnemyDefinition:
     on_ally_defeat_keys: tuple[str, ...] = ()
     on_ally_defeat_effects: tuple[Effect, ...] = ()
     on_ally_defeat_move: ScriptedEnemyMove | None = None
+    on_lethal_move: ScriptedEnemyMove | None = None
 
     def __post_init__(self) -> None:
+        if (self.on_lethal_move is not None
+                and (not self.on_lethal_move.effects
+                     or self.on_lethal_move.effects[-1].type != EffectType.DEFEAT_SELF
+                     or self.on_lethal_move.effects[-1].target != Target.ENEMY
+                     or self.on_first_defeat_effects)):
+            raise ValueError("lethal move must finish with self defeat")
         if bool(self.on_ally_defeat_keys) != bool(
                 self.on_ally_defeat_effects or self.on_ally_defeat_move):
             raise ValueError("ally-defeat reaction needs source keys and behavior")

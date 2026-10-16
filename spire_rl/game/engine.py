@@ -394,6 +394,19 @@ def _recover_enemy_from_first_defeat(state: GameState) -> None:
     enemy = state.enemy_definition
     if state.enemy_hp > 0:
         return
+    if state.enemy_pending_lethal_move:
+        return
+    if (not state.enemy_first_defeat_used and enemy is not None
+            and enemy.on_lethal_move is not None):
+        state.enemy_first_defeat_used = True
+        state.enemy_pending_lethal_move = True
+        state.enemy_override_move = enemy.on_lethal_move
+        state.enemy_attack = sum(
+            effect.amount + state.enemy_strength
+            for effect in enemy.on_lethal_move.effects
+            if effect.type == EffectType.DEAL_DAMAGE
+            and effect.target == Target.PLAYER)
+        return
     if (not state.enemy_first_defeat_used and enemy is not None
             and enemy.on_first_defeat_effects):
         state.enemy_first_defeat_used = True
@@ -953,6 +966,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.enemy_ritual += effect.amount
     elif effect.type == EffectType.DEFEAT_SELF and effect.target == Target.ENEMY:
         state.enemy_hp = 0
+        state.enemy_pending_lethal_move = False
         _recover_enemy_from_first_defeat(state)
     elif effect.type == EffectType.ESCAPE and effect.target == Target.ENEMY:
         stolen = sum(state.enemy_power_stacks.get(key, 0)
@@ -2647,10 +2661,11 @@ def _discard_chosen_hand(state: GameState, indices: tuple[int, ...],
 
 
 def _take_enemy_turn(state: GameState) -> None:
-    if state.enemy_hp <= 0 or state.enemy_escaped:
+    if (state.enemy_hp <= 0 and not state.enemy_pending_lethal_move) or state.enemy_escaped:
         return
     _trigger(state, Trigger.ENEMY_TURN)
-    if state.terminal or state.enemy_hp <= 0 or state.enemy_escaped:
+    if (state.terminal or (state.enemy_hp <= 0 and not state.enemy_pending_lethal_move)
+            or state.enemy_escaped):
         return
     move = _current_enemy_move(state)
     if move is not None:
@@ -2680,7 +2695,7 @@ def _take_enemy_turn(state: GameState) -> None:
     state.enemy_turns_taken += 1
     if state.enemy_turns_taken > 1 and state.enemy_ritual:
         state.enemy_strength = min(8, state.enemy_strength + state.enemy_ritual)
-    if not state.terminal:
+    if not state.terminal and state.enemy_hp > 0:
         _trigger(state, Trigger.ENEMY_TURN_END)
 
 
@@ -2719,7 +2734,7 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
             with _target_enemy(state, enemy_index):
                 if not state.enemy_barricade:
                     state.enemy_block = 0
-        for enemy_index in state.living_enemy_indices():
+        for enemy_index in state.combat_enemy_indices():
             with _target_enemy(state, enemy_index):
                 _take_enemy_turn(state)
             if state.player_hp <= 0:
