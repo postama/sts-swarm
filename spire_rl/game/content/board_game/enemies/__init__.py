@@ -44,6 +44,7 @@ from .spire_growth import ENEMY as SPIRE_GROWTH
 from .gremlin_nob import ENEMY as GREMLIN_NOB, VARIANTS as GREMLIN_NOB_VARIANTS
 from .snake_plant import ENEMY as SNAKE_PLANT
 from .snake_dagger import ENEMY as SNAKE_DAGGER
+from .reptomancer import ENEMY as REPTOMANCER, VARIANTS as REPTOMANCER_VARIANTS
 from .maw import ENEMY as MAW, VARIANTS as MAW_VARIANTS
 from .mugger import ENEMY as MUGGER
 from .sentry import ENEMY as SENTRY, VARIANTS as SENTRY_VARIANTS
@@ -73,7 +74,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    WRITHING_MASS,
                                    SNEAKY_GREMLIN, *SHELLED_PARASITE_VARIANTS,
                                    *SLIME_BOSS_VARIANTS,
-                                   SNAKE_DAGGER, SNAKE_PLANT, SNECKO, SPHERIC_GUARDIAN, SPIRE_GROWTH, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
+                                   SNAKE_DAGGER, *REPTOMANCER_VARIANTS, SNAKE_PLANT, SNECKO, SPHERIC_GUARDIAN, SPIRE_GROWTH, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
                                    *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
                                    *GREEN_LOUSE_VARIANTS, *RED_LOUSE_VARIANTS,
                                    *TEST_LOUSE_VARIANTS, *TIME_EATER_VARIANTS,
