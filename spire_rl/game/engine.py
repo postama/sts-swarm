@@ -2611,8 +2611,6 @@ def _discard_chosen_hand(state: GameState, indices: tuple[int, ...],
 def _take_enemy_turn(state: GameState) -> None:
     if state.enemy_hp <= 0 or state.enemy_escaped:
         return
-    if not state.enemy_barricade:
-        state.enemy_block = 0
     _trigger(state, Trigger.ENEMY_TURN)
     if state.terminal or state.enemy_hp <= 0 or state.enemy_escaped:
         return
@@ -2679,6 +2677,10 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
     for key in exhausted:
         _exhaust_card(state, key)
     if not state.terminal:
+        for enemy_index in state.living_enemy_indices():
+            with _target_enemy(state, enemy_index):
+                if not state.enemy_barricade:
+                    state.enemy_block = 0
         for enemy_index in state.living_enemy_indices():
             with _target_enemy(state, enemy_index):
                 _take_enemy_turn(state)

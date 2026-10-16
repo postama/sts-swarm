@@ -4,7 +4,8 @@ import math
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType,
-                           EnemyDefinition, Target, new_game)
+                           EndTurn, EnemyDefinition, Target, new_game, step)
+from spire_rl.game.definitions import EnemyMove
 from spire_rl.game.engine import _resolve
 
 
@@ -55,3 +56,20 @@ def test_ally_effects_have_distinct_targets_and_amounts_in_model_input():
                and token.amount == math.log1p(3)
                for token in mechanic_tokens(PROTECT_OTHERS)
                if token.effect_type == EffectType.GAIN_BLOCK)
+
+
+def test_ally_block_survives_the_recipients_turn_until_next_group_round():
+    protector = EnemyDefinition("protector", 8, 0, moves=(
+        EnemyMove("protect", (1, 2, 3, 4, 5, 6), (
+            Effect(EffectType.GAIN_BLOCK, 3, Target.OTHER_ENEMIES),
+        )),
+    ))
+    partner = EnemyDefinition("partner", 8, 0)
+    state = new_game(deck=(), enemies=(protector, partner))
+    protected = step(state, EndTurn())
+    protected.switch_enemy(1)
+    assert protected.enemy_block == 3
+    protected.switch_enemy(0)
+    next_round = step(protected, EndTurn())
+    next_round.switch_enemy(1)
+    assert next_round.enemy_block == 3
