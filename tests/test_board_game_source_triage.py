@@ -21,6 +21,9 @@ def test_every_unmapped_source_file_is_pending_or_explicitly_triaged():
     assert triaged["cards/BGStatus/BGDesync.java"] == "disabled"
 
 
-def test_active_source_gaps_remain_visible_after_triage():
-    pending = set(report()["pending_source_paths"])
-    assert pending
+def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_completion():
+    coverage = report()
+    assert not coverage["pending_source_paths"]
+    assert coverage["triaged_source_paths"]["cards/BGColorless/BGDistilledChaosChoice.java"] == "shared"
+    assert coverage["triaged_source_paths"]["cards/BGColorless/BGShivsUseExtraShiv.java"] == "shared"
+    assert coverage["triaged_source_paths"]["cards/BGColorless/BGTheCourierConfirmPurchase.java"] == "shared"
