@@ -24,6 +24,7 @@
     "monsters/bgcity/BGGremlinPlaceholder.java": "Zero-HP encounter placeholder with no turn behavior",
     "powers/AbstractBGPower.java": "Base class for board-game powers",
     "powers/AfterCompletelyResolveCardPower.java": "Power callback interface",
+    "powers/BGSplitPower.java": "Display-only Split marker; lethal split behavior is implemented in BGSlimeBoss",
     "powers/ManualStartTurnPhasePower.java": "Start-turn callback interface",
     "powers/NilrysCodexCompatible.java": "Compatibility marker interface",
     "orbs/DefaultOrb.java": "Unreferenced example orb template"

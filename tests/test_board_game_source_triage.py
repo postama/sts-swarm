@@ -17,6 +17,7 @@ def test_every_unmapped_source_file_is_pending_or_explicitly_triaged():
     assert not pending & set(triaged)
     assert triaged["cards/BGGoldenTicket_G.java"] == "shared"
     assert triaged["orbs/DefaultOrb.java"] == "support"
+    assert triaged["powers/BGSplitPower.java"] == "support"
     assert triaged["cards/BGStatus/BGDesync.java"] == "disabled"
 
 
