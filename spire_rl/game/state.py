@@ -236,6 +236,7 @@ class GameState:
     enemy_regrow_power: PowerDefinition | None = None
     enemy_ally_defeat_move_active: bool = False
     enemy_summoner_index: int | None = None
+    summon_pools: dict[str, list[EnemyDefinition]] = field(default_factory=dict)
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -453,4 +454,5 @@ class GameState:
             self.enemy_regrow_power,
             self.enemy_ally_defeat_move_active,
             self.enemy_summoner_index,
+            {key: pool.copy() for key, pool in self.summon_pools.items()},
         )

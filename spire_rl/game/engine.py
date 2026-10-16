@@ -1474,22 +1474,36 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                                      chosen_discard_indices or ())
             _resolve_played_card(state, copied, copied_action, cost=source.cost)
     elif effect.type == EffectType.SUMMON_ENEMY and effect.target == Target.SELF:
-        if state.enemy_definition is None or effect.enemy is None:
+        if state.enemy_definition is None:
             raise ValueError("summon needs a living enemy source and definition")
         if not state.enemy_members:
             state.enemy_members = [state.enemy_snapshot()]
         summoner_index = state.active_enemy_index
+        summon_keys = ({effect.enemy.key} if effect.enemy is not None else
+                       {option.key for option in effect.enemy_options})
         for _ in range(effect.amount):
             living_summons = sum(
                 (state.enemy_summoner_index if index == state.active_enemy_index
                  else state.enemy_members[index].summoner_index) == summoner_index
-                and (state.enemy_definition if index == state.active_enemy_index
-                     else state.enemy_members[index].definition) == effect.enemy
+                and (definition := (state.enemy_definition if index == state.active_enemy_index
+                                    else state.enemy_members[index].definition)) is not None
+                and definition.key in summon_keys
                 for index in state.living_enemy_indices())
             if (effect.max_living_summons is not None
                     and living_summons >= effect.max_living_summons):
                 break
-            summoned = effect.enemy
+            if effect.enemy is not None:
+                summoned = effect.enemy
+            elif effect.summon_pool is not None:
+                pool = state.summon_pools.get(effect.summon_pool)
+                if not pool:
+                    pool = list(effect.enemy_options)
+                    state.rng.shuffle(pool)
+                    state.summon_pools[effect.summon_pool] = pool
+                summoned = pool.pop(0)
+            else:
+                summoned = effect.enemy_options[int(state.rng.random()
+                                                    * len(effect.enemy_options))]
             index = len(state.enemy_members)
             state.enemy_members.append(EnemyMember(
                 summoned.hp, summoned.hp, summoned.attack, summoned,

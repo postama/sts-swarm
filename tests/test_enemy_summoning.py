@@ -68,3 +68,25 @@ def test_summon_model_input_includes_count_cap_and_summoned_behavior():
     assert SemanticEntityEncoder()(summoner).shape == (64,)
     with pytest.raises(ValueError, match="summon requires"):
         Effect(EffectType.SUMMON_ENEMY, 1, Target.SELF)
+
+
+def test_summon_pool_draws_each_option_before_refilling_and_clones_pool():
+    options = tuple(EnemyDefinition(f"option_{index}", 2, 0)
+                    for index in range(3))
+    summon = Effect(EffectType.SUMMON_ENEMY, 1, Target.SELF,
+                    enemy_options=options, summon_pool="test_pool")
+    state = new_game(seed=7, deck=(), enemy=EnemyDefinition("source", 10, 0))
+    _resolve(state, summon)
+    clone = state.clone()
+    for _ in range(2):
+        _resolve(state, summon)
+    keys = [member.definition.key for member in state.enemy_members[1:]]
+    assert set(keys) == {option.key for option in options}
+    assert state.summon_pools["test_pool"] == []
+    assert len(clone.summon_pools["test_pool"]) == 2
+    _resolve(state, summon)
+    assert len(state.enemy_members) == 5
+    assert len(state.summon_pools["test_pool"]) == 2
+    assert any(token.kind == 168 and token.amount == math.log1p(3)
+               for token in mechanic_tokens(EnemyDefinition("source", 10, 0,
+                   moves=(EnemyMove("summon", (1, 2, 3, 4, 5, 6), (summon,)),))))
