@@ -8,6 +8,7 @@ from .jaw_worm import ENEMY as JAW_WORM
 from .lagavulin import ENEMY as LAGAVULIN, VARIANTS as LAGAVULIN_VARIANTS
 from .looter import ENEMY as LOOTER, VARIANTS as LOOTER_VARIANTS
 from .fat_gremlin import ENEMY as FAT_GREMLIN
+from .darkling import ENEMY as DARKLING, VARIANTS as DARKLING_VARIANTS
 from .fungi_beast import ENEMY as FUNGI_BEAST, VARIANTS as FUNGI_BEAST_VARIANTS
 from .giant_head import ENEMY as GIANT_HEAD, VARIANTS as GIANT_HEAD_VARIANTS
 from .spiker import ENEMY as SPIKER, VARIANTS as SPIKER_VARIANTS
@@ -47,7 +48,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_MEDIUM_VARIANTS, *BLUE_SLAVER_VARIANTS,
                                    *BYRD_VARIANTS, *NEMESIS_VARIANTS,
                                    *BOOK_OF_STABBING_VARIANTS,
-                                   CHOSEN, CULTIST, *CORRUPT_HEART_VARIANTS, EXPLODER,
+                                   CHOSEN, CULTIST, *CORRUPT_HEART_VARIANTS, *DARKLING_VARIANTS, EXPLODER,
                                    FAT_GREMLIN, *FUNGI_BEAST_VARIANTS, *GIANT_HEAD_VARIANTS, *GREMLIN_NOB_VARIANTS,
                                    *HEXAGHOST_VARIANTS,
                                    GREMLIN_WIZARD, JAW_WORM, *LAGAVULIN_VARIANTS, *LOOTER_VARIANTS, *MAW_VARIANTS,
