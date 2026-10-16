@@ -171,6 +171,7 @@ class EffectType(IntEnum):
     SUMMON_ENEMY = 159
     REDUCE_VULNERABLE = 160
     CLEAR_BLOCK = 161
+    CLEAR_ALL_ENEMY_POWERS = 162
 
 
 class Target(IntEnum):
@@ -338,6 +339,7 @@ class Resource(IntEnum):
     NORMAL_REWARD_CARDS = 55
     LIVING_ENEMIES = 56
     PLAYER_VULNERABLE = 57
+    ENEMY_VULNERABLE = 58
 
 
 class BoardGameClass(IntEnum):
@@ -452,6 +454,9 @@ class Effect:
                 (self.amount != 0 or self.target not in
                  (Target.SELF, Target.PLAYER, Target.ENEMY))):
             raise ValueError("Block clearing requires zero amount and a combatant")
+        if (self.type == EffectType.CLEAR_ALL_ENEMY_POWERS and
+                (self.amount != 0 or self.target != Target.ENEMY)):
+            raise ValueError("enemy power clearing requires zero amount and enemy target")
         if (self.type == EffectType.REDUCE_VULNERABLE
                 and (self.amount < 1 or self.target != Target.PLAYER)):
             raise ValueError("Vulnerable reduction requires positive player amount")

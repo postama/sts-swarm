@@ -861,6 +861,18 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.enemy_block = 0
         else:
             state.block = 0
+    elif effect.type == EffectType.CLEAR_ALL_ENEMY_POWERS and effect.target == Target.ENEMY:
+        state.enemy_power_stacks.clear()
+        state.enemy_power_definitions.clear()
+        state.enemy_power_turn_ends_remaining.clear()
+        state.enemy_strength = 0
+        state.enemy_weak = 0
+        state.enemy_vulnerable = 0
+        state.enemy_poison = 0
+        state.enemy_ritual = 0
+        state.enemy_curl_up = 0
+        state.enemy_curl_up_power_key = None
+        state.enemy_barricade = False
     elif effect.type == EffectType.CHANNEL_ORB and effect.target == Target.SELF:
         assert effect.orb is not None
         for _ in range(effect.amount):
