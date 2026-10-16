@@ -2,7 +2,8 @@
 
 from .shield_and_spear import ENCOUNTER as SHIELD_AND_SPEAR
 from .donu_and_deca import ENCOUNTER as DONU_AND_DECA
+from .three_cultists import ENCOUNTER as THREE_CULTISTS
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
-              (SHIELD_AND_SPEAR, DONU_AND_DECA)}
+              (SHIELD_AND_SPEAR, DONU_AND_DECA, THREE_CULTISTS)}
