@@ -77,6 +77,7 @@ from .poison_proccer import POWER as POISON_PROCCER
 from .poison import POWER as POISON
 from .corpse_explosion import POWER as CORPSE_EXPLOSION
 from .spore_cloud import POWER as SPORE_CLOUD
+from .regrow import POWER as REGROW
 from .weak import POWER as WEAK
 from .vulnerable import POWER as VULNERABLE
 from .dexterity import POWER as DEXTERITY
@@ -88,7 +89,7 @@ POWERS: dict[str, PowerDefinition] = {
                                     INTANGIBLE_ENEMY,
                                     INFINITE_BLADES, JUGGERNAUT,
                                     LIKE_WATER, LOOP, MAYHEM, METALLICIZE_2, NOXIOUS_FUMES, NOXIOUS_FUMES_AOE, ONE_TURN_RETAIN_CARDS, OMEGA, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
-                                    PAINFUL_STABS, POISON, POISON_PROCCER, REACTIVE, RUSHDOWN, SADISTIC, SHIFTING, SIMMERING_FURY, SLOW, SPIKER, SPORE_CLOUD,
+                                    PAINFUL_STABS, POISON, POISON_PROCCER, REACTIVE, REGROW, RUSHDOWN, SADISTIC, SHIFTING, SIMMERING_FURY, SLOW, SPIKER, SPORE_CLOUD,
                                     PANACHE,
                                     STATIC_DISCHARGE, STORM, STUDY, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
                                     TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK, VULNERABLE, WEAK, WRAITH_FORM,
