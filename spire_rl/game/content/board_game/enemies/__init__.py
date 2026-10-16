@@ -59,6 +59,7 @@ from .test_louse import ENEMY as TEST_LOUSE, VARIANTS as TEST_LOUSE_VARIANTS
 from .time_eater import ENEMY as TIME_EATER, VARIANTS as TIME_EATER_VARIANTS
 from .nemesis import ENEMY as NEMESIS, VARIANTS as NEMESIS_VARIANTS
 from .writhing_mass import ENEMY as WRITHING_MASS
+from .spire_spear import ENEMY as SPIRE_SPEAR
 
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_LARGE_VARIANTS, *ACID_SLIME_MEDIUM_VARIANTS,
@@ -80,7 +81,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    WRITHING_MASS,
                                    SNEAKY_GREMLIN, *SHELLED_PARASITE_VARIANTS,
                                    *SLIME_BOSS_VARIANTS,
-                                   SNAKE_DAGGER, *REPTOMANCER_VARIANTS, SNAKE_PLANT, SNECKO, SPHERIC_GUARDIAN, SPIRE_GROWTH, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
+                                   SNAKE_DAGGER, *REPTOMANCER_VARIANTS, SNAKE_PLANT, SNECKO, SPHERIC_GUARDIAN, SPIRE_GROWTH, SPIRE_SPEAR, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
                                    *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
                                    *GREEN_LOUSE_VARIANTS, *RED_LOUSE_VARIANTS,
                                    *TEST_LOUSE_VARIANTS, *TIME_EATER_VARIANTS,
