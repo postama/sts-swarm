@@ -6,7 +6,7 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import Effect, EffectType, EndTurn, EnemyDefinition, Target, new_game, step
-from spire_rl.game.definitions import ScriptedEnemyMove
+from spire_rl.game.definitions import EnemyMove, ScriptedEnemyMove
 from spire_rl.game.engine import _resolve
 
 
@@ -65,3 +65,19 @@ def test_scripted_transitions_validate_targets_and_branches():
     with pytest.raises(ValueError, match="both branches"):
         EnemyDefinition("bad", 1, 0, scripted_moves=(
             ScriptedEnemyMove("bad", (), next_if_summons_alive=0),))
+
+
+def test_forced_scripted_transition_overrides_die_moves_after_opening():
+    enemy = EnemyDefinition("hybrid", 10, 0,
+                            moves=(EnemyMove("die", (1, 2, 3, 4, 5, 6),
+                                             (Effect(EffectType.DEAL_DAMAGE, 9,
+                                                     Target.PLAYER),)),),
+                            scripted_moves=(ScriptedEnemyMove(
+                                "repeat", (Effect(EffectType.DEAL_DAMAGE, 1,
+                                                  Target.PLAYER),),
+                                next_move_index=0),))
+    state = new_game(deck=(), enemy=enemy)
+    state = step(step(state, EndTurn()), EndTurn())
+    assert state.player_hp == 28
+    assert state.enemy_move_index == 0
+    assert state.enemy_attack == 1

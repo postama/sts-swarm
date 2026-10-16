@@ -1863,7 +1863,8 @@ def _current_enemy_move(state: GameState):
         return None
     move_set = (enemy.scripted_moves
                 if enemy.scripted_moves and (not enemy.moves or
-                    state.enemy_turns_taken < len(enemy.scripted_moves))
+                    state.enemy_turns_taken < len(enemy.scripted_moves) or
+                    state.enemy_forced_move_index is not None)
                 else enemy.moves)
     return move_set[state.enemy_move_index]
 
@@ -1899,7 +1900,8 @@ def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
     if enemy is None or not (enemy.moves or enemy.scripted_moves):
         return
     if enemy.scripted_moves and (not enemy.moves
-                                 or state.enemy_turns_taken < len(enemy.scripted_moves)):
+                                 or state.enemy_turns_taken < len(enemy.scripted_moves)
+                                 or state.enemy_forced_move_index is not None):
         if state.enemy_forced_move_index is not None:
             state.enemy_move_index = state.enemy_forced_move_index
         elif (enemy.scripted_loop_start is not None
