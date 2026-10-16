@@ -1,7 +1,9 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, Target, new_game, step
+from spire_rl.game import (Effect, EffectType, EnemyDefinition, PlayCard,
+                           Resource, Target, new_game, step)
 from spire_rl.game.content.board_game.cards import BLIZZARD, CARDS
 from spire_rl.game.content.board_game.orbs import FROST, LIGHTNING
+from spire_rl.game.content.board_game.powers import SPIKER
 
 
 def test_blizzard_hits_for_each_frost_not_other_orbs():
@@ -21,6 +23,18 @@ def test_blizzard_without_frost_deals_no_damage():
     state.orbs = [LIGHTNING]
     result = step(state, PlayCard(0))
     assert result.enemy_hp == state.enemy_hp
+
+
+def test_blizzard_zero_frost_reaches_spiker_without_dealing_damage():
+    enemy = EnemyDefinition("blizzard_zero_frost_spiker", 10, 0,
+                            prebattle_effects=(Effect(EffectType.APPLY_POWER, 1,
+                                                      Target.ENEMY, power=SPIKER),))
+    state = new_game(deck=(), cards={BLIZZARD.key: BLIZZARD}, enemy=enemy,
+                     player_hp=20)
+    state.hand = [BLIZZARD.key]
+    result = step(state, PlayCard(0))
+    assert (result.enemy_hp, result.player_hp) == (10, 19)
+    assert any(token.kind == 184 for token in mechanic_tokens(BLIZZARD))
 
 
 def test_blizzard_encoder_preserves_area_target_and_frost_filter():
