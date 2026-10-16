@@ -1,7 +1,9 @@
 from spire_rl.encoding import SemanticEntityEncoder
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import PlayCard, legal_actions, new_game, step
+from spire_rl.game import (Effect, EnemyDefinition, PlayCard, legal_actions,
+                           new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, SKEWER
+from spire_rl.game.content.board_game.powers import SPIKER
 from spire_rl.game.definitions import EffectType, Target
 
 
@@ -38,3 +40,17 @@ def test_upgraded_skewer_zero_hit_still_uses_attack_statuses():
                and token.target == Target.ENEMY and token.x_repeat_per_energy > 0
                for token in tokens)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(upgraded).shape == (16,)
+
+
+def test_upgraded_skewer_zero_hit_reaches_spiker_without_dealing_damage():
+    upgraded = SKEWER.upgrade
+    assert upgraded is not None
+    enemy = EnemyDefinition("skewer_zero_hit_spiker", 10, 0,
+                            prebattle_effects=(Effect(EffectType.APPLY_POWER, 1,
+                                                      Target.ENEMY, power=SPIKER),))
+    state = new_game(deck=(), cards={upgraded.key: upgraded}, enemy=enemy,
+                     player_hp=20)
+    state.hand = [upgraded.key]
+    result = step(state, PlayCard(0, x_energy=0))
+    assert (result.enemy_hp, result.player_hp) == (10, 19)
+    assert any(token.kind == 184 for token in mechanic_tokens(upgraded))
