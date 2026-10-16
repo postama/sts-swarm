@@ -14,6 +14,7 @@ from .centurion import ENEMY as CENTURION, VARIANTS as CENTURION_VARIANTS
 from .donu import ENEMY as DONU, VARIANTS as DONU_VARIANTS
 from .deca import ENEMY as DECA, VARIANTS as DECA_VARIANTS
 from .acid_slime_large import ENEMY as ACID_SLIME_LARGE, VARIANTS as ACID_SLIME_LARGE_VARIANTS
+from .slime_boss import ENEMY as SLIME_BOSS, VARIANTS as SLIME_BOSS_VARIANTS
 from .fungi_beast import ENEMY as FUNGI_BEAST, VARIANTS as FUNGI_BEAST_VARIANTS
 from .giant_head import ENEMY as GIANT_HEAD, VARIANTS as GIANT_HEAD_VARIANTS
 from .spiker import ENEMY as SPIKER, VARIANTS as SPIKER_VARIANTS
@@ -62,7 +63,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    GREMLIN_WIZARD, JAW_WORM, *LAGAVULIN_VARIANTS, *LOOTER_VARIANTS, *MAW_VARIANTS,
                                    MUGGER, *ORB_WALKER_VARIANTS, *SENTRY_VARIANTS,
                                    WRITHING_MASS,
-                                   SNEAKY_GREMLIN,
+                                   SNEAKY_GREMLIN, *SLIME_BOSS_VARIANTS,
                                    SNAKE_DAGGER, SNAKE_PLANT, SNECKO, SPHERIC_GUARDIAN, SPIRE_GROWTH, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
                                    *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
                                    *GREEN_LOUSE_VARIANTS, *RED_LOUSE_VARIANTS,
