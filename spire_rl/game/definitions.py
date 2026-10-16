@@ -1140,6 +1140,7 @@ class PowerDefinition:
     enemy_turn_ends_to_expire: int | None = None
     decrement_stacks_on_enemy_turn_end: bool = False
     revive_if_group_survives_hp: int = 0
+    marks_first_defeat_revival: bool = False
 
     def __post_init__(self) -> None:
         if self.revive_if_group_survives_hp < 0:
@@ -1196,7 +1197,8 @@ class PowerDefinition:
                 or self.negate_incoming_damage
                 or self.enemy_turn_ends_to_expire is not None
                 or self.decrement_stacks_on_enemy_turn_end
-                or self.revive_if_group_survives_hp):
+                or self.revive_if_group_survives_hp
+                or self.marks_first_defeat_revival):
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE
