@@ -83,6 +83,7 @@ from .vulnerable import POWER as VULNERABLE
 from .vulnerable_watch_player import POWER as VULNERABLE_WATCH_PLAYER
 from .dexterity import POWER as DEXTERITY
 from .champ_phase2_warning import POWER as CHAMP_PHASE2_WARNING
+from .time_eater_phase2_warning import POWER as TIME_EATER_PHASE2_WARNING
 from .mode_shift import POWER as MODE_SHIFT
 
 POWERS: dict[str, PowerDefinition] = {
@@ -98,5 +99,6 @@ POWERS: dict[str, PowerDefinition] = {
                                     TRIGGER_TWO_DIE_ABILITY, TRIPLE_ATTACK, VULNERABLE,
                                     VULNERABLE_WATCH_PLAYER, WEAK, WRAITH_FORM,
                                     THE_BOMB, THE_BOMB_UPGRADED, THIEVERY, TIME_WARP,
+                                    TIME_EATER_PHASE2_WARNING,
                                     UNCAPPED_STRENGTH, ZERO_DAMAGE)
 }
