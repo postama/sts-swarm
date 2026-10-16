@@ -34,6 +34,7 @@
     "relics/BGEternalFeather.java": "Entire class is commented out",
     "relics/BGUpgrade1Card.java": "Entire class is commented out",
     "powers/BGFooPower.java": "Entire class is commented out",
+    "powers/BGDoubleTapPower_DEPRECATED.java": "Deprecated power has no construction site in the pinned source; active Double Tap uses BGDouble Attack",
     "powers/RarePower.java": "Entire class is commented out"
   },
   "shared": {
