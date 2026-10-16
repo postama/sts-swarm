@@ -4,6 +4,9 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, CopyDieAbility, EffectType, Resource,
                            UseRelic, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.relics import CHARONS_ASHES, RELICS
+from spire_rl.game.content.board_game.powers import TRIGGER_CHARONS_ASHES
+from spire_rl.game.engine import _trigger
+from spire_rl.game import Trigger, PlayCard
 
 
 A = CardDefinition("ashes_test_a", 0, ())
@@ -17,6 +20,9 @@ def _state(roll: int):
     state.hand = [A.key, B.key]
     state.enemy_roll = roll
     state.die_roll_locked = True
+    state.power_stacks.pop(TRIGGER_CHARONS_ASHES.key, None)
+    state.player_power_definitions.pop(TRIGGER_CHARONS_ASHES.key, None)
+    _trigger(state, Trigger.DIE_LOCK)
     return state
 
 
@@ -32,11 +38,27 @@ def test_ashes_can_exhaust_either_card_once_on_roll_one_or_two():
         assert (used.enemy_block, used.enemy_hp) == (0, 19)
         assert used.relic_uses_this_turn == [1]
         assert not any(isinstance(action, UseRelic) for action in legal_actions(used))
+        assert TRIGGER_CHARONS_ASHES.key not in used.power_stacks
 
 
 def test_ashes_is_unavailable_on_other_rolls_or_without_a_hand_card():
     state = _state(3)
     assert not any(isinstance(action, UseRelic) for action in legal_actions(state))
+
+
+def test_ashes_window_closes_when_card_played_before_using_relic():
+    state = _state(1)
+    played = step(state, PlayCard(0))
+    assert TRIGGER_CHARONS_ASHES.key not in played.power_stacks
+    assert UseRelic(0, (0,)) not in legal_actions(played)
+
+
+def test_ashes_opportunity_matches_actual_start_roll():
+    for seed in range(12):
+        state = new_game(seed=seed, deck=(), cards=CARDS,
+                         relics=(CHARONS_ASHES,))
+        assert (TRIGGER_CHARONS_ASHES.key in state.power_stacks) == (
+            state.enemy_roll in (1, 2))
     state.enemy_roll = 1
     state.hand = []
     assert not any(isinstance(action, UseRelic) for action in legal_actions(state))
@@ -60,3 +82,5 @@ def test_ashes_is_registered_with_roll_exhaust_and_damage_inputs():
                for token in tokens)
     assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
     assert any(token.kind == 103 for token in tokens)
+    assert any(token.kind == 186 for token in tokens)
+    assert sum(token.kind == 187 for token in tokens) == 2
