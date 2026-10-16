@@ -214,6 +214,7 @@ STANCE_RULES = {
 class DamageKind(IntEnum):
     NORMAL = 1
     THORNS = 2
+    ZERO_HIT_STATUS_ONLY = 3
 
 
 class Trigger(IntEnum):
@@ -344,6 +345,7 @@ class Resource(IntEnum):
     PLAYER_VULNERABLE = 57
     ENEMY_VULNERABLE = 58
     ENEMY_ROW = 59
+    PLAYER_WEAK = 60
 
 
 class BoardGameClass(IntEnum):
@@ -451,10 +453,20 @@ class Effect:
     summon_slot_group: str | None = None
     requires_enemy_attacking: bool = False
     required_living_enemy_index: int | None = None
+    zero_hit_attack_status: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.zero_hit_attack_status
+                and not (self.type in (EffectType.DEAL_DAMAGE,
+                                       EffectType.DEAL_DAMAGE_PER_ORB)
+                         and self.target in (Target.ENEMY, Target.ALL_ENEMIES)
+                         and (self.x_repeat_per_energy
+                              or self.type == EffectType.DEAL_DAMAGE_PER_ORB))):
+            raise ValueError("zero-hit attack status requires variable damage hits")
+        if self.damage_kind == DamageKind.ZERO_HIT_STATUS_ONLY:
+            raise ValueError("zero-hit status is a synthetic damage event")
         if (self.required_living_enemy_index is not None
                 and (self.required_living_enemy_index < 0
                      or self.type != EffectType.CHOOSE_CARD_OPTION)):

@@ -535,6 +535,11 @@ def _react_to_enemy_block_broken(state: GameState) -> None:
             and effect.target == Target.PLAYER)
 
 
+def _trigger_zero_hit_attack_status(state: GameState, target: Target) -> None:
+    if target == Target.ENEMY and state.enemy_hp > 0:
+        _trigger(state, Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED, trigger_amount=0)
+
+
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              card_effect: bool = False, card: CardDefinition | None = None,
              was_retained_last_turn: bool = False,
@@ -645,9 +650,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if effect.x_repeat_per_energy:
         if x_energy is None:
             raise ValueError("X repetition requires chosen Energy")
-        repeated = replace(effect, x_repeat_per_energy=0, x_bonus_repeats=0)
-        for _ in range(effect.x_repeat_per_energy * _effective_x_energy(state, x_energy)
-                       + effect.x_bonus_repeats):
+        repeated = replace(effect, x_repeat_per_energy=0, x_bonus_repeats=0,
+                           zero_hit_attack_status=False)
+        hits = (effect.x_repeat_per_energy * _effective_x_energy(state, x_energy)
+                + effect.x_bonus_repeats)
+        if hits == 0 and effect.zero_hit_attack_status:
+            _trigger_zero_hit_attack_status(state, effect.target)
+        for _ in range(hits):
             if state.terminal:
                 break
             _resolve(state, repeated, attack=attack, card_effect=card_effect,
@@ -686,7 +695,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                      attack=attack, card=card, fixed_damage=snapshot_amount)
     elif (effect.type == EffectType.DEAL_DAMAGE_PER_ORB
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
-        for _ in range(_orb_hit_count(state, effect)):
+        hits = _orb_hit_count(state, effect)
+        if hits == 0 and effect.zero_hit_attack_status:
+            _trigger_zero_hit_attack_status(state, effect.target)
+        for _ in range(hits):
             if state.enemy_hp <= 0:
                 break
             _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
