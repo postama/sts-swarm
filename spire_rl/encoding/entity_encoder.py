@@ -63,7 +63,10 @@ class MechanicToken:
 def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
                          stance=int(effect.stance) if effect.stance is not None else 0,
-                         resource=(int(Resource.PLAYER_VULNERABLE)
+                         resource=(int(Resource.ENEMY_BLOCK if effect.target == Target.ENEMY
+                                       else Resource.PLAYER_BLOCK)
+                                   if effect.type == EffectType.CLEAR_BLOCK
+                                   else int(Resource.PLAYER_VULNERABLE)
                                    if effect.type == EffectType.REDUCE_VULNERABLE
                                    else int(Resource.PLAYER_GOLD)
                                    if (effect.min_player_gold is not None

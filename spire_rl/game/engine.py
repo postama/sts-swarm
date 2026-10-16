@@ -855,6 +855,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.enemy_block += effect.amount
     elif effect.type == EffectType.LOSE_BLOCK and effect.target in (Target.SELF, Target.PLAYER):
         state.block = max(0, state.block - effect.amount)
+    elif effect.type == EffectType.CLEAR_BLOCK:
+        if effect.target == Target.ENEMY:
+            state.enemy_block = 0
+        else:
+            state.block = 0
     elif effect.type == EffectType.CHANNEL_ORB and effect.target == Target.SELF:
         assert effect.orb is not None
         for _ in range(effect.amount):

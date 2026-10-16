@@ -170,6 +170,7 @@ class EffectType(IntEnum):
     ATTACH_CARD_TO_ENEMY = 158
     SUMMON_ENEMY = 159
     REDUCE_VULNERABLE = 160
+    CLEAR_BLOCK = 161
 
 
 class Target(IntEnum):
@@ -447,6 +448,10 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.type == EffectType.CLEAR_BLOCK and
+                (self.amount != 0 or self.target not in
+                 (Target.SELF, Target.PLAYER, Target.ENEMY))):
+            raise ValueError("Block clearing requires zero amount and a combatant")
         if (self.type == EffectType.REDUCE_VULNERABLE
                 and (self.amount < 1 or self.target != Target.PLAYER)):
             raise ValueError("Vulnerable reduction requires positive player amount")
