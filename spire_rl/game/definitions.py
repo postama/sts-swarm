@@ -584,16 +584,21 @@ class Effect:
                      or (self.type == EffectType.GAIN_BLOCK_PER_RESOURCE
                          and self.target != Target.SELF))):
             raise ValueError("resource-repeat effect requires a supported resource and target")
+        damage_scaled = (self.type == EffectType.DEAL_DAMAGE
+                         and self.target in (Target.ENEMY, Target.ALL_ENEMIES)
+                         and self.scaling_resource in (
+                             Resource.MIRACLES, Resource.SHIVS, Resource.ENERGY,
+                             Resource.ENEMY_POISON, Resource.PLAYER_BLOCK,
+                             Resource.HAND_CARDS))
+        strength_scaled = (self.type == EffectType.GAIN_STRENGTH
+                           and self.target == Target.ENEMY
+                           and self.scaling_resource ==
+                           Resource.POWERS_PLAYED_THIS_COMBAT)
         if ((self.scaling_resource is None) != (self.bonus_per_resource_unit == 0)
                 or self.bonus_per_resource_unit < 0
                 or (self.scaling_resource is not None
-                    and self.scaling_resource not in (Resource.MIRACLES, Resource.SHIVS,
-                                                      Resource.ENERGY, Resource.ENEMY_POISON,
-                                                      Resource.PLAYER_BLOCK, Resource.HAND_CARDS))
-                or (self.scaling_resource is not None
-                    and (self.type != EffectType.DEAL_DAMAGE
-                         or self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
-            raise ValueError("resource-scaled damage requires a supported resource and enemy damage")
+                    and not (damage_scaled or strength_scaled))):
+            raise ValueError("resource scaling requires supported damage or enemy Strength")
         if self.type == EffectType.GAIN_MIRACLES and self.target != Target.SELF:
             raise ValueError("Miracle gain requires self target")
         if self.type == EffectType.SCRY and self.target != Target.SELF:
