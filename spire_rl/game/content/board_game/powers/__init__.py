@@ -83,6 +83,7 @@ from .vulnerable import POWER as VULNERABLE
 from .vulnerable_watch_player import POWER as VULNERABLE_WATCH_PLAYER
 from .dexterity import POWER as DEXTERITY
 from .champ_phase2_warning import POWER as CHAMP_PHASE2_WARNING
+from .mode_shift import POWER as MODE_SHIFT
 
 POWERS: dict[str, PowerDefinition] = {
     power.key: power for power in (ACCURACY, A_THOUSAND_CUTS, AFTER_IMAGE, AKABEKO, AMPLIFY, ANGER, APOTHEOSIS, BATTLE_HYMN, BEAT_OF_DEATH, BERSERK, BURST, BUFFER, CHAMP_PHASE2_WARNING, CURL_UP, DARK_EMBRACE,
@@ -90,7 +91,7 @@ POWERS: dict[str, PowerDefinition] = {
                                     EXPLOSIVE, FLIGHT, FORESIGHT, INVINCIBLE_PLAYER, INVINCIBLE_ENEMY,
                                     INTANGIBLE_ENEMY,
                                     INFINITE_BLADES, JUGGERNAUT,
-                                    LIKE_WATER, LOOP, MAYHEM, METALLICIZE_2, NOXIOUS_FUMES, NOXIOUS_FUMES_AOE, ONE_TURN_RETAIN_CARDS, OMEGA, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
+                                    LIKE_WATER, LOOP, MAYHEM, METALLICIZE_2, MODE_SHIFT, NOXIOUS_FUMES, NOXIOUS_FUMES_AOE, ONE_TURN_RETAIN_CARDS, OMEGA, ORB_END_OF_TURN, ORB_EVOKE, ORB_WALKER,
                                     PAINFUL_STABS, POISON, POISON_PROCCER, REACTIVE, REGROW, RUSHDOWN, SADISTIC, SHIFTING, SIMMERING_FURY, SLOW, SPIKER, SPORE_CLOUD,
                                     PANACHE,
                                     STATIC_DISCHARGE, STORM, STUDY, TEMPORARY_RETAIN_CARDS, TRIGGER_ANY_DIE_ABILITY,
