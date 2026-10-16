@@ -1652,7 +1652,8 @@ class EncounterDefinition:
                        for enemy in self.enemies)
                 or len(self.rows) != len(self.enemies)
                 or any(type(row) is not int or row < 0 for row in self.rows)
-                or (self.reward is not None and self.reward.key != self.key)):
+                or (self.reward is not None
+                    and not isinstance(self.reward, EncounterRewardDefinition))):
             raise ValueError("invalid encounter definition")
 
 

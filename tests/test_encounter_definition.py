@@ -34,20 +34,21 @@ def test_encounter_tokens_keep_member_count_rows_and_rewards():
     assert SemanticEntityEncoder()(encounter).shape == (64,)
 
 
-def test_encounter_requires_matching_rows_and_reward_identity():
+def test_encounter_requires_valid_rows_and_reward_definition():
     enemy = EnemyDefinition("enemy", 3, 1)
     with pytest.raises(ValueError, match="invalid encounter"):
         EncounterDefinition("group", (enemy,), ())
     with pytest.raises(ValueError, match="invalid encounter"):
-        EncounterDefinition("group", (enemy,), (0,),
-                            EncounterRewardDefinition("other"))
+        EncounterDefinition("group", (enemy,), (-1,))
+    with pytest.raises(ValueError, match="invalid encounter"):
+        EncounterDefinition("group", (enemy,), (0,), "not a reward")
 
 
 def test_named_encounter_starts_group_and_resolves_its_reward():
     enemy = EnemyDefinition("member", 3, 0)
     encounter = EncounterDefinition(
         "named group", (enemy, enemy), (0, 1),
-        EncounterRewardDefinition("named group", gold=2))
+        EncounterRewardDefinition("reward alias", gold=2))
     run = enter_room(new_run((), {}, player_hp=10), RoomKind.COMBAT)
     combat = begin_combat(run, encounter)
     assert combat.encounter_reward_key == encounter.key
