@@ -437,21 +437,30 @@ class Effect:
     max_living_summons: int | None = None
     enemy_options: tuple[EnemyDefinition, ...] = ()
     summon_pool: str | None = None
+    summon_slot_group: str | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
-        if (self.type == EffectType.SUMMON_ENEMY
-                and (self.amount < 1 or self.target != Target.SELF
-                     or bool(self.enemy is not None) == bool(self.enemy_options)
-                     or (self.max_living_summons is not None
-                         and self.max_living_summons < 1)
-                     or (self.summon_pool is not None
-                         and (not self.summon_pool or not self.enemy_options)))):
+        invalid_summon = (
+            self.amount < 1 or self.target != Target.SELF
+            or bool(self.enemy is not None) == bool(self.enemy_options)
+            or (self.max_living_summons is not None
+                and self.max_living_summons < 1)
+            or (self.summon_pool is not None
+                and (not self.summon_pool or not self.enemy_options))
+            or (self.summon_slot_group is not None
+                and (not self.summon_slot_group or not self.enemy_options
+                     or self.summon_pool is not None
+                     or self.max_living_summons is not None
+                     or self.amount > len(self.enemy_options)))
+        )
+        if self.type == EffectType.SUMMON_ENEMY and invalid_summon:
             raise ValueError("summon requires enemy, count, and positive live limit")
         if (self.type != EffectType.SUMMON_ENEMY
                 and (self.enemy is not None or self.max_living_summons is not None
-                     or self.enemy_options or self.summon_pool is not None)):
+                     or self.enemy_options or self.summon_pool is not None
+                     or self.summon_slot_group is not None)):
             raise ValueError("summoned enemy and live limit require a summon effect")
         if (self.type == EffectType.ATTACH_CARD_TO_ENEMY
                 and (self.amount <= 0 or self.target != Target.ENEMY

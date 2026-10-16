@@ -1512,6 +1512,34 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if not state.enemy_members:
             state.enemy_members = [state.enemy_snapshot()]
         summoner_index = state.active_enemy_index
+        if effect.summon_slot_group is not None:
+            group = effect.summon_slot_group
+            remaining = list(effect.enemy_options)
+            for slot in range(effect.amount):
+                choice_key = (summoner_index, group, slot)
+                if choice_key not in state.summon_slot_choices:
+                    pick = int(state.rng.random() * len(remaining))
+                    state.summon_slot_choices[choice_key] = remaining.pop(pick)
+                if any(
+                    (state.enemy_summoner_index if index == state.active_enemy_index
+                     else state.enemy_members[index].summoner_index) == summoner_index
+                    and (state.enemy_summon_slot_group if index == state.active_enemy_index
+                         else state.enemy_members[index].summon_slot_group) == group
+                    and (state.enemy_summon_slot if index == state.active_enemy_index
+                         else state.enemy_members[index].summon_slot) == slot
+                    for index in state.living_enemy_indices()
+                ):
+                    continue
+                summoned = state.summon_slot_choices[choice_key]
+                index = len(state.enemy_members)
+                state.enemy_members.append(EnemyMember(
+                    summoned.hp, summoned.hp, summoned.attack, summoned,
+                    summoner_index=summoner_index, summon_slot_group=group,
+                    summon_slot=slot))
+                with _target_enemy(state, index):
+                    for opening in summoned.prebattle_effects:
+                        _resolve(state, opening)
+            return None
         summon_keys = ({effect.enemy.key} if effect.enemy is not None else
                        {option.key for option in effect.enemy_options})
         for _ in range(effect.amount):

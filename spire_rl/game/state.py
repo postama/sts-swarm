@@ -64,6 +64,8 @@ class EnemyMember:
     ally_defeat_move_active: bool = False
     summoner_index: int | None = None
     pending_lethal_move: bool = False
+    summon_slot_group: str | None = None
+    summon_slot: int | None = None
 
     def clone(self) -> "EnemyMember":
         return EnemyMember(
@@ -79,6 +81,8 @@ class EnemyMember:
             self.ally_defeat_move_active,
             self.summoner_index,
             self.pending_lethal_move,
+            self.summon_slot_group,
+            self.summon_slot,
         )
 
 
@@ -240,6 +244,9 @@ class GameState:
     enemy_summoner_index: int | None = None
     summon_pools: dict[str, list[EnemyDefinition]] = field(default_factory=dict)
     enemy_pending_lethal_move: bool = False
+    enemy_summon_slot_group: str | None = None
+    enemy_summon_slot: int | None = None
+    summon_slot_choices: dict[tuple[int, str, int], EnemyDefinition] = field(default_factory=dict)
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -258,6 +265,8 @@ class GameState:
             self.enemy_ally_defeat_move_active,
             self.enemy_summoner_index,
             self.enemy_pending_lethal_move,
+            self.enemy_summon_slot_group,
+            self.enemy_summon_slot,
         )
 
     def load_enemy(self, member: EnemyMember) -> None:
@@ -286,6 +295,8 @@ class GameState:
         self.enemy_ally_defeat_move_active = member.ally_defeat_move_active
         self.enemy_summoner_index = member.summoner_index
         self.enemy_pending_lethal_move = member.pending_lethal_move
+        self.enemy_summon_slot_group = member.summon_slot_group
+        self.enemy_summon_slot = member.summon_slot
 
     def switch_enemy(self, index: int) -> None:
         if not self.enemy_members:
@@ -478,4 +489,7 @@ class GameState:
             self.enemy_summoner_index,
             {key: pool.copy() for key, pool in self.summon_pools.items()},
             self.enemy_pending_lethal_move,
+            self.enemy_summon_slot_group,
+            self.enemy_summon_slot,
+            self.summon_slot_choices.copy(),
         )
