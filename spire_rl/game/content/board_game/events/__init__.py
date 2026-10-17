@@ -12,11 +12,12 @@ from .living_wall import EVENT as LIVING_WALL
 from .purification_shrine import EVENT as PURIFICATION_SHRINE
 from .secret_portal import EVENT as SECRET_PORTAL
 from .the_library import EVENT as THE_LIBRARY
+from .tomb_red_mask import EVENT as TOMB_RED_MASK
 from .transmogrifier import EVENT as TRANSMOGRIFIER
 from .upgrade_shrine import EVENT as UPGRADE_SHRINE
 from .winding_halls import EVENT as WINDING_HALLS
 from .world_of_goop import EVENT as WORLD_OF_GOOP
 
 EVENTS = {event.key: event for event in (AUGMENTER, BACK_TO_BASICS, BEGGAR, BIG_FISH, CLERIC, DESIGNER, GOLDEN_SHRINE,
-                                        GOLDEN_WING, LIVING_WALL, PURIFICATION_SHRINE, SECRET_PORTAL, THE_LIBRARY, TRANSMOGRIFIER,
+                                        GOLDEN_WING, LIVING_WALL, PURIFICATION_SHRINE, SECRET_PORTAL, THE_LIBRARY, TOMB_RED_MASK, TRANSMOGRIFIER,
                                         UPGRADE_SHRINE, WINDING_HALLS, WORLD_OF_GOOP)}
