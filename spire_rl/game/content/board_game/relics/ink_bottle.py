@@ -8,4 +8,4 @@ RELIC = RelicDefinition("BGInkBottle", (
         Effect(EffectType.DRAW_CARDS, 1, Target.SELF,
                min_enemy_roll=5, max_enemy_roll=6),
     )),
-), die_ability_effects=(Effect(EffectType.DRAW_CARDS, 1, Target.SELF),))
+), die_ability_effects=(Effect(EffectType.DRAW_CARDS, 1, Target.SELF),), usable_as_payment=True, price=6)
