@@ -73,6 +73,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGToolbox', True, 7),
     ('BGTungstenRod', True, 8),
     ('BGVajra', True, 7),
+    ('BGWhite Beast Statue', False, None),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
