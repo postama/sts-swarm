@@ -8,4 +8,5 @@ RELIC = RelicDefinition("BGRedMask", (
         Effect(EffectType.APPLY_WEAK, 1, Target.ENEMY,
                min_enemy_roll=5, max_enemy_roll=6),
     )),
-), die_ability_effects=(Effect(EffectType.APPLY_WEAK, 1, Target.ENEMY),))
+), die_ability_effects=(Effect(EffectType.APPLY_WEAK, 1, Target.ENEMY),),
+    usable_as_payment=True)

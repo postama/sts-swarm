@@ -1,5 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import CopyDieAbility, EffectType, EndTurn, Target, Trigger, new_game, step
+from spire_rl.game import (CopyDieAbility, EffectType, EndTurn, Resource, Target,
+                           Trigger, new_game, new_run, pay_relic, step)
 from spire_rl.game.content.board_game.relics import LOADED_DIE, RED_MASK, RELICS
 
 
@@ -29,3 +30,10 @@ def test_red_mask_encoder_marks_die_range_and_weak():
     assert all(t.target == Target.ENEMY for t in status)
     assert any(t.enemy_roll_condition and t.min_enemy_roll < t.max_enemy_roll
                for t in status)
+
+
+def test_red_mask_can_be_given_as_event_payment():
+    run = new_run((), {}, player_hp=10, relics=(RED_MASK,))
+    assert pay_relic(run, 0).relics == ()
+    assert any(t.kind == 146 and t.resource == Resource.OWNED_RELICS
+               for t in mechanic_tokens(RED_MASK))
