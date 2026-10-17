@@ -284,6 +284,17 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
             result = replace(result, normal_reward_deck=normal_deck,
                              rare_reward_deck=rare_deck)
         return result
+    if effect.type == EffectType.GAIN_RANDOM_RARE_CARDS:
+        result = state
+        for _ in range(effect.amount):
+            drawn, deck = draw_rare_offer(result.rare_reward_deck, 1)
+            key = drawn[0]
+            assert result.reward_card_catalog is not None
+            if key not in result.reward_card_catalog:
+                raise NotImplementedError(f"rare reward has no playable definition: {key}")
+            result = obtain_card(result, result.reward_card_catalog[key])
+            result = replace(result, rare_reward_deck=remove_rare_reward_copy(deck, key))
+        return result
     if effect.type == EffectType.GAIN_RANDOM_RELIC_REWARDS:
         if reward_source is None or state.pending_relic_rewards:
             raise ValueError("relic reward draw requires a fresh source")

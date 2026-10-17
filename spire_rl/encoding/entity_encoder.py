@@ -96,7 +96,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.PLAYER_GOLD)
                                    if effect.type == EffectType.OFFER_COURIER_PURCHASE
                                    else int(Resource.RARE_REWARD_CARDS)
-                                   if effect.type == EffectType.OFFER_RARE_CARD_CHOICE
+                                   if effect.type in (EffectType.OFFER_RARE_CARD_CHOICE,
+                                                      EffectType.GAIN_RANDOM_RARE_CARDS)
                                    else int(Resource.COLORLESS_REWARD_CARDS)
                                    if effect.type == EffectType.OFFER_COLORLESS_CARD_PACKS
                                    else int(Resource.NORMAL_REWARD_CARDS)
@@ -652,6 +653,7 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
                           target=int(effect.target), resource=int(Resource.OWNED_RELICS)),
         ))
     if effect.type in (EffectType.OFFER_RARE_CARD_CHOICE,
+                       EffectType.GAIN_RANDOM_RARE_CARDS,
                        EffectType.OFFER_NORMAL_CARD_PACKS,
                        EffectType.OFFER_NORMAL_CARD_CHOICE,
                        EffectType.GAIN_RANDOM_NORMAL_CARDS):

@@ -194,6 +194,7 @@ class EffectType(IntEnum):
     REMOVE_REVEALED_MASTER_DECK_CARD = 182
     HEAL_TO_MAX_HP = 183
     EXCHANGE_RELIC_FOR_GOLD = 184
+    GAIN_RANDOM_RARE_CARDS = 185
 
 
 class Target(IntEnum):
@@ -576,6 +577,9 @@ class Effect:
         if (self.type == EffectType.GAIN_RANDOM_NORMAL_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random normal card gain requires a positive self-targeted count")
+        if (self.type == EffectType.GAIN_RANDOM_RARE_CARDS
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("random rare card gain requires a positive self-targeted count")
         if (self.type == EffectType.OFFER_NORMAL_CARD_CHOICE
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("normal card choice requires a positive self-targeted count")
