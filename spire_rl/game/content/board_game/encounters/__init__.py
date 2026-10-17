@@ -29,6 +29,7 @@ from .repulsor_and_friends import ENCOUNTER as REPULSOR_AND_FRIENDS
 from .a7_exploder_and_friends import ENCOUNTER as A7_EXPLODER_AND_FRIENDS
 from .a7_repulsor_and_friends import ENCOUNTER as A7_REPULSOR_AND_FRIENDS
 from .orb_walker_v23 import ENCOUNTER as ORB_WALKER_V23
+from .orb_walker_v32 import ENCOUNTER as ORB_WALKER_V32
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -44,4 +45,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                A7_SHELLED_PARASITE_AND_FUNGI_BEAST,
                EXPLODER_AND_FRIENDS, REPULSOR_AND_FRIENDS,
                A7_EXPLODER_AND_FRIENDS, A7_REPULSOR_AND_FRIENDS,
-               ORB_WALKER_V23)}
+               ORB_WALKER_V23, ORB_WALKER_V32)}
