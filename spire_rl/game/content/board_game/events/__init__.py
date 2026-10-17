@@ -10,10 +10,11 @@ from .golden_wing import EVENT as GOLDEN_WING
 from .living_wall import EVENT as LIVING_WALL
 from .purification_shrine import EVENT as PURIFICATION_SHRINE
 from .secret_portal import EVENT as SECRET_PORTAL
+from .the_library import EVENT as THE_LIBRARY
 from .transmogrifier import EVENT as TRANSMOGRIFIER
 from .upgrade_shrine import EVENT as UPGRADE_SHRINE
 from .winding_halls import EVENT as WINDING_HALLS
 
 EVENTS = {event.key: event for event in (AUGMENTER, BACK_TO_BASICS, BEGGAR, CLERIC, DESIGNER, GOLDEN_SHRINE,
-                                        GOLDEN_WING, LIVING_WALL, PURIFICATION_SHRINE, SECRET_PORTAL, TRANSMOGRIFIER,
+                                        GOLDEN_WING, LIVING_WALL, PURIFICATION_SHRINE, SECRET_PORTAL, THE_LIBRARY, TRANSMOGRIFIER,
                                         UPGRADE_SHRINE, WINDING_HALLS)}
