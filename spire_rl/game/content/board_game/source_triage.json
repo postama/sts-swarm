@@ -36,6 +36,7 @@
   },
   "disabled": {
     "cards/BGStatus/BGDesync.java": "Entire class is commented out",
+    "events/BGSetupPortal.java": "Entire class and its BGNeowRoom construction site are commented out in the pinned source",
     "relics/BGEternalFeather.java": "Entire class is commented out",
     "relics/BGUpgrade1Card.java": "Entire class is commented out",
     "powers/BGFooPower.java": "Entire class is commented out",
