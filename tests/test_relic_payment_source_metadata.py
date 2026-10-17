@@ -59,6 +59,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGRed Skull', True, 8),
     ('BGRegal Pillow', True, 6),
     ('BGRing of the Serpent', False, None),
+    ('BGRunic Pyramid', True, 6),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]

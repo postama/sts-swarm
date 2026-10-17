@@ -10,4 +10,4 @@ from ..powers.one_turn_retain_cards import POWER as ONE_TURN_RETAIN
 
 RELIC = RelicDefinition("BGRunic Pyramid", (), active_effects=(
     Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=ONE_TURN_RETAIN),
-), active_uses_per_combat=1)
+), active_uses_per_combat=1, usable_as_payment=True, price=6)
