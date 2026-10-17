@@ -26,4 +26,6 @@ RELIC = RelicDefinition(
     die_two_ability_effects=EFFECTS,
     die_two_compatible=True,
     active_window_power=WINDOW,
+    usable_as_payment=True,
+    price=7,
 )
