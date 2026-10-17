@@ -55,6 +55,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGPeace Pipe', True, 8),
     ('BGPen Nib', True, 8),
     ('BGPocketwatch', True, 9),
+    ('BGPrismaticShard', False, None),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]

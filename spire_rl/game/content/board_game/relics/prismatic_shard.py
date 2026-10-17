@@ -12,4 +12,4 @@ _MINIMUM_SLOTS = Effect(EffectType.ENSURE_MIN_ORB_SLOTS, 2, Target.SELF)
 
 RELIC = RelicDefinition("BGPrismaticShard", (
     TriggeredEffect(Trigger.EQUIP, 1.0, (_MINIMUM_SLOTS,)),
-), passive_effects=(_MINIMUM_SLOTS,))
+), passive_effects=(_MINIMUM_SLOTS,), usable_as_payment=False)
