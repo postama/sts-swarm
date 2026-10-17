@@ -8,4 +8,4 @@ from ....definitions import CardKind, RelicDefinition
 
 
 RELIC = RelicDefinition("BGOmamori", (), usable_as_payment=True,
-                        prevent_card_obtain_kinds=(CardKind.CURSE,))
+                        prevent_card_obtain_kinds=(CardKind.CURSE,), price=5)

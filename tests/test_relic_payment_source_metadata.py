@@ -76,6 +76,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGWhite Beast Statue', False, None),
     ('BGWristBlade', False, None),
     ('BGMolten Egg 2', True, 8),
+    ('BGOmamori', True, 5),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
