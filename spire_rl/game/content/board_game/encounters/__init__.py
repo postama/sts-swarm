@@ -53,6 +53,7 @@ from .lagavulin import ENCOUNTER as LAGAVULIN
 from .gremlin_nob import ENCOUNTER as GREMLIN_NOB
 from .spheric_guardian import ENCOUNTER as SPHERIC_GUARDIAN
 from .snake_plant import ENCOUNTER as SNAKE_PLANT
+from .snecko import ENCOUNTER as SNECKO
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -74,4 +75,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                JAW_WORM_EASY, JAW_WORM_MEDIUM, CULTIST, LARGE_SLIME,
                SNEAKY_GREMLIN_TEAM, ANGRY_GREMLIN_TEAM, BLUE_SLAVER,
                RED_SLAVER, LOOTER, LAGAVULIN, GREMLIN_NOB,
-               SPHERIC_GUARDIAN, SNAKE_PLANT)}
+               SPHERIC_GUARDIAN, SNAKE_PLANT, SNECKO)}
