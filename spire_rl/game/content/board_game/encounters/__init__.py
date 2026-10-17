@@ -43,6 +43,7 @@ from .the_heart import ENCOUNTER as THE_HEART
 from .jaw_worm_easy import ENCOUNTER as JAW_WORM_EASY
 from .jaw_worm_medium import ENCOUNTER as JAW_WORM_MEDIUM
 from .cultist import ENCOUNTER as CULTIST
+from .large_slime import ENCOUNTER as LARGE_SLIME
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -61,4 +62,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                ORB_WALKER_V23, ORB_WALKER_V32, TRANSIENT, MAW,
                WRITHING_MASS, THREE_DARKLINGS, GIANT_HEAD, NEMESIS,
                REPTOMANCER, TIME_EATER, AWAKENED_ONE, THE_HEART,
-               JAW_WORM_EASY, JAW_WORM_MEDIUM, CULTIST)}
+               JAW_WORM_EASY, JAW_WORM_MEDIUM, CULTIST, LARGE_SLIME)}
