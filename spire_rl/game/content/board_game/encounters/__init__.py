@@ -33,6 +33,7 @@ from .orb_walker_v32 import ENCOUNTER as ORB_WALKER_V32
 from .transient import ENCOUNTER as TRANSIENT
 from .maw import ENCOUNTER as MAW
 from .writhing_mass import ENCOUNTER as WRITHING_MASS
+from .three_darklings import ENCOUNTER as THREE_DARKLINGS
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -49,4 +50,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                EXPLODER_AND_FRIENDS, REPULSOR_AND_FRIENDS,
                A7_EXPLODER_AND_FRIENDS, A7_REPULSOR_AND_FRIENDS,
                ORB_WALKER_V23, ORB_WALKER_V32, TRANSIENT, MAW,
-               WRITHING_MASS)}
+               WRITHING_MASS, THREE_DARKLINGS)}
