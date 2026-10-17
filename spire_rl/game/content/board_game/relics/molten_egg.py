@@ -12,4 +12,4 @@ RELIC = RelicDefinition("BGMolten Egg 2", (), initial_charges=3,
                         upgrade_obtained_kinds=(CardKind.ATTACK,),
                         free_upgrade_in_late_elite=True,
                         usable_as_payment=True, payment_requires_charge=True,
-                        consumed_when_charges_deplete=True)
+                        consumed_when_charges_deplete=True, price=8)
