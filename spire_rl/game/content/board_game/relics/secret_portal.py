@@ -12,4 +12,5 @@ RELIC = RelicDefinition(
     passive_effects=(Effect(EffectType.TELEPORT_TO_HIGHER_MAP_ROOM, 1,
                             Target.SELF),),
     usable_as_payment=True,
+    price=9999,
 )
