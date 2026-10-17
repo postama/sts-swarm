@@ -7,11 +7,11 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (Effect, EffectType, EventDefinition,
-                           EventOptionDefinition, Resource, RoomKind, Target,
+                           EventOptionDefinition, RelicDefinition, Resource,
+                           RoomKind, Target,
                            claim_event_relic, choose_event_option, enter_room,
                            new_run, start_event)
-from spire_rl.game.content.board_game.relics import (ANCHOR, BURNING_BLOOD,
-                                                      OLD_COIN, RED_MASK)
+from spire_rl.game.content.board_game.relics import ANCHOR, OLD_COIN, RED_MASK
 
 
 TRADE = EventDefinition("relic trade probe", (EventOptionDefinition("trade", (
@@ -55,8 +55,9 @@ def test_no_payable_relic_allows_source_softlock_escape():
 
 
 def test_unmapped_payment_eligibility_is_not_treated_as_unpayable():
+    unmapped = RelicDefinition("unmapped payment", ())
     with pytest.raises(NotImplementedError, match="eligibility is unmapped"):
-        claim_event_relic(_revealed(OLD_COIN, relics=(BURNING_BLOOD,)))
+        claim_event_relic(_revealed(OLD_COIN, relics=(unmapped,)))
 
 
 def test_relic_payment_is_encoded_as_owned_relic_loss():
