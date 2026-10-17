@@ -214,6 +214,8 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
     if effect.type == EffectType.HEAL:
         return replace(state, player_hp=min(state.player_max_hp,
                                             state.player_hp + effect.amount))
+    if effect.type == EffectType.HEAL_TO_MAX_HP:
+        return replace(state, player_hp=state.player_max_hp)
     if effect.type == EffectType.SET_MAX_HP:
         return replace(state, player_max_hp=effect.amount,
                        player_hp=min(state.player_hp, effect.amount))

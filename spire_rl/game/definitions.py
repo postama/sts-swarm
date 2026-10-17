@@ -192,6 +192,7 @@ class EffectType(IntEnum):
     PAY_RELIC = 180
     OFFER_COLORLESS_CARD_PACKS = 181
     REMOVE_REVEALED_MASTER_DECK_CARD = 182
+    HEAL_TO_MAX_HP = 183
 
 
 class Target(IntEnum):
@@ -739,6 +740,9 @@ class Effect:
         if (self.type == EffectType.REMOVE_REVEALED_MASTER_DECK_CARD
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("revealed card removal requires one self card")
+        if (self.type == EffectType.HEAL_TO_MAX_HP
+                and (self.target != Target.SELF or self.amount != 0)):
+            raise ValueError("full healing requires zero amount and self target")
         if (self.type == EffectType.REROLL_ENEMY_DIE
                 and (self.amount != 0 or self.target != Target.ENEMY)):
             raise ValueError("enemy die reroll requires zero amount and enemy target")

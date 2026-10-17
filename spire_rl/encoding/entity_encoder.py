@@ -211,7 +211,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.TAKE_NORMAL_DAMAGE,
                                                       EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP,
                                                       EffectType.HEAL_TO_HP,
-                                                      EffectType.HEAL)
+                                                      EffectType.HEAL,
+                                                      EffectType.HEAL_TO_MAX_HP)
                                    else int(Resource.TURN_NUMBER)
                                    if effect.bonus_on_first_turn
                                    else int(Resource.ENEMY_INTENDED_HITS)
@@ -613,6 +614,9 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
         tokens.append(MechanicToken(197, effect_type=int(effect.type),
                                     resource=int(Resource.PLAYER_MAX_HP),
                                     amount=math.log1p(1 / effect.amount)))
+    if effect.type == EffectType.HEAL_TO_MAX_HP:
+        tokens.append(MechanicToken(201, effect_type=int(effect.type),
+                                    resource=int(Resource.PLAYER_MAX_HP)))
     if effect.zero_hit_attack_status:
         tokens.extend((
             MechanicToken(184, damage_kind=int(DamageKind.ZERO_HIT_STATUS_ONLY),
@@ -1285,7 +1289,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(201, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(202, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
