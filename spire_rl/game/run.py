@@ -62,6 +62,7 @@ class RunState:
     active_event: EventDefinition | None = None
     event_resolved: bool = False
     event_rng_state: int = 0
+    player_block: int = 0
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -89,7 +90,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             normal_reward_deck: tuple[str, ...] | None = None,
             reward_card_catalog: dict[str, CardDefinition] | None = None,
             monster_seed: int = 0,
-            event_seed: int = 0) -> RunState:
+            event_seed: int = 0,
+            player_block: int = 0) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
     from .content.board_game.relics import RELICS
@@ -104,7 +106,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             or not isinstance(region, RunRegion)
             or type(potion_capacity) is not int or potion_capacity <= 0
             or len(potions) > potion_capacity
-            or type(orb_slots) is not int or orb_slots < 0):
+            or type(orb_slots) is not int or orb_slots < 0
+            or type(player_block) is not int or player_block < 0):
         raise ValueError("invalid run resources or master deck")
     if relic_charges is None:
         relic_charges = tuple(relic.initial_charges for relic in relics)
@@ -170,7 +173,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     normal_reward_deck=tuple(normal_reward_deck),
                     reward_card_catalog=reward_card_catalog.copy(),
                     monster_rng_state=RNG(monster_seed).state,
-                    event_rng_state=RNG(event_seed).state)
+                    event_rng_state=RNG(event_seed).state,
+                    player_block=player_block)
 
 
 def _resolve_run_effect(state: RunState, effect: Effect, *,
@@ -179,6 +183,10 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         raise NotImplementedError("run effect must target the player")
     if effect.type == EffectType.LOSE_HP:
         return replace(state, player_hp=max(0, state.player_hp - effect.amount))
+    if effect.type == EffectType.TAKE_NORMAL_DAMAGE:
+        blocked = min(state.player_block, effect.amount)
+        return replace(state, player_block=state.player_block - blocked,
+                       player_hp=max(0, state.player_hp - (effect.amount - blocked)))
     if effect.type == EffectType.HEAL:
         return replace(state, player_hp=min(state.player_max_hp,
                                             state.player_hp + effect.amount))
@@ -1126,6 +1134,7 @@ def finish_combat(state: RunState, combat: GameState, *,
         raise ValueError("combat relics do not match the run")
     result = replace(state, player_hp=combat.player_hp,
                      player_max_hp=combat.player_max_hp,
+                     player_block=combat.block,
                      gold=combat.player_gold,
                      potions=tuple(combat.potions),
                      potion_deck=combat.potion_deck,

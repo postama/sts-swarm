@@ -197,6 +197,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type in (EffectType.SET_HP_LOSS_CAP,
                                                       EffectType.CLEAR_HP_LOSS_CAP,
                                                       EffectType.LOSE_HP,
+                                                      EffectType.TAKE_NORMAL_DAMAGE,
                                                       EffectType.HEAL_TO_HP,
                                                       EffectType.HEAL)
                                    else int(Resource.TURN_NUMBER)
@@ -245,6 +246,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else 0),
                          damage_kind=(int(effect.damage_kind)
                                      if effect.type in (EffectType.DEAL_DAMAGE,
+                                                        EffectType.TAKE_NORMAL_DAMAGE,
                                                         EffectType.DEAL_DAMAGE_PER_RESOURCE,
                                                          EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
                                                          EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
@@ -563,6 +565,12 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
 
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens = [_effect_token(effect)]
+    if effect.type == EffectType.TAKE_NORMAL_DAMAGE:
+        tokens.append(MechanicToken(5, effect_type=int(effect.type),
+                                    target=int(effect.target),
+                                    damage_kind=int(DamageKind.NORMAL),
+                                    resource=int(Resource.PLAYER_BLOCK),
+                                    amount=math.log1p(effect.amount)))
     if effect.zero_hit_attack_status:
         tokens.extend((
             MechanicToken(184, damage_kind=int(DamageKind.ZERO_HIT_STATUS_ONLY),
