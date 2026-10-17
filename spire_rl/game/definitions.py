@@ -179,6 +179,7 @@ class EffectType(IntEnum):
     GAIN_SPECIFIC_RELIC = 167
     REMOVE_ALL_MASTER_DECK_CURSES = 168
     GAIN_RANDOM_NORMAL_CARDS = 169
+    OFFER_NORMAL_CARD_CHOICE = 170
 
 
 class Target(IntEnum):
@@ -548,6 +549,9 @@ class Effect:
         if (self.type == EffectType.GAIN_RANDOM_NORMAL_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random normal card gain requires a positive self-targeted count")
+        if (self.type == EffectType.OFFER_NORMAL_CARD_CHOICE
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("normal card choice requires a positive self-targeted count")
         if (self.type == EffectType.GAIN_SPECIFIC_RELIC
                 and (self.amount != 1 or self.target != Target.SELF
                      or self.relic is None)):

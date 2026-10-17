@@ -54,6 +54,7 @@ class RunState:
     normal_reward_deck: tuple[str, ...] = ()
     pending_normal_card_packs: int = 0
     pending_normal_card_options: tuple[str, ...] = ()
+    pending_event_card_options: tuple[str, ...] = ()
     pending_gold_rewards: tuple[int, ...] = ()
     pending_upgrade_rewards: int = 0
     monster_variant_pools: dict[str, tuple[int, ...]] = field(default_factory=dict)
@@ -248,9 +249,18 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         return replace(state, rare_reward_deck=deck,
                        pending_rare_card_options=options)
     if effect.type == EffectType.OFFER_NORMAL_CARD_PACKS:
-        if state.pending_normal_card_packs or state.pending_normal_card_options:
+        if (state.pending_normal_card_packs or state.pending_normal_card_options
+                or state.pending_event_card_options):
             raise ValueError("normal card packs are already pending")
         return replace(state, pending_normal_card_packs=effect.amount)
+    if effect.type == EffectType.OFFER_NORMAL_CARD_CHOICE:
+        if (state.pending_event_card_options or state.pending_normal_card_packs
+                or state.pending_normal_card_options):
+            raise ValueError("normal card choice is already pending")
+        drawn, deck, rare_deck = draw_normal_offer(
+            state.normal_reward_deck, state.rare_reward_deck, effect.amount)
+        return replace(state, normal_reward_deck=deck, rare_reward_deck=rare_deck,
+                       pending_event_card_options=tuple(dict.fromkeys(drawn)))
     if effect.type == EffectType.GAIN_RANDOM_POTIONS:
         result = state
         for _ in range(effect.amount):
@@ -496,6 +506,24 @@ def claim_normal_card_choice(state: RunState, option_index: int) -> RunState:
                    pending_normal_card_packs=result.pending_normal_card_packs - 1)
 
 
+def claim_event_card_choice(state: RunState, option_index: int) -> RunState:
+    """Claim one event preview and remove its single physical reward copy."""
+    if not 0 <= option_index < len(state.pending_event_card_options):
+        raise IndexError("event card option index out of range")
+    key = state.pending_event_card_options[option_index]
+    assert state.reward_card_catalog is not None
+    if key not in state.reward_card_catalog:
+        raise NotImplementedError(f"event card reward has no playable definition: {key}")
+    result = obtain_card(state, state.reward_card_catalog[key])
+    normal_deck, rare_deck = result.normal_reward_deck, result.rare_reward_deck
+    if key in normal_deck:
+        normal_deck = remove_normal_reward_copy(normal_deck, key)
+    if key in rare_deck:
+        rare_deck = remove_rare_reward_copy(rare_deck, key)
+    return replace(result, normal_reward_deck=normal_deck,
+                   rare_reward_deck=rare_deck, pending_event_card_options=())
+
+
 def skip_normal_card_pack(state: RunState) -> RunState:
     """Close an opened pack, or skip an unopened one, without taking a card."""
     if state.pending_normal_card_packs <= 0:
@@ -657,6 +685,7 @@ def activate_run_relic(state: RunState, relic_index: int, *,
         raise IndexError("relic index out of range")
     if (state.pending_potions or state.pending_potion_rewards
             or state.pending_relic_rewards or state.pending_normal_card_packs
+            or state.pending_event_card_options
             or state.pending_gold_rewards or state.pending_upgrade_rewards):
         raise ValueError("resolve pending rewards before activating a relic")
     relic = state.relics[relic_index]
@@ -696,6 +725,8 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
         raise ValueError("resolve rare card choice before equipping another relic")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before equipping another relic")
+    if state.pending_event_card_options:
+        raise ValueError("resolve event card choice before equipping another relic")
     if state.pending_potion_rewards or state.pending_gold_rewards or state.pending_upgrade_rewards:
         raise ValueError("resolve pending rewards before equipping another relic")
     if any(owned.key == relic.key for owned in state.relics):
@@ -774,6 +805,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve rare card choice before advancing")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before advancing")
+    if state.pending_event_card_options:
+        raise ValueError("resolve event card choice before advancing")
     if state.pending_gold_rewards or state.pending_upgrade_rewards:
         raise ValueError("resolve remaining rewards before advancing")
     if not isinstance(region, RunRegion) or region.value != state.region.value + 1:
@@ -833,6 +866,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve rare card choice before entering another room")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before entering another room")
+    if state.pending_event_card_options:
+        raise ValueError("resolve event card choice before entering another room")
     if state.pending_gold_rewards or state.pending_upgrade_rewards:
         raise ValueError("resolve remaining rewards before entering another room")
     if not isinstance(kind, RoomKind):
@@ -1006,6 +1041,8 @@ def begin_combat(state: RunState,
         raise ValueError("resolve rare card choice before starting combat")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before starting combat")
+    if state.pending_event_card_options:
+        raise ValueError("resolve event card choice before starting combat")
     if state.pending_gold_rewards or state.pending_upgrade_rewards:
         raise ValueError("resolve remaining rewards before starting combat")
     from .content.board_game.encounter_rewards import ENCOUNTER_REWARDS
