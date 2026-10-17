@@ -12,4 +12,4 @@ RELIC = RelicDefinition("BGMercury Hourglass", (
         Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_ENEMIES,
                min_enemy_roll=1, max_enemy_roll=2, damage_kind=DamageKind.THORNS),
     )),
-), die_ability_effects=(_DAMAGE,), die_two_compatible=True)
+), die_ability_effects=(_DAMAGE,), die_two_compatible=True, usable_as_payment=True, price=6)
