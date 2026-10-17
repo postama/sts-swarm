@@ -22,6 +22,7 @@ from .another_looter_hard import ENCOUNTER as ANOTHER_LOOTER_HARD
 from .chosen_and_cultist import ENCOUNTER as CHOSEN_AND_CULTIST
 from .chosen_and_byrd import ENCOUNTER as CHOSEN_AND_BYRD
 from .three_byrds import ENCOUNTER as THREE_BYRDS
+from .shelled_parasite import ENCOUNTER as SHELLED_PARASITE
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -33,4 +34,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                A7_LOOTER_AND_ACID_SLIME, A7_JAW_WORM_AND_SPIKE_SLIME,
                JAW_WORMS_HARD, CENTURION_A, CENTURION_B, LOOTER_HARD,
                ANOTHER_LOOTER_HARD, CHOSEN_AND_CULTIST, CHOSEN_AND_BYRD,
-               THREE_BYRDS)}
+               THREE_BYRDS, SHELLED_PARASITE)}
