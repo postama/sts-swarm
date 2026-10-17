@@ -15,6 +15,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ("BGBird Faced Urn", True, 9),
     ("BGBlood Vial", True, 6),
     ("BGBlue Candle", True, 7),
+    ("BoardGame:BurningBlood", False, None),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
