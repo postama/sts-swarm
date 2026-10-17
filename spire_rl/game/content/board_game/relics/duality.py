@@ -18,4 +18,4 @@ RELIC = RelicDefinition("BGDuality", (
                damage_kind=DamageKind.THORNS),
     )),
 ), die_ability_options=((_BLOCK,), (_DAMAGE,)),
-    die_two_ability_effects=(_BLOCK,), die_two_compatible=True)
+    die_two_ability_effects=(_BLOCK,), die_two_compatible=True, usable_as_payment=True, price=8)
