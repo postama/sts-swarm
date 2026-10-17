@@ -79,6 +79,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                        or effect.type in (EffectType.GAIN_GOLD,
                                                           EffectType.LOSE_GOLD,
                                                           EffectType.LOSE_GOLD_UP_TO,
+                                                          EffectType.LOSE_ALL_GOLD,
                                                           EffectType.OFFER_GOLD_REWARD,
                                                           EffectType.PREVENT_GOLD_GAIN))
                                    else int(Resource.OWNED_POTIONS)

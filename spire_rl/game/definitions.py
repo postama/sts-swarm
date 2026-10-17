@@ -187,6 +187,7 @@ class EffectType(IntEnum):
     REMOVE_FIRST_TAGGED_CARD = 175
     DRAW_ROTATING_CURSE = 176
     OBTAIN_PENDING_CURSE = 177
+    LOSE_ALL_GOLD = 178
 
 
 class Target(IntEnum):
@@ -713,6 +714,9 @@ class Effect:
         if (self.type == EffectType.LOSE_GOLD_UP_TO
                 and (self.target != Target.SELF or self.amount <= 0)):
             raise ValueError("capped Gold loss requires positive self amount")
+        if (self.type == EffectType.LOSE_ALL_GOLD
+                and (self.target != Target.SELF or self.amount != 0)):
+            raise ValueError("all-Gold loss requires zero amount and self target")
         if (self.type == EffectType.TAKE_NORMAL_DAMAGE
                 and (self.target != Target.SELF or self.amount <= 0
                      or self.damage_kind != DamageKind.NORMAL)):

@@ -208,6 +208,8 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         return replace(state, gold=state.gold - effect.amount)
     if effect.type == EffectType.LOSE_GOLD_UP_TO:
         return replace(state, gold=max(0, state.gold - effect.amount))
+    if effect.type == EffectType.LOSE_ALL_GOLD:
+        return replace(state, gold=0)
     if effect.type == EffectType.ENSURE_MIN_ORB_SLOTS:
         return replace(state, orb_slots=max(state.orb_slots, effect.amount))
     if effect.type == EffectType.GAIN_RANDOM_CURSES:
