@@ -39,6 +39,7 @@ from .nemesis import ENCOUNTER as NEMESIS
 from .reptomancer import ENCOUNTER as REPTOMANCER
 from .time_eater import ENCOUNTER as TIME_EATER
 from .awakened_one import ENCOUNTER as AWAKENED_ONE
+from .the_heart import ENCOUNTER as THE_HEART
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -56,4 +57,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                A7_EXPLODER_AND_FRIENDS, A7_REPULSOR_AND_FRIENDS,
                ORB_WALKER_V23, ORB_WALKER_V32, TRANSIENT, MAW,
                WRITHING_MASS, THREE_DARKLINGS, GIANT_HEAD, NEMESIS,
-               REPTOMANCER, TIME_EATER, AWAKENED_ONE)}
+               REPTOMANCER, TIME_EATER, AWAKENED_ONE, THE_HEART)}
