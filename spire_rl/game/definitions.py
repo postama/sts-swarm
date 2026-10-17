@@ -195,6 +195,7 @@ class EffectType(IntEnum):
     HEAL_TO_MAX_HP = 183
     EXCHANGE_RELIC_FOR_GOLD = 184
     GAIN_RANDOM_RARE_CARDS = 185
+    PAY_REVEALED_RELIC = 186
 
 
 class Target(IntEnum):
@@ -574,6 +575,9 @@ class Effect:
         if (self.type == EffectType.GAIN_RANDOM_RELIC
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("random relic gain requires one self-targeted relic")
+        if (self.type == EffectType.PAY_REVEALED_RELIC
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("revealed relic payment requires one self-targeted relic")
         if (self.type == EffectType.GAIN_RANDOM_NORMAL_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random normal card gain requires a positive self-targeted count")
@@ -1786,6 +1790,7 @@ class EventDefinition:
     key: str
     options: tuple[EventOptionDefinition, ...]
     reveal_master_deck_cards: int = 0
+    reveal_payable_relic: bool = False
 
     def __post_init__(self) -> None:
         if (not self.key or not self.options
@@ -1793,6 +1798,10 @@ class EventDefinition:
                        for option in self.options)
                 or type(self.reveal_master_deck_cards) is not int
                 or self.reveal_master_deck_cards < 0
+                or type(self.reveal_payable_relic) is not bool
+                or (any(effect.type == EffectType.PAY_REVEALED_RELIC
+                        for option in self.options for effect in option.effects)
+                    and not self.reveal_payable_relic)
                 or any(option.revealed_card_slot is not None
                        and option.revealed_card_slot >= self.reveal_master_deck_cards
                        for option in self.options)
