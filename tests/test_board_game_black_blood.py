@@ -3,6 +3,10 @@ from spire_rl.game.content.board_game.cards import CARDS, STRIKE_RED
 from spire_rl.game.content.board_game.relics import BLACK_BLOOD
 
 
+def test_boss_relic_is_not_eligible_as_event_payment():
+    assert BLACK_BLOOD.usable_as_payment is False
+
+
 def test_black_blood_heals_two_on_victory_without_exceeding_max_hp():
     state = new_game(deck=(STRIKE_RED.key,), cards=CARDS,
                      relics=(BLACK_BLOOD,), enemy_hp=1,

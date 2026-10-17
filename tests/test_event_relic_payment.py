@@ -10,7 +10,7 @@ from spire_rl.game import (Effect, EffectType, EventDefinition,
                            EventOptionDefinition, Resource, RoomKind, Target,
                            claim_event_relic, choose_event_option, enter_room,
                            new_run, start_event)
-from spire_rl.game.content.board_game.relics import (ANCHOR, BLACK_BLOOD,
+from spire_rl.game.content.board_game.relics import (ANCHOR, BURNING_BLOOD,
                                                       OLD_COIN, RED_MASK)
 
 
@@ -56,7 +56,7 @@ def test_no_payable_relic_allows_source_softlock_escape():
 
 def test_unmapped_payment_eligibility_is_not_treated_as_unpayable():
     with pytest.raises(NotImplementedError, match="eligibility is unmapped"):
-        claim_event_relic(_revealed(OLD_COIN, relics=(BLACK_BLOOD,)))
+        claim_event_relic(_revealed(OLD_COIN, relics=(BURNING_BLOOD,)))
 
 
 def test_relic_payment_is_encoded_as_owned_relic_loss():
