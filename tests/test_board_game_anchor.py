@@ -1,4 +1,5 @@
-from spire_rl.game import EndTurn, new_game, step
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import EndTurn, Resource, new_game, new_run, pay_relic, step
 from spire_rl.game.content.board_game.relics import ANCHOR
 
 
@@ -7,3 +8,12 @@ def test_anchor_grants_two_block_only_at_combat_start():
     assert state.block == 2
     state = step(state, EndTurn())
     assert (state.player_hp, state.block) == (30, 0)
+
+
+def test_anchor_can_be_given_as_event_payment():
+    run = new_run((), {}, player_hp=10, relics=(ANCHOR,))
+    paid = pay_relic(run, 0)
+    assert paid.relics == ()
+    assert run.relics == (ANCHOR,)
+    assert any(token.kind == 146 and token.resource == Resource.OWNED_RELICS
+               for token in mechanic_tokens(ANCHOR))

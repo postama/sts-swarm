@@ -8,4 +8,5 @@ RELIC = RelicDefinition(
         Trigger.COMBAT_START, 1.0,
         (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),),
     ),),
+    usable_as_payment=True,
 )
