@@ -7,4 +7,4 @@ RELIC = RelicDefinition("BGBird Faced Urn", (
     TriggeredEffect(Trigger.POWER_CARD_PLAYED, 1.0, (
         Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),
     )),
-))
+), usable_as_payment=True, price=9)
