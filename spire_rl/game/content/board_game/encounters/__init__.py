@@ -27,6 +27,7 @@ from .a7_shelled_parasite_and_fungi_beast import ENCOUNTER as A7_SHELLED_PARASIT
 from .exploder_and_friends import ENCOUNTER as EXPLODER_AND_FRIENDS
 from .repulsor_and_friends import ENCOUNTER as REPULSOR_AND_FRIENDS
 from .a7_exploder_and_friends import ENCOUNTER as A7_EXPLODER_AND_FRIENDS
+from .a7_repulsor_and_friends import ENCOUNTER as A7_REPULSOR_AND_FRIENDS
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -41,4 +42,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                THREE_BYRDS, SHELLED_PARASITE,
                A7_SHELLED_PARASITE_AND_FUNGI_BEAST,
                EXPLODER_AND_FRIENDS, REPULSOR_AND_FRIENDS,
-               A7_EXPLODER_AND_FRIENDS)}
+               A7_EXPLODER_AND_FRIENDS, A7_REPULSOR_AND_FRIENDS)}
