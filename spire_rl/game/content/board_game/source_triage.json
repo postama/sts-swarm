@@ -1,5 +1,8 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
+  "diagnostic_encounters": {
+    "BoardGame:TestEnemy": "BoardGame.java registers the base video game's JawWorm solely under this test key; the key is absent from dungeon encounter pools."
+  },
   "support": {
     "cards/AbstractBGAttackCardChoice.java": "Base class for card-choice options",
     "cards/AbstractBGCard.java": "Base class for board-game cards",

@@ -116,6 +116,12 @@ def report() -> dict[str, object]:
     triage = json.loads(TRIAGE.read_text())
     if triage["source_commit"] != SOURCE_COMMIT:
         raise ValueError("triage commit differs from pinned source")
+    diagnostic_encounters = triage.get("diagnostic_encounters", {})
+    if (not isinstance(diagnostic_encounters, dict)
+            or any(key not in encounters or key in ENCOUNTERS
+                   or not isinstance(reason, str) or not reason
+                   for key, reason in diagnostic_encounters.items())):
+        raise ValueError("invalid diagnostic encounter triage")
     triaged: dict[str, str] = {}
     for category in ("support", "disabled", "shared"):
         for path, reason in triage[category].items():
@@ -139,8 +145,12 @@ def report() -> dict[str, object]:
         "modules_without_source_citation": missing_provenance,
         "unregistered_modules": unregistered_modules,
         "registered_encounters": len(encounters),
+        "gameplay_encounters": len(encounters) - len(diagnostic_encounters),
+        "diagnostic_encounters": diagnostic_encounters,
         "playable_encounters": len(ENCOUNTERS),
-        "pending_encounter_keys": [key for key in encounters if key not in ENCOUNTERS],
+        "pending_encounter_keys": [key for key in encounters
+                                   if key not in ENCOUNTERS
+                                   and key not in diagnostic_encounters],
     }
 
 
@@ -161,8 +171,9 @@ def main() -> None:
         total = data["source_files"].get(kind, 0)
         mapped = data["with_playable_module"].get(kind, 0)
         print(f"{kind}: {mapped}/{total} source files have a registered, cited module")
-    print(f"encounters: {data['playable_encounters']}/{data['registered_encounters']} "
-          "registered groups have a playable definition")
+    print(f"encounters: {data['playable_encounters']}/{data['gameplay_encounters']} "
+          "gameplay groups have a playable definition "
+          f"({len(data['diagnostic_encounters'])} diagnostic registration)")
     print(f"Playable modules without source citation: "
           f"{len(data['modules_without_source_citation'])}")
     print(f"Cited modules missing from registry: {len(data['unregistered_modules'])}")

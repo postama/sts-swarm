@@ -32,7 +32,15 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
 def test_registered_encounters_are_a_separate_coverage_gap():
     coverage = report()
     assert coverage["registered_encounters"] == 65
+    assert coverage["gameplay_encounters"] == 64
     assert coverage["playable_encounters"] == 64
+    assert coverage["diagnostic_encounters"] == {
+        "BoardGame:TestEnemy": (
+            "BoardGame.java registers the base video game's JawWorm solely under this test key; "
+            "the key is absent from dungeon encounter pools."
+        ),
+    }
+    assert not coverage["pending_encounter_keys"]
     assert "BoardGame:Shield and Spear" not in coverage["pending_encounter_keys"]
     assert "BoardGame:Donu and Deca" not in coverage["pending_encounter_keys"]
     assert "BoardGame:3 Cultists" not in coverage["pending_encounter_keys"]
