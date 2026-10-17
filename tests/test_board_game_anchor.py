@@ -3,6 +3,10 @@ from spire_rl.game import EndTurn, Resource, new_game, new_run, pay_relic, step
 from spire_rl.game.content.board_game.relics import ANCHOR
 
 
+def test_anchor_source_trade_price_is_six_gold():
+    assert ANCHOR.price == 6
+
+
 def test_anchor_grants_two_block_only_at_combat_start():
     state = new_game(deck=("strike",), hand_size=1, relics=(ANCHOR,), enemy_attack=1)
     assert state.block == 2

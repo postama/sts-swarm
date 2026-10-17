@@ -9,4 +9,5 @@ RELIC = RelicDefinition(
         (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),),
     ),),
     usable_as_payment=True,
+    price=6,
 )
