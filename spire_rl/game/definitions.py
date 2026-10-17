@@ -180,6 +180,7 @@ class EffectType(IntEnum):
     REMOVE_ALL_MASTER_DECK_CURSES = 168
     GAIN_RANDOM_NORMAL_CARDS = 169
     OFFER_NORMAL_CARD_CHOICE = 170
+    LOSE_GOLD_UP_TO = 171
 
 
 class Target(IntEnum):
@@ -688,6 +689,9 @@ class Effect:
         if (self.type == EffectType.LOSE_GOLD
                 and (self.target != Target.SELF or self.amount <= 0)):
             raise ValueError("Gold payment requires positive self amount")
+        if (self.type == EffectType.LOSE_GOLD_UP_TO
+                and (self.target != Target.SELF or self.amount <= 0)):
+            raise ValueError("capped Gold loss requires positive self amount")
         if (self.type == EffectType.REROLL_ENEMY_DIE
                 and (self.amount != 0 or self.target != Target.ENEMY)):
             raise ValueError("enemy die reroll requires zero amount and enemy target")

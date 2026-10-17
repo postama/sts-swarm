@@ -78,6 +78,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if (effect.min_player_gold is not None
                                        or effect.type in (EffectType.GAIN_GOLD,
                                                           EffectType.LOSE_GOLD,
+                                                          EffectType.LOSE_GOLD_UP_TO,
                                                           EffectType.OFFER_GOLD_REWARD,
                                                           EffectType.PREVENT_GOLD_GAIN))
                                    else int(Resource.OWNED_POTIONS)
