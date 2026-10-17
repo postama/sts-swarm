@@ -1,11 +1,14 @@
 """Shared run-event choices use ordered effects and one event-room action."""
 
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (Effect, EffectType, EventDefinition,
                            EventOptionDefinition, Resource, RoomKind, Target,
-                           choose_event_option, enter_room, new_run, start_event)
+                           available_event_options, choose_event_option,
+                           enter_room, new_run, start_event)
 from spire_rl.game.content.board_game.cards import STRIKE_RED
 
 
@@ -64,3 +67,27 @@ def test_event_removal_reuses_master_deck_choice_validation():
     removed = choose_event_option(state, "remove", remove_card_indices=(1,))
     assert (removed.player_hp, removed.deck) == (3, (STRIKE_RED.key,))
     assert state.player_hp == 5 and len(state.deck) == 2
+
+
+def test_paid_event_choice_requires_gold_and_exposes_cost_to_encoder():
+    event = EventDefinition("paid", (
+        EventOptionDefinition("pay", (
+            Effect(EffectType.LOSE_GOLD, 2, Target.SELF),
+        ), min_gold=2),
+        EventOptionDefinition("leave"),
+    ))
+    poor = start_event(enter_room(new_run((), {}, player_hp=5, gold=1),
+                                  RoomKind.EVENT), event)
+    assert available_event_options(poor) == ("leave",)
+    with pytest.raises(ValueError, match="requires more gold"):
+        choose_event_option(poor, "pay")
+    rich = start_event(enter_room(new_run((), {}, player_hp=5, gold=3),
+                                  RoomKind.EVENT), event)
+    assert available_event_options(rich) == ("pay", "leave")
+    assert choose_event_option(rich, "pay").gold == 1
+    tokens = mechanic_tokens(event)
+    assert any(token.kind == 191 and token.resource == Resource.PLAYER_GOLD
+               and token.amount == math.log1p(2) for token in tokens)
+    assert any(token.effect_type == EffectType.LOSE_GOLD
+               and token.resource == Resource.PLAYER_GOLD
+               and token.amount == math.log1p(2) for token in tokens)

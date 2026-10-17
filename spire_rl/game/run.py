@@ -187,6 +187,10 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
                for relic in state.relics):
             return state
         return replace(state, gold=state.gold + effect.amount)
+    if effect.type == EffectType.LOSE_GOLD:
+        if state.gold < effect.amount:
+            raise ValueError("insufficient gold for run effect")
+        return replace(state, gold=state.gold - effect.amount)
     if effect.type == EffectType.ENSURE_MIN_ORB_SLOTS:
         return replace(state, orb_slots=max(state.orb_slots, effect.amount))
     if effect.type == EffectType.GAIN_RANDOM_CURSES:
@@ -813,6 +817,14 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
     return replace(state, active_event=event)
 
 
+def available_event_options(state: RunState) -> tuple[str, ...]:
+    """Visible event options currently affordable by the player."""
+    if state.active_event is None or state.current_room != RoomKind.EVENT:
+        return ()
+    return tuple(option.key for option in state.active_event.options
+                 if state.gold >= option.min_gold)
+
+
 def choose_event_option(state: RunState, option_key: str, *,
                         remove_card_indices: tuple[int, ...] | None = None) -> RunState:
     """Resolve one visible option in effect order, consuming this event."""
@@ -822,6 +834,8 @@ def choose_event_option(state: RunState, option_key: str, *,
                    if option.key == option_key), None)
     if option is None:
         raise ValueError("unknown event option")
+    if state.gold < option.min_gold:
+        raise ValueError("event option requires more gold")
     result = state
     used_removal_choice = False
     for effect in option.effects:

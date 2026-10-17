@@ -174,6 +174,7 @@ class EffectType(IntEnum):
     CLEAR_ALL_ENEMY_POWERS = 162
     RESOLVE_FACING_EFFECTS = 163
     LOSE_ENERGY = 164
+    LOSE_GOLD = 165
 
 
 class Target(IntEnum):
@@ -658,6 +659,9 @@ class Effect:
             raise ValueError("damage-to-Block requires damage to one enemy")
         if self.type == EffectType.GAIN_GOLD and self.target != Target.SELF:
             raise ValueError("Gold gain requires self target")
+        if (self.type == EffectType.LOSE_GOLD
+                and (self.target != Target.SELF or self.amount <= 0)):
+            raise ValueError("Gold payment requires positive self amount")
         if (self.type == EffectType.REROLL_ENEMY_DIE
                 and (self.amount != 0 or self.target != Target.ENEMY)):
             raise ValueError("enemy die reroll requires zero amount and enemy target")
@@ -1643,10 +1647,12 @@ class EventOptionDefinition:
 
     key: str
     effects: tuple[Effect, ...] = ()
+    min_gold: int = 0
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
-                                for effect in self.effects)):
+                                for effect in self.effects)
+                or type(self.min_gold) is not int or self.min_gold < 0):
             raise ValueError("event option needs a key and valid effects")
 
 
