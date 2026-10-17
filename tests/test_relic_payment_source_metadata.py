@@ -71,6 +71,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGTheAbacus', True, 6),
     ('BGTheBoot', True, 5),
     ('BGToolbox', True, 7),
+    ('BGTungstenRod', True, 8),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
