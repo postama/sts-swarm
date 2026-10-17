@@ -180,6 +180,12 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     player_block=player_block)
 
 
+def _take_run_normal_damage(state: RunState, damage: int) -> RunState:
+    blocked = min(state.player_block, damage)
+    return replace(state, player_block=state.player_block - blocked,
+                   player_hp=max(0, state.player_hp - (damage - blocked)))
+
+
 def _resolve_run_effect(state: RunState, effect: Effect, *,
                         reward_source: str | None = None) -> RunState:
     if effect.target != Target.SELF:
@@ -187,9 +193,10 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
     if effect.type == EffectType.LOSE_HP:
         return replace(state, player_hp=max(0, state.player_hp - effect.amount))
     if effect.type == EffectType.TAKE_NORMAL_DAMAGE:
-        blocked = min(state.player_block, effect.amount)
-        return replace(state, player_block=state.player_block - blocked,
-                       player_hp=max(0, state.player_hp - (effect.amount - blocked)))
+        return _take_run_normal_damage(state, effect.amount)
+    if effect.type == EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP:
+        return _take_run_normal_damage(state,
+                                       max(1, state.player_max_hp // effect.amount))
     if effect.type == EffectType.HEAL:
         return replace(state, player_hp=min(state.player_max_hp,
                                             state.player_hp + effect.amount))

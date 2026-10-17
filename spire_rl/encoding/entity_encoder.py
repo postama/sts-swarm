@@ -205,6 +205,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.CLEAR_HP_LOSS_CAP,
                                                       EffectType.LOSE_HP,
                                                       EffectType.TAKE_NORMAL_DAMAGE,
+                                                      EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP,
                                                       EffectType.HEAL_TO_HP,
                                                       EffectType.HEAL)
                                    else int(Resource.TURN_NUMBER)
@@ -271,6 +272,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          damage_kind=(int(effect.damage_kind)
                                      if effect.type in (EffectType.DEAL_DAMAGE,
                                                         EffectType.TAKE_NORMAL_DAMAGE,
+                                                        EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP,
                                                         EffectType.DEAL_DAMAGE_PER_RESOURCE,
                                                          EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
                                                          EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
@@ -309,7 +311,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                     if effect.type in (EffectType.GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS,
                                                        EffectType.GRANT_NEXT_ATTACK_FREE)
                                     else 0),
-                         amount=math.log1p(effect.amount),
+                         amount=(math.log1p(1 / effect.amount)
+                                 if effect.type == EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP
+                                 else math.log1p(effect.amount)),
                          strength_multiplier=(math.log1p(effect.strength_multiplier)
                                               if effect.type in (EffectType.DEAL_DAMAGE,
                                                                  EffectType.DEAL_DAMAGE_PER_RESOURCE,
@@ -592,12 +596,19 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
 
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens = [_effect_token(effect)]
-    if effect.type == EffectType.TAKE_NORMAL_DAMAGE:
+    if effect.type in (EffectType.TAKE_NORMAL_DAMAGE,
+                       EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP):
         tokens.append(MechanicToken(5, effect_type=int(effect.type),
                                     target=int(effect.target),
                                     damage_kind=int(DamageKind.NORMAL),
                                     resource=int(Resource.PLAYER_BLOCK),
-                                    amount=math.log1p(effect.amount)))
+                                    amount=(math.log1p(1 / effect.amount)
+                                            if effect.type == EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP
+                                            else math.log1p(effect.amount))))
+    if effect.type == EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP:
+        tokens.append(MechanicToken(197, effect_type=int(effect.type),
+                                    resource=int(Resource.PLAYER_MAX_HP),
+                                    amount=math.log1p(1 / effect.amount)))
     if effect.zero_hit_attack_status:
         tokens.extend((
             MechanicToken(184, damage_kind=int(DamageKind.ZERO_HIT_STATUS_ONLY),
@@ -1259,7 +1270,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(197, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(198, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

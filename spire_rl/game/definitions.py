@@ -188,6 +188,7 @@ class EffectType(IntEnum):
     DRAW_ROTATING_CURSE = 176
     OBTAIN_PENDING_CURSE = 177
     LOSE_ALL_GOLD = 178
+    TAKE_NORMAL_DAMAGE_PER_MAX_HP = 179
 
 
 class Target(IntEnum):
@@ -721,6 +722,10 @@ class Effect:
                 and (self.target != Target.SELF or self.amount <= 0
                      or self.damage_kind != DamageKind.NORMAL)):
             raise ValueError("run damage requires positive normal self damage")
+        if (self.type == EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP
+                and (self.target != Target.SELF or self.amount <= 0
+                     or self.damage_kind != DamageKind.NORMAL)):
+            raise ValueError("scaled run damage requires a positive HP divisor")
         if (self.type == EffectType.REROLL_ENEMY_DIE
                 and (self.amount != 0 or self.target != Target.ENEMY)):
             raise ValueError("enemy die reroll requires zero amount and enemy target")
