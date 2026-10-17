@@ -26,6 +26,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGDollysMirror', True, 7),
     ('BGDu-Vu Doll', True, 7),
     ('BGDuality', True, 8),
+    ('BGEctoplasm', False, None),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
