@@ -35,7 +35,7 @@ from .corrupt_heart import ENEMY as CORRUPT_HEART, VARIANTS as CORRUPT_HEART_VAR
 from .spike_slime_medium import ENEMY as SPIKE_SLIME_MEDIUM, VARIANTS as SPIKE_SLIME_MEDIUM_VARIANTS
 from .acid_slime_medium import ENEMY as ACID_SLIME_MEDIUM, VARIANTS as ACID_SLIME_MEDIUM_VARIANTS
 from .blue_slaver import ENEMY as BLUE_SLAVER, VARIANTS as BLUE_SLAVER_VARIANTS
-from .chosen import ENEMY as CHOSEN
+from .chosen import ENEMY as CHOSEN, VARIANTS as CHOSEN_VARIANTS
 from .exploder import ENEMY as EXPLODER
 from .taskmaster import ENEMY as TASKMASTER, VARIANTS as TASKMASTER_VARIANTS
 from .spheric_guardian import ENEMY as SPHERIC_GUARDIAN
@@ -70,7 +70,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    *BRONZE_ORB_VARIANTS,
                                    *BYRD_VARIANTS, *NEMESIS_VARIANTS,
                                    *BOOK_OF_STABBING_VARIANTS,
-                                   CHOSEN, CULTIST, *CENTURION_VARIANTS, *CHAMP_VARIANTS, *CORRUPT_HEART_VARIANTS, *DARKLING_VARIANTS,
+                                   *CHOSEN_VARIANTS, CULTIST, *CENTURION_VARIANTS, *CHAMP_VARIANTS, *CORRUPT_HEART_VARIANTS, *DARKLING_VARIANTS,
                                    *DECA_VARIANTS,
                                    *DONU_VARIANTS, *THE_COLLECTOR_VARIANTS,
                                    *THE_GUARDIAN_VARIANTS, EXPLODER,
