@@ -23,6 +23,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGCoffee Dripper', False, None),
     ('BGCrackedCore', False, None),
     ('BGDead Branch', True, 9),
+    ('BGDollysMirror', True, 7),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]

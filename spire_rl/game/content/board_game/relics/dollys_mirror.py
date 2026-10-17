@@ -14,4 +14,4 @@ RELIC = RelicDefinition("BGDollysMirror", (
                power=TRIGGER_ANY_DIE_ABILITY,
                min_enemy_roll=1, max_enemy_roll=1),
     )),
-), die_ability_effects=(_WILDCARD,))
+), die_ability_effects=(_WILDCARD,), usable_as_payment=True, price=7)
