@@ -144,3 +144,18 @@ def test_event_can_upgrade_one_chosen_master_deck_card():
     assert any(token.effect_type == EffectType.UPGRADE_MASTER_DECK_CARDS
                and token.resource == Resource.MASTER_DECK_CARDS
                for token in mechanic_tokens(event))
+
+
+def test_event_option_requires_enough_transformable_deck_cards():
+    event = EventDefinition("two cards", (EventOptionDefinition("transform", (
+        Effect(EffectType.TRANSFORM_MASTER_DECK_CARDS, 2, Target.SELF),
+    ), min_transformable_cards=2), EventOptionDefinition("leave")))
+    state = start_event(enter_room(new_run((STRIKE_RED.key,),
+                                           {STRIKE_RED.key: STRIKE_RED},
+                                           player_hp=5), RoomKind.EVENT), event)
+    assert available_event_options(state) == ("leave",)
+    with pytest.raises(ValueError, match="requires more transformable cards"):
+        choose_event_option(state, "transform")
+    assert any(token.kind == 192 and token.resource == Resource.MASTER_DECK_CARDS
+               and token.amount == math.log1p(2)
+               for token in mechanic_tokens(event))
