@@ -12,6 +12,7 @@ from .golden_wing import EVENT as GOLDEN_WING
 from .living_wall import EVENT as LIVING_WALL
 from .purification_shrine import EVENT as PURIFICATION_SHRINE
 from .secret_portal import EVENT as SECRET_PORTAL
+from .sensory_stone import EVENT as SENSORY_STONE
 from .the_library import EVENT as THE_LIBRARY
 from .tomb_red_mask import EVENT as TOMB_RED_MASK
 from .transmogrifier import EVENT as TRANSMOGRIFIER
@@ -21,5 +22,5 @@ from .world_of_goop import EVENT as WORLD_OF_GOOP
 from .woman_in_blue import EVENT as WOMAN_IN_BLUE
 
 EVENTS = {event.key: event for event in (AUGMENTER, BACK_TO_BASICS, BEGGAR, BIG_FISH, CLERIC, DESIGNER, GOLDEN_IDOL, GOLDEN_SHRINE,
-                                        GOLDEN_WING, LIVING_WALL, PURIFICATION_SHRINE, SECRET_PORTAL, THE_LIBRARY, TOMB_RED_MASK, TRANSMOGRIFIER,
+                                        GOLDEN_WING, LIVING_WALL, PURIFICATION_SHRINE, SECRET_PORTAL, SENSORY_STONE, THE_LIBRARY, TOMB_RED_MASK, TRANSMOGRIFIER,
                                         UPGRADE_SHRINE, WINDING_HALLS, WOMAN_IN_BLUE, WORLD_OF_GOOP)}
