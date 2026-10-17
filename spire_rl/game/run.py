@@ -973,6 +973,15 @@ def pay_relic(state: RunState, index: int) -> RunState:
                                   + state.relic_charges[index + 1:]))
 
 
+def _payable_relic_count(state: RunState) -> int:
+    if any(relic.usable_as_payment is None for relic in state.relics):
+        raise NotImplementedError("relic payment eligibility is unmapped")
+    return sum(relic.usable_as_payment
+               and (not relic.payment_requires_charge
+                    or state.relic_charges[index] != 0)
+               for index, relic in enumerate(state.relics))
+
+
 def advance_region(state: RunState, region: RunRegion) -> RunState:
     if state.pending_potion_rewards:
         raise ValueError("resolve potion rewards before advancing")
@@ -1119,6 +1128,8 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                      and len(state.deck) >= option.min_master_deck_cards
                      and transformable >= option.min_transformable_cards
                      and upgradable >= option.min_upgradable_cards
+                     and (not option.min_payable_relics
+                          or _payable_relic_count(state) >= option.min_payable_relics)
                      and (option.revealed_card_slot is None
                           or _revealed_card_is_removable(state, option.revealed_card_slot))
                      and (not option.only_if_no_revealed_cards
@@ -1128,7 +1139,8 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
 def choose_event_option(state: RunState, option_key: str, *,
                         remove_card_indices: tuple[int, ...] | None = None,
                         transform_card_indices: tuple[int, ...] | None = None,
-                        upgrade_card_indices: tuple[int, ...] | None = None) -> RunState:
+                        upgrade_card_indices: tuple[int, ...] | None = None,
+                        pay_relic_index: int | None = None) -> RunState:
     """Resolve one visible option in effect order, consuming this event."""
     if state.active_event is None or state.current_room != RoomKind.EVENT:
         raise ValueError("no active event")
@@ -1153,6 +1165,9 @@ def choose_event_option(state: RunState, option_key: str, *,
             and sum(state.cards[key].upgrade is not None
                     for key in state.deck) < option.min_upgradable_cards):
         raise ValueError("event option requires more upgradable cards")
+    if (option.min_payable_relics
+            and _payable_relic_count(state) < option.min_payable_relics):
+        raise ValueError("event option requires a payable relic")
     if (option.revealed_card_slot is not None
             and not _revealed_card_is_removable(state, option.revealed_card_slot)):
         raise ValueError("event option requires a removable revealed card")
@@ -1162,8 +1177,23 @@ def choose_event_option(state: RunState, option_key: str, *,
     used_removal_choice = False
     used_transform_choice = False
     used_upgrade_choice = False
+    used_payment_choice = False
     for position, effect in enumerate(option.effects):
-        if effect.type == EffectType.REMOVE_REVEALED_MASTER_DECK_CARD:
+        if effect.type == EffectType.EXCHANGE_RELIC_FOR_GOLD:
+            if used_payment_choice:
+                raise NotImplementedError("multiple event relic exchanges")
+            if pay_relic_index is None:
+                raise ValueError("event option requires a relic payment choice")
+            if not 0 <= pay_relic_index < len(result.relics):
+                raise IndexError("relic payment index out of range")
+            paid = pay_relic(result, pay_relic_index)
+            price = result.relics[pay_relic_index].price
+            if price is None:
+                raise NotImplementedError("relic trade price is unmapped")
+            result = _resolve_run_effect(paid, Effect(EffectType.GAIN_GOLD,
+                                                        price, Target.SELF))
+            used_payment_choice = True
+        elif effect.type == EffectType.REMOVE_REVEALED_MASTER_DECK_CARD:
             assert option.revealed_card_slot is not None
             index = state.event_revealed_card_indices[option.revealed_card_slot]
             result = remove_deck_card(result, index)
@@ -1205,6 +1235,8 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option does not transform a deck card")
     if upgrade_card_indices is not None and not used_upgrade_choice:
         raise ValueError("event option does not upgrade a deck card")
+    if pay_relic_index is not None and not used_payment_choice:
+        raise ValueError("event option does not exchange a relic")
     return replace(result, active_event=None, event_resolved=True,
                    event_revealed_card_indices=())
 

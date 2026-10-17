@@ -193,6 +193,7 @@ class EffectType(IntEnum):
     OFFER_COLORLESS_CARD_PACKS = 181
     REMOVE_REVEALED_MASTER_DECK_CARD = 182
     HEAL_TO_MAX_HP = 183
+    EXCHANGE_RELIC_FOR_GOLD = 184
 
 
 class Target(IntEnum):
@@ -744,6 +745,9 @@ class Effect:
         if (self.type == EffectType.HEAL_TO_MAX_HP
                 and (self.target != Target.SELF or self.amount != 0)):
             raise ValueError("full healing requires zero amount and self target")
+        if (self.type == EffectType.EXCHANGE_RELIC_FOR_GOLD
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("relic exchange requires one self relic")
         if (self.type == EffectType.REROLL_ENEMY_DIE
                 and (self.amount != 0 or self.target != Target.ENEMY)):
             raise ValueError("enemy die reroll requires zero amount and enemy target")
@@ -1740,6 +1744,7 @@ class EventOptionDefinition:
     required_relic: RelicDefinition | None = None
     revealed_card_slot: int | None = None
     only_if_no_revealed_cards: bool = False
+    min_payable_relics: int = 0
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
@@ -1757,6 +1762,8 @@ class EventOptionDefinition:
                     and (type(self.revealed_card_slot) is not int
                          or self.revealed_card_slot < 0))
                 or type(self.only_if_no_revealed_cards) is not bool
+                or type(self.min_payable_relics) is not int
+                or self.min_payable_relics < 0
                 or (self.only_if_no_revealed_cards and self.revealed_card_slot is not None)
                 or (self.revealed_card_slot is None) !=
                 (not any(effect.type == EffectType.REMOVE_REVEALED_MASTER_DECK_CARD
