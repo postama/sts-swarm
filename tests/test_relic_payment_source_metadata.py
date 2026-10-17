@@ -78,6 +78,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGMolten Egg 2', True, 8),
     ('BGOmamori', True, 5),
     ('BGSecretPortalRelic', True, 9999),
+    ('BGSsserpentHead', True, 6),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
