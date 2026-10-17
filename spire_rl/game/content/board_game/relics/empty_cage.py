@@ -8,4 +8,4 @@ RELIC = RelicDefinition("BGEmpty Cage", (
     TriggeredEffect(Trigger.EQUIP, 1.0, (
         Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 2, Target.SELF),
     )),
-), consumed_on_equip=True)
+), consumed_on_equip=True, usable_as_payment=False)
