@@ -9,4 +9,4 @@ RELIC = RelicDefinition("BGSundial", (
                min_enemy_roll=2, max_enemy_roll=2),
     )),
 ), die_ability_effects=(Effect(EffectType.GAIN_ENERGY, 2, Target.SELF),),
-    die_two_compatible=True)
+    die_two_compatible=True, usable_as_payment=True, price=8)
