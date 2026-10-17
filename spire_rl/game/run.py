@@ -856,6 +856,7 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                      for key in state.deck)
     return tuple(option.key for option in state.active_event.options
                  if (state.gold >= option.min_gold
+                     and len(state.deck) >= option.min_master_deck_cards
                      and transformable >= option.min_transformable_cards
                      and upgradable >= option.min_upgradable_cards))
 
@@ -873,6 +874,8 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("unknown event option")
     if state.gold < option.min_gold:
         raise ValueError("event option requires more gold")
+    if len(state.deck) < option.min_master_deck_cards:
+        raise ValueError("event option requires more master-deck cards")
     if (option.min_transformable_cards
             and sum(state.cards[key].purgeable
                     and state.cards[key].kind != CardKind.CURSE

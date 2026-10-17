@@ -16,7 +16,7 @@ EVENT = EventDefinition("BGDesigner", (
     EventOptionDefinition("cleanup", (
         Effect(EffectType.LOSE_GOLD, 3, Target.SELF),
         Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 1, Target.SELF),
-    ), min_gold=3),
+    ), min_gold=3, min_master_deck_cards=1),
     EventOptionDefinition("full_service", (
         Effect(EffectType.LOSE_GOLD, 5, Target.SELF),
         Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 1, Target.SELF),

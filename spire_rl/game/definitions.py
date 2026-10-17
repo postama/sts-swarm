@@ -1668,6 +1668,7 @@ class EventOptionDefinition:
     min_gold: int = 0
     min_transformable_cards: int = 0
     min_upgradable_cards: int = 0
+    min_master_deck_cards: int = 0
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
@@ -1676,7 +1677,9 @@ class EventOptionDefinition:
                 or type(self.min_transformable_cards) is not int
                 or self.min_transformable_cards < 0
                 or type(self.min_upgradable_cards) is not int
-                or self.min_upgradable_cards < 0):
+                or self.min_upgradable_cards < 0
+                or type(self.min_master_deck_cards) is not int
+                or self.min_master_deck_cards < 0):
             raise ValueError("event option needs a key and valid effects")
 
 
