@@ -68,6 +68,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGStoneCalendar', True, 7),
     ('BGStrikeDummy', True, 8),
     ('BGSundial', True, 8),
+    ('BGTheAbacus', True, 6),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
