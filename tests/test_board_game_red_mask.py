@@ -4,6 +4,10 @@ from spire_rl.game import (CopyDieAbility, EffectType, EndTurn, Resource, Target
 from spire_rl.game.content.board_game.relics import LOADED_DIE, RED_MASK, RELICS
 
 
+def test_red_mask_source_trade_price_is_seven_gold():
+    assert RED_MASK.price == 7
+
+
 def test_red_mask_applies_weak_on_five_or_six():
     for seed, roll, weak in ((6, 5, 1), (0, 6, 1), (1, 4, 0)):
         state = new_game(seed=seed, deck=(), relics=(RED_MASK,), enemy_attack=3)
