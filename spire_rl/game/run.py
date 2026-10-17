@@ -827,7 +827,8 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
 
 def choose_event_option(state: RunState, option_key: str, *,
                         remove_card_indices: tuple[int, ...] | None = None,
-                        transform_card_indices: tuple[int, ...] | None = None) -> RunState:
+                        transform_card_indices: tuple[int, ...] | None = None,
+                        upgrade_card_indices: tuple[int, ...] | None = None) -> RunState:
     """Resolve one visible option in effect order, consuming this event."""
     if state.active_event is None or state.current_room != RoomKind.EVENT:
         raise ValueError("no active event")
@@ -840,6 +841,7 @@ def choose_event_option(state: RunState, option_key: str, *,
     result = state
     used_removal_choice = False
     used_transform_choice = False
+    used_upgrade_choice = False
     for effect in option.effects:
         if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS:
             if used_removal_choice:
@@ -857,6 +859,13 @@ def choose_event_option(state: RunState, option_key: str, *,
             result = _upgrade_chosen_deck_cards(result, effect.amount, None,
                                                  card_tag=effect.required_card_tag,
                                                  choose_first=True)
+        elif effect.type == EffectType.UPGRADE_MASTER_DECK_CARDS:
+            if used_upgrade_choice:
+                raise NotImplementedError("multiple event upgrade choices")
+            result = _upgrade_chosen_deck_cards(result, effect.amount,
+                                                 upgrade_card_indices,
+                                                 card_kind=effect.required_card_kind)
+            used_upgrade_choice = True
         else:
             result = _resolve_run_effect(result, effect,
                                          reward_source=state.active_event.key)
@@ -864,6 +873,8 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option does not remove a deck card")
     if transform_card_indices is not None and not used_transform_choice:
         raise ValueError("event option does not transform a deck card")
+    if upgrade_card_indices is not None and not used_upgrade_choice:
+        raise ValueError("event option does not upgrade a deck card")
     return replace(result, active_event=None, event_resolved=True)
 
 

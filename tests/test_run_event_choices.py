@@ -128,3 +128,19 @@ def test_event_can_upgrade_first_tagged_master_deck_card():
                and token.card_tag == CardTag.STARTER_STRIKE
                and token.resource == Resource.MASTER_DECK_CARDS
                for token in mechanic_tokens(event))
+
+
+def test_event_can_upgrade_one_chosen_master_deck_card():
+    event = EventDefinition("chosen upgrade", (EventOptionDefinition("upgrade", (
+        Effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 1, Target.SELF),
+    )),))
+    state = start_event(enter_room(new_run((STRIKE_RED.key, STRIKE_RED.key),
+                                           {STRIKE_RED.key: STRIKE_RED},
+                                           player_hp=5), RoomKind.EVENT), event)
+    with pytest.raises(ValueError, match="choose the required number"):
+        choose_event_option(state, "upgrade")
+    upgraded = choose_event_option(state, "upgrade", upgrade_card_indices=(1,))
+    assert upgraded.deck == (STRIKE_RED.key, STRIKE_RED.upgrade.key)
+    assert any(token.effect_type == EffectType.UPGRADE_MASTER_DECK_CARDS
+               and token.resource == Resource.MASTER_DECK_CARDS
+               for token in mechanic_tokens(event))
