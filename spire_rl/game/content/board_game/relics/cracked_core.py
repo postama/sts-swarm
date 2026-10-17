@@ -7,4 +7,5 @@ RELIC = RelicDefinition(
     "BGCrackedCore",
     (TriggeredEffect(Trigger.PRE_BATTLE, 1.0,
                      (Effect(EffectType.CHANNEL_ORB, 1, Target.SELF, orb=LIGHTNING),)),),
+    usable_as_payment=False,
 )
