@@ -14,4 +14,5 @@ RELIC = RelicDefinition(
     usable_as_payment=True,
     payment_requires_charge=True,
     consumed_when_charges_deplete=True,
+    price=7,
 )
