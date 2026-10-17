@@ -55,6 +55,7 @@ from .spheric_guardian import ENCOUNTER as SPHERIC_GUARDIAN
 from .snake_plant import ENCOUNTER as SNAKE_PLANT
 from .snecko import ENCOUNTER as SNECKO
 from .book_of_stabbing import ENCOUNTER as BOOK_OF_STABBING
+from .gremlin_leader import ENCOUNTER as GREMLIN_LEADER
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -77,4 +78,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                SNEAKY_GREMLIN_TEAM, ANGRY_GREMLIN_TEAM, BLUE_SLAVER,
                RED_SLAVER, LOOTER, LAGAVULIN, GREMLIN_NOB,
                SPHERIC_GUARDIAN, SNAKE_PLANT, SNECKO,
-               BOOK_OF_STABBING)}
+               BOOK_OF_STABBING, GREMLIN_LEADER)}
