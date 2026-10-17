@@ -46,6 +46,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGMercury Hourglass', True, 6),
     ('BoardGame:BGMiracles', False, None),
     ('BGMummified Hand', True, 10),
+    ('BGMutagenicStrength', True, 6),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
