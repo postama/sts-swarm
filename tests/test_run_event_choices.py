@@ -9,7 +9,7 @@ from spire_rl.game import (Effect, EffectType, EventDefinition,
                            EventOptionDefinition, Resource, RoomKind, Target,
                            available_event_options, choose_event_option,
                            enter_room, new_run, start_event)
-from spire_rl.game.content.board_game.cards import STRIKE_RED
+from spire_rl.game.content.board_game.cards import ANGER, STRIKE_RED
 
 
 EVENT = EventDefinition("test event", (
@@ -91,3 +91,23 @@ def test_paid_event_choice_requires_gold_and_exposes_cost_to_encoder():
     assert any(token.effect_type == EffectType.LOSE_GOLD
                and token.resource == Resource.PLAYER_GOLD
                and token.amount == math.log1p(2) for token in tokens)
+
+
+def test_event_transform_uses_shared_physical_reward_deck():
+    event = EventDefinition("transform", (EventOptionDefinition("transform", (
+        Effect(EffectType.TRANSFORM_MASTER_DECK_CARDS, 1, Target.SELF),
+    )),))
+    state = start_event(enter_room(new_run((STRIKE_RED.key,),
+                                           {STRIKE_RED.key: STRIKE_RED},
+                                           player_hp=5,
+                                           normal_reward_deck=(ANGER.key,),
+                                           reward_card_catalog={ANGER.key: ANGER}),
+                                   RoomKind.EVENT), event)
+    transformed = choose_event_option(state, "transform")
+    assert transformed.deck == (ANGER.key,)
+    assert STRIKE_RED.key not in transformed.deck
+    assert transformed.event_resolved
+    assert state.deck == (STRIKE_RED.key,)
+    assert any(token.effect_type == EffectType.TRANSFORM_MASTER_DECK_CARDS
+               and token.resource == Resource.MASTER_DECK_CARDS
+               for token in mechanic_tokens(event))
