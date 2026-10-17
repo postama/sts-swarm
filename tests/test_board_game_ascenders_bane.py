@@ -1,4 +1,8 @@
-from spire_rl.game import EndTurn, PlayCard, legal_actions, new_game, step
+import pytest
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (EndTurn, PlayCard, Resource, legal_actions,
+                           new_game, new_run, remove_deck_card, step)
 from spire_rl.game.content.board_game.cards import ASCENDERS_BANE, BERSERK, CARDS
 
 
@@ -12,3 +16,12 @@ def test_ascenders_bane_ends_in_exhaust_and_triggers_berserk():
     after = step(berserk, EndTurn())
     assert (after.enemy_hp, after.exhaust_pile) == (9, [ASCENDERS_BANE.key])
     assert ASCENDERS_BANE.key not in after.hand + after.draw_pile + after.discard_pile
+
+
+def test_ascenders_bane_is_not_purgeable_or_transformable():
+    state = new_run((ASCENDERS_BANE.key,),
+                    {ASCENDERS_BANE.key: ASCENDERS_BANE}, player_hp=10)
+    with pytest.raises(ValueError, match="cannot be removed"):
+        remove_deck_card(state, 0)
+    assert any(token.kind == 153 and token.resource == Resource.MASTER_DECK_CARDS
+               for token in mechanic_tokens(ASCENDERS_BANE))
