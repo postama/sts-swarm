@@ -367,6 +367,7 @@ class Resource(IntEnum):
     PLAYER_WEAK = 60
     CURSE_REWARD_CARDS = 61
     COLORLESS_REWARD_CARDS = 62
+    RELIC_TRADE_VALUE = 63
 
 
 class BoardGameClass(IntEnum):
@@ -1491,8 +1492,11 @@ class RelicDefinition:
     run_active_effects: tuple[Effect, ...] = ()
     consumed_on_run_activation: bool = False
     active_window_power: PowerDefinition | None = None
+    price: int | None = None
 
     def __post_init__(self) -> None:
+        if self.price is not None and (type(self.price) is not int or self.price <= 0):
+            raise ValueError("relic price must be positive")
         if self.active_window_power is not None and not self.active_effects:
             raise ValueError("relic activation window needs active effects")
         if self.consumed_on_run_activation and not self.run_active_effects:
