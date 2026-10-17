@@ -1,5 +1,8 @@
+import pytest
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, Resource, Trigger, new_game, step
+from spire_rl.game import (EffectType, EndTurn, Resource, Trigger, new_game,
+                           new_run, pay_relic, step)
 from spire_rl.game.content.board_game.relics import MARK_OF_PAIN, RELICS
 
 
@@ -26,3 +29,11 @@ def test_mark_of_pain_is_registered_and_encodes_both_resources():
                and token.resource == Resource.ENERGY for token in tokens)
     assert any(token.effect_type == EffectType.SET_MAX_HP
                and token.resource == Resource.PLAYER_MAX_HP for token in tokens)
+
+
+def test_mark_of_pain_cannot_be_given_as_event_payment():
+    run = new_run((), {}, player_hp=10, relics=(MARK_OF_PAIN,))
+    with pytest.raises(ValueError, match="cannot be used as payment"):
+        pay_relic(run, 0)
+    assert any(t.kind == 147 and t.resource == Resource.OWNED_RELICS
+               for t in mechanic_tokens(MARK_OF_PAIN))
