@@ -25,6 +25,7 @@ from .three_byrds import ENCOUNTER as THREE_BYRDS
 from .shelled_parasite import ENCOUNTER as SHELLED_PARASITE
 from .a7_shelled_parasite_and_fungi_beast import ENCOUNTER as A7_SHELLED_PARASITE_AND_FUNGI_BEAST
 from .exploder_and_friends import ENCOUNTER as EXPLODER_AND_FRIENDS
+from .repulsor_and_friends import ENCOUNTER as REPULSOR_AND_FRIENDS
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -38,4 +39,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                ANOTHER_LOOTER_HARD, CHOSEN_AND_CULTIST, CHOSEN_AND_BYRD,
                THREE_BYRDS, SHELLED_PARASITE,
                A7_SHELLED_PARASITE_AND_FUNGI_BEAST,
-               EXPLODER_AND_FRIENDS)}
+               EXPLODER_AND_FRIENDS, REPULSOR_AND_FRIENDS)}
