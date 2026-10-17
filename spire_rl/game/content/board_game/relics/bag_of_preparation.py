@@ -9,4 +9,5 @@ RELIC = RelicDefinition(
         (Effect(EffectType.DRAW_CARDS, 2, Target.SELF),),
     ),),
     usable_as_payment=True,
+    price=7,
 )
