@@ -59,6 +59,7 @@ from .gremlin_leader import ENCOUNTER as GREMLIN_LEADER
 from .taskmaster import ENCOUNTER as TASKMASTER
 from .automaton import ENCOUNTER as AUTOMATON
 from .collector import ENCOUNTER as COLLECTOR
+from .champ import ENCOUNTER as CHAMP
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -82,4 +83,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                RED_SLAVER, LOOTER, LAGAVULIN, GREMLIN_NOB,
                SPHERIC_GUARDIAN, SNAKE_PLANT, SNECKO,
                BOOK_OF_STABBING, GREMLIN_LEADER, TASKMASTER, AUTOMATON,
-               COLLECTOR)}
+               COLLECTOR, CHAMP)}
