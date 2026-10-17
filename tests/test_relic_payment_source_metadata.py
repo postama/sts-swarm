@@ -1,0 +1,31 @@
+"""Pinned relic tiers and getPrice values drive event payment and model input."""
+
+import math
+
+import pytest
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import Resource, new_run, pay_relic
+from spire_rl.game.content.board_game.relics import RELICS
+
+
+@pytest.mark.parametrize(("key", "payable", "price"), (
+    ("BGAkabeko", True, 6),
+))
+def test_source_relic_payment_metadata(key, payable, price):
+    relic = RELICS[key]
+    assert relic.usable_as_payment is payable
+    assert relic.price == price
+    state = new_run((), {}, player_hp=10, relics=(relic,))
+    if payable:
+        assert pay_relic(state, 0).relics == ()
+    else:
+        with pytest.raises(ValueError, match="cannot be used as payment"):
+            pay_relic(state, 0)
+    price_tokens = [token for token in mechanic_tokens(relic)
+                    if token.resource == Resource.RELIC_TRADE_VALUE]
+    if price is None:
+        assert not price_tokens
+    else:
+        assert len(price_tokens) == 1
+        assert price_tokens[0].amount == pytest.approx(math.log1p(price))
