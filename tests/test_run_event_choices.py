@@ -5,7 +5,7 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (Effect, EffectType, EventDefinition,
+from spire_rl.game import (CardTag, Effect, EffectType, EventDefinition,
                            EventOptionDefinition, Resource, RoomKind, Target,
                            available_event_options, choose_event_option,
                            enter_room, new_run, start_event)
@@ -109,5 +109,22 @@ def test_event_transform_uses_shared_physical_reward_deck():
     assert transformed.event_resolved
     assert state.deck == (STRIKE_RED.key,)
     assert any(token.effect_type == EffectType.TRANSFORM_MASTER_DECK_CARDS
+               and token.resource == Resource.MASTER_DECK_CARDS
+               for token in mechanic_tokens(event))
+
+
+def test_event_can_upgrade_first_tagged_master_deck_card():
+    event = EventDefinition("upgrade", (EventOptionDefinition("upgrade", (
+        Effect(EffectType.UPGRADE_FIRST_MASTER_DECK_CARD, 1, Target.SELF,
+               required_card_tag=CardTag.STARTER_STRIKE),
+    )),))
+    state = start_event(enter_room(new_run((STRIKE_RED.key, STRIKE_RED.key),
+                                           {STRIKE_RED.key: STRIKE_RED},
+                                           player_hp=5), RoomKind.EVENT), event)
+    upgraded = choose_event_option(state, "upgrade")
+    assert upgraded.deck == (STRIKE_RED.upgrade.key, STRIKE_RED.key)
+    assert state.deck == (STRIKE_RED.key, STRIKE_RED.key)
+    assert any(token.effect_type == EffectType.UPGRADE_FIRST_MASTER_DECK_CARD
+               and token.card_tag == CardTag.STARTER_STRIKE
                and token.resource == Resource.MASTER_DECK_CARDS
                for token in mechanic_tokens(event))

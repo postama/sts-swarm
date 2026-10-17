@@ -853,6 +853,10 @@ def choose_event_option(state: RunState, option_key: str, *,
             result = _transform_chosen_deck_cards(result, effect.amount,
                                                    transform_card_indices)
             used_transform_choice = True
+        elif effect.type == EffectType.UPGRADE_FIRST_MASTER_DECK_CARD:
+            result = _upgrade_chosen_deck_cards(result, effect.amount, None,
+                                                 card_tag=effect.required_card_tag,
+                                                 choose_first=True)
         else:
             result = _resolve_run_effect(result, effect,
                                          reward_source=state.active_event.key)
