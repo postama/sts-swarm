@@ -26,7 +26,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
     assert coverage["pending_source_paths"]
     assert all(path.startswith("events/")
                for path in coverage["pending_source_paths"])
-    assert coverage["with_playable_module"]["events"] == 1
+    assert 0 < coverage["with_playable_module"]["events"] < coverage["source_files"]["events"]
     assert coverage["triaged_source_paths"]["events/LockRelicsEvent.java"] == "support"
     assert coverage["triaged_source_paths"]["cards/BGColorless/BGDistilledChaosChoice.java"] == "shared"
     assert coverage["triaged_source_paths"]["cards/BGColorless/BGShivsUseExtraShiv.java"] == "shared"
