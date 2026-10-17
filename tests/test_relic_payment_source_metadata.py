@@ -37,6 +37,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGHappy Flower', True, 6),
     ('BGHolyWater', False, None),
     ('BGHornCleat', True, 6),
+    ('BGIce Cream', True, 7),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
