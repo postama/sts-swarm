@@ -10,4 +10,5 @@ RELIC = RelicDefinition(
         (Effect(EffectType.APPLY_POWER, 1, Target.SELF,
                 power=METALLICIZE_2),),
     ),),
+    usable_as_payment=False,
 )
