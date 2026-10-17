@@ -46,6 +46,7 @@ from .cultist import ENCOUNTER as CULTIST
 from .large_slime import ENCOUNTER as LARGE_SLIME
 from .sneaky_gremlin_team import ENCOUNTER as SNEAKY_GREMLIN_TEAM
 from .angry_gremlin_team import ENCOUNTER as ANGRY_GREMLIN_TEAM
+from .blue_slaver import ENCOUNTER as BLUE_SLAVER
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -65,4 +66,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                WRITHING_MASS, THREE_DARKLINGS, GIANT_HEAD, NEMESIS,
                REPTOMANCER, TIME_EATER, AWAKENED_ONE, THE_HEART,
                JAW_WORM_EASY, JAW_WORM_MEDIUM, CULTIST, LARGE_SLIME,
-               SNEAKY_GREMLIN_TEAM, ANGRY_GREMLIN_TEAM)}
+               SNEAKY_GREMLIN_TEAM, ANGRY_GREMLIN_TEAM, BLUE_SLAVER)}
