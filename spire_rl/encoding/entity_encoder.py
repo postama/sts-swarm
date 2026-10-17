@@ -250,6 +250,23 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.HAND_CARDS_EXHAUSTED)
                                    if effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                                       EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED)
+                                   else int(Resource.PLAYER_BLOCK)
+                                   if effect.type == EffectType.GAIN_BLOCK
+                                   and effect.target in (Target.SELF, Target.PLAYER,
+                                                         Target.ANY_PLAYER)
+                                   else int(Resource.ENEMY_BLOCK)
+                                   if effect.type == EffectType.GAIN_BLOCK
+                                   and effect.target in (Target.ENEMY, Target.ALL_ENEMIES,
+                                                         Target.SUMMONER)
+                                   else int(Resource.ENEMY_HP)
+                                   if effect.type == EffectType.DEAL_DAMAGE
+                                   and effect.target in (Target.ENEMY, Target.ALL_ENEMIES,
+                                                         Target.OTHER_ENEMY, Target.ENEMY_ROW,
+                                                         Target.OTHER_ENEMIES)
+                                   else int(Resource.PLAYER_HP)
+                                   if effect.type == EffectType.DEAL_DAMAGE
+                                   and effect.target in (Target.SELF, Target.PLAYER,
+                                                         Target.ANY_PLAYER)
                                    else 0),
                          damage_kind=(int(effect.damage_kind)
                                      if effect.type in (EffectType.DEAL_DAMAGE,

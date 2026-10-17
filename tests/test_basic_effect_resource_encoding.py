@@ -1,0 +1,32 @@
+"""Plain damage and Block share typed resources across content kinds."""
+
+import math
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (CardDefinition, Effect, EffectType, RelicDefinition,
+                           Resource, Target, Trigger, TriggeredEffect)
+
+
+BLOCK = Effect(EffectType.GAIN_BLOCK, 3, Target.SELF)
+DAMAGE = Effect(EffectType.DEAL_DAMAGE, 4, Target.ENEMY)
+
+
+def test_plain_block_resource_and_magnitude_match_card_and_relic():
+    card = CardDefinition("block card", 1, (BLOCK,))
+    relic = RelicDefinition("block relic", (
+        TriggeredEffect(Trigger.COMBAT_START, 1.0, (BLOCK,)),
+    ))
+    for entity in (card, relic):
+        assert any(token.effect_type == EffectType.GAIN_BLOCK
+                   and token.resource == Resource.PLAYER_BLOCK
+                   and token.amount == math.log1p(3)
+                   for token in mechanic_tokens(entity))
+
+
+def test_plain_damage_targets_enemy_hp_and_keeps_normal_damage_kind():
+    card = CardDefinition("damage card", 1, (DAMAGE,))
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.resource == Resource.ENEMY_HP
+               and token.damage_kind == DAMAGE.damage_kind
+               and token.amount == math.log1p(4)
+               for token in mechanic_tokens(card))
