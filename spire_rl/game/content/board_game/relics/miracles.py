@@ -10,4 +10,5 @@ RELIC = RelicDefinition(
     stored_resource=Resource.MIRACLES,
     resource_capacity=5,
     resource_action_effects=(Effect(EffectType.GAIN_ENERGY, 1, Target.SELF),),
+    usable_as_payment=False,
 )

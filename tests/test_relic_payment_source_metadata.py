@@ -44,6 +44,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BoardGame:BGTheDieRelic', False, None),
     ('BGMeat on the Bone', True, 8),
     ('BGMercury Hourglass', True, 6),
+    ('BoardGame:BGMiracles', False, None),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
