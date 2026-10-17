@@ -49,3 +49,27 @@ def test_variant_options_and_probabilities_are_encoded_without_names():
 def test_variant_pool_placeholder_must_be_one_of_its_source_options():
     with pytest.raises(ValueError, match="invalid encounter"):
         EncounterDefinition("wrong", (SECOND,), (0,), variant_pools=(POOL,))
+
+
+def test_two_slots_in_one_pool_draw_distinct_variants_and_encode_dependency():
+    shared = EncounterDefinition("shared", (FIRST, FIRST), (0, 0),
+                                 EncounterRewardDefinition("shared reward"),
+                                 (POOL, POOL))
+    run = new_run((), {}, player_hp=10, monster_seed=23)
+    combat = begin_combat(run, shared)
+    assert {member.definition.key for member in combat.enemy_members} == {
+        FIRST.key, SECOND.key}
+    assert combat.monster_variant_pools[POOL.key] == ()
+    markers = [token for token in mechanic_tokens(shared) if token.kind == 188]
+    assert len(markers) == 2
+    assert {token.pool_group for token in markers} == {1}
+    assert {token.pool_draws for token in markers} == {math.log1p(2)}
+
+    separate = EncounterDefinition(
+        "separate", (FIRST, FIRST), (0, 0),
+        EncounterRewardDefinition("separate reward"),
+        (POOL, EnemyVariantPoolDefinition("other pool", POOL.variants)))
+    separate_markers = [token for token in mechanic_tokens(separate)
+                        if token.kind == 188]
+    assert [token.pool_group for token in separate_markers] == [1, 2]
+    assert {token.pool_draws for token in separate_markers} == {math.log1p(1)}
