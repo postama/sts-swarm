@@ -214,6 +214,9 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         return replace(state, relic_deck=deck,
                        pending_relic_rewards=tuple(drawn),
                        pending_relic_reward_source=reward_source)
+    if effect.type == EffectType.GAIN_SPECIFIC_RELIC:
+        assert effect.relic is not None
+        return equip_relic(state, effect.relic)
     if effect.type == EffectType.OFFER_RARE_CARD_CHOICE:
         if state.pending_rare_card_options:
             raise ValueError("rare card choice is already pending")

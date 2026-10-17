@@ -83,7 +83,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.OWNED_POTIONS)
                                    if effect.type == EffectType.GAIN_RANDOM_POTIONS
                                    else int(Resource.OWNED_RELICS)
-                                   if effect.type == EffectType.GAIN_RANDOM_RELIC_REWARDS
+                                   if effect.type in (EffectType.GAIN_RANDOM_RELIC_REWARDS,
+                                                      EffectType.GAIN_SPECIFIC_RELIC)
                                    else int(Resource.MAP_PATHS)
                                    if effect.type in (EffectType.IGNORE_MAP_PATHS,
                                                       EffectType.TELEPORT_TO_HIGHER_MAP_ROOM)
@@ -730,6 +731,9 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     if effect.card is not None:
         tokens.append(MechanicToken(12))
         tokens.extend(_card_tokens(effect.card, include_generated=False))
+    if effect.relic is not None:
+        tokens.append(MechanicToken(194, resource=int(Resource.OWNED_RELICS)))
+        tokens.extend(mechanic_tokens(effect.relic))
     if effect.enemy is not None:
         if effect.max_living_summons is not None:
             tokens.append(MechanicToken(167, resource=int(Resource.LIVING_ENEMIES),
@@ -1205,7 +1209,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(194, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(195, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

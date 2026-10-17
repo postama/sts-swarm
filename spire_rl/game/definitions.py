@@ -176,6 +176,7 @@ class EffectType(IntEnum):
     LOSE_ENERGY = 164
     LOSE_GOLD = 165
     UPGRADE_RANDOM_MASTER_DECK_CARDS = 166
+    GAIN_SPECIFIC_RELIC = 167
 
 
 class Target(IntEnum):
@@ -456,6 +457,7 @@ class Effect:
     requires_enemy_attacking: bool = False
     required_living_enemy_index: int | None = None
     zero_hit_attack_status: bool = False
+    relic: RelicDefinition | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -541,6 +543,14 @@ class Effect:
         if (self.type == EffectType.GAIN_RANDOM_RELIC_REWARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random relic rewards require a positive self-targeted count")
+        if (self.type == EffectType.GAIN_SPECIFIC_RELIC
+                and (self.amount != 1 or self.target != Target.SELF
+                     or self.relic is None)):
+            raise ValueError("specific relic gain requires one self-targeted relic")
+        if ((self.type != EffectType.GAIN_SPECIFIC_RELIC and self.relic is not None)
+                or (self.relic is not None
+                    and not isinstance(self.relic, RelicDefinition))):
+            raise ValueError("relic is allowed only for a specific relic gain")
         if (self.type == EffectType.IGNORE_MAP_PATHS
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("path override requires one self-targeted effect")
