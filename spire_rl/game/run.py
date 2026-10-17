@@ -60,6 +60,7 @@ class RunState:
     monster_rng_state: int = 0
     active_event: EventDefinition | None = None
     event_resolved: bool = False
+    event_rng_state: int = 0
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -86,7 +87,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             normal_reward_seed: int = 0,
             normal_reward_deck: tuple[str, ...] | None = None,
             reward_card_catalog: dict[str, CardDefinition] | None = None,
-            monster_seed: int = 0) -> RunState:
+            monster_seed: int = 0,
+            event_seed: int = 0) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
     from .content.board_game.relics import RELICS
@@ -166,7 +168,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     rare_reward_deck=tuple(rare_reward_deck),
                     normal_reward_deck=tuple(normal_reward_deck),
                     reward_card_catalog=reward_card_catalog.copy(),
-                    monster_rng_state=RNG(monster_seed).state)
+                    monster_rng_state=RNG(monster_seed).state,
+                    event_rng_state=RNG(event_seed).state)
 
 
 def _resolve_run_effect(state: RunState, effect: Effect, *,
@@ -236,6 +239,8 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
     if effect.type == EffectType.OFFER_MASTER_DECK_CARD_UPGRADE:
         return replace(state, pending_upgrade_rewards=state.pending_upgrade_rewards
                        + effect.amount)
+    if effect.type == EffectType.UPGRADE_RANDOM_MASTER_DECK_CARDS:
+        return _upgrade_random_deck_cards(state, effect.amount)
     raise NotImplementedError(f"unsupported run effect: {effect.type.name}")
 
 
@@ -603,6 +608,19 @@ def _upgrade_chosen_deck_cards(state: RunState, count: int,
         cards[upgraded.key] = upgraded
         deck[index] = upgraded.key
     return replace(state, cards=cards, deck=tuple(deck))
+
+
+def _upgrade_random_deck_cards(state: RunState, count: int) -> RunState:
+    """Choose physical upgradable copies with an explicit run RNG draw."""
+    rng = RNG(state.event_rng_state)
+    rng.random()  # Source seeds a local shuffle with one draw from miscRng.
+    shuffle_rng = RNG(rng.state)
+    eligible = [index for index, key in enumerate(state.deck)
+                if state.cards[key].upgrade is not None]
+    shuffle_rng.shuffle(eligible)
+    result = _upgrade_chosen_deck_cards(state, count,
+                                        tuple(eligible[:count]))
+    return replace(result, event_rng_state=rng.state)
 
 
 def activate_run_relic(state: RunState, relic_index: int, *,

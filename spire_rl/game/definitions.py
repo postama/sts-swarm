@@ -175,6 +175,7 @@ class EffectType(IntEnum):
     RESOLVE_FACING_EFFECTS = 163
     LOSE_ENERGY = 164
     LOSE_GOLD = 165
+    UPGRADE_RANDOM_MASTER_DECK_CARDS = 166
 
 
 class Target(IntEnum):
@@ -576,6 +577,9 @@ class Effect:
         if (self.type == EffectType.UPGRADE_MASTER_DECK_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("master-deck upgrade needs a positive count and self target")
+        if (self.type == EffectType.UPGRADE_RANDOM_MASTER_DECK_CARDS
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("random master-deck upgrade needs a positive count and self target")
         if (self.type == EffectType.UPGRADE_FIRST_MASTER_DECK_CARD
                 and (self.amount != 1 or self.target != Target.SELF
                      or self.required_card_tag is None)):

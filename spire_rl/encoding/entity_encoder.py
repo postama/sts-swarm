@@ -124,6 +124,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.REMOVE_MASTER_DECK_CARDS,
                                                       EffectType.TRANSFORM_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_MASTER_DECK_CARDS,
+                                                      EffectType.UPGRADE_RANDOM_MASTER_DECK_CARDS,
                                                       EffectType.OFFER_MASTER_DECK_CARD_UPGRADE,
                                                       EffectType.UPGRADE_FIRST_MASTER_DECK_CARD,
                                                       EffectType.GAIN_RANDOM_CURSES)
