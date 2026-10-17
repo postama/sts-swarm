@@ -18,6 +18,7 @@ from .jaw_worms_hard import ENCOUNTER as JAW_WORMS_HARD
 from .centurion_a import ENCOUNTER as CENTURION_A
 from .centurion_b import ENCOUNTER as CENTURION_B
 from .looter_hard import ENCOUNTER as LOOTER_HARD
+from .another_looter_hard import ENCOUNTER as ANOTHER_LOOTER_HARD
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -27,4 +28,5 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                FUNGI_BEASTS, THREE_SENTRIES,
                A7_SPHERIC_GUARDIAN_AND_SENTRY,
                A7_LOOTER_AND_ACID_SLIME, A7_JAW_WORM_AND_SPIKE_SLIME,
-               JAW_WORMS_HARD, CENTURION_A, CENTURION_B, LOOTER_HARD)}
+               JAW_WORMS_HARD, CENTURION_A, CENTURION_B, LOOTER_HARD,
+               ANOTHER_LOOTER_HARD)}
