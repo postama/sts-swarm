@@ -8,4 +8,4 @@ RELIC = RelicDefinition("BGOddly Smooth Stone", (
         Effect(EffectType.GAIN_BLOCK, 2, Target.SELF,
                min_enemy_roll=4, max_enemy_roll=4),
     )),
-), die_ability_effects=(Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),))
+), die_ability_effects=(Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),), usable_as_payment=True, price=7)
