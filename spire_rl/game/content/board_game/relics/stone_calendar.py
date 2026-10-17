@@ -12,4 +12,4 @@ RELIC = RelicDefinition("BGStoneCalendar", (
         Effect(EffectType.DEAL_DAMAGE, 4, Target.ENEMY,
                min_enemy_roll=4, max_enemy_roll=4, damage_kind=DamageKind.THORNS),
     )),
-), die_ability_effects=(_DAMAGE,))
+), die_ability_effects=(_DAMAGE,), usable_as_payment=True, price=7)
