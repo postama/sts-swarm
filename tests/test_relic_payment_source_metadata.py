@@ -34,6 +34,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGGoldenEye', True, 7),
     ('BGGolden Idol', True, 4),
     ('BGGremlin Horn', True, 8),
+    ('BGHappy Flower', True, 6),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
