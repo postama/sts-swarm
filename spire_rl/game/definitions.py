@@ -184,6 +184,7 @@ class EffectType(IntEnum):
     TAKE_NORMAL_DAMAGE = 172
     GAIN_RANDOM_RELIC = 173
     GAIN_ROTATING_CURSES = 174
+    REMOVE_FIRST_TAGGED_CARD = 175
 
 
 class Target(IntEnum):
@@ -597,6 +598,10 @@ class Effect:
         if (self.type == EffectType.REMOVE_ALL_MASTER_DECK_CURSES
                 and (self.amount != 0 or self.target != Target.SELF)):
             raise ValueError("Curse cleanse requires zero amount and self target")
+        if (self.type == EffectType.REMOVE_FIRST_TAGGED_CARD
+                and (self.amount != 1 or self.target != Target.SELF
+                     or not isinstance(self.required_card_tag, CardTag))):
+            raise ValueError("first tagged removal requires one self-targeted card tag")
         if (self.type == EffectType.TRANSFORM_MASTER_DECK_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("master-deck transform needs a positive count and self target")
@@ -1107,8 +1112,9 @@ class Effect:
             raise ValueError("Strike bonus requires damage to enemies")
         tagged_bonus = self.type in (EffectType.GAIN_CARD_DAMAGE_BONUS,
                                      EffectType.GAIN_CARD_BLOCK_BONUS)
-        tagged_upgrade = self.type == EffectType.UPGRADE_FIRST_MASTER_DECK_CARD
-        if (tagged_bonus or tagged_upgrade) != (self.required_card_tag is not None):
+        tagged_deck_effect = self.type in (EffectType.UPGRADE_FIRST_MASTER_DECK_CARD,
+                                           EffectType.REMOVE_FIRST_TAGGED_CARD)
+        if (tagged_bonus or tagged_deck_effect) != (self.required_card_tag is not None):
             raise ValueError("tagged card effect requires a card tag")
         if tagged_bonus and self.target != Target.SELF:
             raise ValueError("card bonus must target self")

@@ -128,6 +128,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type in (EffectType.OFFER_MASTER_DECK_CARD_REMOVAL,
                                                       EffectType.REMOVE_MASTER_DECK_CARDS,
                                                       EffectType.REMOVE_ALL_MASTER_DECK_CURSES,
+                                                      EffectType.REMOVE_FIRST_TAGGED_CARD,
                                                       EffectType.TRANSFORM_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_RANDOM_MASTER_DECK_CARDS,

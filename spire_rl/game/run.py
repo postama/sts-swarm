@@ -269,6 +269,14 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
             if card.kind == CardKind.CURSE and card.purgeable:
                 result = remove_deck_card(result, index)
         return result
+    if effect.type == EffectType.REMOVE_FIRST_TAGGED_CARD:
+        tagged = tuple(index for index, key in enumerate(state.deck)
+                       if effect.required_card_tag in state.cards[key].tags)
+        unupgraded = next((index for index in tagged
+                           if state.cards[state.deck[index]].upgrade is not None), None)
+        if unupgraded is not None:
+            return remove_deck_card(state, unupgraded)
+        return remove_deck_card(state, tagged[0]) if tagged else state
     if effect.type == EffectType.OFFER_RARE_CARD_CHOICE:
         if state.pending_rare_card_options:
             raise ValueError("rare card choice is already pending")
