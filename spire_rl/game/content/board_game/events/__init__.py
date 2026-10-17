@@ -7,6 +7,7 @@ from .augmenter import EVENT as AUGMENTER
 from .cleric import EVENT as CLERIC
 from .designer import EVENT as DESIGNER
 from .golden_shrine import EVENT as GOLDEN_SHRINE
+from .golden_idol import EVENT as GOLDEN_IDOL
 from .golden_wing import EVENT as GOLDEN_WING
 from .living_wall import EVENT as LIVING_WALL
 from .purification_shrine import EVENT as PURIFICATION_SHRINE
@@ -18,6 +19,6 @@ from .upgrade_shrine import EVENT as UPGRADE_SHRINE
 from .winding_halls import EVENT as WINDING_HALLS
 from .world_of_goop import EVENT as WORLD_OF_GOOP
 
-EVENTS = {event.key: event for event in (AUGMENTER, BACK_TO_BASICS, BEGGAR, BIG_FISH, CLERIC, DESIGNER, GOLDEN_SHRINE,
+EVENTS = {event.key: event for event in (AUGMENTER, BACK_TO_BASICS, BEGGAR, BIG_FISH, CLERIC, DESIGNER, GOLDEN_IDOL, GOLDEN_SHRINE,
                                         GOLDEN_WING, LIVING_WALL, PURIFICATION_SHRINE, SECRET_PORTAL, THE_LIBRARY, TOMB_RED_MASK, TRANSMOGRIFIER,
                                         UPGRADE_SHRINE, WINDING_HALLS, WORLD_OF_GOOP)}
