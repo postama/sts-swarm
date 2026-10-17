@@ -12,4 +12,4 @@ RELIC = RelicDefinition("BGAstrolabe", (
     TriggeredEffect(Trigger.EQUIP, 1.0, (
         Effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 3, Target.SELF),
     )),
-), consumed_on_equip=True)
+), consumed_on_equip=True, usable_as_payment=False)

@@ -11,6 +11,7 @@ from spire_rl.game.content.board_game.relics import RELICS
 
 @pytest.mark.parametrize(("key", "payable", "price"), (
     ("BGAkabeko", True, 6),
+    ("BGAstrolabe", False, None),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
