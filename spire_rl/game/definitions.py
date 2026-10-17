@@ -185,6 +185,8 @@ class EffectType(IntEnum):
     GAIN_RANDOM_RELIC = 173
     GAIN_ROTATING_CURSES = 174
     REMOVE_FIRST_TAGGED_CARD = 175
+    DRAW_ROTATING_CURSE = 176
+    OBTAIN_PENDING_CURSE = 177
 
 
 class Target(IntEnum):
@@ -357,6 +359,7 @@ class Resource(IntEnum):
     ENEMY_VULNERABLE = 58
     ENEMY_ROW = 59
     PLAYER_WEAK = 60
+    CURSE_REWARD_CARDS = 61
 
 
 class BoardGameClass(IntEnum):
@@ -551,6 +554,10 @@ class Effect:
         if (self.type == EffectType.GAIN_ROTATING_CURSES
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("rotating Curse gain requires a positive self-targeted count")
+        if (self.type in (EffectType.DRAW_ROTATING_CURSE,
+                          EffectType.OBTAIN_PENDING_CURSE)
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("pending Curse steps require one self-targeted card")
         if (self.type == EffectType.GAIN_RANDOM_RELIC_REWARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random relic rewards require a positive self-targeted count")

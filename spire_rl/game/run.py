@@ -65,6 +65,7 @@ class RunState:
     player_block: int = 0
     pending_event_relic_key: str | None = None
     pending_event_relic_followup: tuple[Effect, ...] = ()
+    pending_drawn_curse_key: str | None = None
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -226,6 +227,21 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
             assert result.curse_catalog is not None
             result = obtain_card(result, result.curse_catalog[key])
         return result
+    if effect.type == EffectType.DRAW_ROTATING_CURSE:
+        if state.pending_drawn_curse_key is not None:
+            raise ValueError("resolve drawn Curse before drawing another")
+        if not state.curse_deck:
+            raise ValueError("curse deck is empty")
+        key = state.curse_deck[0]
+        return replace(state, curse_deck=state.curse_deck[1:] + (key,),
+                       pending_drawn_curse_key=key)
+    if effect.type == EffectType.OBTAIN_PENDING_CURSE:
+        key = state.pending_drawn_curse_key
+        if key is None:
+            raise ValueError("no drawn Curse is pending")
+        assert state.curse_catalog is not None
+        return obtain_card(replace(state, pending_drawn_curse_key=None),
+                           state.curse_catalog[key])
     if effect.type == EffectType.GAIN_RANDOM_NORMAL_CARDS:
         result = state
         for _ in range(effect.amount):
@@ -510,6 +526,14 @@ def claim_event_relic(state: RunState, *,
     return result
 
 
+def claim_pending_curse(state: RunState) -> RunState:
+    """Obtain a revealed Curse once preceding event rewards are resolved."""
+    if state.pending_event_relic_key is not None:
+        raise ValueError("resolve event relic before obtaining drawn Curse")
+    return _resolve_run_effect(
+        state, Effect(EffectType.OBTAIN_PENDING_CURSE, 1, Target.SELF))
+
+
 def skip_relic_reward(state: RunState, reward_index: int) -> RunState:
     if not 0 <= reward_index < len(state.pending_relic_rewards):
         raise IndexError("relic reward index out of range")
@@ -743,6 +767,7 @@ def activate_run_relic(state: RunState, relic_index: int, *,
         raise IndexError("relic index out of range")
     if (state.pending_potions or state.pending_potion_rewards
             or state.pending_relic_rewards or state.pending_event_relic_key is not None
+            or state.pending_drawn_curse_key is not None
             or state.pending_normal_card_packs
             or state.pending_event_card_options
             or state.pending_gold_rewards or state.pending_upgrade_rewards):
@@ -864,6 +889,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve relic rewards before advancing")
     if state.pending_event_relic_key is not None:
         raise ValueError("resolve event relic before advancing")
+    if state.pending_drawn_curse_key is not None:
+        raise ValueError("resolve drawn Curse before advancing")
     if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before advancing")
     if state.pending_normal_card_packs:
@@ -927,6 +954,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve relic rewards before entering another room")
     if state.pending_event_relic_key is not None:
         raise ValueError("resolve event relic before entering another room")
+    if state.pending_drawn_curse_key is not None:
+        raise ValueError("resolve drawn Curse before entering another room")
     if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before entering another room")
     if state.pending_normal_card_packs:
@@ -1110,6 +1139,8 @@ def begin_combat(state: RunState,
         raise ValueError("resolve relic rewards before starting combat")
     if state.pending_event_relic_key is not None:
         raise ValueError("resolve event relic before starting combat")
+    if state.pending_drawn_curse_key is not None:
+        raise ValueError("resolve drawn Curse before starting combat")
     if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before starting combat")
     if state.pending_normal_card_packs:
