@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
-from .definitions import (BoardGameClass, CardDefinition, CardKind, CardTag, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition,
+from .definitions import (BoardGameClass, CardDefinition, CardKind, CardTag, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunRegion,
                           Target, Trigger)
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
@@ -58,6 +58,8 @@ class RunState:
     pending_upgrade_rewards: int = 0
     monster_variant_pools: dict[str, tuple[int, ...]] = field(default_factory=dict)
     monster_rng_state: int = 0
+    active_event: EventDefinition | None = None
+    event_resolved: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -786,7 +788,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve remaining rewards before entering another room")
     if not isinstance(kind, RoomKind):
         raise ValueError("unknown room kind")
-    result = replace(state, current_room=kind, campfire_action_used=False)
+    result = replace(state, current_room=kind, campfire_action_used=False,
+                     active_event=None, event_resolved=False)
     if kind != RoomKind.EVENT:
         return result
     for relic in state.relics:
@@ -799,6 +802,30 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
                 for effect in triggered.effects:
                     result = _resolve_run_effect(result, effect)
     return result
+
+
+def start_event(state: RunState, event: EventDefinition) -> RunState:
+    """Reveal an event in the current event room."""
+    if state.current_room != RoomKind.EVENT or state.active_event is not None or state.event_resolved:
+        raise ValueError("event requires an unresolved event room")
+    if not isinstance(event, EventDefinition):
+        raise ValueError("invalid event definition")
+    return replace(state, active_event=event)
+
+
+def choose_event_option(state: RunState, option_key: str) -> RunState:
+    """Resolve one visible option in effect order, consuming this event."""
+    if state.active_event is None or state.current_room != RoomKind.EVENT:
+        raise ValueError("no active event")
+    option = next((option for option in state.active_event.options
+                   if option.key == option_key), None)
+    if option is None:
+        raise ValueError("unknown event option")
+    result = state
+    for effect in option.effects:
+        result = _resolve_run_effect(result, effect,
+                                     reward_source=state.active_event.key)
+    return replace(result, active_event=None, event_resolved=True)
 
 
 def rest_at_campfire(state: RunState, *,

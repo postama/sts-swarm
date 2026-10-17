@@ -1638,6 +1638,34 @@ class EncounterRewardDefinition:
 
 
 @dataclass(frozen=True, slots=True)
+class EventOptionDefinition:
+    """One selectable outcome in a run event."""
+
+    key: str
+    effects: tuple[Effect, ...] = ()
+
+    def __post_init__(self) -> None:
+        if (not self.key or any(not isinstance(effect, Effect)
+                                for effect in self.effects)):
+            raise ValueError("event option needs a key and valid effects")
+
+
+@dataclass(frozen=True, slots=True)
+class EventDefinition:
+    """A run event with its visible, ordered choices."""
+
+    key: str
+    options: tuple[EventOptionDefinition, ...]
+
+    def __post_init__(self) -> None:
+        if (not self.key or not self.options
+                or any(not isinstance(option, EventOptionDefinition)
+                       for option in self.options)
+                or len({option.key for option in self.options}) != len(self.options)):
+            raise ValueError("event needs distinct, valid options")
+
+
+@dataclass(frozen=True, slots=True)
 class EnemyVariantPoolDefinition:
     """Encounter variants drawn without replacement until the pool refills."""
 
