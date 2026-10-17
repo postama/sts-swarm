@@ -8,8 +8,10 @@ relics, enemies, potions, powers, and orbs have separate registries. Upgraded ca
 are registered under their own keys ending in `+`.
 
 Named enemy groups live in `encounters/`; they combine individual enemy
-definitions, row positions, and the encounter reward table. The group catalog
-is still being built from the pinned mod's registrations.
+definitions, row positions, and the encounter reward table. All 64 gameplay
+groups registered by the pinned mod have playable definitions. Its remaining
+`BoardGame:TestEnemy` registration is a diagnostic use of the video game's Jaw
+Worm and is tracked separately in `source_triage.json`.
 
 The other imported localization records are reference assets, not playable
 definitions. Many omit costs, HP, timing, targeting, and stateful behavior;
@@ -22,7 +24,7 @@ card, relic, potion, monster, power, and orb directories, plus its 65
 `uv run python -m scripts.catalog_coverage` from the repository root to see which
 source files have a cited module in the playable registry; add `--missing` to
 list pending files and encounter keys. `source_triage.json` records conservative classifications
-for support, disabled, and shared-mechanic files. Use `--all-unmapped` to see
+for support, disabled, and shared-mechanic files and diagnostic encounters. Use `--all-unmapped` to see
 the raw inventory gaps. Active helpers and uncertain files remain pending.
 A cited or triaged file is an accounting entry, not proof that every gameplay
 interaction is implemented. Review source and behavioral tests before calling
