@@ -9,4 +9,4 @@ RELIC = RelicDefinition("BGVajra", (
                min_enemy_roll=2, max_enemy_roll=2),
     )),
 ), die_ability_effects=(Effect(EffectType.GAIN_TEMP_STRENGTH, 1, Target.SELF),),
-    die_two_compatible=True)
+    die_two_compatible=True, usable_as_payment=True, price=7)
