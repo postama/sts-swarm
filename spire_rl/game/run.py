@@ -203,6 +203,23 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         for key in drawn:
             result = obtain_card(result, result.curse_catalog[key])
         return result
+    if effect.type == EffectType.GAIN_RANDOM_NORMAL_CARDS:
+        result = state
+        for _ in range(effect.amount):
+            drawn, normal_deck, rare_deck = draw_normal_offer(
+                result.normal_reward_deck, result.rare_reward_deck, 1)
+            key = drawn[0]
+            assert result.reward_card_catalog is not None
+            if key not in result.reward_card_catalog:
+                raise NotImplementedError(f"normal reward has no playable definition: {key}")
+            result = obtain_card(result, result.reward_card_catalog[key])
+            if key in normal_deck:
+                normal_deck = remove_normal_reward_copy(normal_deck, key)
+            if key in rare_deck:
+                rare_deck = remove_rare_reward_copy(rare_deck, key)
+            result = replace(result, normal_reward_deck=normal_deck,
+                             rare_reward_deck=rare_deck)
+        return result
     if effect.type == EffectType.GAIN_RANDOM_RELIC_REWARDS:
         if reward_source is None or state.pending_relic_rewards:
             raise ValueError("relic reward draw requires a fresh source")
