@@ -21,4 +21,4 @@ RELIC = RelicDefinition("BGSnecko Eye", (
                min_enemy_roll=5, max_enemy_roll=6),
     )),
 ), die_ability_options=(_DRAW, _ENERGY, _DAZED),
-    die_two_ability_effects=_DRAW, die_two_compatible=True)
+    die_two_ability_effects=_DRAW, die_two_compatible=True, usable_as_payment=False, price=8)
