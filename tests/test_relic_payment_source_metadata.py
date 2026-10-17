@@ -48,6 +48,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGMummified Hand', True, 10),
     ('BGMutagenicStrength', True, 6),
     ('BGNecronomicon', True, 9),
+    ("BGNilry's Codex", True, 7),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]

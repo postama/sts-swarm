@@ -15,4 +15,4 @@ RELIC = RelicDefinition("BGNilry's Codex", (
                min_enemy_roll=4, max_enemy_roll=4),
     )),
 ), die_ability_effects=(Effect(EffectType.DRAW_CARDS, 1, Target.SELF),),
-    die_two_compatible=True)
+    die_two_compatible=True, usable_as_payment=True, price=7)
