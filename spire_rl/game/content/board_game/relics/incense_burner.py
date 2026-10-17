@@ -12,4 +12,4 @@ RELIC = RelicDefinition("BGIncense Burner", (
     )),
 ), die_ability_effects=(
     Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=INVINCIBLE_PLAYER),
-))
+), usable_as_payment=True, price=11)
