@@ -42,6 +42,7 @@ from .awakened_one import ENCOUNTER as AWAKENED_ONE
 from .the_heart import ENCOUNTER as THE_HEART
 from .jaw_worm_easy import ENCOUNTER as JAW_WORM_EASY
 from .jaw_worm_medium import ENCOUNTER as JAW_WORM_MEDIUM
+from .cultist import ENCOUNTER as CULTIST
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -60,4 +61,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                ORB_WALKER_V23, ORB_WALKER_V32, TRANSIENT, MAW,
                WRITHING_MASS, THREE_DARKLINGS, GIANT_HEAD, NEMESIS,
                REPTOMANCER, TIME_EATER, AWAKENED_ONE, THE_HEART,
-               JAW_WORM_EASY, JAW_WORM_MEDIUM)}
+               JAW_WORM_EASY, JAW_WORM_MEDIUM, CULTIST)}
