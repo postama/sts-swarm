@@ -11,4 +11,4 @@ RELIC = RelicDefinition("BGNecronomicon", (
         Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=DOUBLE_ATTACK,
                min_enemy_roll=1, max_enemy_roll=1),
     )),
-), die_ability_effects=(_REPLAY,))
+), die_ability_effects=(_REPLAY,), usable_as_payment=True, price=9)
