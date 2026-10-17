@@ -190,6 +190,7 @@ class EffectType(IntEnum):
     LOSE_ALL_GOLD = 178
     TAKE_NORMAL_DAMAGE_PER_MAX_HP = 179
     PAY_RELIC = 180
+    OFFER_COLORLESS_CARD_PACKS = 181
 
 
 class Target(IntEnum):
@@ -363,6 +364,7 @@ class Resource(IntEnum):
     ENEMY_ROW = 59
     PLAYER_WEAK = 60
     CURSE_REWARD_CARDS = 61
+    COLORLESS_REWARD_CARDS = 62
 
 
 class BoardGameClass(IntEnum):
@@ -730,6 +732,9 @@ class Effect:
         if (self.type == EffectType.PAY_RELIC
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("relic payment requires one self relic")
+        if (self.type == EffectType.OFFER_COLORLESS_CARD_PACKS
+                and (self.target != Target.SELF or self.amount <= 0)):
+            raise ValueError("colorless rewards require a positive pack count")
         if (self.type == EffectType.REROLL_ENEMY_DIE
                 and (self.amount != 0 or self.target != Target.ENEMY)):
             raise ValueError("enemy die reroll requires zero amount and enemy target")

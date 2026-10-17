@@ -96,6 +96,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.OFFER_COURIER_PURCHASE
                                    else int(Resource.RARE_REWARD_CARDS)
                                    if effect.type == EffectType.OFFER_RARE_CARD_CHOICE
+                                   else int(Resource.COLORLESS_REWARD_CARDS)
+                                   if effect.type == EffectType.OFFER_COLORLESS_CARD_PACKS
                                    else int(Resource.NORMAL_REWARD_CARDS)
                                    if effect.type in (EffectType.OFFER_NORMAL_CARD_PACKS,
                                                       EffectType.OFFER_NORMAL_CARD_CHOICE,

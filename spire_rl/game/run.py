@@ -15,6 +15,9 @@ from .rare_reward_deck import (draw_rare_offer, remove_rare_reward_copy,
                                shuffled_rare_reward_deck)
 from .normal_reward_deck import (draw_normal_offer, remove_normal_reward_copy,
                                  shuffled_normal_reward_deck)
+from .colorless_reward_deck import (draw_colorless_offer,
+                                    remove_colorless_reward_copy,
+                                    shuffled_colorless_reward_deck)
 from .run_map import RunMap
 from .state import GameState
 from .rng import RNG
@@ -55,6 +58,9 @@ class RunState:
     pending_normal_card_packs: int = 0
     pending_normal_card_options: tuple[str, ...] = ()
     pending_event_card_options: tuple[str, ...] = ()
+    colorless_reward_deck: tuple[str, ...] = ()
+    pending_colorless_card_packs: int = 0
+    pending_colorless_card_options: tuple[str, ...] = ()
     pending_gold_rewards: tuple[int, ...] = ()
     pending_upgrade_rewards: int = 0
     monster_variant_pools: dict[str, tuple[int, ...]] = field(default_factory=dict)
@@ -91,6 +97,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             rare_reward_deck: tuple[str, ...] | None = None,
             normal_reward_seed: int = 0,
             normal_reward_deck: tuple[str, ...] | None = None,
+            colorless_reward_seed: int = 0,
+            colorless_reward_deck: tuple[str, ...] | None = None,
             reward_card_catalog: dict[str, CardDefinition] | None = None,
             monster_seed: int = 0,
             event_seed: int = 0,
@@ -136,12 +144,16 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
     if normal_reward_deck is None:
         normal_reward_deck = (shuffled_normal_reward_deck(character, normal_reward_seed)
                               if character is not None else ())
+    if colorless_reward_deck is None:
+        colorless_reward_deck = shuffled_colorless_reward_deck(colorless_reward_seed)
     if reward_card_catalog is None:
         reward_card_catalog = BOARD_GAME_CARDS
     if any(not isinstance(key, str) or not key for key in rare_reward_deck):
         raise ValueError("rare reward deck must contain card keys")
     if any(not isinstance(key, str) or not key for key in normal_reward_deck):
         raise ValueError("normal reward deck must contain card keys")
+    if any(not isinstance(key, str) or not key for key in colorless_reward_deck):
+        raise ValueError("colorless reward deck must contain card keys")
     if any(key not in curse_catalog or curse_catalog[key].kind != CardKind.CURSE
            for key in curse_deck):
         raise ValueError("curse deck needs defined Curse cards")
@@ -174,6 +186,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     character=character,
                     rare_reward_deck=tuple(rare_reward_deck),
                     normal_reward_deck=tuple(normal_reward_deck),
+                    colorless_reward_deck=tuple(colorless_reward_deck),
                     reward_card_catalog=reward_card_catalog.copy(),
                     monster_rng_state=RNG(monster_seed).state,
                     event_rng_state=RNG(event_seed).state,
@@ -310,12 +323,20 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
                        pending_rare_card_options=options)
     if effect.type == EffectType.OFFER_NORMAL_CARD_PACKS:
         if (state.pending_normal_card_packs or state.pending_normal_card_options
-                or state.pending_event_card_options):
+                or state.pending_event_card_options or state.pending_colorless_card_packs
+                or state.pending_colorless_card_options):
             raise ValueError("normal card packs are already pending")
         return replace(state, pending_normal_card_packs=effect.amount)
+    if effect.type == EffectType.OFFER_COLORLESS_CARD_PACKS:
+        if (state.pending_colorless_card_packs or state.pending_colorless_card_options
+                or state.pending_normal_card_packs or state.pending_normal_card_options
+                or state.pending_event_card_options):
+            raise ValueError("card reward packs are already pending")
+        return replace(state, pending_colorless_card_packs=effect.amount)
     if effect.type == EffectType.OFFER_NORMAL_CARD_CHOICE:
         if (state.pending_event_card_options or state.pending_normal_card_packs
-                or state.pending_normal_card_options):
+                or state.pending_normal_card_options or state.pending_colorless_card_packs
+                or state.pending_colorless_card_options):
             raise ValueError("normal card choice is already pending")
         drawn, deck, rare_deck = draw_normal_offer(
             state.normal_reward_deck, state.rare_reward_deck, effect.amount)
@@ -599,6 +620,37 @@ def open_normal_card_pack(state: RunState) -> RunState:
                    pending_normal_card_options=options)
 
 
+def open_colorless_card_pack(state: RunState) -> RunState:
+    """Reveal the next three rotating colorless reward cards."""
+    if state.pending_colorless_card_packs <= 0 or state.pending_colorless_card_options:
+        raise ValueError("no unopened colorless card pack")
+    options, deck = draw_colorless_offer(state.colorless_reward_deck)
+    return replace(state, colorless_reward_deck=deck,
+                   pending_colorless_card_options=options)
+
+
+def claim_colorless_card_choice(state: RunState, option_index: int) -> RunState:
+    if not 0 <= option_index < len(state.pending_colorless_card_options):
+        raise IndexError("colorless card option index out of range")
+    key = state.pending_colorless_card_options[option_index]
+    assert state.reward_card_catalog is not None
+    if key not in state.reward_card_catalog:
+        raise NotImplementedError(f"colorless reward has no playable definition: {key}")
+    result = obtain_card(state, state.reward_card_catalog[key])
+    return replace(result,
+                   colorless_reward_deck=remove_colorless_reward_copy(
+                       result.colorless_reward_deck, key),
+                   pending_colorless_card_options=(),
+                   pending_colorless_card_packs=result.pending_colorless_card_packs - 1)
+
+
+def skip_colorless_card_pack(state: RunState) -> RunState:
+    if not state.pending_colorless_card_options:
+        raise ValueError("no colorless card choice to skip")
+    return replace(state, pending_colorless_card_options=(),
+                   pending_colorless_card_packs=state.pending_colorless_card_packs - 1)
+
+
 def claim_normal_card_choice(state: RunState, option_index: int) -> RunState:
     """Claim one preview; acquiring removes up to two physical copies."""
     if not 0 <= option_index < len(state.pending_normal_card_options):
@@ -801,6 +853,8 @@ def activate_run_relic(state: RunState, relic_index: int, *,
             or state.pending_relic_rewards or state.pending_event_relic_key is not None
             or state.pending_drawn_curse_key is not None
             or state.pending_normal_card_packs
+            or state.pending_colorless_card_packs
+            or state.pending_colorless_card_options
             or state.pending_event_card_options
             or state.pending_gold_rewards or state.pending_upgrade_rewards):
         raise ValueError("resolve pending rewards before activating a relic")
@@ -841,6 +895,8 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
         raise ValueError("resolve rare card choice before equipping another relic")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before equipping another relic")
+    if state.pending_colorless_card_packs or state.pending_colorless_card_options:
+        raise ValueError("resolve colorless card packs before equipping another relic")
     if state.pending_event_relic_key is not None:
         raise ValueError("resolve event relic before equipping another relic")
     if state.pending_event_card_options:
@@ -927,6 +983,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve rare card choice before advancing")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before advancing")
+    if state.pending_colorless_card_packs or state.pending_colorless_card_options:
+        raise ValueError("resolve colorless card packs before advancing")
     if state.pending_event_card_options:
         raise ValueError("resolve event card choice before advancing")
     if state.pending_gold_rewards or state.pending_upgrade_rewards:
@@ -992,6 +1050,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve rare card choice before entering another room")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before entering another room")
+    if state.pending_colorless_card_packs or state.pending_colorless_card_options:
+        raise ValueError("resolve colorless card packs before entering another room")
     if state.pending_event_card_options:
         raise ValueError("resolve event card choice before entering another room")
     if state.pending_gold_rewards or state.pending_upgrade_rewards:
@@ -1184,6 +1244,8 @@ def begin_combat(state: RunState,
         raise ValueError("resolve rare card choice before starting combat")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before starting combat")
+    if state.pending_colorless_card_packs or state.pending_colorless_card_options:
+        raise ValueError("resolve colorless card packs before starting combat")
     if state.pending_event_card_options:
         raise ValueError("resolve event card choice before starting combat")
     if state.pending_gold_rewards or state.pending_upgrade_rewards:
