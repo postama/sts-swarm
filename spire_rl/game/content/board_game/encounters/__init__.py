@@ -35,6 +35,7 @@ from .maw import ENCOUNTER as MAW
 from .writhing_mass import ENCOUNTER as WRITHING_MASS
 from .three_darklings import ENCOUNTER as THREE_DARKLINGS
 from .giant_head import ENCOUNTER as GIANT_HEAD
+from .nemesis import ENCOUNTER as NEMESIS
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -51,4 +52,4 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                EXPLODER_AND_FRIENDS, REPULSOR_AND_FRIENDS,
                A7_EXPLODER_AND_FRIENDS, A7_REPULSOR_AND_FRIENDS,
                ORB_WALKER_V23, ORB_WALKER_V32, TRANSIENT, MAW,
-               WRITHING_MASS, THREE_DARKLINGS, GIANT_HEAD)}
+               WRITHING_MASS, THREE_DARKLINGS, GIANT_HEAD, NEMESIS)}
