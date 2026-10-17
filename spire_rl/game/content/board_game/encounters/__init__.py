@@ -6,8 +6,10 @@ from .three_cultists import ENCOUNTER as THREE_CULTISTS
 from .easy_small_slimes import ENCOUNTER as EASY_SMALL_SLIMES
 from .two_louse import ENCOUNTER as TWO_LOUSE
 from .cultist_and_louse import ENCOUNTER as CULTIST_AND_LOUSE
+from .cultist_and_spike_slime import ENCOUNTER as CULTIST_AND_SPIKE_SLIME
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
               (SHIELD_AND_SPEAR, DONU_AND_DECA, THREE_CULTISTS,
-               EASY_SMALL_SLIMES, TWO_LOUSE, CULTIST_AND_LOUSE)}
+               EASY_SMALL_SLIMES, TWO_LOUSE, CULTIST_AND_LOUSE,
+               CULTIST_AND_SPIKE_SLIME)}
