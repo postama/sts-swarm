@@ -32,7 +32,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
 def test_registered_encounters_are_a_separate_coverage_gap():
     coverage = report()
     assert coverage["registered_encounters"] == 65
-    assert coverage["playable_encounters"] == 58
+    assert coverage["playable_encounters"] == 59
     assert "BoardGame:Shield and Spear" not in coverage["pending_encounter_keys"]
     assert "BoardGame:Donu and Deca" not in coverage["pending_encounter_keys"]
     assert "BoardGame:3 Cultists" not in coverage["pending_encounter_keys"]
@@ -91,3 +91,4 @@ def test_registered_encounters_are_a_separate_coverage_gap():
     assert "BoardGame:Gremlin Leader" not in coverage["pending_encounter_keys"]
     assert "BoardGame:Taskmaster" not in coverage["pending_encounter_keys"]
     assert "BoardGame:Automaton" not in coverage["pending_encounter_keys"]
+    assert "BoardGame:Collector" not in coverage["pending_encounter_keys"]
