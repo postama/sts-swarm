@@ -29,6 +29,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGEctoplasm', False, None),
     ('BGEmpty Cage', False, None),
     ('BGFrozenCore', False, None),
+    ('BGFusion Hammer', False, None),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
