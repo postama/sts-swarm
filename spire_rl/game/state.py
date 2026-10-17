@@ -253,6 +253,8 @@ class GameState:
 
     encounter_reward_key: str | None = None
     encounter_reward: EncounterRewardDefinition | None = None
+    monster_variant_pools: dict[str, tuple[int, ...]] = field(default_factory=dict)
+    monster_rng_state: int = 0
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -503,4 +505,6 @@ class GameState:
             self.enemy_forced_move_index,
             self.encounter_reward_key,
             self.encounter_reward,
+            self.monster_variant_pools.copy(),
+            self.monster_rng_state,
         )

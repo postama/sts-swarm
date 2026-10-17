@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from .definitions import (BoardGameClass, CardDefinition, CardKind, CardTag, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunRegion,
@@ -17,6 +17,7 @@ from .normal_reward_deck import (draw_normal_offer, remove_normal_reward_copy,
                                  shuffled_normal_reward_deck)
 from .run_map import RunMap
 from .state import GameState
+from .rng import RNG
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +56,8 @@ class RunState:
     pending_normal_card_options: tuple[str, ...] = ()
     pending_gold_rewards: tuple[int, ...] = ()
     pending_upgrade_rewards: int = 0
+    monster_variant_pools: dict[str, tuple[int, ...]] = field(default_factory=dict)
+    monster_rng_state: int = 0
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -80,7 +83,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             rare_reward_deck: tuple[str, ...] | None = None,
             normal_reward_seed: int = 0,
             normal_reward_deck: tuple[str, ...] | None = None,
-            reward_card_catalog: dict[str, CardDefinition] | None = None) -> RunState:
+            reward_card_catalog: dict[str, CardDefinition] | None = None,
+            monster_seed: int = 0) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
     from .content.board_game.relics import RELICS
@@ -159,7 +163,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     character=character,
                     rare_reward_deck=tuple(rare_reward_deck),
                     normal_reward_deck=tuple(normal_reward_deck),
-                    reward_card_catalog=reward_card_catalog.copy())
+                    reward_card_catalog=reward_card_catalog.copy(),
+                    monster_rng_state=RNG(monster_seed).state)
 
 
 def _resolve_run_effect(state: RunState, effect: Effect, *,
@@ -888,6 +893,21 @@ def begin_combat(state: RunState,
     if (encounter_key is not None and encounter_key not in ENCOUNTER_REWARDS
             and defined_reward is None):
         raise ValueError(f"unknown encounter reward key: {encounter_key}")
+    monster_pools = state.monster_variant_pools.copy()
+    monster_rng = RNG(state.monster_rng_state)
+    if isinstance(enemy, EncounterDefinition) and enemy.variant_pools:
+        selected = []
+        for baseline, pool in zip(enemy.enemies, enemy.variant_pools):
+            if pool is None:
+                selected.append(baseline)
+                continue
+            remaining = list(monster_pools.get(pool.key, ()))
+            if not remaining:
+                remaining = list(range(len(pool.variants)))
+                monster_rng.shuffle(remaining)
+            selected.append(pool.variants[remaining.pop(0)])
+            monster_pools[pool.key] = tuple(remaining)
+        enemy_members = tuple(selected)
     combat = new_game(seed=seed, deck=state.deck, cards=state.cards,
                     relics=state.relics, player_hp=state.player_hp,
                     player_max_hp=state.player_max_hp, player_gold=state.gold,
@@ -903,6 +923,8 @@ def begin_combat(state: RunState,
                                    if reward_key in ENCOUNTER_REWARDS
                                    or defined_reward is not None else None)
     combat.encounter_reward = defined_reward
+    combat.monster_variant_pools = monster_pools
+    combat.monster_rng_state = monster_rng.state
     return combat
 
 
@@ -929,6 +951,8 @@ def finish_combat(state: RunState, combat: GameState, *,
                      potion_deck=combat.potion_deck,
                      relic_deck=combat.relic_deck,
                      relics=state.relics + combat.purchased_relics,
+                     monster_variant_pools=combat.monster_variant_pools.copy(),
+                     monster_rng_state=combat.monster_rng_state,
                      relic_charges=(state.relic_charges
                                     + tuple(relic.initial_charges
                                             for relic in combat.purchased_relics)))

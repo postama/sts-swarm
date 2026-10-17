@@ -852,10 +852,19 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=8),
                   MechanicToken(187, resource=int(Resource.LIVING_ENEMIES),
                                 amount=math.log1p(len(entity.enemies)))]
-        for enemy, row in zip(entity.enemies, entity.rows):
+        pools = entity.variant_pools or (None,) * len(entity.enemies)
+        for enemy, row, pool in zip(entity.enemies, entity.rows, pools):
             tokens.append(MechanicToken(186, resource=int(Resource.ENEMY_ROW),
                                         amount=math.log1p(row)))
-            tokens.extend(mechanic_tokens(enemy))
+            if pool is None:
+                tokens.extend(mechanic_tokens(enemy))
+            else:
+                probability = 1.0 / len(pool.variants)
+                tokens.append(MechanicToken(188, resource=int(Resource.LIVING_ENEMIES),
+                                            amount=math.log1p(len(pool.variants))))
+                for variant in pool.variants:
+                    tokens.append(MechanicToken(189, probability=probability))
+                    tokens.extend(mechanic_tokens(variant))
         if entity.reward is not None:
             tokens.extend(mechanic_tokens(entity.reward))
         return tuple(tokens)
@@ -1165,7 +1174,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(188, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(190, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(9, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

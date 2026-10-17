@@ -1638,6 +1638,20 @@ class EncounterRewardDefinition:
 
 
 @dataclass(frozen=True, slots=True)
+class EnemyVariantPoolDefinition:
+    """Encounter variants drawn without replacement until the pool refills."""
+
+    key: str
+    variants: tuple[EnemyDefinition, ...]
+
+    def __post_init__(self) -> None:
+        if (not self.key or not self.variants
+                or any(not isinstance(enemy, EnemyDefinition)
+                       for enemy in self.variants)):
+            raise ValueError("invalid enemy variant pool")
+
+
+@dataclass(frozen=True, slots=True)
 class EncounterDefinition:
     """A named combat group with member positions and its run reward."""
 
@@ -1645,6 +1659,7 @@ class EncounterDefinition:
     enemies: tuple[EnemyDefinition, ...]
     rows: tuple[int, ...]
     reward: EncounterRewardDefinition | None = None
+    variant_pools: tuple[EnemyVariantPoolDefinition | None, ...] = ()
 
     def __post_init__(self) -> None:
         if (not self.key or not self.enemies
@@ -1653,7 +1668,13 @@ class EncounterDefinition:
                 or len(self.rows) != len(self.enemies)
                 or any(type(row) is not int or row < 0 for row in self.rows)
                 or (self.reward is not None
-                    and not isinstance(self.reward, EncounterRewardDefinition))):
+                    and not isinstance(self.reward, EncounterRewardDefinition))
+                or (self.variant_pools and
+                    (len(self.variant_pools) != len(self.enemies)
+                     or any(pool is not None and
+                            (not isinstance(pool, EnemyVariantPoolDefinition)
+                             or pool.variants[0] != enemy)
+                            for enemy, pool in zip(self.enemies, self.variant_pools))))):
             raise ValueError("invalid encounter definition")
 
 
