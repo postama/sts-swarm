@@ -63,6 +63,7 @@ from .champ import ENCOUNTER as CHAMP
 from .spire_growth import ENCOUNTER as SPIRE_GROWTH
 from .hexaghost import ENCOUNTER as HEXAGHOST
 from .slime_boss import ENCOUNTER as SLIME_BOSS
+from .the_guardian import ENCOUNTER as THE_GUARDIAN
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -86,4 +87,5 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                RED_SLAVER, LOOTER, LAGAVULIN, GREMLIN_NOB,
                SPHERIC_GUARDIAN, SNAKE_PLANT, SNECKO,
                BOOK_OF_STABBING, GREMLIN_LEADER, TASKMASTER, AUTOMATON,
-               COLLECTOR, CHAMP, SPIRE_GROWTH, HEXAGHOST, SLIME_BOSS)}
+               COLLECTOR, CHAMP, SPIRE_GROWTH, HEXAGHOST, SLIME_BOSS,
+               THE_GUARDIAN)}
