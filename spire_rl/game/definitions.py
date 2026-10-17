@@ -177,6 +177,7 @@ class EffectType(IntEnum):
     LOSE_GOLD = 165
     UPGRADE_RANDOM_MASTER_DECK_CARDS = 166
     GAIN_SPECIFIC_RELIC = 167
+    REMOVE_ALL_MASTER_DECK_CURSES = 168
 
 
 class Target(IntEnum):
@@ -575,6 +576,9 @@ class Effect:
         if (self.type == EffectType.REMOVE_MASTER_DECK_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("master-deck removal needs a positive count and self target")
+        if (self.type == EffectType.REMOVE_ALL_MASTER_DECK_CURSES
+                and (self.amount != 0 or self.target != Target.SELF)):
+            raise ValueError("Curse cleanse requires zero amount and self target")
         if (self.type == EffectType.TRANSFORM_MASTER_DECK_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("master-deck transform needs a positive count and self target")

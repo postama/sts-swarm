@@ -217,6 +217,13 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
     if effect.type == EffectType.GAIN_SPECIFIC_RELIC:
         assert effect.relic is not None
         return equip_relic(state, effect.relic)
+    if effect.type == EffectType.REMOVE_ALL_MASTER_DECK_CURSES:
+        result = state
+        for index in range(len(state.deck) - 1, -1, -1):
+            card = result.cards[result.deck[index]]
+            if card.kind == CardKind.CURSE and card.purgeable:
+                result = remove_deck_card(result, index)
+        return result
     if effect.type == EffectType.OFFER_RARE_CARD_CHOICE:
         if state.pending_rare_card_options:
             raise ValueError("rare card choice is already pending")

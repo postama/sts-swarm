@@ -123,6 +123,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.MASTER_DECK_CARDS)
                                    if effect.type in (EffectType.OFFER_MASTER_DECK_CARD_REMOVAL,
                                                       EffectType.REMOVE_MASTER_DECK_CARDS,
+                                                      EffectType.REMOVE_ALL_MASTER_DECK_CURSES,
                                                       EffectType.TRANSFORM_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_RANDOM_MASTER_DECK_CARDS,
@@ -265,7 +266,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                   if effect.type == EffectType.GAIN_RITUAL else 0),
                          card_tag=int(effect.required_card_tag or 0),
                          card_kind=(int(CardKind.CURSE)
-                                    if effect.type == EffectType.GAIN_RANDOM_CURSES
+                                    if effect.type in (EffectType.GAIN_RANDOM_CURSES,
+                                                       EffectType.REMOVE_ALL_MASTER_DECK_CURSES)
                                     else int(effect.required_card_kind)
                                     if effect.required_card_kind is not None
                                     else int(CardKind.SKILL)
