@@ -6,11 +6,11 @@ fixed two slots. Their types come from BGExordium.pickTwoGremlins.
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
                              ScriptedEnemyMove, Target)
-from .angry_gremlin import _TEAM_OPTIONS
+from .angry_gremlin import TEAM_OPTIONS
 
 
 _RALLY = Effect(EffectType.SUMMON_ENEMY, 2, Target.SELF,
-                enemy_options=_TEAM_OPTIONS, summon_slot_group="leader_gremlins")
+                enemy_options=TEAM_OPTIONS, summon_slot_group="leader_gremlins")
 
 
 def make_gremlin_leader(ascension: int = 0) -> EnemyDefinition:

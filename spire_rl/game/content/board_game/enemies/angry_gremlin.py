@@ -20,12 +20,12 @@ ANGRY = PowerDefinition("Angry", (), (
 MINION = EnemyDefinition("BGGremlinAngry", hp=4, attack=1,
                          prebattle_effects=(Effect(EffectType.APPLY_POWER, 1,
                                                    Target.ENEMY, power=ANGRY),))
-_TEAM_OPTIONS = (MINION, MINION, SNEAKY_GREMLIN, SNEAKY_GREMLIN,
-                 FAT_GREMLIN, FAT_GREMLIN, GREMLIN_WIZARD, GREMLIN_WIZARD)
+TEAM_OPTIONS = (MINION, MINION, SNEAKY_GREMLIN, SNEAKY_GREMLIN,
+                FAT_GREMLIN, FAT_GREMLIN, GREMLIN_WIZARD, GREMLIN_WIZARD)
 LEADER = EnemyDefinition("BGGremlinAngry_leader", hp=4, attack=1,
                          prebattle_effects=(
                              Effect(EffectType.SUMMON_ENEMY, 2, Target.SELF,
-                                    enemy_options=_TEAM_OPTIONS,
+                                    enemy_options=TEAM_OPTIONS,
                                     summon_pool="gremlin_team"),
                              Effect(EffectType.APPLY_POWER, 1, Target.ENEMY,
                                     power=ANGRY),
