@@ -6,6 +6,7 @@ from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tok
 from spire_rl.game import (Effect, EffectType, EventDefinition,
                            EventOptionDefinition, Resource, RoomKind, Target,
                            choose_event_option, enter_room, new_run, start_event)
+from spire_rl.game.content.board_game.cards import STRIKE_RED
 
 
 EVENT = EventDefinition("test event", (
@@ -48,3 +49,18 @@ def test_event_representation_preserves_options_and_shared_resources():
     ))
     assert mechanic_tokens(renamed) == tokens
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(EVENT).shape == (16,)
+
+
+def test_event_removal_reuses_master_deck_choice_validation():
+    event = EventDefinition("removal", (EventOptionDefinition("remove", (
+        Effect(EffectType.LOSE_HP, 2, Target.SELF),
+        Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 1, Target.SELF),
+    )),))
+    state = start_event(enter_room(new_run((STRIKE_RED.key, STRIKE_RED.key),
+                                           {STRIKE_RED.key: STRIKE_RED},
+                                           player_hp=5), RoomKind.EVENT), event)
+    with pytest.raises(ValueError, match="choose the required number"):
+        choose_event_option(state, "remove")
+    removed = choose_event_option(state, "remove", remove_card_indices=(1,))
+    assert (removed.player_hp, removed.deck) == (3, (STRIKE_RED.key,))
+    assert state.player_hp == 5 and len(state.deck) == 2

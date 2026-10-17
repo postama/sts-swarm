@@ -813,7 +813,8 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
     return replace(state, active_event=event)
 
 
-def choose_event_option(state: RunState, option_key: str) -> RunState:
+def choose_event_option(state: RunState, option_key: str, *,
+                        remove_card_indices: tuple[int, ...] | None = None) -> RunState:
     """Resolve one visible option in effect order, consuming this event."""
     if state.active_event is None or state.current_room != RoomKind.EVENT:
         raise ValueError("no active event")
@@ -822,9 +823,19 @@ def choose_event_option(state: RunState, option_key: str) -> RunState:
     if option is None:
         raise ValueError("unknown event option")
     result = state
+    used_removal_choice = False
     for effect in option.effects:
-        result = _resolve_run_effect(result, effect,
-                                     reward_source=state.active_event.key)
+        if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS:
+            if used_removal_choice:
+                raise NotImplementedError("multiple event removal choices")
+            result = _remove_chosen_deck_cards(result, effect.amount,
+                                                remove_card_indices)
+            used_removal_choice = True
+        else:
+            result = _resolve_run_effect(result, effect,
+                                         reward_source=state.active_event.key)
+    if remove_card_indices is not None and not used_removal_choice:
+        raise ValueError("event option does not remove a deck card")
     return replace(result, active_event=None, event_resolved=True)
 
 
