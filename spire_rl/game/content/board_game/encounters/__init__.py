@@ -9,9 +9,11 @@ from .cultist_and_louse import ENCOUNTER as CULTIST_AND_LOUSE
 from .cultist_and_spike_slime import ENCOUNTER as CULTIST_AND_SPIKE_SLIME
 from .slime_trio import ENCOUNTER as SLIME_TRIO
 from .three_louse_hard import ENCOUNTER as THREE_LOUSE_HARD
+from .fungi_beasts import ENCOUNTER as FUNGI_BEASTS
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
               (SHIELD_AND_SPEAR, DONU_AND_DECA, THREE_CULTISTS,
                EASY_SMALL_SLIMES, TWO_LOUSE, CULTIST_AND_LOUSE,
-               CULTIST_AND_SPIKE_SLIME, SLIME_TRIO, THREE_LOUSE_HARD)}
+               CULTIST_AND_SPIKE_SLIME, SLIME_TRIO, THREE_LOUSE_HARD,
+               FUNGI_BEASTS)}
