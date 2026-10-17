@@ -63,6 +63,8 @@ class RunState:
     event_resolved: bool = False
     event_rng_state: int = 0
     player_block: int = 0
+    pending_event_relic_key: str | None = None
+    pending_event_relic_followup: tuple[Effect, ...] = ()
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -242,6 +244,11 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         return replace(state, relic_deck=deck,
                        pending_relic_rewards=tuple(drawn),
                        pending_relic_reward_source=reward_source)
+    if effect.type == EffectType.GAIN_RANDOM_RELIC:
+        if state.pending_event_relic_key is not None or state.pending_relic_rewards:
+            raise ValueError("resolve pending relic before drawing another")
+        key, deck = draw_relic_key(state.relic_deck)
+        return replace(state, relic_deck=deck, pending_event_relic_key=key)
     if effect.type == EffectType.GAIN_SPECIFIC_RELIC:
         assert effect.relic is not None
         return equip_relic(state, effect.relic)
@@ -460,6 +467,29 @@ def claim_relic_reward(state: RunState, reward_index: int) -> RunState:
                      pending_relic_rewards=(result.pending_relic_rewards[:reward_index]
                                             + result.pending_relic_rewards[reward_index + 1:]))
     return _finish_relic_rewards(result)
+
+
+def claim_event_relic(state: RunState, *,
+                      remove_card_indices: tuple[int, ...] | None = None,
+                      upgrade_card_indices: tuple[int, ...] | None = None,
+                      transform_card_indices: tuple[int, ...] | None = None) -> RunState:
+    """Equip a revealed event relic before resolving its later event effects."""
+    key = state.pending_event_relic_key
+    if key is None:
+        raise ValueError("no event relic is pending")
+    assert state.relic_catalog is not None
+    if key not in state.relic_catalog:
+        raise NotImplementedError(f"event relic has no playable definition: {key}")
+    followup = state.pending_event_relic_followup
+    result = equip_relic(replace(state, pending_event_relic_key=None,
+                                 pending_event_relic_followup=()),
+                         state.relic_catalog[key],
+                         remove_card_indices=remove_card_indices,
+                         upgrade_card_indices=upgrade_card_indices,
+                         transform_card_indices=transform_card_indices)
+    for effect in followup:
+        result = _resolve_run_effect(result, effect)
+    return result
 
 
 def skip_relic_reward(state: RunState, reward_index: int) -> RunState:
@@ -694,7 +724,8 @@ def activate_run_relic(state: RunState, relic_index: int, *,
     if not 0 <= relic_index < len(state.relics):
         raise IndexError("relic index out of range")
     if (state.pending_potions or state.pending_potion_rewards
-            or state.pending_relic_rewards or state.pending_normal_card_packs
+            or state.pending_relic_rewards or state.pending_event_relic_key is not None
+            or state.pending_normal_card_packs
             or state.pending_event_card_options
             or state.pending_gold_rewards or state.pending_upgrade_rewards):
         raise ValueError("resolve pending rewards before activating a relic")
@@ -735,6 +766,8 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
         raise ValueError("resolve rare card choice before equipping another relic")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before equipping another relic")
+    if state.pending_event_relic_key is not None:
+        raise ValueError("resolve event relic before equipping another relic")
     if state.pending_event_card_options:
         raise ValueError("resolve event card choice before equipping another relic")
     if state.pending_potion_rewards or state.pending_gold_rewards or state.pending_upgrade_rewards:
@@ -811,6 +844,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve potion rewards before advancing")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before advancing")
+    if state.pending_event_relic_key is not None:
+        raise ValueError("resolve event relic before advancing")
     if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before advancing")
     if state.pending_normal_card_packs:
@@ -872,6 +907,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve potion rewards before entering another room")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before entering another room")
+    if state.pending_event_relic_key is not None:
+        raise ValueError("resolve event relic before entering another room")
     if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before entering another room")
     if state.pending_normal_card_packs:
@@ -951,7 +988,7 @@ def choose_event_option(state: RunState, option_key: str, *,
     used_removal_choice = False
     used_transform_choice = False
     used_upgrade_choice = False
-    for effect in option.effects:
+    for position, effect in enumerate(option.effects):
         if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS:
             if used_removal_choice:
                 raise NotImplementedError("multiple event removal choices")
@@ -975,6 +1012,12 @@ def choose_event_option(state: RunState, option_key: str, *,
                                                  upgrade_card_indices,
                                                  card_kind=effect.required_card_kind)
             used_upgrade_choice = True
+        elif effect.type == EffectType.GAIN_RANDOM_RELIC:
+            result = _resolve_run_effect(result, effect,
+                                         reward_source=state.active_event.key)
+            result = replace(result,
+                             pending_event_relic_followup=option.effects[position + 1:])
+            break
         else:
             result = _resolve_run_effect(result, effect,
                                          reward_source=state.active_event.key)
@@ -1047,6 +1090,8 @@ def begin_combat(state: RunState,
         raise ValueError("resolve potion rewards before starting combat")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before starting combat")
+    if state.pending_event_relic_key is not None:
+        raise ValueError("resolve event relic before starting combat")
     if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before starting combat")
     if state.pending_normal_card_packs:

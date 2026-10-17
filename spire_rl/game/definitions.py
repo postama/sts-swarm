@@ -182,6 +182,7 @@ class EffectType(IntEnum):
     OFFER_NORMAL_CARD_CHOICE = 170
     LOSE_GOLD_UP_TO = 171
     TAKE_NORMAL_DAMAGE = 172
+    GAIN_RANDOM_RELIC = 173
 
 
 class Target(IntEnum):
@@ -548,6 +549,9 @@ class Effect:
         if (self.type == EffectType.GAIN_RANDOM_RELIC_REWARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random relic rewards require a positive self-targeted count")
+        if (self.type == EffectType.GAIN_RANDOM_RELIC
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("random relic gain requires one self-targeted relic")
         if (self.type == EffectType.GAIN_RANDOM_NORMAL_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random normal card gain requires a positive self-targeted count")
