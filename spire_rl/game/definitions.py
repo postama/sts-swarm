@@ -191,6 +191,7 @@ class EffectType(IntEnum):
     TAKE_NORMAL_DAMAGE_PER_MAX_HP = 179
     PAY_RELIC = 180
     OFFER_COLORLESS_CARD_PACKS = 181
+    REMOVE_REVEALED_MASTER_DECK_CARD = 182
 
 
 class Target(IntEnum):
@@ -735,6 +736,9 @@ class Effect:
         if (self.type == EffectType.OFFER_COLORLESS_CARD_PACKS
                 and (self.target != Target.SELF or self.amount <= 0)):
             raise ValueError("colorless rewards require a positive pack count")
+        if (self.type == EffectType.REMOVE_REVEALED_MASTER_DECK_CARD
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("revealed card removal requires one self card")
         if (self.type == EffectType.REROLL_ENEMY_DIE
                 and (self.amount != 0 or self.target != Target.ENEMY)):
             raise ValueError("enemy die reroll requires zero amount and enemy target")
@@ -1726,6 +1730,8 @@ class EventOptionDefinition:
     min_upgradable_cards: int = 0
     min_master_deck_cards: int = 0
     required_relic: RelicDefinition | None = None
+    revealed_card_slot: int | None = None
+    only_if_no_revealed_cards: bool = False
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
@@ -1738,7 +1744,19 @@ class EventOptionDefinition:
                 or type(self.min_master_deck_cards) is not int
                 or self.min_master_deck_cards < 0
                 or (self.required_relic is not None
-                    and not isinstance(self.required_relic, RelicDefinition))):
+                    and not isinstance(self.required_relic, RelicDefinition))
+                or (self.revealed_card_slot is not None
+                    and (type(self.revealed_card_slot) is not int
+                         or self.revealed_card_slot < 0))
+                or type(self.only_if_no_revealed_cards) is not bool
+                or (self.only_if_no_revealed_cards and self.revealed_card_slot is not None)
+                or (self.revealed_card_slot is None) !=
+                (not any(effect.type == EffectType.REMOVE_REVEALED_MASTER_DECK_CARD
+                         for effect in self.effects))
+                or sum(effect.type == EffectType.REMOVE_REVEALED_MASTER_DECK_CARD
+                       for effect in self.effects) > 1
+                or (self.revealed_card_slot is not None
+                    and self.effects[0].type != EffectType.REMOVE_REVEALED_MASTER_DECK_CARD)):
             raise ValueError("event option needs a key and valid effects")
 
 
@@ -1748,11 +1766,19 @@ class EventDefinition:
 
     key: str
     options: tuple[EventOptionDefinition, ...]
+    reveal_master_deck_cards: int = 0
 
     def __post_init__(self) -> None:
         if (not self.key or not self.options
                 or any(not isinstance(option, EventOptionDefinition)
                        for option in self.options)
+                or type(self.reveal_master_deck_cards) is not int
+                or self.reveal_master_deck_cards < 0
+                or any(option.revealed_card_slot is not None
+                       and option.revealed_card_slot >= self.reveal_master_deck_cards
+                       for option in self.options)
+                or any(option.only_if_no_revealed_cards
+                       for option in self.options) and self.reveal_master_deck_cards == 0
                 or len({option.key for option in self.options}) != len(self.options)):
             raise ValueError("event needs distinct, valid options")
 

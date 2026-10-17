@@ -135,6 +135,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.REMOVE_MASTER_DECK_CARDS,
                                                       EffectType.REMOVE_ALL_MASTER_DECK_CURSES,
                                                       EffectType.REMOVE_FIRST_TAGGED_CARD,
+                                                      EffectType.REMOVE_REVEALED_MASTER_DECK_CARD,
                                                       EffectType.TRANSFORM_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_RANDOM_MASTER_DECK_CARDS,
@@ -915,8 +916,19 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     if isinstance(entity, EventDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=9,
                                 room_kind=int(RoomKind.EVENT))]
+        if entity.reveal_master_deck_cards:
+            tokens.append(MechanicToken(198,
+                                        resource=int(Resource.MASTER_DECK_CARDS),
+                                        amount=math.log1p(entity.reveal_master_deck_cards)))
         for option in entity.options:
             tokens.append(MechanicToken(190))
+            if option.revealed_card_slot is not None:
+                tokens.append(MechanicToken(199,
+                                            resource=int(Resource.MASTER_DECK_CARDS),
+                                            amount=math.log1p(option.revealed_card_slot + 1)))
+            if option.only_if_no_revealed_cards:
+                tokens.append(MechanicToken(200,
+                                            resource=int(Resource.MASTER_DECK_CARDS)))
             if option.min_gold:
                 tokens.append(MechanicToken(191,
                                             resource=int(Resource.PLAYER_GOLD),
@@ -1273,7 +1285,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(198, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(201, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

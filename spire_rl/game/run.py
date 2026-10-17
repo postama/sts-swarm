@@ -68,6 +68,7 @@ class RunState:
     active_event: EventDefinition | None = None
     event_resolved: bool = False
     event_rng_state: int = 0
+    event_revealed_card_indices: tuple[int, ...] = ()
     player_block: int = 0
     pending_event_relic_key: str | None = None
     pending_event_relic_followup: tuple[Effect, ...] = ()
@@ -1080,7 +1081,23 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
         raise ValueError("event requires an unresolved event room")
     if not isinstance(event, EventDefinition):
         raise ValueError("invalid event definition")
-    return replace(state, active_event=event)
+    if event.reveal_master_deck_cards:
+        rng = RNG(state.event_rng_state)
+        indices = list(range(len(state.deck)))
+        rng.shuffle(indices)
+        return replace(state, active_event=event, event_rng_state=rng.state,
+                       event_revealed_card_indices=tuple(indices[:event.reveal_master_deck_cards]))
+    return replace(state, active_event=event, event_revealed_card_indices=())
+
+
+def _revealed_card_is_removable(state: RunState, slot: int) -> bool:
+    return (slot < len(state.event_revealed_card_indices)
+            and state.cards[state.deck[state.event_revealed_card_indices[slot]]].purgeable)
+
+
+def _has_removable_revealed_card(state: RunState) -> bool:
+    return any(_revealed_card_is_removable(state, slot)
+               for slot in range(len(state.event_revealed_card_indices)))
 
 
 def available_event_options(state: RunState) -> tuple[str, ...]:
@@ -1099,7 +1116,11 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                                  for relic in state.relics))
                      and len(state.deck) >= option.min_master_deck_cards
                      and transformable >= option.min_transformable_cards
-                     and upgradable >= option.min_upgradable_cards))
+                     and upgradable >= option.min_upgradable_cards
+                     and (option.revealed_card_slot is None
+                          or _revealed_card_is_removable(state, option.revealed_card_slot))
+                     and (not option.only_if_no_revealed_cards
+                          or not _has_removable_revealed_card(state))))
 
 
 def choose_event_option(state: RunState, option_key: str, *,
@@ -1130,12 +1151,21 @@ def choose_event_option(state: RunState, option_key: str, *,
             and sum(state.cards[key].upgrade is not None
                     for key in state.deck) < option.min_upgradable_cards):
         raise ValueError("event option requires more upgradable cards")
+    if (option.revealed_card_slot is not None
+            and not _revealed_card_is_removable(state, option.revealed_card_slot)):
+        raise ValueError("event option requires a removable revealed card")
+    if option.only_if_no_revealed_cards and _has_removable_revealed_card(state):
+        raise ValueError("event option requires no removable revealed cards")
     result = state
     used_removal_choice = False
     used_transform_choice = False
     used_upgrade_choice = False
     for position, effect in enumerate(option.effects):
-        if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS:
+        if effect.type == EffectType.REMOVE_REVEALED_MASTER_DECK_CARD:
+            assert option.revealed_card_slot is not None
+            index = state.event_revealed_card_indices[option.revealed_card_slot]
+            result = remove_deck_card(result, index)
+        elif effect.type == EffectType.REMOVE_MASTER_DECK_CARDS:
             if used_removal_choice:
                 raise NotImplementedError("multiple event removal choices")
             result = _remove_chosen_deck_cards(result, effect.amount,
@@ -1173,7 +1203,8 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option does not transform a deck card")
     if upgrade_card_indices is not None and not used_upgrade_choice:
         raise ValueError("event option does not upgrade a deck card")
-    return replace(result, active_event=None, event_resolved=True)
+    return replace(result, active_event=None, event_resolved=True,
+                   event_revealed_card_indices=())
 
 
 def rest_at_campfire(state: RunState, *,
