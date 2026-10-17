@@ -13,4 +13,4 @@ RELIC = RelicDefinition("BGTheBoot", (
 ), die_ability_effects=(
     Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY,
            damage_kind=DamageKind.THORNS),
-))
+), usable_as_payment=True, price=5)
