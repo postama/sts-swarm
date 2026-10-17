@@ -4,7 +4,7 @@ Definitions here are verified against the pinned
 [`StSBoardGameMod`](https://github.com/LuaViper/StSBoardGameMod) source commit
 `6001b5c26cca103085d9cf36eb44b5f405c52cb9`. Each playable item is
 kept in its own file and committed separately with a behavior test. Cards,
-relics, enemies, potions, powers, and orbs have separate registries. Upgraded card variants
+relics, enemies, potions, powers, orbs, and run events have separate registries. Upgraded card variants
 are registered under their own keys ending in `+`.
 
 Named enemy groups live in `encounters/`; they combine individual enemy
@@ -19,11 +19,12 @@ their Java implementations need individual conversion and tests. The
 prototype examples in the parent `content` package are separate.
 
 `source_inventory.json` records every Java file under the pinned source's
-card, relic, potion, monster, power, and orb directories, plus its 65
+card, relic, potion, monster, power, orb, and event directories, plus its 65
 `addMonster` encounter registrations. Run
 `uv run python -m scripts.catalog_coverage` from the repository root to see which
 source files have a cited module in the playable registry; add `--missing` to
-list pending files and encounter keys. `source_triage.json` records conservative classifications
+list pending files and encounter keys. Event conversion is underway; pending
+event files remain visible in this report. `source_triage.json` records conservative classifications
 for support, disabled, and shared-mechanic files and diagnostic encounters. Use `--all-unmapped` to see
 the raw inventory gaps. Active helpers and uncertain files remain pending.
 A cited or triaged file is an accounting entry, not proof that every gameplay

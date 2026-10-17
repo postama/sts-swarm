@@ -23,7 +23,11 @@ def test_every_unmapped_source_file_is_pending_or_explicitly_triaged():
 
 def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_completion():
     coverage = report()
-    assert not coverage["pending_source_paths"]
+    assert coverage["pending_source_paths"]
+    assert all(path.startswith("events/")
+               for path in coverage["pending_source_paths"])
+    assert coverage["with_playable_module"]["events"] == 1
+    assert coverage["triaged_source_paths"]["events/LockRelicsEvent.java"] == "support"
     assert coverage["triaged_source_paths"]["cards/BGColorless/BGDistilledChaosChoice.java"] == "shared"
     assert coverage["triaged_source_paths"]["cards/BGColorless/BGShivsUseExtraShiv.java"] == "shared"
     assert coverage["triaged_source_paths"]["cards/BGColorless/BGTheCourierConfirmPurchase.java"] == "shared"

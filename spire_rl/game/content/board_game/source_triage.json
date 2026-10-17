@@ -4,6 +4,8 @@
     "BoardGame:TestEnemy": "BoardGame.java registers the base video game's JawWorm solely under this test key; the key is absent from dungeon encounter pools."
   },
   "support": {
+    "events/FakeMonsterRoomEvent.java": "Presentation-only transition event; it changes the map icon and dialog timing but has no player choice or gameplay reward",
+    "events/LockRelicsEvent.java": "Interface and UI patch for disabling relic clicks while an event locks them",
     "cards/AbstractBGAttackCardChoice.java": "Base class for card-choice options",
     "cards/AbstractBGCard.java": "Base class for board-game cards",
     "cards/AbstractDefaultCard.java": "Template base class",
