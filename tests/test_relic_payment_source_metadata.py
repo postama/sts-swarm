@@ -31,6 +31,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGFrozenCore', False, None),
     ('BGFusion Hammer', False, None),
     ('BGGambling Chip', True, 6),
+    ('BGGoldenEye', True, 7),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
