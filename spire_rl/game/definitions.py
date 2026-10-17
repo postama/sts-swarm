@@ -1707,6 +1707,7 @@ class EventOptionDefinition:
     min_transformable_cards: int = 0
     min_upgradable_cards: int = 0
     min_master_deck_cards: int = 0
+    required_relic: RelicDefinition | None = None
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
@@ -1717,7 +1718,9 @@ class EventOptionDefinition:
                 or type(self.min_upgradable_cards) is not int
                 or self.min_upgradable_cards < 0
                 or type(self.min_master_deck_cards) is not int
-                or self.min_master_deck_cards < 0):
+                or self.min_master_deck_cards < 0
+                or (self.required_relic is not None
+                    and not isinstance(self.required_relic, RelicDefinition))):
             raise ValueError("event option needs a key and valid effects")
 
 
