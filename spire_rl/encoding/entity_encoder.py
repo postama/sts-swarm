@@ -87,7 +87,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.OWNED_RELICS)
                                    if effect.type in (EffectType.GAIN_RANDOM_RELIC_REWARDS,
                                                       EffectType.GAIN_RANDOM_RELIC,
-                                                      EffectType.GAIN_SPECIFIC_RELIC)
+                                                      EffectType.GAIN_SPECIFIC_RELIC,
+                                                      EffectType.PAY_RELIC)
                                    else int(Resource.MAP_PATHS)
                                    if effect.type in (EffectType.IGNORE_MAP_PATHS,
                                                       EffectType.TELEPORT_TO_HIGHER_MAP_ROOM)

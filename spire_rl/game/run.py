@@ -515,7 +515,8 @@ def claim_relic_reward(state: RunState, reward_index: int) -> RunState:
 def claim_event_relic(state: RunState, *,
                       remove_card_indices: tuple[int, ...] | None = None,
                       upgrade_card_indices: tuple[int, ...] | None = None,
-                      transform_card_indices: tuple[int, ...] | None = None) -> RunState:
+                      transform_card_indices: tuple[int, ...] | None = None,
+                      pay_relic_index: int | None = None) -> RunState:
     """Equip a revealed event relic before resolving its later event effects."""
     key = state.pending_event_relic_key
     if key is None:
@@ -530,8 +531,30 @@ def claim_event_relic(state: RunState, *,
                          remove_card_indices=remove_card_indices,
                          upgrade_card_indices=upgrade_card_indices,
                          transform_card_indices=transform_card_indices)
+    used_payment_choice = False
     for effect in followup:
-        result = _resolve_run_effect(result, effect)
+        if effect.type == EffectType.PAY_RELIC:
+            if used_payment_choice:
+                raise NotImplementedError("multiple event relic payments")
+            if any(relic.usable_as_payment is None for relic in result.relics):
+                raise NotImplementedError("event relic payment eligibility is unmapped")
+            payable = tuple(index for index, relic in enumerate(result.relics)
+                            if relic.usable_as_payment is True
+                            and (not relic.payment_requires_charge
+                                 or result.relic_charges[index] != 0))
+            if payable:
+                if pay_relic_index is None:
+                    raise ValueError("event relic payment requires a relic choice")
+                if pay_relic_index not in payable:
+                    raise ValueError("relic cannot be used as event payment")
+                result = pay_relic(result, pay_relic_index)
+            elif pay_relic_index is not None:
+                raise ValueError("no relic can be used as event payment")
+            used_payment_choice = True
+        else:
+            result = _resolve_run_effect(result, effect)
+    if pay_relic_index is not None and not used_payment_choice:
+        raise ValueError("event does not request relic payment")
     return result
 
 

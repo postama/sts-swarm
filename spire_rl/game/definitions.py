@@ -189,6 +189,7 @@ class EffectType(IntEnum):
     OBTAIN_PENDING_CURSE = 177
     LOSE_ALL_GOLD = 178
     TAKE_NORMAL_DAMAGE_PER_MAX_HP = 179
+    PAY_RELIC = 180
 
 
 class Target(IntEnum):
@@ -726,6 +727,9 @@ class Effect:
                 and (self.target != Target.SELF or self.amount <= 0
                      or self.damage_kind != DamageKind.NORMAL)):
             raise ValueError("scaled run damage requires a positive HP divisor")
+        if (self.type == EffectType.PAY_RELIC
+                and (self.target != Target.SELF or self.amount != 1)):
+            raise ValueError("relic payment requires one self relic")
         if (self.type == EffectType.REROLL_ENEMY_DIE
                 and (self.amount != 0 or self.target != Target.ENEMY)):
             raise ValueError("enemy die reroll requires zero amount and enemy target")
