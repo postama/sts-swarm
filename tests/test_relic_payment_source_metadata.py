@@ -81,6 +81,7 @@ from spire_rl.game.content.board_game.relics import RELICS
     ('BGSsserpentHead', True, 6),
     ('BGTheCourier', True, 6),
     ('BGToxic Egg 2', True, 8),
+    ('BGWar Paint', True, 8),
 ))
 def test_source_relic_payment_metadata(key, payable, price):
     relic = RELICS[key]
