@@ -183,6 +183,7 @@ class EffectType(IntEnum):
     LOSE_GOLD_UP_TO = 171
     TAKE_NORMAL_DAMAGE = 172
     GAIN_RANDOM_RELIC = 173
+    GAIN_ROTATING_CURSES = 174
 
 
 class Target(IntEnum):
@@ -546,6 +547,9 @@ class Effect:
         if (self.type == EffectType.GAIN_RANDOM_CURSES
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random Curse gain requires a positive self-targeted count")
+        if (self.type == EffectType.GAIN_ROTATING_CURSES
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("rotating Curse gain requires a positive self-targeted count")
         if (self.type == EffectType.GAIN_RANDOM_RELIC_REWARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random relic rewards require a positive self-targeted count")

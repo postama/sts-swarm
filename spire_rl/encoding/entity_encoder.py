@@ -133,7 +133,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.UPGRADE_RANDOM_MASTER_DECK_CARDS,
                                                       EffectType.OFFER_MASTER_DECK_CARD_UPGRADE,
                                                       EffectType.UPGRADE_FIRST_MASTER_DECK_CARD,
-                                                      EffectType.GAIN_RANDOM_CURSES)
+                                                      EffectType.GAIN_RANDOM_CURSES,
+                                                      EffectType.GAIN_ROTATING_CURSES)
                                    else int(Resource.ORB_SLOTS)
                                    if effect.type in (EffectType.INCREASE_ORB_SLOTS,
                                                       EffectType.ENSURE_MIN_ORB_SLOTS)
@@ -273,6 +274,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                          card_tag=int(effect.required_card_tag or 0),
                          card_kind=(int(CardKind.CURSE)
                                     if effect.type in (EffectType.GAIN_RANDOM_CURSES,
+                                                       EffectType.GAIN_ROTATING_CURSES,
                                                        EffectType.REMOVE_ALL_MASTER_DECK_CURSES)
                                     else int(effect.required_card_kind)
                                     if effect.required_card_kind is not None

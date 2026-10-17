@@ -216,6 +216,16 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         for key in drawn:
             result = obtain_card(result, result.curse_catalog[key])
         return result
+    if effect.type == EffectType.GAIN_ROTATING_CURSES:
+        if not state.curse_deck:
+            raise ValueError("curse deck is empty")
+        result = state
+        for _ in range(effect.amount):
+            key = result.curse_deck[0]
+            result = replace(result, curse_deck=result.curse_deck[1:] + (key,))
+            assert result.curse_catalog is not None
+            result = obtain_card(result, result.curse_catalog[key])
+        return result
     if effect.type == EffectType.GAIN_RANDOM_NORMAL_CARDS:
         result = state
         for _ in range(effect.amount):
