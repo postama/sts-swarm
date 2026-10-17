@@ -51,6 +51,7 @@ from .red_slaver import ENCOUNTER as RED_SLAVER
 from .looter import ENCOUNTER as LOOTER
 from .lagavulin import ENCOUNTER as LAGAVULIN
 from .gremlin_nob import ENCOUNTER as GREMLIN_NOB
+from .spheric_guardian import ENCOUNTER as SPHERIC_GUARDIAN
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -71,4 +72,5 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                REPTOMANCER, TIME_EATER, AWAKENED_ONE, THE_HEART,
                JAW_WORM_EASY, JAW_WORM_MEDIUM, CULTIST, LARGE_SLIME,
                SNEAKY_GREMLIN_TEAM, ANGRY_GREMLIN_TEAM, BLUE_SLAVER,
-               RED_SLAVER, LOOTER, LAGAVULIN, GREMLIN_NOB)}
+               RED_SLAVER, LOOTER, LAGAVULIN, GREMLIN_NOB,
+               SPHERIC_GUARDIAN)}
