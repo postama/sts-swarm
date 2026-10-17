@@ -159,3 +159,20 @@ def test_event_option_requires_enough_transformable_deck_cards():
     assert any(token.kind == 192 and token.resource == Resource.MASTER_DECK_CARDS
                and token.amount == math.log1p(2)
                for token in mechanic_tokens(event))
+
+
+def test_event_option_can_require_an_upgradable_card():
+    event = EventDefinition("upgrade requirement", (
+        EventOptionDefinition("upgrade", (
+            Effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 1, Target.SELF),
+        ), min_upgradable_cards=1),
+        EventOptionDefinition("leave"),
+    ))
+    state = start_event(enter_room(new_run((), {}, player_hp=5),
+                                   RoomKind.EVENT), event)
+    assert available_event_options(state) == ("leave",)
+    with pytest.raises(ValueError, match="requires more upgradable cards"):
+        choose_event_option(state, "upgrade")
+    assert any(token.kind == 193 and token.resource == Resource.MASTER_DECK_CARDS
+               and token.amount == math.log1p(1)
+               for token in mechanic_tokens(event))

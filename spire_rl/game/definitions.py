@@ -1653,13 +1653,16 @@ class EventOptionDefinition:
     effects: tuple[Effect, ...] = ()
     min_gold: int = 0
     min_transformable_cards: int = 0
+    min_upgradable_cards: int = 0
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
                                 for effect in self.effects)
                 or type(self.min_gold) is not int or self.min_gold < 0
                 or type(self.min_transformable_cards) is not int
-                or self.min_transformable_cards < 0):
+                or self.min_transformable_cards < 0
+                or type(self.min_upgradable_cards) is not int
+                or self.min_upgradable_cards < 0):
             raise ValueError("event option needs a key and valid effects")
 
 
