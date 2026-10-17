@@ -12,6 +12,7 @@ from .three_louse_hard import ENCOUNTER as THREE_LOUSE_HARD
 from .fungi_beasts import ENCOUNTER as FUNGI_BEASTS
 from .three_sentries import ENCOUNTER as THREE_SENTRIES
 from .a7_spheric_guardian_and_sentry import ENCOUNTER as A7_SPHERIC_GUARDIAN_AND_SENTRY
+from .a7_looter_and_acid_slime import ENCOUNTER as A7_LOOTER_AND_ACID_SLIME
 
 
 ENCOUNTERS = {encounter.key: encounter for encounter in
@@ -19,4 +20,5 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                EASY_SMALL_SLIMES, TWO_LOUSE, CULTIST_AND_LOUSE,
                CULTIST_AND_SPIKE_SLIME, SLIME_TRIO, THREE_LOUSE_HARD,
                FUNGI_BEASTS, THREE_SENTRIES,
-               A7_SPHERIC_GUARDIAN_AND_SENTRY)}
+               A7_SPHERIC_GUARDIAN_AND_SENTRY,
+               A7_LOOTER_AND_ACID_SLIME)}
