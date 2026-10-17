@@ -15,4 +15,4 @@ RELIC = RelicDefinition("BGGremlin Horn", (
 ), die_ability_options=(
     DRAW_A_CARD.effects,
     GAIN_ENERGY.effects,
-))
+), usable_as_payment=True, price=8)
