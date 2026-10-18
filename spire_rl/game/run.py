@@ -874,6 +874,8 @@ def _upgrade_random_deck_cards(state: RunState, count: int) -> RunState:
 def activate_run_relic(state: RunState, relic_index: int, *,
                        upgrade_card_indices: tuple[int, ...] | None = None) -> RunState:
     """Resolve an out-of-combat relic activation and its ordered effects."""
+    if state.active_event is not None and state.active_event.locks_relic_activation:
+        raise ValueError("active event locks relic activation")
     if not 0 <= relic_index < len(state.relics):
         raise IndexError("relic index out of range")
     if (state.pending_potions or state.pending_potion_rewards
