@@ -47,6 +47,7 @@ def test_heal_resolves_before_two_normal_damage_and_block_absorbs_it():
 
 def test_catalog_and_encoder_expose_trade_price_hp_and_block():
     assert EVENTS[THE_MOAI_HEAD.key] is THE_MOAI_HEAD
+    assert THE_MOAI_HEAD.locks_relic_activation
     tokens = mechanic_tokens(THE_MOAI_HEAD)
     assert sum(token.kind == 190 for token in tokens) == 2
     assert any(token.effect_type == EffectType.EXCHANGE_RELIC_FOR_GOLD

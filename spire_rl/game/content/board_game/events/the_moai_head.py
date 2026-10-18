@@ -17,4 +17,4 @@ EVENT = EventDefinition("BGTheMoaiHead", (
         Effect(EffectType.HEAL_TO_MAX_HP, 0, Target.SELF),
         Effect(EffectType.TAKE_NORMAL_DAMAGE, 2, Target.SELF),
     )),
-))
+), locks_relic_activation=True)
