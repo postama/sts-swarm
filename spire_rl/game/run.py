@@ -71,6 +71,7 @@ class RunState:
     event_revealed_card_indices: tuple[int, ...] = ()
     event_revealed_relic_index: int | None = None
     event_hidden_relic_index: int | None = None
+    event_stage: str | None = None
     player_block: int = 0
     pending_event_relic_key: str | None = None
     pending_event_relic_followup: tuple[Effect, ...] = ()
@@ -1099,7 +1100,7 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
     result = replace(state, current_room=kind, campfire_action_used=False,
                      active_event=None, event_resolved=False,
                      event_revealed_relic_index=None,
-                     event_hidden_relic_index=None)
+                     event_hidden_relic_index=None, event_stage=None)
     if kind != RoomKind.EVENT:
         return result
     for relic in state.relics:
@@ -1142,11 +1143,13 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
         return replace(state, active_event=event, event_rng_state=rng.state,
                        event_revealed_card_indices=tuple(indices[:event.reveal_master_deck_cards]),
                        event_revealed_relic_index=revealed_relic_index,
-                       event_hidden_relic_index=hidden_relic_index)
+                       event_hidden_relic_index=hidden_relic_index,
+                       event_stage="intro")
     return replace(state, active_event=event, event_rng_state=rng.state,
                    event_revealed_card_indices=(),
                    event_revealed_relic_index=revealed_relic_index,
-                   event_hidden_relic_index=hidden_relic_index)
+                   event_hidden_relic_index=hidden_relic_index,
+                   event_stage="intro")
 
 
 def _revealed_card_is_removable(state: RunState, slot: int) -> bool:
@@ -1169,7 +1172,8 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
     upgradable = sum(state.cards[key].upgrade is not None
                      for key in state.deck)
     return tuple(option.key for option in state.active_event.options
-                 if (state.gold >= option.min_gold
+                 if (option.stage == state.event_stage
+                     and state.gold >= option.min_gold
                      and (option.required_relic is None
                           or any(relic.key == option.required_relic.key
                                  for relic in state.relics))
@@ -1198,7 +1202,7 @@ def choose_event_option(state: RunState, option_key: str, *,
     if state.active_event is None or state.current_room != RoomKind.EVENT:
         raise ValueError("no active event")
     option = next((option for option in state.active_event.options
-                   if option.key == option_key), None)
+                   if option.key == option_key and option.stage == state.event_stage), None)
     if option is None:
         raise ValueError("unknown event option")
     if state.gold < option.min_gold:
@@ -1355,10 +1359,12 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option does not exchange a relic")
     if pay_potion_index is not None and not used_potion_choice:
         raise ValueError("event option does not exchange a potion")
+    if option.next_stage is not None:
+        return replace(result, event_stage=option.next_stage)
     return replace(result, active_event=None, event_resolved=True,
                    event_revealed_card_indices=(),
                    event_revealed_relic_index=None,
-                   event_hidden_relic_index=None)
+                   event_hidden_relic_index=None, event_stage=None)
 
 
 def rest_at_campfire(state: RunState, *,

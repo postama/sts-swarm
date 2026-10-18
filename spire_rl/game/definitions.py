@@ -1796,10 +1796,15 @@ class EventOptionDefinition:
     only_if_no_revealed_cards: bool = False
     min_payable_relics: int = 0
     min_potions: int = 0
+    stage: str = "intro"
+    next_stage: str | None = None
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
                                 for effect in self.effects)
+                or not isinstance(self.stage, str) or not self.stage
+                or (self.next_stage is not None
+                    and (not isinstance(self.next_stage, str) or not self.next_stage))
                 or type(self.min_gold) is not int or self.min_gold < 0
                 or type(self.min_transformable_cards) is not int
                 or self.min_transformable_cards < 0
@@ -1840,6 +1845,7 @@ class EventDefinition:
     locks_relic_activation: bool = False
 
     def __post_init__(self) -> None:
+        stages = {option.stage for option in self.options}
         if (not self.key or not self.options
                 or any(not isinstance(option, EventOptionDefinition)
                        for option in self.options)
@@ -1869,6 +1875,10 @@ class EventDefinition:
                        for option in self.options) and self.reveal_master_deck_cards == 0
                 or len({option.key for option in self.options}) != len(self.options)):
             raise ValueError("event needs distinct, valid options")
+        if ("intro" not in stages
+                or any(option.next_stage not in stages
+                       for option in self.options if option.next_stage is not None)):
+            raise ValueError("event stages need a reachable introductory choice")
 
 
 @dataclass(frozen=True, slots=True)
