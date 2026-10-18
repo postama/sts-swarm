@@ -2,10 +2,7 @@
 
 from dataclasses import dataclass
 
-from .definitions import CardRarity
-from .normal_reward_deck import COMMON_CARDS, UNCOMMON_CARDS
-from .rare_reward_deck import RARE_CARDS
-from .colorless_reward_deck import COLORLESS_REWARD_CARDS
+from .definitions import CardDefinition, CardRarity
 
 
 _CARD_PRICES = {
@@ -15,29 +12,11 @@ _CARD_PRICES = {
 }
 
 
-_COMMON = {key for pool in COMMON_CARDS.values() for key in pool} | {"BGClaw2"}
-_UNCOMMON = {key for pool in UNCOMMON_CARDS.values() for key in pool}
-_RARE = {key for pool in RARE_CARDS.values() for key in pool}
-_COLORLESS_RARE = {
-    "BGApotheosis", "BGHandOfGreed", "BGMaster of Strategy",
-    "BGMayhem", "BGThe Bomb",
-}
-
-
-def shop_card_price(card_key: str, *, colorless: bool) -> int:
-    """AbstractBGCard.getPrice, using the pinned physical-pool rarities."""
-    if colorless:
-        if card_key not in COLORLESS_REWARD_CARDS:
-            raise ValueError("shop colorless card is absent from its source pool")
-        rarity = (CardRarity.RARE if card_key in _COLORLESS_RARE
-                  else CardRarity.UNCOMMON)
-    else:
-        rarity = (CardRarity.COMMON if card_key in _COMMON else
-                  CardRarity.UNCOMMON if card_key in _UNCOMMON else
-                  CardRarity.RARE if card_key in _RARE else None)
-        if rarity is None:
-            raise ValueError("shop colored card is absent from its source pool")
-    return _CARD_PRICES[rarity]
+def shop_card_price(card: CardDefinition) -> int:
+    """AbstractBGCard.getPrice from the card's structured source rarity."""
+    if card.rarity is None:
+        raise ValueError("shop card needs a source rarity")
+    return _CARD_PRICES.get(card.rarity, 9999)
 
 
 @dataclass(frozen=True, slots=True)

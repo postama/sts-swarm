@@ -561,9 +561,9 @@ def open_shop(state: RunState) -> RunState:
     catalog = state.reward_card_catalog or {}
     if any(key not in catalog for key in colored + colorless):
         raise NotImplementedError("shop card stock has no playable definition")
-    offers = tuple(ShopCardOffer(key, shop_card_price(key, colorless=False), False)
+    offers = tuple(ShopCardOffer(key, shop_card_price(catalog[key]), False)
                    for key in colored) + tuple(
-                       ShopCardOffer(key, shop_card_price(key, colorless=True), True)
+                       ShopCardOffer(key, shop_card_price(catalog[key]), True)
                        for key in colorless)
     result = state
     relic_deck = state.relic_deck

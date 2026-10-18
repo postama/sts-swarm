@@ -6,7 +6,8 @@ from spire_rl.game import (BoardGameClass, RoomKind, enter_room, new_run,
                            open_shop, purchase_shop_card)
 from spire_rl.game.content.board_game.cards import (ANGER, APOTHEOSIS,
                                                      BATTLE_TRANCE, BLIND,
-                                                     EXHUME, TRIP)
+                                                     CARDS, EXHUME, TRIP)
+from spire_rl.game import CardDefinition, CardRarity
 from spire_rl.game.shop import shop_card_price
 from spire_rl.game.colorless_reward_deck import COLORLESS_REWARD_CARDS
 from spire_rl.game.normal_reward_deck import COMMON_CARDS, UNCOMMON_CARDS
@@ -15,12 +16,14 @@ from spire_rl.game.rare_reward_deck import RARE_CARDS
 
 def test_source_physical_card_pools_have_shop_prices():
     for pool in COMMON_CARDS.values():
-        assert all(shop_card_price(key, colorless=False) == 2 for key in pool)
+        assert all(shop_card_price(CARDS[key]) == 2 for key in pool)
     for pool in UNCOMMON_CARDS.values():
-        assert all(shop_card_price(key, colorless=False) == 3 for key in pool)
+        assert all(shop_card_price(CARDS[key]) == 3 for key in pool)
     for pool in RARE_CARDS.values():
-        assert all(shop_card_price(key, colorless=False) == 6 for key in pool)
-    assert {shop_card_price(key, colorless=True) for key in COLORLESS_REWARD_CARDS} == {3, 6}
+        assert all(shop_card_price(CARDS[key]) == 6 for key in pool)
+    assert {shop_card_price(CARDS[key]) for key in COLORLESS_REWARD_CARDS} == {3, 6}
+    assert shop_card_price(CardDefinition("renamed", 0, (), rarity=CardRarity.COMMON)) == 2
+    assert shop_card_price(CardDefinition("renamed", 0, (), rarity=CardRarity.RARE)) == 6
 
 
 def test_shop_reveals_three_colored_and_three_colorless_and_buys_physical_copies():
