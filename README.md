@@ -40,7 +40,9 @@ source's 20 three-option cards; `choose_neow_blessing` resolves the selected
 tradeoff and reward through shared run effects and physical draw decks. The
 blessing draw is deterministic from the run's separate Neow RNG, but does not reproduce
 the Java RNG's exact seed-to-card permutation. Neow's later quick-start menu is
-not yet modeled.
+not yet modeled. Its boss relic chest stage is available in isolation through
+`start_neow_quick_start_boss_relics`, with one physical choice round for Act II
+or two for Acts III and IV; the other quick-start stages remain pending.
 
 The run resolver also handles effects such as Omamori, Parasite, Old Coin, Ssserpent
 Head, Regal Pillow, Peace Pipe, Coffee Dripper, Fusion Hammer, Empty Cage,

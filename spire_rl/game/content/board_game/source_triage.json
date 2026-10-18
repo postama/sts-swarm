@@ -4,9 +4,13 @@
     "BoardGame:TestEnemy": "BoardGame.java registers the base video game's JawWorm solely under this test key; the key is absent from dungeon encounter pools."
   },
   "partial": {
+    "neow/BGNeowBossChest.java": {
+      "evidence": "spire_rl/game/run.py",
+      "remaining": "The isolated one-of-three chest rounds are playable; the full quick-start sequence does not yet reach them."
+    },
     "neow/BGNeowEvent.java": {
       "evidence": "spire_rl/game/run.py",
-      "remaining": "The opening card and 20 blessing cards are modeled; later quick-start and related event screens remain unimplemented."
+      "remaining": "The opening card, 20 blessing cards, and isolated quick-start boss chest are modeled; most quick-start stages and related event screens remain unimplemented."
     },
     "neow/BGNeowReward.java": {
       "evidence": "spire_rl/game/neow.py",
@@ -15,6 +19,10 @@
     "neow/BGNeowRoom.java": {
       "evidence": "spire_rl/game/run.py",
       "remaining": "Run startup offers Neow choices, but the source room routing and multi-character skip behavior are not modeled."
+    },
+    "neow/BGNeowQuickStart.java": {
+      "evidence": "spire_rl/game/run.py",
+      "remaining": "Boss relic rounds and their Act II/III/IV quantities are playable in isolation; the other quick-start reward stages and region transition remain unimplemented."
     }
   },
   "support": {

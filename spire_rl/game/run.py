@@ -113,6 +113,8 @@ class RunState:
     neow_blessing_options: tuple[NeowOption, ...] = ()
     neow_curse_wait_for_rewards: bool = False
     neow_rng_state: int = 0
+    neow_boss_relic_rounds_remaining: int = 0
+    neow_boss_relic_stage_started: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -944,6 +946,76 @@ def skip_relic_reward(state: RunState, reward_index: int) -> RunState:
     return _finish_relic_rewards(result)
 
 
+def _draw_boss_relic_choices(state: RunState) -> RunState:
+    """Rotate three physical boss relic previews for either chest screen."""
+    deck = state.boss_relic_deck
+    options: list[str] = []
+    for _ in range(3):
+        key, deck = draw_boss_relic_key(deck)
+        if key not in options:
+            options.append(key)
+    if state.relic_catalog is None or any(
+            key not in state.relic_catalog for key in options):
+        raise NotImplementedError("boss relic choice has no playable definition")
+    return replace(state, boss_relic_deck=deck,
+                   pending_boss_relic_options=tuple(options))
+
+
+def start_neow_quick_start_boss_relics(state: RunState,
+                                       target_region: RunRegion) -> RunState:
+    """Open the quick-start boss chest stage from BGNeowQuickStart.java."""
+    rounds = {RunRegion.CITY: 1, RunRegion.BEYOND: 2,
+              RunRegion.ENDING: 2}.get(target_region)
+    if rounds is None:
+        raise ValueError("Neow quick start must target Act II, III, or IV")
+    if (not state.neow_blessing_offered or state.neow_blessing_options
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None or state.neow_boss_relic_stage_started):
+        raise ValueError("Neow boss relic stage requires a completed starting blessing")
+    if (state.pending_relic_rewards or state.pending_boss_relic_options
+            or state.pending_boss_card_options
+            or state.pending_event_relic_key is not None
+            or state.pending_drawn_curse_key is not None
+            or state.neow_curse_wait_for_rewards
+            or state.pending_rare_card_options or state.pending_normal_card_packs
+            or state.pending_colorless_card_packs or state.pending_event_card_options
+            or state.pending_potions or state.pending_potion_rewards
+            or state.pending_gold_rewards
+            or state.pending_upgrade_rewards):
+        raise ValueError("resolve existing rewards before Neow boss relic stage")
+    return _draw_boss_relic_choices(replace(
+        state, neow_boss_relic_rounds_remaining=rounds,
+        neow_boss_relic_stage_started=True))
+
+
+def next_neow_quick_start_boss_relic_round(state: RunState) -> RunState:
+    """Reveal the next round only after the previous relic's effects close."""
+    if state.neow_boss_relic_rounds_remaining <= 0:
+        raise ValueError("no Neow boss relic round remains")
+    if (state.pending_boss_relic_options or state.pending_relic_rewards
+            or state.pending_boss_card_options
+            or state.pending_event_relic_key is not None
+            or state.pending_drawn_curse_key is not None
+            or state.neow_curse_wait_for_rewards
+            or state.pending_rare_card_options or state.pending_normal_card_packs
+            or state.pending_colorless_card_packs or state.pending_event_card_options
+            or state.pending_potions or state.pending_potion_rewards
+            or state.pending_gold_rewards
+            or state.pending_upgrade_rewards):
+        raise ValueError("resolve previous Neow relic reward before next round")
+    return _draw_boss_relic_choices(state)
+
+
+def skip_neow_quick_start_boss_relic_round(state: RunState) -> RunState:
+    """Use the source screen's Skip Rewards action for one round."""
+    if (state.neow_boss_relic_rounds_remaining <= 0
+            or not state.pending_boss_relic_options):
+        raise ValueError("no Neow boss relic choice to skip")
+    return replace(state, pending_boss_relic_options=(),
+                   neow_boss_relic_rounds_remaining=(
+                       state.neow_boss_relic_rounds_remaining - 1))
+
+
 def claim_boss_relic_choice(state: RunState, option_index: int, *,
                             remove_card_indices: tuple[int, ...] | None = None,
                             upgrade_card_indices: tuple[int, ...] | None = None,
@@ -959,7 +1031,10 @@ def claim_boss_relic_choice(state: RunState, option_index: int, *,
                          remove_card_indices=remove_card_indices,
                          upgrade_card_indices=upgrade_card_indices,
                          transform_card_indices=transform_card_indices)
-    return replace(result, pending_boss_relic_options=())
+    return replace(result, pending_boss_relic_options=(),
+                   neow_boss_relic_rounds_remaining=(
+                       state.neow_boss_relic_rounds_remaining - 1
+                       if state.neow_boss_relic_rounds_remaining else 0))
 
 
 def claim_boss_card_choice(state: RunState, option_index: int) -> RunState:
@@ -1446,6 +1521,8 @@ def _payable_relic_count(state: RunState) -> int:
 
 
 def advance_region(state: RunState, region: RunRegion) -> RunState:
+    if state.neow_boss_relic_rounds_remaining:
+        raise ValueError("finish Neow boss relic rounds before advancing")
     if state.pending_event_encounter is not None:
         raise ValueError("finish event encounter before advancing")
     if state.pending_potion_rewards:
@@ -1540,6 +1617,8 @@ def move_to_map_room(state: RunState, destination: str) -> RunState:
 
 def enter_room(state: RunState, kind: RoomKind) -> RunState:
     """Resolve mapped relic effects when the run enters a room."""
+    if state.neow_boss_relic_rounds_remaining and not state.pending_boss_relic_options:
+        raise ValueError("finish Neow boss relic rounds before entering another room")
     if state.pending_event_encounter is not None:
         raise ValueError("finish event encounter before entering another room")
     if state.pending_potion_rewards:
@@ -1995,6 +2074,8 @@ def begin_combat(state: RunState,
                  enemy: EncounterDefinition | EnemyDefinition | tuple[EnemyDefinition, ...], *,
                  seed: int = 0, encounter_key: str | None = None,
                  enemy_rows: tuple[int, ...] | None = None) -> GameState:
+    if state.neow_boss_relic_rounds_remaining and not state.pending_boss_relic_options:
+        raise ValueError("finish Neow boss relic rounds before starting combat")
     if state.player_hp <= 0:
         raise ValueError("a defeated player cannot start combat")
     if state.pending_potions:
@@ -2163,17 +2244,7 @@ def finish_combat(state: RunState, combat: GameState, *,
                                      + (potion,))
     if (state.current_room == RoomKind.BOSS
             and state.region in (RunRegion.EXORDIUM, RunRegion.CITY)):
-        deck = result.boss_relic_deck
-        options = []
-        for _ in range(3):
-            key, deck = draw_boss_relic_key(deck)
-            if key not in options:
-                options.append(key)
-        if result.relic_catalog is None or any(
-                key not in result.relic_catalog for key in options):
-            raise NotImplementedError("boss relic choice has no playable definition")
-        result = replace(result, boss_relic_deck=deck,
-                         pending_boss_relic_options=tuple(options))
+        result = _draw_boss_relic_choices(result)
         if result.rare_reward_deck:
             cards, rare_deck = draw_rare_offer(result.rare_reward_deck, 3)
             result = replace(result, rare_reward_deck=rare_deck,
