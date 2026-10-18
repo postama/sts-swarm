@@ -93,6 +93,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.PAY_RELIC,
                                                       EffectType.PAY_REVEALED_RELIC,
                                                       EffectType.PAY_RANDOM_RELIC,
+                                                      EffectType.PAY_CHOSEN_RELIC,
                                                       EffectType.EXCHANGE_RELIC_FOR_GOLD)
                                    else int(Resource.MAP_PATHS)
                                    if effect.type in (EffectType.IGNORE_MAP_PATHS,

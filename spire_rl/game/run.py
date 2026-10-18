@@ -1243,7 +1243,15 @@ def choose_event_option(state: RunState, option_key: str, *,
             if selected_card_rarity != effect.required_selected_card_rarity:
                 continue
             effect = replace(effect, required_selected_card_rarity=None)
-        if effect.type == EffectType.PAY_RANDOM_RELIC:
+        if effect.type == EffectType.PAY_CHOSEN_RELIC:
+            if used_payment_choice:
+                raise NotImplementedError("multiple event relic payments")
+            if pay_relic_index is None:
+                raise ValueError("event option requires a relic payment choice")
+            result = pay_relic(result, pay_relic_index)
+            used_payment_choice = True
+            used_relic_choice = True
+        elif effect.type == EffectType.PAY_RANDOM_RELIC:
             if used_payment_choice:
                 raise NotImplementedError("multiple event relic payments")
             if result.event_hidden_relic_index is None:

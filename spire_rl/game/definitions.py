@@ -200,6 +200,7 @@ class EffectType(IntEnum):
     PAY_REVEALED_RELIC = 186
     PAY_RANDOM_RELIC = 187
     PAY_POTION = 188
+    PAY_CHOSEN_RELIC = 189
 
 
 class Target(IntEnum):
@@ -601,6 +602,9 @@ class Effect:
         if (self.type == EffectType.PAY_POTION
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("potion payment requires one self-targeted potion")
+        if (self.type == EffectType.PAY_CHOSEN_RELIC
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("chosen relic payment requires one self-targeted relic")
         if (self.type == EffectType.GAIN_RANDOM_NORMAL_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random normal card gain requires a positive self-targeted count")
