@@ -89,6 +89,8 @@ class RunState:
     encounter_catalog: dict[str, EncounterDefinition] | None = None
     encounter_rng_state: int = 0
     floor_number: int = 1
+    other_normal_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None
+    other_rare_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -125,6 +127,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             elite_encounter_deck: tuple[str, ...] | None = None,
             encounter_catalog: dict[str, EncounterDefinition] | None = None,
             floor_number: int = 1,
+            other_normal_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None,
+            other_rare_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None,
             player_block: int = 0) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
@@ -183,6 +187,22 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
     if normal_reward_deck is None:
         normal_reward_deck = (shuffled_normal_reward_deck(character, normal_reward_seed)
                               if character is not None else ())
+    if other_normal_reward_decks is None:
+        other_normal_reward_decks = {
+            color: shuffled_normal_reward_deck(color, normal_reward_seed + int(color))
+            for color in BoardGameClass if color != character}
+    if other_rare_reward_decks is None:
+        other_rare_reward_decks = {
+            color: shuffled_rare_reward_deck(color, rare_reward_seed + int(color))
+            for color in BoardGameClass if color != character}
+    if (set(other_normal_reward_decks) != set(other_rare_reward_decks)
+            or any(not isinstance(color, BoardGameClass) or color == character
+                   for color in other_normal_reward_decks)
+            or any(type(deck) is not tuple or not deck or
+                   any(not isinstance(key, str) or not key for key in deck)
+                   for deck in (*other_normal_reward_decks.values(),
+                                *other_rare_reward_decks.values()))):
+        raise ValueError("other character reward decks need matching physical card pools")
     if colorless_reward_deck is None:
         colorless_reward_deck = shuffled_colorless_reward_deck(colorless_reward_seed)
     if reward_card_catalog is None:
@@ -235,6 +255,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     encounter_catalog=encounter_catalog.copy(),
                     encounter_rng_state=encounter_rng.state,
                     floor_number=floor_number,
+                    other_normal_reward_decks=other_normal_reward_decks.copy(),
+                    other_rare_reward_decks=other_rare_reward_decks.copy(),
                     player_block=player_block)
 
 
@@ -449,9 +471,21 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
                 or state.pending_normal_card_options or state.pending_colorless_card_packs
                 or state.pending_colorless_card_options):
             raise ValueError("normal card choice is already pending")
+        if effect.reward_character is None or effect.reward_character == state.character:
+            drawn, deck, rare_deck = draw_normal_offer(
+                state.normal_reward_deck, state.rare_reward_deck, effect.amount)
+            return replace(state, normal_reward_deck=deck, rare_reward_deck=rare_deck,
+                           pending_event_card_options=tuple(dict.fromkeys(drawn)))
+        normal_pools = state.other_normal_reward_decks or {}
+        rare_pools = state.other_rare_reward_decks or {}
+        if effect.reward_character not in normal_pools or effect.reward_character not in rare_pools:
+            raise ValueError("requested character reward deck is unavailable")
         drawn, deck, rare_deck = draw_normal_offer(
-            state.normal_reward_deck, state.rare_reward_deck, effect.amount)
-        return replace(state, normal_reward_deck=deck, rare_reward_deck=rare_deck,
+            normal_pools[effect.reward_character], rare_pools[effect.reward_character],
+            effect.amount)
+        return replace(state,
+                       other_normal_reward_decks={**normal_pools, effect.reward_character: deck},
+                       other_rare_reward_decks={**rare_pools, effect.reward_character: rare_deck},
                        pending_event_card_options=tuple(dict.fromkeys(drawn)))
     if effect.type == EffectType.GAIN_RANDOM_POTIONS:
         if (effect.skip_if_potion_obtain_prevented
@@ -1313,6 +1347,8 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                      for key in state.deck)
     return tuple(option.key for option in state.active_event.options
                  if (option.stage == state.event_stage
+                     and (option.excluded_character is None
+                          or option.excluded_character != state.character)
                      and (option.required_event_die_success is None
                           or option.required_event_die_success == state.event_die_success)
                      and (option.required_potion is None
@@ -1364,6 +1400,9 @@ def choose_event_option(state: RunState, option_key: str, *,
                    if option.key == option_key and option.stage == state.event_stage), None)
     if option is None:
         raise ValueError("unknown event option")
+    if (option.excluded_character is not None
+            and option.excluded_character == state.character):
+        raise ValueError("event option excludes this character")
     if (option.required_event_die_success is not None
             and option.required_event_die_success != state.event_die_success):
         raise ValueError("event option requires a different die outcome")

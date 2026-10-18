@@ -501,6 +501,7 @@ class Effect:
     required_living_enemy_index: int | None = None
     zero_hit_attack_status: bool = False
     relic: RelicDefinition | None = None
+    reward_character: BoardGameClass | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
@@ -643,6 +644,10 @@ class Effect:
         if (self.type == EffectType.OFFER_NORMAL_CARD_CHOICE
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("normal card choice requires a positive self-targeted count")
+        if (self.reward_character is not None
+                and (self.type != EffectType.OFFER_NORMAL_CARD_CHOICE
+                     or not isinstance(self.reward_character, BoardGameClass))):
+            raise ValueError("reward character requires a normal card choice")
         if (self.type == EffectType.GAIN_SPECIFIC_RELIC
                 and (self.amount != 1 or self.target != Target.SELF
                      or self.relic is None)):
@@ -1826,6 +1831,7 @@ class EventOptionDefinition:
     encounter_pool: tuple[EncounterDefinition, ...] = ()
     encounter_deck: RoomKind | None = None
     combat_reward: EncounterRewardDefinition | None = None
+    excluded_character: BoardGameClass | None = None
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
@@ -1861,6 +1867,8 @@ class EventOptionDefinition:
                     and not self.encounter_pool and self.encounter_deck is None)
                 or (self.combat_reward is not None
                     and not isinstance(self.combat_reward, EncounterRewardDefinition))
+                or (self.excluded_character is not None
+                    and not isinstance(self.excluded_character, BoardGameClass))
                 or ((self.encounter_pool or self.encounter_deck is not None)
                     and self.next_stage is not None)
                 or type(self.min_gold) is not int or self.min_gold < 0
