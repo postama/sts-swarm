@@ -91,6 +91,7 @@ class RunState:
     floor_number: int = 1
     other_normal_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None
     other_rare_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None
+    shop_purge_used: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -521,6 +522,24 @@ def remove_deck_card(state: RunState, index: int) -> RunState:
     for effect in state.cards[key].on_master_deck_remove_effects:
         result = _resolve_run_effect(result, effect)
     return result
+
+
+def shop_purge_cost(state: RunState) -> int:
+    """BGShopScreen.init sets the one-card purge price by Ascension."""
+    return 4 if state.ascension >= 8 else 3
+
+
+def purge_at_shop(state: RunState, card_index: int) -> RunState:
+    """Buy the shop's single card-removal service for this visit."""
+    if state.current_room != RoomKind.SHOP:
+        raise ValueError("shop purge requires a shop room")
+    if state.shop_purge_used:
+        raise ValueError("shop purge was already used")
+    cost = shop_purge_cost(state)
+    if state.gold < cost:
+        raise ValueError("shop purge requires more gold")
+    result = remove_deck_card(state, card_index)
+    return replace(result, gold=result.gold - cost, shop_purge_used=True)
 
 
 def obtain_card(state: RunState, card: CardDefinition) -> RunState:
@@ -1250,6 +1269,7 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
     if not isinstance(kind, RoomKind):
         raise ValueError("unknown room kind")
     result = replace(state, current_room=kind, campfire_action_used=False,
+                     shop_purge_used=False,
                      active_event=None, event_resolved=False,
                      event_revealed_relic_index=None,
                      event_hidden_relic_index=None, event_stage=None,
