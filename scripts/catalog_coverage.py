@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BOARD_GAME = ROOT / "spire_rl/game/content/board_game"
 INVENTORY = BOARD_GAME / "source_inventory.json"
 TRIAGE = BOARD_GAME / "source_triage.json"
+GAMEPLAY_GAPS = BOARD_GAME / "known_gameplay_gaps.json"
 SOURCE_COMMIT = "6001b5c26cca103085d9cf36eb44b5f405c52cb9"
 KINDS = ("cards", "relics", "potions", "monsters", "powers", "orbs", "events")
 MODULE_DIRS = {"cards": "cards", "relics": "relics", "potions": "potions",
@@ -136,8 +137,15 @@ def report() -> dict[str, object]:
             triaged[path] = category
     unmapped = [path for path in files if path not in mapped]
     pending = [path for path in unmapped if path not in triaged]
+    gaps = json.loads(GAMEPLAY_GAPS.read_text())
+    if (gaps.get("source_commit") != SOURCE_COMMIT
+            or not isinstance(gaps.get("gaps"), dict)
+            or any(path not in mapped or not isinstance(reason, str) or not reason
+                   for path, reason in gaps["gaps"].items())):
+        raise ValueError("known gameplay gaps need mapped source paths and evidence")
     return {
         "source_commit": SOURCE_COMMIT,
+        "known_gameplay_gaps": gaps["gaps"],
         "source_files": dict(totals),
         "with_playable_module": dict(represented),
         "unmapped_source_paths": unmapped,
@@ -180,6 +188,7 @@ def main() -> None:
           f"{len(data['modules_without_source_citation'])}")
     print(f"Cited modules missing from registry: {len(data['unregistered_modules'])}")
     print(f"Pending source files after triage: {len(data['pending_source_paths'])}")
+    print(f"Known gameplay gaps in mapped files: {len(data['known_gameplay_gaps'])}")
     print("Triaged source files: " + ", ".join(
         f"{kind}={data['triage_counts'].get(kind, 0)}"
         for kind in ("shared", "support", "disabled")))
