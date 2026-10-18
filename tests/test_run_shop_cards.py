@@ -6,7 +6,8 @@ from spire_rl.game import (BoardGameClass, RoomKind, enter_room, new_run,
                            open_shop, purchase_shop_card)
 from spire_rl.game.content.board_game.cards import (ANGER, APOTHEOSIS,
                                                      BATTLE_TRANCE, BLIND,
-                                                     CARDS, EXHUME, TRIP)
+                                                     CARDS, EXHUME, SHRUG_IT_OFF, TRIP)
+from spire_rl.game.content.board_game.relics import MOLTEN_EGG, TOXIC_EGG
 from spire_rl.game import CardDefinition, CardRarity
 from spire_rl.game.shop import shop_card_price
 from spire_rl.game.colorless_reward_deck import COLORLESS_REWARD_CARDS
@@ -69,3 +70,26 @@ def test_shop_card_purchase_requires_gold_and_visible_stock():
         purchase_shop_card(state, 0)
     with pytest.raises(IndexError, match="offer index"):
         purchase_shop_card(state, 6)
+
+
+def test_egg_relics_upgrade_visible_shop_previews_without_changing_physical_copies():
+    state = new_run((), {}, player_hp=10, gold=20,
+                    character=BoardGameClass.IRONCLAD,
+                    relics=(MOLTEN_EGG, TOXIC_EGG),
+                    normal_reward_deck=(ANGER.key, SHRUG_IT_OFF.key),
+                    colorless_reward_deck=(BLIND.key, TRIP.key, APOTHEOSIS.key))
+    opened = open_shop(enter_room(state, RoomKind.SHOP))
+    offers = opened.shop_cards
+    assert offers[0].card_key == ANGER.key
+    assert offers[0].preview_card_key == ANGER.upgrade.key
+    assert offers[1].card_key == SHRUG_IT_OFF.key
+    assert offers[1].preview_card_key == SHRUG_IT_OFF.upgrade.key
+    assert opened.relic_charges == (3, 3)
+    bought = purchase_shop_card(opened, 0)
+    assert bought.deck == (ANGER.upgrade.key,)
+    assert ANGER.key not in bought.normal_reward_deck
+    assert bought.relic_charges == (2, 3)
+    bought = purchase_shop_card(bought, 0)
+    assert bought.deck == (ANGER.upgrade.key, SHRUG_IT_OFF.upgrade.key)
+    assert SHRUG_IT_OFF.key not in bought.normal_reward_deck
+    assert bought.relic_charges == (2, 2)
