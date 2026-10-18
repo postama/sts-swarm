@@ -1258,7 +1258,7 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
                 remove_card_indices: tuple[int, ...] | None = None,
                 upgrade_card_indices: tuple[int, ...] | None = None,
                 transform_card_indices: tuple[int, ...] | None = None) -> RunState:
-    if state.pending_rare_card_options:
+    if state.pending_rare_card_options and not state.pending_boss_relic_options:
         raise ValueError("resolve rare card choice before equipping another relic")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before equipping another relic")
@@ -2050,4 +2050,9 @@ def finish_combat(state: RunState, combat: GameState, *,
             raise NotImplementedError("boss relic choice has no playable definition")
         result = replace(result, boss_relic_deck=deck,
                          pending_boss_relic_options=tuple(options))
+        if result.rare_reward_deck:
+            cards, rare_deck = draw_rare_offer(result.rare_reward_deck, 3)
+            result = replace(result, rare_reward_deck=rare_deck,
+                             pending_rare_card_options=cards,
+                             pending_rare_card_preview_keys=_event_card_preview_keys(result, cards))
     return result
