@@ -196,6 +196,8 @@ class EffectType(IntEnum):
     EXCHANGE_RELIC_FOR_GOLD = 184
     GAIN_RANDOM_RARE_CARDS = 185
     PAY_REVEALED_RELIC = 186
+    PAY_RANDOM_RELIC = 187
+    PAY_POTION = 188
 
 
 class Target(IntEnum):
@@ -578,6 +580,12 @@ class Effect:
         if (self.type == EffectType.PAY_REVEALED_RELIC
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("revealed relic payment requires one self-targeted relic")
+        if (self.type == EffectType.PAY_RANDOM_RELIC
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("random relic payment requires one self-targeted relic")
+        if (self.type == EffectType.PAY_POTION
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("potion payment requires one self-targeted potion")
         if (self.type == EffectType.GAIN_RANDOM_NORMAL_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random normal card gain requires a positive self-targeted count")
@@ -1753,6 +1761,7 @@ class EventOptionDefinition:
     revealed_card_slot: int | None = None
     only_if_no_revealed_cards: bool = False
     min_payable_relics: int = 0
+    min_potions: int = 0
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
@@ -1772,6 +1781,8 @@ class EventOptionDefinition:
                 or type(self.only_if_no_revealed_cards) is not bool
                 or type(self.min_payable_relics) is not int
                 or self.min_payable_relics < 0
+                or type(self.min_potions) is not int
+                or self.min_potions < 0
                 or (self.only_if_no_revealed_cards and self.revealed_card_slot is not None)
                 or (self.revealed_card_slot is None) !=
                 (not any(effect.type == EffectType.REMOVE_REVEALED_MASTER_DECK_CARD

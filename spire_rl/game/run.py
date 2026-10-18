@@ -1157,6 +1157,7 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                      and upgradable >= option.min_upgradable_cards
                      and (not option.min_payable_relics
                           or _payable_relic_count(state) >= option.min_payable_relics)
+                     and len(state.potions) >= option.min_potions
                      and (option.revealed_card_slot is None
                           or _revealed_card_is_removable(state, option.revealed_card_slot))
                      and (not option.only_if_no_revealed_cards
@@ -1167,7 +1168,8 @@ def choose_event_option(state: RunState, option_key: str, *,
                         remove_card_indices: tuple[int, ...] | None = None,
                         transform_card_indices: tuple[int, ...] | None = None,
                         upgrade_card_indices: tuple[int, ...] | None = None,
-                        pay_relic_index: int | None = None) -> RunState:
+                        pay_relic_index: int | None = None,
+                        pay_potion_index: int | None = None) -> RunState:
     """Resolve one visible option in effect order, consuming this event."""
     if state.active_event is None or state.current_room != RoomKind.EVENT:
         raise ValueError("no active event")
@@ -1195,6 +1197,8 @@ def choose_event_option(state: RunState, option_key: str, *,
     if (option.min_payable_relics
             and _payable_relic_count(state) < option.min_payable_relics):
         raise ValueError("event option requires a payable relic")
+    if len(state.potions) < option.min_potions:
+        raise ValueError("event option requires a potion")
     if (option.revealed_card_slot is not None
             and not _revealed_card_is_removable(state, option.revealed_card_slot)):
         raise ValueError("event option requires a removable revealed card")
@@ -1205,8 +1209,36 @@ def choose_event_option(state: RunState, option_key: str, *,
     used_transform_choice = False
     used_upgrade_choice = False
     used_payment_choice = False
+    used_relic_choice = False
+    used_potion_choice = False
     for position, effect in enumerate(option.effects):
-        if effect.type == EffectType.PAY_REVEALED_RELIC:
+        if effect.type == EffectType.PAY_RANDOM_RELIC:
+            if used_payment_choice:
+                raise NotImplementedError("multiple event relic payments")
+            payable = [index for index, relic in enumerate(result.relics)
+                       if relic.usable_as_payment is True
+                       and (not relic.payment_requires_charge
+                            or result.relic_charges[index] != 0)]
+            if any(relic.usable_as_payment is None for relic in result.relics):
+                raise NotImplementedError("event relic payment eligibility is unmapped")
+            if not payable:
+                raise ValueError("event has no payable relic")
+            rng = RNG(result.event_rng_state)
+            rng.shuffle(payable)
+            result = replace(pay_relic(result, payable[0]),
+                             event_rng_state=rng.state)
+            used_payment_choice = True
+        elif effect.type == EffectType.PAY_POTION:
+            if used_potion_choice:
+                raise NotImplementedError("multiple event potion payments")
+            if pay_potion_index is None:
+                raise ValueError("event option requires a potion payment choice")
+            if not 0 <= pay_potion_index < len(result.potions):
+                raise IndexError("potion payment index out of range")
+            result = replace(result, potions=(result.potions[:pay_potion_index]
+                                              + result.potions[pay_potion_index + 1:]))
+            used_potion_choice = True
+        elif effect.type == EffectType.PAY_REVEALED_RELIC:
             if used_payment_choice:
                 raise NotImplementedError("multiple event relic payments")
             if result.event_revealed_relic_index is None:
@@ -1227,6 +1259,7 @@ def choose_event_option(state: RunState, option_key: str, *,
             result = _resolve_run_effect(paid, Effect(EffectType.GAIN_GOLD,
                                                         price, Target.SELF))
             used_payment_choice = True
+            used_relic_choice = True
         elif effect.type == EffectType.REMOVE_REVEALED_MASTER_DECK_CARD:
             assert option.revealed_card_slot is not None
             index = state.event_revealed_card_indices[option.revealed_card_slot]
@@ -1269,8 +1302,10 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option does not transform a deck card")
     if upgrade_card_indices is not None and not used_upgrade_choice:
         raise ValueError("event option does not upgrade a deck card")
-    if pay_relic_index is not None and not used_payment_choice:
+    if pay_relic_index is not None and not used_relic_choice:
         raise ValueError("event option does not exchange a relic")
+    if pay_potion_index is not None and not used_potion_choice:
+        raise ValueError("event option does not exchange a potion")
     return replace(result, active_event=None, event_resolved=True,
                    event_revealed_card_indices=(),
                    event_revealed_relic_index=None)

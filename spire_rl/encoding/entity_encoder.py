@@ -83,13 +83,15 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                           EffectType.OFFER_GOLD_REWARD,
                                                           EffectType.PREVENT_GOLD_GAIN))
                                    else int(Resource.OWNED_POTIONS)
-                                   if effect.type == EffectType.GAIN_RANDOM_POTIONS
+                                   if effect.type in (EffectType.GAIN_RANDOM_POTIONS,
+                                                      EffectType.PAY_POTION)
                                    else int(Resource.OWNED_RELICS)
                                    if effect.type in (EffectType.GAIN_RANDOM_RELIC_REWARDS,
                                                       EffectType.GAIN_RANDOM_RELIC,
                                                       EffectType.GAIN_SPECIFIC_RELIC,
                                                       EffectType.PAY_RELIC,
                                                       EffectType.PAY_REVEALED_RELIC,
+                                                      EffectType.PAY_RANDOM_RELIC,
                                                       EffectType.EXCHANGE_RELIC_FOR_GOLD)
                                    else int(Resource.MAP_PATHS)
                                    if effect.type in (EffectType.IGNORE_MAP_PATHS,
@@ -952,6 +954,10 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 tokens.append(MechanicToken(205,
                                             resource=int(Resource.OWNED_RELICS),
                                             amount=math.log1p(option.min_payable_relics)))
+            if option.min_potions:
+                tokens.append(MechanicToken(207,
+                                            resource=int(Resource.OWNED_POTIONS),
+                                            amount=math.log1p(option.min_potions)))
             if option.min_gold:
                 tokens.append(MechanicToken(191,
                                             resource=int(Resource.PLAYER_GOLD),
@@ -1311,7 +1317,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(207, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(208, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
