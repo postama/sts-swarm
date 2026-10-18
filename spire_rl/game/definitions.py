@@ -1806,6 +1806,8 @@ class EventOptionDefinition:
     min_potions: int = 0
     stage: str = "intro"
     next_stage: str | None = None
+    required_event_die_success: bool | None = None
+    required_potion: PotionDefinition | None = None
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
@@ -1813,6 +1815,10 @@ class EventOptionDefinition:
                 or not isinstance(self.stage, str) or not self.stage
                 or (self.next_stage is not None
                     and (not isinstance(self.next_stage, str) or not self.next_stage))
+                or (self.required_event_die_success is not None
+                    and type(self.required_event_die_success) is not bool)
+                or (self.required_potion is not None
+                    and not isinstance(self.required_potion, PotionDefinition))
                 or type(self.min_gold) is not int or self.min_gold < 0
                 or type(self.min_transformable_cards) is not int
                 or self.min_transformable_cards < 0

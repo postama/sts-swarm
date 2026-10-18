@@ -1200,6 +1200,11 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                      for key in state.deck)
     return tuple(option.key for option in state.active_event.options
                  if (option.stage == state.event_stage
+                     and (option.required_event_die_success is None
+                          or option.required_event_die_success == state.event_die_success)
+                     and (option.required_potion is None
+                          or any(potion.key == option.required_potion.key
+                                 for potion in state.potions))
                      and state.gold >= option.min_gold
                      and (option.required_relic is None
                           or any(relic.key == option.required_relic.key
@@ -1232,6 +1237,13 @@ def choose_event_option(state: RunState, option_key: str, *,
                    if option.key == option_key and option.stage == state.event_stage), None)
     if option is None:
         raise ValueError("unknown event option")
+    if (option.required_event_die_success is not None
+            and option.required_event_die_success != state.event_die_success):
+        raise ValueError("event option requires a different die outcome")
+    if (option.required_potion is not None
+            and not any(potion.key == option.required_potion.key
+                        for potion in state.potions)):
+        raise ValueError("event option requires an owned potion")
     if state.gold < option.min_gold:
         raise ValueError("event option requires more gold")
     if (option.required_relic is not None
@@ -1316,12 +1328,20 @@ def choose_event_option(state: RunState, option_key: str, *,
         elif effect.type == EffectType.PAY_POTION:
             if used_potion_choice:
                 raise NotImplementedError("multiple event potion payments")
-            if pay_potion_index is None:
+            chosen_potion_index = pay_potion_index
+            if chosen_potion_index is None and option.required_potion is not None:
+                chosen_potion_index = next(
+                    index for index, potion in enumerate(result.potions)
+                    if potion.key == option.required_potion.key)
+            if chosen_potion_index is None:
                 raise ValueError("event option requires a potion payment choice")
-            if not 0 <= pay_potion_index < len(result.potions):
+            if not 0 <= chosen_potion_index < len(result.potions):
                 raise IndexError("potion payment index out of range")
-            result = replace(result, potions=(result.potions[:pay_potion_index]
-                                              + result.potions[pay_potion_index + 1:]))
+            if (option.required_potion is not None
+                    and result.potions[chosen_potion_index].key != option.required_potion.key):
+                raise ValueError("event option requires its named potion as payment")
+            result = replace(result, potions=(result.potions[:chosen_potion_index]
+                                              + result.potions[chosen_potion_index + 1:]))
             used_potion_choice = True
         elif effect.type == EffectType.PAY_REVEALED_RELIC:
             if used_payment_choice:
