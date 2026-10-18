@@ -1,5 +1,6 @@
 """Source-verified board-game run events."""
 
+from .accursed_blacksmith import EVENT as ACCURSED_BLACKSMITH
 from .beggar import EVENT as BEGGAR
 from .back_to_basics import EVENT as BACK_TO_BASICS
 from .big_fish import EVENT as BIG_FISH
@@ -31,6 +32,6 @@ from .world_of_goop import EVENT as WORLD_OF_GOOP
 from .woman_in_blue import EVENT as WOMAN_IN_BLUE
 from .we_meet_again import EVENT as WE_MEET_AGAIN
 
-EVENTS = {event.key: event for event in (AUGMENTER, BACK_TO_BASICS, BEGGAR, BIG_FISH, BONFIRE, CLERIC, CURSED_TOME, DESIGNER, FACE_TRADER, FALLING, FORGOTTEN_ALTAR, GOLDEN_IDOL, GOLDEN_SHRINE,
+EVENTS = {event.key: event for event in (ACCURSED_BLACKSMITH, AUGMENTER, BACK_TO_BASICS, BEGGAR, BIG_FISH, BONFIRE, CLERIC, CURSED_TOME, DESIGNER, FACE_TRADER, FALLING, FORGOTTEN_ALTAR, GOLDEN_IDOL, GOLDEN_SHRINE,
                                         GOLDEN_WING, LAB, LIVING_WALL, NLOTH, PURIFICATION_SHRINE, SECRET_PORTAL, SENSORY_STONE, THE_LIBRARY, THE_MAUSOLEUM, THE_MOAI_HEAD, TOMB_RED_MASK, TRANSMOGRIFIER,
                                         UPGRADE_SHRINE, WE_MEET_AGAIN, WINDING_HALLS, WOMAN_IN_BLUE, WORLD_OF_GOOP)}
