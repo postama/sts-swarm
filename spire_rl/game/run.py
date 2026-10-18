@@ -2068,7 +2068,8 @@ def finish_combat(state: RunState, combat: GameState, *,
                     result = replace(result, potion_deck=deck,
                                      pending_potion_rewards=result.pending_potion_rewards
                                      + (potion,))
-    if state.current_room == RoomKind.BOSS and state.region != RunRegion.ENDING:
+    if (state.current_room == RoomKind.BOSS
+            and state.region in (RunRegion.EXORDIUM, RunRegion.CITY)):
         deck = result.boss_relic_deck
         options = []
         for _ in range(3):

@@ -63,8 +63,12 @@ def test_won_boss_offers_three_physical_relics_then_equips_one():
         claim_boss_relic_choice(claimed, 0)
 
 
-def test_ending_boss_has_no_next_region_relic_choice():
-    assert _finished_boss(region=RunRegion.ENDING).pending_boss_relic_options == ()
+@pytest.mark.parametrize("region", (RunRegion.BEYOND, RunRegion.ENDING))
+def test_later_boss_has_no_next_act_chest_choice(region):
+    reward = _finished_boss(region=region, rare_reward_deck=(
+        "BGFeed", "BGImpervious", "BGOffering"))
+    assert reward.pending_boss_relic_options == ()
+    assert reward.pending_boss_card_options == ()
 
 
 def test_boss_rare_card_and_relic_can_be_claimed_in_either_order():
