@@ -1813,6 +1813,8 @@ class EventOptionDefinition:
     next_stage: str | None = None
     required_event_die_success: bool | None = None
     required_potion: PotionDefinition | None = None
+    encounter_pool: tuple[EncounterDefinition, ...] = ()
+    combat_reward: EncounterRewardDefinition | None = None
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
@@ -1824,6 +1826,13 @@ class EventOptionDefinition:
                     and type(self.required_event_die_success) is not bool)
                 or (self.required_potion is not None
                     and not isinstance(self.required_potion, PotionDefinition))
+                or type(self.encounter_pool) is not tuple
+                or any(not isinstance(encounter, EncounterDefinition)
+                       for encounter in self.encounter_pool)
+                or (bool(self.encounter_pool) != (self.combat_reward is not None))
+                or (self.combat_reward is not None
+                    and not isinstance(self.combat_reward, EncounterRewardDefinition))
+                or (self.encounter_pool and self.next_stage is not None)
                 or type(self.min_gold) is not int or self.min_gold < 0
                 or type(self.min_transformable_cards) is not int
                 or self.min_transformable_cards < 0

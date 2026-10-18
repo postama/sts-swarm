@@ -78,6 +78,8 @@ class RunState:
     pending_event_relic_key: str | None = None
     pending_event_relic_followup: tuple[Effect, ...] = ()
     pending_drawn_curse_key: str | None = None
+    pending_event_encounter: EncounterDefinition | None = None
+    pending_event_encounter_reward: EncounterRewardDefinition | None = None
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -1037,6 +1039,8 @@ def _payable_relic_count(state: RunState) -> int:
 
 
 def advance_region(state: RunState, region: RunRegion) -> RunState:
+    if state.pending_event_encounter is not None:
+        raise ValueError("finish event encounter before advancing")
     if state.pending_potion_rewards:
         raise ValueError("resolve potion rewards before advancing")
     if state.pending_relic_rewards:
@@ -1104,6 +1108,8 @@ def move_to_map_room(state: RunState, destination: str) -> RunState:
 
 def enter_room(state: RunState, kind: RoomKind) -> RunState:
     """Resolve mapped relic effects when the run enters a room."""
+    if state.pending_event_encounter is not None:
+        raise ValueError("finish event encounter before entering another room")
     if state.pending_potion_rewards:
         raise ValueError("resolve potion rewards before entering another room")
     if state.pending_relic_rewards:
@@ -1427,6 +1433,12 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option does not exchange a relic")
     if pay_potion_index is not None and not used_potion_choice:
         raise ValueError("event option does not exchange a potion")
+    if option.encounter_pool:
+        rng = RNG(result.event_rng_state)
+        selected = option.encounter_pool[int(rng.random() * len(option.encounter_pool))]
+        result = replace(result, event_rng_state=rng.state,
+                         pending_event_encounter=selected,
+                         pending_event_encounter_reward=option.combat_reward)
     if option.next_stage is not None:
         return replace(result, event_stage=option.next_stage)
     return replace(result, active_event=None, event_resolved=True,
@@ -1531,6 +1543,10 @@ def begin_combat(state: RunState,
         primary_enemy = enemy
     else:
         raise ValueError("encounter must contain enemy definitions")
+    if state.pending_event_encounter is not None:
+        if not isinstance(enemy, EncounterDefinition) or enemy != state.pending_event_encounter:
+            raise ValueError("begin the selected event encounter")
+        defined_reward = state.pending_event_encounter_reward
     reward_key = primary_enemy.key if encounter_key is None and enemy_members is None else encounter_key
     if (encounter_key is not None and encounter_key not in ENCOUNTER_REWARDS
             and defined_reward is None):
@@ -1584,6 +1600,13 @@ def finish_combat(state: RunState, combat: GameState, *,
         raise ValueError("resolve combat purchase before finishing")
     if combat.potion_capacity != state.potion_capacity:
         raise ValueError("combat potion capacity does not match the run")
+    if (state.pending_event_encounter is not None
+            and (combat.encounter_reward != state.pending_event_encounter_reward
+                 or combat.encounter_reward_key != state.pending_event_encounter.key)):
+        raise ValueError("combat does not match the selected event encounter")
+    if (state.pending_event_encounter is not None and encounter_reward is not None
+            and encounter_reward != state.pending_event_encounter_reward):
+        raise ValueError("event encounter reward cannot be replaced")
     if tuple(combat.relics) != state.relics + combat.purchased_relics:
         raise ValueError("combat relics do not match the run")
     result = replace(state, player_hp=combat.player_hp,
@@ -1596,6 +1619,8 @@ def finish_combat(state: RunState, combat: GameState, *,
                      relics=state.relics + combat.purchased_relics,
                      monster_variant_pools=combat.monster_variant_pools.copy(),
                      monster_rng_state=combat.monster_rng_state,
+                     pending_event_encounter=None,
+                     pending_event_encounter_reward=None,
                      relic_charges=(state.relic_charges
                                     + tuple(relic.initial_charges
                                             for relic in combat.purchased_relics)))
