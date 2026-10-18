@@ -53,6 +53,7 @@ def test_smash_obtains_and_rotates_curse():
 
 def test_catalog_and_encoder_expose_relic_choice_and_effect_order():
     assert EVENTS[FORGOTTEN_ALTAR.key] is FORGOTTEN_ALTAR
+    assert FORGOTTEN_ALTAR.locks_relic_activation
     tokens = mechanic_tokens(FORGOTTEN_ALTAR)
     assert sum(token.kind == 190 for token in tokens) == 3
     assert any(token.kind == 206 and token.resource == Resource.OWNED_RELICS

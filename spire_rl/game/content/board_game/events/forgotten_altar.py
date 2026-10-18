@@ -21,4 +21,4 @@ EVENT = EventDefinition("BGForgottenAltar", (
     EventOptionDefinition("smash", (
         Effect(EffectType.GAIN_ROTATING_CURSES, 1, Target.SELF),
     )),
-), reveal_payable_relic=True)
+), reveal_payable_relic=True, locks_relic_activation=True)
