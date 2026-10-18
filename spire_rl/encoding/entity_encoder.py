@@ -617,6 +617,10 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     if effect.required_event_die_success is not None:
         tokens.append(MechanicToken(214 if effect.required_event_die_success else 215,
                                     resource=int(Resource.DIE_ROLL)))
+    if effect.skip_if_potion_obtain_prevented:
+        tokens.append(MechanicToken(219,
+                                    trigger=int(Trigger.POTION_OBTAIN_ATTEMPT),
+                                    resource=int(Resource.OWNED_POTIONS)))
     tokens.extend(MechanicToken(209, resource=int(Resource.MASTER_DECK_CARDS),
                                 card_rarity=int(rarity))
                   for rarity in effect.allowed_card_rarities)
@@ -1354,7 +1358,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(219, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(220, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

@@ -386,6 +386,9 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         return replace(state, normal_reward_deck=deck, rare_reward_deck=rare_deck,
                        pending_event_card_options=tuple(dict.fromkeys(drawn)))
     if effect.type == EffectType.GAIN_RANDOM_POTIONS:
+        if (effect.skip_if_potion_obtain_prevented
+                and any(relic.prevents_potion_obtain for relic in state.relics)):
+            return state
         result = state
         for _ in range(effect.amount):
             key, deck = draw_potion_key(result.potion_deck)

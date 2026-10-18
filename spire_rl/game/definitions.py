@@ -440,6 +440,7 @@ class Effect:
     required_card_tag: CardTag | None = None
     required_selected_card_rarity: CardRarity | None = None
     required_event_die_success: bool | None = None
+    skip_if_potion_obtain_prevented: bool = False
     allowed_card_rarities: tuple[CardRarity, ...] = ()
     bonus_if_last_discard_cost_zero: int = 0
     min_orbs: int = 0
@@ -508,6 +509,10 @@ class Effect:
         if (self.required_event_die_success is not None
                 and type(self.required_event_die_success) is not bool):
             raise ValueError("event die outcome condition must be boolean")
+        if (type(self.skip_if_potion_obtain_prevented) is not bool
+                or (self.skip_if_potion_obtain_prevented
+                    and self.type != EffectType.GAIN_RANDOM_POTIONS)):
+            raise ValueError("potion prevention condition requires a potion gain")
         if (type(self.allowed_card_rarities) is not tuple
                 or (self.allowed_card_rarities
                     and (self.type != EffectType.REMOVE_MASTER_DECK_CARDS
