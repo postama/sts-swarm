@@ -1901,6 +1901,10 @@ class EventDefinition:
     reveal_payable_relic: bool = False
     select_hidden_payable_relic: bool = False
     locks_relic_activation: bool = False
+    first_exordium_floor_skip: bool = False
+    first_exordium_skip_marker: RelicDefinition | None = None
+    first_exordium_skip_refund_relic: RelicDefinition | None = None
+    first_exordium_skip_refund_gold: int = 0
 
     def __post_init__(self) -> None:
         stages = {option.stage for option in self.options}
@@ -1912,6 +1916,18 @@ class EventDefinition:
                 or type(self.reveal_payable_relic) is not bool
                 or type(self.select_hidden_payable_relic) is not bool
                 or type(self.locks_relic_activation) is not bool
+                or type(self.first_exordium_floor_skip) is not bool
+                or (self.first_exordium_skip_marker is not None
+                    and not isinstance(self.first_exordium_skip_marker, RelicDefinition))
+                or (self.first_exordium_skip_refund_relic is not None
+                    and not isinstance(self.first_exordium_skip_refund_relic, RelicDefinition))
+                or type(self.first_exordium_skip_refund_gold) is not int
+                or self.first_exordium_skip_refund_gold < 0
+                or ((self.first_exordium_skip_refund_relic is None)
+                    != (self.first_exordium_skip_refund_gold == 0))
+                or (not self.first_exordium_floor_skip
+                    and (self.first_exordium_skip_marker is not None
+                         or self.first_exordium_skip_refund_relic is not None))
                 or (self.reveal_payable_relic and self.select_hidden_payable_relic)
                 or (any(effect.type == EffectType.PAY_REVEALED_RELIC
                         for option in self.options for effect in option.effects)

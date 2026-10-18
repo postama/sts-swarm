@@ -88,6 +88,7 @@ class RunState:
     elite_encounter_deck: tuple[str, ...] = ()
     encounter_catalog: dict[str, EncounterDefinition] | None = None
     encounter_rng_state: int = 0
+    floor_number: int = 1
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -123,6 +124,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             normal_encounter_deck: tuple[str, ...] | None = None,
             elite_encounter_deck: tuple[str, ...] | None = None,
             encounter_catalog: dict[str, EncounterDefinition] | None = None,
+            floor_number: int = 1,
             player_block: int = 0) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
@@ -140,7 +142,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             or type(potion_capacity) is not int or potion_capacity <= 0
             or len(potions) > potion_capacity
             or type(orb_slots) is not int or orb_slots < 0
-            or type(player_block) is not int or player_block < 0):
+            or type(player_block) is not int or player_block < 0
+            or type(floor_number) is not int or floor_number < 1):
         raise ValueError("invalid run resources or master deck")
     if type(ascension) is not int or not 0 <= ascension <= 20:
         raise ValueError("ascension must be from 0 to 20")
@@ -231,6 +234,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     elite_encounter_deck=tuple(elite_encounter_deck),
                     encounter_catalog=encounter_catalog.copy(),
                     encounter_rng_state=encounter_rng.state,
+                    floor_number=floor_number,
                     player_block=player_block)
 
 
@@ -1125,7 +1129,7 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("run must advance to the next region")
     rng = RNG(state.encounter_rng_state)
     normal, elite = shuffled_encounter_decks(region, state.ascension, rng)
-    return replace(state, region=region, current_room=None,
+    return replace(state, region=region, current_room=None, floor_number=1,
                    campfire_action_used=False, run_map=None, map_position=None,
                    normal_encounter_deck=normal, elite_encounter_deck=elite,
                    encounter_rng_state=rng.state)
@@ -1161,7 +1165,8 @@ def move_to_map_room(state: RunState, destination: str) -> RunState:
                          relics=state.relics[:portal_index] + state.relics[portal_index + 1:],
                          relic_charges=(state.relic_charges[:portal_index]
                                         + state.relic_charges[portal_index + 1:]))
-        return replace(enter_room(result, room.kind), map_position=destination)
+        return replace(enter_room(result, room.kind), map_position=destination,
+                       floor_number=state.floor_number + 1)
     if room.row != run_map.room(origin).row + 1:
         raise ValueError("map movement must advance one row")
     result = state
@@ -1182,7 +1187,8 @@ def move_to_map_room(state: RunState, destination: str) -> RunState:
             relics = relics[:override_index] + relics[override_index + 1:]
             del charges[override_index]
         result = replace(state, relics=relics, relic_charges=tuple(charges))
-    return replace(enter_room(result, room.kind), map_position=destination)
+    return replace(enter_room(result, room.kind), map_position=destination,
+                   floor_number=state.floor_number + 1)
 
 
 def enter_room(state: RunState, kind: RoomKind) -> RunState:
@@ -1235,6 +1241,16 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
         raise ValueError("event requires an unresolved event room")
     if not isinstance(event, EventDefinition):
         raise ValueError("invalid event definition")
+    if (event.first_exordium_floor_skip and state.region == RunRegion.EXORDIUM
+            and state.floor_number == 2):
+        result = state
+        if (event.first_exordium_skip_refund_relic is not None
+                and any(relic.key == event.first_exordium_skip_refund_relic.key
+                        for relic in state.relics)):
+            result = replace(result, gold=max(0, result.gold - event.first_exordium_skip_refund_gold))
+        if event.first_exordium_skip_marker is not None:
+            result = equip_relic(result, event.first_exordium_skip_marker)
+        return replace(result, event_resolved=True)
     rng = RNG(state.event_rng_state)
     revealed_relic_index = None
     hidden_relic_index = None
