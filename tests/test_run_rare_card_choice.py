@@ -8,6 +8,7 @@ from spire_rl.game import (Effect, EffectType, EnemyDefinition,
                            TriggeredEffect, begin_combat, claim_rare_card_choice,
                            equip_relic, new_run)
 from spire_rl.game.content.board_game.cards import CARDS
+from spire_rl.game.content.board_game.relics import MOLTEN_EGG
 
 
 RARE_OFFER = RelicDefinition("test rare offer", (
@@ -46,6 +47,20 @@ def test_corpse_explosion_can_be_claimed_from_rare_offer():
     assert claimed.cards["BGCorpseExplosion"] is CARDS["BGCorpseExplosion"]
     assert offered.pending_rare_card_options[0] == "BGCorpseExplosion"
     assert claim_rare_card_choice(offered, 1).deck == ("BGFeed",)
+
+
+def test_rare_attack_preview_uses_egg_upgrade_without_spending_until_claim():
+    run = new_run((), {}, player_hp=10, relics=(MOLTEN_EGG,),
+                  rare_reward_deck=("BGFeed", "BGImpervious"))
+    offered = equip_relic(run, RARE_OFFER)
+    assert offered.pending_rare_card_options == ("BGFeed", "BGImpervious")
+    assert offered.pending_rare_card_preview_keys == ("BGFeed+", "BGImpervious")
+    assert offered.relic_charges == (3,)
+    claimed = claim_rare_card_choice(offered, 0)
+    assert claimed.deck == ("BGFeed+",)
+    assert claimed.rare_reward_deck == ("BGImpervious",)
+    assert claimed.relic_charges == (2,)
+    assert claimed.pending_rare_card_preview_keys == ()
 
 
 def test_rare_offer_encoder_exposes_pool_and_master_deck():

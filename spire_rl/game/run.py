@@ -57,6 +57,7 @@ class RunState:
     rare_reward_deck: tuple[str, ...] = ()
     reward_card_catalog: dict[str, CardDefinition] | None = None
     pending_rare_card_options: tuple[str, ...] = ()
+    pending_rare_card_preview_keys: tuple[str, ...] = ()
     normal_reward_deck: tuple[str, ...] = ()
     pending_normal_card_packs: int = 0
     pending_normal_card_options: tuple[str, ...] = ()
@@ -484,7 +485,8 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
             raise ValueError("rare card choice is already pending")
         options, deck = draw_rare_offer(state.rare_reward_deck, effect.amount)
         return replace(state, rare_reward_deck=deck,
-                       pending_rare_card_options=options)
+                       pending_rare_card_options=options,
+                       pending_rare_card_preview_keys=_event_card_preview_keys(state, options))
     if effect.type == EffectType.OFFER_NORMAL_CARD_PACKS:
         if (state.pending_normal_card_packs or state.pending_normal_card_options
                 or state.pending_event_card_options or state.pending_colorless_card_packs
@@ -919,7 +921,7 @@ def claim_rare_card_choice(state: RunState, option_index: int) -> RunState:
     result = obtain_card(state, state.reward_card_catalog[key])
     return replace(result,
                    rare_reward_deck=remove_rare_reward_copy(result.rare_reward_deck, key),
-                   pending_rare_card_options=())
+                   pending_rare_card_options=(), pending_rare_card_preview_keys=())
 
 
 def open_normal_card_pack(state: RunState) -> RunState:
