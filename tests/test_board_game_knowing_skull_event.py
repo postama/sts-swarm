@@ -10,11 +10,12 @@ from spire_rl.game import (EffectType, Resource, RoomKind,
 from spire_rl.game.content.board_game.cards import ANGER, BACKFLIP, STRIKE_RED
 from spire_rl.game.content.board_game.events import EVENTS, KNOWING_SKULL
 from spire_rl.game.content.board_game.potions import BLOCK_POTION
+from spire_rl.game.content.board_game.relics import SOZU
 
 
-def _started(*, block=0):
+def _started(*, block=0, relics=()):
     started = start_event(enter_room(new_run(
-        (), {}, player_hp=10, player_block=block,
+        (), {}, player_hp=10, player_block=block, relics=relics,
         potion_deck=(BLOCK_POTION.key,),
         normal_reward_deck=(ANGER.key, BACKFLIP.key, STRIKE_RED.key),
         reward_card_catalog={card.key: card for card in
@@ -59,10 +60,21 @@ def test_player_can_leave_after_one_reward():
     assert left.player_hp == 9 and left.event_resolved
 
 
+def test_sozu_still_charges_hp_but_prevents_potion_draw():
+    started = _started(relics=(SOZU,))
+    first = choose_event_option(started, "first_potion")
+    assert first.player_hp == 9
+    assert first.pending_potion_rewards == ()
+    assert first.potion_deck == started.potion_deck
+    assert available_event_options(first) == (
+        "after_potion_gold", "after_potion_card", "after_potion_leave")
+
+
 def test_catalog_and_encoder_represent_ordered_distinct_choices():
     assert EVENTS[KNOWING_SKULL.key] is KNOWING_SKULL
     tokens = mechanic_tokens(KNOWING_SKULL)
     assert sum(token.kind == 211 for token in tokens) == len(KNOWING_SKULL.options)
+    assert sum(token.kind == 219 for token in tokens) == 3
     for effect, resource in ((EffectType.LOSE_HP, Resource.PLAYER_HP),
                              (EffectType.GAIN_GOLD, Resource.PLAYER_GOLD),
                              (EffectType.GAIN_RANDOM_POTIONS,

@@ -10,7 +10,8 @@ from ....definitions import (Effect, EffectType, EventDefinition,
 
 
 _POTION = (Effect(EffectType.LOSE_HP, 1, Target.SELF),
-           Effect(EffectType.GAIN_RANDOM_POTIONS, 1, Target.SELF))
+           Effect(EffectType.GAIN_RANDOM_POTIONS, 1, Target.SELF,
+                  skip_if_potion_obtain_prevented=True))
 _GOLD = (Effect(EffectType.LOSE_HP, 1, Target.SELF),
          Effect(EffectType.GAIN_GOLD, 3, Target.SELF))
 _CARD = (Effect(EffectType.LOSE_HP, 1, Target.SELF),
