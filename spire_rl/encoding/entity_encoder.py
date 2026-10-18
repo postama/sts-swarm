@@ -8,10 +8,11 @@ import torch
 from torch import Tensor, nn
 
 from spire_rl.game.definitions import ENERGY_CAP, STANCE_RULES, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, DamageKind, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, Stance, Target, Trigger
+from spire_rl.game.neow import NeowOption
 
 Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | OrbDefinition | PowerDefinition | EncounterRewardDefinition
-          | EncounterDefinition | EventDefinition)
+          | EncounterDefinition | EventDefinition | NeowOption)
 
 
 @dataclass(frozen=True)
@@ -963,6 +964,20 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
 
 def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     """No display key or entity ID enters the representation."""
+    if isinstance(entity, NeowOption):
+        tokens = [MechanicToken(1), MechanicToken(231, entity_type=9)]
+        delayed_curse = (entity.drawback is not None
+                         and entity.drawback.type == EffectType.DRAW_ROTATING_CURSE)
+        if entity.drawback is not None and not delayed_curse:
+            tokens.extend((MechanicToken(232), _effect_token(entity.drawback)))
+        tokens.append(MechanicToken(233))
+        tokens.extend(_effect_token(effect) for effect in entity.rewards)
+        if delayed_curse:
+            assert entity.drawback is not None
+            tokens.extend((MechanicToken(232), _effect_token(entity.drawback),
+                           _effect_token(Effect(EffectType.OBTAIN_PENDING_CURSE,
+                                                1, Target.SELF))))
+        return tuple(tokens)
     if isinstance(entity, EventDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=9,
                                 room_kind=int(RoomKind.EVENT))]
@@ -1412,7 +1427,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(231, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(234, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1444,7 +1459,7 @@ class SemanticEntityEncoder(nn.Module):
         single = isinstance(entities, (CardDefinition, RelicDefinition, EnemyDefinition,
                                        PotionDefinition, OrbDefinition, PowerDefinition,
                                        EncounterDefinition, EncounterRewardDefinition,
-                                       EventDefinition))
+                                       EventDefinition, NeowOption))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")

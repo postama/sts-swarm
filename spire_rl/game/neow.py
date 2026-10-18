@@ -1,0 +1,68 @@
+"""Neow blessing cards from BGNeowEvent/BGNeowReward in the pinned mod."""
+
+from dataclasses import dataclass
+
+from .definitions import Effect, EffectType, Target
+from .rng import RNG
+
+
+# BGNeowEvent.blessing's active rewardoptions list. The first symbol in each
+# option is its drawback; the second is its reward.
+NEOW_BLESSING_CARDS: tuple[str, ...] = (
+    "-= -t DX", "-u -r DX", "-u -? CX", "-= -r D!", "-u -P C!",
+    "-5 -? G!", "-= -? G%", "-u -5 C%", "-P -c G%", "-r -t D%",
+    "-= -u GR", "-t -5 GR", "-? -c DR", "-? -t CU", "-r -5 GU",
+    "-u -P DU", "-= -P CT", "-r -t 3T", "-t -5 C)", "-r -P CW",
+)
+
+
+def _effect(kind: EffectType, amount: int) -> Effect:
+    return Effect(kind, amount, Target.SELF)
+
+
+_DRAWBACKS: dict[str, Effect | None] = {
+    "-": None,
+    "D": _effect(EffectType.LOSE_HP, 2),
+    "3": _effect(EffectType.LOSE_HP, 3),
+    "G": _effect(EffectType.LOSE_GOLD_UP_TO, 3),
+    "C": _effect(EffectType.DRAW_ROTATING_CURSE, 1),
+}
+
+_REWARDS: dict[str, tuple[Effect, ...]] = {
+    "=": (_effect(EffectType.OFFER_COLORLESS_CARD_PACKS, 1),),
+    "t": (_effect(EffectType.TRANSFORM_MASTER_DECK_CARDS, 1),),
+    "X": (_effect(EffectType.GAIN_GOLD, 10),),
+    "u": (_effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 1),),
+    "r": (_effect(EffectType.REMOVE_MASTER_DECK_CARDS, 1),),
+    "?": (_effect(EffectType.GAIN_RANDOM_RARE_CARDS, 1),),
+    "P": (_effect(EffectType.GAIN_RANDOM_POTIONS, 3),),
+    "!": (_effect(EffectType.OFFER_RARE_CARD_CHOICE, 3),),
+    "5": (_effect(EffectType.GAIN_GOLD, 5),),
+    "%": (_effect(EffectType.GAIN_RANDOM_RELIC, 1),),
+    "c": (_effect(EffectType.OFFER_NORMAL_CARD_PACKS, 1),),
+    "R": (_effect(EffectType.REMOVE_MASTER_DECK_CARDS, 2),),
+    "T": (_effect(EffectType.TRANSFORM_MASTER_DECK_CARDS, 2),),
+    "U": (_effect(EffectType.UPGRADE_RANDOM_MASTER_DECK_CARDS, 2),),
+    ")": (_effect(EffectType.OFFER_COLORLESS_CARD_PACKS, 2),),
+    "W": (_effect(EffectType.OFFER_NORMAL_CARD_PACKS, 1),
+          _effect(EffectType.GAIN_GOLD, 5)),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class NeowOption:
+    drawback: Effect | None
+    rewards: tuple[Effect, ...]
+
+
+def neow_card_options(card: str) -> tuple[NeowOption, ...]:
+    """Decode one physical blessing card into shared mechanical effects."""
+    return tuple(NeowOption(_DRAWBACKS[code[0]], _REWARDS[code[1]])
+                 for code in card.split())
+
+
+def draw_neow_blessing(state: int) -> tuple[tuple[NeowOption, ...], int]:
+    """Draw one of the source's 20 equiprobable three-option cards."""
+    rng = RNG(state)
+    card = NEOW_BLESSING_CARDS[int(rng.random() * len(NEOW_BLESSING_CARDS))]
+    return neow_card_options(card), rng.state

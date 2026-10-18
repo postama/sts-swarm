@@ -25,6 +25,7 @@ from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_pric
 from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
 from .rng import RNG
+from .neow import NeowOption, draw_neow_blessing
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,6 +109,10 @@ class RunState:
     shop_open: bool = False
     shop_access: bool = False
     neow_starting_card_offered: bool = False
+    neow_blessing_offered: bool = False
+    neow_blessing_options: tuple[NeowOption, ...] = ()
+    neow_curse_wait_for_rewards: bool = False
+    neow_rng_state: int = 0
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -140,6 +145,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             reward_card_catalog: dict[str, CardDefinition] | None = None,
             monster_seed: int = 0,
             event_seed: int = 0,
+            neow_seed: int = 0,
             encounter_seed: int = 0,
             ascension: int = 0,
             normal_encounter_deck: tuple[str, ...] | None = None,
@@ -273,6 +279,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     reward_card_catalog=reward_card_catalog.copy(),
                     monster_rng_state=RNG(monster_seed).state,
                     event_rng_state=RNG(event_seed).state,
+                    neow_rng_state=RNG(neow_seed).state,
                     ascension=ascension,
                     normal_encounter_deck=tuple(normal_encounter_deck),
                     elite_encounter_deck=tuple(elite_encounter_deck),
@@ -910,8 +917,22 @@ def claim_pending_curse(state: RunState) -> RunState:
     """Obtain a revealed Curse once preceding event rewards are resolved."""
     if state.pending_event_relic_key is not None:
         raise ValueError("resolve event relic before obtaining drawn Curse")
-    return _resolve_run_effect(
+    if state.neow_curse_wait_for_rewards and (
+            state.pending_rare_card_options or state.pending_normal_card_packs
+            or state.pending_colorless_card_packs or state.pending_event_card_options
+            or state.pending_potion_rewards or state.pending_relic_rewards):
+        raise ValueError("resolve Neow reward before obtaining drawn Curse")
+    if state.neow_curse_wait_for_rewards and state.pending_drawn_curse_key is None:
+        state = _resolve_run_effect(
+            state, Effect(EffectType.DRAW_ROTATING_CURSE, 1, Target.SELF))
+    drawn_key = state.pending_drawn_curse_key
+    result = _resolve_run_effect(
         state, Effect(EffectType.OBTAIN_PENDING_CURSE, 1, Target.SELF))
+    if state.neow_curse_wait_for_rewards and drawn_key is not None:
+        index = result.curse_deck.index(drawn_key)
+        result = replace(result, curse_deck=result.curse_deck[:index]
+                         + result.curse_deck[index + 1:])
+    return replace(result, neow_curse_wait_for_rewards=False)
 
 
 def skip_relic_reward(state: RunState, reward_index: int) -> RunState:
@@ -1006,6 +1027,46 @@ def offer_neow_starting_card(state: RunState) -> RunState:
         raise ValueError("resolve pending rewards before Neow's starting card")
     return open_normal_card_pack(replace(state, pending_normal_card_packs=1,
                                          neow_starting_card_offered=True))
+
+
+def offer_neow_blessing(state: RunState) -> RunState:
+    """Reveal one source blessing card after Neow's guaranteed card choice."""
+    if (not state.neow_starting_card_offered or state.neow_blessing_offered
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None):
+        raise ValueError("Neow blessing requires the completed opening card choice")
+    if (state.pending_normal_card_packs or state.pending_normal_card_options
+            or state.pending_rare_card_options or state.pending_colorless_card_packs
+            or state.pending_potion_rewards or state.pending_relic_rewards):
+        raise ValueError("resolve Neow's opening card choice first")
+    options, next_rng_state = draw_neow_blessing(state.neow_rng_state)
+    return replace(state, neow_blessing_options=options,
+                   neow_blessing_offered=True, neow_rng_state=next_rng_state)
+
+
+def choose_neow_blessing(state: RunState, option_index: int, *,
+                         card_indices: tuple[int, ...] | None = None) -> RunState:
+    """Resolve an option through the same run mechanics used by other rewards."""
+    if not 0 <= option_index < len(state.neow_blessing_options):
+        raise IndexError("Neow blessing option index out of range")
+    option = state.neow_blessing_options[option_index]
+    result = state
+    if option.drawback is not None and option.drawback.type != EffectType.DRAW_ROTATING_CURSE:
+        result = _resolve_run_effect(result, option.drawback)
+    for effect in option.rewards:
+        if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS:
+            result = _remove_chosen_deck_cards(result, effect.amount, card_indices)
+        elif effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS:
+            result = _transform_chosen_deck_cards(result, effect.amount, card_indices)
+        elif effect.type == EffectType.UPGRADE_MASTER_DECK_CARDS:
+            result = _upgrade_chosen_deck_cards(result, effect.amount, card_indices)
+        else:
+            if card_indices is not None:
+                raise ValueError("this Neow reward does not choose master-deck cards")
+            result = _resolve_run_effect(result, effect)
+    if option.drawback is not None and option.drawback.type == EffectType.DRAW_ROTATING_CURSE:
+        result = replace(result, neow_curse_wait_for_rewards=True)
+    return replace(result, neow_blessing_options=())
 
 
 def open_colorless_card_pack(state: RunState) -> RunState:
@@ -1503,6 +1564,12 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve event card choice before entering another room")
     if state.pending_gold_rewards or state.pending_upgrade_rewards:
         raise ValueError("resolve remaining rewards before entering another room")
+    if state.neow_starting_card_offered and not state.neow_blessing_offered:
+        raise ValueError("receive Neow blessing before entering another room")
+    if state.neow_blessing_options:
+        raise ValueError("choose Neow blessing before entering another room")
+    if state.neow_curse_wait_for_rewards:
+        raise ValueError("resolve Neow Curse before entering another room")
     if not isinstance(kind, RoomKind):
         raise ValueError("unknown room kind")
     result = replace(state, current_room=kind, campfire_action_used=False,
@@ -1954,6 +2021,12 @@ def begin_combat(state: RunState,
         raise ValueError("resolve event card choice before starting combat")
     if state.pending_gold_rewards or state.pending_upgrade_rewards:
         raise ValueError("resolve remaining rewards before starting combat")
+    if state.neow_starting_card_offered and not state.neow_blessing_offered:
+        raise ValueError("receive Neow blessing before starting combat")
+    if state.neow_blessing_options:
+        raise ValueError("choose Neow blessing before starting combat")
+    if state.neow_curse_wait_for_rewards:
+        raise ValueError("resolve Neow Curse before starting combat")
     from .content.board_game.encounter_rewards import ENCOUNTER_REWARDS
 
     defined_reward = None
