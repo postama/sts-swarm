@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
-from .definitions import (BoardGameClass, CardDefinition, CardKind, CardTag, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition,
+from .definitions import (BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunRegion,
                           Target, Trigger)
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
@@ -747,10 +747,19 @@ def skip_upgrade_reward(state: RunState) -> RunState:
     return replace(state, pending_upgrade_rewards=state.pending_upgrade_rewards - 1)
 
 
+def _eligible_removal_indices(state: RunState,
+                              allowed_rarities: tuple[CardRarity, ...] = ()) -> tuple[int, ...]:
+    return tuple(index for index, key in enumerate(state.deck)
+                 if state.cards[key].purgeable
+                 and (not allowed_rarities or state.cards[key].rarity in allowed_rarities))
+
+
 def _remove_chosen_deck_cards(state: RunState, count: int,
-                              indices: tuple[int, ...] | None) -> RunState:
-    eligible = tuple(index for index, key in enumerate(state.deck)
-                     if state.cards[key].purgeable)
+                              indices: tuple[int, ...] | None,
+                              allowed_rarities: tuple[CardRarity, ...] = ()) -> RunState:
+    eligible = _eligible_removal_indices(state, allowed_rarities)
+    if allowed_rarities and len(eligible) < count:
+        raise ValueError("not enough cards of an allowed rarity to remove")
     remove_count = min(count, len(eligible))
     if len(eligible) <= count:
         chosen = eligible
@@ -1168,6 +1177,9 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                      and (not option.min_payable_relics
                           or _payable_relic_count(state) >= option.min_payable_relics)
                      and len(state.potions) >= option.min_potions
+                     and all(len(_eligible_removal_indices(state, effect.allowed_card_rarities))
+                             >= effect.amount for effect in option.effects
+                             if effect.allowed_card_rarities)
                      and (option.revealed_card_slot is None
                           or _revealed_card_is_removable(state, option.revealed_card_slot))
                      and (not option.only_if_no_revealed_cards
@@ -1209,6 +1221,10 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option requires a payable relic")
     if len(state.potions) < option.min_potions:
         raise ValueError("event option requires a potion")
+    if any(len(_eligible_removal_indices(state, effect.allowed_card_rarities))
+           < effect.amount for effect in option.effects
+           if effect.allowed_card_rarities):
+        raise ValueError("event option requires a card of an allowed rarity")
     if (option.revealed_card_slot is not None
             and not _revealed_card_is_removable(state, option.revealed_card_slot)):
         raise ValueError("event option requires a removable revealed card")
@@ -1298,7 +1314,8 @@ def choose_event_option(state: RunState, option_key: str, *,
             if used_removal_choice:
                 raise NotImplementedError("multiple event removal choices")
             result = _remove_chosen_deck_cards(result, effect.amount,
-                                                remove_card_indices)
+                                                remove_card_indices,
+                                                effect.allowed_card_rarities)
             used_removal_choice = True
         elif effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS:
             if used_transform_choice:

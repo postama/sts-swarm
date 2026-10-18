@@ -438,6 +438,7 @@ class Effect:
     bonus_per_strike_in_hand: int = 0
     required_card_tag: CardTag | None = None
     required_selected_card_rarity: CardRarity | None = None
+    allowed_card_rarities: tuple[CardRarity, ...] = ()
     bonus_if_last_discard_cost_zero: int = 0
     min_orbs: int = 0
     bonus_per_power_played: int = 0
@@ -502,6 +503,13 @@ class Effect:
         if (self.required_selected_card_rarity is not None
                 and not isinstance(self.required_selected_card_rarity, CardRarity)):
             raise ValueError("selected-card rarity must be a CardRarity")
+        if (type(self.allowed_card_rarities) is not tuple
+                or (self.allowed_card_rarities
+                    and (self.type != EffectType.REMOVE_MASTER_DECK_CARDS
+                         or any(not isinstance(rarity, CardRarity)
+                                for rarity in self.allowed_card_rarities)
+                         or len(set(self.allowed_card_rarities)) != len(self.allowed_card_rarities)))):
+            raise ValueError("card rarity filter requires distinct removal rarities")
         if (self.zero_hit_attack_status
                 and not (self.type in (EffectType.DEAL_DAMAGE,
                                        EffectType.DEAL_DAMAGE_PER_ORB)
