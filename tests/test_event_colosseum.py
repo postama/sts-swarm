@@ -1,4 +1,4 @@
-"""Colosseum uses the physical lists and the event's own rewards."""
+"""Colosseum uses the physical lists and its source's reward routing."""
 
 import pytest
 
@@ -36,6 +36,8 @@ def test_colosseum_consumes_selected_deck_and_uses_event_rewards(choice, kind, r
     finished = finish_combat(state, combat)
     assert finished.pending_gold_rewards == ()
     assert finished.pending_relic_rewards == ((ANCHOR.key,) if relic else ())
+    # Source asks for Rare, but AbstractBGRelic's patch draws all non-boss
+    # tiers from one physical deck; Anchor (Common) is therefore possible.
 
 
 def test_colosseum_is_registered_and_source_encounters_exist():

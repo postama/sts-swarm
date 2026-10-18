@@ -1,9 +1,9 @@
 """Colosseum; source: events/BGColosseum.java.
 
 The mod draws one physical normal or elite encounter. Its event reward is
-zero Gold for a standard fight or one Rare relic for an elite fight. Relic
-rarity is not yet represented in the run catalog, so the latter draws from
-the currently available relic deck.
+zero Gold for a standard fight or one relic requested with Rare tier for an
+elite fight. AbstractBGRelic.returnRandomRelicPatch routes every non-boss
+tier through the same physical relic deck, including this Rare request.
 """
 
 from ....definitions import (EncounterRewardDefinition, EventDefinition,
