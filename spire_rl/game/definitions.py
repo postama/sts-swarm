@@ -436,6 +436,7 @@ class Effect:
     bonus_if_enemy_full_hp: int = 0
     bonus_per_strike_in_hand: int = 0
     required_card_tag: CardTag | None = None
+    required_selected_card_rarity: CardRarity | None = None
     bonus_if_last_discard_cost_zero: int = 0
     min_orbs: int = 0
     bonus_per_power_played: int = 0
@@ -497,6 +498,9 @@ class Effect:
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.required_selected_card_rarity is not None
+                and not isinstance(self.required_selected_card_rarity, CardRarity)):
+            raise ValueError("selected-card rarity must be a CardRarity")
         if (self.zero_hit_attack_status
                 and not (self.type in (EffectType.DEAL_DAMAGE,
                                        EffectType.DEAL_DAMAGE_PER_ORB)
@@ -1839,6 +1843,13 @@ class EventDefinition:
                     and not self.select_hidden_payable_relic)
                 or any(option.revealed_card_slot is not None
                        and option.revealed_card_slot >= self.reveal_master_deck_cards
+                       for option in self.options)
+                or any(any(effect.required_selected_card_rarity is not None
+                           for effect in option.effects)
+                       and (sum(effect.type == EffectType.REMOVE_MASTER_DECK_CARDS
+                                for effect in option.effects) != 1
+                            or any(effect.type == EffectType.REMOVE_MASTER_DECK_CARDS
+                                   and effect.amount != 1 for effect in option.effects))
                        for option in self.options)
                 or any(option.only_if_no_revealed_cards
                        for option in self.options) and self.reveal_master_deck_cards == 0

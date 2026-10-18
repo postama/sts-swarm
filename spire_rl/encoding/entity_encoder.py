@@ -307,6 +307,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                   else int(Trigger.ENEMY_TURN_END_AFTER_FIRST)
                                   if effect.type == EffectType.GAIN_RITUAL else 0),
                          card_tag=int(effect.required_card_tag or 0),
+                         card_rarity=int(effect.required_selected_card_rarity or 0),
                          card_kind=(int(CardKind.CURSE)
                                     if effect.type in (EffectType.GAIN_RANDOM_CURSES,
                                                        EffectType.GAIN_ROTATING_CURSES,

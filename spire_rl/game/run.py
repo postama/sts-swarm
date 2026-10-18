@@ -204,6 +204,8 @@ def _take_run_normal_damage(state: RunState, damage: int) -> RunState:
 
 def _resolve_run_effect(state: RunState, effect: Effect, *,
                         reward_source: str | None = None) -> RunState:
+    if effect.required_selected_card_rarity is not None:
+        raise ValueError("selected-card rarity requires an event choice")
     if effect.target != Target.SELF:
         raise NotImplementedError("run effect must target the player")
     if effect.type == EffectType.LOSE_HP:
@@ -1213,6 +1215,23 @@ def choose_event_option(state: RunState, option_key: str, *,
     if option.only_if_no_revealed_cards and _has_removable_revealed_card(state):
         raise ValueError("event option requires no removable revealed cards")
     result = state
+    selected_card_rarity = None
+    if any(effect.required_selected_card_rarity is not None
+           for effect in option.effects):
+        eligible = tuple(index for index, key in enumerate(state.deck)
+                         if state.cards[key].purgeable)
+        if eligible:
+            if remove_card_indices is None:
+                if len(eligible) != 1:
+                    raise ValueError("choose one master-deck card for rarity outcome")
+                selected_index = eligible[0]
+            elif len(remove_card_indices) == 1 and remove_card_indices[0] in eligible:
+                selected_index = remove_card_indices[0]
+            else:
+                raise ValueError("choose one purgeable master-deck card")
+            selected_card_rarity = state.cards[state.deck[selected_index]].rarity
+            if selected_card_rarity is None:
+                raise NotImplementedError("selected card rarity is unmapped")
     used_removal_choice = False
     used_transform_choice = False
     used_upgrade_choice = False
@@ -1220,6 +1239,10 @@ def choose_event_option(state: RunState, option_key: str, *,
     used_relic_choice = False
     used_potion_choice = False
     for position, effect in enumerate(option.effects):
+        if effect.required_selected_card_rarity is not None:
+            if selected_card_rarity != effect.required_selected_card_rarity:
+                continue
+            effect = replace(effect, required_selected_card_rarity=None)
         if effect.type == EffectType.PAY_RANDOM_RELIC:
             if used_payment_choice:
                 raise NotImplementedError("multiple event relic payments")
