@@ -11,6 +11,7 @@ from .curse_deck import draw_curse_keys, shuffled_curse_deck
 from .engine import new_game
 from .potion_deck import draw_potion_key, potion_from_draw_key, shuffled_potion_deck
 from .relic_deck import draw_relic_key, shuffled_relic_deck
+from .boss_relic_deck import draw_boss_relic_key, shuffled_boss_relic_deck
 from .rare_reward_deck import (draw_rare_offer, remove_rare_reward_copy,
                                shuffled_rare_reward_deck)
 from .normal_reward_deck import (draw_normal_offer, remove_normal_reward_copy,
@@ -48,8 +49,10 @@ class RunState:
     curse_deck: tuple[str, ...] = ()
     curse_catalog: dict[str, CardDefinition] | None = None
     relic_deck: tuple[str, ...] = ()
+    boss_relic_deck: tuple[str, ...] = ()
     relic_catalog: dict[str, RelicDefinition] | None = None
     pending_relic_rewards: tuple[str, ...] = ()
+    pending_boss_relic_options: tuple[str, ...] = ()
     pending_relic_reward_source: str | None = None
     run_map: RunMap | None = None
     map_position: str | None = None
@@ -120,6 +123,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             curse_catalog: dict[str, CardDefinition] | None = None,
             relic_seed: int = 0,
             relic_deck: tuple[str, ...] | None = None,
+            boss_relic_seed: int = 0,
+            boss_relic_deck: tuple[str, ...] | None = None,
             relic_catalog: dict[str, RelicDefinition] | None = None,
             run_map: RunMap | None = None,
             character: BoardGameClass | None = None,
@@ -176,6 +181,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                           DOUBT, PAIN, SHAME, DECAY)}
     if relic_deck is None:
         relic_deck = shuffled_relic_deck(relic_seed)
+    if boss_relic_deck is None:
+        boss_relic_deck = shuffled_boss_relic_deck(boss_relic_seed)
     if relic_catalog is None:
         relic_catalog = RELICS
     if encounter_catalog is None:
@@ -231,6 +238,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         raise ValueError("potion deck must contain potion keys")
     if not relic_deck or any(not isinstance(key, str) or not key for key in relic_deck):
         raise ValueError("relic deck must contain relic keys")
+    if not boss_relic_deck or any(not isinstance(key, str) or not key for key in boss_relic_deck):
+        raise ValueError("boss relic deck must contain relic keys")
     if run_map is not None and not isinstance(run_map, RunMap):
         raise ValueError("run map must be a RunMap")
     if (len(relic_charges) != len(relics)
@@ -250,6 +259,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     curse_deck=tuple(curse_deck),
                     curse_catalog=curse_catalog.copy(),
                     relic_deck=tuple(relic_deck),
+                    boss_relic_deck=tuple(boss_relic_deck),
                     relic_catalog=relic_catalog.copy(),
                     run_map=run_map,
                     map_position=run_map.start if run_map else None,
@@ -910,6 +920,24 @@ def skip_relic_reward(state: RunState, reward_index: int) -> RunState:
     return _finish_relic_rewards(result)
 
 
+def claim_boss_relic_choice(state: RunState, option_index: int, *,
+                            remove_card_indices: tuple[int, ...] | None = None,
+                            upgrade_card_indices: tuple[int, ...] | None = None,
+                            transform_card_indices: tuple[int, ...] | None = None) -> RunState:
+    """Equip one visible boss relic; the other previews stay in the deck."""
+    if not 0 <= option_index < len(state.pending_boss_relic_options):
+        raise IndexError("boss relic option index out of range")
+    key = state.pending_boss_relic_options[option_index]
+    assert state.relic_catalog is not None
+    if key not in state.relic_catalog:
+        raise NotImplementedError(f"boss relic has no playable definition: {key}")
+    result = equip_relic(state, state.relic_catalog[key],
+                         remove_card_indices=remove_card_indices,
+                         upgrade_card_indices=upgrade_card_indices,
+                         transform_card_indices=transform_card_indices)
+    return replace(result, pending_boss_relic_options=())
+
+
 def claim_rare_card_choice(state: RunState, option_index: int) -> RunState:
     """Claim one rare preview and remove its physical copy from the deck."""
     if not 0 <= option_index < len(state.pending_rare_card_options):
@@ -1325,6 +1353,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve potion rewards before advancing")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before advancing")
+    if state.pending_boss_relic_options:
+        raise ValueError("resolve boss relic choice before advancing")
     if state.pending_event_relic_key is not None:
         raise ValueError("resolve event relic before advancing")
     if state.pending_drawn_curse_key is not None:
@@ -1415,6 +1445,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve potion rewards before entering another room")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before entering another room")
+    if state.pending_boss_relic_options:
+        raise ValueError("resolve boss relic choice before entering another room")
     if state.pending_event_relic_key is not None:
         raise ValueError("resolve event relic before entering another room")
     if state.pending_drawn_curse_key is not None:
@@ -1856,6 +1888,8 @@ def begin_combat(state: RunState,
         raise ValueError("resolve potion rewards before starting combat")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before starting combat")
+    if state.pending_boss_relic_options:
+        raise ValueError("resolve boss relic choice before starting combat")
     if state.pending_event_relic_key is not None:
         raise ValueError("resolve event relic before starting combat")
     if state.pending_drawn_curse_key is not None:
@@ -2004,4 +2038,16 @@ def finish_combat(state: RunState, combat: GameState, *,
                     result = replace(result, potion_deck=deck,
                                      pending_potion_rewards=result.pending_potion_rewards
                                      + (potion,))
+    if state.current_room == RoomKind.BOSS and state.region != RunRegion.ENDING:
+        deck = result.boss_relic_deck
+        options = []
+        for _ in range(3):
+            key, deck = draw_boss_relic_key(deck)
+            if key not in options:
+                options.append(key)
+        if result.relic_catalog is None or any(
+                key not in result.relic_catalog for key in options):
+            raise NotImplementedError("boss relic choice has no playable definition")
+        result = replace(result, boss_relic_deck=deck,
+                         pending_boss_relic_options=tuple(options))
     return result
