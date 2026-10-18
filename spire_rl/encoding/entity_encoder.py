@@ -163,6 +163,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.EXHAUST_DRAWN_CARD_IF_ENERGY)
                                    else int(Resource.DIE_ROLL)
                                    if effect.type in (EffectType.ROLL_EVENT_DIE,
+                                                      EffectType.ROLL_EVENT_DIE_FACE,
                                                       EffectType.REROLL_DIE,
                                                       EffectType.REROLL_ENEMY_DIE,
                                                       EffectType.SELECT_DIE_ROLL,
@@ -614,6 +615,10 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
         tokens.append(MechanicToken(213, resource=int(Resource.DIE_ROLL),
                                     amount=math.log1p(effect.amount),
                                     probability=0.5))
+    if effect.type == EffectType.ROLL_EVENT_DIE_FACE:
+        tokens.append(MechanicToken(221, resource=int(Resource.DIE_ROLL),
+                                    amount=math.log1p(effect.amount),
+                                    probability=1 / effect.amount))
     if effect.required_event_die_success is not None:
         tokens.append(MechanicToken(214 if effect.required_event_die_success else 215,
                                     resource=int(Resource.DIE_ROLL)))
@@ -984,6 +989,14 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 tokens.append(MechanicToken(218,
                                             resource=int(Resource.OWNED_POTIONS)))
                 tokens.extend(mechanic_tokens(option.required_potion))
+            for face in option.required_event_die_faces:
+                tokens.append(MechanicToken(222, resource=int(Resource.DIE_ROLL),
+                                            amount=math.log1p(face)))
+            if option.consumes_event_die_relic_effect is not None:
+                tokens.append(MechanicToken(223,
+                                            effect_type=int(option.consumes_event_die_relic_effect),
+                                            trigger=int(Trigger.DIE_MODIFY),
+                                            resource=int(Resource.DIE_ROLL)))
             if option.encounter_pool:
                 tokens.append(MechanicToken(220,
                                             resource=int(Resource.LIVING_ENEMIES),
@@ -1367,7 +1380,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(221, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(224, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

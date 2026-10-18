@@ -74,6 +74,8 @@ class RunState:
     event_stage: str | None = None
     event_die_success: bool | None = None
     event_die_rolls: tuple[int, ...] = ()
+    event_die_face: int | None = None
+    used_event_die_relic_effects: frozenset[EffectType] = frozenset()
     player_block: int = 0
     pending_event_relic_key: str | None = None
     pending_event_relic_followup: tuple[Effect, ...] = ()
@@ -234,7 +236,25 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
             rolls += (second,)
             success = wins(second)
         return replace(state, event_rng_state=rng.state,
-                       event_die_rolls=rolls, event_die_success=success)
+                       event_die_rolls=state.event_die_rolls + rolls,
+                       event_die_face=rolls[-1], event_die_success=success)
+    if effect.type in (EffectType.ROLL_EVENT_DIE_FACE, EffectType.REROLL_DIE):
+        if (state.active_event is None or state.current_room != RoomKind.EVENT
+                or (effect.type == EffectType.REROLL_DIE
+                    and state.event_die_face is None)):
+            raise ValueError("event die face requires an active event roll")
+        rng = RNG(state.event_rng_state)
+        face = int(rng.random() * 6) + 1
+        return replace(state, event_rng_state=rng.state,
+                       event_die_rolls=state.event_die_rolls + (face,),
+                       event_die_face=face, event_die_success=None)
+    if effect.type in (EffectType.ADJUST_DIE_UP, EffectType.ADJUST_DIE_DOWN):
+        if (state.active_event is None or state.current_room != RoomKind.EVENT
+                or state.event_die_face is None):
+            raise ValueError("event die adjustment requires a visible face")
+        step = 1 if effect.type == EffectType.ADJUST_DIE_UP else -1
+        return replace(state, event_die_face=(state.event_die_face - 1 + step) % 6 + 1,
+                       event_die_success=None)
     if effect.type == EffectType.LOSE_HP:
         return replace(state, player_hp=max(0, state.player_hp - effect.amount))
     if effect.type == EffectType.TAKE_NORMAL_DAMAGE:
@@ -1134,7 +1154,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
                      active_event=None, event_resolved=False,
                      event_revealed_relic_index=None,
                      event_hidden_relic_index=None, event_stage=None,
-                     event_die_success=None, event_die_rolls=())
+                     event_die_success=None, event_die_rolls=(),
+                     event_die_face=None, used_event_die_relic_effects=frozenset())
     if kind != RoomKind.EVENT:
         return result
     for relic in state.relics:
@@ -1179,13 +1200,15 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
                        event_revealed_relic_index=revealed_relic_index,
                        event_hidden_relic_index=hidden_relic_index,
                        event_stage="intro", event_die_success=None,
-                       event_die_rolls=())
+                       event_die_rolls=(), event_die_face=None,
+                       used_event_die_relic_effects=frozenset())
     return replace(state, active_event=event, event_rng_state=rng.state,
                    event_revealed_card_indices=(),
                    event_revealed_relic_index=revealed_relic_index,
                    event_hidden_relic_index=hidden_relic_index,
                    event_stage="intro", event_die_success=None,
-                   event_die_rolls=())
+                   event_die_rolls=(), event_die_face=None,
+                   used_event_die_relic_effects=frozenset())
 
 
 def _revealed_card_is_removable(state: RunState, slot: int) -> bool:
@@ -1220,6 +1243,11 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                      and (option.required_potion is None
                           or any(potion.key == option.required_potion.key
                                  for potion in state.potions))
+                     and (not option.required_event_die_faces
+                          or state.event_die_face in option.required_event_die_faces)
+                     and (option.consumes_event_die_relic_effect is None
+                          or option.consumes_event_die_relic_effect
+                          not in state.used_event_die_relic_effects)
                      and state.gold >= option.min_gold
                      and (option.required_relic is None
                           or any(relic.key == option.required_relic.key
@@ -1265,6 +1293,13 @@ def choose_event_option(state: RunState, option_key: str, *,
             and not any(potion.key == option.required_potion.key
                         for potion in state.potions)):
         raise ValueError("event option requires an owned potion")
+    if (option.required_event_die_faces
+            and state.event_die_face not in option.required_event_die_faces):
+        raise ValueError("event option requires a different die face")
+    if (option.consumes_event_die_relic_effect is not None
+            and option.consumes_event_die_relic_effect
+            in state.used_event_die_relic_effects):
+        raise ValueError("event die relic was already used")
     if state.gold < option.min_gold:
         raise ValueError("event option requires more gold")
     if (option.required_relic is not None
@@ -1433,6 +1468,10 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option does not exchange a relic")
     if pay_potion_index is not None and not used_potion_choice:
         raise ValueError("event option does not exchange a potion")
+    if option.consumes_event_die_relic_effect is not None:
+        result = replace(result, used_event_die_relic_effects=(
+            result.used_event_die_relic_effects
+            | {option.consumes_event_die_relic_effect}))
     if option.encounter_pool:
         rng = RNG(result.event_rng_state)
         selected = option.encounter_pool[int(rng.random() * len(option.encounter_pool))]

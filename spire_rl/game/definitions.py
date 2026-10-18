@@ -202,6 +202,7 @@ class EffectType(IntEnum):
     PAY_POTION = 188
     PAY_CHOSEN_RELIC = 189
     ROLL_EVENT_DIE = 190
+    ROLL_EVENT_DIE_FACE = 191
 
 
 class Target(IntEnum):
@@ -626,6 +627,9 @@ class Effect:
         if (self.type == EffectType.ROLL_EVENT_DIE
                 and (self.amount != 4 or self.target != Target.SELF)):
             raise ValueError("event die uses a self-targeted 4-through-6 success")
+        if (self.type == EffectType.ROLL_EVENT_DIE_FACE
+                and (self.amount != 6 or self.target != Target.SELF)):
+            raise ValueError("event die face requires six faces and self target")
         if (self.type == EffectType.GAIN_RANDOM_NORMAL_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random normal card gain requires a positive self-targeted count")
@@ -1813,6 +1817,8 @@ class EventOptionDefinition:
     next_stage: str | None = None
     required_event_die_success: bool | None = None
     required_potion: PotionDefinition | None = None
+    required_event_die_faces: tuple[int, ...] = ()
+    consumes_event_die_relic_effect: EffectType | None = None
     encounter_pool: tuple[EncounterDefinition, ...] = ()
     combat_reward: EncounterRewardDefinition | None = None
 
@@ -1826,6 +1832,19 @@ class EventOptionDefinition:
                     and type(self.required_event_die_success) is not bool)
                 or (self.required_potion is not None
                     and not isinstance(self.required_potion, PotionDefinition))
+                or type(self.required_event_die_faces) is not tuple
+                or any(type(face) is not int or not 1 <= face <= 6
+                       for face in self.required_event_die_faces)
+                or len(set(self.required_event_die_faces)) != len(self.required_event_die_faces)
+                or (self.consumes_event_die_relic_effect is not None
+                    and (self.consumes_event_die_relic_effect not in
+                         (EffectType.REROLL_DIE, EffectType.ADJUST_DIE_UP,
+                          EffectType.ADJUST_DIE_DOWN)
+                         or self.required_relic is None
+                         or not any(effect.type == self.consumes_event_die_relic_effect
+                                    for effect in self.effects)
+                         or not any(effect.type == self.consumes_event_die_relic_effect
+                                    for effect in self.required_relic.active_effects)))
                 or type(self.encounter_pool) is not tuple
                 or any(not isinstance(encounter, EncounterDefinition)
                        for encounter in self.encounter_pool)
