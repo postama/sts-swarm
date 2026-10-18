@@ -203,6 +203,7 @@ class EffectType(IntEnum):
     PAY_CHOSEN_RELIC = 189
     ROLL_EVENT_DIE = 190
     ROLL_EVENT_DIE_FACE = 191
+    GAIN_SECOND_ROTATING_CURSE_REMOVE_FIRST = 192
 
 
 class Target(IntEnum):
@@ -599,6 +600,9 @@ class Effect:
         if (self.type == EffectType.GAIN_RANDOM_CURSES
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random Curse gain requires a positive self-targeted count")
+        if (self.type == EffectType.GAIN_SECOND_ROTATING_CURSE_REMOVE_FIRST
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("second rotating Curse gain requires one self-targeted card")
         if (self.type == EffectType.GAIN_ROTATING_CURSES
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("rotating Curse gain requires a positive self-targeted count")

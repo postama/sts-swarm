@@ -293,6 +293,17 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         for key in drawn:
             result = obtain_card(result, result.curse_catalog[key])
         return result
+    if effect.type == EffectType.GAIN_SECOND_ROTATING_CURSE_REMOVE_FIRST:
+        if not state.curse_deck:
+            raise ValueError("curse deck is empty")
+        first = state.curse_deck[0]
+        second = state.curse_deck[1] if len(state.curse_deck) > 1 else first
+        rotated = state.curse_deck[2:] + (first, second) if len(state.curse_deck) > 1 else state.curse_deck
+        removed_index = rotated.index(first)
+        remaining = rotated[:removed_index] + rotated[removed_index + 1:]
+        assert state.curse_catalog is not None
+        return obtain_card(replace(state, curse_deck=remaining),
+                           state.curse_catalog[second])
     if effect.type == EffectType.GAIN_ROTATING_CURSES:
         if not state.curse_deck:
             raise ValueError("curse deck is empty")
