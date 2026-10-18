@@ -60,6 +60,7 @@ class RunState:
     normal_reward_deck: tuple[str, ...] = ()
     pending_normal_card_packs: int = 0
     pending_normal_card_options: tuple[str, ...] = ()
+    pending_normal_card_preview_keys: tuple[str, ...] = ()
     pending_event_card_options: tuple[str, ...] = ()
     pending_event_card_preview_keys: tuple[str, ...] = ()
     colorless_reward_deck: tuple[str, ...] = ()
@@ -290,6 +291,10 @@ def _event_card_preview_keys(state: RunState, keys: tuple[str, ...]) -> tuple[st
     if any(key not in catalog for key in keys):
         raise NotImplementedError("event card preview has no playable definition")
     return tuple(_preview_obtained_card_key(state, catalog[key]) for key in keys)
+
+
+def _elite_reward_upgrades_cards(state: RunState) -> bool:
+    return state.current_room == RoomKind.ELITE and state.region >= RunRegion.CITY
 
 
 def _resolve_run_effect(state: RunState, effect: Effect, *,
@@ -923,8 +928,16 @@ def open_normal_card_pack(state: RunState) -> RunState:
         raise ValueError("no unopened normal card pack")
     options, deck, rare_deck = draw_normal_offer(
         state.normal_reward_deck, state.rare_reward_deck)
+    catalog = state.reward_card_catalog or {}
+    if any(key not in catalog for key in options):
+        raise NotImplementedError("normal card preview has no playable definition")
+    previews = tuple(_preview_obtained_card_key(
+        state, catalog[key].upgrade
+        if _elite_reward_upgrades_cards(state) and catalog[key].upgrade is not None
+        else catalog[key]) for key in options)
     return replace(state, normal_reward_deck=deck, rare_reward_deck=rare_deck,
-                   pending_normal_card_options=options)
+                   pending_normal_card_options=options,
+                   pending_normal_card_preview_keys=previews)
 
 
 def open_colorless_card_pack(state: RunState) -> RunState:
@@ -966,7 +979,10 @@ def claim_normal_card_choice(state: RunState, option_index: int) -> RunState:
     assert state.reward_card_catalog is not None
     if key not in state.reward_card_catalog:
         raise NotImplementedError(f"card reward has no playable definition: {key}")
-    result = obtain_card(state, state.reward_card_catalog[key])
+    card = state.reward_card_catalog[key]
+    if _elite_reward_upgrades_cards(state) and card.upgrade is not None:
+        card = card.upgrade
+    result = obtain_card(state, card)
     normal_deck, rare_deck = result.normal_reward_deck, result.rare_reward_deck
     for _ in range(2):
         if key in normal_deck:
@@ -976,6 +992,7 @@ def claim_normal_card_choice(state: RunState, option_index: int) -> RunState:
     return replace(result, normal_reward_deck=normal_deck,
                    rare_reward_deck=rare_deck,
                    pending_normal_card_options=(),
+                   pending_normal_card_preview_keys=(),
                    pending_normal_card_packs=result.pending_normal_card_packs - 1)
 
 
@@ -1003,6 +1020,7 @@ def skip_normal_card_pack(state: RunState) -> RunState:
     if state.pending_normal_card_packs <= 0:
         raise ValueError("no normal card pack to skip")
     return replace(state, pending_normal_card_options=(),
+                   pending_normal_card_preview_keys=(),
                    pending_normal_card_packs=state.pending_normal_card_packs - 1)
 
 

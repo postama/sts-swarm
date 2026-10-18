@@ -1,14 +1,16 @@
 """Run card packs draw from physical rewards and claim a single option."""
 
 import pytest
+from dataclasses import replace
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (BoardGameClass, Effect, EffectType, EnemyDefinition,
-                           RelicDefinition, Resource, Target, Trigger,
+                           RelicDefinition, Resource, RoomKind, RunRegion, Target, Trigger,
                            TriggeredEffect, begin_combat,
-                           claim_normal_card_choice, equip_relic, new_run,
+                           claim_normal_card_choice, enter_room, equip_relic, new_run,
                            open_normal_card_pack, skip_normal_card_pack)
-from spire_rl.game.content.board_game.cards import CARDS
+from spire_rl.game.content.board_game.cards import ANGER, BATTLE_TRANCE, CARDS
+from spire_rl.game.content.board_game.relics import MOLTEN_EGG
 from spire_rl.game.normal_reward_deck import shuffled_normal_reward_deck
 
 
@@ -71,3 +73,27 @@ def test_default_normal_deck_and_encoder_pack_quantity():
     assert resources == {Resource.NORMAL_REWARD_CARDS, Resource.MASTER_DECK_CARDS}
     with pytest.raises(ValueError, match="normal card packs"):
         Effect(EffectType.OFFER_NORMAL_CARD_PACKS, 0, Target.SELF)
+
+
+@pytest.mark.parametrize("region,has_egg,upgraded,expected_charges", (
+    (RunRegion.EXORDIUM, False, False, ()),
+    (RunRegion.EXORDIUM, True, True, (2,)),
+    (RunRegion.CITY, False, True, ()),
+    (RunRegion.CITY, True, True, (3,)),
+))
+def test_elite_reward_preview_and_claim_use_source_upgrade_rules(
+        region, has_egg, upgraded, expected_charges):
+    run = new_run((), {}, player_hp=10, region=region,
+                  character=BoardGameClass.IRONCLAD,
+                  relics=(MOLTEN_EGG,) if has_egg else (),
+                  normal_reward_deck=(ANGER.key, BATTLE_TRANCE.key, ANGER.key))
+    offered = replace(enter_room(run, RoomKind.ELITE), pending_normal_card_packs=1)
+    opened = open_normal_card_pack(offered)
+    assert opened.pending_normal_card_options[0] == ANGER.key
+    assert opened.pending_normal_card_preview_keys[0] == (
+        ANGER.upgrade.key if upgraded else ANGER.key)
+    assert opened.relic_charges == ((3,) if has_egg else ())
+    claimed = claim_normal_card_choice(opened, 0)
+    assert claimed.deck == (ANGER.upgrade.key if upgraded else ANGER.key,)
+    assert claimed.relic_charges == expected_charges
+    assert claimed.pending_normal_card_preview_keys == ()
