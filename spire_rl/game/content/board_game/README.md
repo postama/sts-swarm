@@ -19,13 +19,15 @@ their Java implementations need individual conversion and tests. The
 prototype examples in the parent `content` package are separate.
 
 `source_inventory.json` records every Java file under the pinned source's
-card, relic, potion, monster, power, orb, and event directories, plus its 65
+card, relic, potion, monster, power, orb, event, and Neow directories, plus its 65
 `addMonster` encounter registrations. Run
 `uv run python -m scripts.catalog_coverage` from the repository root to see which
 source files have a cited module in the playable registry; add `--missing` to
 list pending files and encounter keys. `source_triage.json` records conservative
 classifications for support, disabled, and shared-mechanic files and diagnostic
-encounters. Use `--all-unmapped` to see the raw inventory gaps.
+encounters. Its `partial` entries cite code that implements part of a source
+file while keeping that file pending. Use `--all-unmapped` to see the raw
+inventory gaps.
 A cited or triaged file is an accounting entry, not proof that every gameplay
 interaction is implemented. Review source and behavioral tests before calling
 an entity complete. `known_gameplay_gaps.json` records identified gaps in

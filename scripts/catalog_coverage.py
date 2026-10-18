@@ -17,7 +17,8 @@ INVENTORY = BOARD_GAME / "source_inventory.json"
 TRIAGE = BOARD_GAME / "source_triage.json"
 GAMEPLAY_GAPS = BOARD_GAME / "known_gameplay_gaps.json"
 SOURCE_COMMIT = "6001b5c26cca103085d9cf36eb44b5f405c52cb9"
-KINDS = ("cards", "relics", "potions", "monsters", "powers", "orbs", "events")
+KINDS = ("cards", "relics", "potions", "monsters", "powers", "orbs", "events",
+         "neow")
 MODULE_DIRS = {"cards": "cards", "relics": "relics", "potions": "potions",
                "monsters": "enemies", "powers": "powers", "orbs": "orbs",
                "events": "events"}
@@ -135,6 +136,16 @@ def report() -> dict[str, object]:
             if category == "shared" and not (ROOT / reason).is_file():
                 raise ValueError(f"shared source evidence is missing: {reason}")
             triaged[path] = category
+    partial = triage.get("partial", {})
+    if (not isinstance(partial, dict)
+            or any(path not in source_paths or path in mapped or path in triaged
+                   or not isinstance(detail, dict)
+                   or not isinstance(detail.get("evidence"), str)
+                   or not (ROOT / detail["evidence"]).is_file()
+                   or not isinstance(detail.get("remaining"), str)
+                   or not detail["remaining"]
+                   for path, detail in partial.items())):
+        raise ValueError("partial source evidence must cite an existing file and remaining work")
     unmapped = [path for path in files if path not in mapped]
     pending = [path for path in unmapped if path not in triaged]
     gaps = json.loads(GAMEPLAY_GAPS.read_text())
@@ -151,6 +162,7 @@ def report() -> dict[str, object]:
         "unmapped_source_paths": unmapped,
         "pending_source_paths": pending,
         "triaged_source_paths": triaged,
+        "partially_implemented_source_paths": partial,
         "triage_counts": dict(Counter(triaged.values())),
         "modules_without_source_citation": missing_provenance,
         "unregistered_modules": unregistered_modules,
@@ -188,6 +200,8 @@ def main() -> None:
           f"{len(data['modules_without_source_citation'])}")
     print(f"Cited modules missing from registry: {len(data['unregistered_modules'])}")
     print(f"Pending source files after triage: {len(data['pending_source_paths'])}")
+    print(f"Partially implemented pending files: "
+          f"{len(data['partially_implemented_source_paths'])}")
     print(f"Known gameplay gaps in mapped files: {len(data['known_gameplay_gaps'])}")
     print("Triaged source files: " + ", ".join(
         f"{kind}={data['triage_counts'].get(kind, 0)}"

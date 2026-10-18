@@ -659,7 +659,12 @@
     "events/BGWomanInBlue.java",
     "events/BGWorldOfGoop.java",
     "events/FakeMonsterRoomEvent.java",
-    "events/LockRelicsEvent.java"
+    "events/LockRelicsEvent.java",
+    "neow/BGNeowBossChest.java",
+    "neow/BGNeowEvent.java",
+    "neow/BGNeowQuickStart.java",
+    "neow/BGNeowReward.java",
+    "neow/BGNeowRoom.java"
   ],
   "encounters": [
     "BoardGame:TestEnemy",

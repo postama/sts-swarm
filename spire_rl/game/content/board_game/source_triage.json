@@ -3,6 +3,20 @@
   "diagnostic_encounters": {
     "BoardGame:TestEnemy": "BoardGame.java registers the base video game's JawWorm solely under this test key; the key is absent from dungeon encounter pools."
   },
+  "partial": {
+    "neow/BGNeowEvent.java": {
+      "evidence": "spire_rl/game/run.py",
+      "remaining": "The opening card and 20 blessing cards are modeled; later quick-start and related event screens remain unimplemented."
+    },
+    "neow/BGNeowReward.java": {
+      "evidence": "spire_rl/game/neow.py",
+      "remaining": "Active blessing-card rewards are modeled; other reward modes and source edge cases need separate review."
+    },
+    "neow/BGNeowRoom.java": {
+      "evidence": "spire_rl/game/run.py",
+      "remaining": "Run startup offers Neow choices, but the source room routing and multi-character skip behavior are not modeled."
+    }
+  },
   "support": {
     "events/FakeMonsterRoomEvent.java": "Presentation-only transition event; it changes the map icon and dialog timing but has no player choice or gameplay reward",
     "events/LockRelicsEvent.java": "Interface and UI patch for disabling relic clicks while an event locks them",
