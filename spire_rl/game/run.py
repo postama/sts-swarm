@@ -53,6 +53,8 @@ class RunState:
     relic_catalog: dict[str, RelicDefinition] | None = None
     pending_relic_rewards: tuple[str, ...] = ()
     pending_boss_relic_options: tuple[str, ...] = ()
+    pending_boss_card_options: tuple[str, ...] = ()
+    pending_boss_card_preview_keys: tuple[str, ...] = ()
     pending_relic_reward_source: str | None = None
     run_map: RunMap | None = None
     map_position: str | None = None
@@ -938,6 +940,22 @@ def claim_boss_relic_choice(state: RunState, option_index: int, *,
     return replace(result, pending_boss_relic_options=())
 
 
+def claim_boss_card_choice(state: RunState, option_index: int) -> RunState:
+    """Claim one boss chest card, distinct from relic-triggered rare choices."""
+    if not 0 <= option_index < len(state.pending_boss_card_options):
+        raise IndexError("boss card option index out of range")
+    if state.pending_rare_card_options:
+        raise ValueError("resolve relic rare card choice before boss card choice")
+    key = state.pending_boss_card_options[option_index]
+    assert state.reward_card_catalog is not None
+    if key not in state.reward_card_catalog:
+        raise NotImplementedError(f"boss card has no playable definition: {key}")
+    result = obtain_card(state, state.reward_card_catalog[key])
+    return replace(result,
+                   rare_reward_deck=remove_rare_reward_copy(result.rare_reward_deck, key),
+                   pending_boss_card_options=(), pending_boss_card_preview_keys=())
+
+
 def claim_rare_card_choice(state: RunState, option_index: int) -> RunState:
     """Claim one rare preview and remove its physical copy from the deck."""
     if not 0 <= option_index < len(state.pending_rare_card_options):
@@ -1258,7 +1276,7 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
                 remove_card_indices: tuple[int, ...] | None = None,
                 upgrade_card_indices: tuple[int, ...] | None = None,
                 transform_card_indices: tuple[int, ...] | None = None) -> RunState:
-    if state.pending_rare_card_options and not state.pending_boss_relic_options:
+    if state.pending_rare_card_options:
         raise ValueError("resolve rare card choice before equipping another relic")
     if state.pending_normal_card_packs:
         raise ValueError("resolve normal card packs before equipping another relic")
@@ -1355,6 +1373,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve relic rewards before advancing")
     if state.pending_boss_relic_options:
         raise ValueError("resolve boss relic choice before advancing")
+    if state.pending_boss_card_options:
+        raise ValueError("resolve boss card choice before advancing")
     if state.pending_event_relic_key is not None:
         raise ValueError("resolve event relic before advancing")
     if state.pending_drawn_curse_key is not None:
@@ -1447,6 +1467,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve relic rewards before entering another room")
     if state.pending_boss_relic_options:
         raise ValueError("resolve boss relic choice before entering another room")
+    if state.pending_boss_card_options:
+        raise ValueError("resolve boss card choice before entering another room")
     if state.pending_event_relic_key is not None:
         raise ValueError("resolve event relic before entering another room")
     if state.pending_drawn_curse_key is not None:
@@ -1890,6 +1912,8 @@ def begin_combat(state: RunState,
         raise ValueError("resolve relic rewards before starting combat")
     if state.pending_boss_relic_options:
         raise ValueError("resolve boss relic choice before starting combat")
+    if state.pending_boss_card_options:
+        raise ValueError("resolve boss card choice before starting combat")
     if state.pending_event_relic_key is not None:
         raise ValueError("resolve event relic before starting combat")
     if state.pending_drawn_curse_key is not None:
@@ -2053,6 +2077,6 @@ def finish_combat(state: RunState, combat: GameState, *,
         if result.rare_reward_deck:
             cards, rare_deck = draw_rare_offer(result.rare_reward_deck, 3)
             result = replace(result, rare_reward_deck=rare_deck,
-                             pending_rare_card_options=cards,
-                             pending_rare_card_preview_keys=_event_card_preview_keys(result, cards))
+                             pending_boss_card_options=cards,
+                             pending_boss_card_preview_keys=_event_card_preview_keys(result, cards))
     return result
