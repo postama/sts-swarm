@@ -50,3 +50,23 @@ class ShopCardOffer:
         if (not self.card_key or type(self.price) is not int or self.price < 0
                 or type(self.colorless) is not bool):
             raise ValueError("shop card offer needs a card, price, and color pool")
+
+
+@dataclass(frozen=True, slots=True)
+class ShopRelicOffer:
+    relic_key: str
+    price: int
+
+    def __post_init__(self) -> None:
+        if not self.relic_key or type(self.price) is not int or self.price < 0:
+            raise ValueError("shop relic offer needs a relic and price")
+
+
+@dataclass(frozen=True, slots=True)
+class ShopPotionOffer:
+    potion_key: str
+    price: int
+
+    def __post_init__(self) -> None:
+        if not self.potion_key or type(self.price) is not int or self.price < 0:
+            raise ValueError("shop potion offer needs a potion and price")

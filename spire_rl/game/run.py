@@ -20,7 +20,8 @@ from .colorless_reward_deck import (draw_colorless_offer,
                                     shuffled_colorless_reward_deck)
 from .encounter_deck import shuffled_encounter_decks
 from .run_map import RunMap
-from .shop import ShopCardOffer, shop_card_price
+from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_price
+from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
 from .rng import RNG
 
@@ -94,6 +95,8 @@ class RunState:
     other_rare_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None
     shop_purge_used: bool = False
     shop_cards: tuple[ShopCardOffer, ...] = ()
+    shop_relics: tuple[ShopRelicOffer, ...] = ()
+    shop_potions: tuple[ShopPotionOffer, ...] = ()
     shop_open: bool = False
 
 
@@ -561,9 +564,37 @@ def open_shop(state: RunState) -> RunState:
                    for key in colored) + tuple(
                        ShopCardOffer(key, shop_card_price(key, colorless=True), True)
                        for key in colorless)
-    return replace(state, normal_reward_deck=normal, rare_reward_deck=rare,
+    result = state
+    relic_deck = state.relic_deck
+    relic_offers = []
+    for slot in range(3):
+        for _ in range(len(relic_deck)):
+            key, relic_deck = draw_relic_key(relic_deck)
+            if key != "BGOld Coin":
+                break
+            # AbstractBGRelic.returnRandomRelicEnd discards Old Coin in a
+            # ShopRoom, obtains its marker, then draws the next physical copy.
+            from .content.board_game.relics import DISCARDED_OLD_COIN
+            if not any(relic.key == DISCARDED_OLD_COIN.key for relic in result.relics):
+                result = equip_relic(result, DISCARDED_OLD_COIN)
+        else:
+            raise ValueError("shop relic deck contains no purchasable relic")
+        if key not in RELIC_PRICES or result.relic_catalog is None or key not in result.relic_catalog:
+            raise NotImplementedError(f"shop relic has no playable price or definition: {key}")
+        relic_offers.append(ShopRelicOffer(key, RELIC_PRICES[key] - (slot == 0)))
+    potion_deck = state.potion_deck
+    potion_offers = []
+    for _ in range(3):
+        key, potion_deck = draw_potion_key(potion_deck)
+        potion = potion_from_draw_key(state.potion_catalog or {}, key)
+        if potion.key not in POTION_PRICES:
+            raise NotImplementedError(f"shop potion has no source price: {potion.key}")
+        potion_offers.append(ShopPotionOffer(potion.key, POTION_PRICES[potion.key]))
+    return replace(result, normal_reward_deck=normal, rare_reward_deck=rare,
                    colorless_reward_deck=colorless_deck,
-                   shop_cards=offers, shop_open=True)
+                   relic_deck=relic_deck, potion_deck=potion_deck,
+                   shop_cards=offers, shop_relics=tuple(relic_offers),
+                   shop_potions=tuple(potion_offers), shop_open=True)
 
 
 def purchase_shop_card(state: RunState, offer_index: int) -> RunState:
@@ -591,6 +622,38 @@ def purchase_shop_card(state: RunState, offer_index: int) -> RunState:
                    colorless_reward_deck=colorless,
                    shop_cards=result.shop_cards[:offer_index]
                    + result.shop_cards[offer_index + 1:])
+
+
+def purchase_shop_relic(state: RunState, offer_index: int) -> RunState:
+    if not state.shop_open:
+        raise ValueError("shop is not open")
+    if not 0 <= offer_index < len(state.shop_relics):
+        raise IndexError("shop relic offer index out of range")
+    offer = state.shop_relics[offer_index]
+    if state.gold < offer.price:
+        raise ValueError("shop relic requires more gold")
+    assert state.relic_catalog is not None
+    result = equip_relic(replace(state, gold=state.gold - offer.price),
+                         state.relic_catalog[offer.relic_key])
+    return replace(result, shop_relics=result.shop_relics[:offer_index]
+                   + result.shop_relics[offer_index + 1:])
+
+
+def purchase_shop_potion(state: RunState, offer_index: int) -> RunState:
+    if not state.shop_open:
+        raise ValueError("shop is not open")
+    if not 0 <= offer_index < len(state.shop_potions):
+        raise IndexError("shop potion offer index out of range")
+    offer = state.shop_potions[offer_index]
+    if state.gold < offer.price:
+        raise ValueError("shop potion requires more gold")
+    if len(state.potions) >= state.potion_capacity:
+        raise ValueError("shop potion requires an open inventory slot")
+    assert state.potion_catalog is not None
+    result = obtain_potion(replace(state, gold=state.gold - offer.price),
+                           state.potion_catalog[offer.potion_key])
+    return replace(result, shop_potions=result.shop_potions[:offer_index]
+                   + result.shop_potions[offer_index + 1:])
 
 
 def obtain_card(state: RunState, card: CardDefinition) -> RunState:
@@ -1320,7 +1383,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
     if not isinstance(kind, RoomKind):
         raise ValueError("unknown room kind")
     result = replace(state, current_room=kind, campfire_action_used=False,
-                     shop_purge_used=False, shop_cards=(), shop_open=False,
+                     shop_purge_used=False, shop_cards=(), shop_relics=(),
+                     shop_potions=(), shop_open=False,
                      active_event=None, event_resolved=False,
                      event_revealed_relic_index=None,
                      event_hidden_relic_index=None, event_stage=None,
