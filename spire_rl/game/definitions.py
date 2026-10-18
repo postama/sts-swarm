@@ -201,6 +201,7 @@ class EffectType(IntEnum):
     PAY_RANDOM_RELIC = 187
     PAY_POTION = 188
     PAY_CHOSEN_RELIC = 189
+    ROLL_EVENT_DIE = 190
 
 
 class Target(IntEnum):
@@ -438,6 +439,7 @@ class Effect:
     bonus_per_strike_in_hand: int = 0
     required_card_tag: CardTag | None = None
     required_selected_card_rarity: CardRarity | None = None
+    required_event_die_success: bool | None = None
     allowed_card_rarities: tuple[CardRarity, ...] = ()
     bonus_if_last_discard_cost_zero: int = 0
     min_orbs: int = 0
@@ -503,6 +505,9 @@ class Effect:
         if (self.required_selected_card_rarity is not None
                 and not isinstance(self.required_selected_card_rarity, CardRarity)):
             raise ValueError("selected-card rarity must be a CardRarity")
+        if (self.required_event_die_success is not None
+                and type(self.required_event_die_success) is not bool):
+            raise ValueError("event die outcome condition must be boolean")
         if (type(self.allowed_card_rarities) is not tuple
                 or (self.allowed_card_rarities
                     and (self.type != EffectType.REMOVE_MASTER_DECK_CARDS
@@ -613,6 +618,9 @@ class Effect:
         if (self.type == EffectType.PAY_CHOSEN_RELIC
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("chosen relic payment requires one self-targeted relic")
+        if (self.type == EffectType.ROLL_EVENT_DIE
+                and (self.amount != 4 or self.target != Target.SELF)):
+            raise ValueError("event die uses a self-targeted 4-through-6 success")
         if (self.type == EffectType.GAIN_RANDOM_NORMAL_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random normal card gain requires a positive self-targeted count")

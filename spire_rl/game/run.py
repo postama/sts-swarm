@@ -72,6 +72,8 @@ class RunState:
     event_revealed_relic_index: int | None = None
     event_hidden_relic_index: int | None = None
     event_stage: str | None = None
+    event_die_success: bool | None = None
+    event_die_rolls: tuple[int, ...] = ()
     player_block: int = 0
     pending_event_relic_key: str | None = None
     pending_event_relic_followup: tuple[Effect, ...] = ()
@@ -207,8 +209,30 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
                         reward_source: str | None = None) -> RunState:
     if effect.required_selected_card_rarity is not None:
         raise ValueError("selected-card rarity requires an event choice")
+    if effect.required_event_die_success is not None:
+        raise ValueError("event die condition requires an event choice")
     if effect.target != Target.SELF:
         raise NotImplementedError("run effect must target the player")
+    if effect.type == EffectType.ROLL_EVENT_DIE:
+        rng = RNG(state.event_rng_state)
+        abilities = {active.type for relic in state.relics
+                     for active in relic.active_effects}
+
+        def wins(roll: int) -> bool:
+            return (roll >= effect.amount
+                    or (roll == effect.amount - 1
+                        and EffectType.ADJUST_DIE_UP in abilities)
+                    or (roll == 1 and EffectType.ADJUST_DIE_DOWN in abilities))
+
+        first = int(rng.random() * 6) + 1
+        rolls = (first,)
+        success = wins(first)
+        if not success and EffectType.REROLL_DIE in abilities:
+            second = int(rng.random() * 6) + 1
+            rolls += (second,)
+            success = wins(second)
+        return replace(state, event_rng_state=rng.state,
+                       event_die_rolls=rolls, event_die_success=success)
     if effect.type == EffectType.LOSE_HP:
         return replace(state, player_hp=max(0, state.player_hp - effect.amount))
     if effect.type == EffectType.TAKE_NORMAL_DAMAGE:
@@ -1100,7 +1124,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
     result = replace(state, current_room=kind, campfire_action_used=False,
                      active_event=None, event_resolved=False,
                      event_revealed_relic_index=None,
-                     event_hidden_relic_index=None, event_stage=None)
+                     event_hidden_relic_index=None, event_stage=None,
+                     event_die_success=None, event_die_rolls=())
     if kind != RoomKind.EVENT:
         return result
     for relic in state.relics:
@@ -1144,12 +1169,14 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
                        event_revealed_card_indices=tuple(indices[:event.reveal_master_deck_cards]),
                        event_revealed_relic_index=revealed_relic_index,
                        event_hidden_relic_index=hidden_relic_index,
-                       event_stage="intro")
+                       event_stage="intro", event_die_success=None,
+                       event_die_rolls=())
     return replace(state, active_event=event, event_rng_state=rng.state,
                    event_revealed_card_indices=(),
                    event_revealed_relic_index=revealed_relic_index,
                    event_hidden_relic_index=hidden_relic_index,
-                   event_stage="intro")
+                   event_stage="intro", event_die_success=None,
+                   event_die_rolls=())
 
 
 def _revealed_card_is_removable(state: RunState, slot: int) -> bool:
@@ -1265,6 +1292,12 @@ def choose_event_option(state: RunState, option_key: str, *,
             if selected_card_rarity != effect.required_selected_card_rarity:
                 continue
             effect = replace(effect, required_selected_card_rarity=None)
+        if effect.required_event_die_success is not None:
+            if result.event_die_success is None:
+                raise ValueError("event die outcome is unavailable")
+            if result.event_die_success != effect.required_event_die_success:
+                continue
+            effect = replace(effect, required_event_die_success=None)
         if effect.type == EffectType.PAY_CHOSEN_RELIC:
             if used_payment_choice:
                 raise NotImplementedError("multiple event relic payments")
