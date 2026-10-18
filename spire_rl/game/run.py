@@ -1499,6 +1499,12 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
                      event_hidden_relic_index=None, event_stage=None,
                      event_die_success=None, event_die_rolls=(),
                      event_die_face=None, used_event_die_relic_effects=frozenset())
+    if kind == RoomKind.TREASURE:
+        key, relic_deck = draw_relic_key(state.relic_deck)
+        if state.relic_catalog is None or key not in state.relic_catalog:
+            raise NotImplementedError(f"treasure relic has no playable definition: {key}")
+        return replace(result, relic_deck=relic_deck,
+                       pending_relic_rewards=(key,))
     if kind != RoomKind.EVENT:
         return result
     for relic in state.relics:
