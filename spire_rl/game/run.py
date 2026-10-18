@@ -20,6 +20,7 @@ from .colorless_reward_deck import (draw_colorless_offer,
                                     shuffled_colorless_reward_deck)
 from .encounter_deck import shuffled_encounter_decks
 from .run_map import RunMap
+from .shop import ShopCardOffer, shop_card_price
 from .state import GameState
 from .rng import RNG
 
@@ -92,6 +93,8 @@ class RunState:
     other_normal_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None
     other_rare_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None
     shop_purge_used: bool = False
+    shop_cards: tuple[ShopCardOffer, ...] = ()
+    shop_open: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -540,6 +543,54 @@ def purge_at_shop(state: RunState, card_index: int) -> RunState:
         raise ValueError("shop purge requires more gold")
     result = remove_deck_card(state, card_index)
     return replace(result, gold=result.gold - cost, shop_purge_used=True)
+
+
+def open_shop(state: RunState) -> RunState:
+    """Reveal three colored and three colorless physical card draws."""
+    if state.current_room != RoomKind.SHOP or state.shop_open:
+        raise ValueError("shop stock requires an unopened shop room")
+    if state.character is None:
+        raise ValueError("shop needs a board-game character reward deck")
+    colored, normal, rare = draw_normal_offer(
+        state.normal_reward_deck, state.rare_reward_deck, 3)
+    colorless, colorless_deck = draw_colorless_offer(state.colorless_reward_deck, 3)
+    catalog = state.reward_card_catalog or {}
+    if any(key not in catalog for key in colored + colorless):
+        raise NotImplementedError("shop card stock has no playable definition")
+    offers = tuple(ShopCardOffer(key, shop_card_price(key, colorless=False), False)
+                   for key in colored) + tuple(
+                       ShopCardOffer(key, shop_card_price(key, colorless=True), True)
+                       for key in colorless)
+    return replace(state, normal_reward_deck=normal, rare_reward_deck=rare,
+                   colorless_reward_deck=colorless_deck,
+                   shop_cards=offers, shop_open=True)
+
+
+def purchase_shop_card(state: RunState, offer_index: int) -> RunState:
+    """Buy one visible shop card and remove its physical reward copy."""
+    if not state.shop_open:
+        raise ValueError("shop is not open")
+    if not 0 <= offer_index < len(state.shop_cards):
+        raise IndexError("shop card offer index out of range")
+    offer = state.shop_cards[offer_index]
+    if state.gold < offer.price:
+        raise ValueError("shop card requires more gold")
+    assert state.reward_card_catalog is not None
+    result = obtain_card(state, state.reward_card_catalog[offer.card_key])
+    normal, rare, colorless = (result.normal_reward_deck,
+                               result.rare_reward_deck,
+                               result.colorless_reward_deck)
+    if offer.card_key in normal:
+        normal = remove_normal_reward_copy(normal, offer.card_key)
+    if offer.card_key in rare:
+        rare = remove_rare_reward_copy(rare, offer.card_key)
+    if offer.card_key in colorless:
+        colorless = remove_colorless_reward_copy(colorless, offer.card_key)
+    return replace(result, gold=result.gold - offer.price,
+                   normal_reward_deck=normal, rare_reward_deck=rare,
+                   colorless_reward_deck=colorless,
+                   shop_cards=result.shop_cards[:offer_index]
+                   + result.shop_cards[offer_index + 1:])
 
 
 def obtain_card(state: RunState, card: CardDefinition) -> RunState:
@@ -1269,7 +1320,7 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
     if not isinstance(kind, RoomKind):
         raise ValueError("unknown room kind")
     result = replace(state, current_room=kind, campfire_action_used=False,
-                     shop_purge_used=False,
+                     shop_purge_used=False, shop_cards=(), shop_open=False,
                      active_event=None, event_resolved=False,
                      event_revealed_relic_index=None,
                      event_hidden_relic_index=None, event_stage=None,
