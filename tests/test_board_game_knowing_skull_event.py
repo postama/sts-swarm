@@ -44,7 +44,7 @@ def test_card_reward_offers_three_physical_previews():
     assert first.pending_event_card_options == (
         ANGER.key, BACKFLIP.key, STRIKE_RED.key)
     assert available_event_options(first) == ()
-    with pytest.raises(ValueError, match="pending card reward"):
+    with pytest.raises(ValueError, match="pending event reward"):
         choose_event_option(first, "after_card_gold")
     claimed = claim_event_card_choice(first, 1)
     assert claimed.deck == (BACKFLIP.key,)

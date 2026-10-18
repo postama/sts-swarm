@@ -24,9 +24,12 @@ def _rolled(seed, *, reward=ANCHOR, potions=()):
     searched = choose_event_option(_started(seed, reward=reward, potions=potions),
                                    "rummage")
     assert searched.pending_event_relic_key == reward.key
-    assert available_event_options(searched) == ("roll",)
+    assert available_event_options(searched) == ()
+    with pytest.raises(ValueError, match="pending event reward"):
+        choose_event_option(searched, "roll")
     equipped = claim_event_relic(searched)
     assert equipped.relics == (reward,)
+    assert available_event_options(equipped) == ("roll",)
     return choose_event_option(equipped, "roll")
 
 

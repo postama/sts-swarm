@@ -1196,7 +1196,8 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
     """Visible event options currently affordable by the player."""
     if state.active_event is None or state.current_room != RoomKind.EVENT:
         return ()
-    if (state.pending_event_card_options or state.pending_normal_card_options
+    if (state.pending_event_relic_key is not None
+            or state.pending_event_card_options or state.pending_normal_card_options
             or state.pending_normal_card_packs
             or state.pending_colorless_card_options
             or state.pending_colorless_card_packs):
@@ -1241,11 +1242,12 @@ def choose_event_option(state: RunState, option_key: str, *,
     """Resolve one visible option in effect order, consuming this event."""
     if state.active_event is None or state.current_room != RoomKind.EVENT:
         raise ValueError("no active event")
-    if (state.pending_event_card_options or state.pending_normal_card_options
+    if (state.pending_event_relic_key is not None
+            or state.pending_event_card_options or state.pending_normal_card_options
             or state.pending_normal_card_packs
             or state.pending_colorless_card_options
             or state.pending_colorless_card_packs):
-        raise ValueError("resolve pending card reward before another event choice")
+        raise ValueError("resolve pending event reward before another event choice")
     option = next((option for option in state.active_event.options
                    if option.key == option_key and option.stage == state.event_stage), None)
     if option is None:
