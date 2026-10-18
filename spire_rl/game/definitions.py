@@ -1824,6 +1824,7 @@ class EventOptionDefinition:
     required_event_die_faces: tuple[int, ...] = ()
     consumes_event_die_relic_effect: EffectType | None = None
     encounter_pool: tuple[EncounterDefinition, ...] = ()
+    encounter_deck: RoomKind | None = None
     combat_reward: EncounterRewardDefinition | None = None
 
     def __post_init__(self) -> None:
@@ -1852,10 +1853,16 @@ class EventOptionDefinition:
                 or type(self.encounter_pool) is not tuple
                 or any(not isinstance(encounter, EncounterDefinition)
                        for encounter in self.encounter_pool)
-                or (bool(self.encounter_pool) != (self.combat_reward is not None))
+                or (self.encounter_deck is not None
+                    and self.encounter_deck not in (RoomKind.COMBAT, RoomKind.ELITE))
+                or (self.encounter_pool and self.encounter_deck is not None)
+                or (self.encounter_pool and self.combat_reward is None)
+                or (self.combat_reward is not None
+                    and not self.encounter_pool and self.encounter_deck is None)
                 or (self.combat_reward is not None
                     and not isinstance(self.combat_reward, EncounterRewardDefinition))
-                or (self.encounter_pool and self.next_stage is not None)
+                or ((self.encounter_pool or self.encounter_deck is not None)
+                    and self.next_stage is not None)
                 or type(self.min_gold) is not int or self.min_gold < 0
                 or type(self.min_transformable_cards) is not int
                 or self.min_transformable_cards < 0

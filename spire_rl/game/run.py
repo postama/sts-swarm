@@ -18,6 +18,7 @@ from .normal_reward_deck import (draw_normal_offer, remove_normal_reward_copy,
 from .colorless_reward_deck import (draw_colorless_offer,
                                     remove_colorless_reward_copy,
                                     shuffled_colorless_reward_deck)
+from .encounter_deck import shuffled_encounter_decks
 from .run_map import RunMap
 from .state import GameState
 from .rng import RNG
@@ -82,6 +83,11 @@ class RunState:
     pending_drawn_curse_key: str | None = None
     pending_event_encounter: EncounterDefinition | None = None
     pending_event_encounter_reward: EncounterRewardDefinition | None = None
+    ascension: int = 0
+    normal_encounter_deck: tuple[str, ...] = ()
+    elite_encounter_deck: tuple[str, ...] = ()
+    encounter_catalog: dict[str, EncounterDefinition] | None = None
+    encounter_rng_state: int = 0
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -112,10 +118,16 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             reward_card_catalog: dict[str, CardDefinition] | None = None,
             monster_seed: int = 0,
             event_seed: int = 0,
+            encounter_seed: int = 0,
+            ascension: int = 0,
+            normal_encounter_deck: tuple[str, ...] | None = None,
+            elite_encounter_deck: tuple[str, ...] | None = None,
+            encounter_catalog: dict[str, EncounterDefinition] | None = None,
             player_block: int = 0) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
     from .content.board_game.relics import RELICS
+    from .content.board_game.encounters import ENCOUNTERS
     from .content.board_game.cards import (CLUMSY, DECAY, DOUBT, INJURY,
                                             PAIN, PARASITE, REGRET, SHAME,
                                             WRITHE)
@@ -130,6 +142,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             or type(orb_slots) is not int or orb_slots < 0
             or type(player_block) is not int or player_block < 0):
         raise ValueError("invalid run resources or master deck")
+    if type(ascension) is not int or not 0 <= ascension <= 20:
+        raise ValueError("ascension must be from 0 to 20")
     if relic_charges is None:
         relic_charges = tuple(relic.initial_charges for relic in relics)
     if potion_deck is None:
@@ -146,6 +160,18 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         relic_deck = shuffled_relic_deck(relic_seed)
     if relic_catalog is None:
         relic_catalog = RELICS
+    if encounter_catalog is None:
+        encounter_catalog = ENCOUNTERS
+    encounter_rng = RNG(encounter_seed)
+    generated_normal, generated_elite = shuffled_encounter_decks(
+        region, ascension, encounter_rng)
+    if normal_encounter_deck is None:
+        normal_encounter_deck = generated_normal
+    if elite_encounter_deck is None:
+        elite_encounter_deck = generated_elite
+    if (any(key not in encounter_catalog for key in normal_encounter_deck)
+            or any(key not in encounter_catalog for key in elite_encounter_deck)):
+        raise ValueError("encounter deck needs defined encounters")
     if character is not None and not isinstance(character, BoardGameClass):
         raise ValueError("invalid board-game character")
     if rare_reward_deck is None:
@@ -200,6 +226,11 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     reward_card_catalog=reward_card_catalog.copy(),
                     monster_rng_state=RNG(monster_seed).state,
                     event_rng_state=RNG(event_seed).state,
+                    ascension=ascension,
+                    normal_encounter_deck=tuple(normal_encounter_deck),
+                    elite_encounter_deck=tuple(elite_encounter_deck),
+                    encounter_catalog=encounter_catalog.copy(),
+                    encounter_rng_state=encounter_rng.state,
                     player_block=player_block)
 
 
@@ -1092,8 +1123,25 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve remaining rewards before advancing")
     if not isinstance(region, RunRegion) or region.value != state.region.value + 1:
         raise ValueError("run must advance to the next region")
+    rng = RNG(state.encounter_rng_state)
+    normal, elite = shuffled_encounter_decks(region, state.ascension, rng)
     return replace(state, region=region, current_room=None,
-                   campfire_action_used=False, run_map=None, map_position=None)
+                   campfire_action_used=False, run_map=None, map_position=None,
+                   normal_encounter_deck=normal, elite_encounter_deck=elite,
+                   encounter_rng_state=rng.state)
+
+
+def draw_next_encounter(state: RunState, kind: RoomKind) -> tuple[RunState, EncounterDefinition]:
+    """Remove the top normal or elite encounter from the current Act's list."""
+    if kind not in (RoomKind.COMBAT, RoomKind.ELITE):
+        raise ValueError("encounter draw requires a normal or elite room")
+    deck = state.normal_encounter_deck if kind == RoomKind.COMBAT else state.elite_encounter_deck
+    if not deck:
+        raise ValueError("encounter deck is empty")
+    catalog = state.encounter_catalog or {}
+    encounter = catalog[deck[0]]
+    field = "normal_encounter_deck" if kind == RoomKind.COMBAT else "elite_encounter_deck"
+    return replace(state, **{field: deck[1:]}), encounter
 
 
 def move_to_map_room(state: RunState, destination: str) -> RunState:
@@ -1275,7 +1323,10 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                      and (option.revealed_card_slot is None
                           or _revealed_card_is_removable(state, option.revealed_card_slot))
                      and (not option.only_if_no_revealed_cards
-                          or not _has_removable_revealed_card(state))))
+                          or not _has_removable_revealed_card(state))
+                     and (option.encounter_deck is None
+                          or bool(state.normal_encounter_deck if option.encounter_deck == RoomKind.COMBAT
+                                  else state.elite_encounter_deck))))
 
 
 def choose_event_option(state: RunState, option_key: str, *,
@@ -1489,6 +1540,10 @@ def choose_event_option(state: RunState, option_key: str, *,
         result = replace(result, event_rng_state=rng.state,
                          pending_event_encounter=selected,
                          pending_event_encounter_reward=option.combat_reward)
+    elif option.encounter_deck is not None:
+        result, selected = draw_next_encounter(result, option.encounter_deck)
+        result = replace(result, pending_event_encounter=selected,
+                         pending_event_encounter_reward=option.combat_reward or selected.reward)
     if option.next_stage is not None:
         return replace(result, event_stage=option.next_stage)
     return replace(result, active_event=None, event_resolved=True,
