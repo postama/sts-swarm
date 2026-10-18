@@ -19,4 +19,4 @@ EVENT = EventDefinition("BGNloth", (
         Effect(EffectType.GAIN_RANDOM_RARE_CARDS, 1, Target.SELF),
     ), min_potions=1),
     EventOptionDefinition("leave"),
-), select_hidden_payable_relic=True)
+), select_hidden_payable_relic=True, locks_relic_activation=True)

@@ -52,6 +52,7 @@ def test_unaffordable_options_and_leave():
 
 def test_catalog_encoder_preserves_payment_and_reward_sources():
     assert EVENTS[NLOTH.key] is NLOTH
+    assert NLOTH.locks_relic_activation
     tokens = mechanic_tokens(NLOTH)
     assert sum(token.kind == 190 for token in tokens) == 3
     assert not any(token.kind == 206 for token in tokens)
