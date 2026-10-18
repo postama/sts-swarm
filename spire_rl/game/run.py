@@ -61,6 +61,7 @@ class RunState:
     pending_normal_card_packs: int = 0
     pending_normal_card_options: tuple[str, ...] = ()
     pending_event_card_options: tuple[str, ...] = ()
+    pending_event_card_preview_keys: tuple[str, ...] = ()
     colorless_reward_deck: tuple[str, ...] = ()
     pending_colorless_card_packs: int = 0
     pending_colorless_card_options: tuple[str, ...] = ()
@@ -274,6 +275,23 @@ def _take_run_normal_damage(state: RunState, damage: int) -> RunState:
                    player_hp=max(0, state.player_hp - (damage - blocked)))
 
 
+def _preview_obtained_card_key(state: RunState, card: CardDefinition) -> str:
+    """Apply source onPreviewObtainCard upgrades without spending Egg charges."""
+    for relic, charges in zip(state.relics, state.relic_charges):
+        if (card.kind in relic.upgrade_obtained_kinds
+                and charges is not None and charges > 0
+                and card.upgrade is not None):
+            return card.upgrade.key
+    return card.key
+
+
+def _event_card_preview_keys(state: RunState, keys: tuple[str, ...]) -> tuple[str, ...]:
+    catalog = state.reward_card_catalog or {}
+    if any(key not in catalog for key in keys):
+        raise NotImplementedError("event card preview has no playable definition")
+    return tuple(_preview_obtained_card_key(state, catalog[key]) for key in keys)
+
+
 def _resolve_run_effect(state: RunState, effect: Effect, *,
                         reward_source: str | None = None) -> RunState:
     if effect.required_selected_card_rarity is not None:
@@ -482,8 +500,10 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         if effect.reward_character is None or effect.reward_character == state.character:
             drawn, deck, rare_deck = draw_normal_offer(
                 state.normal_reward_deck, state.rare_reward_deck, effect.amount)
+            options = tuple(dict.fromkeys(drawn))
             return replace(state, normal_reward_deck=deck, rare_reward_deck=rare_deck,
-                           pending_event_card_options=tuple(dict.fromkeys(drawn)))
+                           pending_event_card_options=options,
+                           pending_event_card_preview_keys=_event_card_preview_keys(state, options))
         normal_pools = state.other_normal_reward_decks or {}
         rare_pools = state.other_rare_reward_decks or {}
         if effect.reward_character not in normal_pools or effect.reward_character not in rare_pools:
@@ -491,10 +511,12 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         drawn, deck, rare_deck = draw_normal_offer(
             normal_pools[effect.reward_character], rare_pools[effect.reward_character],
             effect.amount)
+        options = tuple(dict.fromkeys(drawn))
         return replace(state,
                        other_normal_reward_decks={**normal_pools, effect.reward_character: deck},
                        other_rare_reward_decks={**rare_pools, effect.reward_character: rare_deck},
-                       pending_event_card_options=tuple(dict.fromkeys(drawn)))
+                       pending_event_card_options=options,
+                       pending_event_card_preview_keys=_event_card_preview_keys(state, options))
     if effect.type == EffectType.GAIN_RANDOM_POTIONS:
         if (effect.skip_if_potion_obtain_prevented
                 and any(relic.prevents_potion_obtain for relic in state.relics)):
@@ -563,15 +585,8 @@ def open_shop(state: RunState) -> RunState:
         raise NotImplementedError("shop card stock has no playable definition")
     def card_offer(key: str, colorless: bool) -> ShopCardOffer:
         card = catalog[key]
-        preview = card
-        for relic, charges in zip(state.relics, state.relic_charges):
-            if (card.kind in relic.upgrade_obtained_kinds
-                    and charges is not None and charges > 0
-                    and card.upgrade is not None):
-                preview = card.upgrade
-                break
         return ShopCardOffer(key, shop_card_price(card), colorless,
-                             preview_card_key=preview.key)
+                             preview_card_key=_preview_obtained_card_key(state, card))
 
     offers = tuple(card_offer(key, False) for key in colored) + tuple(
         card_offer(key, True) for key in colorless)
@@ -979,7 +994,8 @@ def claim_event_card_choice(state: RunState, option_index: int) -> RunState:
     if key in rare_deck:
         rare_deck = remove_rare_reward_copy(rare_deck, key)
     return replace(result, normal_reward_deck=normal_deck,
-                   rare_reward_deck=rare_deck, pending_event_card_options=())
+                   rare_reward_deck=rare_deck, pending_event_card_options=(),
+                   pending_event_card_preview_keys=())
 
 
 def skip_normal_card_pack(state: RunState) -> RunState:

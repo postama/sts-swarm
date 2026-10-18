@@ -8,6 +8,7 @@ from spire_rl.game import (EffectType, Resource, RoomKind,
 from spire_rl.game.content.board_game.cards import (ANGER, BACKFLIP,
                                                      DEFEND_RED, STRIKE_RED)
 from spire_rl.game.content.board_game.events import EVENTS, THE_LIBRARY
+from spire_rl.game.content.board_game.relics import MOLTEN_EGG, TOXIC_EGG
 
 
 def _started(*, hp=5):
@@ -39,6 +40,24 @@ def test_library_sleep_heals_three_capped_by_max_hp():
     slept = choose_event_option(_started(hp=9), "sleep")
     assert slept.player_hp == 10
     assert slept.pending_event_card_options == ()
+
+
+def test_library_egg_previews_show_upgrades_without_spending_or_removing_copies():
+    started = start_event(enter_room(new_run(
+        (), {}, player_hp=10, relics=(MOLTEN_EGG, TOXIC_EGG),
+        normal_reward_deck=(ANGER.key, BACKFLIP.key),
+        reward_card_catalog={ANGER.key: ANGER, BACKFLIP.key: BACKFLIP}),
+        RoomKind.EVENT), THE_LIBRARY)
+    shown = choose_event_option(started, "read")
+    assert shown.pending_event_card_options == (ANGER.key, BACKFLIP.key)
+    assert shown.pending_event_card_preview_keys == (
+        ANGER.upgrade.key, BACKFLIP.upgrade.key)
+    assert shown.relic_charges == (3, 3)
+    claimed = claim_event_card_choice(shown, 1)
+    assert claimed.deck == (BACKFLIP.upgrade.key,)
+    assert claimed.normal_reward_deck == (ANGER.key,)
+    assert claimed.relic_charges == (3, 2)
+    assert claimed.pending_event_card_preview_keys == ()
 
 
 def test_library_registry_and_encoder_preserve_reward_and_hp_resources():
