@@ -44,6 +44,13 @@ def test_augmenter_requires_two_transformable_cards_and_allows_leave():
     assert left.player_hp == 5 and left.deck == (STRIKE_RED.key,)
 
 
+def test_upgrade_choice_requires_an_upgradable_card():
+    started = start_event(_room(deck=()), AUGMENTER)
+    assert available_event_options(started) == ("leave",)
+    with pytest.raises(ValueError, match="upgradable"):
+        choose_event_option(started, "drink_vial", upgrade_card_indices=(0,))
+
+
 def test_augmenter_is_registered_and_encodes_hp_and_deck_tradeoffs():
     assert EVENTS[AUGMENTER.key] is AUGMENTER
     tokens = mechanic_tokens(AUGMENTER)
