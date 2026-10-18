@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import IntEnum
 
+from .card_rarity_catalog import RARITY_NAME_BY_KEY
+
 
 ENERGY_CAP = 6
 
@@ -394,6 +396,15 @@ class CardKind(IntEnum):
     POWER = 3
     STATUS = 4
     CURSE = 5
+
+
+class CardRarity(IntEnum):
+    BASIC = 1
+    COMMON = 2
+    UNCOMMON = 3
+    RARE = 4
+    SPECIAL = 5
+    CURSE = 6
 
 
 class RunRegion(IntEnum):
@@ -1413,8 +1424,15 @@ class CardDefinition:
     option_damage_uses_attack_modifiers: bool = False
     on_master_deck_remove_effects: tuple[Effect, ...] = ()
     purgeable: bool = True
+    rarity: CardRarity | None = None
 
     def __post_init__(self) -> None:
+        if self.rarity is None:
+            rarity_name = RARITY_NAME_BY_KEY.get(self.key.removesuffix("+"))
+            if rarity_name is not None:
+                object.__setattr__(self, "rarity", CardRarity[rarity_name])
+        elif not isinstance(self.rarity, CardRarity):
+            raise ValueError("card rarity must be a CardRarity")
         if self.option_damage_uses_attack_modifiers and (
                 self.playable or not any(
                     effect.type == EffectType.DEAL_DAMAGE
