@@ -14,4 +14,4 @@ EVENT = EventDefinition("BGFaceTrader", (
         Effect(EffectType.GAIN_RANDOM_RELIC, 1, Target.SELF),
         Effect(EffectType.PAY_RELIC, 1, Target.SELF),
     )),
-))
+), locks_relic_activation=True)

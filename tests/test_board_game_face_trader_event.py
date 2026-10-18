@@ -42,6 +42,7 @@ def test_new_reward_can_be_paid_or_old_coin_kept_when_none_payable():
 
 def test_catalog_and_encoder_only_expose_reachable_trade():
     assert EVENTS[FACE_TRADER.key] is FACE_TRADER
+    assert FACE_TRADER.locks_relic_activation
     assert tuple(option.key for option in FACE_TRADER.options) == ("trade",)
     tokens = mechanic_tokens(FACE_TRADER)
     assert sum(token.kind == 190 for token in tokens) == 1
