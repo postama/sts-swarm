@@ -1802,6 +1802,7 @@ class EventDefinition:
     options: tuple[EventOptionDefinition, ...]
     reveal_master_deck_cards: int = 0
     reveal_payable_relic: bool = False
+    select_hidden_payable_relic: bool = False
 
     def __post_init__(self) -> None:
         if (not self.key or not self.options
@@ -1810,9 +1811,14 @@ class EventDefinition:
                 or type(self.reveal_master_deck_cards) is not int
                 or self.reveal_master_deck_cards < 0
                 or type(self.reveal_payable_relic) is not bool
+                or type(self.select_hidden_payable_relic) is not bool
+                or (self.reveal_payable_relic and self.select_hidden_payable_relic)
                 or (any(effect.type == EffectType.PAY_REVEALED_RELIC
                         for option in self.options for effect in option.effects)
                     and not self.reveal_payable_relic)
+                or (any(effect.type == EffectType.PAY_RANDOM_RELIC
+                        for option in self.options for effect in option.effects)
+                    and not self.select_hidden_payable_relic)
                 or any(option.revealed_card_slot is not None
                        and option.revealed_card_slot >= self.reveal_master_deck_cards
                        for option in self.options)

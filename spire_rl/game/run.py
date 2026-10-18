@@ -70,6 +70,7 @@ class RunState:
     event_rng_state: int = 0
     event_revealed_card_indices: tuple[int, ...] = ()
     event_revealed_relic_index: int | None = None
+    event_hidden_relic_index: int | None = None
     player_block: int = 0
     pending_event_relic_key: str | None = None
     pending_event_relic_followup: tuple[Effect, ...] = ()
@@ -1084,7 +1085,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("unknown room kind")
     result = replace(state, current_room=kind, campfire_action_used=False,
                      active_event=None, event_resolved=False,
-                     event_revealed_relic_index=None)
+                     event_revealed_relic_index=None,
+                     event_hidden_relic_index=None)
     if kind != RoomKind.EVENT:
         return result
     for relic in state.relics:
@@ -1107,25 +1109,31 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
         raise ValueError("invalid event definition")
     rng = RNG(state.event_rng_state)
     revealed_relic_index = None
-    if event.reveal_payable_relic:
-        payable = [index for index, relic in enumerate(state.relics)
-                   if relic.usable_as_payment is True
-                   and (not relic.payment_requires_charge
-                        or state.relic_charges[index] != 0)]
+    hidden_relic_index = None
+    if event.reveal_payable_relic or event.select_hidden_payable_relic:
         if any(relic.usable_as_payment is None for relic in state.relics):
             raise NotImplementedError("event relic payment eligibility is unmapped")
-        if payable:
-            rng.shuffle(payable)
-            revealed_relic_index = payable[0]
+        shuffled = list(range(len(state.relics)))
+        rng.shuffle(shuffled)
+        selected = next((index for index in shuffled
+                         if state.relics[index].usable_as_payment is True
+                         and (not state.relics[index].payment_requires_charge
+                              or state.relic_charges[index] != 0)), None)
+        if event.reveal_payable_relic:
+            revealed_relic_index = selected
+        else:
+            hidden_relic_index = selected
     if event.reveal_master_deck_cards:
         indices = list(range(len(state.deck)))
         rng.shuffle(indices)
         return replace(state, active_event=event, event_rng_state=rng.state,
                        event_revealed_card_indices=tuple(indices[:event.reveal_master_deck_cards]),
-                       event_revealed_relic_index=revealed_relic_index)
+                       event_revealed_relic_index=revealed_relic_index,
+                       event_hidden_relic_index=hidden_relic_index)
     return replace(state, active_event=event, event_rng_state=rng.state,
                    event_revealed_card_indices=(),
-                   event_revealed_relic_index=revealed_relic_index)
+                   event_revealed_relic_index=revealed_relic_index,
+                   event_hidden_relic_index=hidden_relic_index)
 
 
 def _revealed_card_is_removable(state: RunState, slot: int) -> bool:
@@ -1215,18 +1223,9 @@ def choose_event_option(state: RunState, option_key: str, *,
         if effect.type == EffectType.PAY_RANDOM_RELIC:
             if used_payment_choice:
                 raise NotImplementedError("multiple event relic payments")
-            payable = [index for index, relic in enumerate(result.relics)
-                       if relic.usable_as_payment is True
-                       and (not relic.payment_requires_charge
-                            or result.relic_charges[index] != 0)]
-            if any(relic.usable_as_payment is None for relic in result.relics):
-                raise NotImplementedError("event relic payment eligibility is unmapped")
-            if not payable:
+            if result.event_hidden_relic_index is None:
                 raise ValueError("event has no payable relic")
-            rng = RNG(result.event_rng_state)
-            rng.shuffle(payable)
-            result = replace(pay_relic(result, payable[0]),
-                             event_rng_state=rng.state)
+            result = pay_relic(result, result.event_hidden_relic_index)
             used_payment_choice = True
         elif effect.type == EffectType.PAY_POTION:
             if used_potion_choice:
@@ -1308,7 +1307,8 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option does not exchange a potion")
     return replace(result, active_event=None, event_resolved=True,
                    event_revealed_card_indices=(),
-                   event_revealed_relic_index=None)
+                   event_revealed_relic_index=None,
+                   event_hidden_relic_index=None)
 
 
 def rest_at_campfire(state: RunState, *,

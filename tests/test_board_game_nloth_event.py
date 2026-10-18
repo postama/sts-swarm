@@ -22,6 +22,7 @@ def _started(*, relics=(), potions=()):
 def test_relic_trade_pays_secret_eligible_relic_then_offers_rare_cards():
     state = _started(relics=(FUSION_HAMMER, ANCHOR))
     assert state.event_revealed_relic_index is None
+    assert state.event_hidden_relic_index == 1
     offered = choose_event_option(state, "give_relic")
     assert offered.relics == (FUSION_HAMMER,)
     assert offered.pending_rare_card_options == (FEED.key, OFFERING.key)

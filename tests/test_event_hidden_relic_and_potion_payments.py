@@ -20,7 +20,7 @@ EVENT = EventDefinition("trade", (
         Effect(EffectType.PAY_POTION, 1, Target.SELF),
     ), min_potions=1),
     EventOptionDefinition("leave"),
-))
+), select_hidden_payable_relic=True)
 
 
 def _start(*, relics=(), potions=(), seed=0):
@@ -33,11 +33,15 @@ def test_hidden_relic_payment_is_seeded_and_respects_eligibility():
     first = _start(relics=(FUSION_HAMMER, ANCHOR, RED_MASK), seed=17)
     second = _start(relics=(FUSION_HAMMER, ANCHOR, RED_MASK), seed=17)
     assert first.event_revealed_relic_index is None
+    assert first.event_hidden_relic_index == second.event_hidden_relic_index
+    assert first.event_rng_state != 17
+    assert choose_event_option(first, "leave").event_rng_state == first.event_rng_state
     paid = choose_event_option(first, "relic")
     assert paid.relics == choose_event_option(second, "relic").relics
     assert len(paid.relics) == 2
     assert FUSION_HAMMER in paid.relics
-    assert paid.event_rng_state != first.event_rng_state
+    assert paid.event_rng_state == first.event_rng_state
+    assert paid.event_hidden_relic_index is None
     with pytest.raises(ValueError, match="does not exchange a relic"):
         choose_event_option(first, "relic", pay_relic_index=1)
 
@@ -64,7 +68,13 @@ def test_payment_effects_encode_source_resources_and_require_one_self_target():
                and token.resource == Resource.OWNED_POTIONS for token in tokens)
     assert any(token.kind == 207 and token.resource == Resource.OWNED_POTIONS
                for token in tokens)
+    assert any(token.kind == 208 and token.resource == Resource.OWNED_RELICS
+               for token in tokens)
     with pytest.raises(ValueError, match="random relic payment"):
         Effect(EffectType.PAY_RANDOM_RELIC, 0, Target.SELF)
     with pytest.raises(ValueError, match="potion payment"):
         Effect(EffectType.PAY_POTION, 1, Target.ENEMY)
+    with pytest.raises(ValueError, match="valid options"):
+        EventDefinition("unselected", (EventOptionDefinition("pay", (
+            Effect(EffectType.PAY_RANDOM_RELIC, 1, Target.SELF),
+        )),))
