@@ -98,6 +98,7 @@ class RunState:
     shop_relics: tuple[ShopRelicOffer, ...] = ()
     shop_potions: tuple[ShopPotionOffer, ...] = ()
     shop_open: bool = False
+    shop_access: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -537,7 +538,7 @@ def shop_purge_cost(state: RunState) -> int:
 
 def purge_at_shop(state: RunState, card_index: int) -> RunState:
     """Buy the shop's single card-removal service for this visit."""
-    if state.current_room != RoomKind.SHOP:
+    if state.current_room != RoomKind.SHOP and not state.shop_access:
         raise ValueError("shop purge requires a shop room")
     if state.shop_purge_used:
         raise ValueError("shop purge was already used")
@@ -550,7 +551,7 @@ def purge_at_shop(state: RunState, card_index: int) -> RunState:
 
 def open_shop(state: RunState) -> RunState:
     """Reveal three colored and three colorless physical card draws."""
-    if state.current_room != RoomKind.SHOP or state.shop_open:
+    if (state.current_room != RoomKind.SHOP and not state.shop_access) or state.shop_open:
         raise ValueError("shop stock requires an unopened shop room")
     if state.character is None:
         raise ValueError("shop needs a board-game character reward deck")
@@ -570,7 +571,7 @@ def open_shop(state: RunState) -> RunState:
     for slot in range(3):
         for _ in range(len(relic_deck)):
             key, relic_deck = draw_relic_key(relic_deck)
-            if key != "BGOld Coin":
+            if key != "BGOld Coin" or state.current_room != RoomKind.SHOP:
                 break
             # AbstractBGRelic.returnRandomRelicEnd discards Old Coin in a
             # ShopRoom, obtains its marker, then draws the next physical copy.
@@ -1297,6 +1298,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
     rng = RNG(state.encounter_rng_state)
     normal, elite = shuffled_encounter_decks(region, state.ascension, rng)
     return replace(state, region=region, current_room=None, floor_number=1,
+                   shop_access=False, shop_open=False, shop_cards=(),
+                   shop_relics=(), shop_potions=(), shop_purge_used=False,
                    campfire_action_used=False, run_map=None, map_position=None,
                    normal_encounter_deck=normal, elite_encounter_deck=elite,
                    encounter_rng_state=rng.state)
@@ -1384,7 +1387,7 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("unknown room kind")
     result = replace(state, current_room=kind, campfire_action_used=False,
                      shop_purge_used=False, shop_cards=(), shop_relics=(),
-                     shop_potions=(), shop_open=False,
+                     shop_potions=(), shop_open=False, shop_access=False,
                      active_event=None, event_resolved=False,
                      event_revealed_relic_index=None,
                      event_hidden_relic_index=None, event_stage=None,
@@ -1484,6 +1487,7 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                  if (option.stage == state.event_stage
                      and (option.excluded_character is None
                           or option.excluded_character != state.character)
+                     and (not option.opens_shop or state.character is not None)
                      and (option.required_event_die_success is None
                           or option.required_event_die_success == state.event_die_success)
                      and (option.required_potion is None
@@ -1538,6 +1542,8 @@ def choose_event_option(state: RunState, option_key: str, *,
     if (option.excluded_character is not None
             and option.excluded_character == state.character):
         raise ValueError("event option excludes this character")
+    if option.opens_shop and state.character is None:
+        raise ValueError("shop event requires a board-game character")
     if (option.required_event_die_success is not None
             and option.required_event_die_success != state.event_die_success):
         raise ValueError("event option requires a different die outcome")
@@ -1734,6 +1740,8 @@ def choose_event_option(state: RunState, option_key: str, *,
         result, selected = draw_next_encounter(result, option.encounter_deck)
         result = replace(result, pending_event_encounter=selected,
                          pending_event_encounter_reward=option.combat_reward or selected.reward)
+    if option.opens_shop:
+        result = open_shop(replace(result, shop_access=True))
     if option.next_stage is not None:
         return replace(result, event_stage=option.next_stage)
     return replace(result, active_event=None, event_resolved=True,

@@ -1832,6 +1832,7 @@ class EventOptionDefinition:
     encounter_deck: RoomKind | None = None
     combat_reward: EncounterRewardDefinition | None = None
     excluded_character: BoardGameClass | None = None
+    opens_shop: bool = False
 
     def __post_init__(self) -> None:
         if (not self.key or any(not isinstance(effect, Effect)
@@ -1869,6 +1870,10 @@ class EventOptionDefinition:
                     and not isinstance(self.combat_reward, EncounterRewardDefinition))
                 or (self.excluded_character is not None
                     and not isinstance(self.excluded_character, BoardGameClass))
+                or type(self.opens_shop) is not bool
+                or (self.opens_shop and (self.next_stage is not None
+                                         or self.encounter_pool
+                                         or self.encounter_deck is not None))
                 or ((self.encounter_pool or self.encounter_deck is not None)
                     and self.next_stage is not None)
                 or type(self.min_gold) is not int or self.min_gold < 0
