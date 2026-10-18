@@ -6,10 +6,13 @@ from spire_rl.game.boss_relic_deck import (BOARD_GAME_BOSS_RELIC_DECK,
 from spire_rl.game.content.board_game.relics import RELICS
 from spire_rl.game import (EnemyDefinition, RoomKind, RunRegion, advance_region,
                            begin_combat, claim_boss_card_choice, claim_boss_relic_choice,
-                           claim_rare_card_choice, enter_room,
+                           claim_rare_card_choice,
+                           claim_relic_reward, enter_room,
                            finish_combat, new_run)
 from spire_rl.game.content.board_game.relics import (COFFEE_DRIPPER, EMPTY_CAGE,
-                                                      ENCHIRIDION, SOZU, WHITE_BEAST)
+                                                      ENCHIRIDION, CALLING_BELL,
+                                                      ANCHOR, BLOOD_VIAL,
+                                                      BLUE_CANDLE, SOZU, WHITE_BEAST)
 import pytest
 
 
@@ -105,3 +108,26 @@ def test_enchiridion_choice_and_boss_card_choice_remain_independent():
         assert claimed.pending_boss_card_options == ()
         assert claimed.pending_boss_relic_options == ()
         assert ENCHIRIDION not in claimed.relics
+
+
+def test_calling_bell_rewards_and_curse_resolve_before_boss_card():
+    run = enter_room(new_run(
+        (), {}, player_hp=10,
+        boss_relic_deck=(CALLING_BELL.key, SOZU.key, WHITE_BEAST.key),
+        relic_deck=(ANCHOR.key, BLOOD_VIAL.key, BLUE_CANDLE.key),
+        rare_reward_deck=("BGFeed", "BGImpervious", "BGOffering")),
+        RoomKind.BOSS)
+    combat = begin_combat(run, EnemyDefinition("boss bell probe", 1, 0))
+    combat.enemy_hp = 0
+    reward = finish_combat(run, combat)
+    bell = claim_boss_relic_choice(reward, 0)
+    assert bell.pending_relic_rewards == (
+        ANCHOR.key, BLOOD_VIAL.key, BLUE_CANDLE.key)
+    with pytest.raises(ValueError, match="pending reward"):
+        claim_boss_card_choice(bell, 0)
+    for _ in range(3):
+        bell = claim_relic_reward(bell, 0)
+    assert len(bell.deck) == 1
+    claimed = claim_boss_card_choice(bell, 0)
+    assert "BGFeed" in claimed.deck
+    assert claimed.pending_boss_card_options == ()

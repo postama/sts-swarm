@@ -946,6 +946,12 @@ def claim_boss_card_choice(state: RunState, option_index: int) -> RunState:
         raise IndexError("boss card option index out of range")
     if state.pending_rare_card_options:
         raise ValueError("resolve relic rare card choice before boss card choice")
+    if (state.pending_relic_rewards or state.pending_event_relic_key is not None
+            or state.pending_drawn_curse_key is not None
+            or state.pending_normal_card_packs or state.pending_colorless_card_packs
+            or state.pending_event_card_options or state.pending_potion_rewards
+            or state.pending_gold_rewards or state.pending_upgrade_rewards):
+        raise ValueError("resolve pending reward before boss card choice")
     key = state.pending_boss_card_options[option_index]
     assert state.reward_card_catalog is not None
     if key not in state.reward_card_catalog:
