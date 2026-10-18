@@ -34,6 +34,8 @@ and potions, removing cards from the master deck, equipping relics, advancing
 regions, entering rooms, resting or Smithing at campfires, and carrying run
 resources into a combat. Rest and Smith require a campfire room and use its one
 action.
+`offer_neow_starting_card` opens Neow's guaranteed first physical card choice;
+the subsequent blessing options are not yet modeled.
 It resolves supported effects such as Omamori, Parasite, Old Coin, Ssserpent
 Head, Regal Pillow, Peace Pipe, Coffee Dripper, Fusion Hammer, Empty Cage,
 Molten Egg, Toxic Egg, and Sozu. Potion inventory defaults to three slots and

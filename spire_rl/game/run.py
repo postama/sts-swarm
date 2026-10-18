@@ -107,6 +107,7 @@ class RunState:
     shop_potions: tuple[ShopPotionOffer, ...] = ()
     shop_open: bool = False
     shop_access: bool = False
+    neow_starting_card_offered: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -992,6 +993,19 @@ def open_normal_card_pack(state: RunState) -> RunState:
     return replace(state, normal_reward_deck=deck, rare_reward_deck=rare_deck,
                    pending_normal_card_options=options,
                    pending_normal_card_preview_keys=previews)
+
+
+def offer_neow_starting_card(state: RunState) -> RunState:
+    """Open Neow's guaranteed first card choice using the physical reward deck."""
+    if (state.neow_starting_card_offered or state.region != RunRegion.EXORDIUM
+            or state.floor_number != 1 or state.current_room is not None):
+        raise ValueError("Neow's starting card can only be offered once at the start")
+    if (state.pending_normal_card_packs or state.pending_normal_card_options
+            or state.pending_relic_rewards or state.pending_rare_card_options
+            or state.pending_potion_rewards or state.pending_gold_rewards):
+        raise ValueError("resolve pending rewards before Neow's starting card")
+    return open_normal_card_pack(replace(state, pending_normal_card_packs=1,
+                                         neow_starting_card_offered=True))
 
 
 def open_colorless_card_pack(state: RunState) -> RunState:
