@@ -38,7 +38,9 @@ action.
 After claiming or skipping it, `offer_neow_blessing` reveals one of the pinned
 source's 20 three-option cards; `choose_neow_blessing` resolves the selected
 tradeoff and reward through shared run effects and physical draw decks. The
-blessing draw is deterministic from the run's separate Neow RNG, but does not reproduce
+source decoder's 21 reward characters have structured definitions, although
+several are absent from the current 20-card blessing draw. The blessing draw
+is deterministic from the run's separate Neow RNG, but does not reproduce
 the Java RNG's exact seed-to-card permutation. The quick-start opening can
 select Act II, III, or IV, grant its source Gold amount, and queue its physical
 normal card choices with `start_neow_quick_start_opening`. Its boss relic chest

@@ -14,7 +14,7 @@
     },
     "neow/BGNeowReward.java": {
       "evidence": "spire_rl/game/neow.py",
-      "remaining": "Active blessing-card rewards and the source's inactive '+' random-colorless reward code are modeled; other inactive codes and source edge cases need separate review."
+      "remaining": "All 21 getRewardFromChar codes have structured definitions, including codes outside the active blessing-card list. Daily-run routes and source-specific edge cases still need behavioral review."
     },
     "neow/BGNeowRoom.java": {
       "evidence": "spire_rl/game/run.py",
