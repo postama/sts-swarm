@@ -32,6 +32,7 @@ from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_LATER_CARDS,
                    NEOW_QUICK_START_REMOVAL,
                    NEOW_QUICK_START_UPGRADES,
+                   NEOW_QUICK_START_MERCHANT,
                    NEOW_QUICK_START_TRANSFORM,
                    NeowOption,
                    draw_neow_blessing)
@@ -137,6 +138,7 @@ class RunState:
     neow_quick_start_later_cards_started: bool = False
     neow_quick_start_removal_resolved: bool = False
     neow_quick_start_upgrades_resolved: bool = False
+    neow_quick_start_merchant_entered: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -1316,6 +1318,23 @@ def resolve_neow_quick_start_upgrades(
     return replace(result, neow_quick_start_upgrades_resolved=True)
 
 
+def enter_neow_quick_start_merchant(state: RunState) -> RunState:
+    """Enter and stock the source's ShopRoom after the upgrade reward."""
+    if (state.neow_quick_start_target is None
+            or not state.neow_quick_start_upgrades_resolved
+            or state.neow_quick_start_merchant_entered
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None):
+        raise ValueError("Neow merchant requires completed quick-start upgrades")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve quick-start rewards before merchant")
+    entered = replace(state, current_room=NEOW_QUICK_START_MERCHANT.room_kind,
+                      shop_purge_used=False, shop_cards=(), shop_relics=(),
+                      shop_potions=(), shop_open=False, shop_access=False,
+                      neow_quick_start_merchant_entered=True)
+    return open_shop(entered)
+
+
 def claim_boss_card_choice(state: RunState, option_index: int) -> RunState:
     """Claim one boss chest card, distinct from relic-triggered rare choices."""
     if not 0 <= option_index < len(state.pending_boss_card_options):
@@ -1806,6 +1825,9 @@ def _payable_relic_count(state: RunState) -> int:
 
 
 def advance_region(state: RunState, region: RunRegion) -> RunState:
+    if (state.neow_quick_start_target is not None
+            and state.region == RunRegion.EXORDIUM):
+        raise ValueError("finish Neow quick start through its merchant")
     if state.neow_boss_relic_rounds_remaining:
         raise ValueError("finish Neow boss relic rounds before advancing")
     if state.pending_event_encounter is not None:
@@ -1902,6 +1924,9 @@ def move_to_map_room(state: RunState, destination: str) -> RunState:
 
 def enter_room(state: RunState, kind: RoomKind) -> RunState:
     """Resolve mapped relic effects when the run enters a room."""
+    if (state.neow_quick_start_target is not None
+            and state.region == RunRegion.EXORDIUM):
+        raise ValueError("finish Neow quick start through its merchant")
     if state.neow_boss_relic_rounds_remaining and not state.pending_boss_relic_options:
         raise ValueError("finish Neow boss relic rounds before entering another room")
     if state.pending_event_encounter is not None:

@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .definitions import Effect, EffectType, RunRegion, Target
+from .definitions import Effect, EffectType, RoomKind, RunRegion, Target
 from .rng import RNG
 
 
@@ -207,6 +207,16 @@ NEOW_QUICK_START_UPGRADES: dict[RunRegion, NeowQuickStartUpgrades] = {
                           (RunRegion.BEYOND, 4),
                           (RunRegion.ENDING, 6))
 }
+
+
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartMerchant:
+    """The source's ShopRoom handoff after the upgrade reward."""
+
+    room_kind: RoomKind
+
+
+NEOW_QUICK_START_MERCHANT = NeowQuickStartMerchant(RoomKind.SHOP)
 
 
 def neow_card_options(card: str) -> tuple[NeowOption, ...]:
