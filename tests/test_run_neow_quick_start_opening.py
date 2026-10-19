@@ -6,7 +6,7 @@ from dataclasses import replace
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (BoardGameClass, CardKind, Effect, EffectType,
+from spire_rl.game import (BoardGameClass, CardKind, Effect, EffectType, Resource,
                            RunRegion, Target,
                            claim_normal_card_choice, new_run,
                            open_normal_card_pack, skip_normal_card_pack,
@@ -112,11 +112,14 @@ def test_selected_act_is_reused_by_later_boss_chest_stage():
 def test_quick_start_opening_encoder_preserves_resources_and_quantities():
     opening = NEOW_QUICK_START_OPENINGS[RunRegion.ENDING]
     tokens = mechanic_tokens(opening)
-    effect_tokens = [token for token in tokens if token.effect_type]
+    effect_tokens = [token for token in tokens if token.effect_type
+                     and token.resource != Resource.MASTER_DECK_CARDS]
     assert [token.effect_type for token in effect_tokens] == [
         EffectType.GAIN_GOLD, EffectType.OFFER_NORMAL_CARD_PACKS]
     assert [token.amount for token in effect_tokens] == [
         math.log1p(10), math.log1p(5)]
+    assert any(token.effect_type == EffectType.OFFER_NORMAL_CARD_PACKS
+               and token.resource == Resource.MASTER_DECK_CARDS for token in tokens)
     assert any(token.amount == math.log1p(int(RunRegion.ENDING))
                for token in tokens if token.kind == 234)
     assert SemanticEntityEncoder()(tuple(NEOW_QUICK_START_OPENINGS.values())).shape == (3, 64)

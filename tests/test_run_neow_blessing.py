@@ -6,7 +6,7 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import (SemanticEntityEncoder,
                                                mechanic_tokens)
-from spire_rl.game import (BoardGameClass, EffectType, RoomKind,
+from spire_rl.game import (BoardGameClass, EffectType, Resource, RoomKind,
                            choose_neow_blessing, claim_pending_curse,
                            claim_rare_card_choice,
                            claim_event_relic, claim_normal_card_choice,
@@ -56,8 +56,12 @@ def test_blessing_model_input_preserves_order_and_typed_magnitudes():
     assert any(token.amount for token in tokens if token.effect_type == EffectType.GAIN_GOLD)
     cursed = mechanic_tokens(neow_card_options("-u -P C!")[2])
     assert [token.effect_type for token in cursed if token.effect_type] == [
-        EffectType.OFFER_RARE_CARD_CHOICE, EffectType.DRAW_ROTATING_CURSE,
+        EffectType.OFFER_RARE_CARD_CHOICE, EffectType.OFFER_RARE_CARD_CHOICE,
+        EffectType.DRAW_ROTATING_CURSE,
         EffectType.OBTAIN_PENDING_CURSE]
+    assert any(token.effect_type == EffectType.OFFER_RARE_CARD_CHOICE
+               and token.resource == Resource.MASTER_DECK_CARDS
+               for token in cursed)
     assert SemanticEntityEncoder()(hp_and_gold).shape == (64,)
 
 

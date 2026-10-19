@@ -488,6 +488,18 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
             result = replace(result, normal_reward_deck=normal_deck,
                              rare_reward_deck=rare_deck)
         return result
+    if effect.type == EffectType.GAIN_RANDOM_COLORLESS_CARDS:
+        result = state
+        for _ in range(effect.amount):
+            drawn, deck = draw_colorless_offer(result.colorless_reward_deck, 1)
+            key = drawn[0]
+            catalog = result.reward_card_catalog or {}
+            if key not in catalog:
+                raise NotImplementedError(f"colorless reward has no playable definition: {key}")
+            result = obtain_card(result, catalog[key])
+            result = replace(result,
+                             colorless_reward_deck=remove_colorless_reward_copy(deck, key))
+        return result
     if effect.type == EffectType.GAIN_RANDOM_RARE_CARDS:
         result = state
         for _ in range(effect.amount):

@@ -123,7 +123,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type in (EffectType.OFFER_RARE_CARD_CHOICE,
                                                       EffectType.GAIN_RANDOM_RARE_CARDS)
                                    else int(Resource.COLORLESS_REWARD_CARDS)
-                                   if effect.type == EffectType.OFFER_COLORLESS_CARD_PACKS
+                                   if effect.type in (EffectType.OFFER_COLORLESS_CARD_PACKS,
+                                                      EffectType.GAIN_RANDOM_COLORLESS_CARDS)
                                    else int(Resource.NORMAL_REWARD_CARDS)
                                    if effect.type in (EffectType.OFFER_NORMAL_CARD_PACKS,
                                                       EffectType.OFFER_NORMAL_CARD_CHOICE,
@@ -710,6 +711,10 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
             MechanicToken(5, effect_type=int(effect.type),
                           target=int(effect.target), resource=int(Resource.OWNED_RELICS)),
         ))
+    if effect.type == EffectType.GAIN_RANDOM_COLORLESS_CARDS:
+        tokens.append(MechanicToken(5, effect_type=int(effect.type),
+                                    target=int(effect.target),
+                                    resource=int(Resource.MASTER_DECK_CARDS)))
     if effect.type in (EffectType.OFFER_RARE_CARD_CHOICE,
                        EffectType.GAIN_RANDOM_RARE_CARDS,
                        EffectType.OFFER_NORMAL_CARD_PACKS,
@@ -991,20 +996,24 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         delayed_curse = (entity.drawback is not None
                          and entity.drawback.type == EffectType.DRAW_ROTATING_CURSE)
         if entity.drawback is not None and not delayed_curse:
-            tokens.extend((MechanicToken(232), _effect_token(entity.drawback)))
+            tokens.append(MechanicToken(232))
+            tokens.extend(_nested_effect_tokens(entity.drawback))
         tokens.append(MechanicToken(233))
-        tokens.extend(_effect_token(effect) for effect in entity.rewards)
+        for effect in entity.rewards:
+            tokens.extend(_nested_effect_tokens(effect))
         if delayed_curse:
             assert entity.drawback is not None
-            tokens.extend((MechanicToken(232), _effect_token(entity.drawback),
-                           _effect_token(Effect(EffectType.OBTAIN_PENDING_CURSE,
-                                                1, Target.SELF))))
+            tokens.append(MechanicToken(232))
+            tokens.extend(_nested_effect_tokens(entity.drawback))
+            tokens.extend(_nested_effect_tokens(Effect(
+                EffectType.OBTAIN_PENDING_CURSE, 1, Target.SELF)))
         return tuple(tokens)
     if isinstance(entity, NeowQuickStartOpening):
         return (MechanicToken(1),
                 MechanicToken(234, entity_type=9,
                               amount=math.log1p(int(entity.target_region))),
-                *(_effect_token(effect) for effect in entity.effects))
+                *(token for effect in entity.effects
+                  for token in _nested_effect_tokens(effect)))
     if isinstance(entity, NeowQuickStartTransform):
         return (MechanicToken(1), MechanicToken(236, entity_type=9),
                 MechanicToken(237, resource=int(Resource.MASTER_DECK_CARDS)),

@@ -204,6 +204,7 @@ class EffectType(IntEnum):
     ROLL_EVENT_DIE = 190
     ROLL_EVENT_DIE_FACE = 191
     GAIN_SECOND_ROTATING_CURSE_REMOVE_FIRST = 192
+    GAIN_RANDOM_COLORLESS_CARDS = 193
 
 
 class Target(IntEnum):
@@ -650,6 +651,9 @@ class Effect:
         if (self.type == EffectType.GAIN_RANDOM_NORMAL_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random normal card gain requires a positive self-targeted count")
+        if (self.type == EffectType.GAIN_RANDOM_COLORLESS_CARDS
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("random colorless card gain requires a positive self-targeted count")
         if (self.type == EffectType.GAIN_RANDOM_RARE_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random rare card gain requires a positive self-targeted count")
