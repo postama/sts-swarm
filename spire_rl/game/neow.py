@@ -117,6 +117,24 @@ NEOW_QUICK_START_POTION = NeowQuickStartPotion(
     _effect(EffectType.GAIN_RANDOM_POTIONS, 1))
 
 
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartRelics:
+    """Physical non-boss relic draws from quickStartQuantities row 6."""
+
+    target_region: RunRegion
+    count: int
+    effect: Effect
+
+
+NEOW_QUICK_START_RELICS: dict[RunRegion, NeowQuickStartRelics] = {
+    target: NeowQuickStartRelics(target, count,
+                                _effect(EffectType.GAIN_RANDOM_RELIC, 1))
+    for target, count in ((RunRegion.CITY, 2),
+                          (RunRegion.BEYOND, 4),
+                          (RunRegion.ENDING, 6))
+}
+
+
 def neow_card_options(card: str) -> tuple[NeowOption, ...]:
     """Decode one physical blessing card into shared mechanical effects."""
     return tuple(NeowOption(_DRAWBACKS[code[0]], _REWARDS[code[1]])

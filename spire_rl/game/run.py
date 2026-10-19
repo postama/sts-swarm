@@ -27,6 +27,7 @@ from .state import GameState
 from .rng import RNG
 from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_POTION,
+                   NEOW_QUICK_START_RELICS,
                    NEOW_QUICK_START_TRANSFORM,
                    NeowOption,
                    draw_neow_blessing)
@@ -125,6 +126,8 @@ class RunState:
     neow_die_rounds_remaining: int = 0
     neow_die_face: int | None = None
     neow_quick_start_potion_offered: bool = False
+    neow_quick_start_relics_started: bool = False
+    neow_quick_start_relics_remaining: int = 0
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -1094,6 +1097,35 @@ def offer_neow_quick_start_potion(state: RunState) -> RunState:
     return replace(result, neow_quick_start_potion_offered=True)
 
 
+def start_neow_quick_start_relics(state: RunState) -> RunState:
+    """Draw the first of the source's 2, 4, or 6 non-boss relics."""
+    reward = NEOW_QUICK_START_RELICS.get(state.neow_quick_start_target)
+    if (reward is None or not state.neow_quick_start_potion_offered
+            or state.neow_quick_start_relics_started
+            or state.neow_boss_relic_stage_started
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None):
+        raise ValueError("Neow relics require the completed quick-start potion")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve Neow potion before relics")
+    result = _resolve_run_effect(state, reward.effect)
+    return replace(result, neow_quick_start_relics_started=True,
+                   neow_quick_start_relics_remaining=reward.count - 1)
+
+
+def next_neow_quick_start_relic(state: RunState) -> RunState:
+    """Draw another relic after the prior one's acquisition resolves."""
+    if (not state.neow_quick_start_relics_started
+            or state.neow_quick_start_relics_remaining <= 0):
+        raise ValueError("no Neow quick-start relic draw remains")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve previous Neow relic before next draw")
+    reward = NEOW_QUICK_START_RELICS[state.neow_quick_start_target]
+    result = _resolve_run_effect(state, reward.effect)
+    return replace(result, neow_quick_start_relics_remaining=
+                   state.neow_quick_start_relics_remaining - 1)
+
+
 def start_neow_quick_start_boss_relics(state: RunState,
                                        target_region: RunRegion) -> RunState:
     """Open the quick-start boss chest stage from BGNeowQuickStart.java."""
@@ -1121,6 +1153,10 @@ def start_neow_quick_start_boss_relics(state: RunState,
     if (state.neow_quick_start_target is not None
             and not state.neow_quick_start_potion_offered):
         raise ValueError("offer quick-start potion before boss relics")
+    if (state.neow_quick_start_target is not None
+            and (not state.neow_quick_start_relics_started
+                 or state.neow_quick_start_relics_remaining)):
+        raise ValueError("resolve quick-start relics before boss relics")
     return _draw_boss_relic_choices(replace(
         state, neow_boss_relic_rounds_remaining=rounds,
         neow_boss_relic_stage_started=True))

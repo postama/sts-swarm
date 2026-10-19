@@ -50,8 +50,11 @@ here, while ordinary transforms exclude them. `start_neow_quick_start_die`
 reveals each of the source's 1, 3, or 5 quick-start rolls, and
 `resolve_neow_quick_start_die` applies its six possible rewards through the
 existing run choices. `offer_neow_quick_start_potion` then draws the source's
-single potion reward. The die uses the run's deterministic monster RNG, but
-does not reproduce Java's exact seed-to-face sequence. Later rewards,
+single potion reward. `start_neow_quick_start_relics` and
+`next_neow_quick_start_relic` draw the following 2, 4, or 6 shared-deck relics,
+resolving each acquisition before the next draw. The die uses the run's
+deterministic monster RNG, but does not reproduce Java's exact seed-to-face
+sequence. Later rewards,
 merchant, and region transition remain pending.
 
 The run resolver also handles effects such as Omamori, Parasite, Old Coin, Ssserpent
