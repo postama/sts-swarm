@@ -9,7 +9,7 @@ from spire_rl.game import (BoardGameClass, CardRarity, DailyModifier, Resource,
                            RunMode, choose_neow_daily_sealed_cards,
                            finish_neow_daily_blessing, new_run,
                            start_neow_daily_blessing)
-from spire_rl.game.neow import NEOW_DAILY_SEALED_DECK
+from spire_rl.game.neow import NEOW_DAILY_SEALED_DECK, NeowDailyBlessing
 from spire_rl.game.normal_reward_deck import draw_normal_offer
 from spire_rl.game.rare_reward_deck import draw_rare_offer
 
@@ -86,3 +86,15 @@ def test_sealed_mechanics_expose_both_physical_pools_and_choice_size():
     assert any(token.resource == Resource.MASTER_DECK_CARDS
                and token.amount == math.log1p(10) for token in tokens)
     assert SemanticEntityEncoder()(NEOW_DAILY_SEALED_DECK).shape == (64,)
+
+
+def test_daily_blessing_encoder_includes_sealed_choice_mechanics():
+    blessing = NeowDailyBlessing(modifiers=frozenset({DailyModifier.SEALED_DECK}))
+    tokens = mechanic_tokens(blessing)
+    assert any(token.kind == 270 and token.resource == Resource.NORMAL_REWARD_CARDS
+               and token.amount == math.log1p(30) for token in tokens)
+    assert any(token.kind == 271 and token.resource == Resource.RARE_REWARD_CARDS
+               for token in tokens)
+    assert any(token.kind == 272 and token.resource == Resource.MASTER_DECK_CARDS
+               and token.amount == math.log1p(10) for token in tokens)
+    assert SemanticEntityEncoder()(blessing).shape == (64,)

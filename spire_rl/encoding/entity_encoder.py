@@ -1109,6 +1109,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                                         amount=math.log1p(1)))
         for effect in entity.effects:
             tokens.extend(_nested_effect_tokens(effect))
+        if DailyModifier.SEALED_DECK in entity.modifiers:
+            tokens.extend(mechanic_tokens(NeowDailySealedDeck())[1:])
         return tuple(tokens)
     if isinstance(entity, NeowOption):
         tokens = [MechanicToken(1), MechanicToken(231, entity_type=9)]
