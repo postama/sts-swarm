@@ -27,6 +27,7 @@ from .state import GameState
 from .rng import RNG
 from .campfire import CAMPFIRE_RECALL
 from .act_keys import ACT_FOUR_GATE, SAPPHIRE_KEY_EFFECT
+from .ascension_start import ASCENDERS_BANE_START
 from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_POTION,
                    NEOW_QUICK_START_RELICS,
@@ -228,6 +229,14 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
     if (not isinstance(act_keys, frozenset)
             or any(not isinstance(key, ActKey) for key in act_keys)):
         raise ValueError("act keys must be a set of typed keys")
+    if (character is not None and region == RunRegion.EXORDIUM
+            and floor_number == 1
+            and ascension >= ASCENDERS_BANE_START.minimum_ascension):
+        bane = ASCENDERS_BANE_START.card
+        if bane.key in cards and cards[bane.key] != bane:
+            raise ValueError("starting Curse key has a different definition")
+        cards = {**cards, bane.key: bane}
+        deck = (bane.key, *deck)
     if relic_charges is None:
         relic_charges = tuple(relic.initial_charges for relic in relics)
     if potion_deck is None:
