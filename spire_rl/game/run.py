@@ -30,6 +30,7 @@ from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_RELICS,
                    NEOW_QUICK_START_RARE_CARDS,
                    NEOW_QUICK_START_LATER_CARDS,
+                   NEOW_QUICK_START_REMOVAL,
                    NEOW_QUICK_START_TRANSFORM,
                    NeowOption,
                    draw_neow_blessing)
@@ -133,6 +134,7 @@ class RunState:
     neow_quick_start_rare_started: bool = False
     neow_quick_start_rare_rounds_remaining: int = 0
     neow_quick_start_later_cards_started: bool = False
+    neow_quick_start_removal_resolved: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -1272,6 +1274,28 @@ def start_neow_quick_start_later_cards(state: RunState) -> RunState:
     result = (_resolve_run_effect(state, reward.effect)
               if reward.effect is not None else state)
     return replace(result, neow_quick_start_later_cards_started=True)
+
+
+def resolve_neow_quick_start_removal(state: RunState, count: int,
+                                     card_indices: tuple[int, ...] | None = None) -> RunState:
+    """Take the source's zero-, one-, or two-card removal choice."""
+    reward = NEOW_QUICK_START_REMOVAL.get(state.neow_quick_start_target)
+    if (reward is None or not state.neow_quick_start_later_cards_started
+            or state.neow_quick_start_removal_resolved
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None):
+        raise ValueError("Neow removal requires completed later card packs")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve later card rewards before Neow removal")
+    if type(count) is not int or count not in reward.choices:
+        raise ValueError("invalid Neow quick-start removal count")
+    if count == 0:
+        if card_indices is not None:
+            raise ValueError("skipping removal cannot select deck cards")
+        result = state
+    else:
+        result = _remove_chosen_deck_cards(state, count, card_indices)
+    return replace(result, neow_quick_start_removal_resolved=True)
 
 
 def claim_boss_card_choice(state: RunState, option_index: int) -> RunState:

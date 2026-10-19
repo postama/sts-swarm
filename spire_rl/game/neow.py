@@ -172,6 +172,26 @@ NEOW_QUICK_START_LATER_CARDS: dict[RunRegion, NeowQuickStartLaterCards] = {
 }
 
 
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartRemoval:
+    """Selectable post-chest purge counts in quickStartQuantities row 10."""
+
+    target_region: RunRegion
+    choices: tuple[int, ...]
+    effects: tuple[Effect, ...]
+
+
+NEOW_QUICK_START_REMOVAL: dict[RunRegion, NeowQuickStartRemoval] = {
+    target: NeowQuickStartRemoval(
+        target, choices,
+        tuple(_effect(EffectType.REMOVE_MASTER_DECK_CARDS, count)
+              for count in choices if count))
+    for target, choices in ((RunRegion.CITY, (0,)),
+                            (RunRegion.BEYOND, (1, 0)),
+                            (RunRegion.ENDING, (2, 1, 0)))
+}
+
+
 def neow_card_options(card: str) -> tuple[NeowOption, ...]:
     """Decode one physical blessing card into shared mechanical effects."""
     return tuple(NeowOption(_DRAWBACKS[code[0]], _REWARDS[code[1]])
