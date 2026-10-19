@@ -20,7 +20,7 @@ from .colorless_reward_deck import (draw_colorless_offer,
                                     remove_colorless_reward_copy,
                                     shuffled_colorless_reward_deck)
 from .encounter_deck import shuffled_encounter_decks
-from .run_map import RunMap
+from .run_map import BURNING_ELITE_EFFECT, RunMap
 from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_price
 from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
@@ -2571,6 +2571,10 @@ def begin_combat(state: RunState,
             selected.append(pool.variants[remaining.pop(0)])
             monster_pools[pool.key] = tuple(remaining)
         enemy_members = tuple(selected)
+    burning_elite = (state.current_room == RoomKind.ELITE
+                     and state.run_map is not None
+                     and state.map_position is not None
+                     and state.run_map.room(state.map_position).burning_elite)
     combat = new_game(seed=seed, deck=state.deck, cards=state.cards,
                     relics=state.relics, player_hp=state.player_hp,
                     player_max_hp=state.player_max_hp, player_gold=state.gold,
@@ -2581,7 +2585,8 @@ def begin_combat(state: RunState,
                     relic_deck=state.relic_deck,
                     relic_catalog=state.relic_catalog,
                     orb_slots=state.orb_slots, enemies=enemy_members,
-                    enemy_rows=enemy_rows)
+                    enemy_rows=enemy_rows,
+                    post_start_effects=(BURNING_ELITE_EFFECT,) if burning_elite else ())
     combat.encounter_reward_key = (reward_key
                                    if reward_key in ENCOUNTER_REWARDS
                                    or defined_reward is not None else None)

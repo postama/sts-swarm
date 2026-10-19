@@ -1399,6 +1399,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         assert effect.card is not None
         state.cards[effect.card.key] = effect.card
         state.draw_pile.extend([effect.card.key] * effect.amount)
+    elif effect.type == EffectType.ADD_TO_DRAW_RANDOM and effect.target in (Target.SELF, Target.PLAYER):
+        assert effect.card is not None
+        state.cards[effect.card.key] = effect.card
+        for _ in range(effect.amount):
+            index = int(state.rng.random() * (len(state.draw_pile) + 1))
+            state.draw_pile.insert(index, effect.card.key)
     elif effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP and effect.target == Target.SELF:
         if chosen_discard_index is not None:
             state.draw_pile.append(state.discard_pile.pop(chosen_discard_index))
@@ -2128,6 +2134,7 @@ def new_game(
     relic_catalog: dict[str, RelicDefinition] | None = None,
     enemies: tuple[EnemyDefinition, ...] | None = None,
     enemy_rows: tuple[int, ...] | None = None,
+    post_start_effects: tuple[Effect, ...] = (),
 ) -> GameState:
     from .potion_deck import shuffled_potion_deck
     from .relic_deck import shuffled_relic_deck
@@ -2204,6 +2211,8 @@ def new_game(
     _start_turn(state)
     _trigger(state, Trigger.COMBAT_START)
     _flush_deferred_effects(state)
+    for effect in post_start_effects:
+        _resolve(state, effect)
     return state
 
 

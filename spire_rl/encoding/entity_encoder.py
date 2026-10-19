@@ -19,6 +19,7 @@ from spire_rl.game.neow import (NeowDailyBlessing, NeowOption, NeowQuickStartDie
                                 NeowQuickStartMerchant,
                                 NeowQuickStartDestination,
                                 NeowQuickStartTransform)
+from spire_rl.game.run_map import BURNING_ELITE_EFFECT, MapRoom
 
 Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | OrbDefinition | PowerDefinition | EncounterRewardDefinition
@@ -28,7 +29,7 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | NeowQuickStartRelics | NeowQuickStartRareCards
           | NeowQuickStartLaterCards | NeowQuickStartRemoval
           | NeowQuickStartUpgrades | NeowQuickStartMerchant
-          | NeowQuickStartDestination | NeowDailyBlessing)
+          | NeowQuickStartDestination | NeowDailyBlessing | MapRoom)
 
 
 @dataclass(frozen=True)
@@ -230,6 +231,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.GAIN_TEMP_RETAIN_ALL)
                                    else int(Resource.DRAW_PILE_CARDS)
                                    if effect.type in (EffectType.EXHAUST_DRAW_PILE,
+                                                      EffectType.ADD_TO_DRAW_TOP,
+                                                      EffectType.ADD_TO_DRAW_RANDOM,
                                                       EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL,
                                                       EffectType.SEARCH_DRAW_TO_HAND,
                                                       EffectType.SEARCH_DRAW_TO_PLAY_TWICE,
@@ -992,6 +995,17 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
 
 def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     """No display key or entity ID enters the representation."""
+    if isinstance(entity, MapRoom):
+        tokens = [MechanicToken(1), MechanicToken(2, entity_type=10,
+                                                room_kind=int(entity.kind)),
+                  MechanicToken(253, resource=int(Resource.MAP_PATHS),
+                                amount=math.log1p(entity.row))]
+        if entity.burning_elite:
+            tokens.append(MechanicToken(252, act_key=int(ActKey.EMERALD),
+                                        resource=int(Resource.DRAW_PILE_CARDS),
+                                        amount=math.log1p(2)))
+            tokens.extend(_nested_effect_tokens(BURNING_ELITE_EFFECT))
+        return tuple(tokens)
     if isinstance(entity, NeowDailyBlessing):
         tokens = [MechanicToken(1), MechanicToken(250, entity_type=9,
                                                 resource=int(Resource.RUN_ROOM),
@@ -1537,8 +1551,8 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(252, embedding_dim, padding_idx=0)
-        self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(254, embedding_dim, padding_idx=0)
+        self.entity_embedding = nn.Embedding(11, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
         self.trigger_embedding = nn.Embedding(max(Trigger) + 1, embedding_dim, padding_idx=0)
@@ -1582,7 +1596,7 @@ class SemanticEntityEncoder(nn.Module):
                                        NeowQuickStartUpgrades,
                                        NeowQuickStartMerchant,
                                        NeowQuickStartDestination,
-                                       NeowDailyBlessing))
+                                       NeowDailyBlessing, MapRoom))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")

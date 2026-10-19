@@ -206,6 +206,7 @@ class EffectType(IntEnum):
     GAIN_SECOND_ROTATING_CURSE_REMOVE_FIRST = 192
     GAIN_RANDOM_COLORLESS_CARDS = 193
     REVEAL_RANDOM_COLORLESS_CARDS = 194
+    ADD_TO_DRAW_RANDOM = 195
 
 
 class Target(IntEnum):
@@ -1007,6 +1008,7 @@ class Effect:
                      or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
             raise ValueError("Power-play bonus requires damage to enemies")
         card_effect = self.type in (EffectType.ADD_TO_DISCARD, EffectType.ADD_TO_DRAW_TOP,
+                                    EffectType.ADD_TO_DRAW_RANDOM,
                                     EffectType.PLAY_VIRTUAL_ATTACK, EffectType.THROW_ALL_SHIVS)
         if card_effect != (self.card is not None):
             raise ValueError("card is required only for card generation or virtual attack")
@@ -1023,6 +1025,10 @@ class Effect:
             raise ValueError("Shiv barrage requires an attack card and enemy target")
         if self.type == EffectType.ADD_TO_DRAW_TOP and self.target not in (Target.SELF, Target.PLAYER):
             raise ValueError("draw-pile generation must target the player")
+        if (self.type == EffectType.ADD_TO_DRAW_RANDOM
+                and (self.target not in (Target.SELF, Target.PLAYER)
+                     or self.amount < 1)):
+            raise ValueError("random draw-pile generation needs a positive player-targeted count")
         if (self.type == EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP
                 and (self.target != Target.SELF or self.amount != 1)):
             raise ValueError("discard-to-draw transfer requires one self-targeted card")

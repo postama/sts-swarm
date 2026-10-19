@@ -2,7 +2,13 @@
 
 from dataclasses import dataclass
 
-from .definitions import RoomKind
+from .definitions import Effect, EffectType, RoomKind, Target
+from .content.board_game.cards.burn import CARD as BURN
+
+
+# BGTheEnding.BurningEliteBuffPatch queues these after combat begins.
+BURNING_ELITE_EFFECT = Effect(EffectType.ADD_TO_DRAW_RANDOM, 2,
+                             Target.PLAYER, card=BURN)
 
 
 @dataclass(frozen=True, slots=True)
@@ -10,12 +16,16 @@ class MapRoom:
     key: str
     row: int
     kind: RoomKind
+    burning_elite: bool = False
 
     def __post_init__(self) -> None:
         if not self.key or type(self.row) is not int or self.row < 0:
             raise ValueError("map room needs a key and nonnegative row")
         if not isinstance(self.kind, RoomKind):
             raise ValueError("map room needs a room kind")
+        if type(self.burning_elite) is not bool or (self.burning_elite
+                                                   and self.kind != RoomKind.ELITE):
+            raise ValueError("burning elite marker requires an elite room")
 
 
 @dataclass(frozen=True, slots=True)
