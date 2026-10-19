@@ -420,6 +420,11 @@ class RunRegion(IntEnum):
     ENDING = 4
 
 
+class RunMode(IntEnum):
+    STANDARD = 1
+    DAILY = 2
+
+
 class ActKey(IntEnum):
     RUBY = 1
     SAPPHIRE = 2

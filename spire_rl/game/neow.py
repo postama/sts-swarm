@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .definitions import ActKey, Effect, EffectType, RoomKind, RunRegion, Target
+from .definitions import ActKey, Effect, EffectType, RoomKind, RunMode, RunRegion, Target
 from .rng import RNG
 
 
@@ -58,6 +58,16 @@ _REWARDS: dict[str, tuple[Effect, ...]] = {
 class NeowOption:
     drawback: Effect | None
     rewards: tuple[Effect, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class NeowDailyBlessing:
+    """Nonstandard Neow entry with no enabled daily modifiers."""
+
+    mode: RunMode = RunMode.DAILY
+
+
+NEOW_DAILY_BLESSING = NeowDailyBlessing()
 
 
 @dataclass(frozen=True, slots=True)

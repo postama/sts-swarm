@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 
 from .definitions import (ActKey, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition,
-                          PotionDefinition, RelicDefinition, RoomKind, RunRegion,
+                          PotionDefinition, RelicDefinition, RoomKind, RunMode, RunRegion,
                           Target, Trigger)
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
 from .engine import new_game
@@ -142,6 +142,9 @@ class RunState:
     neow_quick_start_merchant_entered: bool = False
     neow_quick_start_completed: bool = False
     act_keys: frozenset[ActKey] = frozenset()
+    run_mode: RunMode = RunMode.STANDARD
+    neow_daily_blessing_started: bool = False
+    neow_daily_blessing_resolved: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -184,7 +187,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             other_normal_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None,
             other_rare_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None,
             player_block: int = 0,
-            act_keys: frozenset[ActKey] = frozenset()) -> RunState:
+            act_keys: frozenset[ActKey] = frozenset(),
+            run_mode: RunMode = RunMode.STANDARD) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
     from .content.board_game.relics import RELICS
@@ -198,6 +202,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
     if (player_hp <= 0 or player_max_hp < player_hp or gold < 0
             or any(key not in cards for key in deck)
             or not isinstance(region, RunRegion)
+            or not isinstance(run_mode, RunMode)
             or type(potion_capacity) is not int or potion_capacity <= 0
             or len(potions) > potion_capacity
             or type(orb_slots) is not int or orb_slots < 0
@@ -321,7 +326,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     floor_number=floor_number,
                     other_normal_reward_decks=other_normal_reward_decks.copy(),
                     other_rare_reward_decks=other_rare_reward_decks.copy(),
-                    player_block=player_block, act_keys=act_keys)
+                    player_block=player_block, act_keys=act_keys,
+                    run_mode=run_mode)
 
 
 def _take_run_normal_damage(state: RunState, damage: int) -> RunState:
@@ -1023,7 +1029,8 @@ def start_neow_quick_start_opening(state: RunState,
                if isinstance(target_region, RunRegion) else None)
     if opening is None:
         raise ValueError("Neow quick start must target Act II, III, or IV")
-    if (not state.neow_blessing_offered or state.neow_blessing_options
+    if (state.run_mode != RunMode.STANDARD
+            or not state.neow_blessing_offered or state.neow_blessing_options
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None
             or state.neow_quick_start_target is not None
@@ -1425,7 +1432,8 @@ def open_normal_card_pack(state: RunState) -> RunState:
 
 def offer_neow_starting_card(state: RunState) -> RunState:
     """Open Neow's guaranteed first card choice using the physical reward deck."""
-    if (state.neow_starting_card_offered or state.region != RunRegion.EXORDIUM
+    if (state.run_mode != RunMode.STANDARD
+            or state.neow_starting_card_offered or state.region != RunRegion.EXORDIUM
             or state.floor_number != 1 or state.current_room is not None):
         raise ValueError("Neow's starting card can only be offered once at the start")
     if (state.pending_normal_card_packs or state.pending_normal_card_options
@@ -1438,7 +1446,8 @@ def offer_neow_starting_card(state: RunState) -> RunState:
 
 def offer_neow_blessing(state: RunState) -> RunState:
     """Reveal one source blessing card after Neow's guaranteed card choice."""
-    if (not state.neow_starting_card_offered or state.neow_blessing_offered
+    if (state.run_mode != RunMode.STANDARD
+            or not state.neow_starting_card_offered or state.neow_blessing_offered
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None):
         raise ValueError("Neow blessing requires the completed opening card choice")
@@ -1449,6 +1458,20 @@ def offer_neow_blessing(state: RunState) -> RunState:
     options, next_rng_state = draw_neow_blessing(state.neow_rng_state)
     return replace(state, neow_blessing_options=options,
                    neow_blessing_offered=True, neow_rng_state=next_rng_state)
+
+
+def start_neow_daily_blessing(state: RunState) -> RunState:
+    """Resolve the source daily entry when no modifiers are enabled."""
+    if (state.run_mode != RunMode.DAILY or state.neow_daily_blessing_started
+            or state.neow_starting_card_offered or state.neow_blessing_offered
+            or state.neow_quick_start_target is not None
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None):
+        raise ValueError("daily Neow entry requires an unopened daily run")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve existing rewards before daily Neow")
+    return replace(state, neow_daily_blessing_started=True,
+                   neow_daily_blessing_resolved=True)
 
 
 def choose_neow_blessing(state: RunState, option_index: int, *,
@@ -1859,6 +1882,9 @@ def _payable_relic_count(state: RunState) -> int:
 
 
 def advance_region(state: RunState, region: RunRegion) -> RunState:
+    if (state.run_mode == RunMode.DAILY
+            and not state.neow_daily_blessing_resolved):
+        raise ValueError("resolve daily Neow before advancing")
     if (state.neow_quick_start_target is not None
             and state.region == RunRegion.EXORDIUM):
         raise ValueError("finish Neow quick start through its merchant")
@@ -1963,6 +1989,9 @@ def move_to_map_room(state: RunState, destination: str) -> RunState:
 
 def enter_room(state: RunState, kind: RoomKind) -> RunState:
     """Resolve mapped relic effects when the run enters a room."""
+    if (state.run_mode == RunMode.DAILY
+            and not state.neow_daily_blessing_resolved):
+        raise ValueError("resolve daily Neow before entering another room")
     if (state.neow_quick_start_target is not None
             and state.region == RunRegion.EXORDIUM):
         raise ValueError("finish Neow quick start through its merchant")
