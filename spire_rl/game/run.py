@@ -70,7 +70,7 @@ class RunState:
     pending_boss_relic_options: tuple[str, ...] = ()
     pending_boss_card_options: tuple[str, ...] = ()
     pending_boss_card_preview_keys: tuple[str, ...] = ()
-    pending_relic_reward_source: str | None = None
+    pending_relic_reward_source: RelicDefinition | str | None = None
     run_map: RunMap | None = None
     map_position: str | None = None
     character: BoardGameClass | None = None
@@ -369,7 +369,7 @@ def _elite_reward_upgrades_cards(state: RunState) -> bool:
 
 
 def _resolve_run_effect(state: RunState, effect: Effect, *,
-                        reward_source: str | None = None) -> RunState:
+                        reward_source: RelicDefinition | str | None = None) -> RunState:
     if effect.required_selected_card_rarity is not None:
         raise ValueError("selected-card rarity requires an event choice")
     if effect.required_event_die_success is not None:
@@ -911,11 +911,9 @@ def _finish_relic_rewards(state: RunState) -> RunState:
         return state
     source = state.pending_relic_reward_source
     result = replace(state, pending_relic_reward_source=None)
-    if source is None:
+    if not isinstance(source, RelicDefinition):
         return result
-    assert result.relic_catalog is not None
-    relic = result.relic_catalog[source]
-    for triggered in relic.triggered_effects:
+    for triggered in source.triggered_effects:
         if triggered.trigger == Trigger.RELIC_REWARDS_RESOLVED:
             if triggered.probability != 1.0:
                 raise NotImplementedError("probabilistic relic reward closure")
@@ -1886,7 +1884,7 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
                         include_curses=effect.include_purgeable_curses)
                     used_transform_choice = True
                 else:
-                    result = _resolve_run_effect(result, effect, reward_source=relic.key)
+                    result = _resolve_run_effect(result, effect, reward_source=relic)
     if remove_card_indices is not None and not used_removal_choice:
         raise ValueError("relic does not offer deck removal")
     if upgrade_card_indices is not None and not used_upgrade_choice:
