@@ -18,6 +18,8 @@ from spire_rl.game import (BoardGameClass, CardKind, Effect, EffectType,
                            start_neow_quick_start_relics,
                            next_neow_quick_start_relic,
                            claim_event_relic,
+                           start_neow_quick_start_rare_cards,
+                           skip_neow_quick_start_rare_card_choice,
                            start_neow_quick_start_opening,
                            start_neow_quick_start_boss_relics)
 from spire_rl.game.content.board_game.cards import CARDS
@@ -87,6 +89,10 @@ def test_selected_act_is_reused_by_later_boss_chest_stage():
     opened = claim_event_relic(opened)
     opened = next_neow_quick_start_relic(opened)
     opened = claim_event_relic(opened)
+    with pytest.raises(ValueError, match="quick-start rare cards"):
+        start_neow_quick_start_boss_relics(opened, RunRegion.CITY)
+    opened = start_neow_quick_start_rare_cards(opened)
+    opened = skip_neow_quick_start_rare_card_choice(opened)
     with pytest.raises(ValueError, match="selected quick-start Act"):
         start_neow_quick_start_boss_relics(opened, RunRegion.BEYOND)
     chest = start_neow_quick_start_boss_relics(opened, RunRegion.CITY)

@@ -135,6 +135,24 @@ NEOW_QUICK_START_RELICS: dict[RunRegion, NeowQuickStartRelics] = {
 }
 
 
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartRareCards:
+    """One or two three-card rare offers from quickStartQuantities row 7."""
+
+    target_region: RunRegion
+    rounds: int
+    effect: Effect
+
+
+NEOW_QUICK_START_RARE_CARDS: dict[RunRegion, NeowQuickStartRareCards] = {
+    target: NeowQuickStartRareCards(
+        target, rounds, _effect(EffectType.OFFER_RARE_CARD_CHOICE, 3))
+    for target, rounds in ((RunRegion.CITY, 1),
+                           (RunRegion.BEYOND, 2),
+                           (RunRegion.ENDING, 2))
+}
+
+
 def neow_card_options(card: str) -> tuple[NeowOption, ...]:
     """Decode one physical blessing card into shared mechanical effects."""
     return tuple(NeowOption(_DRAWBACKS[code[0]], _REWARDS[code[1]])

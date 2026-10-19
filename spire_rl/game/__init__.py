@@ -9,7 +9,10 @@ from .engine import IllegalAction, legal_actions, new_game, step
 from .state import GameState
 from .run import RunState, new_run, remove_deck_card, shop_purge_cost, purge_at_shop, open_shop, purchase_shop_card, purchase_shop_relic, purchase_shop_potion, obtain_card, obtain_potion, use_run_potion, discard_run_potion, claim_run_pending_potion, claim_potion_reward, skip_potion_reward, claim_relic_reward, claim_event_relic, claim_pending_curse, skip_relic_reward, claim_boss_relic_choice, claim_boss_card_choice, claim_rare_card_choice, offer_neow_starting_card, offer_neow_blessing, choose_neow_blessing, start_neow_quick_start_opening, resolve_neow_quick_start_transform, start_neow_quick_start_die, resolve_neow_quick_start_die, offer_neow_quick_start_potion, start_neow_quick_start_boss_relics, next_neow_quick_start_boss_relic_round, skip_neow_quick_start_boss_relic_round, open_normal_card_pack, claim_normal_card_choice, claim_event_card_choice, skip_normal_card_pack, open_colorless_card_pack, claim_colorless_card_choice, skip_colorless_card_pack, claim_gold_reward, skip_gold_reward, claim_upgrade_reward, skip_upgrade_reward, equip_relic, activate_run_relic, pay_relic, advance_region, draw_next_encounter, enter_room, move_to_map_room, start_event, available_event_options, choose_event_option, rest_at_campfire, smith_at_campfire, begin_combat, finish_combat
 from .run_map import MapRoom, RunMap
-from .run import start_neow_quick_start_relics, next_neow_quick_start_relic
+from .run import (start_neow_quick_start_relics, next_neow_quick_start_relic,
+                  start_neow_quick_start_rare_cards,
+                  next_neow_quick_start_rare_card_round,
+                  skip_neow_quick_start_rare_card_choice)
 
 __all__ = ["CARDS", "LUCKY_SHIELD", "RELICS", "STARTER_COMBAT", "CardDefinition", "CardKind", "CardRarity", "CardTag", "Effect", "EffectType", "EnemyDefinition", "OrbDefinition", "PotionDefinition", "PowerDefinition", "RelicDefinition", "Resource", "RoomKind", "RunRegion", "ScenarioDefinition", "Stance", "Target", "Trigger", "TriggeredEffect", "ChooseAutoplayOrder", "ChooseCardOption", "ChooseDrawPileCards", "ChooseDrawPileCardToPlayTwice", "ChooseEnemyTarget", "ChooseExhaustCard", "ChooseRetainCards", "ChooseScryDiscards", "ContinueAutoplay", "CopyDieAbility", "DeclineDieCopy", "DeclineTwoDieCopy", "DiscardCard", "DiscardCards", "DiscardExcessShiv", "DiscardPotion", "ClaimPendingPotion", "EndTurn", "LockDieRoll", "ResolvePendingEndTurn", "SelectDieRoll", "PlayCard", "PlayQueuedCard", "PutHandCardOnDrawTop", "ReplayCard", "UsePotion", "UseRelic", "UsePower", "UseShiv", "UseMiracle", "IllegalAction", "legal_actions", "new_game", "step", "GameState", "RunState", "MapRoom", "RunMap", "new_run", "remove_deck_card", "obtain_card", "obtain_potion", "use_run_potion", "discard_run_potion", "claim_run_pending_potion", "claim_potion_reward", "skip_potion_reward", "equip_relic", "activate_run_relic", "pay_relic", "advance_region", "enter_room", "move_to_map_room", "rest_at_campfire", "smith_at_campfire", "begin_combat", "finish_combat"]
 __all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
@@ -20,6 +23,9 @@ __all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
             "start_neow_quick_start_die", "resolve_neow_quick_start_die",
             "offer_neow_quick_start_potion",
             "start_neow_quick_start_relics", "next_neow_quick_start_relic",
+            "start_neow_quick_start_rare_cards",
+            "next_neow_quick_start_rare_card_round",
+            "skip_neow_quick_start_rare_card_choice",
             "start_neow_quick_start_boss_relics", "next_neow_quick_start_boss_relic_round",
             "skip_neow_quick_start_boss_relic_round",
             "open_normal_card_pack", "claim_normal_card_choice", "claim_event_card_choice", "skip_normal_card_pack",

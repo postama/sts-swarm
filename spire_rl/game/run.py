@@ -28,6 +28,7 @@ from .rng import RNG
 from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_POTION,
                    NEOW_QUICK_START_RELICS,
+                   NEOW_QUICK_START_RARE_CARDS,
                    NEOW_QUICK_START_TRANSFORM,
                    NeowOption,
                    draw_neow_blessing)
@@ -128,6 +129,8 @@ class RunState:
     neow_quick_start_potion_offered: bool = False
     neow_quick_start_relics_started: bool = False
     neow_quick_start_relics_remaining: int = 0
+    neow_quick_start_rare_started: bool = False
+    neow_quick_start_rare_rounds_remaining: int = 0
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -1126,6 +1129,44 @@ def next_neow_quick_start_relic(state: RunState) -> RunState:
                    state.neow_quick_start_relics_remaining - 1)
 
 
+def start_neow_quick_start_rare_cards(state: RunState) -> RunState:
+    """Reveal the first forced-rare three-card offer after the relics."""
+    reward = NEOW_QUICK_START_RARE_CARDS.get(state.neow_quick_start_target)
+    if (reward is None or not state.neow_quick_start_relics_started
+            or state.neow_quick_start_relics_remaining
+            or state.neow_quick_start_rare_started
+            or state.neow_boss_relic_stage_started
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None):
+        raise ValueError("Neow rare cards require completed quick-start relics")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve relic rewards before Neow rare cards")
+    result = _resolve_run_effect(state, reward.effect)
+    return replace(result, neow_quick_start_rare_started=True,
+                   neow_quick_start_rare_rounds_remaining=reward.rounds - 1)
+
+
+def next_neow_quick_start_rare_card_round(state: RunState) -> RunState:
+    """Reveal the second rare offer after the first choice closes."""
+    if (not state.neow_quick_start_rare_started
+            or state.neow_quick_start_rare_rounds_remaining <= 0):
+        raise ValueError("no Neow quick-start rare card round remains")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve previous Neow rare choice first")
+    reward = NEOW_QUICK_START_RARE_CARDS[state.neow_quick_start_target]
+    result = _resolve_run_effect(state, reward.effect)
+    return replace(result, neow_quick_start_rare_rounds_remaining=
+                   state.neow_quick_start_rare_rounds_remaining - 1)
+
+
+def skip_neow_quick_start_rare_card_choice(state: RunState) -> RunState:
+    """Close the source card reward screen without taking a rare card."""
+    if not state.neow_quick_start_rare_started or not state.pending_rare_card_options:
+        raise ValueError("no Neow quick-start rare choice to skip")
+    return replace(state, pending_rare_card_options=(),
+                   pending_rare_card_preview_keys=())
+
+
 def start_neow_quick_start_boss_relics(state: RunState,
                                        target_region: RunRegion) -> RunState:
     """Open the quick-start boss chest stage from BGNeowQuickStart.java."""
@@ -1157,6 +1198,10 @@ def start_neow_quick_start_boss_relics(state: RunState,
             and (not state.neow_quick_start_relics_started
                  or state.neow_quick_start_relics_remaining)):
         raise ValueError("resolve quick-start relics before boss relics")
+    if (state.neow_quick_start_target is not None
+            and (not state.neow_quick_start_rare_started
+                 or state.neow_quick_start_rare_rounds_remaining)):
+        raise ValueError("resolve quick-start rare cards before boss relics")
     return _draw_boss_relic_choices(replace(
         state, neow_boss_relic_rounds_remaining=rounds,
         neow_boss_relic_stage_started=True))

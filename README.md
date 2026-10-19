@@ -52,7 +52,9 @@ reveals each of the source's 1, 3, or 5 quick-start rolls, and
 existing run choices. `offer_neow_quick_start_potion` then draws the source's
 single potion reward. `start_neow_quick_start_relics` and
 `next_neow_quick_start_relic` draw the following 2, 4, or 6 shared-deck relics,
-resolving each acquisition before the next draw. The die uses the run's
+resolving each acquisition before the next draw. The following 1 or 2 rare
+three-card offers use `start_neow_quick_start_rare_cards` and
+`next_neow_quick_start_rare_card_round`. The die uses the run's
 deterministic monster RNG, but does not reproduce Java's exact seed-to-face
 sequence. Later rewards,
 merchant, and region transition remain pending.
