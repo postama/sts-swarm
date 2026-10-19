@@ -82,6 +82,17 @@ NEOW_DAILY_SPECIALIZED = NeowDailyBlessing(
 
 
 @dataclass(frozen=True, slots=True)
+class NeowDailySealedDeck:
+    """Sealed Deck's unique offer and master-deck selection."""
+
+    offer_count: int = 30
+    choose_count: int = 10
+
+
+NEOW_DAILY_SEALED_DECK = NeowDailySealedDeck()
+
+
+@dataclass(frozen=True, slots=True)
 class NeowQuickStartOpening:
     """Source quickStartQuantities rows 1 and 2 for the chosen destination."""
 

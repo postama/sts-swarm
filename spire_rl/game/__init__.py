@@ -25,6 +25,7 @@ from .run import enter_neow_quick_start_merchant
 from .run import leave_neow_quick_start_merchant
 from .run import start_neow_daily_blessing
 from .run import finish_neow_daily_blessing
+from .run import choose_neow_daily_sealed_cards
 from .run import recall_at_campfire
 from .run import claim_sapphire_key, skip_sapphire_key
 
@@ -46,7 +47,7 @@ __all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
             "enter_neow_quick_start_merchant",
             "leave_neow_quick_start_merchant", "ActKey",
             "RunMode", "DailyModifier", "start_neow_daily_blessing",
-            "finish_neow_daily_blessing",
+            "finish_neow_daily_blessing", "choose_neow_daily_sealed_cards",
             "start_neow_quick_start_boss_relics", "next_neow_quick_start_boss_relic_round",
             "skip_neow_quick_start_boss_relic_round",
             "open_normal_card_pack", "claim_normal_card_choice", "claim_event_card_choice", "skip_normal_card_pack",

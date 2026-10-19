@@ -8,7 +8,7 @@ import torch
 from torch import Tensor, nn
 
 from spire_rl.game.definitions import ENERGY_CAP, STANCE_RULES, ActKey, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, DailyModifier, DamageKind, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, Stance, Target, Trigger
-from spire_rl.game.neow import (NeowDailyBlessing, NeowOption, NeowQuickStartDieFace,
+from spire_rl.game.neow import (NeowDailyBlessing, NeowDailySealedDeck, NeowOption, NeowQuickStartDieFace,
                                 NeowQuickStartOpening,
                                 NeowQuickStartPotion,
                                 NeowQuickStartRelics,
@@ -36,7 +36,7 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | NeowQuickStartRelics | NeowQuickStartRareCards
           | NeowQuickStartLaterCards | NeowQuickStartRemoval
           | NeowQuickStartUpgrades | NeowQuickStartMerchant
-          | NeowQuickStartDestination | NeowDailyBlessing | MapRoom
+          | NeowQuickStartDestination | NeowDailyBlessing | NeowDailySealedDeck | MapRoom
           | CampfireRecall | SapphireKeyChoice | ActFourGate
           | AscensionStartingCard | AscensionMaxHpLoss
           | AscensionStartingHpBelowMax | AscensionTransitionHeal)
@@ -1076,6 +1076,16 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                                         amount=math.log1p(1)))
             tokens.extend(_nested_effect_tokens(EMERALD_KEY_REWARD_EFFECT))
         return tuple(tokens)
+    if isinstance(entity, NeowDailySealedDeck):
+        return (MechanicToken(1),
+                MechanicToken(270, entity_type=9,
+                              resource=int(Resource.NORMAL_REWARD_CARDS),
+                              amount=math.log1p(entity.offer_count)),
+                MechanicToken(271, entity_type=9,
+                              resource=int(Resource.RARE_REWARD_CARDS)),
+                MechanicToken(272, entity_type=9,
+                              resource=int(Resource.MASTER_DECK_CARDS),
+                              amount=math.log1p(entity.choose_count)))
     if isinstance(entity, NeowDailyBlessing):
         tokens = [MechanicToken(1), MechanicToken(250, entity_type=9,
                                                 resource=int(Resource.RUN_ROOM),
@@ -1628,7 +1638,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(270, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(273, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1673,7 +1683,7 @@ class SemanticEntityEncoder(nn.Module):
                                        NeowQuickStartUpgrades,
                                        NeowQuickStartMerchant,
                                        NeowQuickStartDestination,
-                                       NeowDailyBlessing, MapRoom,
+                                       NeowDailyBlessing, NeowDailySealedDeck, MapRoom,
                                        CampfireRecall, SapphireKeyChoice,
                                        ActFourGate, AscensionStartingCard,
                                        AscensionMaxHpLoss,

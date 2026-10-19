@@ -44,6 +44,7 @@ from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_DAILY_HEIRLOOM,
                    NEOW_DAILY_ALLSTAR,
                    NEOW_DAILY_SPECIALIZED,
+                   NEOW_DAILY_SEALED_DECK,
                    NeowOption,
                    draw_neow_blessing)
 
@@ -158,6 +159,7 @@ class RunState:
     neow_daily_blessing_started: bool = False
     neow_daily_blessing_resolved: bool = False
     neow_daily_preview_cards: tuple[str, ...] = ()
+    neow_daily_sealed_options: tuple[str, ...] = ()
     daily_modifiers: frozenset[DailyModifier] = frozenset()
 
 
@@ -1139,7 +1141,8 @@ def _neow_has_pending_rewards(state: RunState) -> bool:
                 or state.neow_curse_wait_for_rewards
                 or state.pending_rare_card_options or state.pending_normal_card_packs
                 or state.pending_colorless_card_packs or state.pending_event_card_options
-                or state.pending_gold_rewards or state.pending_upgrade_rewards)
+                or state.pending_gold_rewards or state.pending_upgrade_rewards
+                or state.neow_daily_sealed_options)
 
 
 def start_neow_quick_start_opening(state: RunState,
@@ -1581,7 +1584,8 @@ def offer_neow_blessing(state: RunState) -> RunState:
 
 
 def start_neow_daily_blessing(state: RunState, *,
-                             specialized_card_key: str | None = None) -> RunState:
+                             specialized_card_key: str | None = None,
+                             sealed_rarity_rolls: tuple[CardRarity, ...] | None = None) -> RunState:
     """Open the source daily entry and resolve supported modifier rewards."""
     if (state.run_mode != RunMode.DAILY or state.neow_daily_blessing_started
             or state.neow_starting_card_offered or state.neow_blessing_offered
@@ -1593,7 +1597,11 @@ def start_neow_daily_blessing(state: RunState, *,
         raise ValueError("resolve existing rewards before daily Neow")
     unsupported = state.daily_modifiers - {DailyModifier.HEIRLOOM,
                                            DailyModifier.ALLSTAR,
-                                           DailyModifier.SPECIALIZED}
+                                           DailyModifier.SPECIALIZED,
+                                           DailyModifier.SEALED_DECK}
+    if (DailyModifier.SPECIALIZED in state.daily_modifiers
+            and DailyModifier.SEALED_DECK in state.daily_modifiers):
+        raise NotImplementedError("Specialized with Sealed Deck is not yet modeled")
     if unsupported:
         raise NotImplementedError("daily Neow modifier behavior is not yet modeled")
     if (DailyModifier.SPECIALIZED in state.daily_modifiers
@@ -1602,6 +1610,8 @@ def start_neow_daily_blessing(state: RunState, *,
     if (DailyModifier.SPECIALIZED not in state.daily_modifiers
             and specialized_card_key is not None):
         raise ValueError("random card outcome requires Specialized")
+    if (DailyModifier.SEALED_DECK in state.daily_modifiers) != (sealed_rarity_rolls is not None):
+        raise ValueError("Sealed Deck requires explicit rarity chance outcomes")
     result = state
     if DailyModifier.HEIRLOOM in state.daily_modifiers:
         for effect in NEOW_DAILY_HEIRLOOM.effects:
@@ -1613,8 +1623,50 @@ def start_neow_daily_blessing(state: RunState, *,
         for effect in NEOW_DAILY_SPECIALIZED.effects:
             result = _resolve_run_effect(result, effect,
                                          chance_card_key=specialized_card_key)
+    if DailyModifier.SEALED_DECK in state.daily_modifiers:
+        normal_deck = result.normal_reward_deck
+        rare_deck = result.rare_reward_deck
+        options: list[str] = []
+        for rarity in sealed_rarity_rolls or ():
+            if len(options) == NEOW_DAILY_SEALED_DECK.offer_count:
+                break
+            if rarity in (CardRarity.COMMON, CardRarity.UNCOMMON):
+                offer, normal_deck, rare_deck = draw_normal_offer(
+                    normal_deck, rare_deck, 1)
+            elif rarity == CardRarity.RARE:
+                offer, rare_deck = draw_rare_offer(rare_deck, 1)
+            else:
+                raise ValueError("Sealed Deck rarity outcome must be common, uncommon, or rare")
+            if offer[0] not in options:
+                options.append(offer[0])
+        if len(options) != NEOW_DAILY_SEALED_DECK.offer_count:
+            raise ValueError("Sealed Deck outcomes did not produce 30 unique cards")
+        if (result.reward_card_catalog is None or any(
+                key not in result.reward_card_catalog for key in options)):
+            raise NotImplementedError("Sealed Deck offer lacks playable card definitions")
+        result = replace(result, normal_reward_deck=normal_deck,
+                         rare_reward_deck=rare_deck,
+                         neow_daily_sealed_options=tuple(options))
     return replace(result, neow_daily_blessing_started=True,
                    neow_daily_blessing_resolved=not state.daily_modifiers)
+
+
+def choose_neow_daily_sealed_cards(state: RunState,
+                                   indices: tuple[int, ...]) -> RunState:
+    """Acquire ten distinct cards from Sealed Deck's displayed offer."""
+    options = state.neow_daily_sealed_options
+    if not state.neow_daily_blessing_started or len(options) != 30:
+        raise ValueError("no Sealed Deck choice is pending")
+    if (len(indices) != NEOW_DAILY_SEALED_DECK.choose_count
+            or len(set(indices)) != len(indices)
+            or any(type(index) is not int or not 0 <= index < len(options)
+                   for index in indices)):
+        raise ValueError("choose ten distinct Sealed Deck card indices")
+    assert state.reward_card_catalog is not None
+    result = replace(state, neow_daily_sealed_options=())
+    for index in indices:
+        result = obtain_card(result, state.reward_card_catalog[options[index]])
+    return result
 
 
 def finish_neow_daily_blessing(state: RunState) -> RunState:
