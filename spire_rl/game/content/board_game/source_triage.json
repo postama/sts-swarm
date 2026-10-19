@@ -14,7 +14,7 @@
     },
     "neow/BGNeowReward.java": {
       "evidence": "spire_rl/game/neow.py",
-      "remaining": "Active blessing-card rewards and the shared physical random-colorless draw are modeled; inactive reward codes and source edge cases need separate review."
+      "remaining": "Active blessing-card rewards and the source's inactive '+' random-colorless reward code are modeled; other inactive codes and source edge cases need separate review."
     },
     "neow/BGNeowRoom.java": {
       "evidence": "spire_rl/game/run.py",

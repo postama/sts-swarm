@@ -44,6 +44,7 @@ _REWARDS: dict[str, tuple[Effect, ...]] = {
     "T": (_effect(EffectType.TRANSFORM_MASTER_DECK_CARDS, 2),),
     "U": (_effect(EffectType.UPGRADE_RANDOM_MASTER_DECK_CARDS, 2),),
     ")": (_effect(EffectType.OFFER_COLORLESS_CARD_PACKS, 2),),
+    "+": (_effect(EffectType.GAIN_RANDOM_COLORLESS_CARDS, 2),),
     "W": (_effect(EffectType.OFFER_NORMAL_CARD_PACKS, 1),
           _effect(EffectType.GAIN_GOLD, 5)),
 }
