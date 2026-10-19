@@ -26,6 +26,7 @@ from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
 from .rng import RNG
 from .campfire import CAMPFIRE_RECALL
+from .act_keys import SAPPHIRE_KEY_EFFECT
 from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_POTION,
                    NEOW_QUICK_START_RELICS,
@@ -67,6 +68,8 @@ class RunState:
     boss_relic_deck: tuple[str, ...] = ()
     relic_catalog: dict[str, RelicDefinition] | None = None
     pending_relic_rewards: tuple[str, ...] = ()
+    pending_sapphire_key: bool = False
+    pending_sapphire_relic_index: int | None = None
     pending_boss_relic_options: tuple[str, ...] = ()
     pending_boss_card_options: tuple[str, ...] = ()
     pending_boss_card_preview_keys: tuple[str, ...] = ()
@@ -907,7 +910,7 @@ def skip_potion_reward(state: RunState, reward_index: int) -> RunState:
 
 
 def _finish_relic_rewards(state: RunState) -> RunState:
-    if state.pending_relic_rewards:
+    if state.pending_relic_rewards or state.pending_sapphire_key:
         return state
     source = state.pending_relic_reward_source
     result = replace(state, pending_relic_reward_source=None)
@@ -931,10 +934,44 @@ def claim_relic_reward(state: RunState, reward_index: int) -> RunState:
     if key not in state.relic_catalog:
         raise NotImplementedError(f"relic reward has no playable definition: {key}")
     result = equip_relic(state, state.relic_catalog[key])
+    linked = result.pending_sapphire_relic_index
+    key_offer = result.pending_sapphire_key
+    if linked == reward_index:
+        linked = None
+        key_offer = False
+    elif linked is not None and reward_index < linked:
+        linked -= 1
     result = replace(result,
                      pending_relic_rewards=(result.pending_relic_rewards[:reward_index]
-                                            + result.pending_relic_rewards[reward_index + 1:]))
+                                            + result.pending_relic_rewards[reward_index + 1:]),
+                     pending_sapphire_key=key_offer,
+                     pending_sapphire_relic_index=linked)
     return _finish_relic_rewards(result)
+
+
+def claim_sapphire_key(state: RunState) -> RunState:
+    """Take the linked key and forgo its relic reward."""
+    if not state.pending_sapphire_key:
+        raise ValueError("no Sapphire Key reward is available")
+    linked = state.pending_sapphire_relic_index
+    rewards = state.pending_relic_rewards
+    if linked is not None:
+        rewards = rewards[:linked] + rewards[linked + 1:]
+    result = _resolve_run_effect(replace(state,
+                                         pending_relic_rewards=rewards,
+                                         pending_sapphire_key=False,
+                                         pending_sapphire_relic_index=None),
+                                 SAPPHIRE_KEY_EFFECT)
+    return _finish_relic_rewards(result)
+
+
+def skip_sapphire_key(state: RunState) -> RunState:
+    """Decline the key without discarding the linked relic offer."""
+    if not state.pending_sapphire_key:
+        raise ValueError("no Sapphire Key reward is available")
+    return _finish_relic_rewards(replace(state,
+                                         pending_sapphire_key=False,
+                                         pending_sapphire_relic_index=None))
 
 
 def claim_event_relic(state: RunState, *,
@@ -1008,9 +1045,15 @@ def claim_pending_curse(state: RunState) -> RunState:
 def skip_relic_reward(state: RunState, reward_index: int) -> RunState:
     if not 0 <= reward_index < len(state.pending_relic_rewards):
         raise IndexError("relic reward index out of range")
+    linked = state.pending_sapphire_relic_index
+    if linked == reward_index:
+        linked = None
+    elif linked is not None and reward_index < linked:
+        linked -= 1
     result = replace(state,
                      pending_relic_rewards=(state.pending_relic_rewards[:reward_index]
-                                            + state.pending_relic_rewards[reward_index + 1:]))
+                                            + state.pending_relic_rewards[reward_index + 1:]),
+                     pending_sapphire_relic_index=linked)
     return _finish_relic_rewards(result)
 
 
@@ -1937,6 +1980,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve potion rewards before advancing")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before advancing")
+    if state.pending_sapphire_key:
+        raise ValueError("resolve Sapphire Key choice before advancing")
     if state.pending_boss_relic_options:
         raise ValueError("resolve boss relic choice before advancing")
     if state.pending_boss_card_options:
@@ -2044,6 +2089,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("resolve potion rewards before entering another room")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before entering another room")
+    if state.pending_sapphire_key:
+        raise ValueError("resolve Sapphire Key choice before entering another room")
     if state.pending_boss_relic_options:
         raise ValueError("resolve boss relic choice before entering another room")
     if state.pending_boss_card_options:
@@ -2082,8 +2129,11 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         key, relic_deck = draw_relic_key(state.relic_deck)
         if state.relic_catalog is None or key not in state.relic_catalog:
             raise NotImplementedError(f"treasure relic has no playable definition: {key}")
+        offer_key = ActKey.SAPPHIRE not in state.act_keys
         return replace(result, relic_deck=relic_deck,
-                       pending_relic_rewards=(key,))
+                       pending_relic_rewards=(key,),
+                       pending_sapphire_key=offer_key,
+                       pending_sapphire_relic_index=0 if offer_key else None)
     if kind != RoomKind.EVENT:
         return result
     for relic in state.relics:
@@ -2516,6 +2566,8 @@ def begin_combat(state: RunState,
         raise ValueError("resolve potion rewards before starting combat")
     if state.pending_relic_rewards:
         raise ValueError("resolve relic rewards before starting combat")
+    if state.pending_sapphire_key:
+        raise ValueError("resolve Sapphire Key choice before starting combat")
     if state.pending_boss_relic_options:
         raise ValueError("resolve boss relic choice before starting combat")
     if state.pending_boss_card_options:
@@ -2667,6 +2719,12 @@ def finish_combat(state: RunState, combat: GameState, *,
                 effect = replace(effect, amount=amount)
             result = _resolve_run_effect(
                 result, effect, reward_source=f"encounter:{encounter_reward.key}")
+            if (effect.type == EffectType.GAIN_RANDOM_RELIC_REWARDS
+                    and state.current_room == RoomKind.ELITE
+                    and ActKey.SAPPHIRE not in result.act_keys
+                    and result.pending_relic_rewards):
+                result = replace(result, pending_sapphire_key=True,
+                                 pending_sapphire_relic_index=len(result.pending_relic_rewards) - 1)
     for relic in result.relics:
         for triggered in relic.triggered_effects:
             if triggered.trigger != Trigger.COMBAT_REWARD:

@@ -1,6 +1,6 @@
 """Relic reward closeout distinguishes relic triggers from event and combat sources."""
 
-from spire_rl.game import (Effect, EffectType, EncounterRewardDefinition,
+from spire_rl.game import (ActKey, Effect, EffectType, EncounterRewardDefinition,
                            EnemyDefinition, EventDefinition, EventOptionDefinition,
                            RoomKind, Target, begin_combat, claim_relic_reward,
                            choose_event_option, enter_room, finish_combat,
@@ -10,7 +10,8 @@ from spire_rl.game.content.board_game.relics import ANCHOR
 
 def _run():
     return new_run((), {}, player_hp=10, relic_deck=(ANCHOR.key,),
-                   relic_catalog={ANCHOR.key: ANCHOR})
+                   relic_catalog={ANCHOR.key: ANCHOR},
+                   act_keys=frozenset({ActKey.SAPPHIRE}))
 
 
 def test_encounter_relic_can_be_claimed_or_skipped_without_relic_source():

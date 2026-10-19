@@ -385,6 +385,7 @@ class Resource(IntEnum):
     RELIC_TRADE_VALUE = 63
     ACT_KEYS = 64
     CAMPFIRE_ACTIONS = 65
+    RELIC_REWARD_OPTIONS = 66
 
 
 class BoardGameClass(IntEnum):
