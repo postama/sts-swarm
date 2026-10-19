@@ -1005,6 +1005,10 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                                         resource=int(Resource.DRAW_PILE_CARDS),
                                         amount=math.log1p(2)))
             tokens.extend(_nested_effect_tokens(BURNING_ELITE_EFFECT))
+            tokens.append(MechanicToken(254, act_key=int(ActKey.EMERALD),
+                                        resource=int(Resource.ACT_KEYS),
+                                        trigger=int(Trigger.COMBAT_REWARD),
+                                        amount=math.log1p(1)))
         return tuple(tokens)
     if isinstance(entity, NeowDailyBlessing):
         tokens = [MechanicToken(1), MechanicToken(250, entity_type=9,
@@ -1551,7 +1555,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(254, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(255, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(11, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

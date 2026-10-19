@@ -2634,6 +2634,10 @@ def finish_combat(state: RunState, combat: GameState, *,
                      relic_charges=(state.relic_charges
                                     + tuple(relic.initial_charges
                                             for relic in combat.purchased_relics)))
+    if (state.current_room == RoomKind.ELITE and state.run_map is not None
+            and state.map_position is not None
+            and state.run_map.room(state.map_position).burning_elite):
+        result = replace(result, act_keys=result.act_keys | {ActKey.EMERALD})
     if encounter_reward is None:
         encounter_reward = combat.encounter_reward
     if encounter_reward is None and combat.encounter_reward_key is not None:
