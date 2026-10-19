@@ -158,6 +158,20 @@ class RunState:
     daily_modifiers: frozenset[DailyModifier] = frozenset()
 
 
+def _ascension_transition_heal_effect(ascension: int) -> Effect:
+    return (ASCENSION_TRANSITION_HEAL.at_or_above_threshold
+            if ascension >= ASCENSION_TRANSITION_HEAL.minimum_ascension
+            else ASCENSION_TRANSITION_HEAL.below_threshold)
+
+
+def _healed_hp(current_hp: int, max_hp: int, effect: Effect) -> int:
+    if effect.type == EffectType.HEAL:
+        return min(max_hp, current_hp + effect.amount)
+    if effect.type == EffectType.HEAL_TO_MAX_HP:
+        return max_hp
+    raise ValueError("HP restoration requires a healing effect")
+
+
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             player_hp: int, player_max_hp: int | None = None,
             gold: int = 0, relics: tuple[RelicDefinition, ...] = (),
@@ -233,6 +247,9 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         raise ValueError("act keys must be a set of typed keys")
     ascension_start = (character is not None and region == RunRegion.EXORDIUM
                        and floor_number == 1)
+    if ascension_start:
+        player_hp = _healed_hp(player_hp, player_max_hp,
+                               _ascension_transition_heal_effect(ascension))
     if (ascension_start
             and ascension >= ASCENSION_START_MAX_HP_LOSS.minimum_ascension):
         player_max_hp -= ASCENSION_START_MAX_HP_LOSS.amount
@@ -448,10 +465,11 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         return _take_run_normal_damage(state,
                                        max(1, state.player_max_hp // effect.amount))
     if effect.type == EffectType.HEAL:
-        return replace(state, player_hp=min(state.player_max_hp,
-                                            state.player_hp + effect.amount))
+        return replace(state, player_hp=_healed_hp(
+            state.player_hp, state.player_max_hp, effect))
     if effect.type == EffectType.HEAL_TO_MAX_HP:
-        return replace(state, player_hp=state.player_max_hp)
+        return replace(state, player_hp=_healed_hp(
+            state.player_hp, state.player_max_hp, effect))
     if effect.type == EffectType.GAIN_ACT_KEY:
         assert effect.act_key is not None
         return replace(state, act_keys=state.act_keys | {effect.act_key})
@@ -2045,10 +2063,7 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
                    map_position=map_.start if map_ else None,
                    normal_encounter_deck=normal, elite_encounter_deck=elite,
                    encounter_rng_state=rng.state)
-    heal = (ASCENSION_TRANSITION_HEAL.at_or_above_threshold
-            if state.ascension >= ASCENSION_TRANSITION_HEAL.minimum_ascension
-            else ASCENSION_TRANSITION_HEAL.below_threshold)
-    return _resolve_run_effect(result, heal)
+    return _resolve_run_effect(result, _ascension_transition_heal_effect(state.ascension))
 
 
 def draw_next_encounter(state: RunState, kind: RoomKind) -> tuple[RunState, EncounterDefinition]:

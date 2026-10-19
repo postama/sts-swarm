@@ -44,7 +44,8 @@ and potions, removing cards from the master deck, equipping relics, advancing
 regions, entering rooms, resting or Smithing at campfires, and carrying run
 resources into a combat. Rest and Smith require a campfire room and use its one
 action. `recall_at_campfire` spends that action for the Ruby Key in a solo run.
-Starting a character's Exordium run loses one maximum HP from Ascension 2 and
+Starting a character's Exordium run first uses the source's transition heal,
+then loses one maximum HP from Ascension 2 and
 inserts the source's Ascender's Bane at the top of the master deck from
 Ascension 5. From Ascension 9 it starts one HP below the adjusted maximum.
 Entering a later Act heals to full below Ascension 6, or heals 4 HP from

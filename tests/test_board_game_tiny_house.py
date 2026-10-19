@@ -14,6 +14,7 @@ from spire_rl.game.content.board_game.relics import RELICS, TINY_HOUSE
 def _run():
     return new_run((STRIKE_RED.key,), CARDS, player_hp=7, player_max_hp=10,
                    character=BoardGameClass.IRONCLAD,
+                   floor_number=2,
                    normal_reward_deck=("BGCleave", "BGAnger", "BGFlex"),
                    potion_deck=("BGBlock Potion",))
 
