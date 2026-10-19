@@ -92,12 +92,13 @@ Exact Java RNG streams and presentation transitions remain outside this slice.
 Heirloom, Allstar, Specialized, or Sealed Deck. Heirloom draws from the board-game mod's shared non-boss
 relic deck. Allstar rotates and displays five colorless cards; the pinned mod
 does not acquire them in this event branch. Specialized displays five copies
-of a supplied random-card outcome without acquiring them; its random-card
-distribution is unresolved. Sealed Deck consumes explicit rarity outcomes to
+of a supplied random-card outcome without acquiring them. With Sealed Deck,
+Specialized instead acquires five copies of that card before the Sealed offer.
+The random-card distribution is unresolved. Sealed Deck consumes explicit rarity outcomes to
 draw 30 distinct cards from rotating physical normal and rare reward decks;
 `choose_neow_daily_sealed_cards` adds ten selected cards to the master deck.
 The source uses the base game's rarity roll, whose distribution is unresolved
-here. Specialized combined with Sealed Deck or Draft remains unsupported.
+here. Specialized combined with Draft remains unsupported.
 `finish_neow_daily_blessing`
 closes the entry after its pending acquisition or display. Other daily
 modifier rewards remain pending.

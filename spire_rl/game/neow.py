@@ -79,6 +79,9 @@ NEOW_DAILY_ALLSTAR = NeowDailyBlessing(
 NEOW_DAILY_SPECIALIZED = NeowDailyBlessing(
     modifiers=frozenset({DailyModifier.SPECIALIZED}),
     effects=(_effect(EffectType.REVEAL_DUPLICATE_RANDOM_CARD, 5),))
+NEOW_DAILY_SPECIALIZED_WITH_SEALED = NeowDailyBlessing(
+    modifiers=frozenset({DailyModifier.SPECIALIZED, DailyModifier.SEALED_DECK}),
+    effects=(_effect(EffectType.GAIN_DUPLICATE_RANDOM_CARD, 5),))
 
 
 @dataclass(frozen=True, slots=True)

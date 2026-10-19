@@ -209,6 +209,7 @@ class EffectType(IntEnum):
     ADD_TO_DRAW_RANDOM = 195
     GAIN_ACT_KEY = 196
     REVEAL_DUPLICATE_RANDOM_CARD = 197
+    GAIN_DUPLICATE_RANDOM_CARD = 198
 
 
 class Target(IntEnum):
@@ -687,6 +688,9 @@ class Effect:
         if (self.type == EffectType.REVEAL_DUPLICATE_RANDOM_CARD
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("duplicate random card reveal requires a positive self-targeted count")
+        if (self.type == EffectType.GAIN_DUPLICATE_RANDOM_CARD
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("duplicate random card gain requires a positive self-targeted count")
         if (self.type == EffectType.GAIN_RANDOM_RARE_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random rare card gain requires a positive self-targeted count")

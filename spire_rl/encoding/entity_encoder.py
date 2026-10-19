@@ -141,7 +141,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.GAIN_RANDOM_COLORLESS_CARDS,
                                                       EffectType.REVEAL_RANDOM_COLORLESS_CARDS)
                                    else int(Resource.CARD_LIBRARY)
-                                   if effect.type == EffectType.REVEAL_DUPLICATE_RANDOM_CARD
+                                   if effect.type in (EffectType.REVEAL_DUPLICATE_RANDOM_CARD,
+                                                      EffectType.GAIN_DUPLICATE_RANDOM_CARD)
                                    else int(Resource.NORMAL_REWARD_CARDS)
                                    if effect.type in (EffectType.OFFER_NORMAL_CARD_PACKS,
                                                       EffectType.OFFER_NORMAL_CARD_CHOICE,
@@ -731,6 +732,10 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
                           target=int(effect.target), resource=int(Resource.OWNED_RELICS)),
         ))
     if effect.type == EffectType.GAIN_RANDOM_COLORLESS_CARDS:
+        tokens.append(MechanicToken(5, effect_type=int(effect.type),
+                                    target=int(effect.target),
+                                    resource=int(Resource.MASTER_DECK_CARDS)))
+    if effect.type == EffectType.GAIN_DUPLICATE_RANDOM_CARD:
         tokens.append(MechanicToken(5, effect_type=int(effect.type),
                                     target=int(effect.target),
                                     resource=int(Resource.MASTER_DECK_CARDS)))

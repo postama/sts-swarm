@@ -44,6 +44,7 @@ from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_DAILY_HEIRLOOM,
                    NEOW_DAILY_ALLSTAR,
                    NEOW_DAILY_SPECIALIZED,
+                   NEOW_DAILY_SPECIALIZED_WITH_SEALED,
                    NEOW_DAILY_SEALED_DECK,
                    NeowOption,
                    draw_neow_blessing)
@@ -578,6 +579,14 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
             raise ValueError("random card reveal needs a defined chance outcome")
         return replace(state, neow_daily_preview_cards=(
             state.neow_daily_preview_cards + (chance_card_key,) * effect.amount))
+    if effect.type == EffectType.GAIN_DUPLICATE_RANDOM_CARD:
+        catalog = state.reward_card_catalog or {}
+        if chance_card_key is None or chance_card_key not in catalog:
+            raise ValueError("random card gain needs a defined chance outcome")
+        result = state
+        for _ in range(effect.amount):
+            result = obtain_card(result, catalog[chance_card_key])
+        return result
     if effect.type == EffectType.GAIN_RANDOM_COLORLESS_CARDS:
         result = state
         for _ in range(effect.amount):
@@ -1599,9 +1608,6 @@ def start_neow_daily_blessing(state: RunState, *,
                                            DailyModifier.ALLSTAR,
                                            DailyModifier.SPECIALIZED,
                                            DailyModifier.SEALED_DECK}
-    if (DailyModifier.SPECIALIZED in state.daily_modifiers
-            and DailyModifier.SEALED_DECK in state.daily_modifiers):
-        raise NotImplementedError("Specialized with Sealed Deck is not yet modeled")
     if unsupported:
         raise NotImplementedError("daily Neow modifier behavior is not yet modeled")
     if (DailyModifier.SPECIALIZED in state.daily_modifiers
@@ -1620,7 +1626,10 @@ def start_neow_daily_blessing(state: RunState, *,
         for effect in NEOW_DAILY_ALLSTAR.effects:
             result = _resolve_run_effect(result, effect)
     if DailyModifier.SPECIALIZED in state.daily_modifiers:
-        for effect in NEOW_DAILY_SPECIALIZED.effects:
+        specialized = (NEOW_DAILY_SPECIALIZED_WITH_SEALED
+                       if DailyModifier.SEALED_DECK in state.daily_modifiers
+                       else NEOW_DAILY_SPECIALIZED)
+        for effect in specialized.effects:
             result = _resolve_run_effect(result, effect,
                                          chance_card_key=specialized_card_key)
     if DailyModifier.SEALED_DECK in state.daily_modifiers:
