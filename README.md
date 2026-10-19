@@ -44,8 +44,10 @@ select Act II, III, or IV, grant its source Gold amount, and queue its physical
 normal card choices with `start_neow_quick_start_opening`. Its boss relic chest
 stage is available through
 `start_neow_quick_start_boss_relics`, with one physical choice round for Act II
-or two for Acts III and IV. The intervening rewards, merchant, and region
-transition remain pending.
+or two for Acts III and IV. `resolve_neow_quick_start_transform` handles the
+optional intervening transform; the source's picker permits purgeable Curses
+here, while ordinary transforms exclude them. The die, later rewards,
+merchant, and region transition remain pending.
 
 The run resolver also handles effects such as Omamori, Parasite, Old Coin, Ssserpent
 Head, Regal Pillow, Peace Pipe, Coffee Dripper, Fusion Hammer, Empty Cage,

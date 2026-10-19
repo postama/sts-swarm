@@ -25,7 +25,8 @@ from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_pric
 from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
 from .rng import RNG
-from .neow import (NEOW_QUICK_START_OPENINGS, NeowOption,
+from .neow import (NEOW_QUICK_START_OPENINGS, NEOW_QUICK_START_TRANSFORM,
+                   NeowOption,
                    draw_neow_blessing)
 
 
@@ -117,6 +118,7 @@ class RunState:
     neow_boss_relic_rounds_remaining: int = 0
     neow_boss_relic_stage_started: bool = False
     neow_quick_start_target: RunRegion | None = None
+    neow_quick_start_transform_resolved: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -996,6 +998,25 @@ def start_neow_quick_start_opening(state: RunState,
     return result
 
 
+def resolve_neow_quick_start_transform(state: RunState,
+                                        card_index: int | None = None) -> RunState:
+    """Transform one purgeable card, including a Curse, or skip the offer."""
+    if (state.neow_quick_start_target is None
+            or state.neow_quick_start_transform_resolved
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None):
+        raise ValueError("Neow quick-start transform requires the card rewards")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve quick-start card rewards before transform")
+    result = state
+    if card_index is not None:
+        effect = NEOW_QUICK_START_TRANSFORM.effect
+        result = _transform_chosen_deck_cards(
+            state, effect.amount, (card_index,),
+            include_curses=effect.include_purgeable_curses)
+    return replace(result, neow_quick_start_transform_resolved=True)
+
+
 def start_neow_quick_start_boss_relics(state: RunState,
                                        target_region: RunRegion) -> RunState:
     """Open the quick-start boss chest stage from BGNeowQuickStart.java."""
@@ -1013,6 +1034,9 @@ def start_neow_quick_start_boss_relics(state: RunState,
         raise ValueError("Neow boss relic stage requires a completed starting blessing")
     if _neow_has_pending_rewards(state):
         raise ValueError("resolve existing rewards before Neow boss relic stage")
+    if (state.neow_quick_start_target is not None
+            and not state.neow_quick_start_transform_resolved):
+        raise ValueError("resolve quick-start transform before boss relics")
     return _draw_boss_relic_choices(replace(
         state, neow_boss_relic_rounds_remaining=rounds,
         neow_boss_relic_stage_started=True))
@@ -1162,7 +1186,9 @@ def choose_neow_blessing(state: RunState, option_index: int, *,
         if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS:
             result = _remove_chosen_deck_cards(result, effect.amount, card_indices)
         elif effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS:
-            result = _transform_chosen_deck_cards(result, effect.amount, card_indices)
+            result = _transform_chosen_deck_cards(
+                result, effect.amount, card_indices,
+                include_curses=effect.include_purgeable_curses)
         elif effect.type == EffectType.UPGRADE_MASTER_DECK_CARDS:
             result = _upgrade_chosen_deck_cards(result, effect.amount, card_indices)
         else:
@@ -1324,10 +1350,12 @@ def _remove_chosen_deck_cards(state: RunState, count: int,
 
 
 def _transform_chosen_deck_cards(state: RunState, count: int,
-                                 indices: tuple[int, ...] | None) -> RunState:
+                                 indices: tuple[int, ...] | None, *,
+                                 include_curses: bool = False) -> RunState:
     eligible = tuple(index for index, key in enumerate(state.deck)
                      if state.cards[key].purgeable
-                     and state.cards[key].kind != CardKind.CURSE)
+                     and (include_curses
+                          or state.cards[key].kind != CardKind.CURSE))
     transform_count = min(count, len(eligible))
     if len(eligible) <= count:
         chosen = eligible
@@ -1339,7 +1367,8 @@ def _transform_chosen_deck_cards(state: RunState, count: int,
         chosen = indices
     if (len(set(chosen)) != len(chosen)
             or any(index not in eligible for index in chosen)):
-        raise ValueError("transform choices must be distinct non-Curse deck indices")
+        eligible_name = "eligible" if include_curses else "non-Curse"
+        raise ValueError(f"transform choices must be distinct {eligible_name} deck indices")
     result = state
     removed_original_indices: list[int] = []
     for index in chosen:
@@ -1508,8 +1537,9 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
                 elif effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS:
                     if used_transform_choice:
                         raise NotImplementedError("multiple equip transform choices")
-                    result = _transform_chosen_deck_cards(result, effect.amount,
-                                                           transform_card_indices)
+                    result = _transform_chosen_deck_cards(
+                        result, effect.amount, transform_card_indices,
+                        include_curses=effect.include_purgeable_curses)
                     used_transform_choice = True
                 else:
                     result = _resolve_run_effect(result, effect, reward_source=relic.key)
@@ -1995,8 +2025,9 @@ def choose_event_option(state: RunState, option_key: str, *,
         elif effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS:
             if used_transform_choice:
                 raise NotImplementedError("multiple event transform choices")
-            result = _transform_chosen_deck_cards(result, effect.amount,
-                                                   transform_card_indices)
+            result = _transform_chosen_deck_cards(
+                result, effect.amount, transform_card_indices,
+                include_curses=effect.include_purgeable_curses)
             used_transform_choice = True
         elif effect.type == EffectType.UPGRADE_FIRST_MASTER_DECK_CARD:
             result = _upgrade_chosen_deck_cards(result, effect.amount, None,

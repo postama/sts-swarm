@@ -8,12 +8,13 @@ import torch
 from torch import Tensor, nn
 
 from spire_rl.game.definitions import ENERGY_CAP, STANCE_RULES, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, DamageKind, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, Stance, Target, Trigger
-from spire_rl.game.neow import NeowOption, NeowQuickStartOpening
+from spire_rl.game.neow import (NeowOption, NeowQuickStartOpening,
+                                NeowQuickStartTransform)
 
 Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | OrbDefinition | PowerDefinition | EncounterRewardDefinition
           | EncounterDefinition | EventDefinition | NeowOption
-          | NeowQuickStartOpening)
+          | NeowQuickStartOpening | NeowQuickStartTransform)
 
 
 @dataclass(frozen=True)
@@ -640,6 +641,11 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens.extend(MechanicToken(209, resource=int(Resource.MASTER_DECK_CARDS),
                                 card_rarity=int(rarity))
                   for rarity in effect.allowed_card_rarities)
+    if effect.include_purgeable_curses:
+        tokens.append(MechanicToken(235,
+                                    effect_type=int(EffectType.TRANSFORM_MASTER_DECK_CARDS),
+                                    resource=int(Resource.MASTER_DECK_CARDS),
+                                    card_kind=int(CardKind.CURSE)))
     if effect.type in (EffectType.TAKE_NORMAL_DAMAGE,
                        EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP):
         tokens.append(MechanicToken(5, effect_type=int(effect.type),
@@ -984,6 +990,10 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 MechanicToken(234, entity_type=9,
                               amount=math.log1p(int(entity.target_region))),
                 *(_effect_token(effect) for effect in entity.effects))
+    if isinstance(entity, NeowQuickStartTransform):
+        return (MechanicToken(1), MechanicToken(236, entity_type=9),
+                MechanicToken(237, resource=int(Resource.MASTER_DECK_CARDS)),
+                *_nested_effect_tokens(entity.effect))
     if isinstance(entity, EventDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=9,
                                 room_kind=int(RoomKind.EVENT))]
@@ -1433,7 +1443,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(235, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(238, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1466,7 +1476,8 @@ class SemanticEntityEncoder(nn.Module):
                                        PotionDefinition, OrbDefinition, PowerDefinition,
                                        EncounterDefinition, EncounterRewardDefinition,
                                        EventDefinition, NeowOption,
-                                       NeowQuickStartOpening))
+                                       NeowQuickStartOpening,
+                                       NeowQuickStartTransform))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")

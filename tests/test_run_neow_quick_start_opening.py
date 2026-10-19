@@ -6,14 +6,19 @@ from dataclasses import replace
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (BoardGameClass, EffectType, RunRegion,
+from spire_rl.game import (BoardGameClass, CardKind, Effect, EffectType,
+                           RunRegion, Target,
                            claim_normal_card_choice, new_run,
                            open_normal_card_pack, skip_normal_card_pack,
+                           resolve_neow_quick_start_transform,
                            start_neow_quick_start_opening,
                            start_neow_quick_start_boss_relics)
+from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.relics import (EMPTY_CAGE, SOZU,
                                                        WHITE_BEAST)
-from spire_rl.game.neow import NEOW_QUICK_START_OPENINGS
+from spire_rl.game.neow import (NEOW_QUICK_START_OPENINGS,
+                                NEOW_QUICK_START_TRANSFORM)
+from spire_rl.game.run import _transform_chosen_deck_cards
 
 
 def _ready():
@@ -55,6 +60,9 @@ def test_selected_act_is_reused_by_later_boss_chest_stage():
         start_neow_quick_start_boss_relics(opened, RunRegion.CITY)
     while opened.pending_normal_card_packs:
         opened = skip_normal_card_pack(opened)
+    with pytest.raises(ValueError, match="quick-start transform"):
+        start_neow_quick_start_boss_relics(opened, RunRegion.CITY)
+    opened = resolve_neow_quick_start_transform(opened)
     with pytest.raises(ValueError, match="selected quick-start Act"):
         start_neow_quick_start_boss_relics(opened, RunRegion.BEYOND)
     chest = start_neow_quick_start_boss_relics(opened, RunRegion.CITY)
@@ -83,3 +91,47 @@ def test_quick_start_opening_requires_finished_neow_and_valid_target():
             replace(state, neow_blessing_offered=False), RunRegion.CITY)
     with pytest.raises(ValueError, match="Act II, III, or IV"):
         start_neow_quick_start_opening(state, RunRegion.EXORDIUM)
+
+
+def test_quick_start_transform_can_choose_a_purgeable_curse():
+    opened = start_neow_quick_start_opening(_ready(), RunRegion.CITY)
+    while opened.pending_normal_card_packs:
+        opened = skip_normal_card_pack(opened)
+    injury = CARDS["BGInjury"]
+    with_curse = replace(opened, deck=(injury.key,), cards={injury.key: injury})
+    with pytest.raises(ValueError, match="quick-start card rewards"):
+        resolve_neow_quick_start_transform(
+            replace(with_curse, pending_normal_card_packs=1), 0)
+    with pytest.raises(ValueError, match="all remaining transformable"):
+        _transform_chosen_deck_cards(with_curse, 1, (0,))
+    transformed = resolve_neow_quick_start_transform(with_curse, 0)
+    assert transformed.deck == ("BGDeflect",)
+    assert transformed.normal_reward_deck.count("BGDeflect") == 1
+    assert transformed.neow_quick_start_transform_resolved
+    assert with_curse.deck == (injury.key,)
+    with pytest.raises(ValueError, match="requires the card rewards"):
+        resolve_neow_quick_start_transform(transformed, 0)
+    bane = CARDS["BGAscendersBane"]
+    with_bane = replace(opened, deck=(bane.key,), cards={bane.key: bane})
+    with pytest.raises(ValueError, match="all remaining transformable"):
+        resolve_neow_quick_start_transform(with_bane, 0)
+
+
+def test_quick_start_transform_skip_and_model_eligibility():
+    opened = start_neow_quick_start_opening(_ready(), RunRegion.BEYOND)
+    while opened.pending_normal_card_packs:
+        opened = skip_normal_card_pack(opened)
+    skipped = resolve_neow_quick_start_transform(opened)
+    assert skipped.deck == opened.deck
+    assert skipped.neow_quick_start_transform_resolved
+    assert NEOW_QUICK_START_TRANSFORM.effect.include_purgeable_curses
+    tokens = mechanic_tokens(NEOW_QUICK_START_TRANSFORM)
+    assert any(token.effect_type == EffectType.TRANSFORM_MASTER_DECK_CARDS
+               for token in tokens)
+    assert any(token.kind == 235 and token.card_kind == CardKind.CURSE
+               for token in tokens)
+    assert any(token.kind == 237 for token in tokens)
+    assert SemanticEntityEncoder()(NEOW_QUICK_START_TRANSFORM).shape == (64,)
+    with pytest.raises(ValueError, match="Curse inclusion"):
+        Effect(EffectType.GAIN_GOLD, 1, Target.SELF,
+               include_purgeable_curses=True)

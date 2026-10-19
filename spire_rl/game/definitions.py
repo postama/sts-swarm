@@ -444,6 +444,7 @@ class Effect:
     required_event_die_success: bool | None = None
     skip_if_potion_obtain_prevented: bool = False
     allowed_card_rarities: tuple[CardRarity, ...] = ()
+    include_purgeable_curses: bool = False
     bonus_if_last_discard_cost_zero: int = 0
     min_orbs: int = 0
     bonus_per_power_played: int = 0
@@ -523,6 +524,10 @@ class Effect:
                                 for rarity in self.allowed_card_rarities)
                          or len(set(self.allowed_card_rarities)) != len(self.allowed_card_rarities)))):
             raise ValueError("card rarity filter requires distinct removal rarities")
+        if (type(self.include_purgeable_curses) is not bool
+                or (self.include_purgeable_curses
+                    and self.type != EffectType.TRANSFORM_MASTER_DECK_CARDS)):
+            raise ValueError("Curse inclusion requires a master-deck transform")
         if (self.zero_hit_attack_status
                 and not (self.type in (EffectType.DEAL_DAMAGE,
                                        EffectType.DEAL_DAMAGE_PER_ORB)

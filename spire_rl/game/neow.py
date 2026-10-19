@@ -73,6 +73,18 @@ NEOW_QUICK_START_OPENINGS: dict[RunRegion, NeowQuickStartOpening] = {
 }
 
 
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartTransform:
+    """Optional row-3 transform, whose source picker includes purgeable Curses."""
+
+    effect: Effect
+
+
+NEOW_QUICK_START_TRANSFORM = NeowQuickStartTransform(Effect(
+    EffectType.TRANSFORM_MASTER_DECK_CARDS, 1, Target.SELF,
+    include_purgeable_curses=True))
+
+
 def neow_card_options(card: str) -> tuple[NeowOption, ...]:
     """Decode one physical blessing card into shared mechanical effects."""
     return tuple(NeowOption(_DRAWBACKS[code[0]], _REWARDS[code[1]])
