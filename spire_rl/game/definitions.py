@@ -425,6 +425,14 @@ class RunMode(IntEnum):
     DAILY = 2
 
 
+class DailyModifier(IntEnum):
+    HEIRLOOM = 1
+    ALLSTAR = 2
+    SPECIALIZED = 3
+    DRAFT = 4
+    SEALED_DECK = 5
+
+
 class ActKey(IntEnum):
     RUBY = 1
     SAPPHIRE = 2

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
-from .definitions import (ActKey, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition,
+from .definitions import (ActKey, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, DailyModifier, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunMode, RunRegion,
                           Target, Trigger)
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
@@ -35,6 +35,7 @@ from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_MERCHANT,
                    NEOW_QUICK_START_DESTINATIONS,
                    NEOW_QUICK_START_TRANSFORM,
+                   NEOW_DAILY_HEIRLOOM,
                    NeowOption,
                    draw_neow_blessing)
 
@@ -145,6 +146,7 @@ class RunState:
     run_mode: RunMode = RunMode.STANDARD
     neow_daily_blessing_started: bool = False
     neow_daily_blessing_resolved: bool = False
+    daily_modifiers: frozenset[DailyModifier] = frozenset()
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -188,7 +190,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             other_rare_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None,
             player_block: int = 0,
             act_keys: frozenset[ActKey] = frozenset(),
-            run_mode: RunMode = RunMode.STANDARD) -> RunState:
+            run_mode: RunMode = RunMode.STANDARD,
+            daily_modifiers: frozenset[DailyModifier] = frozenset()) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
     from .content.board_game.relics import RELICS
@@ -211,6 +214,11 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         raise ValueError("invalid run resources or master deck")
     if type(ascension) is not int or not 0 <= ascension <= 20:
         raise ValueError("ascension must be from 0 to 20")
+    if (not isinstance(daily_modifiers, frozenset)
+            or any(not isinstance(modifier, DailyModifier)
+                   for modifier in daily_modifiers)
+            or (daily_modifiers and run_mode != RunMode.DAILY)):
+        raise ValueError("daily modifiers need a daily run and typed modifier set")
     if (not isinstance(act_keys, frozenset)
             or any(not isinstance(key, ActKey) for key in act_keys)):
         raise ValueError("act keys must be a set of typed keys")
@@ -327,7 +335,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     other_normal_reward_decks=other_normal_reward_decks.copy(),
                     other_rare_reward_decks=other_rare_reward_decks.copy(),
                     player_block=player_block, act_keys=act_keys,
-                    run_mode=run_mode)
+                    run_mode=run_mode, daily_modifiers=daily_modifiers)
 
 
 def _take_run_normal_damage(state: RunState, damage: int) -> RunState:
@@ -1461,7 +1469,7 @@ def offer_neow_blessing(state: RunState) -> RunState:
 
 
 def start_neow_daily_blessing(state: RunState) -> RunState:
-    """Resolve the source daily entry when no modifiers are enabled."""
+    """Open the source daily entry and resolve supported modifier rewards."""
     if (state.run_mode != RunMode.DAILY or state.neow_daily_blessing_started
             or state.neow_starting_card_offered or state.neow_blessing_offered
             or state.neow_quick_start_target is not None
@@ -1470,8 +1478,26 @@ def start_neow_daily_blessing(state: RunState) -> RunState:
         raise ValueError("daily Neow entry requires an unopened daily run")
     if _neow_has_pending_rewards(state):
         raise ValueError("resolve existing rewards before daily Neow")
-    return replace(state, neow_daily_blessing_started=True,
-                   neow_daily_blessing_resolved=True)
+    unsupported = state.daily_modifiers - {DailyModifier.HEIRLOOM}
+    if unsupported:
+        raise NotImplementedError("daily Neow modifier behavior is not yet modeled")
+    result = state
+    if DailyModifier.HEIRLOOM in state.daily_modifiers:
+        for effect in NEOW_DAILY_HEIRLOOM.effects:
+            result = _resolve_run_effect(result, effect)
+    return replace(result, neow_daily_blessing_started=True,
+                   neow_daily_blessing_resolved=not state.daily_modifiers)
+
+
+def finish_neow_daily_blessing(state: RunState) -> RunState:
+    """Close a daily modifier reward after its acquisition resolves."""
+    if (state.run_mode != RunMode.DAILY
+            or not state.neow_daily_blessing_started
+            or state.neow_daily_blessing_resolved):
+        raise ValueError("no daily Neow reward awaits completion")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve daily Neow rewards first")
+    return replace(state, neow_daily_blessing_resolved=True)
 
 
 def choose_neow_blessing(state: RunState, option_index: int, *,
