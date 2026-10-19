@@ -45,7 +45,8 @@ def test_ending_boss_room_resolves_source_heart(ascension, heart_hp):
         move_to_map_room(move_to_map_room(entered, "act4_shop"),
                          "act4_guardians"), "act4_heart")
     drawn, boss = draw_next_encounter(encounter, RoomKind.BOSS)
-    assert drawn == encounter
+    assert drawn.boss_encounter_deck == encounter.boss_encounter_deck[1:]
+    assert drawn.player_hp == encounter.player_hp
     assert boss.key == "BoardGame:The Heart"
     assert boss.enemies[0].hp == heart_hp
     assert begin_combat(encounter, boss).enemy_hp == heart_hp

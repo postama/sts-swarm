@@ -19,7 +19,8 @@ from .normal_reward_deck import (draw_normal_offer, remove_normal_reward_copy,
 from .colorless_reward_deck import (draw_colorless_offer,
                                     remove_colorless_reward_copy,
                                     shuffled_colorless_reward_deck)
-from .encounter_deck import shuffled_encounter_decks
+from .encounter_deck import (shuffled_boss_encounter_deck,
+                             shuffled_encounter_decks)
 from .run_map import BURNING_ELITE_EFFECT, EMERALD_KEY_REWARD_EFFECT, RunMap, ending_map
 from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_price
 from .shop_prices import RELIC_PRICES, POTION_PRICES
@@ -117,6 +118,7 @@ class RunState:
     ascension: int = 0
     normal_encounter_deck: tuple[str, ...] = ()
     elite_encounter_deck: tuple[str, ...] = ()
+    boss_encounter_deck: tuple[str, ...] = ()
     encounter_catalog: dict[str, EncounterDefinition] | None = None
     encounter_rng_state: int = 0
     floor_number: int = 1
@@ -207,6 +209,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             ascension: int = 0,
             normal_encounter_deck: tuple[str, ...] | None = None,
             elite_encounter_deck: tuple[str, ...] | None = None,
+            boss_encounter_deck: tuple[str, ...] | None = None,
             encounter_catalog: dict[str, EncounterDefinition] | None = None,
             floor_number: int = 1,
             other_normal_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None,
@@ -289,14 +292,19 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
     if encounter_catalog is None:
         encounter_catalog = ENCOUNTERS
     encounter_rng = RNG(encounter_seed)
+    monster_rng = RNG(monster_seed)
+    generated_bosses = shuffled_boss_encounter_deck(region, monster_rng)
     generated_normal, generated_elite = shuffled_encounter_decks(
         region, ascension, encounter_rng)
     if normal_encounter_deck is None:
         normal_encounter_deck = generated_normal
     if elite_encounter_deck is None:
         elite_encounter_deck = generated_elite
+    if boss_encounter_deck is None:
+        boss_encounter_deck = generated_bosses
     if (any(key not in encounter_catalog for key in normal_encounter_deck)
-            or any(key not in encounter_catalog for key in elite_encounter_deck)):
+            or any(key not in encounter_catalog for key in elite_encounter_deck)
+            or any(key not in encounter_catalog for key in boss_encounter_deck)):
         raise ValueError("encounter deck needs defined encounters")
     if character is not None and not isinstance(character, BoardGameClass):
         raise ValueError("invalid board-game character")
@@ -369,12 +377,13 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     normal_reward_deck=tuple(normal_reward_deck),
                     colorless_reward_deck=tuple(colorless_reward_deck),
                     reward_card_catalog=reward_card_catalog.copy(),
-                    monster_rng_state=RNG(monster_seed).state,
+                    monster_rng_state=monster_rng.state,
                     event_rng_state=RNG(event_seed).state,
                     neow_rng_state=RNG(neow_seed).state,
                     ascension=ascension,
                     normal_encounter_deck=tuple(normal_encounter_deck),
                     elite_encounter_deck=tuple(elite_encounter_deck),
+                    boss_encounter_deck=tuple(boss_encounter_deck),
                     encounter_catalog=encounter_catalog.copy(),
                     encounter_rng_state=encounter_rng.state,
                     floor_number=floor_number,
@@ -2052,7 +2061,9 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
 def _enter_region(state: RunState, region: RunRegion) -> RunState:
     """Refresh the destination's physical encounter decks and room state."""
     rng = RNG(state.encounter_rng_state)
+    monster_rng = RNG(state.monster_rng_state)
     normal, elite = shuffled_encounter_decks(region, state.ascension, rng)
+    bosses = shuffled_boss_encounter_deck(region, monster_rng)
     map_ = ending_map(state.ascension) if region == RunRegion.ENDING else None
     result = replace(state, region=region,
                    current_room=RoomKind.CAMPFIRE if map_ else None,
@@ -2062,15 +2073,25 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
                    campfire_action_used=False, run_map=map_,
                    map_position=map_.start if map_ else None,
                    normal_encounter_deck=normal, elite_encounter_deck=elite,
+                   boss_encounter_deck=bosses,
+                   monster_rng_state=monster_rng.state,
                    encounter_rng_state=rng.state)
     return _resolve_run_effect(result, _ascension_transition_heal_effect(state.ascension))
 
 
 def draw_next_encounter(state: RunState, kind: RoomKind) -> tuple[RunState, EncounterDefinition]:
-    """Resolve a room's encounter, consuming physical normal/elite lists."""
-    if kind == RoomKind.BOSS and state.region == RunRegion.ENDING:
-        from .content.board_game.encounters.the_heart import make_heart_encounter
-        return state, make_heart_encounter(state.ascension)
+    """Resolve a room's encounter, consuming its normal, elite, or boss list."""
+    if kind == RoomKind.BOSS:
+        if not state.boss_encounter_deck:
+            raise ValueError("boss encounter deck is empty")
+        key = state.boss_encounter_deck[0]
+        from .content.board_game.boss_encounters import BOSS_FACTORIES
+        from .content.board_game.encounters import ENCOUNTERS
+        catalog = state.encounter_catalog or {}
+        encounter = (BOSS_FACTORIES[key](state.ascension)
+                     if key in BOSS_FACTORIES and catalog.get(key) == ENCOUNTERS[key]
+                     else catalog[key])
+        return replace(state, boss_encounter_deck=state.boss_encounter_deck[1:]), encounter
     if kind not in (RoomKind.COMBAT, RoomKind.ELITE):
         raise ValueError("encounter draw requires a normal or elite room, or Act IV boss")
     deck = state.normal_encounter_deck if kind == RoomKind.COMBAT else state.elite_encounter_deck

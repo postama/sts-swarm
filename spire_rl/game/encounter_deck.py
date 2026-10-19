@@ -54,6 +54,30 @@ _BEYOND_ELITE = ("BoardGame:Giant Head", "BoardGame:Nemesis",
                  "BoardGame:Reptomancer")
 
 
+_BOSS_GROUPS: dict[RunRegion, tuple[str, ...]] = {
+    # AbstractBGDungeon.getEncounterPatch maps these source boss-list aliases
+    # to the board-game monster groups registered under these playable keys.
+    RunRegion.EXORDIUM: ("BoardGame:TheGuardian", "BoardGame:Hexaghost",
+                         "BoardGame:SlimeBoss"),
+    RunRegion.CITY: ("BoardGame:Automaton", "BoardGame:Collector",
+                     "BoardGame:Champ"),
+    RunRegion.BEYOND: ("BoardGame:Awakened One", "BoardGame:Time Eater",
+                       "BoardGame:Donu and Deca"),
+    RunRegion.ENDING: ("BoardGame:The Heart",) * 3,
+}
+
+
+def shuffled_boss_encounter_deck(region: RunRegion, monster_rng: RNG) -> tuple[str, ...]:
+    """Shuffle this Act's source boss keys from one monster-stream seed draw."""
+    if not isinstance(region, RunRegion):
+        raise ValueError("boss deck needs a run region")
+    bosses = list(_BOSS_GROUPS[region])
+    if region != RunRegion.ENDING:
+        shuffle_rng = RNG(int(monster_rng.random() * (1 << 53)))
+        shuffle_rng.shuffle(bosses)
+    return tuple(bosses)
+
+
 def shuffled_encounter_decks(region: RunRegion, ascension: int,
                              rng: RNG) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """Generate this Act's normal and elite lists, advancing ``rng``."""
