@@ -1477,7 +1477,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         return tuple(tokens)
     if isinstance(entity, EnemyDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=3),
-                  MechanicToken(6, amount=math.log1p(entity.hp))]
+                  MechanicToken(6, resource=int(Resource.ENEMY_HP),
+                                amount=math.log1p(entity.hp))]
         if entity.on_first_defeat_effects:
             tokens.append(MechanicToken(135, trigger=int(Trigger.ENEMY_DEFEATED),
                                         resource=int(Resource.ENEMY_PHASE)))
