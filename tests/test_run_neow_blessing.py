@@ -126,7 +126,7 @@ def test_blessing_relic_draw_uses_physical_relic_and_equip_effect():
     assert chosen.pending_event_relic_key == OLD_COIN.key
     equipped = claim_event_relic(chosen)
     assert equipped.gold == 12
-    assert OLD_COIN in equipped.relics
+    assert OLD_COIN not in equipped.relics
 
 
 def test_every_source_option_can_be_selected_from_a_playable_start():

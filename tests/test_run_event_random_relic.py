@@ -38,7 +38,7 @@ def test_relic_equip_precedes_curse_followup_and_blocks_room_advance():
     with pytest.raises(ValueError, match="event relic"):
         enter_room(revealed, RoomKind.COMBAT)
     claimed = claim_event_relic(revealed)
-    assert claimed.relics == (OLD_COIN,)
+    assert claimed.relics == ()
     assert claimed.gold == 10
     assert claimed.deck[-1] == INJURY.key
     assert claimed.curse_deck == ()

@@ -1,4 +1,8 @@
-"""Old Coin; source: relics/BGOldCoin.java."""
+"""Old Coin; source: relics/BGOldCoin.java and its printed localization.
+
+The pinned Java gains Gold but has a TODO for discarding the relic after equip;
+the board-game text explicitly instructs that discard.
+"""
 
 from ....definitions import (Effect, EffectType, RelicDefinition, Target,
                              Trigger, TriggeredEffect)
@@ -8,4 +12,4 @@ RELIC = RelicDefinition("BGOld Coin", (
     TriggeredEffect(Trigger.EQUIP, 1.0, (
         Effect(EffectType.GAIN_GOLD, 10, Target.SELF),
     )),
-), usable_as_payment=False)
+), consumed_on_equip=True, usable_as_payment=False)

@@ -35,7 +35,7 @@ def test_pay_spends_all_gold_before_equip_trigger():
     assert revealed.pending_event_relic_key == OLD_COIN.key
     claimed = claim_event_relic(revealed)
     assert claimed.gold == 10
-    assert claimed.relics == (OLD_COIN,)
+    assert claimed.relics == ()
     assert claim_event_relic(choose_event_option(_started(gold=0),
                                                 "pay")).gold == 10
 

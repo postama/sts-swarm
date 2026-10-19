@@ -17,7 +17,7 @@ def test_treasure_draw_rotates_physical_deck_and_equips_relic_effect():
     with pytest.raises(ValueError, match="relic rewards"):
         enter_room(treasure, RoomKind.EVENT)
     claimed = claim_relic_reward(treasure, 0)
-    assert claimed.relics == (OLD_COIN,)
+    assert claimed.relics == ()
     assert claimed.gold == 11
     assert claimed.pending_relic_rewards == ()
     next_treasure = enter_room(claimed, RoomKind.TREASURE)

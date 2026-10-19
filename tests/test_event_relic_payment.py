@@ -34,7 +34,7 @@ def test_payment_choice_uses_post_equip_relic_indices():
     with pytest.raises(ValueError, match="requires a relic choice"):
         claim_event_relic(revealed)
     paid = claim_event_relic(revealed, pay_relic_index=0)
-    assert paid.relics == (OLD_COIN,)
+    assert paid.relics == ()
     assert paid.gold == 10
     assert paid.pending_event_relic_key is None
 
@@ -49,7 +49,7 @@ def test_newly_equipped_relic_can_itself_be_paid():
 
 def test_no_payable_relic_allows_source_softlock_escape():
     claimed = claim_event_relic(_revealed(OLD_COIN))
-    assert claimed.relics == (OLD_COIN,)
+    assert claimed.relics == ()
     with pytest.raises(ValueError, match="no relic can be used"):
         claim_event_relic(_revealed(OLD_COIN), pay_relic_index=0)
 

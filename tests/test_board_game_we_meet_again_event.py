@@ -29,7 +29,7 @@ def test_gold_trade_costs_four_before_random_relic_is_equipped():
     assert pending.gold == 0 and pending.relics == ()
     assert pending.pending_event_relic_key == OLD_COIN.key
     claimed = claim_event_relic(pending)
-    assert claimed.relics == (OLD_COIN,)
+    assert claimed.relics == ()
     assert claimed.gold == 10
 
 
@@ -40,7 +40,7 @@ def test_relic_trade_requires_chosen_payable_relic_before_reward():
         choose_event_option(state, "give_relic")
     pending = choose_event_option(state, "give_relic", pay_relic_index=1)
     assert pending.relics == (FUSION_HAMMER,)
-    assert claim_event_relic(pending).relics == (FUSION_HAMMER, OLD_COIN)
+    assert claim_event_relic(pending).relics == (FUSION_HAMMER,)
 
 
 def test_card_trade_accepts_only_purgeable_uncommon_or_rare():
@@ -52,7 +52,7 @@ def test_card_trade_accepts_only_purgeable_uncommon_or_rare():
     assert pending.deck == (ANGER.key, APPARITION.key)
     assert pending.pending_event_relic_key == OLD_COIN.key
     claimed = claim_event_relic(pending)
-    assert claimed.relics == (OLD_COIN,)
+    assert claimed.relics == ()
     fixed = CardDefinition("fixed", 0, (), rarity=CardRarity.RARE,
                            purgeable=False)
     assert available_event_options(_started(cards=(ANGER, fixed))) == ("leave",)

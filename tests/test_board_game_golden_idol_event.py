@@ -19,7 +19,7 @@ def test_take_reveals_relic_then_applies_damage_after_equip():
     assert revealed.pending_event_relic_key == OLD_COIN.key
     assert revealed.player_hp == 10 and revealed.gold == 0
     claimed = claim_event_relic(revealed)
-    assert claimed.relics == (OLD_COIN,)
+    assert claimed.relics == ()
     assert claimed.gold == 10 and claimed.player_hp == 9
     assert claimed.pending_event_relic_key is None
 

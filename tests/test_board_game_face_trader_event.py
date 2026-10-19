@@ -27,17 +27,17 @@ def test_trade_requires_payment_after_reward_equip():
     with pytest.raises(ValueError, match="requires a relic choice"):
         claim_event_relic(revealed)
     claimed = claim_event_relic(revealed, pay_relic_index=0)
-    assert claimed.relics == (OLD_COIN,)
+    assert claimed.relics == ()
     assert claimed.gold == 10
     assert claimed.pending_event_relic_key is None
 
 
-def test_new_reward_can_be_paid_or_old_coin_kept_when_none_payable():
+def test_new_reward_can_be_paid_or_old_coin_consumed_when_none_payable():
     paid = claim_event_relic(choose_event_option(_started(ANCHOR), "trade"),
                              pay_relic_index=0)
     assert paid.relics == ()
     coin = claim_event_relic(choose_event_option(_started(OLD_COIN), "trade"))
-    assert coin.relics == (OLD_COIN,) and coin.gold == 10
+    assert coin.relics == () and coin.gold == 10
 
 
 def test_catalog_and_encoder_only_expose_reachable_trade():

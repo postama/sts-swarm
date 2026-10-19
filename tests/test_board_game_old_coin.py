@@ -1,4 +1,4 @@
-"""Old Coin grants ten Gold on acquisition and cannot be event payment."""
+"""Printed Old Coin grants ten Gold, then leaves the owned relics."""
 
 import pytest
 
@@ -13,8 +13,11 @@ def test_old_coin_grants_gold_once_and_is_not_payable():
     state = new_run((), {}, player_hp=10, gold=2)
     acquired = equip_relic(state, OLD_COIN)
     assert (state.gold, acquired.gold) == (2, 12)
-    assert acquired.relics == (OLD_COIN,)
-    with pytest.raises(ValueError, match="payment"):
+    assert acquired.relics == ()
+    assert acquired.relic_charges == ()
+    assert OLD_COIN.consumed_on_equip
+    assert not OLD_COIN.usable_as_payment
+    with pytest.raises(IndexError):
         pay_relic(acquired, 0)
     combat = begin_combat(acquired, EnemyDefinition("test-enemy", 5, 0))
     assert combat.player_gold == 12
@@ -27,3 +30,5 @@ def test_old_coin_model_input_includes_acquisition_and_payment_rules():
                and token.resource == Resource.PLAYER_GOLD for token in tokens)
     assert any(token.kind == 147 and token.resource == Resource.OWNED_RELICS
                for token in tokens)
+    assert any(token.kind == 152 and token.trigger == Trigger.EQUIP
+               and token.resource == Resource.OWNED_RELICS for token in tokens)

@@ -30,7 +30,7 @@ def test_gain_relic_resolves_equip_before_curse():
     assert revealed.pending_event_relic_key == OLD_COIN.key
     assert revealed.relics == () and revealed.deck == ()
     claimed = claim_event_relic(revealed)
-    assert claimed.relics == (OLD_COIN,)
+    assert claimed.relics == ()
     assert claimed.gold == 10
     assert claimed.deck == (INJURY.key,)
     assert claimed.curse_deck == ()

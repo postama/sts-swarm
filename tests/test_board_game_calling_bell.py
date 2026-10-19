@@ -28,7 +28,7 @@ def test_calling_bell_claims_three_relics_then_gains_one_curse():
     assert closed.pending_relic_rewards == ()
     assert closed.deck == (INJURY.key,)
     assert closed.curse_deck == ()
-    assert (ANCHOR, OLD_COIN, BLOOD_VIAL) == closed.relics
+    assert (ANCHOR, BLOOD_VIAL) == closed.relics
     assert closed.gold == 10
     assert offered.deck == ()
 

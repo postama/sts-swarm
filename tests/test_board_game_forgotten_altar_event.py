@@ -27,7 +27,7 @@ def test_offer_pays_the_revealed_relic_before_equipping_reward():
     assert pending.relics == (FUSION_HAMMER,)
     assert pending.pending_event_relic_key == OLD_COIN.key
     claimed = claim_event_relic(pending)
-    assert claimed.relics == (FUSION_HAMMER, OLD_COIN)
+    assert claimed.relics == (FUSION_HAMMER,)
     assert claimed.gold == 10
 
 
