@@ -15,6 +15,7 @@ from spire_rl.game.neow import (NeowOption, NeowQuickStartDieFace,
                                 NeowQuickStartRareCards,
                                 NeowQuickStartLaterCards,
                                 NeowQuickStartRemoval,
+                                NeowQuickStartUpgrades,
                                 NeowQuickStartTransform)
 
 Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
@@ -23,7 +24,8 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | NeowQuickStartOpening | NeowQuickStartTransform
           | NeowQuickStartDieFace | NeowQuickStartPotion
           | NeowQuickStartRelics | NeowQuickStartRareCards
-          | NeowQuickStartLaterCards | NeowQuickStartRemoval)
+          | NeowQuickStartLaterCards | NeowQuickStartRemoval
+          | NeowQuickStartUpgrades)
 
 
 @dataclass(frozen=True)
@@ -1043,6 +1045,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                   for count in entity.choices),
                 *(token for effect in entity.effects
                   for token in _nested_effect_tokens(effect)))
+    if isinstance(entity, NeowQuickStartUpgrades):
+        return (MechanicToken(1), MechanicToken(246, entity_type=9),
+                *_nested_effect_tokens(entity.effect))
     if isinstance(entity, EventDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=9,
                                 room_kind=int(RoomKind.EVENT))]
@@ -1492,7 +1497,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(246, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(247, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1532,7 +1537,8 @@ class SemanticEntityEncoder(nn.Module):
                                        NeowQuickStartRelics,
                                        NeowQuickStartRareCards,
                                        NeowQuickStartLaterCards,
-                                       NeowQuickStartRemoval))
+                                       NeowQuickStartRemoval,
+                                       NeowQuickStartUpgrades))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")

@@ -192,6 +192,23 @@ NEOW_QUICK_START_REMOVAL: dict[RunRegion, NeowQuickStartRemoval] = {
 }
 
 
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartUpgrades:
+    """Chosen master-deck upgrades from quickStartQuantities row 11."""
+
+    target_region: RunRegion
+    effect: Effect
+
+
+NEOW_QUICK_START_UPGRADES: dict[RunRegion, NeowQuickStartUpgrades] = {
+    target: NeowQuickStartUpgrades(
+        target, _effect(EffectType.UPGRADE_MASTER_DECK_CARDS, count))
+    for target, count in ((RunRegion.CITY, 2),
+                          (RunRegion.BEYOND, 4),
+                          (RunRegion.ENDING, 6))
+}
+
+
 def neow_card_options(card: str) -> tuple[NeowOption, ...]:
     """Decode one physical blessing card into shared mechanical effects."""
     return tuple(NeowOption(_DRAWBACKS[code[0]], _REWARDS[code[1]])

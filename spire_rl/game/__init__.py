@@ -15,6 +15,7 @@ from .run import (start_neow_quick_start_relics, next_neow_quick_start_relic,
                   skip_neow_quick_start_rare_card_choice)
 from .run import start_neow_quick_start_later_cards
 from .run import resolve_neow_quick_start_removal
+from .run import resolve_neow_quick_start_upgrades
 
 __all__ = ["CARDS", "LUCKY_SHIELD", "RELICS", "STARTER_COMBAT", "CardDefinition", "CardKind", "CardRarity", "CardTag", "Effect", "EffectType", "EnemyDefinition", "OrbDefinition", "PotionDefinition", "PowerDefinition", "RelicDefinition", "Resource", "RoomKind", "RunRegion", "ScenarioDefinition", "Stance", "Target", "Trigger", "TriggeredEffect", "ChooseAutoplayOrder", "ChooseCardOption", "ChooseDrawPileCards", "ChooseDrawPileCardToPlayTwice", "ChooseEnemyTarget", "ChooseExhaustCard", "ChooseRetainCards", "ChooseScryDiscards", "ContinueAutoplay", "CopyDieAbility", "DeclineDieCopy", "DeclineTwoDieCopy", "DiscardCard", "DiscardCards", "DiscardExcessShiv", "DiscardPotion", "ClaimPendingPotion", "EndTurn", "LockDieRoll", "ResolvePendingEndTurn", "SelectDieRoll", "PlayCard", "PlayQueuedCard", "PutHandCardOnDrawTop", "ReplayCard", "UsePotion", "UseRelic", "UsePower", "UseShiv", "UseMiracle", "IllegalAction", "legal_actions", "new_game", "step", "GameState", "RunState", "MapRoom", "RunMap", "new_run", "remove_deck_card", "obtain_card", "obtain_potion", "use_run_potion", "discard_run_potion", "claim_run_pending_potion", "claim_potion_reward", "skip_potion_reward", "equip_relic", "activate_run_relic", "pay_relic", "advance_region", "enter_room", "move_to_map_room", "rest_at_campfire", "smith_at_campfire", "begin_combat", "finish_combat"]
 __all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
@@ -30,6 +31,7 @@ __all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
             "skip_neow_quick_start_rare_card_choice",
             "start_neow_quick_start_later_cards",
             "resolve_neow_quick_start_removal",
+            "resolve_neow_quick_start_upgrades",
             "start_neow_quick_start_boss_relics", "next_neow_quick_start_boss_relic_round",
             "skip_neow_quick_start_boss_relic_round",
             "open_normal_card_pack", "claim_normal_card_choice", "claim_event_card_choice", "skip_normal_card_pack",

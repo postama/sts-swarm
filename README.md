@@ -59,8 +59,9 @@ deterministic monster RNG, but does not reproduce Java's exact seed-to-face
 sequence. `start_neow_quick_start_later_cards` queues the extra normal card
 packs after the boss chest: none for Act II, three for Act III, and five for
 Act IV. `resolve_neow_quick_start_removal` then applies the source's zero,
-one, or two-card removal choice, including purgeable Curses. Upgrades,
-merchant, and region transition remain pending.
+one, or two-card removal choice, including purgeable Curses.
+`resolve_neow_quick_start_upgrades` then upgrades up to 2, 4, or 6 eligible
+cards. Merchant and region transition remain pending.
 
 The run resolver also handles effects such as Omamori, Parasite, Old Coin, Ssserpent
 Head, Regal Pillow, Peace Pipe, Coffee Dripper, Fusion Hammer, Empty Cage,
