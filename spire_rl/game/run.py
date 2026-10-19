@@ -28,7 +28,8 @@ from .rng import RNG
 from .campfire import CAMPFIRE_RECALL
 from .act_keys import ACT_FOUR_GATE, SAPPHIRE_KEY_EFFECT
 from .ascension_start import (ASCENDERS_BANE_START, ASCENSION_START_HP_BELOW_MAX,
-                              ASCENSION_START_MAX_HP_LOSS)
+                              ASCENSION_START_MAX_HP_LOSS,
+                              ASCENSION_TRANSITION_HEAL)
 from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_POTION,
                    NEOW_QUICK_START_RELICS,
@@ -2035,7 +2036,7 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
     rng = RNG(state.encounter_rng_state)
     normal, elite = shuffled_encounter_decks(region, state.ascension, rng)
     map_ = ending_map(state.ascension) if region == RunRegion.ENDING else None
-    return replace(state, region=region,
+    result = replace(state, region=region,
                    current_room=RoomKind.CAMPFIRE if map_ else None,
                    floor_number=1,
                    shop_access=False, shop_open=False, shop_cards=(),
@@ -2044,6 +2045,10 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
                    map_position=map_.start if map_ else None,
                    normal_encounter_deck=normal, elite_encounter_deck=elite,
                    encounter_rng_state=rng.state)
+    heal = (ASCENSION_TRANSITION_HEAL.at_or_above_threshold
+            if state.ascension >= ASCENSION_TRANSITION_HEAL.minimum_ascension
+            else ASCENSION_TRANSITION_HEAL.below_threshold)
+    return _resolve_run_effect(result, heal)
 
 
 def draw_next_encounter(state: RunState, kind: RoomKind) -> tuple[RunState, EncounterDefinition]:

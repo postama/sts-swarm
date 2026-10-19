@@ -24,6 +24,7 @@ from spire_rl.game.run_map import (BURNING_ELITE_EFFECT,
 from spire_rl.game.campfire import CampfireRecall
 from spire_rl.game.act_keys import ActFourGate, SapphireKeyChoice
 from spire_rl.game.ascension_start import (AscensionMaxHpLoss,
+                                          AscensionTransitionHeal,
                                           AscensionStartingCard,
                                           AscensionStartingHpBelowMax)
 
@@ -38,7 +39,7 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | NeowQuickStartDestination | NeowDailyBlessing | MapRoom
           | CampfireRecall | SapphireKeyChoice | ActFourGate
           | AscensionStartingCard | AscensionMaxHpLoss
-          | AscensionStartingHpBelowMax)
+          | AscensionStartingHpBelowMax | AscensionTransitionHeal)
 
 
 @dataclass(frozen=True)
@@ -1024,6 +1025,14 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                               amount=math.log1p(entity.minimum_ascension)),
                 MechanicToken(265, resource=int(Resource.PLAYER_MAX_HP),
                               amount=math.log1p(entity.amount)))
+    if isinstance(entity, AscensionTransitionHeal):
+        return (MechanicToken(1),
+                MechanicToken(266, resource=int(Resource.PLAYER_HP),
+                              amount=math.log1p(entity.minimum_ascension)),
+                MechanicToken(267),
+                *_nested_effect_tokens(entity.below_threshold),
+                MechanicToken(268),
+                *_nested_effect_tokens(entity.at_or_above_threshold))
     if isinstance(entity, ActFourGate):
         return (MechanicToken(1),
                 MechanicToken(259, entity_type=13,
@@ -1610,7 +1619,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(266, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(269, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1659,7 +1668,8 @@ class SemanticEntityEncoder(nn.Module):
                                        CampfireRecall, SapphireKeyChoice,
                                        ActFourGate, AscensionStartingCard,
                                        AscensionMaxHpLoss,
-                                       AscensionStartingHpBelowMax))
+                                       AscensionStartingHpBelowMax,
+                                       AscensionTransitionHeal))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")
