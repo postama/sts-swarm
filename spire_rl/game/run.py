@@ -29,6 +29,7 @@ from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_POTION,
                    NEOW_QUICK_START_RELICS,
                    NEOW_QUICK_START_RARE_CARDS,
+                   NEOW_QUICK_START_LATER_CARDS,
                    NEOW_QUICK_START_TRANSFORM,
                    NeowOption,
                    draw_neow_blessing)
@@ -131,6 +132,7 @@ class RunState:
     neow_quick_start_relics_remaining: int = 0
     neow_quick_start_rare_started: bool = False
     neow_quick_start_rare_rounds_remaining: int = 0
+    neow_quick_start_later_cards_started: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -1254,6 +1256,22 @@ def claim_boss_relic_choice(state: RunState, option_index: int, *,
                    neow_boss_relic_rounds_remaining=(
                        state.neow_boss_relic_rounds_remaining - 1
                        if state.neow_boss_relic_rounds_remaining else 0))
+
+
+def start_neow_quick_start_later_cards(state: RunState) -> RunState:
+    """Queue the post-chest normal packs, skipping their source-zero Act II row."""
+    reward = NEOW_QUICK_START_LATER_CARDS.get(state.neow_quick_start_target)
+    if (reward is None or not state.neow_boss_relic_stage_started
+            or state.neow_boss_relic_rounds_remaining
+            or state.neow_quick_start_later_cards_started
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None):
+        raise ValueError("Neow later cards require the completed boss chest")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve boss relic rewards before later cards")
+    result = (_resolve_run_effect(state, reward.effect)
+              if reward.effect is not None else state)
+    return replace(result, neow_quick_start_later_cards_started=True)
 
 
 def claim_boss_card_choice(state: RunState, option_index: int) -> RunState:

@@ -22,6 +22,8 @@ from spire_rl.game import (BoardGameClass, CardKind, Effect, EffectType,
                            skip_neow_quick_start_rare_card_choice,
                            start_neow_quick_start_opening,
                            start_neow_quick_start_boss_relics)
+from spire_rl.game import (skip_neow_quick_start_boss_relic_round,
+                           start_neow_quick_start_later_cards)
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.relics import (ANCHOR, BLOOD_VIAL,
                                                        EMPTY_CAGE, SOZU,
@@ -97,6 +99,12 @@ def test_selected_act_is_reused_by_later_boss_chest_stage():
         start_neow_quick_start_boss_relics(opened, RunRegion.BEYOND)
     chest = start_neow_quick_start_boss_relics(opened, RunRegion.CITY)
     assert chest.neow_boss_relic_rounds_remaining == 1
+    with pytest.raises(ValueError, match="completed boss chest"):
+        start_neow_quick_start_later_cards(chest)
+    after_chest = start_neow_quick_start_later_cards(
+        skip_neow_quick_start_boss_relic_round(chest))
+    assert after_chest.neow_quick_start_later_cards_started
+    assert after_chest.pending_normal_card_packs == 0
     with pytest.raises(ValueError, match="completed blessing"):
         start_neow_quick_start_opening(opened, RunRegion.CITY)
 

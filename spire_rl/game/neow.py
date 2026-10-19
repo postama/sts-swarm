@@ -153,6 +153,25 @@ NEOW_QUICK_START_RARE_CARDS: dict[RunRegion, NeowQuickStartRareCards] = {
 }
 
 
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartLaterCards:
+    """Normal card packs after the boss chest; Act II receives none."""
+
+    target_region: RunRegion
+    count: int
+    effect: Effect | None
+
+
+NEOW_QUICK_START_LATER_CARDS: dict[RunRegion, NeowQuickStartLaterCards] = {
+    target: NeowQuickStartLaterCards(
+        target, count,
+        _effect(EffectType.OFFER_NORMAL_CARD_PACKS, count) if count else None)
+    for target, count in ((RunRegion.CITY, 0),
+                          (RunRegion.BEYOND, 3),
+                          (RunRegion.ENDING, 5))
+}
+
+
 def neow_card_options(card: str) -> tuple[NeowOption, ...]:
     """Decode one physical blessing card into shared mechanical effects."""
     return tuple(NeowOption(_DRAWBACKS[code[0]], _REWARDS[code[1]])

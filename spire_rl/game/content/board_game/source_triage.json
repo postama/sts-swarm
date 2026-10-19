@@ -6,11 +6,11 @@
   "partial": {
     "neow/BGNeowBossChest.java": {
       "evidence": "spire_rl/game/run.py",
-      "remaining": "The one-of-three chest rounds are playable after the modeled quick-start opening, die, potion, relic, and rare stages; later quick-start rewards and destination transition remain unimplemented."
+      "remaining": "The one-of-three chest rounds are playable after the modeled quick-start opening, die, potion, relic, and rare stages; later card packs are queued, while removal, upgrades, and destination transition remain unimplemented."
     },
     "neow/BGNeowEvent.java": {
       "evidence": "spire_rl/game/run.py",
-      "remaining": "The opening card, 20 blessing cards, quick-start Gold/card opening, optional transform, die, potion, non-boss relics, rare card offers, and boss chest are modeled; later quick-start stages and event screens remain unimplemented."
+      "remaining": "The opening card, 20 blessing cards, quick-start Gold/card opening, optional transform, die, potion, non-boss relics, rare offers, boss chest, and later card packs are modeled; removal, upgrades, merchant, destination transition, and event screens remain unimplemented."
     },
     "neow/BGNeowReward.java": {
       "evidence": "spire_rl/game/neow.py",
@@ -22,7 +22,7 @@
     },
     "neow/BGNeowQuickStart.java": {
       "evidence": "spire_rl/game/run.py",
-      "remaining": "Act II/III/IV Gold and initial card rewards, optional transform, all six die faces, following potion, non-boss relics and rare offers, and boss relic rounds are playable; later rewards, merchant, and region transition remain unimplemented."
+      "remaining": "Act II/III/IV Gold and initial card rewards, optional transform, die, potion, non-boss relics, rare offers, boss relic rounds, and later card packs are playable; removal, upgrades, merchant, and region transition remain unimplemented."
     }
   },
   "support": {
