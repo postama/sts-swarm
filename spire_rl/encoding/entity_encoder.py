@@ -21,6 +21,7 @@ from spire_rl.game.neow import (NeowDailyBlessing, NeowOption, NeowQuickStartDie
                                 NeowQuickStartTransform)
 from spire_rl.game.run_map import (BURNING_ELITE_EFFECT,
                                   EMERALD_KEY_REWARD_EFFECT, MapRoom)
+from spire_rl.game.campfire import CampfireRecall
 
 Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | OrbDefinition | PowerDefinition | EncounterRewardDefinition
@@ -30,7 +31,8 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | NeowQuickStartRelics | NeowQuickStartRareCards
           | NeowQuickStartLaterCards | NeowQuickStartRemoval
           | NeowQuickStartUpgrades | NeowQuickStartMerchant
-          | NeowQuickStartDestination | NeowDailyBlessing | MapRoom)
+          | NeowQuickStartDestination | NeowDailyBlessing | MapRoom
+          | CampfireRecall)
 
 
 @dataclass(frozen=True)
@@ -999,6 +1001,14 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
 
 def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     """No display key or entity ID enters the representation."""
+    if isinstance(entity, CampfireRecall):
+        return (MechanicToken(1),
+                MechanicToken(255, entity_type=11,
+                              resource=int(Resource.RUN_ROOM),
+                              room_kind=int(RoomKind.CAMPFIRE)),
+                MechanicToken(256, resource=int(Resource.CAMPFIRE_ACTIONS),
+                              amount=math.log1p(1)),
+                *_nested_effect_tokens(entity.reward))
     if isinstance(entity, MapRoom):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=10,
                                                 room_kind=int(entity.kind)),
@@ -1560,8 +1570,8 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(255, embedding_dim, padding_idx=0)
-        self.entity_embedding = nn.Embedding(11, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(257, embedding_dim, padding_idx=0)
+        self.entity_embedding = nn.Embedding(12, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
         self.trigger_embedding = nn.Embedding(max(Trigger) + 1, embedding_dim, padding_idx=0)
@@ -1605,7 +1615,8 @@ class SemanticEntityEncoder(nn.Module):
                                        NeowQuickStartUpgrades,
                                        NeowQuickStartMerchant,
                                        NeowQuickStartDestination,
-                                       NeowDailyBlessing, MapRoom))
+                                       NeowDailyBlessing, MapRoom,
+                                       CampfireRecall))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")

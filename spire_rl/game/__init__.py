@@ -20,6 +20,7 @@ from .run import enter_neow_quick_start_merchant
 from .run import leave_neow_quick_start_merchant
 from .run import start_neow_daily_blessing
 from .run import finish_neow_daily_blessing
+from .run import recall_at_campfire
 
 __all__ = ["CARDS", "LUCKY_SHIELD", "RELICS", "STARTER_COMBAT", "CardDefinition", "CardKind", "CardRarity", "CardTag", "Effect", "EffectType", "EnemyDefinition", "OrbDefinition", "PotionDefinition", "PowerDefinition", "RelicDefinition", "Resource", "RoomKind", "RunRegion", "ScenarioDefinition", "Stance", "Target", "Trigger", "TriggeredEffect", "ChooseAutoplayOrder", "ChooseCardOption", "ChooseDrawPileCards", "ChooseDrawPileCardToPlayTwice", "ChooseEnemyTarget", "ChooseExhaustCard", "ChooseRetainCards", "ChooseScryDiscards", "ContinueAutoplay", "CopyDieAbility", "DeclineDieCopy", "DeclineTwoDieCopy", "DiscardCard", "DiscardCards", "DiscardExcessShiv", "DiscardPotion", "ClaimPendingPotion", "EndTurn", "LockDieRoll", "ResolvePendingEndTurn", "SelectDieRoll", "PlayCard", "PlayQueuedCard", "PutHandCardOnDrawTop", "ReplayCard", "UsePotion", "UseRelic", "UsePower", "UseShiv", "UseMiracle", "IllegalAction", "legal_actions", "new_game", "step", "GameState", "RunState", "MapRoom", "RunMap", "new_run", "remove_deck_card", "obtain_card", "obtain_potion", "use_run_potion", "discard_run_potion", "claim_run_pending_potion", "claim_potion_reward", "skip_potion_reward", "equip_relic", "activate_run_relic", "pay_relic", "advance_region", "enter_room", "move_to_map_room", "rest_at_campfire", "smith_at_campfire", "begin_combat", "finish_combat"]
 __all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
@@ -48,3 +49,4 @@ __all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
             "claim_event_relic", "claim_pending_curse", "EncounterDefinition", "EncounterRewardDefinition",
             "EnemyVariantPoolDefinition", "EventDefinition", "EventOptionDefinition",
             "start_event", "available_event_options", "choose_event_option"]
+__all__ += ["recall_at_campfire"]

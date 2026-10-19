@@ -38,7 +38,7 @@ to the run. Other Act-key rewards and gates remain pending.
 and potions, removing cards from the master deck, equipping relics, advancing
 regions, entering rooms, resting or Smithing at campfires, and carrying run
 resources into a combat. Rest and Smith require a campfire room and use its one
-action.
+action. `recall_at_campfire` spends that action for the Ruby Key in a solo run.
 `offer_neow_starting_card` opens Neow's guaranteed first physical card choice.
 After claiming or skipping it, `offer_neow_blessing` reveals one of the pinned
 source's 20 three-option cards; `choose_neow_blessing` resolves the selected

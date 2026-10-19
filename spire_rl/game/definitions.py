@@ -384,6 +384,7 @@ class Resource(IntEnum):
     COLORLESS_REWARD_CARDS = 62
     RELIC_TRADE_VALUE = 63
     ACT_KEYS = 64
+    CAMPFIRE_ACTIONS = 65
 
 
 class BoardGameClass(IntEnum):

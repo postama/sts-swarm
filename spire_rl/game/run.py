@@ -25,6 +25,7 @@ from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_pric
 from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
 from .rng import RNG
+from .campfire import CAMPFIRE_RECALL
 from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_POTION,
                    NEOW_QUICK_START_RELICS,
@@ -2488,6 +2489,18 @@ def smith_at_campfire(state: RunState, card_index: int) -> RunState:
     if state.cards[state.deck[card_index]].upgrade is None:
         raise ValueError("chosen card cannot be upgraded")
     return replace(_upgrade_chosen_deck_cards(state, 1, (card_index,)),
+                   campfire_action_used=True)
+
+
+def recall_at_campfire(state: RunState) -> RunState:
+    """Use the campfire action to claim the Ruby Key."""
+    if state.pending_gold_rewards or state.pending_upgrade_rewards:
+        raise ValueError("resolve remaining rewards before Recall")
+    if state.current_room != RoomKind.CAMPFIRE or state.campfire_action_used:
+        raise ValueError("Recall requires an unused campfire action")
+    if ActKey.RUBY in state.act_keys:
+        raise ValueError("Ruby Key is already owned")
+    return replace(_resolve_run_effect(state, CAMPFIRE_RECALL.reward),
                    campfire_action_used=True)
 
 
