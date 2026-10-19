@@ -49,6 +49,6 @@ def test_heirloom_definition_and_unsupported_modifiers_are_explicit():
         new_run((), {}, player_hp=10,
                 daily_modifiers=frozenset({DailyModifier.HEIRLOOM}))
     unsupported = new_run((), {}, player_hp=10, run_mode=RunMode.DAILY,
-                          daily_modifiers=frozenset({DailyModifier.ALLSTAR}))
+                          daily_modifiers=frozenset({DailyModifier.DRAFT}))
     with pytest.raises(NotImplementedError, match="modifier behavior"):
         start_neow_daily_blessing(unsupported)

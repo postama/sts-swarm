@@ -36,6 +36,7 @@ from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_DESTINATIONS,
                    NEOW_QUICK_START_TRANSFORM,
                    NEOW_DAILY_HEIRLOOM,
+                   NEOW_DAILY_ALLSTAR,
                    NeowOption,
                    draw_neow_blessing)
 
@@ -146,6 +147,7 @@ class RunState:
     run_mode: RunMode = RunMode.STANDARD
     neow_daily_blessing_started: bool = False
     neow_daily_blessing_resolved: bool = False
+    neow_daily_preview_cards: tuple[str, ...] = ()
     daily_modifiers: frozenset[DailyModifier] = frozenset()
 
 
@@ -502,6 +504,13 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
             result = replace(result, normal_reward_deck=normal_deck,
                              rare_reward_deck=rare_deck)
         return result
+    if effect.type == EffectType.REVEAL_RANDOM_COLORLESS_CARDS:
+        if state.neow_daily_preview_cards:
+            raise ValueError("resolve existing colorless preview first")
+        preview, deck = draw_colorless_offer(state.colorless_reward_deck,
+                                             effect.amount)
+        return replace(state, colorless_reward_deck=deck,
+                       neow_daily_preview_cards=preview)
     if effect.type == EffectType.GAIN_RANDOM_COLORLESS_CARDS:
         result = state
         for _ in range(effect.amount):
@@ -1478,12 +1487,15 @@ def start_neow_daily_blessing(state: RunState) -> RunState:
         raise ValueError("daily Neow entry requires an unopened daily run")
     if _neow_has_pending_rewards(state):
         raise ValueError("resolve existing rewards before daily Neow")
-    unsupported = state.daily_modifiers - {DailyModifier.HEIRLOOM}
+    unsupported = state.daily_modifiers - {DailyModifier.HEIRLOOM, DailyModifier.ALLSTAR}
     if unsupported:
         raise NotImplementedError("daily Neow modifier behavior is not yet modeled")
     result = state
     if DailyModifier.HEIRLOOM in state.daily_modifiers:
         for effect in NEOW_DAILY_HEIRLOOM.effects:
+            result = _resolve_run_effect(result, effect)
+    if DailyModifier.ALLSTAR in state.daily_modifiers:
+        for effect in NEOW_DAILY_ALLSTAR.effects:
             result = _resolve_run_effect(result, effect)
     return replace(result, neow_daily_blessing_started=True,
                    neow_daily_blessing_resolved=not state.daily_modifiers)
@@ -1497,7 +1509,8 @@ def finish_neow_daily_blessing(state: RunState) -> RunState:
         raise ValueError("no daily Neow reward awaits completion")
     if _neow_has_pending_rewards(state):
         raise ValueError("resolve daily Neow rewards first")
-    return replace(state, neow_daily_blessing_resolved=True)
+    return replace(state, neow_daily_blessing_resolved=True,
+                   neow_daily_preview_cards=())
 
 
 def choose_neow_blessing(state: RunState, option_index: int, *,

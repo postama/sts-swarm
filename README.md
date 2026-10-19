@@ -68,10 +68,12 @@ inventory after the upgrades. `leave_neow_quick_start_merchant` jumps to the
 selected Act with its encounter decks; Act IV also grants all three typed Act
 keys. The quick-start sequence is playable end to end. Exact Java RNG streams,
 presentation transitions, and later uses of Act keys remain outside this slice.
-`start_neow_daily_blessing` handles daily Neow entry with no modifiers or
-Heirloom. Heirloom draws from the board-game mod's shared non-boss relic deck;
-`finish_neow_daily_blessing` closes the entry after the relic is acquired.
-Other daily modifier rewards remain pending.
+`start_neow_daily_blessing` handles daily Neow entry with no modifiers,
+Heirloom, or Allstar. Heirloom draws from the board-game mod's shared non-boss
+relic deck. Allstar rotates and displays five colorless cards; the pinned mod
+does not acquire them in this event branch. `finish_neow_daily_blessing`
+closes the entry after its pending acquisition or display. Other daily
+modifier rewards remain pending.
 
 The run resolver also handles effects such as Omamori, Parasite, Old Coin, Ssserpent
 Head, Regal Pillow, Peace Pipe, Coffee Dripper, Fusion Hammer, Empty Cage,

@@ -124,7 +124,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.GAIN_RANDOM_RARE_CARDS)
                                    else int(Resource.COLORLESS_REWARD_CARDS)
                                    if effect.type in (EffectType.OFFER_COLORLESS_CARD_PACKS,
-                                                      EffectType.GAIN_RANDOM_COLORLESS_CARDS)
+                                                      EffectType.GAIN_RANDOM_COLORLESS_CARDS,
+                                                      EffectType.REVEAL_RANDOM_COLORLESS_CARDS)
                                    else int(Resource.NORMAL_REWARD_CARDS)
                                    if effect.type in (EffectType.OFFER_NORMAL_CARD_PACKS,
                                                       EffectType.OFFER_NORMAL_CARD_CHOICE,
@@ -998,6 +999,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         if DailyModifier.HEIRLOOM in entity.modifiers:
             tokens.append(MechanicToken(251,
                                         resource=int(Resource.OWNED_RELICS)))
+        if DailyModifier.ALLSTAR in entity.modifiers:
+            tokens.append(MechanicToken(251,
+                                        resource=int(Resource.COLORLESS_REWARD_CARDS)))
         for effect in entity.effects:
             tokens.extend(_nested_effect_tokens(effect))
         return tuple(tokens)

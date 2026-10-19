@@ -73,6 +73,9 @@ NEOW_DAILY_BLESSING = NeowDailyBlessing()
 NEOW_DAILY_HEIRLOOM = NeowDailyBlessing(
     modifiers=frozenset({DailyModifier.HEIRLOOM}),
     effects=(_effect(EffectType.GAIN_RANDOM_RELIC, 1),))
+NEOW_DAILY_ALLSTAR = NeowDailyBlessing(
+    modifiers=frozenset({DailyModifier.ALLSTAR}),
+    effects=(_effect(EffectType.REVEAL_RANDOM_COLORLESS_CARDS, 5),))
 
 
 @dataclass(frozen=True, slots=True)
