@@ -13,7 +13,7 @@ from spire_rl.game.content.board_game.cards import ASCENDERS_BANE
 @pytest.mark.parametrize("ascension,hp,max_hp,has_bane", (
     (0, 10, 10, False), (1, 10, 10, False),
     (2, 9, 9, False), (4, 9, 9, False),
-    (5, 9, 9, True), (20, 9, 9, True)))
+    (5, 9, 9, True), (20, 8, 9, True)))
 def test_starting_maximum_hp_threshold(ascension, hp, max_hp, has_bane):
     state = new_run((), {}, player_hp=10,
                     character=BoardGameClass.DEFECT, ascension=ascension)

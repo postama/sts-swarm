@@ -36,3 +36,19 @@ class AscensionMaxHpLoss:
 
 # Ascension259Patch calls each board-game character's one-HP loss method.
 ASCENSION_START_MAX_HP_LOSS = AscensionMaxHpLoss(2, 1)
+
+
+@dataclass(frozen=True, slots=True)
+class AscensionStartingHpBelowMax:
+    minimum_ascension: int
+    amount: int
+
+    def __post_init__(self) -> None:
+        if (type(self.minimum_ascension) is not int
+                or not 0 <= self.minimum_ascension <= 20
+                or type(self.amount) is not int or self.amount <= 0):
+            raise ValueError("starting HP offset needs a threshold and amount")
+
+
+# Ascension259Patch assigns currentHealth = maxHealth - 1 at level 9.
+ASCENSION_START_HP_BELOW_MAX = AscensionStartingHpBelowMax(9, 1)

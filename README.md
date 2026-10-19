@@ -46,7 +46,8 @@ resources into a combat. Rest and Smith require a campfire room and use its one
 action. `recall_at_campfire` spends that action for the Ruby Key in a solo run.
 Starting a character's Exordium run loses one maximum HP from Ascension 2 and
 inserts the source's Ascender's Bane at the top of the master deck from
-Ascension 5. Other Ascension startup changes still need modeling.
+Ascension 5. From Ascension 9 it starts one HP below the adjusted maximum.
+Other Ascension transition healing still needs modeling.
 `offer_neow_starting_card` opens Neow's guaranteed first physical card choice.
 After claiming or skipping it, `offer_neow_blessing` reveals one of the pinned
 source's 20 three-option cards; `choose_neow_blessing` resolves the selected

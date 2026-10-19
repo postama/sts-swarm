@@ -27,7 +27,8 @@ from .state import GameState
 from .rng import RNG
 from .campfire import CAMPFIRE_RECALL
 from .act_keys import ACT_FOUR_GATE, SAPPHIRE_KEY_EFFECT
-from .ascension_start import ASCENDERS_BANE_START, ASCENSION_START_MAX_HP_LOSS
+from .ascension_start import (ASCENDERS_BANE_START, ASCENSION_START_HP_BELOW_MAX,
+                              ASCENSION_START_MAX_HP_LOSS)
 from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_POTION,
                    NEOW_QUICK_START_RELICS,
@@ -244,6 +245,11 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             raise ValueError("starting Curse key has a different definition")
         cards = {**cards, bane.key: bane}
         deck = (bane.key, *deck)
+    if (ascension_start
+            and ascension >= ASCENSION_START_HP_BELOW_MAX.minimum_ascension):
+        player_hp = player_max_hp - ASCENSION_START_HP_BELOW_MAX.amount
+        if player_hp <= 0:
+            raise ValueError("starting HP must remain positive")
     if relic_charges is None:
         relic_charges = tuple(relic.initial_charges for relic in relics)
     if potion_deck is None:
