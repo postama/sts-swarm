@@ -20,7 +20,7 @@ from .colorless_reward_deck import (draw_colorless_offer,
                                     remove_colorless_reward_copy,
                                     shuffled_colorless_reward_deck)
 from .encounter_deck import shuffled_encounter_decks
-from .run_map import BURNING_ELITE_EFFECT, EMERALD_KEY_REWARD_EFFECT, RunMap
+from .run_map import BURNING_ELITE_EFFECT, EMERALD_KEY_REWARD_EFFECT, RunMap, ending_map
 from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_price
 from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
@@ -2012,10 +2012,14 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
     """Refresh the destination's physical encounter decks and room state."""
     rng = RNG(state.encounter_rng_state)
     normal, elite = shuffled_encounter_decks(region, state.ascension, rng)
-    return replace(state, region=region, current_room=None, floor_number=1,
+    map_ = ending_map(state.ascension) if region == RunRegion.ENDING else None
+    return replace(state, region=region,
+                   current_room=RoomKind.CAMPFIRE if map_ else None,
+                   floor_number=1,
                    shop_access=False, shop_open=False, shop_cards=(),
                    shop_relics=(), shop_potions=(), shop_purge_used=False,
-                   campfire_action_used=False, run_map=None, map_position=None,
+                   campfire_action_used=False, run_map=map_,
+                   map_position=map_.start if map_ else None,
                    normal_encounter_deck=normal, elite_encounter_deck=elite,
                    encounter_rng_state=rng.state)
 

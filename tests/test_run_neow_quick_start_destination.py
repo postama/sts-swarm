@@ -53,7 +53,9 @@ def test_merchant_exit_jumps_to_selected_act_and_refreshes_encounters(target):
     entered = leave_neow_quick_start_merchant(merchant)
     assert entered.neow_quick_start_completed
     assert entered.region == target
-    assert entered.floor_number == 1 and entered.current_room is None
+    assert entered.floor_number == 1
+    assert entered.current_room == (RoomKind.CAMPFIRE if target == RunRegion.ENDING
+                                   else None)
     assert not entered.shop_open and entered.shop_cards == ()
     assert entered.normal_encounter_deck == expected_normal
     assert entered.elite_encounter_deck == expected_elite
@@ -131,4 +133,5 @@ def test_complete_quick_start_sequence_reaches_selected_act(target):
     state = enter_neow_quick_start_merchant(state)
     state = leave_neow_quick_start_merchant(state)
     assert state.region == target and state.neow_quick_start_completed
-    assert state.current_room is None
+    assert state.current_room == (RoomKind.CAMPFIRE if target == RunRegion.ENDING
+                                  else None)

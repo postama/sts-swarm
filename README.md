@@ -35,7 +35,8 @@ both have typed mechanic inputs. Winning the marked elite adds the Emerald Key
 to the run. Elite relic rewards and treasure-room relics can instead be traded
 for the Sapphire Key. The linked relic and key cannot both be taken. The
 multi-player key timing remains pending. Ordinary progression into Act IV
-requires all three keys.
+requires all three keys. Act IV entry uses the source's fixed Rest, Shop,
+Event/Elite, and Boss route; the third room is an Elite from Ascension 11.
 
 `spire_rl.game.run` handles a limited set of run transitions: acquiring cards
 and potions, removing cards from the master deck, equipping relics, advancing
@@ -74,8 +75,8 @@ one, or two-card removal choice, including purgeable Curses.
 cards. `enter_neow_quick_start_merchant` opens the existing physical shop
 inventory after the upgrades. `leave_neow_quick_start_merchant` jumps to the
 selected Act with its encounter decks; Act IV also grants all three typed Act
-keys. The quick-start sequence is playable end to end. Exact Java RNG streams,
-presentation transitions, and later uses of Act keys remain outside this slice.
+keys and enters its Rest room. The quick-start sequence is playable end to end.
+Exact Java RNG streams and presentation transitions remain outside this slice.
 `start_neow_daily_blessing` handles daily Neow entry with no modifiers,
 Heirloom, or Allstar. Heirloom draws from the board-game mod's shared non-boss
 relic deck. Allstar rotates and displays five colorless cards; the pinned mod

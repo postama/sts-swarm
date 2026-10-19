@@ -59,3 +59,17 @@ class RunMap:
     def has_exit_to_row(self, origin: str, row: int) -> bool:
         return any(source == origin and self.room(destination).row == row
                    for source, destination in self.paths)
+
+
+def ending_map(ascension: int) -> RunMap:
+    """BGTheEnding.generateSpecialMap's single connected Act IV route."""
+    if type(ascension) is not int or not 0 <= ascension <= 20:
+        raise ValueError("ascension must be from 0 to 20")
+    rooms = (MapRoom("act4_rest", 0, RoomKind.CAMPFIRE),
+             MapRoom("act4_shop", 1, RoomKind.SHOP),
+             MapRoom("act4_guardians", 2, RoomKind.ELITE if ascension >= 11
+                     else RoomKind.EVENT),
+             MapRoom("act4_heart", 3, RoomKind.BOSS))
+    return RunMap(rooms, ((rooms[0].key, rooms[1].key),
+                          (rooms[1].key, rooms[2].key),
+                          (rooms[2].key, rooms[3].key)), rooms[0].key)
