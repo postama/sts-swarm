@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .definitions import Effect, EffectType, RoomKind, RunRegion, Target
+from .definitions import ActKey, Effect, EffectType, RoomKind, RunRegion, Target
 from .rng import RNG
 
 
@@ -217,6 +217,21 @@ class NeowQuickStartMerchant:
 
 
 NEOW_QUICK_START_MERCHANT = NeowQuickStartMerchant(RoomKind.SHOP)
+
+
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartDestination:
+    """Direct Act jump when leaving the quick-start merchant."""
+
+    target_region: RunRegion
+    granted_keys: frozenset[ActKey] = frozenset()
+
+
+NEOW_QUICK_START_DESTINATIONS: dict[RunRegion, NeowQuickStartDestination] = {
+    target: NeowQuickStartDestination(
+        target, frozenset(ActKey) if target == RunRegion.ENDING else frozenset())
+    for target in (RunRegion.CITY, RunRegion.BEYOND, RunRegion.ENDING)
+}
 
 
 def neow_card_options(card: str) -> tuple[NeowOption, ...]:

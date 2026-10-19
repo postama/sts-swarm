@@ -379,6 +379,7 @@ class Resource(IntEnum):
     CURSE_REWARD_CARDS = 61
     COLORLESS_REWARD_CARDS = 62
     RELIC_TRADE_VALUE = 63
+    ACT_KEYS = 64
 
 
 class BoardGameClass(IntEnum):
@@ -416,6 +417,12 @@ class RunRegion(IntEnum):
     CITY = 2
     BEYOND = 3
     ENDING = 4
+
+
+class ActKey(IntEnum):
+    RUBY = 1
+    SAPPHIRE = 2
+    EMERALD = 3
 
 
 class RoomKind(IntEnum):

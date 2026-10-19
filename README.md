@@ -62,7 +62,10 @@ Act IV. `resolve_neow_quick_start_removal` then applies the source's zero,
 one, or two-card removal choice, including purgeable Curses.
 `resolve_neow_quick_start_upgrades` then upgrades up to 2, 4, or 6 eligible
 cards. `enter_neow_quick_start_merchant` opens the existing physical shop
-inventory after the upgrades. The destination region transition remains pending.
+inventory after the upgrades. `leave_neow_quick_start_merchant` jumps to the
+selected Act with its encounter decks; Act IV also grants all three typed Act
+keys. The quick-start sequence is playable end to end. Exact Java RNG streams,
+presentation transitions, and later uses of Act keys remain outside this slice.
 
 The run resolver also handles effects such as Omamori, Parasite, Old Coin, Ssserpent
 Head, Regal Pillow, Peace Pipe, Coffee Dripper, Fusion Hammer, Empty Cage,

@@ -7,7 +7,7 @@ from typing import Sequence
 import torch
 from torch import Tensor, nn
 
-from spire_rl.game.definitions import ENERGY_CAP, STANCE_RULES, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, DamageKind, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, Stance, Target, Trigger
+from spire_rl.game.definitions import ENERGY_CAP, STANCE_RULES, ActKey, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, DamageKind, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, Stance, Target, Trigger
 from spire_rl.game.neow import (NeowOption, NeowQuickStartDieFace,
                                 NeowQuickStartOpening,
                                 NeowQuickStartPotion,
@@ -17,6 +17,7 @@ from spire_rl.game.neow import (NeowOption, NeowQuickStartDieFace,
                                 NeowQuickStartRemoval,
                                 NeowQuickStartUpgrades,
                                 NeowQuickStartMerchant,
+                                NeowQuickStartDestination,
                                 NeowQuickStartTransform)
 
 Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
@@ -26,7 +27,8 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | NeowQuickStartDieFace | NeowQuickStartPotion
           | NeowQuickStartRelics | NeowQuickStartRareCards
           | NeowQuickStartLaterCards | NeowQuickStartRemoval
-          | NeowQuickStartUpgrades | NeowQuickStartMerchant)
+          | NeowQuickStartUpgrades | NeowQuickStartMerchant
+          | NeowQuickStartDestination)
 
 
 @dataclass(frozen=True)
@@ -41,6 +43,7 @@ class MechanicToken:
     card_kind: int = 0
     card_rarity: int = 0
     reward_character: int = 0
+    act_key: int = 0
     damage_kind: int = 0
     max_hand_size: float = 0.0
     hand_size_condition: int = 0
@@ -1054,6 +1057,14 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 MechanicToken(247, entity_type=9,
                               room_kind=int(entity.room_kind),
                               resource=int(Resource.RUN_ROOM)))
+    if isinstance(entity, NeowQuickStartDestination):
+        return (MechanicToken(1),
+                MechanicToken(248, entity_type=9,
+                              resource=int(Resource.RUN_REGION),
+                              amount=math.log1p(int(entity.target_region))),
+                *(MechanicToken(249, resource=int(Resource.ACT_KEYS),
+                                act_key=int(key), amount=math.log1p(1))
+                  for key in sorted(entity.granted_keys)))
     if isinstance(entity, EventDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=9,
                                 room_kind=int(RoomKind.EVENT))]
@@ -1503,7 +1514,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(248, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(250, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1513,6 +1524,7 @@ class SemanticEntityEncoder(nn.Module):
         self.card_kind_embedding = nn.Embedding(max(CardKind) + 1, embedding_dim, padding_idx=0)
         self.card_rarity_embedding = nn.Embedding(max(CardRarity) + 1, embedding_dim, padding_idx=0)
         self.reward_character_embedding = nn.Embedding(max(BoardGameClass) + 1, embedding_dim, padding_idx=0)
+        self.act_key_embedding = nn.Embedding(max(ActKey) + 1, embedding_dim, padding_idx=0)
         self.damage_kind_embedding = nn.Embedding(max(DamageKind) + 1, embedding_dim, padding_idx=0)
         self.stance_embedding = nn.Embedding(max(Stance) + 1, embedding_dim, padding_idx=0)
         self.room_kind_embedding = nn.Embedding(max(RoomKind) + 1, embedding_dim, padding_idx=0)
@@ -1545,7 +1557,8 @@ class SemanticEntityEncoder(nn.Module):
                                        NeowQuickStartLaterCards,
                                        NeowQuickStartRemoval,
                                        NeowQuickStartUpgrades,
-                                       NeowQuickStartMerchant))
+                                       NeowQuickStartMerchant,
+                                       NeowQuickStartDestination))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")
@@ -1554,7 +1567,7 @@ class SemanticEntityEncoder(nn.Module):
         if width > self.max_tokens:
             raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
         device = self.kind_embedding.weight.device
-        categories = torch.zeros((len(batch), width, 21), dtype=torch.long, device=device)
+        categories = torch.zeros((len(batch), width, 22), dtype=torch.long, device=device)
         numbers = torch.zeros((len(batch), width, 27), dtype=torch.float32, device=device)
         padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
         for row, sequence in enumerate(sequences):
@@ -1569,7 +1582,8 @@ class SemanticEntityEncoder(nn.Module):
                      token.retained_last_turn_condition,
                      token.moved_card_cost_zero, token.stance,
                      token.room_kind, token.pool_group,
-                     token.card_rarity, token.reward_character], device=device)
+                     token.card_rarity, token.reward_character,
+                     token.act_key], device=device)
                 numbers[row, col] = torch.tensor(
                     [token.amount, token.probability, token.strength_multiplier,
                      token.bonus_if_enemy_full_hp, token.bonus_per_strike_in_hand,
@@ -1599,6 +1613,7 @@ class SemanticEntityEncoder(nn.Module):
              self.card_kind_embedding(categories[..., 13]) +
              self.card_rarity_embedding(categories[..., 19]) +
              self.reward_character_embedding(categories[..., 20]) +
+             self.act_key_embedding(categories[..., 21]) +
              self.damage_kind_embedding(categories[..., 7]) +
              self.hand_condition_embedding(categories[..., 8]) +
              self.snapshot_embedding(categories[..., 9]) +

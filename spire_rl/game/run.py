@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
-from .definitions import (BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition,
+from .definitions import (ActKey, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition,
                           PotionDefinition, RelicDefinition, RoomKind, RunRegion,
                           Target, Trigger)
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
@@ -33,6 +33,7 @@ from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_REMOVAL,
                    NEOW_QUICK_START_UPGRADES,
                    NEOW_QUICK_START_MERCHANT,
+                   NEOW_QUICK_START_DESTINATIONS,
                    NEOW_QUICK_START_TRANSFORM,
                    NeowOption,
                    draw_neow_blessing)
@@ -139,6 +140,8 @@ class RunState:
     neow_quick_start_removal_resolved: bool = False
     neow_quick_start_upgrades_resolved: bool = False
     neow_quick_start_merchant_entered: bool = False
+    neow_quick_start_completed: bool = False
+    act_keys: frozenset[ActKey] = frozenset()
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -180,7 +183,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             floor_number: int = 1,
             other_normal_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None,
             other_rare_reward_decks: dict[BoardGameClass, tuple[str, ...]] | None = None,
-            player_block: int = 0) -> RunState:
+            player_block: int = 0,
+            act_keys: frozenset[ActKey] = frozenset()) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
     from .content.board_game.relics import RELICS
@@ -202,6 +206,9 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         raise ValueError("invalid run resources or master deck")
     if type(ascension) is not int or not 0 <= ascension <= 20:
         raise ValueError("ascension must be from 0 to 20")
+    if (not isinstance(act_keys, frozenset)
+            or any(not isinstance(key, ActKey) for key in act_keys)):
+        raise ValueError("act keys must be a set of typed keys")
     if relic_charges is None:
         relic_charges = tuple(relic.initial_charges for relic in relics)
     if potion_deck is None:
@@ -314,7 +321,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     floor_number=floor_number,
                     other_normal_reward_decks=other_normal_reward_decks.copy(),
                     other_rare_reward_decks=other_rare_reward_decks.copy(),
-                    player_block=player_block)
+                    player_block=player_block, act_keys=act_keys)
 
 
 def _take_run_normal_damage(state: RunState, damage: int) -> RunState:
@@ -1335,6 +1342,21 @@ def enter_neow_quick_start_merchant(state: RunState) -> RunState:
     return open_shop(entered)
 
 
+def leave_neow_quick_start_merchant(state: RunState) -> RunState:
+    """Jump directly to the chosen Act after the quick-start ShopRoom."""
+    destination = NEOW_QUICK_START_DESTINATIONS.get(state.neow_quick_start_target)
+    if (destination is None or not state.neow_quick_start_merchant_entered
+            or state.neow_quick_start_completed
+            or state.current_room != RoomKind.SHOP or not state.shop_open
+            or state.region != RunRegion.EXORDIUM):
+        raise ValueError("Neow destination requires the quick-start merchant")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve merchant rewards before destination")
+    result = _enter_region(state, destination.target_region)
+    return replace(result, neow_quick_start_completed=True,
+                   act_keys=result.act_keys | destination.granted_keys)
+
+
 def claim_boss_card_choice(state: RunState, option_index: int) -> RunState:
     """Claim one boss chest card, distinct from relic-triggered rare choices."""
     if not 0 <= option_index < len(state.pending_boss_card_options):
@@ -1856,6 +1878,11 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve remaining rewards before advancing")
     if not isinstance(region, RunRegion) or region.value != state.region.value + 1:
         raise ValueError("run must advance to the next region")
+    return _enter_region(state, region)
+
+
+def _enter_region(state: RunState, region: RunRegion) -> RunState:
+    """Refresh the destination's physical encounter decks and room state."""
     rng = RNG(state.encounter_rng_state)
     normal, elite = shuffled_encounter_decks(region, state.ascension, rng)
     return replace(state, region=region, current_room=None, floor_number=1,
