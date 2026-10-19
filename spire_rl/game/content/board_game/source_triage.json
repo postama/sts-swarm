@@ -10,7 +10,7 @@
     },
     "neow/BGNeowEvent.java": {
       "evidence": "spire_rl/game/run.py",
-      "remaining": "The opening card, 20 blessing cards, quick-start sequence, no-modifier daily entry, Heirloom, and Allstar's five-card display are modeled; other daily modifiers, other nonstandard modes, and source-specific screens remain unimplemented."
+      "remaining": "The opening card, 20 blessing cards, quick-start sequence, no-modifier daily entry, Heirloom, Allstar's five-card display, and Specialized's five-copy confirmation display are modeled; Specialized's random draw distribution and combinations with Draft or Sealed Deck, those modifiers' rewards, other nonstandard modes, and source-specific screens remain unimplemented."
     },
     "neow/BGNeowReward.java": {
       "evidence": "spire_rl/game/neow.py",

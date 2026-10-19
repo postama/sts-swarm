@@ -43,6 +43,7 @@ from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_TRANSFORM,
                    NEOW_DAILY_HEIRLOOM,
                    NEOW_DAILY_ALLSTAR,
+                   NEOW_DAILY_SPECIALIZED,
                    NeowOption,
                    draw_neow_blessing)
 
@@ -421,7 +422,8 @@ def _elite_reward_upgrades_cards(state: RunState) -> bool:
 
 
 def _resolve_run_effect(state: RunState, effect: Effect, *,
-                        reward_source: RelicDefinition | str | None = None) -> RunState:
+                        reward_source: RelicDefinition | str | None = None,
+                        chance_card_key: str | None = None) -> RunState:
     if effect.required_selected_card_rarity is not None:
         raise ValueError("selected-card rarity requires an event choice")
     if effect.required_event_die_success is not None:
@@ -568,6 +570,12 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
                                              effect.amount)
         return replace(state, colorless_reward_deck=deck,
                        neow_daily_preview_cards=preview)
+    if effect.type == EffectType.REVEAL_DUPLICATE_RANDOM_CARD:
+        catalog = state.reward_card_catalog or {}
+        if chance_card_key is None or chance_card_key not in catalog:
+            raise ValueError("random card reveal needs a defined chance outcome")
+        return replace(state, neow_daily_preview_cards=(
+            state.neow_daily_preview_cards + (chance_card_key,) * effect.amount))
     if effect.type == EffectType.GAIN_RANDOM_COLORLESS_CARDS:
         result = state
         for _ in range(effect.amount):
@@ -1572,7 +1580,8 @@ def offer_neow_blessing(state: RunState) -> RunState:
                    neow_blessing_offered=True, neow_rng_state=next_rng_state)
 
 
-def start_neow_daily_blessing(state: RunState) -> RunState:
+def start_neow_daily_blessing(state: RunState, *,
+                             specialized_card_key: str | None = None) -> RunState:
     """Open the source daily entry and resolve supported modifier rewards."""
     if (state.run_mode != RunMode.DAILY or state.neow_daily_blessing_started
             or state.neow_starting_card_offered or state.neow_blessing_offered
@@ -1582,9 +1591,17 @@ def start_neow_daily_blessing(state: RunState) -> RunState:
         raise ValueError("daily Neow entry requires an unopened daily run")
     if _neow_has_pending_rewards(state):
         raise ValueError("resolve existing rewards before daily Neow")
-    unsupported = state.daily_modifiers - {DailyModifier.HEIRLOOM, DailyModifier.ALLSTAR}
+    unsupported = state.daily_modifiers - {DailyModifier.HEIRLOOM,
+                                           DailyModifier.ALLSTAR,
+                                           DailyModifier.SPECIALIZED}
     if unsupported:
         raise NotImplementedError("daily Neow modifier behavior is not yet modeled")
+    if (DailyModifier.SPECIALIZED in state.daily_modifiers
+            and specialized_card_key is None):
+        raise ValueError("Specialized requires a random card chance outcome")
+    if (DailyModifier.SPECIALIZED not in state.daily_modifiers
+            and specialized_card_key is not None):
+        raise ValueError("random card outcome requires Specialized")
     result = state
     if DailyModifier.HEIRLOOM in state.daily_modifiers:
         for effect in NEOW_DAILY_HEIRLOOM.effects:
@@ -1592,6 +1609,10 @@ def start_neow_daily_blessing(state: RunState) -> RunState:
     if DailyModifier.ALLSTAR in state.daily_modifiers:
         for effect in NEOW_DAILY_ALLSTAR.effects:
             result = _resolve_run_effect(result, effect)
+    if DailyModifier.SPECIALIZED in state.daily_modifiers:
+        for effect in NEOW_DAILY_SPECIALIZED.effects:
+            result = _resolve_run_effect(result, effect,
+                                         chance_card_key=specialized_card_key)
     return replace(result, neow_daily_blessing_started=True,
                    neow_daily_blessing_resolved=not state.daily_modifiers)
 

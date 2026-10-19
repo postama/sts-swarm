@@ -208,6 +208,7 @@ class EffectType(IntEnum):
     REVEAL_RANDOM_COLORLESS_CARDS = 194
     ADD_TO_DRAW_RANDOM = 195
     GAIN_ACT_KEY = 196
+    REVEAL_DUPLICATE_RANDOM_CARD = 197
 
 
 class Target(IntEnum):
@@ -386,6 +387,7 @@ class Resource(IntEnum):
     ACT_KEYS = 64
     CAMPFIRE_ACTIONS = 65
     RELIC_REWARD_OPTIONS = 66
+    CARD_LIBRARY = 67
 
 
 class BoardGameClass(IntEnum):
@@ -682,6 +684,9 @@ class Effect:
         if (self.type == EffectType.REVEAL_RANDOM_COLORLESS_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random colorless card reveal requires a positive self-targeted count")
+        if (self.type == EffectType.REVEAL_DUPLICATE_RANDOM_CARD
+                and (self.amount < 1 or self.target != Target.SELF)):
+            raise ValueError("duplicate random card reveal requires a positive self-targeted count")
         if (self.type == EffectType.GAIN_RANDOM_RARE_CARDS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random rare card gain requires a positive self-targeted count")
