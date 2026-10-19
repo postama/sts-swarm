@@ -26,6 +26,7 @@ from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
 from .rng import RNG
 from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
+                   NEOW_QUICK_START_POTION,
                    NEOW_QUICK_START_TRANSFORM,
                    NeowOption,
                    draw_neow_blessing)
@@ -123,6 +124,7 @@ class RunState:
     neow_die_started: bool = False
     neow_die_rounds_remaining: int = 0
     neow_die_face: int | None = None
+    neow_quick_start_potion_offered: bool = False
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -1077,6 +1079,21 @@ def resolve_neow_quick_start_die(state: RunState,
     return replace(result, neow_die_rounds_remaining=0, neow_die_face=None)
 
 
+def offer_neow_quick_start_potion(state: RunState) -> RunState:
+    """Draw the single potion reward after all quick-start die rolls."""
+    if (state.neow_quick_start_target is None or not state.neow_die_started
+            or state.neow_die_rounds_remaining or state.neow_die_face is not None
+            or state.neow_quick_start_potion_offered
+            or state.neow_boss_relic_stage_started
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None):
+        raise ValueError("Neow potion requires completed quick-start die")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve die rewards before Neow potion")
+    result = _resolve_run_effect(state, NEOW_QUICK_START_POTION.effect)
+    return replace(result, neow_quick_start_potion_offered=True)
+
+
 def start_neow_quick_start_boss_relics(state: RunState,
                                        target_region: RunRegion) -> RunState:
     """Open the quick-start boss chest stage from BGNeowQuickStart.java."""
@@ -1101,6 +1118,9 @@ def start_neow_quick_start_boss_relics(state: RunState,
             and (not state.neow_die_started
                  or state.neow_die_rounds_remaining)):
         raise ValueError("resolve quick-start die before boss relics")
+    if (state.neow_quick_start_target is not None
+            and not state.neow_quick_start_potion_offered):
+        raise ValueError("offer quick-start potion before boss relics")
     return _draw_boss_relic_choices(replace(
         state, neow_boss_relic_rounds_remaining=rounds,
         neow_boss_relic_stage_started=True))

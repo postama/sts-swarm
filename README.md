@@ -49,7 +49,8 @@ optional intervening transform; the source's picker permits purgeable Curses
 here, while ordinary transforms exclude them. `start_neow_quick_start_die`
 reveals each of the source's 1, 3, or 5 quick-start rolls, and
 `resolve_neow_quick_start_die` applies its six possible rewards through the
-existing run choices. The die uses the run's deterministic monster RNG, but
+existing run choices. `offer_neow_quick_start_potion` then draws the source's
+single potion reward. The die uses the run's deterministic monster RNG, but
 does not reproduce Java's exact seed-to-face sequence. Later rewards,
 merchant, and region transition remain pending.
 

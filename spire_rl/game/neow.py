@@ -106,6 +106,17 @@ NEOW_QUICK_START_DIE_FACES: dict[int, NeowQuickStartDieFace] = {
 }
 
 
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartPotion:
+    """The one potion reward in quickStartQuantities row 5."""
+
+    effect: Effect
+
+
+NEOW_QUICK_START_POTION = NeowQuickStartPotion(
+    _effect(EffectType.GAIN_RANDOM_POTIONS, 1))
+
+
 def neow_card_options(card: str) -> tuple[NeowOption, ...]:
     """Decode one physical blessing card into shared mechanical effects."""
     return tuple(NeowOption(_DRAWBACKS[code[0]], _REWARDS[code[1]])
