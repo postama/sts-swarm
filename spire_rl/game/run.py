@@ -27,7 +27,7 @@ from .state import GameState
 from .rng import RNG
 from .campfire import CAMPFIRE_RECALL
 from .act_keys import ACT_FOUR_GATE, SAPPHIRE_KEY_EFFECT
-from .ascension_start import ASCENDERS_BANE_START
+from .ascension_start import ASCENDERS_BANE_START, ASCENSION_START_MAX_HP_LOSS
 from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_POTION,
                    NEOW_QUICK_START_RELICS,
@@ -229,8 +229,15 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
     if (not isinstance(act_keys, frozenset)
             or any(not isinstance(key, ActKey) for key in act_keys)):
         raise ValueError("act keys must be a set of typed keys")
-    if (character is not None and region == RunRegion.EXORDIUM
-            and floor_number == 1
+    ascension_start = (character is not None and region == RunRegion.EXORDIUM
+                       and floor_number == 1)
+    if (ascension_start
+            and ascension >= ASCENSION_START_MAX_HP_LOSS.minimum_ascension):
+        player_max_hp -= ASCENSION_START_MAX_HP_LOSS.amount
+        if player_max_hp <= 0:
+            raise ValueError("starting maximum HP must remain positive")
+        player_hp = min(player_hp, player_max_hp)
+    if (ascension_start
             and ascension >= ASCENDERS_BANE_START.minimum_ascension):
         bane = ASCENDERS_BANE_START.card
         if bane.key in cards and cards[bane.key] != bane:
