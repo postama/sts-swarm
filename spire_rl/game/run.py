@@ -2025,9 +2025,12 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
 
 
 def draw_next_encounter(state: RunState, kind: RoomKind) -> tuple[RunState, EncounterDefinition]:
-    """Remove the top normal or elite encounter from the current Act's list."""
+    """Resolve a room's encounter, consuming physical normal/elite lists."""
+    if kind == RoomKind.BOSS and state.region == RunRegion.ENDING:
+        from .content.board_game.encounters.the_heart import make_heart_encounter
+        return state, make_heart_encounter(state.ascension)
     if kind not in (RoomKind.COMBAT, RoomKind.ELITE):
-        raise ValueError("encounter draw requires a normal or elite room")
+        raise ValueError("encounter draw requires a normal or elite room, or Act IV boss")
     deck = state.normal_encounter_deck if kind == RoomKind.COMBAT else state.elite_encounter_deck
     if not deck:
         raise ValueError("encounter deck is empty")

@@ -37,6 +37,7 @@ for the Sapphire Key. The linked relic and key cannot both be taken. The
 multi-player key timing remains pending. Ordinary progression into Act IV
 requires all three keys. Act IV entry uses the source's fixed Rest, Shop,
 Event/Elite, and Boss route; the third room is an Elite from Ascension 11.
+The Boss room resolves the pinned Heart encounter with its Ascension variant.
 
 `spire_rl.game.run` handles a limited set of run transitions: acquiring cards
 and potions, removing cards from the master deck, equipping relics, advancing

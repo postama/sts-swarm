@@ -2,8 +2,9 @@
 
 import pytest
 
-from spire_rl.game import (ActKey, RoomKind, RunRegion, advance_region,
-                           ending_map, move_to_map_room, new_run)
+from spire_rl.game import (ActKey, RoomKind, RunRegion, advance_region, begin_combat,
+                           draw_next_encounter, ending_map,
+                           move_to_map_room, new_run)
 
 
 @pytest.mark.parametrize("ascension,guardian_room", ((0, RoomKind.EVENT),
@@ -32,3 +33,21 @@ def test_ending_route_and_ascension_branch(ascension, guardian_room):
 def test_ending_map_refuses_invalid_ascension():
     with pytest.raises(ValueError, match="ascension"):
         ending_map(21)
+
+
+@pytest.mark.parametrize("ascension,heart_hp", ((0, 100), (10, 100),
+                                                 (11, 120), (20, 120)))
+def test_ending_boss_room_resolves_source_heart(ascension, heart_hp):
+    state = new_run((), {}, player_hp=10, region=RunRegion.BEYOND,
+                    ascension=ascension, act_keys=frozenset(ActKey))
+    entered = advance_region(state, RunRegion.ENDING)
+    encounter = move_to_map_room(
+        move_to_map_room(move_to_map_room(entered, "act4_shop"),
+                         "act4_guardians"), "act4_heart")
+    drawn, boss = draw_next_encounter(encounter, RoomKind.BOSS)
+    assert drawn == encounter
+    assert boss.key == "BoardGame:The Heart"
+    assert boss.enemies[0].hp == heart_hp
+    assert begin_combat(encounter, boss).enemy_hp == heart_hp
+    assert drawn.normal_encounter_deck == entered.normal_encounter_deck
+    assert drawn.elite_encounter_deck == entered.elite_encounter_deck
