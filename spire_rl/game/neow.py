@@ -31,6 +31,7 @@ _DRAWBACKS: dict[str, Effect | None] = {
 _REWARDS: dict[str, tuple[Effect, ...]] = {
     "4": (_effect(EffectType.GAIN_GOLD, 4),),
     "8": (_effect(EffectType.GAIN_GOLD, 8),),
+    "C": (_effect(EffectType.GAIN_RANDOM_NORMAL_CARDS, 2),),
     "=": (_effect(EffectType.OFFER_COLORLESS_CARD_PACKS, 1),),
     "t": (_effect(EffectType.TRANSFORM_MASTER_DECK_CARDS, 1),),
     "X": (_effect(EffectType.GAIN_GOLD, 10),),
