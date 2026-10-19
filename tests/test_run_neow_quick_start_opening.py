@@ -11,6 +11,8 @@ from spire_rl.game import (BoardGameClass, CardKind, Effect, EffectType,
                            claim_normal_card_choice, new_run,
                            open_normal_card_pack, skip_normal_card_pack,
                            resolve_neow_quick_start_transform,
+                           start_neow_quick_start_die,
+                           resolve_neow_quick_start_die,
                            start_neow_quick_start_opening,
                            start_neow_quick_start_boss_relics)
 from spire_rl.game.content.board_game.cards import CARDS
@@ -63,6 +65,10 @@ def test_selected_act_is_reused_by_later_boss_chest_stage():
     with pytest.raises(ValueError, match="quick-start transform"):
         start_neow_quick_start_boss_relics(opened, RunRegion.CITY)
     opened = resolve_neow_quick_start_transform(opened)
+    with pytest.raises(ValueError, match="quick-start die"):
+        start_neow_quick_start_boss_relics(opened, RunRegion.CITY)
+    opened = start_neow_quick_start_die(opened)
+    opened = resolve_neow_quick_start_die(replace(opened, neow_die_face=6))
     with pytest.raises(ValueError, match="selected quick-start Act"):
         start_neow_quick_start_boss_relics(opened, RunRegion.BEYOND)
     chest = start_neow_quick_start_boss_relics(opened, RunRegion.CITY)

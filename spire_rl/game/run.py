@@ -25,7 +25,8 @@ from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_pric
 from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
 from .rng import RNG
-from .neow import (NEOW_QUICK_START_OPENINGS, NEOW_QUICK_START_TRANSFORM,
+from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
+                   NEOW_QUICK_START_TRANSFORM,
                    NeowOption,
                    draw_neow_blessing)
 
@@ -119,6 +120,9 @@ class RunState:
     neow_boss_relic_stage_started: bool = False
     neow_quick_start_target: RunRegion | None = None
     neow_quick_start_transform_resolved: bool = False
+    neow_die_started: bool = False
+    neow_die_rounds_remaining: int = 0
+    neow_die_face: int | None = None
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -1017,6 +1021,62 @@ def resolve_neow_quick_start_transform(state: RunState,
     return replace(result, neow_quick_start_transform_resolved=True)
 
 
+def start_neow_quick_start_die(state: RunState) -> RunState:
+    """Roll the first quick-start die after the optional transform."""
+    counts = {RunRegion.CITY: 1, RunRegion.BEYOND: 3,
+              RunRegion.ENDING: 5}
+    if (state.neow_quick_start_target not in counts
+            or not state.neow_quick_start_transform_resolved
+            or state.neow_die_started or state.neow_boss_relic_stage_started
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None):
+        raise ValueError("Neow die requires the completed quick-start transform")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve existing rewards before Neow die")
+    rng = RNG(state.monster_rng_state)
+    face = int(rng.random() * 6) + 1
+    return replace(state, neow_die_started=True,
+                   neow_die_rounds_remaining=counts[state.neow_quick_start_target],
+                   neow_die_face=face, monster_rng_state=rng.state)
+
+
+def resolve_neow_quick_start_die(state: RunState,
+                                 card_index: int | None = None) -> RunState:
+    """Take the visible die reward; absent card choice skips optional faces."""
+    face = state.neow_die_face
+    if not state.neow_die_started or face is None or state.neow_die_rounds_remaining <= 0:
+        raise ValueError("no Neow die face awaits resolution")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve previous Neow die reward first")
+    definition = NEOW_QUICK_START_DIE_FACES[face]
+    result = state
+    if face in (2, 5, 6):
+        if card_index is not None:
+            effect = definition.effects[0]
+            if face == 2:
+                result = _transform_chosen_deck_cards(
+                    result, 1, (card_index,),
+                    include_curses=effect.include_purgeable_curses)
+            elif face == 5:
+                result = _upgrade_chosen_deck_cards(result, 1, (card_index,))
+            else:
+                result = _remove_chosen_deck_cards(result, 1, (card_index,))
+        elif not definition.optional:
+            result = _upgrade_chosen_deck_cards(result, 1, None)
+    else:
+        if card_index is not None:
+            raise ValueError("this Neow die face does not select a deck card")
+        for effect in definition.effects:
+            result = _resolve_run_effect(result, effect)
+    remaining = state.neow_die_rounds_remaining - 1
+    if remaining:
+        rng = RNG(result.monster_rng_state)
+        next_face = int(rng.random() * 6) + 1
+        return replace(result, neow_die_rounds_remaining=remaining,
+                       neow_die_face=next_face, monster_rng_state=rng.state)
+    return replace(result, neow_die_rounds_remaining=0, neow_die_face=None)
+
+
 def start_neow_quick_start_boss_relics(state: RunState,
                                        target_region: RunRegion) -> RunState:
     """Open the quick-start boss chest stage from BGNeowQuickStart.java."""
@@ -1037,6 +1097,10 @@ def start_neow_quick_start_boss_relics(state: RunState,
     if (state.neow_quick_start_target is not None
             and not state.neow_quick_start_transform_resolved):
         raise ValueError("resolve quick-start transform before boss relics")
+    if (state.neow_quick_start_target is not None
+            and (not state.neow_die_started
+                 or state.neow_die_rounds_remaining)):
+        raise ValueError("resolve quick-start die before boss relics")
     return _draw_boss_relic_choices(replace(
         state, neow_boss_relic_rounds_remaining=rounds,
         neow_boss_relic_stage_started=True))

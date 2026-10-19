@@ -46,7 +46,11 @@ stage is available through
 `start_neow_quick_start_boss_relics`, with one physical choice round for Act II
 or two for Acts III and IV. `resolve_neow_quick_start_transform` handles the
 optional intervening transform; the source's picker permits purgeable Curses
-here, while ordinary transforms exclude them. The die, later rewards,
+here, while ordinary transforms exclude them. `start_neow_quick_start_die`
+reveals each of the source's 1, 3, or 5 quick-start rolls, and
+`resolve_neow_quick_start_die` applies its six possible rewards through the
+existing run choices. The die uses the run's deterministic monster RNG, but
+does not reproduce Java's exact seed-to-face sequence. Later rewards,
 merchant, and region transition remain pending.
 
 The run resolver also handles effects such as Omamori, Parasite, Old Coin, Ssserpent

@@ -85,6 +85,27 @@ NEOW_QUICK_START_TRANSFORM = NeowQuickStartTransform(Effect(
     include_purgeable_curses=True))
 
 
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartDieFace:
+    """One visible face of the six-sided quick-start reward die."""
+
+    face: int
+    effects: tuple[Effect, ...]
+    optional: bool = False
+
+
+NEOW_QUICK_START_DIE_FACES: dict[int, NeowQuickStartDieFace] = {
+    1: NeowQuickStartDieFace(1, (_effect(EffectType.GAIN_RANDOM_RELIC, 1),)),
+    2: NeowQuickStartDieFace(2, (NEOW_QUICK_START_TRANSFORM.effect,), True),
+    3: NeowQuickStartDieFace(3, (_effect(EffectType.GAIN_GOLD, 1),
+                                _effect(EffectType.OFFER_NORMAL_CARD_CHOICE, 3))),
+    4: NeowQuickStartDieFace(4, (_effect(EffectType.GAIN_GOLD, 2),
+                                _effect(EffectType.GAIN_RANDOM_POTIONS, 1))),
+    5: NeowQuickStartDieFace(5, (_effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 1),)),
+    6: NeowQuickStartDieFace(6, (_effect(EffectType.REMOVE_MASTER_DECK_CARDS, 1),), True),
+}
+
+
 def neow_card_options(card: str) -> tuple[NeowOption, ...]:
     """Decode one physical blessing card into shared mechanical effects."""
     return tuple(NeowOption(_DRAWBACKS[code[0]], _REWARDS[code[1]])
