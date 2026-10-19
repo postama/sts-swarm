@@ -19,7 +19,8 @@ from spire_rl.game.neow import (NeowDailyBlessing, NeowOption, NeowQuickStartDie
                                 NeowQuickStartMerchant,
                                 NeowQuickStartDestination,
                                 NeowQuickStartTransform)
-from spire_rl.game.run_map import BURNING_ELITE_EFFECT, MapRoom
+from spire_rl.game.run_map import (BURNING_ELITE_EFFECT,
+                                  EMERALD_KEY_REWARD_EFFECT, MapRoom)
 
 Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | OrbDefinition | PowerDefinition | EncounterRewardDefinition
@@ -87,8 +88,11 @@ class MechanicToken:
 
 def _effect_token(effect: Effect) -> MechanicToken:
     return MechanicToken(5, effect_type=int(effect.type), target=int(effect.target),
+                         act_key=int(effect.act_key) if effect.act_key is not None else 0,
                          stance=int(effect.stance) if effect.stance is not None else 0,
-                         resource=(int(Resource.ENEMY_PHASE)
+                         resource=(int(Resource.ACT_KEYS)
+                                   if effect.type == EffectType.GAIN_ACT_KEY
+                                   else int(Resource.ENEMY_PHASE)
                                    if effect.type == EffectType.CLEAR_ALL_ENEMY_POWERS
                                    else int(Resource.ENEMY_BLOCK if effect.target == Target.ENEMY
                                        else Resource.PLAYER_BLOCK)
@@ -1009,6 +1013,7 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                                         resource=int(Resource.ACT_KEYS),
                                         trigger=int(Trigger.COMBAT_REWARD),
                                         amount=math.log1p(1)))
+            tokens.extend(_nested_effect_tokens(EMERALD_KEY_REWARD_EFFECT))
         return tuple(tokens)
     if isinstance(entity, NeowDailyBlessing):
         tokens = [MechanicToken(1), MechanicToken(250, entity_type=9,

@@ -3,7 +3,7 @@
 import math
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (ActKey, EnemyDefinition, MapRoom, PlayCard, Resource,
+from spire_rl.game import (ActKey, EffectType, EnemyDefinition, MapRoom, PlayCard, Resource,
                            RoomKind, RunMap, begin_combat, finish_combat,
                            move_to_map_room, new_run, step)
 from spire_rl.game.content.board_game.cards import ANGER
@@ -38,5 +38,8 @@ def test_map_input_exposes_key_reward_on_combat_win():
     assert any(token.kind == 254 and token.act_key == ActKey.EMERALD
                and token.resource == Resource.ACT_KEYS
                and token.amount == math.log1p(1) for token in marked)
+    assert any(token.effect_type == EffectType.GAIN_ACT_KEY
+               and token.act_key == ActKey.EMERALD
+               and token.resource == Resource.ACT_KEYS for token in marked)
     assert not any(token.kind == 254
                    for token in mechanic_tokens(MAP.room("plain")))

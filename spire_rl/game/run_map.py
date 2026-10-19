@@ -2,13 +2,15 @@
 
 from dataclasses import dataclass
 
-from .definitions import Effect, EffectType, RoomKind, Target
+from .definitions import ActKey, Effect, EffectType, RoomKind, Target
 from .content.board_game.cards.burn import CARD as BURN
 
 
 # BGTheEnding.BurningEliteBuffPatch queues these after combat begins.
 BURNING_ELITE_EFFECT = Effect(EffectType.ADD_TO_DRAW_RANDOM, 2,
                              Target.PLAYER, card=BURN)
+EMERALD_KEY_REWARD_EFFECT = Effect(EffectType.GAIN_ACT_KEY, 1,
+                                   Target.SELF, act_key=ActKey.EMERALD)
 
 
 @dataclass(frozen=True, slots=True)

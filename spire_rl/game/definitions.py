@@ -207,6 +207,7 @@ class EffectType(IntEnum):
     GAIN_RANDOM_COLORLESS_CARDS = 193
     REVEAL_RANDOM_COLORLESS_CARDS = 194
     ADD_TO_DRAW_RANDOM = 195
+    GAIN_ACT_KEY = 196
 
 
 class Target(IntEnum):
@@ -526,10 +527,17 @@ class Effect:
     zero_hit_attack_status: bool = False
     relic: RelicDefinition | None = None
     reward_character: BoardGameClass | None = None
+    act_key: ActKey | None = None
 
     def __post_init__(self) -> None:
         if self.amount < 0:
             raise ValueError("effect amount must be nonnegative")
+        if (self.type == EffectType.GAIN_ACT_KEY and
+                (self.amount != 1 or self.target != Target.SELF
+                 or not isinstance(self.act_key, ActKey))):
+            raise ValueError("Act key gain requires one self-targeted typed key")
+        if self.type != EffectType.GAIN_ACT_KEY and self.act_key is not None:
+            raise ValueError("Act key is only valid for an Act key gain")
         if (self.required_selected_card_rarity is not None
                 and not isinstance(self.required_selected_card_rarity, CardRarity)):
             raise ValueError("selected-card rarity must be a CardRarity")

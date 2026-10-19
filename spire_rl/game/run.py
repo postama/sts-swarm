@@ -20,7 +20,7 @@ from .colorless_reward_deck import (draw_colorless_offer,
                                     remove_colorless_reward_copy,
                                     shuffled_colorless_reward_deck)
 from .encounter_deck import shuffled_encounter_decks
-from .run_map import BURNING_ELITE_EFFECT, RunMap
+from .run_map import BURNING_ELITE_EFFECT, EMERALD_KEY_REWARD_EFFECT, RunMap
 from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_price
 from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
@@ -425,6 +425,9 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
                                             state.player_hp + effect.amount))
     if effect.type == EffectType.HEAL_TO_MAX_HP:
         return replace(state, player_hp=state.player_max_hp)
+    if effect.type == EffectType.GAIN_ACT_KEY:
+        assert effect.act_key is not None
+        return replace(state, act_keys=state.act_keys | {effect.act_key})
     if effect.type == EffectType.SET_MAX_HP:
         return replace(state, player_max_hp=effect.amount,
                        player_hp=min(state.player_hp, effect.amount))
@@ -2637,7 +2640,7 @@ def finish_combat(state: RunState, combat: GameState, *,
     if (state.current_room == RoomKind.ELITE and state.run_map is not None
             and state.map_position is not None
             and state.run_map.room(state.map_position).burning_elite):
-        result = replace(result, act_keys=result.act_keys | {ActKey.EMERALD})
+        result = _resolve_run_effect(result, EMERALD_KEY_REWARD_EFFECT)
     if encounter_reward is None:
         encounter_reward = combat.encounter_reward
     if encounter_reward is None and combat.encounter_reward_key is not None:
