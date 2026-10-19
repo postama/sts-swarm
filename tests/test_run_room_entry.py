@@ -3,7 +3,7 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (Effect, EffectType, RelicDefinition, Resource,
+from spire_rl.game import (ActKey, Effect, EffectType, RelicDefinition, Resource,
                            RoomKind, RunRegion, Target, Trigger, TriggeredEffect,
                            advance_region, enter_room, new_run)
 
@@ -16,7 +16,8 @@ EVENT_RELIC = RelicDefinition("event-gold", (
 
 
 def test_event_entry_grants_gold_outside_ending_only():
-    state = new_run((), {}, player_hp=10, relics=(EVENT_RELIC,))
+    state = new_run((), {}, player_hp=10, relics=(EVENT_RELIC,),
+                    act_keys=frozenset(ActKey))
     assert enter_room(state, RoomKind.COMBAT).current_room == RoomKind.COMBAT
     first = enter_room(state, RoomKind.EVENT)
     assert (state.gold, first.gold) == (0, 2)

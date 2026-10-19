@@ -22,7 +22,7 @@ from spire_rl.game.neow import (NeowDailyBlessing, NeowOption, NeowQuickStartDie
 from spire_rl.game.run_map import (BURNING_ELITE_EFFECT,
                                   EMERALD_KEY_REWARD_EFFECT, MapRoom)
 from spire_rl.game.campfire import CampfireRecall
-from spire_rl.game.act_keys import SapphireKeyChoice
+from spire_rl.game.act_keys import ActFourGate, SapphireKeyChoice
 
 Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | OrbDefinition | PowerDefinition | EncounterRewardDefinition
@@ -33,7 +33,7 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | NeowQuickStartLaterCards | NeowQuickStartRemoval
           | NeowQuickStartUpgrades | NeowQuickStartMerchant
           | NeowQuickStartDestination | NeowDailyBlessing | MapRoom
-          | CampfireRecall | SapphireKeyChoice)
+          | CampfireRecall | SapphireKeyChoice | ActFourGate)
 
 
 @dataclass(frozen=True)
@@ -1002,6 +1002,15 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
 
 def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     """No display key or entity ID enters the representation."""
+    if isinstance(entity, ActFourGate):
+        return (MechanicToken(1),
+                MechanicToken(259, entity_type=13,
+                              resource=int(Resource.RUN_REGION),
+                              amount=math.log1p(int(entity.destination))),
+                *(MechanicToken(260, act_key=int(key),
+                                resource=int(Resource.ACT_KEYS),
+                                amount=math.log1p(1))
+                  for key in sorted(entity.required_keys)))
     if isinstance(entity, SapphireKeyChoice):
         return (MechanicToken(1),
                 MechanicToken(257, entity_type=12,
@@ -1579,8 +1588,8 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(259, embedding_dim, padding_idx=0)
-        self.entity_embedding = nn.Embedding(13, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(261, embedding_dim, padding_idx=0)
+        self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
         self.trigger_embedding = nn.Embedding(max(Trigger) + 1, embedding_dim, padding_idx=0)
@@ -1625,7 +1634,8 @@ class SemanticEntityEncoder(nn.Module):
                                        NeowQuickStartMerchant,
                                        NeowQuickStartDestination,
                                        NeowDailyBlessing, MapRoom,
-                                       CampfireRecall, SapphireKeyChoice))
+                                       CampfireRecall, SapphireKeyChoice,
+                                       ActFourGate))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")

@@ -34,7 +34,8 @@ positions after the opening hand is drawn. The map room and insertion effect
 both have typed mechanic inputs. Winning the marked elite adds the Emerald Key
 to the run. Elite relic rewards and treasure-room relics can instead be traded
 for the Sapphire Key. The linked relic and key cannot both be taken. The
-multi-player key timing and later Act-key gates remain pending.
+multi-player key timing remains pending. Ordinary progression into Act IV
+requires all three keys.
 
 `spire_rl.game.run` handles a limited set of run transitions: acquiring cards
 and potions, removing cards from the master deck, equipping relics, advancing

@@ -26,7 +26,7 @@ from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
 from .rng import RNG
 from .campfire import CAMPFIRE_RECALL
-from .act_keys import SAPPHIRE_KEY_EFFECT
+from .act_keys import ACT_FOUR_GATE, SAPPHIRE_KEY_EFFECT
 from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_POTION,
                    NEOW_QUICK_START_RELICS,
@@ -2002,6 +2002,9 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("resolve remaining rewards before advancing")
     if not isinstance(region, RunRegion) or region.value != state.region.value + 1:
         raise ValueError("run must advance to the next region")
+    if (region == ACT_FOUR_GATE.destination
+            and not ACT_FOUR_GATE.required_keys <= state.act_keys):
+        raise ValueError("entering Act IV requires all three Act keys")
     return _enter_region(state, region)
 
 

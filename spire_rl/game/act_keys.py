@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .definitions import ActKey, Effect, EffectType, RoomKind, Target
+from .definitions import ActKey, Effect, EffectType, RoomKind, RunRegion, Target
 
 
 SAPPHIRE_KEY_EFFECT = Effect(EffectType.GAIN_ACT_KEY, 1,
@@ -25,3 +25,19 @@ class SapphireKeyChoice:
 
 SAPPHIRE_KEY_ELITE_CHOICE = SapphireKeyChoice(RoomKind.ELITE)
 SAPPHIRE_KEY_TREASURE_CHOICE = SapphireKeyChoice(RoomKind.TREASURE)
+
+
+@dataclass(frozen=True, slots=True)
+class ActFourGate:
+    """The keys required before entering the Ending through normal progression."""
+
+    destination: RunRegion = RunRegion.ENDING
+    required_keys: frozenset[ActKey] = frozenset(ActKey)
+
+    def __post_init__(self) -> None:
+        if (self.destination != RunRegion.ENDING
+                or self.required_keys != frozenset(ActKey)):
+            raise ValueError("Act IV gate requires the Ending and all three keys")
+
+
+ACT_FOUR_GATE = ActFourGate()
