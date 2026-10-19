@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .definitions import Effect, EffectType, Target
+from .definitions import Effect, EffectType, RunRegion, Target
 from .rng import RNG
 
 
@@ -53,6 +53,24 @@ _REWARDS: dict[str, tuple[Effect, ...]] = {
 class NeowOption:
     drawback: Effect | None
     rewards: tuple[Effect, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartOpening:
+    """Source quickStartQuantities rows 1 and 2 for the chosen destination."""
+
+    target_region: RunRegion
+    effects: tuple[Effect, ...]
+
+
+NEOW_QUICK_START_OPENINGS: dict[RunRegion, NeowQuickStartOpening] = {
+    target: NeowQuickStartOpening(target, (
+        _effect(EffectType.GAIN_GOLD, gold),
+        _effect(EffectType.OFFER_NORMAL_CARD_PACKS, cards)))
+    for target, gold, cards in ((RunRegion.CITY, 6, 4),
+                                (RunRegion.BEYOND, 7, 4),
+                                (RunRegion.ENDING, 10, 5))
+}
 
 
 def neow_card_options(card: str) -> tuple[NeowOption, ...]:

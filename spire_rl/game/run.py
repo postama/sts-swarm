@@ -25,7 +25,8 @@ from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_pric
 from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
 from .rng import RNG
-from .neow import NeowOption, draw_neow_blessing
+from .neow import (NEOW_QUICK_START_OPENINGS, NeowOption,
+                   draw_neow_blessing)
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +116,7 @@ class RunState:
     neow_rng_state: int = 0
     neow_boss_relic_rounds_remaining: int = 0
     neow_boss_relic_stage_started: bool = False
+    neow_quick_start_target: RunRegion | None = None
 
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
@@ -961,27 +963,55 @@ def _draw_boss_relic_choices(state: RunState) -> RunState:
                    pending_boss_relic_options=tuple(options))
 
 
+def _neow_has_pending_rewards(state: RunState) -> bool:
+    return bool(state.pending_potions or state.pending_potion_rewards
+                or state.pending_relic_rewards or state.pending_boss_relic_options
+                or state.pending_boss_card_options
+                or state.pending_event_relic_key is not None
+                or state.pending_drawn_curse_key is not None
+                or state.neow_curse_wait_for_rewards
+                or state.pending_rare_card_options or state.pending_normal_card_packs
+                or state.pending_colorless_card_packs or state.pending_event_card_options
+                or state.pending_gold_rewards or state.pending_upgrade_rewards)
+
+
+def start_neow_quick_start_opening(state: RunState,
+                                   target_region: RunRegion) -> RunState:
+    """Grant the quick-start Gold, then queue its physical normal card packs."""
+    opening = (NEOW_QUICK_START_OPENINGS.get(target_region)
+               if isinstance(target_region, RunRegion) else None)
+    if opening is None:
+        raise ValueError("Neow quick start must target Act II, III, or IV")
+    if (not state.neow_blessing_offered or state.neow_blessing_options
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None
+            or state.neow_quick_start_target is not None
+            or state.neow_boss_relic_stage_started):
+        raise ValueError("Neow quick-start opening requires a completed blessing")
+    if _neow_has_pending_rewards(state):
+        raise ValueError("resolve existing rewards before Neow quick start")
+    result = replace(state, neow_quick_start_target=target_region)
+    for effect in opening.effects:
+        result = _resolve_run_effect(result, effect)
+    return result
+
+
 def start_neow_quick_start_boss_relics(state: RunState,
                                        target_region: RunRegion) -> RunState:
     """Open the quick-start boss chest stage from BGNeowQuickStart.java."""
-    rounds = {RunRegion.CITY: 1, RunRegion.BEYOND: 2,
-              RunRegion.ENDING: 2}.get(target_region)
+    rounds = ({RunRegion.CITY: 1, RunRegion.BEYOND: 2,
+               RunRegion.ENDING: 2}.get(target_region)
+              if isinstance(target_region, RunRegion) else None)
     if rounds is None:
         raise ValueError("Neow quick start must target Act II, III, or IV")
+    if (state.neow_quick_start_target is not None
+            and state.neow_quick_start_target != target_region):
+        raise ValueError("Neow boss relics must use the selected quick-start Act")
     if (not state.neow_blessing_offered or state.neow_blessing_options
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None or state.neow_boss_relic_stage_started):
         raise ValueError("Neow boss relic stage requires a completed starting blessing")
-    if (state.pending_relic_rewards or state.pending_boss_relic_options
-            or state.pending_boss_card_options
-            or state.pending_event_relic_key is not None
-            or state.pending_drawn_curse_key is not None
-            or state.neow_curse_wait_for_rewards
-            or state.pending_rare_card_options or state.pending_normal_card_packs
-            or state.pending_colorless_card_packs or state.pending_event_card_options
-            or state.pending_potions or state.pending_potion_rewards
-            or state.pending_gold_rewards
-            or state.pending_upgrade_rewards):
+    if _neow_has_pending_rewards(state):
         raise ValueError("resolve existing rewards before Neow boss relic stage")
     return _draw_boss_relic_choices(replace(
         state, neow_boss_relic_rounds_remaining=rounds,

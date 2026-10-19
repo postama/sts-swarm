@@ -10,7 +10,7 @@
     },
     "neow/BGNeowEvent.java": {
       "evidence": "spire_rl/game/run.py",
-      "remaining": "The opening card, 20 blessing cards, and isolated quick-start boss chest are modeled; most quick-start stages and related event screens remain unimplemented."
+      "remaining": "The opening card, 20 blessing cards, quick-start Gold/card opening, and isolated boss chest are modeled; other quick-start stages and event screens remain unimplemented."
     },
     "neow/BGNeowReward.java": {
       "evidence": "spire_rl/game/neow.py",
@@ -22,7 +22,7 @@
     },
     "neow/BGNeowQuickStart.java": {
       "evidence": "spire_rl/game/run.py",
-      "remaining": "Boss relic rounds and their Act II/III/IV quantities are playable in isolation; the other quick-start reward stages and region transition remain unimplemented."
+      "remaining": "Act II/III/IV Gold and initial card reward quantities plus boss relic rounds are playable; transform, die, other rewards, merchant, and region transition remain unimplemented."
     }
   },
   "support": {

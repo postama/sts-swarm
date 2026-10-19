@@ -8,11 +8,12 @@ import torch
 from torch import Tensor, nn
 
 from spire_rl.game.definitions import ENERGY_CAP, STANCE_RULES, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, DamageKind, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, Resource, RoomKind, RunRegion, Stance, Target, Trigger
-from spire_rl.game.neow import NeowOption
+from spire_rl.game.neow import NeowOption, NeowQuickStartOpening
 
 Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | OrbDefinition | PowerDefinition | EncounterRewardDefinition
-          | EncounterDefinition | EventDefinition | NeowOption)
+          | EncounterDefinition | EventDefinition | NeowOption
+          | NeowQuickStartOpening)
 
 
 @dataclass(frozen=True)
@@ -978,6 +979,11 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                            _effect_token(Effect(EffectType.OBTAIN_PENDING_CURSE,
                                                 1, Target.SELF))))
         return tuple(tokens)
+    if isinstance(entity, NeowQuickStartOpening):
+        return (MechanicToken(1),
+                MechanicToken(234, entity_type=9,
+                              amount=math.log1p(int(entity.target_region))),
+                *(_effect_token(effect) for effect in entity.effects))
     if isinstance(entity, EventDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=9,
                                 room_kind=int(RoomKind.EVENT))]
@@ -1427,7 +1433,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(234, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(235, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(10, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1459,7 +1465,8 @@ class SemanticEntityEncoder(nn.Module):
         single = isinstance(entities, (CardDefinition, RelicDefinition, EnemyDefinition,
                                        PotionDefinition, OrbDefinition, PowerDefinition,
                                        EncounterDefinition, EncounterRewardDefinition,
-                                       EventDefinition, NeowOption))
+                                       EventDefinition, NeowOption,
+                                       NeowQuickStartOpening))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")
