@@ -446,6 +446,7 @@ class DailyModifier(IntEnum):
     DRAFT = 4
     SEALED_DECK = 5
     SHINY = 6
+    CURSED = 7
 
 
 class ActKey(IntEnum):

@@ -1143,6 +1143,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         if DailyModifier.SHINY in entity.modifiers:
             tokens.append(MechanicToken(251,
                                         resource=int(Resource.RARE_REWARD_CARDS)))
+        if DailyModifier.CURSED in entity.modifiers:
+            tokens.append(MechanicToken(251,
+                                        resource=int(Resource.CURSE_REWARD_CARDS)))
         if DailyModifier.SPECIALIZED in entity.modifiers:
             tokens.append(MechanicToken(251,
                                         resource=int(Resource.CARD_LIBRARY)))
