@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from .definitions import ActKey, DailyModifier, Effect, EffectType, RoomKind, RunMode, RunRegion, Target
 from .rng import RNG
+from .boss_relic_deck import BOSS_RELIC_OFFER_SIZE
 
 
 # BGNeowEvent.blessing's active rewardoptions list. The first symbol in each
@@ -172,6 +173,25 @@ NEOW_QUICK_START_RELICS: dict[RunRegion, NeowQuickStartRelics] = {
     for target, count in ((RunRegion.CITY, 2),
                           (RunRegion.BEYOND, 4),
                           (RunRegion.ENDING, 6))
+}
+
+
+@dataclass(frozen=True, slots=True)
+class NeowQuickStartBossChest:
+    """BGNeowQuickStart/BGNeowBossChest: three previews, one claim or skip."""
+
+    target_region: RunRegion
+    rounds: int
+    options_per_round: int = BOSS_RELIC_OFFER_SIZE
+    claims_per_round: int = 1
+    can_skip: bool = True
+
+
+NEOW_QUICK_START_BOSS_CHESTS: dict[RunRegion, NeowQuickStartBossChest] = {
+    target: NeowQuickStartBossChest(target, rounds)
+    for target, rounds in ((RunRegion.CITY, 1),
+                           (RunRegion.BEYOND, 2),
+                           (RunRegion.ENDING, 2))
 }
 
 

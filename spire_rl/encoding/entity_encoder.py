@@ -12,6 +12,7 @@ from spire_rl.game.neow import (NeowDailyBlessing, NeowDailySealedDeck, NeowOpti
                                 NeowQuickStartOpening,
                                 NeowQuickStartPotion,
                                 NeowQuickStartRelics,
+                                NeowQuickStartBossChest,
                                 NeowQuickStartRareCards,
                                 NeowQuickStartLaterCards,
                                 NeowQuickStartRemoval,
@@ -33,7 +34,8 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | EncounterDefinition | EventDefinition | NeowOption
           | NeowQuickStartOpening | NeowQuickStartTransform
           | NeowQuickStartDieFace | NeowQuickStartPotion
-          | NeowQuickStartRelics | NeowQuickStartRareCards
+          | NeowQuickStartRelics | NeowQuickStartBossChest
+          | NeowQuickStartRareCards
           | NeowQuickStartLaterCards | NeowQuickStartRemoval
           | NeowQuickStartUpgrades | NeowQuickStartMerchant
           | NeowQuickStartDestination | NeowDailyBlessing | NeowDailySealedDeck | MapRoom
@@ -1165,6 +1167,21 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                               resource=int(Resource.OWNED_RELICS),
                               amount=math.log1p(entity.count)),
                 *_nested_effect_tokens(entity.effect))
+    if isinstance(entity, NeowQuickStartBossChest):
+        tokens = [MechanicToken(1),
+                  MechanicToken(275, entity_type=9,
+                                resource=int(Resource.BOSS_RELIC_REWARD_DECK),
+                                amount=math.log1p(entity.options_per_round)),
+                  MechanicToken(276, resource=int(Resource.OWNED_RELICS),
+                                amount=math.log1p(entity.claims_per_round)),
+                  MechanicToken(277, resource=int(Resource.RUN_REGION),
+                                amount=math.log1p(int(entity.target_region))),
+                  MechanicToken(278, resource=int(Resource.RELIC_REWARD_OPTIONS),
+                                amount=math.log1p(entity.rounds))]
+        if entity.can_skip:
+            tokens.append(MechanicToken(279,
+                                        resource=int(Resource.RELIC_REWARD_OPTIONS)))
+        return tuple(tokens)
     if isinstance(entity, NeowQuickStartRareCards):
         return (MechanicToken(1),
                 MechanicToken(242, entity_type=9,
@@ -1657,7 +1674,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(275, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(280, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1696,6 +1713,7 @@ class SemanticEntityEncoder(nn.Module):
                                        NeowQuickStartDieFace,
                                        NeowQuickStartPotion,
                                        NeowQuickStartRelics,
+                                       NeowQuickStartBossChest,
                                        NeowQuickStartRareCards,
                                        NeowQuickStartLaterCards,
                                        NeowQuickStartRemoval,

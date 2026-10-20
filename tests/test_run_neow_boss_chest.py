@@ -1,11 +1,12 @@
 """BGNeowQuickStart's boss chest offers one relic per physical round."""
 
 from dataclasses import replace
+import math
 
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (RoomKind, RunRegion, claim_boss_relic_choice,
+from spire_rl.game import (Resource, RoomKind, RunRegion, claim_boss_relic_choice,
                            claim_relic_reward, enter_room, new_run,
                            next_neow_quick_start_boss_relic_round,
                            skip_neow_quick_start_boss_relic_round,
@@ -16,10 +17,32 @@ from spire_rl.game.content.board_game.relics import (ANCHOR, BLOOD_VIAL,
                                                        COFFEE_DRIPPER,
                                                        EMPTY_CAGE, ENCHIRIDION, SOZU,
                                                        WHITE_BEAST)
+from spire_rl.game.neow import NEOW_QUICK_START_BOSS_CHESTS
 
 
 BOSS_RELICS = (WHITE_BEAST, SOZU, EMPTY_CAGE, COFFEE_DRIPPER,
                CALLING_BELL, ENCHIRIDION)
+
+
+@pytest.mark.parametrize("target,rounds", ((RunRegion.CITY, 1),
+                                         (RunRegion.BEYOND, 2),
+                                         (RunRegion.ENDING, 2)))
+def test_boss_chest_definition_exposes_physical_three_way_choice(target, rounds):
+    chest = NEOW_QUICK_START_BOSS_CHESTS[target]
+    assert chest.rounds == rounds
+    assert chest.options_per_round == 3
+    assert chest.claims_per_round == 1
+    assert chest.can_skip
+    tokens = mechanic_tokens(chest)
+    assert any(token.kind == 275
+               and token.resource == Resource.BOSS_RELIC_REWARD_DECK
+               and token.amount == math.log1p(3) for token in tokens)
+    assert any(token.kind == 276 and token.resource == Resource.OWNED_RELICS
+               and token.amount == math.log1p(1) for token in tokens)
+    assert any(token.kind == 278 and token.amount == math.log1p(rounds)
+               for token in tokens)
+    assert any(token.kind == 279 for token in tokens)
+    assert SemanticEntityEncoder()(chest).shape == (64,)
 
 
 def _neow_stage(*, boss_relics=BOSS_RELICS):

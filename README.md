@@ -66,7 +66,9 @@ select Act II, III, or IV, grant its source Gold amount, and queue its physical
 normal card choices with `start_neow_quick_start_opening`. Its boss relic chest
 stage is available through
 `start_neow_quick_start_boss_relics`, with one physical choice round for Act II
-or two for Acts III and IV. `resolve_neow_quick_start_transform` handles the
+or two for Acts III and IV. Each round previews three boss relics and permits
+one claim or a skip; the definition exposes its deck and quantities to the
+encoder. `resolve_neow_quick_start_transform` handles the
 optional intervening transform; the source's picker permits purgeable Curses
 here, while ordinary transforms exclude them. `start_neow_quick_start_die`
 reveals each of the source's 1, 3, or 5 quick-start rolls, and

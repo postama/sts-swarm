@@ -3,6 +3,9 @@
 from .rng import RNG
 
 
+BOSS_RELIC_OFFER_SIZE = 3
+
+
 # Source insertion order before its seeded shuffle; excluded Eternal Feather is
 # commented out in the pinned mod.
 BOARD_GAME_BOSS_RELIC_DECK: tuple[str, ...] = (

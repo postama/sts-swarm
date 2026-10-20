@@ -391,6 +391,7 @@ class Resource(IntEnum):
     RELIC_REWARD_OPTIONS = 66
     CARD_LIBRARY = 67
     RELIC_REWARD_DECK = 68
+    BOSS_RELIC_REWARD_DECK = 69
 
 
 class BoardGameClass(IntEnum):

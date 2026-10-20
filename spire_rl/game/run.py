@@ -11,7 +11,8 @@ from .curse_deck import draw_curse_keys, shuffled_curse_deck
 from .engine import new_game
 from .potion_deck import draw_potion_key, potion_from_draw_key, shuffled_potion_deck
 from .relic_deck import draw_relic_key, remove_relic_copy, shuffled_relic_deck
-from .boss_relic_deck import draw_boss_relic_key, shuffled_boss_relic_deck
+from .boss_relic_deck import (BOSS_RELIC_OFFER_SIZE, draw_boss_relic_key,
+                              shuffled_boss_relic_deck)
 from .rare_reward_deck import (draw_rare_offer, remove_rare_reward_copy,
                                shuffled_rare_reward_deck)
 from .normal_reward_deck import (draw_normal_offer, remove_normal_reward_copy,
@@ -34,6 +35,7 @@ from .ascension_start import (ASCENDERS_BANE_START, ASCENSION_START_HP_BELOW_MAX
 from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_POTION,
                    NEOW_QUICK_START_RELICS,
+                   NEOW_QUICK_START_BOSS_CHESTS,
                    NEOW_QUICK_START_RARE_CARDS,
                    NEOW_QUICK_START_LATER_CARDS,
                    NEOW_QUICK_START_REMOVAL,
@@ -1129,7 +1131,7 @@ def _draw_boss_relic_choices(state: RunState) -> RunState:
     """Rotate three physical boss relic previews for either chest screen."""
     deck = state.boss_relic_deck
     options: list[str] = []
-    for _ in range(3):
+    for _ in range(BOSS_RELIC_OFFER_SIZE):
         key, deck = draw_boss_relic_key(deck)
         if key not in options:
             options.append(key)
@@ -1335,10 +1337,9 @@ def skip_neow_quick_start_rare_card_choice(state: RunState) -> RunState:
 def start_neow_quick_start_boss_relics(state: RunState,
                                        target_region: RunRegion) -> RunState:
     """Open the quick-start boss chest stage from BGNeowQuickStart.java."""
-    rounds = ({RunRegion.CITY: 1, RunRegion.BEYOND: 2,
-               RunRegion.ENDING: 2}.get(target_region)
-              if isinstance(target_region, RunRegion) else None)
-    if rounds is None:
+    chest = (NEOW_QUICK_START_BOSS_CHESTS.get(target_region)
+             if isinstance(target_region, RunRegion) else None)
+    if chest is None:
         raise ValueError("Neow quick start must target Act II, III, or IV")
     if (state.neow_quick_start_target is not None
             and state.neow_quick_start_target != target_region):
@@ -1368,7 +1369,7 @@ def start_neow_quick_start_boss_relics(state: RunState,
                  or state.neow_quick_start_rare_rounds_remaining)):
         raise ValueError("resolve quick-start rare cards before boss relics")
     return _draw_boss_relic_choices(replace(
-        state, neow_boss_relic_rounds_remaining=rounds,
+        state, neow_boss_relic_rounds_remaining=chest.rounds,
         neow_boss_relic_stage_started=True))
 
 
