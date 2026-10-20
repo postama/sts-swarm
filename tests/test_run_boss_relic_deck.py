@@ -8,7 +8,7 @@ from spire_rl.game import (EnemyDefinition, RoomKind, RunRegion, advance_region,
                            begin_combat, claim_boss_card_choice, claim_boss_relic_choice,
                            claim_rare_card_choice,
                            claim_relic_reward, enter_room,
-                           finish_combat, new_run)
+                           finish_combat, new_run, skip_boss_relic_choice)
 from spire_rl.game.content.board_game.relics import (COFFEE_DRIPPER, EMPTY_CAGE,
                                                       ENCHIRIDION, CALLING_BELL,
                                                       ANCHOR, BLOOD_VIAL,
@@ -62,6 +62,21 @@ def test_won_boss_offers_three_physical_relics_then_equips_one():
     assert advance_region(claimed, RunRegion.CITY).region == RunRegion.CITY
     with pytest.raises(IndexError, match="boss relic option"):
         claim_boss_relic_choice(claimed, 0)
+
+
+def test_won_boss_relics_can_be_skipped_without_losing_rare_card_choice():
+    reward = _finished_boss(rare_reward_deck=(
+        "BGFeed", "BGImpervious", "BGOffering", "BGExhume"))
+    skipped = skip_boss_relic_choice(reward)
+    assert skipped.relics == ()
+    assert skipped.pending_boss_relic_options == ()
+    assert skipped.boss_relic_deck == reward.boss_relic_deck
+    assert skipped.pending_boss_card_options == reward.pending_boss_card_options
+    claimed_card = claim_boss_card_choice(skipped, 0)
+    assert claimed_card.deck == ("BGFeed",)
+    assert advance_region(claimed_card, RunRegion.CITY).region == RunRegion.CITY
+    with pytest.raises(ValueError, match="no boss relic choice"):
+        skip_boss_relic_choice(skipped)
 
 
 @pytest.mark.parametrize("region", (RunRegion.BEYOND, RunRegion.ENDING))

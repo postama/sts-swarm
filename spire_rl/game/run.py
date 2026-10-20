@@ -1396,9 +1396,16 @@ def skip_neow_quick_start_boss_relic_round(state: RunState) -> RunState:
     if (state.neow_boss_relic_rounds_remaining <= 0
             or not state.pending_boss_relic_options):
         raise ValueError("no Neow boss relic choice to skip")
+    return skip_boss_relic_choice(state)
+
+
+def skip_boss_relic_choice(state: RunState) -> RunState:
+    """Decline this boss relic reward, retaining all previews in deck order."""
+    if not state.pending_boss_relic_options:
+        raise ValueError("no boss relic choice to skip")
     return replace(state, pending_boss_relic_options=(),
                    neow_boss_relic_rounds_remaining=(
-                       state.neow_boss_relic_rounds_remaining - 1))
+                       max(0, state.neow_boss_relic_rounds_remaining - 1)))
 
 
 def claim_boss_relic_choice(state: RunState, option_index: int, *,

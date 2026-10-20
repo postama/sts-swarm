@@ -68,8 +68,11 @@ stage is available through
 `start_neow_quick_start_boss_relics`, with one physical choice round for Act II
 or two for Acts III and IV. Each round previews three boss relics and permits
 one claim or a skip; the definition exposes its deck and quantities to the
-encoder. `resolve_neow_quick_start_transform` handles the
-optional intervening transform; the source's picker permits purgeable Curses
+encoder. Ordinary boss relic rewards also allow `skip_boss_relic_choice`;
+their revealed relics remain at the bottom of the physical deck, and the
+separate rare card reward remains available.
+`resolve_neow_quick_start_transform` handles the optional intervening
+transform; the source's picker permits purgeable Curses
 here, while ordinary transforms exclude them. `start_neow_quick_start_die`
 reveals each of the source's 1, 3, or 5 quick-start rolls, and
 `resolve_neow_quick_start_die` applies its six possible rewards through the
