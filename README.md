@@ -122,7 +122,8 @@ The run resolver also handles effects such as Omamori, Parasite, Old Coin, Ssser
 Head, Regal Pillow, Peace Pipe, Coffee Dripper, Fusion Hammer, Empty Cage,
 Molten Egg, Toxic Egg, and Sozu. Old Coin grants 10 Gold and is consumed on
 equip, following its board-game text; a Merchant or Courier offer discards it
-and draws again without adding the mod's display marker to owned relics. The
+and draws again without adding the mod's display marker to owned relics,
+including when the Merchant opens inside an Event room. The
 pinned mod's equip callback grants the Gold but leaves the printed discard as
 a TODO. Obtained relics leave their
 physical reward deck, resolving the pinned mod's acquisition TODO. Potion

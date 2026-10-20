@@ -780,8 +780,7 @@ def open_shop(state: RunState) -> RunState:
         for _ in range(len(relic_deck)):
             key, relic_deck = draw_relic_key(relic_deck)
             relic = (result.relic_catalog or {}).get(key)
-            if (relic is None or not relic.redraw_when_offered_for_purchase
-                    or state.current_room != RoomKind.SHOP):
+            if relic is None or not relic.redraw_when_offered_for_purchase:
                 break
             # The printed rule discards this physical card before redrawing.
             relic_deck = remove_relic_copy(relic_deck, key)

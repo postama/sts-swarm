@@ -2,8 +2,9 @@
 
 Outside the first Exordium event, the source constructs the shared Merchant
 inside an EventRoom. On floor two it refunds Ssserpent Head and grants the
-spent-event marker instead. The event-room Old Coin shop price is unresolved:
-the mod's Old Coin redraw branch checks for ShopRoom, which this is not.
+spent-event marker instead. The source's Old Coin redraw check only recognizes
+ShopRoom. Its printed board-game rule also applies at this Merchant event, so
+the shared shop setup discards and redraws it here.
 """
 
 from ....definitions import EventDefinition, EventOptionDefinition

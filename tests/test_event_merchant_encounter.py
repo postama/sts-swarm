@@ -1,15 +1,15 @@
 """Merchant Encounter uses the shop system and source first-event exception."""
 
-import pytest
-
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (BoardGameClass, RoomKind, available_event_options,
                            choose_event_option, enter_room, new_run,
-                           purge_at_shop, purchase_shop_potion, start_event)
+                           purge_at_shop, purchase_shop_potion,
+                           purchase_shop_relic, start_event)
 from spire_rl.game.content.board_game.cards import ANGER
 from spire_rl.game.content.board_game.events import EVENTS, MERCHANT_ENCOUNTER
 from spire_rl.game.content.board_game.relics import (DISCARDED_MERCHANT_EVENT,
-                                                       SSSERPENT_HEAD)
+                                                       SSSERPENT_HEAD,
+                                                       ANCHOR)
 
 
 def test_first_exordium_merchant_skips_shop_and_refunds_head_gold():
@@ -43,10 +43,19 @@ def test_later_merchant_opens_stock_purchases_and_purge():
     assert {230, 226} <= {token.kind for token in mechanic_tokens(MERCHANT_ENCOUNTER)}
 
 
-def test_event_room_old_coin_price_remains_explicitly_unmapped():
-    state = new_run((), {}, player_hp=10, floor_number=3,
+def test_merchant_event_discards_old_coin_and_redraws_before_pricing():
+    state = new_run((), {}, player_hp=10, gold=10, floor_number=3,
                     character=BoardGameClass.IRONCLAD,
-                    relic_deck=("BGOld Coin", "BGAnchor", "BGAkabeko"))
+                    relic_deck=("BGOld Coin", "BGAnchor", "BGAkabeko",
+                                "BGBlood Vial"))
     state = start_event(enter_room(state, RoomKind.EVENT), MERCHANT_ENCOUNTER)
-    with pytest.raises(NotImplementedError, match="shop relic has no playable price"):
-        choose_event_option(state, "browse")
+    shop = choose_event_option(state, "browse")
+    assert shop.current_room == RoomKind.EVENT
+    assert tuple(offer.relic_key for offer in shop.shop_relics) == (
+        "BGAnchor", "BGAkabeko", "BGBlood Vial")
+    assert "BGOld Coin" not in shop.relic_deck
+    assert shop.gold == 10
+    assert shop.relics == ()
+    purchased = purchase_shop_relic(shop, 0)
+    assert purchased.relics == (ANCHOR,)
+    assert purchased.gold == 10 - shop.shop_relics[0].price
