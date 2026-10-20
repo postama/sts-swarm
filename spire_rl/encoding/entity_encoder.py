@@ -29,6 +29,7 @@ from spire_rl.game.ascension_start import (AscensionMaxHpLoss,
                                           AscensionStartingCard,
                                           AscensionStartingHpBelowMax)
 from spire_rl.game.ascension_boss import DoubleBossRule
+from spire_rl.game.act_reward_shuffle import ActCardRewardShuffle
 
 Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | OrbDefinition | PowerDefinition | EncounterRewardDefinition
@@ -43,7 +44,7 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | CampfireRecall | SapphireKeyChoice | ActFourGate
           | AscensionStartingCard | AscensionMaxHpLoss
           | AscensionStartingHpBelowMax | AscensionTransitionHeal
-          | DoubleBossRule)
+          | DoubleBossRule | ActCardRewardShuffle)
 
 
 @dataclass(frozen=True)
@@ -1026,6 +1027,16 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
 
 def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     """No display key or entity ID enters the representation."""
+    if isinstance(entity, ActCardRewardShuffle):
+        tokens = [MechanicToken(1), MechanicToken(
+            284, entity_type=13, resource=int(Resource.NORMAL_REWARD_CARDS))]
+        tokens.extend(MechanicToken(
+            285, resource=int(Resource.RUN_REGION),
+            amount=math.log1p(int(region))) for region in entity.destinations)
+        if entity.includes_skipped_cards:
+            tokens.append(MechanicToken(
+                286, resource=int(Resource.NORMAL_REWARD_CARDS)))
+        return tuple(tokens)
     if isinstance(entity, DoubleBossRule):
         tokens = [MechanicToken(1),
                   MechanicToken(280, resource=int(Resource.ASCENSION_LEVEL),
@@ -1688,7 +1699,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(284, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(287, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1739,7 +1750,8 @@ class SemanticEntityEncoder(nn.Module):
                                        ActFourGate, AscensionStartingCard,
                                        AscensionMaxHpLoss,
                                        AscensionStartingHpBelowMax,
-                                       AscensionTransitionHeal, DoubleBossRule))
+                                       AscensionTransitionHeal, DoubleBossRule,
+                                       ActCardRewardShuffle))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")

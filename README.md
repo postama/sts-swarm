@@ -55,7 +55,10 @@ then loses one maximum HP from Ascension 2 and
 inserts the source's Ascender's Bane at the top of the master deck from
 Ascension 5. From Ascension 9 it starts one HP below the adjusted maximum.
 Entering a later Act heals to full below Ascension 6, or heals 4 HP from
-Ascension 6, capped at maximum HP.
+Ascension 6, capped at maximum HP. Entering Acts II and III also reshuffles the
+remaining physical normal card rewards, including skipped cards, using a
+separate deterministic run RNG; the rare reward deck keeps its order. The
+transition rule and its affected deck are exposed to the encoder.
 `offer_neow_starting_card` opens Neow's guaranteed first physical card choice.
 After claiming or skipping it, `offer_neow_blessing` reveals one of the pinned
 source's 20 three-option cards; `choose_neow_blessing` resolves the selected

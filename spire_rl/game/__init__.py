@@ -15,6 +15,7 @@ from .ascension_start import (ASCENDERS_BANE_START, ASCENSION_START_HP_BELOW_MAX
                               AscensionStartingCard, AscensionStartingHpBelowMax,
                               AscensionTransitionHeal)
 from .ascension_boss import ASCENSION_DOUBLE_BOSS, DoubleBossRule
+from .act_reward_shuffle import ACT_CARD_REWARD_SHUFFLE, ActCardRewardShuffle
 from .run import start_second_boss
 from .run import (start_neow_quick_start_relics, next_neow_quick_start_relic,
                   start_neow_quick_start_rare_cards,
@@ -63,6 +64,7 @@ __all__ += ["claim_sapphire_key", "skip_sapphire_key"]
 __all__ += ["ending_map"]
 __all__ += ["ASCENDERS_BANE_START", "AscensionStartingCard"]
 __all__ += ["ASCENSION_DOUBLE_BOSS", "DoubleBossRule", "start_second_boss"]
+__all__ += ["ACT_CARD_REWARD_SHUFFLE", "ActCardRewardShuffle"]
 __all__ += ["ASCENSION_START_MAX_HP_LOSS", "AscensionMaxHpLoss"]
 __all__ += ["ASCENSION_START_HP_BELOW_MAX", "AscensionStartingHpBelowMax"]
 __all__ += ["ASCENSION_TRANSITION_HEAL", "AscensionTransitionHeal"]

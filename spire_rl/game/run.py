@@ -23,6 +23,7 @@ from .colorless_reward_deck import (draw_colorless_offer,
 from .encounter_deck import (shuffled_boss_encounter_deck,
                              shuffled_encounter_decks)
 from .ascension_boss import ASCENSION_DOUBLE_BOSS
+from .act_reward_shuffle import ACT_CARD_REWARD_SHUFFLE
 from .run_map import BURNING_ELITE_EFFECT, EMERALD_KEY_REWARD_EFFECT, RunMap, ending_map
 from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_price
 from .shop_prices import RELIC_PRICES, POTION_PRICES
@@ -92,6 +93,7 @@ class RunState:
     pending_rare_card_options: tuple[str, ...] = ()
     pending_rare_card_preview_keys: tuple[str, ...] = ()
     normal_reward_deck: tuple[str, ...] = ()
+    normal_reward_rng_state: int = 0
     pending_normal_card_packs: int = 0
     pending_normal_card_options: tuple[str, ...] = ()
     pending_normal_card_preview_keys: tuple[str, ...] = ()
@@ -322,9 +324,11 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
     if rare_reward_deck is None:
         rare_reward_deck = (shuffled_rare_reward_deck(character, rare_reward_seed)
                             if character is not None else ())
+    normal_reward_rng = RNG(normal_reward_seed)
     if normal_reward_deck is None:
-        normal_reward_deck = (shuffled_normal_reward_deck(character, normal_reward_seed)
-                              if character is not None else ())
+        normal_reward_deck = (shuffled_normal_reward_deck(
+            character, normal_reward_seed, rng=normal_reward_rng)
+            if character is not None else ())
     if other_normal_reward_decks is None:
         other_normal_reward_decks = {
             color: shuffled_normal_reward_deck(color, normal_reward_seed + int(color))
@@ -386,6 +390,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     character=character,
                     rare_reward_deck=tuple(rare_reward_deck),
                     normal_reward_deck=tuple(normal_reward_deck),
+                    normal_reward_rng_state=normal_reward_rng.state,
                     colorless_reward_deck=tuple(colorless_reward_deck),
                     reward_card_catalog=reward_card_catalog.copy(),
                     monster_rng_state=monster_rng.state,
@@ -2192,6 +2197,12 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
     """Refresh the destination's physical encounter decks and room state."""
     rng = RNG(state.encounter_rng_state)
     monster_rng = RNG(state.monster_rng_state)
+    reward_rng = RNG(state.normal_reward_rng_state)
+    normal_reward_deck = state.normal_reward_deck
+    if region in ACT_CARD_REWARD_SHUFFLE.destinations:
+        cards = list(normal_reward_deck)
+        reward_rng.shuffle(cards)
+        normal_reward_deck = tuple(cards)
     normal, elite = shuffled_encounter_decks(region, state.ascension, rng)
     bosses = shuffled_boss_encounter_deck(region, monster_rng)
     map_ = ending_map(state.ascension) if region == RunRegion.ENDING else None
@@ -2204,6 +2215,8 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
                    map_position=map_.start if map_ else None,
                    normal_encounter_deck=normal, elite_encounter_deck=elite,
                    boss_encounter_deck=bosses,
+                   normal_reward_deck=normal_reward_deck,
+                   normal_reward_rng_state=reward_rng.state,
                    bosses_defeated_in_region=0,
                    pending_second_boss=False,
                    first_boss_encounter_key=None,

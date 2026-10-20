@@ -90,7 +90,8 @@ def golden_ticket_key(character: BoardGameClass) -> str:
 
 
 def shuffled_normal_reward_deck(character: BoardGameClass, seed: int, *,
-                                claw_pack_count: int = 0) -> tuple[str, ...]:
+                                claw_pack_count: int = 0,
+                                rng: RNG | None = None) -> tuple[str, ...]:
     if not isinstance(character, BoardGameClass):
         raise ValueError("normal reward deck needs a board-game character")
     if type(claw_pack_count) is not int or claw_pack_count not in (0, 2, 3, 4, 5, 6, 7, 8):
@@ -103,7 +104,7 @@ def shuffled_normal_reward_deck(character: BoardGameClass, seed: int, *,
     cards.extend(UNCOMMON_CARDS[character])
     if character == BoardGameClass.DEFECT:
         cards.extend(["BGClaw2"] * claw_pack_count)
-    RNG(seed).shuffle(cards)
+    (rng if rng is not None else RNG(seed)).shuffle(cards)
     return tuple(cards)
 
 
