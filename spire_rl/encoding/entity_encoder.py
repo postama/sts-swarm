@@ -127,6 +127,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.OWNED_RELICS)
                                    if effect.type in (EffectType.GAIN_RANDOM_RELIC_REWARDS,
                                                       EffectType.GAIN_RANDOM_RELIC,
+                                                      EffectType.GAIN_RANDOM_BOSS_RELIC,
                                                       EffectType.GAIN_SPECIFIC_RELIC,
                                                       EffectType.PAY_RELIC,
                                                       EffectType.PAY_REVEALED_RELIC,
@@ -742,6 +743,10 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
                        EffectType.GAIN_RANDOM_RELIC_REWARDS):
         tokens.append(MechanicToken(273, target=int(effect.target),
                                     resource=int(Resource.RELIC_REWARD_DECK),
+                                    amount=math.log1p(effect.amount)))
+    if effect.type == EffectType.GAIN_RANDOM_BOSS_RELIC:
+        tokens.append(MechanicToken(273, target=int(effect.target),
+                                    resource=int(Resource.BOSS_RELIC_REWARD_DECK),
                                     amount=math.log1p(effect.amount)))
     if effect.type == EffectType.GAIN_RANDOM_COLORLESS_CARDS:
         tokens.append(MechanicToken(5, effect_type=int(effect.type),

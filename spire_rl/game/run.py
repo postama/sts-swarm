@@ -638,6 +638,11 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
             raise ValueError("resolve pending relic before drawing another")
         key, deck = draw_relic_key(state.relic_deck)
         return replace(state, relic_deck=deck, pending_event_relic_key=key)
+    if effect.type == EffectType.GAIN_RANDOM_BOSS_RELIC:
+        if state.pending_event_relic_key is not None or state.pending_relic_rewards:
+            raise ValueError("resolve pending relic before drawing another")
+        key, deck = draw_boss_relic_key(state.boss_relic_deck)
+        return replace(state, boss_relic_deck=deck, pending_event_relic_key=key)
     if effect.type == EffectType.GAIN_SPECIFIC_RELIC:
         assert effect.relic is not None
         return equip_relic(state, effect.relic)

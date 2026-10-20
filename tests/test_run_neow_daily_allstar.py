@@ -10,7 +10,7 @@ from spire_rl.game import (DailyModifier, Effect, EffectType, Resource, RoomKind
                            finish_neow_daily_blessing, new_run,
                            start_neow_daily_blessing)
 from spire_rl.game.neow import NEOW_DAILY_ALLSTAR
-from spire_rl.game.content.board_game.relics import ANCHOR
+from spire_rl.game.content.board_game.relics import COFFEE_DRIPPER
 from spire_rl.game import claim_event_relic
 
 
@@ -45,18 +45,18 @@ def test_allstar_has_reveal_mechanic_without_master_deck_gain():
         Effect(EffectType.REVEAL_RANDOM_COLORLESS_CARDS, 0, Target.SELF)
 
 
-def test_allstar_and_heirloom_preserve_source_reward_order():
+def test_allstar_and_heirloom_preserve_reward_order():
     state = new_run((), {}, player_hp=10, run_mode=RunMode.DAILY,
                     daily_modifiers=frozenset({DailyModifier.HEIRLOOM,
                                                DailyModifier.ALLSTAR}),
-                    relic_deck=(ANCHOR.key,),
-                    relic_catalog={ANCHOR.key: ANCHOR},
+                    boss_relic_deck=(COFFEE_DRIPPER.key,),
+                    relic_catalog={COFFEE_DRIPPER.key: COFFEE_DRIPPER},
                     colorless_reward_deck=("BGBlind",))
     offered = start_neow_daily_blessing(state)
-    assert offered.pending_event_relic_key == ANCHOR.key
+    assert offered.pending_event_relic_key == COFFEE_DRIPPER.key
     assert offered.neow_daily_preview_cards == ("BGBlind",) * 5
     with pytest.raises(ValueError, match="resolve daily Neow rewards"):
         finish_neow_daily_blessing(offered)
     finished = finish_neow_daily_blessing(claim_event_relic(offered))
-    assert finished.relics == (ANCHOR,)
+    assert finished.relics == (COFFEE_DRIPPER,)
     assert finished.neow_daily_preview_cards == ()

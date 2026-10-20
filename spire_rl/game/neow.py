@@ -71,9 +71,11 @@ class NeowDailyBlessing:
 
 
 NEOW_DAILY_BLESSING = NeowDailyBlessing()
+# Board-game rulebook v2.30 page 21: Heirloom starts with a random Boss relic.
+# BGNeowEvent.dailyBlessing draws a non-boss relic instead.
 NEOW_DAILY_HEIRLOOM = NeowDailyBlessing(
     modifiers=frozenset({DailyModifier.HEIRLOOM}),
-    effects=(_effect(EffectType.GAIN_RANDOM_RELIC, 1),))
+    effects=(_effect(EffectType.GAIN_RANDOM_BOSS_RELIC, 1),))
 NEOW_DAILY_ALLSTAR = NeowDailyBlessing(
     modifiers=frozenset({DailyModifier.ALLSTAR}),
     effects=(_effect(EffectType.REVEAL_RANDOM_COLORLESS_CARDS, 5),))

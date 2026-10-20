@@ -210,6 +210,7 @@ class EffectType(IntEnum):
     GAIN_ACT_KEY = 196
     REVEAL_DUPLICATE_RANDOM_CARD = 197
     GAIN_DUPLICATE_RANDOM_CARD = 198
+    GAIN_RANDOM_BOSS_RELIC = 199
 
 
 class Target(IntEnum):
@@ -663,6 +664,9 @@ class Effect:
         if (self.type == EffectType.GAIN_RANDOM_RELIC
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("random relic gain requires one self-targeted relic")
+        if (self.type == EffectType.GAIN_RANDOM_BOSS_RELIC
+                and (self.amount != 1 or self.target != Target.SELF)):
+            raise ValueError("random Boss relic gain requires one self-targeted relic")
         if (self.type == EffectType.PAY_REVEALED_RELIC
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("revealed relic payment requires one self-targeted relic")

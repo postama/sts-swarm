@@ -11,7 +11,7 @@ from spire_rl.game import (BoardGameClass, CardRarity, DailyModifier, Effect,
                            finish_neow_daily_blessing, new_run,
                            start_neow_daily_blessing)
 from spire_rl.game.content.board_game.cards import CLEAVE
-from spire_rl.game.content.board_game.relics import ANCHOR
+from spire_rl.game.content.board_game.relics import COFFEE_DRIPPER
 from spire_rl.game.neow import NEOW_DAILY_SPECIALIZED_WITH_SEALED
 
 
@@ -63,20 +63,20 @@ def test_daily_reward_order_with_allstar_and_heirloom():
                                                DailyModifier.ALLSTAR,
                                                DailyModifier.SPECIALIZED,
                                                DailyModifier.SEALED_DECK}),
-                    relic_deck=(ANCHOR.key,),
-                    relic_catalog={ANCHOR.key: ANCHOR},
+                    boss_relic_deck=(COFFEE_DRIPPER.key,),
+                    relic_catalog={COFFEE_DRIPPER.key: COFFEE_DRIPPER},
                     colorless_reward_deck=("BGBlind",))
     offered = start_neow_daily_blessing(
         state, specialized_card_key=CLEAVE.key,
         sealed_rarity_rolls=(CardRarity.COMMON,) * 100)
-    assert offered.pending_event_relic_key == ANCHOR.key
+    assert offered.pending_event_relic_key == COFFEE_DRIPPER.key
     assert offered.neow_daily_preview_cards == ("BGBlind",) * 5
     assert offered.deck == (CLEAVE.key,) * 5
     assert len(offered.neow_daily_sealed_options) == 30
     claimed = claim_event_relic(offered)
     chosen = choose_neow_daily_sealed_cards(claimed, tuple(range(10)))
     done = finish_neow_daily_blessing(chosen)
-    assert done.relics == (ANCHOR,)
+    assert done.relics == (COFFEE_DRIPPER,)
     assert done.neow_daily_preview_cards == ()
     assert done.neow_daily_blessing_resolved
 

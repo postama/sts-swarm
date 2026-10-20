@@ -29,11 +29,11 @@ def test_consumed_boss_relic_does_not_return_to_the_physical_deck():
     assert state.boss_relic_deck == (one_shot.key, other.key)
 
 
-def test_random_relic_gain_exposes_physical_deck_and_owned_relics():
+def test_heirloom_boss_relic_gain_exposes_physical_deck_and_owned_relics():
     tokens = mechanic_tokens(NEOW_DAILY_HEIRLOOM)
     assert any(token.kind == 273
-               and token.resource == Resource.RELIC_REWARD_DECK
+               and token.resource == Resource.BOSS_RELIC_REWARD_DECK
                for token in tokens)
-    assert any(token.effect_type == EffectType.GAIN_RANDOM_RELIC
+    assert any(token.effect_type == EffectType.GAIN_RANDOM_BOSS_RELIC
                and token.resource == Resource.OWNED_RELICS
                for token in tokens)
