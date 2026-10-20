@@ -10,7 +10,7 @@ from .definitions import (ActKey, BoardGameClass, CardDefinition, CardKind, Card
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
 from .engine import new_game
 from .potion_deck import draw_potion_key, potion_from_draw_key, shuffled_potion_deck
-from .relic_deck import draw_relic_key, shuffled_relic_deck
+from .relic_deck import draw_relic_key, remove_relic_copy, shuffled_relic_deck
 from .boss_relic_deck import draw_boss_relic_key, shuffled_boss_relic_deck
 from .rare_reward_deck import (draw_rare_offer, remove_rare_reward_copy,
                                shuffled_rare_reward_deck)
@@ -767,13 +767,12 @@ def open_shop(state: RunState) -> RunState:
     for slot in range(3):
         for _ in range(len(relic_deck)):
             key, relic_deck = draw_relic_key(relic_deck)
-            if key != "BGOld Coin" or state.current_room != RoomKind.SHOP:
+            relic = (result.relic_catalog or {}).get(key)
+            if (relic is None or not relic.redraw_when_offered_for_purchase
+                    or state.current_room != RoomKind.SHOP):
                 break
-            # AbstractBGRelic.returnRandomRelicEnd discards Old Coin in a
-            # ShopRoom, obtains its marker, then draws the next physical copy.
-            from .content.board_game.relics import DISCARDED_OLD_COIN
-            if not any(relic.key == DISCARDED_OLD_COIN.key for relic in result.relics):
-                result = equip_relic(result, DISCARDED_OLD_COIN)
+            # The printed rule discards this physical card before redrawing.
+            relic_deck = remove_relic_copy(relic_deck, key)
         else:
             raise ValueError("shop relic deck contains no purchasable relic")
         if key not in RELIC_PRICES or result.relic_catalog is None or key not in result.relic_catalog:
@@ -2069,13 +2068,11 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
     # The pinned mod rotates draws and notes that obtained physical relics
     # should be removed from these decks.
     if relic.key in result.relic_deck:
-        index = result.relic_deck.index(relic.key)
-        result = replace(result, relic_deck=(result.relic_deck[:index]
-                                             + result.relic_deck[index + 1:]))
+        result = replace(result, relic_deck=remove_relic_copy(
+            result.relic_deck, relic.key))
     if relic.key in result.boss_relic_deck:
-        index = result.boss_relic_deck.index(relic.key)
-        result = replace(result, boss_relic_deck=(result.boss_relic_deck[:index]
-                                                  + result.boss_relic_deck[index + 1:]))
+        result = replace(result, boss_relic_deck=remove_relic_copy(
+            result.boss_relic_deck, relic.key))
     if relic.consumed_on_equip:
         result = replace(result, relics=result.relics[:-1],
                          relic_charges=result.relic_charges[:-1])

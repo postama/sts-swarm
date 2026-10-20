@@ -5,6 +5,7 @@ from collections import Counter
 import pytest
 
 from spire_rl.game.relic_deck import (BOARD_GAME_RELIC_DECK, draw_relic_key,
+                                      remove_relic_copy,
                                       shuffled_relic_deck)
 from spire_rl.game.run import new_run
 
@@ -32,6 +33,14 @@ def test_draw_recycles_relic_to_bottom_even_after_full_cycle():
 def test_empty_deck_rejected():
     with pytest.raises(ValueError, match="empty"):
         draw_relic_key(())
+
+
+def test_discard_removes_one_physical_copy_after_a_draw():
+    drawn, rotated = draw_relic_key(("BGOld Coin", "BGAnchor"))
+    assert drawn == "BGOld Coin"
+    assert remove_relic_copy(rotated, drawn) == ("BGAnchor",)
+    with pytest.raises(ValueError, match="not in"):
+        remove_relic_copy(("BGAnchor",), drawn)
 
 
 def test_run_keeps_independently_seeded_physical_relic_deck():

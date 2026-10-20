@@ -9,7 +9,7 @@ from spire_rl.game import (BuyPurchaseOffer, ChooseCourierDeck,
                            Target, UseRelic, begin_combat, finish_combat,
                            legal_actions, new_run, step)
 from spire_rl.game.content.board_game.potions import WEAK_POTION
-from spire_rl.game.content.board_game.relics import (ANCHOR, DISCARDED_OLD_COIN,
+from spire_rl.game.content.board_game.relics import (ANCHOR,
                                                       LOADED_DIE, SOZU,
                                                       TOOLBOX)
 
@@ -48,19 +48,19 @@ def test_potion_offer_buy_and_discard_use_physical_deck_and_gold():
 def test_old_coin_draw_grants_marker_redraws_then_purchase_persists():
     run, combat = _combat(relic_deck=("BGOld Coin", ANCHOR.key))
     offered = step(step(combat, UseRelic(0)), ChooseCourierDeck("relic"))
-    assert offered.relic_deck == ("BGOld Coin", ANCHOR.key)
-    assert offered.relics == (SOURCE, DISCARDED_OLD_COIN)
+    assert offered.relic_deck == (ANCHOR.key,)
+    assert offered.relics == (SOURCE,)
     assert offered.pending_purchase_offer.key == ANCHOR.key
     assert offered.pending_purchase_offer.price == 6
     bought = step(offered, BuyPurchaseOffer())
     assert bought.player_gold == 2
-    assert bought.relics == (SOURCE, DISCARDED_OLD_COIN, ANCHOR)
-    assert bought.relic_deck == ("BGOld Coin",)
+    assert bought.relics == (SOURCE, ANCHOR)
+    assert bought.relic_deck == ()
     bought.enemy_hp = 0
     finished = finish_combat(run, bought)
-    assert finished.relics == (SOURCE, DISCARDED_OLD_COIN, ANCHOR)
+    assert finished.relics == (SOURCE, ANCHOR)
     assert finished.gold == 2
-    assert finished.relic_deck == ("BGOld Coin",)
+    assert finished.relic_deck == ()
 
 
 def test_purchase_choice_respects_sozu_insufficient_gold_and_full_inventory():

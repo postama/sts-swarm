@@ -1,8 +1,7 @@
-"""Spent Old Coin marker; source: relics/BGDiscardedOldCoin.java.
+"""Source UI marker; source: relics/BGDiscardedOldCoin.java.
 
-The Courier grants this marker when it draws Old Coin, then offers a second
-relic. The marker has no trigger, cannot spawn in the reward deck, and cannot
-be paid to an event.
+The mod grants this marker after a Merchant or Courier redraw. The printed
+board-game rule simply discards Old Coin, so playable flows do not grant it.
 """
 
 from ....definitions import RelicDefinition

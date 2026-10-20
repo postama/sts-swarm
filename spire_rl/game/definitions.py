@@ -319,6 +319,7 @@ class Trigger(IntEnum):
     ENEMY_ATTACK_HP_LOST = 63
     ENEMY_BLOCK_BROKEN = 64
     TURN_START_AFTER_INTENT = 65
+    RELIC_OFFER_FOR_PURCHASE = 66
 
 
 class Resource(IntEnum):
@@ -1622,6 +1623,7 @@ class RelicDefinition:
     prevents_campfire_rest: bool = False
     prevents_campfire_smith: bool = False
     consumed_on_equip: bool = False
+    redraw_when_offered_for_purchase: bool = False
     initial_charges: int | None = None
     upgrade_obtained_kinds: tuple[CardKind, ...] = ()
     free_upgrade_in_late_elite: bool = False

@@ -3286,7 +3286,7 @@ def step(state: GameState, action: Action) -> GameState:
         result.pending_potions.pop(action.pending_index)
     elif isinstance(action, ChooseCourierDeck):
         from .potion_deck import draw_potion_key, potion_from_draw_key
-        from .relic_deck import draw_relic_key
+        from .relic_deck import draw_relic_key, remove_relic_copy
         from .shop_prices import POTION_PRICES, RELIC_PRICES
         result.pending_courier_deck_choice = False
         if action.kind == "potion":
@@ -3296,12 +3296,8 @@ def step(state: GameState, action: Action) -> GameState:
                                                           POTION_PRICES[potion.key])
         else:
             key, result.relic_deck = draw_relic_key(result.relic_deck)
-            if key == "BGOld Coin":
-                from .content.board_game.relics import DISCARDED_OLD_COIN
-                result.relics += (DISCARDED_OLD_COIN,)
-                result.relic_uses.append(0)
-                result.relic_uses_this_turn.append(0)
-                result.purchased_relics += (DISCARDED_OLD_COIN,)
+            if result.relic_catalog[key].redraw_when_offered_for_purchase:
+                result.relic_deck = remove_relic_copy(result.relic_deck, key)
                 key, result.relic_deck = draw_relic_key(result.relic_deck)
             if key not in RELIC_PRICES:
                 raise NotImplementedError(f"relic has no Courier price: {key}")
@@ -3321,9 +3317,9 @@ def step(state: GameState, action: Action) -> GameState:
         else:
             relic = result.relic_catalog[offer.key]
             if relic.key in result.relic_deck:
-                index = result.relic_deck.index(relic.key)
-                result.relic_deck = (result.relic_deck[:index]
-                                     + result.relic_deck[index + 1:])
+                from .relic_deck import remove_relic_copy
+                result.relic_deck = remove_relic_copy(result.relic_deck,
+                                                       relic.key)
             result.relics += (relic,)
             result.relic_uses.append(0)
             result.relic_uses_this_turn.append(0)

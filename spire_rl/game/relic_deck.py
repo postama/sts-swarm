@@ -36,3 +36,12 @@ def draw_relic_key(deck: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
     if not deck:
         raise ValueError("relic deck is empty")
     return deck[0], deck[1:] + deck[:1]
+
+
+def remove_relic_copy(deck: tuple[str, ...], key: str) -> tuple[str, ...]:
+    """Discard one physical relic after acquisition or a printed redraw."""
+    try:
+        index = deck.index(key)
+    except ValueError as error:
+        raise ValueError("relic is not in the reward deck") from error
+    return deck[:index] + deck[index + 1:]

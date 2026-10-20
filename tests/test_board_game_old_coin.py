@@ -1,6 +1,7 @@
 """Printed Old Coin grants ten Gold, then leaves the owned relics."""
 
 import pytest
+from dataclasses import replace
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, EnemyDefinition, Resource, Trigger,
@@ -33,3 +34,7 @@ def test_old_coin_model_input_includes_acquisition_and_payment_rules():
                for token in tokens)
     assert any(token.kind == 152 and token.trigger == Trigger.EQUIP
                and token.resource == Resource.OWNED_RELICS for token in tokens)
+    assert any(token.kind == 274
+               and token.trigger == Trigger.RELIC_OFFER_FOR_PURCHASE
+               and token.resource == Resource.RELIC_REWARD_DECK for token in tokens)
+    assert mechanic_tokens(replace(OLD_COIN, key="renamed coin")) == tokens
