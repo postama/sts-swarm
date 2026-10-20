@@ -47,6 +47,7 @@ from .neow import (NEOW_QUICK_START_DIE_FACES, NEOW_QUICK_START_OPENINGS,
                    NEOW_QUICK_START_TRANSFORM,
                    NEOW_DAILY_HEIRLOOM,
                    NEOW_DAILY_ALLSTAR,
+                   NEOW_DAILY_SHINY,
                    NEOW_DAILY_SPECIALIZED,
                    NEOW_DAILY_SPECIALIZED_WITH_SEALED,
                    NEOW_DAILY_SEALED_DECK,
@@ -1642,6 +1643,7 @@ def start_neow_daily_blessing(state: RunState, *,
         raise ValueError("resolve existing rewards before daily Neow")
     unsupported = state.daily_modifiers - {DailyModifier.HEIRLOOM,
                                            DailyModifier.ALLSTAR,
+                                           DailyModifier.SHINY,
                                            DailyModifier.SPECIALIZED,
                                            DailyModifier.SEALED_DECK}
     if unsupported:
@@ -1660,6 +1662,9 @@ def start_neow_daily_blessing(state: RunState, *,
             result = _resolve_run_effect(result, effect)
     if DailyModifier.ALLSTAR in state.daily_modifiers:
         for effect in NEOW_DAILY_ALLSTAR.effects:
+            result = _resolve_run_effect(result, effect)
+    if DailyModifier.SHINY in state.daily_modifiers:
+        for effect in NEOW_DAILY_SHINY.effects:
             result = _resolve_run_effect(result, effect)
     if DailyModifier.SPECIALIZED in state.daily_modifiers:
         specialized = (NEOW_DAILY_SPECIALIZED_WITH_SEALED

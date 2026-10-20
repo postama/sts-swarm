@@ -104,11 +104,12 @@ selected Act with its encounter decks; Act IV also grants all three typed Act
 keys and enters its Rest room. The quick-start sequence is playable end to end.
 Exact Java RNG streams and presentation transitions remain outside this slice.
 `start_neow_daily_blessing` handles daily Neow entry with no modifiers,
-Heirloom, Allstar, Specialized, or Sealed Deck. Heirloom draws from the physical
+Heirloom, Allstar, Shiny, Specialized, or Sealed Deck. Heirloom draws from the physical
 Boss relic deck, following the board-game Daily Climb rule; the pinned mod
 instead draws a non-boss relic. Allstar gains five cards from the physical
 colorless deck, following the board-game rule; the pinned mod only displays
-them in this event branch. Specialized displays five copies
+them in this event branch. Shiny gains five cards from the physical rare
+reward deck. Specialized displays five copies
 of a supplied random-card outcome without acquiring them. With Sealed Deck,
 Specialized instead acquires five copies of that card before the Sealed offer.
 The random-card distribution is unresolved. Sealed Deck consumes explicit rarity outcomes to
