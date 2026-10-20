@@ -1537,6 +1537,14 @@ def claim_boss_card_choice(state: RunState, option_index: int) -> RunState:
                    pending_boss_card_options=(), pending_boss_card_preview_keys=())
 
 
+def skip_boss_card_choice(state: RunState) -> RunState:
+    """Decline the boss rare card reward without removing any deck copies."""
+    if not state.pending_boss_card_options:
+        raise ValueError("no boss card choice to skip")
+    return replace(state, pending_boss_card_options=(),
+                   pending_boss_card_preview_keys=())
+
+
 def claim_rare_card_choice(state: RunState, option_index: int) -> RunState:
     """Claim one rare preview and remove its physical copy from the deck."""
     if not 0 <= option_index < len(state.pending_rare_card_options):

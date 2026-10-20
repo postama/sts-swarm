@@ -8,7 +8,8 @@ from spire_rl.game import (EnemyDefinition, RoomKind, RunRegion, advance_region,
                            begin_combat, claim_boss_card_choice, claim_boss_relic_choice,
                            claim_rare_card_choice,
                            claim_relic_reward, enter_room,
-                           finish_combat, new_run, skip_boss_relic_choice)
+                           finish_combat, new_run, skip_boss_card_choice,
+                           skip_boss_relic_choice)
 from spire_rl.game.content.board_game.relics import (COFFEE_DRIPPER, EMPTY_CAGE,
                                                       ENCHIRIDION, CALLING_BELL,
                                                       ANCHOR, BLOOD_VIAL,
@@ -103,6 +104,22 @@ def test_boss_rare_card_and_relic_can_be_claimed_in_either_order():
         assert claimed.pending_boss_card_options == ()
         assert claimed.rare_reward_deck == (
             "BGExhume", "BGImpervious", "BGOffering")
+
+
+def test_boss_rare_card_can_be_skipped_without_losing_relic_choice():
+    reward = _finished_boss(rare_reward_deck=(
+        "BGFeed", "BGImpervious", "BGOffering", "BGExhume"))
+    skipped = skip_boss_card_choice(reward)
+    assert skipped.deck == ()
+    assert skipped.pending_boss_card_options == ()
+    assert skipped.pending_boss_card_preview_keys == ()
+    assert skipped.rare_reward_deck == reward.rare_reward_deck
+    assert skipped.pending_boss_relic_options == reward.pending_boss_relic_options
+    claimed_relic = claim_boss_relic_choice(skipped, 0)
+    assert claimed_relic.relics == (WHITE_BEAST,)
+    assert advance_region(claimed_relic, RunRegion.CITY).region == RunRegion.CITY
+    with pytest.raises(ValueError, match="no boss card choice"):
+        skip_boss_card_choice(skipped)
 
 
 def test_enchiridion_choice_and_boss_card_choice_remain_independent():

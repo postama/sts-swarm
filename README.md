@@ -70,7 +70,8 @@ or two for Acts III and IV. Each round previews three boss relics and permits
 one claim or a skip; the definition exposes its deck and quantities to the
 encoder. Ordinary boss relic rewards also allow `skip_boss_relic_choice`;
 their revealed relics remain at the bottom of the physical deck, and the
-separate rare card reward remains available.
+separate rare card reward remains available. The rare card reward can likewise
+be declined with `skip_boss_card_choice` without consuming a card copy.
 `resolve_neow_quick_start_transform` handles the optional intervening
 transform; the source's picker permits purgeable Curses
 here, while ordinary transforms exclude them. `start_neow_quick_start_die`
