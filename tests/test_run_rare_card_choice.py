@@ -6,7 +6,7 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (Effect, EffectType, EnemyDefinition,
                            RelicDefinition, Resource, Target, Trigger,
                            TriggeredEffect, begin_combat, claim_rare_card_choice,
-                           equip_relic, new_run)
+                           equip_relic, new_run, skip_rare_card_choice)
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.relics import MOLTEN_EGG
 
@@ -35,6 +35,21 @@ def test_rare_offer_draws_five_then_claims_one_physical_card():
     assert claimed.rare_reward_deck == ("BGExhume", "BGFeed", "BGImpervious",
                                         "BGBarricade", "BGJuggernaut")
     assert run.deck == ()
+
+
+def test_relic_rare_offer_can_be_skipped_without_consuming_cards_or_egg():
+    run = new_run((), {}, player_hp=10, relics=(MOLTEN_EGG,),
+                  rare_reward_deck=("BGFeed", "BGImpervious"))
+    offered = equip_relic(run, RARE_OFFER)
+    skipped = skip_rare_card_choice(offered)
+    assert skipped.deck == ()
+    assert skipped.pending_rare_card_options == ()
+    assert skipped.pending_rare_card_preview_keys == ()
+    assert skipped.rare_reward_deck == offered.rare_reward_deck
+    assert skipped.relic_charges == offered.relic_charges
+    assert begin_combat(skipped, EnemyDefinition("dummy", 5, 0))
+    with pytest.raises(ValueError, match="no rare card choice"):
+        skip_rare_card_choice(skipped)
 
 
 def test_corpse_explosion_can_be_claimed_from_rare_offer():

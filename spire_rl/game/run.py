@@ -1330,8 +1330,7 @@ def skip_neow_quick_start_rare_card_choice(state: RunState) -> RunState:
     """Close the source card reward screen without taking a rare card."""
     if not state.neow_quick_start_rare_started or not state.pending_rare_card_options:
         raise ValueError("no Neow quick-start rare choice to skip")
-    return replace(state, pending_rare_card_options=(),
-                   pending_rare_card_preview_keys=())
+    return skip_rare_card_choice(state)
 
 
 def start_neow_quick_start_boss_relics(state: RunState,
@@ -1557,6 +1556,14 @@ def claim_rare_card_choice(state: RunState, option_index: int) -> RunState:
     return replace(result,
                    rare_reward_deck=remove_rare_reward_copy(result.rare_reward_deck, key),
                    pending_rare_card_options=(), pending_rare_card_preview_keys=())
+
+
+def skip_rare_card_choice(state: RunState) -> RunState:
+    """Decline a revealed rare card reward, leaving physical copies in deck."""
+    if not state.pending_rare_card_options:
+        raise ValueError("no rare card choice to skip")
+    return replace(state, pending_rare_card_options=(),
+                   pending_rare_card_preview_keys=())
 
 
 def open_normal_card_pack(state: RunState) -> RunState:
