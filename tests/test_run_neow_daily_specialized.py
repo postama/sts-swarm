@@ -12,6 +12,9 @@ from spire_rl.game import (DailyModifier, Effect, EffectType, Resource, RoomKind
 from spire_rl.game.content.board_game.cards import CLEAVE
 from spire_rl.game.neow import NEOW_DAILY_SPECIALIZED
 
+COLORLESS_FIVE = ("BGBlind", "BGFinesse", "BGTrip", "BGGood Instincts",
+                  "BGFlash of Steel")
+
 
 def test_specialized_displays_five_copies_without_acquiring_or_drawing_deck():
     state = new_run((), {}, player_hp=10, run_mode=RunMode.DAILY,
@@ -29,15 +32,14 @@ def test_specialized_displays_five_copies_without_acquiring_or_drawing_deck():
     assert finished.neow_daily_blessing_resolved
 
 
-def test_specialized_appends_after_allstar_confirmation_cards():
+def test_specialized_preview_follows_allstar_card_gain():
     state = new_run((), {}, player_hp=10, run_mode=RunMode.DAILY,
                     daily_modifiers=frozenset({DailyModifier.ALLSTAR,
                                                DailyModifier.SPECIALIZED}),
-                    colorless_reward_deck=("BGBlind",))
+                    colorless_reward_deck=COLORLESS_FIVE)
     shown = start_neow_daily_blessing(state, specialized_card_key=CLEAVE.key)
-    assert shown.neow_daily_preview_cards == (("BGBlind",) * 5
-                                               + (CLEAVE.key,) * 5)
-    assert shown.deck == ()
+    assert shown.neow_daily_preview_cards == (CLEAVE.key,) * 5
+    assert shown.deck == COLORLESS_FIVE
 
 
 def test_specialized_requires_explicit_supported_chance_outcome():

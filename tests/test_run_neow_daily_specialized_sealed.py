@@ -14,6 +14,9 @@ from spire_rl.game.content.board_game.cards import CLEAVE
 from spire_rl.game.content.board_game.relics import COFFEE_DRIPPER
 from spire_rl.game.neow import NEOW_DAILY_SPECIALIZED_WITH_SEALED
 
+COLORLESS_FIVE = ("BGBlind", "BGFinesse", "BGTrip", "BGGood Instincts",
+                  "BGFlash of Steel")
+
 
 def _combined_run():
     return new_run((), {}, player_hp=10, character=BoardGameClass.IRONCLAD,
@@ -65,13 +68,13 @@ def test_daily_reward_order_with_allstar_and_heirloom():
                                                DailyModifier.SEALED_DECK}),
                     boss_relic_deck=(COFFEE_DRIPPER.key,),
                     relic_catalog={COFFEE_DRIPPER.key: COFFEE_DRIPPER},
-                    colorless_reward_deck=("BGBlind",))
+                    colorless_reward_deck=COLORLESS_FIVE)
     offered = start_neow_daily_blessing(
         state, specialized_card_key=CLEAVE.key,
         sealed_rarity_rolls=(CardRarity.COMMON,) * 100)
     assert offered.pending_event_relic_key == COFFEE_DRIPPER.key
-    assert offered.neow_daily_preview_cards == ("BGBlind",) * 5
-    assert offered.deck == (CLEAVE.key,) * 5
+    assert offered.neow_daily_preview_cards == ()
+    assert offered.deck == COLORLESS_FIVE + (CLEAVE.key,) * 5
     assert len(offered.neow_daily_sealed_options) == 30
     claimed = claim_event_relic(offered)
     chosen = choose_neow_daily_sealed_cards(claimed, tuple(range(10)))
