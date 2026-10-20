@@ -40,8 +40,10 @@ Event/Elite, and Boss route; the third room is an Elite from Ascension 11.
 The Boss room resolves the pinned Heart encounter with its Ascension variant.
 Other Acts now keep shuffled boss encounter lists and draw the corresponding
 Ascension-aware group when a Boss room is resolved. The mod's Ascension 13
-second-boss transition is not yet routed automatically, and Python boss-list
-shuffle order does not match Java's exact seed permutation.
+second Act III boss follows the first victory through `start_second_boss`;
+the run cannot leave Act III until the different second boss is defeated. The
+typed rule exposes its threshold, Act, count, and distinctness to the encoder.
+Python boss-list shuffle order does not match Java's exact seed permutation.
 
 `spire_rl.game.run` handles a limited set of run transitions: acquiring cards
 and potions, removing cards from the master deck, equipping relics, advancing

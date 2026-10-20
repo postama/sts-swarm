@@ -22,6 +22,7 @@ from .colorless_reward_deck import (draw_colorless_offer,
                                     shuffled_colorless_reward_deck)
 from .encounter_deck import (shuffled_boss_encounter_deck,
                              shuffled_encounter_decks)
+from .ascension_boss import ASCENSION_DOUBLE_BOSS
 from .run_map import BURNING_ELITE_EFFECT, EMERALD_KEY_REWARD_EFFECT, RunMap, ending_map
 from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_price
 from .shop_prices import RELIC_PRICES, POTION_PRICES
@@ -124,6 +125,10 @@ class RunState:
     normal_encounter_deck: tuple[str, ...] = ()
     elite_encounter_deck: tuple[str, ...] = ()
     boss_encounter_deck: tuple[str, ...] = ()
+    bosses_defeated_in_region: int = 0
+    pending_second_boss: bool = False
+    first_boss_encounter_key: str | None = None
+    second_boss_encounter_key: str | None = None
     encounter_catalog: dict[str, EncounterDefinition] | None = None
     encounter_rng_state: int = 0
     floor_number: int = 1
@@ -2136,6 +2141,11 @@ def _payable_relic_count(state: RunState) -> int:
 
 
 def advance_region(state: RunState, region: RunRegion) -> RunState:
+    if (state.region == ASCENSION_DOUBLE_BOSS.region
+            and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
+            and 0 < state.bosses_defeated_in_region
+            < ASCENSION_DOUBLE_BOSS.bosses_required):
+        raise ValueError("defeat the second Act III boss before advancing")
     if (state.run_mode == RunMode.DAILY
             and not state.neow_daily_blessing_resolved):
         raise ValueError("resolve daily Neow before advancing")
@@ -2194,6 +2204,10 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
                    map_position=map_.start if map_ else None,
                    normal_encounter_deck=normal, elite_encounter_deck=elite,
                    boss_encounter_deck=bosses,
+                   bosses_defeated_in_region=0,
+                   pending_second_boss=False,
+                   first_boss_encounter_key=None,
+                   second_boss_encounter_key=None,
                    monster_rng_state=monster_rng.state,
                    encounter_rng_state=rng.state)
     return _resolve_run_effect(result, _ascension_transition_heal_effect(state.ascension))
@@ -2202,6 +2216,8 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
 def draw_next_encounter(state: RunState, kind: RoomKind) -> tuple[RunState, EncounterDefinition]:
     """Resolve a room's encounter, consuming its normal, elite, or boss list."""
     if kind == RoomKind.BOSS:
+        if state.pending_second_boss:
+            raise ValueError("start the second Act III boss through its transition")
         if not state.boss_encounter_deck:
             raise ValueError("boss encounter deck is empty")
         key = state.boss_encounter_deck[0]
@@ -2221,6 +2237,29 @@ def draw_next_encounter(state: RunState, kind: RoomKind) -> tuple[RunState, Enco
     encounter = catalog[deck[0]]
     field = "normal_encounter_deck" if kind == RoomKind.COMBAT else "elite_encounter_deck"
     return replace(state, **{field: deck[1:]}), encounter
+
+
+def start_second_boss(state: RunState) -> tuple[RunState, EncounterDefinition]:
+    """Draw the different Act III boss required by Ascension 13."""
+    if not state.pending_second_boss:
+        raise ValueError("no second Act III boss is pending")
+    if (state.pending_potions or state.pending_potion_rewards
+            or state.pending_relic_rewards or state.pending_boss_relic_options
+            or state.pending_boss_card_options or state.pending_rare_card_options
+            or state.pending_normal_card_packs or state.pending_colorless_card_packs
+            or state.pending_event_card_options or state.pending_gold_rewards
+            or state.pending_upgrade_rewards or state.pending_sapphire_key):
+        raise ValueError("resolve first boss rewards before the second boss")
+    remaining = tuple(key for key in state.boss_encounter_deck
+                      if (not ASCENSION_DOUBLE_BOSS.different_bosses
+                          or key != state.first_boss_encounter_key))
+    if not remaining:
+        raise ValueError("no different Act III boss remains")
+    drawn, encounter = draw_next_encounter(
+        replace(state, boss_encounter_deck=remaining,
+                pending_second_boss=False), RoomKind.BOSS)
+    return replace(drawn, pending_second_boss=False,
+                   second_boss_encounter_key=encounter.key), encounter
 
 
 def move_to_map_room(state: RunState, destination: str) -> RunState:
@@ -2268,6 +2307,11 @@ def move_to_map_room(state: RunState, destination: str) -> RunState:
 
 def enter_room(state: RunState, kind: RoomKind) -> RunState:
     """Resolve mapped relic effects when the run enters a room."""
+    if (state.region == ASCENSION_DOUBLE_BOSS.region
+            and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
+            and 0 < state.bosses_defeated_in_region
+            < ASCENSION_DOUBLE_BOSS.bosses_required):
+        raise ValueError("fight the second Act III boss before entering a room")
     if (state.run_mode == RunMode.DAILY
             and not state.neow_daily_blessing_resolved):
         raise ValueError("resolve daily Neow before entering another room")
@@ -2749,6 +2793,14 @@ def begin_combat(state: RunState,
                  enemy: EncounterDefinition | EnemyDefinition | tuple[EnemyDefinition, ...], *,
                  seed: int = 0, encounter_key: str | None = None,
                  enemy_rows: tuple[int, ...] | None = None) -> GameState:
+    if (state.region == ASCENSION_DOUBLE_BOSS.region
+            and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
+            and state.current_room == RoomKind.BOSS
+            and state.bosses_defeated_in_region
+            >= ASCENSION_DOUBLE_BOSS.bosses_required):
+        raise ValueError("both Act III bosses were already defeated")
+    if state.pending_second_boss:
+        raise ValueError("start the second Act III boss before combat")
     if state.neow_boss_relic_rounds_remaining and not state.pending_boss_relic_options:
         raise ValueError("finish Neow boss relic rounds before starting combat")
     if state.player_hp <= 0:
@@ -2812,6 +2864,13 @@ def begin_combat(state: RunState,
             raise ValueError("begin the selected event encounter")
         defined_reward = state.pending_event_encounter_reward
     reward_key = primary_enemy.key if encounter_key is None and enemy_members is None else encounter_key
+    if (state.region == ASCENSION_DOUBLE_BOSS.region
+            and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
+            and state.bosses_defeated_in_region
+            == ASCENSION_DOUBLE_BOSS.bosses_required - 1
+            and state.current_room == RoomKind.BOSS
+            and encounter_key != state.second_boss_encounter_key):
+        raise ValueError("begin the selected second Act III boss")
     if (encounter_key is not None and encounter_key not in ENCOUNTER_REWARDS
             and defined_reward is None):
         raise ValueError(f"unknown encounter reward key: {encounter_key}")
@@ -2859,6 +2918,20 @@ def finish_combat(state: RunState, combat: GameState, *,
                   encounter_reward: EncounterRewardDefinition | None = None,
                   ascension: int = 0) -> RunState:
     """Carry persistent resources from a won combat back into the run."""
+    if (state.region == ASCENSION_DOUBLE_BOSS.region
+            and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
+            and state.current_room == RoomKind.BOSS
+            and state.bosses_defeated_in_region
+            >= ASCENSION_DOUBLE_BOSS.bosses_required):
+        raise ValueError("both Act III bosses were already defeated")
+    if (state.region == ASCENSION_DOUBLE_BOSS.region
+            and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
+            and state.bosses_defeated_in_region
+            == ASCENSION_DOUBLE_BOSS.bosses_required - 1
+            and state.current_room == RoomKind.BOSS
+            and (state.pending_second_boss
+                 or combat.encounter_reward_key != state.second_boss_encounter_key)):
+        raise ValueError("finish the selected second Act III boss")
     if not 0 <= ascension <= 20:
         raise ValueError("ascension must be from 0 to 20")
     if combat.winner != "player" or combat.player_hp <= 0:
@@ -2942,4 +3015,15 @@ def finish_combat(state: RunState, combat: GameState, *,
             result = replace(result, rare_reward_deck=rare_deck,
                              pending_boss_card_options=cards,
                              pending_boss_card_preview_keys=_event_card_preview_keys(result, cards))
+    if state.current_room == RoomKind.BOSS:
+        first_double_boss = (
+            state.region == ASCENSION_DOUBLE_BOSS.region
+            and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
+            and state.bosses_defeated_in_region == 0)
+        result = replace(result,
+                         bosses_defeated_in_region=state.bosses_defeated_in_region + 1,
+                         pending_second_boss=first_double_boss,
+                         first_boss_encounter_key=(
+                             combat.encounter_reward_key if first_double_boss
+                             else state.first_boss_encounter_key))
     return result

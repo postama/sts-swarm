@@ -28,6 +28,7 @@ from spire_rl.game.ascension_start import (AscensionMaxHpLoss,
                                           AscensionTransitionHeal,
                                           AscensionStartingCard,
                                           AscensionStartingHpBelowMax)
+from spire_rl.game.ascension_boss import DoubleBossRule
 
 Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | OrbDefinition | PowerDefinition | EncounterRewardDefinition
@@ -41,7 +42,8 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | NeowQuickStartDestination | NeowDailyBlessing | NeowDailySealedDeck | MapRoom
           | CampfireRecall | SapphireKeyChoice | ActFourGate
           | AscensionStartingCard | AscensionMaxHpLoss
-          | AscensionStartingHpBelowMax | AscensionTransitionHeal)
+          | AscensionStartingHpBelowMax | AscensionTransitionHeal
+          | DoubleBossRule)
 
 
 @dataclass(frozen=True)
@@ -1024,6 +1026,18 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
 
 def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     """No display key or entity ID enters the representation."""
+    if isinstance(entity, DoubleBossRule):
+        tokens = [MechanicToken(1),
+                  MechanicToken(280, resource=int(Resource.ASCENSION_LEVEL),
+                                amount=math.log1p(entity.minimum_ascension)),
+                  MechanicToken(281, resource=int(Resource.RUN_REGION),
+                                amount=math.log1p(int(entity.region))),
+                  MechanicToken(282, resource=int(Resource.BOSS_ENCOUNTER_DECK),
+                                amount=math.log1p(entity.bosses_required))]
+        if entity.different_bosses:
+            tokens.append(MechanicToken(283,
+                                        resource=int(Resource.BOSS_ENCOUNTER_DECK)))
+        return tuple(tokens)
     if isinstance(entity, AscensionStartingCard):
         return (MechanicToken(1),
                 MechanicToken(261, resource=int(Resource.MASTER_DECK_CARDS),
@@ -1674,7 +1688,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(280, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(284, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1725,7 +1739,7 @@ class SemanticEntityEncoder(nn.Module):
                                        ActFourGate, AscensionStartingCard,
                                        AscensionMaxHpLoss,
                                        AscensionStartingHpBelowMax,
-                                       AscensionTransitionHeal))
+                                       AscensionTransitionHeal, DoubleBossRule))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")
