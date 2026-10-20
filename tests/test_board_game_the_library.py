@@ -1,10 +1,12 @@
 """The Library's source choices have distinct claim and healing transitions."""
 
+import pytest
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, Resource, RoomKind,
                            available_event_options, claim_event_card_choice,
                            choose_event_option, enter_room, new_run,
-                           start_event)
+                           skip_event_card_choice, start_event)
 from spire_rl.game.content.board_game.cards import (ANGER, BACKFLIP,
                                                      DEFEND_RED, STRIKE_RED)
 from spire_rl.game.content.board_game.events import EVENTS, THE_LIBRARY
@@ -40,6 +42,19 @@ def test_library_sleep_heals_three_capped_by_max_hp():
     slept = choose_event_option(_started(hp=9), "sleep")
     assert slept.player_hp == 10
     assert slept.pending_event_card_options == ()
+
+
+def test_library_read_can_be_skipped_after_reveal():
+    shown = choose_event_option(_started(), "read")
+    skipped = skip_event_card_choice(shown)
+    assert skipped.deck == ()
+    assert skipped.player_hp == shown.player_hp
+    assert skipped.normal_reward_deck == shown.normal_reward_deck
+    assert skipped.pending_event_card_options == ()
+    assert skipped.pending_event_card_preview_keys == ()
+    assert enter_room(skipped, RoomKind.COMBAT).current_room == RoomKind.COMBAT
+    with pytest.raises(ValueError, match="no event card choice"):
+        skip_event_card_choice(skipped)
 
 
 def test_library_egg_previews_show_upgrades_without_spending_or_removing_copies():

@@ -1814,6 +1814,14 @@ def claim_event_card_choice(state: RunState, option_index: int) -> RunState:
                    pending_event_card_preview_keys=())
 
 
+def skip_event_card_choice(state: RunState) -> RunState:
+    """Decline a revealed event card choice without consuming a reward copy."""
+    if not state.pending_event_card_options:
+        raise ValueError("no event card choice to skip")
+    return replace(state, pending_event_card_options=(),
+                   pending_event_card_preview_keys=())
+
+
 def skip_normal_card_pack(state: RunState) -> RunState:
     """Close an opened pack, or skip an unopened one, without taking a card."""
     if state.pending_normal_card_packs <= 0:

@@ -74,6 +74,8 @@ separate rare card reward remains available. The rare card reward can likewise
 be declined with `skip_boss_card_choice` without consuming a card copy.
 Relic and event rare-card offers share `skip_rare_card_choice`, which also
 leaves their revealed physical cards in the reward deck.
+`skip_event_card_choice` declines a revealed event card without consuming its
+physical copy; this includes the Library's Read choice.
 `resolve_neow_quick_start_transform` handles the optional intervening
 transform; the source's picker permits purgeable Curses
 here, while ordinary transforms exclude them. `start_neow_quick_start_die`
