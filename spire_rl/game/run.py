@@ -1739,6 +1739,12 @@ def finish_neow_daily_blessing(state: RunState) -> RunState:
 def choose_neow_blessing(state: RunState, option_index: int, *,
                          card_indices: tuple[int, ...] | None = None) -> RunState:
     """Resolve an option through the same run mechanics used by other rewards."""
+    if (state.run_mode != RunMode.STANDARD
+            or not state.neow_blessing_offered
+            or state.region != RunRegion.EXORDIUM or state.floor_number != 1
+            or state.current_room is not None
+            or not state.neow_blessing_options):
+        raise ValueError("no active Neow blessing choice")
     if not 0 <= option_index < len(state.neow_blessing_options):
         raise IndexError("Neow blessing option index out of range")
     option = state.neow_blessing_options[option_index]

@@ -6,7 +6,7 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import (SemanticEntityEncoder,
                                                mechanic_tokens)
-from spire_rl.game import (BoardGameClass, EffectType, Resource, RoomKind,
+from spire_rl.game import (BoardGameClass, EffectType, Resource, RoomKind, RunMode,
                            choose_neow_blessing, claim_pending_curse,
                            claim_rare_card_choice,
                            claim_event_relic, claim_normal_card_choice,
@@ -77,6 +77,20 @@ def test_blessing_draw_is_deterministic_and_blocks_room_until_chosen():
         enter_room(offered, RoomKind.COMBAT)
     with pytest.raises(ValueError, match="opening card choice"):
         offer_neow_blessing(offered)
+
+
+def test_blessing_choice_requires_an_active_neow_offer():
+    ready = _ready_run()
+    option = neow_card_options("-= -t DX")
+    with pytest.raises(ValueError, match="active Neow blessing"):
+        choose_neow_blessing(replace(ready, neow_blessing_options=option), 0)
+    offered = replace(ready, neow_blessing_offered=True,
+                      neow_blessing_options=option)
+    with pytest.raises(ValueError, match="active Neow blessing"):
+        choose_neow_blessing(replace(offered, run_mode=RunMode.DAILY), 0)
+    with pytest.raises(ValueError, match="active Neow blessing"):
+        choose_neow_blessing(replace(offered, current_room=RoomKind.COMBAT), 0)
+    assert choose_neow_blessing(offered, 0).neow_blessing_options == ()
 
 
 def test_blessing_gold_and_gold_drawback_use_shared_quantities():
