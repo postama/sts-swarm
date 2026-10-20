@@ -55,11 +55,12 @@ def test_old_coin_draw_grants_marker_redraws_then_purchase_persists():
     bought = step(offered, BuyPurchaseOffer())
     assert bought.player_gold == 2
     assert bought.relics == (SOURCE, DISCARDED_OLD_COIN, ANCHOR)
+    assert bought.relic_deck == ("BGOld Coin",)
     bought.enemy_hp = 0
     finished = finish_combat(run, bought)
     assert finished.relics == (SOURCE, DISCARDED_OLD_COIN, ANCHOR)
     assert finished.gold == 2
-    assert finished.relic_deck == ("BGOld Coin", ANCHOR.key)
+    assert finished.relic_deck == ("BGOld Coin",)
 
 
 def test_purchase_choice_respects_sozu_insufficient_gold_and_full_inventory():

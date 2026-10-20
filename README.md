@@ -107,7 +107,9 @@ The run resolver also handles effects such as Omamori, Parasite, Old Coin, Ssser
 Head, Regal Pillow, Peace Pipe, Coffee Dripper, Fusion Hammer, Empty Cage,
 Molten Egg, Toxic Egg, and Sozu. Old Coin grants 10 Gold and is consumed on
 equip, following its board-game text; the pinned mod's equip callback grants
-the Gold but leaves the printed discard as a TODO. Potion inventory defaults
+the Gold but leaves the printed discard as a TODO. Obtained relics leave their
+physical reward deck, resolving the pinned mod's acquisition TODO. Potion
+inventory defaults
 to three slots and can be configured for the [board game's reduced-limit modifier](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf); a full solo
 inventory can skip a gain or replace an owned potion.
 Matching board-game encounter rewards are queued when a run combat ends;

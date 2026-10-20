@@ -2066,6 +2066,16 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
         raise ValueError("relic does not offer deck upgrades")
     if transform_card_indices is not None and not used_transform_choice:
         raise ValueError("relic does not offer deck transforms")
+    # The pinned mod rotates draws and notes that obtained physical relics
+    # should be removed from these decks.
+    if relic.key in result.relic_deck:
+        index = result.relic_deck.index(relic.key)
+        result = replace(result, relic_deck=(result.relic_deck[:index]
+                                             + result.relic_deck[index + 1:]))
+    if relic.key in result.boss_relic_deck:
+        index = result.boss_relic_deck.index(relic.key)
+        result = replace(result, boss_relic_deck=(result.boss_relic_deck[:index]
+                                                  + result.boss_relic_deck[index + 1:]))
     if relic.consumed_on_equip:
         result = replace(result, relics=result.relics[:-1],
                          relic_charges=result.relic_charges[:-1])

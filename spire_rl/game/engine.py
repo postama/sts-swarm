@@ -3320,6 +3320,10 @@ def step(state: GameState, action: Action) -> GameState:
                 result.pending_potions.append(potion)
         else:
             relic = result.relic_catalog[offer.key]
+            if relic.key in result.relic_deck:
+                index = result.relic_deck.index(relic.key)
+                result.relic_deck = (result.relic_deck[:index]
+                                     + result.relic_deck[index + 1:])
             result.relics += (relic,)
             result.relic_uses.append(0)
             result.relic_uses_this_turn.append(0)

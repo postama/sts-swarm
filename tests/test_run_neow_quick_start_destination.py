@@ -25,10 +25,11 @@ from spire_rl.game import (claim_event_relic, next_neow_quick_start_boss_relic_r
                            start_neow_quick_start_opening,
                            start_neow_quick_start_rare_cards,
                            start_neow_quick_start_relics)
-from spire_rl.game.content.board_game.relics import (ANCHOR, BLOOD_VIAL,
-                                                       BLUE_CANDLE, CALIPERS,
-                                                       GREMLIN_HORN,
-                                                       HAPPY_FLOWER)
+from spire_rl.game.content.board_game.relics import (AKABEKO, ANCHOR,
+                                                       BLOOD_VIAL, BLUE_CANDLE,
+                                                       CALIPERS, GREMLIN_HORN,
+                                                       HAPPY_FLOWER, LANTERN,
+                                                       VAJRA)
 from spire_rl.game.encounter_deck import shuffled_encounter_decks
 from spire_rl.game.neow import NEOW_QUICK_START_DESTINATIONS
 from spire_rl.game.rng import RNG
@@ -94,7 +95,7 @@ def test_exit_requires_merchant_and_destination_input_encodes_keys():
                                     RunRegion.ENDING))
 def test_complete_quick_start_sequence_reaches_selected_act(target):
     relics = (ANCHOR, BLOOD_VIAL, BLUE_CANDLE, CALIPERS,
-              GREMLIN_HORN, HAPPY_FLOWER)
+              GREMLIN_HORN, HAPPY_FLOWER, AKABEKO, LANTERN, VAJRA)
     state = new_run((), {}, player_hp=10, gold=5,
                     character=BoardGameClass.SILENT,
                     relic_deck=tuple(relic.key for relic in relics))

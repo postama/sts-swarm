@@ -57,7 +57,8 @@ def test_won_boss_offers_three_physical_relics_then_equips_one():
     claimed = claim_boss_relic_choice(reward, 0)
     assert claimed.relics == (WHITE_BEAST,)
     assert claimed.pending_boss_relic_options == ()
-    assert claimed.boss_relic_deck == reward.boss_relic_deck
+    assert claimed.boss_relic_deck == (COFFEE_DRIPPER.key, SOZU.key,
+                                      EMPTY_CAGE.key)
     assert advance_region(claimed, RunRegion.CITY).region == RunRegion.CITY
     with pytest.raises(IndexError, match="boss relic option"):
         claim_boss_relic_choice(claimed, 0)

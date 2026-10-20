@@ -389,6 +389,7 @@ class Resource(IntEnum):
     CAMPFIRE_ACTIONS = 65
     RELIC_REWARD_OPTIONS = 66
     CARD_LIBRARY = 67
+    RELIC_REWARD_DECK = 68
 
 
 class BoardGameClass(IntEnum):

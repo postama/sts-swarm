@@ -15,6 +15,7 @@ def test_old_coin_grants_gold_once_and_is_not_payable():
     assert (state.gold, acquired.gold) == (2, 12)
     assert acquired.relics == ()
     assert acquired.relic_charges == ()
+    assert OLD_COIN.key not in acquired.relic_deck
     assert OLD_COIN.consumed_on_equip
     assert not OLD_COIN.usable_as_payment
     with pytest.raises(IndexError):

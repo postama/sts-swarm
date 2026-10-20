@@ -19,10 +19,11 @@ def test_treasure_draw_rotates_physical_deck_and_equips_relic_effect():
     claimed = claim_relic_reward(treasure, 0)
     assert claimed.relics == ()
     assert claimed.gold == 11
+    assert claimed.relic_deck == (ANCHOR.key,)
     assert claimed.pending_relic_rewards == ()
     next_treasure = enter_room(claimed, RoomKind.TREASURE)
     assert next_treasure.pending_relic_rewards == (ANCHOR.key,)
-    assert next_treasure.relic_deck == run.relic_deck
+    assert next_treasure.relic_deck == (ANCHOR.key,)
 
 
 def test_treasure_requires_a_playable_relic_definition():
