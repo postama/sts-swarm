@@ -175,6 +175,8 @@ class RunState:
     neow_daily_preview_cards: tuple[str, ...] = ()
     neow_daily_sealed_options: tuple[str, ...] = ()
     daily_modifiers: frozenset[DailyModifier] = frozenset()
+    daily_rng_state: int = 0
+    pending_daily_random_transforms: int = 0
 
 
 def _ascension_transition_heal_effect(ascension: int) -> Effect:
@@ -234,7 +236,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             player_block: int = 0,
             act_keys: frozenset[ActKey] = frozenset(),
             run_mode: RunMode = RunMode.STANDARD,
-            daily_modifiers: frozenset[DailyModifier] = frozenset()) -> RunState:
+            daily_modifiers: frozenset[DailyModifier] = frozenset(),
+            daily_seed: int = 0) -> RunState:
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
     from .content.board_game.relics import RELICS
@@ -410,7 +413,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     other_normal_reward_decks=other_normal_reward_decks.copy(),
                     other_rare_reward_decks=other_rare_reward_decks.copy(),
                     player_block=player_block, act_keys=act_keys,
-                    run_mode=run_mode, daily_modifiers=daily_modifiers)
+                    run_mode=run_mode, daily_modifiers=daily_modifiers,
+                    daily_rng_state=RNG(daily_seed).state)
 
 
 def _take_run_normal_damage(state: RunState, damage: int) -> RunState:
@@ -737,6 +741,8 @@ def _apply_daily_modifier_trigger(state: RunState, trigger: Trigger) -> RunState
         return state
     result = state
     for modifier in sorted(state.daily_modifiers):
+        if result.player_hp <= 0:
+            break
         definition = DAILY_MODIFIER_DEFINITIONS.get(modifier)
         if definition is None:
             continue
@@ -746,8 +752,31 @@ def _apply_daily_modifier_trigger(state: RunState, trigger: Trigger) -> RunState
             if triggered.probability != 1.0:
                 raise NotImplementedError("probabilistic daily modifiers require run RNG")
             for effect in triggered.effects:
-                result = _resolve_run_effect(result, effect)
+                if effect.type == EffectType.TRANSFORM_RANDOM_MASTER_DECK_CARDS:
+                    result = replace(result, pending_daily_random_transforms=(
+                        result.pending_daily_random_transforms + effect.amount))
+                else:
+                    result = _resolve_run_effect(result, effect)
     return result
+
+
+def resolve_daily_random_transform(state: RunState) -> RunState:
+    """Resolve one mandatory random Transform during an end-of-combat window."""
+    if (state.run_mode != RunMode.DAILY
+            or state.pending_daily_random_transforms <= 0
+            or state.player_hp <= 0):
+        raise ValueError("no Daily random Transform is pending")
+    eligible = tuple(index for index, key in enumerate(state.deck)
+                     if state.cards[key].purgeable
+                     and state.cards[key].kind != CardKind.CURSE)
+    result = state
+    if eligible:
+        rng = RNG(state.daily_rng_state)
+        chosen = eligible[int(rng.random() * len(eligible))]
+        result = _transform_chosen_deck_cards(
+            replace(state, daily_rng_state=rng.state), 1, (chosen,))
+    return replace(result, pending_daily_random_transforms=(
+        result.pending_daily_random_transforms - 1))
 
 
 def _settle_daily_event_if_ready(state: RunState) -> RunState:
@@ -1687,6 +1716,7 @@ def start_neow_daily_blessing(state: RunState, *,
                                            DailyModifier.TERMINAL,
                                            DailyModifier.NIGHT_TERRORS,
                                            DailyModifier.DEADLY_EVENTS,
+                                           DailyModifier.INSANITY,
                                            DailyModifier.SPECIALIZED,
                                            DailyModifier.SEALED_DECK}
     if unsupported:
@@ -2211,6 +2241,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("a defeated player cannot advance")
     if state.daily_event_completion_pending:
         raise ValueError("finish Daily Event before advancing")
+    if state.pending_daily_random_transforms:
+        raise ValueError("resolve Daily random Transform before advancing")
     if (state.region == ASCENSION_DOUBLE_BOSS.region
             and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
             and 0 < state.bosses_defeated_in_region
@@ -2321,6 +2353,8 @@ def start_second_boss(state: RunState) -> tuple[RunState, EncounterDefinition]:
     """Draw the different Act III boss required by Ascension 13."""
     if not state.pending_second_boss:
         raise ValueError("no second Act III boss is pending")
+    if state.pending_daily_random_transforms:
+        raise ValueError("resolve Daily random Transform before the second boss")
     if (state.pending_potions or state.pending_potion_rewards
             or state.pending_relic_rewards or state.pending_boss_relic_options
             or state.pending_boss_card_options or state.pending_rare_card_options
@@ -2389,6 +2423,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("a defeated player cannot enter a room")
     if state.daily_event_completion_pending:
         raise ValueError("finish Daily Event before entering another room")
+    if state.pending_daily_random_transforms:
+        raise ValueError("resolve Daily random Transform before entering another room")
     if (state.region == ASCENSION_DOUBLE_BOSS.region
             and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
             and 0 < state.bosses_defeated_in_region
@@ -2894,6 +2930,8 @@ def begin_combat(state: RunState,
         raise ValueError("finish Neow boss relic rounds before starting combat")
     if state.player_hp <= 0:
         raise ValueError("a defeated player cannot start combat")
+    if state.pending_daily_random_transforms:
+        raise ValueError("resolve Daily random Transform before starting combat")
     if state.pending_potions:
         raise ValueError("resolve pending potions before starting combat")
     if state.pending_potion_rewards:

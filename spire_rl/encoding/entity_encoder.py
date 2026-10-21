@@ -190,6 +190,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.REMOVE_FIRST_TAGGED_CARD,
                                                       EffectType.REMOVE_REVEALED_MASTER_DECK_CARD,
                                                       EffectType.TRANSFORM_MASTER_DECK_CARDS,
+                                                      EffectType.TRANSFORM_RANDOM_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_MASTER_DECK_CARDS,
                                                       EffectType.UPGRADE_RANDOM_MASTER_DECK_CARDS,
                                                       EffectType.OFFER_MASTER_DECK_CARD_UPGRADE,
@@ -766,7 +767,8 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
         tokens.append(MechanicToken(5, effect_type=int(effect.type),
                                     target=int(effect.target),
                                     resource=int(Resource.MASTER_DECK_CARDS)))
-    if effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS:
+    if effect.type in (EffectType.TRANSFORM_MASTER_DECK_CARDS,
+                       EffectType.TRANSFORM_RANDOM_MASTER_DECK_CARDS):
         tokens.append(MechanicToken(5, effect_type=int(effect.type),
                                     target=int(effect.target),
                                     resource=int(Resource.NORMAL_REWARD_CARDS)))

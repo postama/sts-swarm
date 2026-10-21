@@ -117,7 +117,10 @@ ends the run without granting those rewards. Night Terrors prevents Rest at
 campfires while leaving other campfire actions available. Deadly Events loses
 two HP after each Event, including an Event with combat, once its rewards are
 resolved. `finish_daily_event` closes any Event that leaves a reward choice
-pending. Specialized displays five copies
+pending. Insanity queues one random master-deck Transform after each won
+combat; `resolve_daily_random_transform` may be used at any point in that
+combat's reward window and must be resolved before the next room or combat.
+Specialized displays five copies
 of a supplied random-card outcome without acquiring them. With Sealed Deck,
 Specialized instead acquires five copies of that card before the Sealed offer.
 The random-card distribution is unresolved. Sealed Deck consumes explicit rarity outcomes to

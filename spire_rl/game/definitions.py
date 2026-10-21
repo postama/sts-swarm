@@ -211,6 +211,7 @@ class EffectType(IntEnum):
     REVEAL_DUPLICATE_RANDOM_CARD = 197
     GAIN_DUPLICATE_RANDOM_CARD = 198
     GAIN_RANDOM_BOSS_RELIC = 199
+    TRANSFORM_RANDOM_MASTER_DECK_CARDS = 200
 
 
 class Target(IntEnum):
@@ -452,6 +453,7 @@ class DailyModifier(IntEnum):
     TERMINAL = 8
     NIGHT_TERRORS = 9
     DEADLY_EVENTS = 10
+    INSANITY = 11
 
 
 class ActKey(IntEnum):
@@ -756,7 +758,8 @@ class Effect:
                 and (self.amount != 1 or self.target != Target.SELF
                      or not isinstance(self.required_card_tag, CardTag))):
             raise ValueError("first tagged removal requires one self-targeted card tag")
-        if (self.type == EffectType.TRANSFORM_MASTER_DECK_CARDS
+        if (self.type in (EffectType.TRANSFORM_MASTER_DECK_CARDS,
+                          EffectType.TRANSFORM_RANDOM_MASTER_DECK_CARDS)
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("master-deck transform needs a positive count and self target")
         if (self.type == EffectType.OFFER_GOLD_REWARD
