@@ -104,6 +104,7 @@ class RunState:
     pending_normal_card_preview_keys: tuple[str, ...] = ()
     pending_event_card_options: tuple[str, ...] = ()
     pending_event_card_preview_keys: tuple[str, ...] = ()
+    pending_event_card_reward_character: BoardGameClass | None = None
     colorless_reward_deck: tuple[str, ...] = ()
     pending_colorless_card_packs: int = 0
     pending_colorless_card_options: tuple[str, ...] = ()
@@ -711,7 +712,8 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
             options = tuple(dict.fromkeys(drawn))
             return replace(state, normal_reward_deck=deck, rare_reward_deck=rare_deck,
                            pending_event_card_options=options,
-                           pending_event_card_preview_keys=_event_card_preview_keys(state, options))
+                           pending_event_card_preview_keys=_event_card_preview_keys(state, options),
+                           pending_event_card_reward_character=None)
         normal_pools = state.other_normal_reward_decks or {}
         rare_pools = state.other_rare_reward_decks or {}
         if effect.reward_character not in normal_pools or effect.reward_character not in rare_pools:
@@ -724,7 +726,8 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
                        other_normal_reward_decks={**normal_pools, effect.reward_character: deck},
                        other_rare_reward_decks={**rare_pools, effect.reward_character: rare_deck},
                        pending_event_card_options=options,
-                       pending_event_card_preview_keys=_event_card_preview_keys(state, options))
+                       pending_event_card_preview_keys=_event_card_preview_keys(state, options),
+                       pending_event_card_reward_character=effect.reward_character)
     if effect.type == EffectType.GAIN_RANDOM_POTIONS:
         if (effect.skip_if_potion_obtain_prevented
                 and any(relic.prevents_potion_obtain for relic in state.relics)):
@@ -1922,14 +1925,33 @@ def claim_event_card_choice(state: RunState, option_index: int) -> RunState:
     if key not in state.reward_card_catalog:
         raise NotImplementedError(f"event card reward has no playable definition: {key}")
     result = obtain_card(state, state.reward_card_catalog[key])
-    normal_deck, rare_deck = result.normal_reward_deck, result.rare_reward_deck
+    source = result.pending_event_card_reward_character
+    if source is None:
+        normal_deck, rare_deck = result.normal_reward_deck, result.rare_reward_deck
+    else:
+        assert result.other_normal_reward_decks is not None
+        assert result.other_rare_reward_decks is not None
+        normal_deck = result.other_normal_reward_decks[source]
+        rare_deck = result.other_rare_reward_decks[source]
     if key in normal_deck:
         normal_deck = remove_normal_reward_copy(normal_deck, key)
-    if key in rare_deck:
+    elif key in rare_deck:
         rare_deck = remove_rare_reward_copy(rare_deck, key)
-    return replace(result, normal_reward_deck=normal_deck,
-                   rare_reward_deck=rare_deck, pending_event_card_options=(),
-                   pending_event_card_preview_keys=())
+    else:
+        raise ValueError("chosen event card is missing from its source reward deck")
+    if source is None:
+        return replace(result, normal_reward_deck=normal_deck,
+                       rare_reward_deck=rare_deck, pending_event_card_options=(),
+                       pending_event_card_preview_keys=(),
+                       pending_event_card_reward_character=None)
+    return replace(result,
+                   other_normal_reward_decks={**result.other_normal_reward_decks,
+                                              source: normal_deck},
+                   other_rare_reward_decks={**result.other_rare_reward_decks,
+                                            source: rare_deck},
+                   pending_event_card_options=(),
+                   pending_event_card_preview_keys=(),
+                   pending_event_card_reward_character=None)
 
 
 def skip_event_card_choice(state: RunState) -> RunState:
@@ -1937,7 +1959,8 @@ def skip_event_card_choice(state: RunState) -> RunState:
     if not state.pending_event_card_options:
         raise ValueError("no event card choice to skip")
     return replace(state, pending_event_card_options=(),
-                   pending_event_card_preview_keys=())
+                   pending_event_card_preview_keys=(),
+                   pending_event_card_reward_character=None)
 
 
 def skip_normal_card_pack(state: RunState) -> RunState:

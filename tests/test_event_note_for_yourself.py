@@ -41,7 +41,7 @@ def test_defect_choice_grants_shard_and_uses_foreign_golden_ticket_pool():
     assert preview.other_normal_reward_decks[BoardGameClass.DEFECT] == foreign
     claimed = claim_event_card_choice(preview, 0)
     assert claimed.deck == (SEEK.key,)
-    assert claimed.other_rare_reward_decks[BoardGameClass.DEFECT] == (SEEK.key,)
+    assert claimed.other_rare_reward_decks[BoardGameClass.DEFECT] == ()
     assert claimed.pending_event_card_options == ()
 
 

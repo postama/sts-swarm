@@ -83,6 +83,10 @@ Relic and event rare-card offers share `skip_rare_card_choice`, which also
 leaves their revealed physical cards in the reward deck.
 `skip_event_card_choice` declines a revealed event card without consuming its
 physical copy; this includes the Library's Read choice.
+Claiming Note for Yourself's foreign-character card removes its physical copy
+from that character's normal or rare reward deck. The pinned video-game mod's
+removal helper instead targets the player's own pool, so this follows the
+board game's physical reward rule.
 `resolve_neow_quick_start_transform` handles the optional intervening
 transform; the source's picker permits purgeable Curses
 here, while ordinary transforms exclude them. `start_neow_quick_start_die`
