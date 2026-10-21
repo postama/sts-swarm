@@ -26,7 +26,8 @@ from .ascension_boss import ASCENSION_DOUBLE_BOSS
 from .act_reward_shuffle import ACT_CARD_REWARD_SHUFFLE
 from .daily_modifiers import DAILY_MODIFIER_DEFINITIONS
 from .combat_rewards import DEFAULT_COMBAT_CARD_REWARD
-from .run_map import BURNING_ELITE_EFFECT, EMERALD_KEY_REWARD_EFFECT, RunMap, ending_map
+from .run_map import (BURNING_ELITE_EFFECT, EMERALD_KEY_REWARD_EFFECT,
+                      MapRoomObservation, RunMap, ending_map)
 from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_price
 from .shop_prices import RELIC_PRICES, POTION_PRICES
 from .state import GameState
@@ -91,6 +92,7 @@ class RunState:
     pending_relic_reward_source: RelicDefinition | str | None = None
     run_map: RunMap | None = None
     map_position: str | None = None
+    map_revealed_positions: frozenset[str] = frozenset()
     character: BoardGameClass | None = None
     rare_reward_deck: tuple[str, ...] = ()
     reward_card_catalog: dict[str, CardDefinition] | None = None
@@ -397,6 +399,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     relic_catalog=relic_catalog.copy(),
                     run_map=run_map,
                     map_position=run_map.start if run_map else None,
+                    map_revealed_positions=(frozenset({run_map.start})
+                                            if run_map else frozenset()),
                     character=character,
                     rare_reward_deck=tuple(rare_reward_deck),
                     normal_reward_deck=tuple(normal_reward_deck),
@@ -1735,6 +1739,7 @@ def start_neow_daily_blessing(state: RunState, *,
                                            DailyModifier.INSANITY,
                                            DailyModifier.TRANSFORMED,
                                            DailyModifier.VINTAGE,
+                                           DailyModifier.UNCERTAIN_FUTURE,
                                            DailyModifier.SPECIALIZED,
                                            DailyModifier.SEALED_DECK}
     if unsupported:
@@ -2366,6 +2371,8 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
                    shop_relics=(), shop_potions=(), shop_purge_used=False,
                    campfire_action_used=False, run_map=map_,
                    map_position=map_.start if map_ else None,
+                   map_revealed_positions=(frozenset({map_.start})
+                                           if map_ else frozenset()),
                    normal_encounter_deck=normal, elite_encounter_deck=elite,
                    boss_encounter_deck=bosses,
                    normal_reward_deck=normal_reward_deck,
@@ -2450,6 +2457,8 @@ def move_to_map_room(state: RunState, destination: str) -> RunState:
                          relic_charges=(state.relic_charges[:portal_index]
                                         + state.relic_charges[portal_index + 1:]))
         return replace(enter_room(result, room.kind), map_position=destination,
+                       map_revealed_positions=(result.map_revealed_positions
+                                               | {destination}),
                        floor_number=state.floor_number + 1)
     if room.row != run_map.room(origin).row + 1:
         raise ValueError("map movement must advance one row")
@@ -2472,7 +2481,24 @@ def move_to_map_room(state: RunState, destination: str) -> RunState:
             del charges[override_index]
         result = replace(state, relics=relics, relic_charges=tuple(charges))
     return replace(enter_room(result, room.kind), map_position=destination,
+                   map_revealed_positions=(result.map_revealed_positions
+                                           | {destination}),
                    floor_number=state.floor_number + 1)
+
+
+def observable_map_rooms(state: RunState) -> tuple[MapRoomObservation, ...]:
+    """Project the true map without exposing face-down room tokens."""
+    if state.run_map is None:
+        return ()
+    concealed = (state.run_mode == RunMode.DAILY
+                 and DailyModifier.UNCERTAIN_FUTURE in state.daily_modifiers)
+    return tuple(MapRoomObservation(
+        room.key, room.row,
+        None if concealed and room.map_token
+        and room.key not in state.map_revealed_positions else room.kind,
+        None if concealed and room.map_token
+        and room.key not in state.map_revealed_positions else room.burning_elite)
+        for room in state.run_map.rooms)
 
 
 def enter_room(state: RunState, kind: RoomKind) -> RunState:

@@ -13,6 +13,7 @@ class DailyModifierDefinition:
     prevents_campfire_rest: bool = False
     normal_card_reward_replacement: Effect | None = None
     encounter_card_reward_replacement: Effect | None = None
+    conceals_map_tokens: bool = False
 
 
 TERMINAL = DailyModifierDefinition(DailyModifier.TERMINAL, (
@@ -44,8 +45,11 @@ VINTAGE = DailyModifierDefinition(
     DailyModifier.VINTAGE, (), encounter_card_reward_replacement=Effect(
         EffectType.GAIN_RANDOM_RELIC_REWARDS, 1, Target.SELF))
 
+UNCERTAIN_FUTURE = DailyModifierDefinition(
+    DailyModifier.UNCERTAIN_FUTURE, (), conceals_map_tokens=True)
+
 DAILY_MODIFIER_DEFINITIONS = {
     definition.modifier: definition
     for definition in (TERMINAL, NIGHT_TERRORS, DEADLY_EVENTS, INSANITY,
-                       TRANSFORMED, VINTAGE)
+                       TRANSFORMED, VINTAGE, UNCERTAIN_FUTURE)
 }

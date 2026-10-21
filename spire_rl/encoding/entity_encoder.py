@@ -23,7 +23,8 @@ from spire_rl.game.neow import (NeowDailyBlessing, NeowDailySealedDeck, NeowOpti
 from spire_rl.game.daily_modifiers import DailyModifierDefinition
 from spire_rl.game.combat_rewards import CombatCardRewardRule
 from spire_rl.game.run_map import (BURNING_ELITE_EFFECT,
-                                  EMERALD_KEY_REWARD_EFFECT, MapRoom)
+                                  EMERALD_KEY_REWARD_EFFECT, MapRoom,
+                                  MapRoomObservation)
 from spire_rl.game.campfire import CampfireRecall
 from spire_rl.game.act_keys import ActFourGate, SapphireKeyChoice
 from spire_rl.game.ascension_start import (AscensionMaxHpLoss,
@@ -43,6 +44,7 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | NeowQuickStartLaterCards | NeowQuickStartRemoval
           | NeowQuickStartUpgrades | NeowQuickStartMerchant
           | NeowQuickStartDestination | NeowDailyBlessing | NeowDailySealedDeck | MapRoom
+          | MapRoomObservation
           | DailyModifierDefinition
           | CampfireRecall | SapphireKeyChoice | ActFourGate
           | AscensionStartingCard | AscensionMaxHpLoss
@@ -1132,6 +1134,13 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                                         amount=math.log1p(1)))
             tokens.extend(_nested_effect_tokens(EMERALD_KEY_REWARD_EFFECT))
         return tuple(tokens)
+    if isinstance(entity, MapRoomObservation):
+        if entity.kind is None:
+            return (MechanicToken(1), MechanicToken(
+                290, entity_type=10, resource=int(Resource.MAP_PATHS),
+                amount=math.log1p(entity.row)))
+        return mechanic_tokens(MapRoom(entity.key, entity.row, entity.kind,
+                                       burning_elite=bool(entity.burning_elite)))
     if isinstance(entity, NeowDailySealedDeck):
         return (MechanicToken(1),
                 MechanicToken(270, entity_type=9,
@@ -1144,6 +1153,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                               amount=math.log1p(entity.choose_count)))
     if isinstance(entity, DailyModifierDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=9)]
+        if entity.conceals_map_tokens:
+            tokens.append(MechanicToken(290, resource=int(Resource.MAP_PATHS)))
         if entity.encounter_card_reward_replacement is not None:
             tokens.append(MechanicToken(
                 289, effect_type=int(EffectType.OFFER_NORMAL_CARD_PACKS),
@@ -1746,7 +1757,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(290, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(291, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1794,6 +1805,7 @@ class SemanticEntityEncoder(nn.Module):
                                        NeowQuickStartDestination,
                                        NeowDailyBlessing, NeowDailySealedDeck,
                                        DailyModifierDefinition, MapRoom,
+                                       MapRoomObservation,
                                        CampfireRecall, SapphireKeyChoice,
                                        ActFourGate, AscensionStartingCard,
                                        AscensionMaxHpLoss,

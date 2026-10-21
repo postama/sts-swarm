@@ -19,6 +19,7 @@ class MapRoom:
     row: int
     kind: RoomKind
     burning_elite: bool = False
+    map_token: bool = False
 
     def __post_init__(self) -> None:
         if not self.key or type(self.row) is not int or self.row < 0:
@@ -28,6 +29,18 @@ class MapRoom:
         if type(self.burning_elite) is not bool or (self.burning_elite
                                                    and self.kind != RoomKind.ELITE):
             raise ValueError("burning elite marker requires an elite room")
+        if type(self.map_token) is not bool:
+            raise ValueError("map token marker must be boolean")
+
+
+@dataclass(frozen=True, slots=True)
+class MapRoomObservation:
+    """Public room information; a face-down token has no visible room kind."""
+
+    key: str
+    row: int
+    kind: RoomKind | None
+    burning_elite: bool | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,11 +78,11 @@ def ending_map(ascension: int) -> RunMap:
     """BGTheEnding.generateSpecialMap's single connected Act IV route."""
     if type(ascension) is not int or not 0 <= ascension <= 20:
         raise ValueError("ascension must be from 0 to 20")
-    rooms = (MapRoom("act4_rest", 0, RoomKind.CAMPFIRE),
-             MapRoom("act4_shop", 1, RoomKind.SHOP),
+    rooms = (MapRoom("act4_rest", 0, RoomKind.CAMPFIRE, map_token=False),
+             MapRoom("act4_shop", 1, RoomKind.SHOP, map_token=False),
              MapRoom("act4_guardians", 2, RoomKind.ELITE if ascension >= 11
-                     else RoomKind.EVENT),
-             MapRoom("act4_heart", 3, RoomKind.BOSS))
+                     else RoomKind.EVENT, map_token=False),
+             MapRoom("act4_heart", 3, RoomKind.BOSS, map_token=False))
     return RunMap(rooms, ((rooms[0].key, rooms[1].key),
                           (rooms[1].key, rooms[2].key),
                           (rooms[2].key, rooms[3].key)), rooms[0].key)

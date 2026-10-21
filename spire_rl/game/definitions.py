@@ -456,6 +456,7 @@ class DailyModifier(IntEnum):
     INSANITY = 11
     TRANSFORMED = 12
     VINTAGE = 13
+    UNCERTAIN_FUTURE = 14
 
 
 class ActKey(IntEnum):

@@ -124,6 +124,9 @@ resolved. `finish_daily_event` closes any Event that leaves a reward choice
 pending. Insanity queues one random master-deck Transform after each won
 combat; `resolve_daily_random_transform` may be used at any point in that
 combat's reward window and must be resolved before the next room or combat.
+Uncertain Future keeps map-token rooms face down until entered;
+`observable_map_rooms` exposes room visibility without leaking hidden room
+types, while the simulator retains the true map for movement and replay.
 Transformed replaces each ordinary Card Reward icon with a skippable chosen
 Transform, using the same physical reward deck and non-Curse eligibility as
 other Transforms. `claim_transform_reward` and `skip_transform_reward` resolve
