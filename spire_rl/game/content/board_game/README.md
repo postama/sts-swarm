@@ -33,5 +33,10 @@ interaction is implemented. Review source and behavioral tests before calling
 an entity complete. `known_gameplay_gaps.json` records identified gaps in
 already cited modules; its list is not an exhaustive completion audit.
 
+`BGNeowRoom.java` is a video-game room patch that opens the Neow event, not a
+board-game map room or enemy. `BGNeowBossChest.java` is a Quick Start boss
+relic offer helper, not a boss. Both are classified by their behavior rather
+than counted as board-game entities.
+
 The orb inventory includes `DefaultOrb.java`, an unreferenced template in the
 pinned mod. It is tracked as an unmapped source file rather than a playable orb.

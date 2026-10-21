@@ -8,16 +8,13 @@
       "evidence": "spire_rl/game/run.py",
       "remaining": "The opening card, 20 blessing cards, quick-start sequence, no-modifier daily entry, Heirloom's board-game Boss relic gain (the pinned mod instead draws a non-boss relic), Allstar's board-game five-colorless-card gain (the pinned mod only displays them), Specialized's five-copy confirmation display, Sealed Deck's 30-unique-card offer with ten-card choice, and Specialized's five-copy acquisition when paired with Sealed Deck are modeled. Base-game rarity-roll and Specialized random-card distributions, Specialized combined with Draft, Draft's reward, other nonstandard modes, and source-specific screens remain unimplemented."
     },
-    "neow/BGNeowRoom.java": {
-      "evidence": "spire_rl/game/run.py",
-      "remaining": "Standard and daily Neow startup routes are modeled; other nonstandard routes, source room presentation, and multi-character skip behavior remain unmodeled."
-    },
     "neow/BGNeowQuickStart.java": {
       "evidence": "spire_rl/game/run.py",
       "remaining": "The single-character quick-start sequence reaches Acts II/III/IV with typed Act IV keys. The source's multi-character selection and one-subcharacter handoff, exact Java RNG streams, and screen transitions remain unmodeled."
     }
   },
   "support": {
+    "neow/BGNeowRoom.java": "Video-game NeowRoom and transition-screen patches; opens BGNeowEvent and changes a multi-character skip preference, but defines no board-game map room or boss",
     "events/FakeMonsterRoomEvent.java": "Presentation-only transition event; it changes the map icon and dialog timing but has no player choice or gameplay reward",
     "events/LockRelicsEvent.java": "Interface and UI patch for disabling relic clicks while an event locks them",
     "cards/AbstractBGAttackCardChoice.java": "Base class for card-choice options",
