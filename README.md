@@ -109,7 +109,9 @@ Boss relic deck, following the board-game Daily Climb rule; the pinned mod
 instead draws a non-boss relic. Allstar gains five cards from the physical
 colorless deck, following the board-game rule; the pinned mod only displays
 them in this event branch. Shiny gains five cards from the physical rare
-reward deck. Cursed gains two cards from the physical Curse deck. Specialized displays five copies
+reward deck. Cursed gains two cards from the physical Curse deck. Terminal
+loses one HP at the end of each won combat, before rewards; a lethal loss
+ends the run without granting those rewards. Specialized displays five copies
 of a supplied random-card outcome without acquiring them. With Sealed Deck,
 Specialized instead acquires five copies of that card before the Sealed offer.
 The random-card distribution is unresolved. Sealed Deck consumes explicit rarity outcomes to

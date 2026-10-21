@@ -20,6 +20,7 @@ from spire_rl.game.neow import (NeowDailyBlessing, NeowDailySealedDeck, NeowOpti
                                 NeowQuickStartMerchant,
                                 NeowQuickStartDestination,
                                 NeowQuickStartTransform)
+from spire_rl.game.daily_modifiers import DailyModifierDefinition
 from spire_rl.game.run_map import (BURNING_ELITE_EFFECT,
                                   EMERALD_KEY_REWARD_EFFECT, MapRoom)
 from spire_rl.game.campfire import CampfireRecall
@@ -41,6 +42,7 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | NeowQuickStartLaterCards | NeowQuickStartRemoval
           | NeowQuickStartUpgrades | NeowQuickStartMerchant
           | NeowQuickStartDestination | NeowDailyBlessing | NeowDailySealedDeck | MapRoom
+          | DailyModifierDefinition
           | CampfireRecall | SapphireKeyChoice | ActFourGate
           | AscensionStartingCard | AscensionMaxHpLoss
           | AscensionStartingHpBelowMax | AscensionTransitionHeal
@@ -1130,6 +1132,14 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 MechanicToken(272, entity_type=9,
                               resource=int(Resource.MASTER_DECK_CARDS),
                               amount=math.log1p(entity.choose_count)))
+    if isinstance(entity, DailyModifierDefinition):
+        tokens = [MechanicToken(1), MechanicToken(2, entity_type=9)]
+        for triggered in entity.triggered_effects:
+            tokens.append(MechanicToken(4, trigger=int(triggered.trigger),
+                                        probability=triggered.probability))
+            for effect in triggered.effects:
+                tokens.extend(_nested_effect_tokens(effect))
+        return tuple(tokens)
     if isinstance(entity, NeowDailyBlessing):
         tokens = [MechanicToken(1), MechanicToken(250, entity_type=9,
                                                 resource=int(Resource.RUN_ROOM),
@@ -1756,7 +1766,8 @@ class SemanticEntityEncoder(nn.Module):
                                        NeowQuickStartUpgrades,
                                        NeowQuickStartMerchant,
                                        NeowQuickStartDestination,
-                                       NeowDailyBlessing, NeowDailySealedDeck, MapRoom,
+                                       NeowDailyBlessing, NeowDailySealedDeck,
+                                       DailyModifierDefinition, MapRoom,
                                        CampfireRecall, SapphireKeyChoice,
                                        ActFourGate, AscensionStartingCard,
                                        AscensionMaxHpLoss,

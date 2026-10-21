@@ -24,6 +24,7 @@ from .encounter_deck import (shuffled_boss_encounter_deck,
                              shuffled_encounter_decks)
 from .ascension_boss import ASCENSION_DOUBLE_BOSS
 from .act_reward_shuffle import ACT_CARD_REWARD_SHUFFLE
+from .daily_modifiers import DAILY_MODIFIER_DEFINITIONS
 from .run_map import BURNING_ELITE_EFFECT, EMERALD_KEY_REWARD_EFFECT, RunMap, ending_map
 from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_price
 from .shop_prices import RELIC_PRICES, POTION_PRICES
@@ -728,6 +729,24 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
     if effect.type == EffectType.UPGRADE_RANDOM_MASTER_DECK_CARDS:
         return _upgrade_random_deck_cards(state, effect.amount)
     raise NotImplementedError(f"unsupported run effect: {effect.type.name}")
+
+
+def _apply_daily_modifier_trigger(state: RunState, trigger: Trigger) -> RunState:
+    if state.run_mode != RunMode.DAILY:
+        return state
+    result = state
+    for modifier in sorted(state.daily_modifiers):
+        definition = DAILY_MODIFIER_DEFINITIONS.get(modifier)
+        if definition is None:
+            continue
+        for triggered in definition.triggered_effects:
+            if triggered.trigger != trigger:
+                continue
+            if triggered.probability != 1.0:
+                raise NotImplementedError("probabilistic daily modifiers require run RNG")
+            for effect in triggered.effects:
+                result = _resolve_run_effect(result, effect)
+    return result
 
 
 def remove_deck_card(state: RunState, index: int) -> RunState:
@@ -1643,6 +1662,7 @@ def start_neow_daily_blessing(state: RunState, *,
                                            DailyModifier.ALLSTAR,
                                            DailyModifier.SHINY,
                                            DailyModifier.CURSED,
+                                           DailyModifier.TERMINAL,
                                            DailyModifier.SPECIALIZED,
                                            DailyModifier.SEALED_DECK}
     if unsupported:
@@ -3000,6 +3020,9 @@ def finish_combat(state: RunState, combat: GameState, *,
                      relic_charges=(state.relic_charges
                                     + tuple(relic.initial_charges
                                             for relic in combat.purchased_relics)))
+    result = _apply_daily_modifier_trigger(result, Trigger.COMBAT_END)
+    if result.player_hp <= 0:
+        return result
     if (state.current_room == RoomKind.ELITE and state.run_map is not None
             and state.map_position is not None
             and state.run_map.room(state.map_position).burning_elite):

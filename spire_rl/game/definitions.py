@@ -321,6 +321,7 @@ class Trigger(IntEnum):
     ENEMY_BLOCK_BROKEN = 64
     TURN_START_AFTER_INTENT = 65
     RELIC_OFFER_FOR_PURCHASE = 66
+    COMBAT_END = 67
 
 
 class Resource(IntEnum):
@@ -447,6 +448,7 @@ class DailyModifier(IntEnum):
     SEALED_DECK = 5
     SHINY = 6
     CURSED = 7
+    TERMINAL = 8
 
 
 class ActKey(IntEnum):
