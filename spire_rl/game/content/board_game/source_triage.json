@@ -14,7 +14,7 @@
     },
     "neow/BGNeowQuickStart.java": {
       "evidence": "spire_rl/game/run.py",
-      "remaining": "The quick-start sequence reaches Acts II/III/IV with typed Act IV keys; exact Java RNG streams and source screen transitions remain unmodeled."
+      "remaining": "The single-character quick-start sequence reaches Acts II/III/IV with typed Act IV keys. The source's multi-character selection and one-subcharacter handoff, exact Java RNG streams, and screen transitions remain unmodeled."
     }
   },
   "support": {

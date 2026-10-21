@@ -31,6 +31,8 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "neow/BGNeowRoom.java"}
     assert set(coverage["partially_implemented_source_paths"]) == set(
         coverage["pending_source_paths"])
+    assert "multi-character" in coverage["partially_implemented_source_paths"][
+        "neow/BGNeowQuickStart.java"]["remaining"]
     assert coverage["source_files"]["neow"] == 5
     assert not coverage["known_gameplay_gaps"]
     assert 0 < coverage["with_playable_module"]["events"] < coverage["source_files"]["events"]
