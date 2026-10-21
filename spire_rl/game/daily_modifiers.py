@@ -11,6 +11,7 @@ class DailyModifierDefinition:
     modifier: DailyModifier
     triggered_effects: tuple[TriggeredEffect, ...]
     prevents_campfire_rest: bool = False
+    normal_card_reward_replacement: Effect | None = None
 
 
 TERMINAL = DailyModifierDefinition(DailyModifier.TERMINAL, (
@@ -34,7 +35,12 @@ INSANITY = DailyModifierDefinition(DailyModifier.INSANITY, (
     )),
 ))
 
+TRANSFORMED = DailyModifierDefinition(
+    DailyModifier.TRANSFORMED, (), normal_card_reward_replacement=Effect(
+        EffectType.TRANSFORM_MASTER_DECK_CARDS, 1, Target.SELF))
+
 DAILY_MODIFIER_DEFINITIONS = {
     definition.modifier: definition
-    for definition in (TERMINAL, NIGHT_TERRORS, DEADLY_EVENTS, INSANITY)
+    for definition in (TERMINAL, NIGHT_TERRORS, DEADLY_EVENTS, INSANITY,
+                       TRANSFORMED)
 }

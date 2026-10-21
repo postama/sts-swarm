@@ -454,6 +454,7 @@ class DailyModifier(IntEnum):
     NIGHT_TERRORS = 9
     DEADLY_EVENTS = 10
     INSANITY = 11
+    TRANSFORMED = 12
 
 
 class ActKey(IntEnum):

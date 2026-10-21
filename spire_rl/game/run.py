@@ -98,6 +98,7 @@ class RunState:
     normal_reward_deck: tuple[str, ...] = ()
     normal_reward_rng_state: int = 0
     pending_normal_card_packs: int = 0
+    pending_transform_rewards: int = 0
     pending_normal_card_options: tuple[str, ...] = ()
     pending_normal_card_preview_keys: tuple[str, ...] = ()
     pending_event_card_options: tuple[str, ...] = ()
@@ -681,6 +682,16 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
                 or state.pending_event_card_options or state.pending_colorless_card_packs
                 or state.pending_colorless_card_options):
             raise ValueError("normal card packs are already pending")
+        replacement = None
+        if (state.run_mode == RunMode.DAILY
+                and DailyModifier.TRANSFORMED in state.daily_modifiers):
+            replacement = DAILY_MODIFIER_DEFINITIONS[
+                DailyModifier.TRANSFORMED].normal_card_reward_replacement
+        if replacement is not None:
+            if replacement.type != EffectType.TRANSFORM_MASTER_DECK_CARDS:
+                raise NotImplementedError("unsupported normal card reward replacement")
+            return replace(state, pending_transform_rewards=(
+                state.pending_transform_rewards + effect.amount * replacement.amount))
         return replace(state, pending_normal_card_packs=effect.amount)
     if effect.type == EffectType.OFFER_COLORLESS_CARD_PACKS:
         if (state.pending_colorless_card_packs or state.pending_colorless_card_options
@@ -1238,6 +1249,7 @@ def _neow_has_pending_rewards(state: RunState) -> bool:
                 or state.pending_rare_card_options or state.pending_normal_card_packs
                 or state.pending_colorless_card_packs or state.pending_event_card_options
                 or state.pending_gold_rewards or state.pending_upgrade_rewards
+                or state.pending_transform_rewards
                 or state.neow_daily_sealed_options)
 
 
@@ -1717,6 +1729,7 @@ def start_neow_daily_blessing(state: RunState, *,
                                            DailyModifier.NIGHT_TERRORS,
                                            DailyModifier.DEADLY_EVENTS,
                                            DailyModifier.INSANITY,
+                                           DailyModifier.TRANSFORMED,
                                            DailyModifier.SPECIALIZED,
                                            DailyModifier.SEALED_DECK}
     if unsupported:
@@ -1930,6 +1943,22 @@ def skip_normal_card_pack(state: RunState) -> RunState:
     return replace(state, pending_normal_card_options=(),
                    pending_normal_card_preview_keys=(),
                    pending_normal_card_packs=state.pending_normal_card_packs - 1)
+
+
+def claim_transform_reward(state: RunState, card_index: int) -> RunState:
+    """Use one Transformed card-reward icon on a chosen non-Curse deck card."""
+    if state.pending_transform_rewards <= 0:
+        raise ValueError("no Transform reward is pending")
+    result = _transform_chosen_deck_cards(state, 1, (card_index,))
+    return replace(result, pending_transform_rewards=(
+        result.pending_transform_rewards - 1))
+
+
+def skip_transform_reward(state: RunState) -> RunState:
+    """Decline one Transformed card reward under the general skip rule."""
+    if state.pending_transform_rewards <= 0:
+        raise ValueError("no Transform reward is pending")
+    return replace(state, pending_transform_rewards=state.pending_transform_rewards - 1)
 
 
 def claim_gold_reward(state: RunState, reward_index: int = 0) -> RunState:
@@ -2243,6 +2272,8 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
         raise ValueError("finish Daily Event before advancing")
     if state.pending_daily_random_transforms:
         raise ValueError("resolve Daily random Transform before advancing")
+    if state.pending_transform_rewards:
+        raise ValueError("resolve Transform rewards before advancing")
     if (state.region == ASCENSION_DOUBLE_BOSS.region
             and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
             and 0 < state.bosses_defeated_in_region
@@ -2355,6 +2386,8 @@ def start_second_boss(state: RunState) -> tuple[RunState, EncounterDefinition]:
         raise ValueError("no second Act III boss is pending")
     if state.pending_daily_random_transforms:
         raise ValueError("resolve Daily random Transform before the second boss")
+    if state.pending_transform_rewards:
+        raise ValueError("resolve Transform rewards before the second boss")
     if (state.pending_potions or state.pending_potion_rewards
             or state.pending_relic_rewards or state.pending_boss_relic_options
             or state.pending_boss_card_options or state.pending_rare_card_options
@@ -2425,6 +2458,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         raise ValueError("finish Daily Event before entering another room")
     if state.pending_daily_random_transforms:
         raise ValueError("resolve Daily random Transform before entering another room")
+    if state.pending_transform_rewards:
+        raise ValueError("resolve Transform rewards before entering another room")
     if (state.region == ASCENSION_DOUBLE_BOSS.region
             and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
             and 0 < state.bosses_defeated_in_region
@@ -2932,6 +2967,8 @@ def begin_combat(state: RunState,
         raise ValueError("a defeated player cannot start combat")
     if state.pending_daily_random_transforms:
         raise ValueError("resolve Daily random Transform before starting combat")
+    if state.pending_transform_rewards:
+        raise ValueError("resolve Transform rewards before starting combat")
     if state.pending_potions:
         raise ValueError("resolve pending potions before starting combat")
     if state.pending_potion_rewards:

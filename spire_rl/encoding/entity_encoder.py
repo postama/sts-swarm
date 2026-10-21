@@ -1136,6 +1136,12 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                               amount=math.log1p(entity.choose_count)))
     if isinstance(entity, DailyModifierDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=9)]
+        if entity.normal_card_reward_replacement is not None:
+            tokens.append(MechanicToken(
+                284, effect_type=int(EffectType.OFFER_NORMAL_CARD_PACKS),
+                resource=int(Resource.NORMAL_REWARD_CARDS)))
+            tokens.extend(_nested_effect_tokens(
+                entity.normal_card_reward_replacement))
         if entity.prevents_campfire_rest:
             tokens.append(MechanicToken(150, trigger=int(Trigger.CAMPFIRE_REST),
                                         resource=int(Resource.PLAYER_HP)))

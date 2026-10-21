@@ -30,6 +30,7 @@ from .run import start_neow_daily_blessing
 from .run import finish_neow_daily_blessing
 from .run import finish_daily_event
 from .run import resolve_daily_random_transform
+from .run import claim_transform_reward, skip_transform_reward
 from .run import choose_neow_daily_sealed_cards
 from .run import recall_at_campfire
 from .run import claim_sapphire_key, skip_sapphire_key
@@ -65,6 +66,7 @@ __all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
             "start_event", "available_event_options", "choose_event_option"]
 __all__ += ["recall_at_campfire"]
 __all__ += ["claim_sapphire_key", "skip_sapphire_key"]
+__all__ += ["claim_transform_reward", "skip_transform_reward"]
 __all__ += ["ending_map"]
 __all__ += ["ASCENDERS_BANE_START", "AscensionStartingCard"]
 __all__ += ["ASCENSION_DOUBLE_BOSS", "DoubleBossRule", "start_second_boss"]
