@@ -17,6 +17,7 @@ def test_every_unmapped_source_file_is_pending_or_explicitly_triaged():
     assert not pending & set(triaged)
     assert triaged["cards/BGGoldenTicket_G.java"] == "shared"
     assert triaged["neow/BGNeowBossChest.java"] == "shared"
+    assert triaged["neow/BGNeowReward.java"] == "shared"
     assert triaged["orbs/DefaultOrb.java"] == "support"
     assert triaged["powers/BGSplitPower.java"] == "support"
     assert triaged["cards/BGStatus/BGDesync.java"] == "disabled"
@@ -26,7 +27,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
     coverage = report()
     assert set(coverage["pending_source_paths"]) == {
         "neow/BGNeowEvent.java",
-        "neow/BGNeowQuickStart.java", "neow/BGNeowReward.java",
+        "neow/BGNeowQuickStart.java",
         "neow/BGNeowRoom.java"}
     assert set(coverage["partially_implemented_source_paths"]) == set(
         coverage["pending_source_paths"])
