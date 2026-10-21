@@ -1134,6 +1134,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                               amount=math.log1p(entity.choose_count)))
     if isinstance(entity, DailyModifierDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=9)]
+        if entity.prevents_campfire_rest:
+            tokens.append(MechanicToken(150, trigger=int(Trigger.CAMPFIRE_REST),
+                                        resource=int(Resource.PLAYER_HP)))
         for triggered in entity.triggered_effects:
             tokens.append(MechanicToken(4, trigger=int(triggered.trigger),
                                         probability=triggered.probability))

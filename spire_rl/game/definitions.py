@@ -449,6 +449,7 @@ class DailyModifier(IntEnum):
     SHINY = 6
     CURSED = 7
     TERMINAL = 8
+    NIGHT_TERRORS = 9
 
 
 class ActKey(IntEnum):

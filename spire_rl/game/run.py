@@ -1663,6 +1663,7 @@ def start_neow_daily_blessing(state: RunState, *,
                                            DailyModifier.SHINY,
                                            DailyModifier.CURSED,
                                            DailyModifier.TERMINAL,
+                                           DailyModifier.NIGHT_TERRORS,
                                            DailyModifier.SPECIALIZED,
                                            DailyModifier.SEALED_DECK}
     if unsupported:
@@ -2792,6 +2793,11 @@ def rest_at_campfire(state: RunState, *,
         raise ValueError("Rest requires an unused campfire action")
     if any(relic.prevents_campfire_rest for relic in state.relics):
         raise ValueError("campfire Rest is disabled by an owned relic")
+    if (state.run_mode == RunMode.DAILY
+            and any(DAILY_MODIFIER_DEFINITIONS.get(modifier, None) is not None
+                    and DAILY_MODIFIER_DEFINITIONS[modifier].prevents_campfire_rest
+                    for modifier in state.daily_modifiers)):
+        raise ValueError("campfire Rest is disabled by a daily modifier")
     offers_removal = any(
         effect.type == EffectType.OFFER_MASTER_DECK_CARD_REMOVAL
         for relic in state.relics for triggered in relic.triggered_effects

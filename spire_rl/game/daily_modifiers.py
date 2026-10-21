@@ -10,6 +10,7 @@ from .definitions import (DailyModifier, Effect, EffectType, Target, Trigger,
 class DailyModifierDefinition:
     modifier: DailyModifier
     triggered_effects: tuple[TriggeredEffect, ...]
+    prevents_campfire_rest: bool = False
 
 
 TERMINAL = DailyModifierDefinition(DailyModifier.TERMINAL, (
@@ -18,5 +19,9 @@ TERMINAL = DailyModifierDefinition(DailyModifier.TERMINAL, (
     )),
 ))
 
+NIGHT_TERRORS = DailyModifierDefinition(
+    DailyModifier.NIGHT_TERRORS, (), prevents_campfire_rest=True)
 
-DAILY_MODIFIER_DEFINITIONS = {TERMINAL.modifier: TERMINAL}
+DAILY_MODIFIER_DEFINITIONS = {
+    definition.modifier: definition for definition in (TERMINAL, NIGHT_TERRORS)
+}
