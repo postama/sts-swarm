@@ -4,8 +4,9 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType,
-                           EnemyDefinition, RelicDefinition, Resource, Target,
-                           Trigger, TriggeredEffect, begin_combat, equip_relic,
+                           EnemyDefinition, RelicDefinition, Resource, RoomKind,
+                           RunRegion, Target, Trigger, TriggeredEffect,
+                           advance_region, begin_combat, enter_room, equip_relic,
                            new_run, remove_deck_card)
 
 
@@ -57,6 +58,10 @@ def test_invalid_run_transition_and_unknown_effect_fail_explicitly():
         remove_deck_card(state, 1)
     defeated = remove_deck_card(state, 0)
     assert defeated.player_hp == 0
+    with pytest.raises(ValueError, match="defeated player"):
+        enter_room(defeated, RoomKind.COMBAT)
+    with pytest.raises(ValueError, match="defeated player"):
+        advance_region(defeated, RunRegion.CITY)
     with pytest.raises(ValueError):
         begin_combat(defeated, EnemyDefinition("test-enemy", 5, 0))
     unsupported = CardDefinition("unsupported", -1, (), playable=False,

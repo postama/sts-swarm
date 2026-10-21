@@ -2163,6 +2163,8 @@ def _payable_relic_count(state: RunState) -> int:
 
 
 def advance_region(state: RunState, region: RunRegion) -> RunState:
+    if state.player_hp <= 0:
+        raise ValueError("a defeated player cannot advance")
     if (state.region == ASCENSION_DOUBLE_BOSS.region
             and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
             and 0 < state.bosses_defeated_in_region
@@ -2337,6 +2339,8 @@ def move_to_map_room(state: RunState, destination: str) -> RunState:
 
 def enter_room(state: RunState, kind: RoomKind) -> RunState:
     """Resolve mapped relic effects when the run enters a room."""
+    if state.player_hp <= 0:
+        raise ValueError("a defeated player cannot enter a room")
     if (state.region == ASCENSION_DOUBLE_BOSS.region
             and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
             and 0 < state.bosses_defeated_in_region
