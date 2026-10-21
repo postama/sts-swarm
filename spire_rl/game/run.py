@@ -15,8 +15,10 @@ from .boss_relic_deck import (BOSS_RELIC_OFFER_SIZE, draw_boss_relic_key,
                               shuffled_boss_relic_deck)
 from .rare_reward_deck import (draw_rare_offer, remove_rare_reward_copy,
                                shuffled_rare_reward_deck)
-from .normal_reward_deck import (draw_normal_offer, remove_normal_reward_copy,
+from .normal_reward_deck import (draw_normal_offer, golden_ticket_key,
+                                 remove_normal_reward_copy,
                                  shuffled_normal_reward_deck)
+from .card_reward_source import CardRewardSource
 from .colorless_reward_deck import (draw_colorless_offer,
                                     remove_colorless_reward_copy,
                                     shuffled_colorless_reward_deck)
@@ -104,6 +106,7 @@ class RunState:
     pending_transform_rewards: int = 0
     pending_normal_card_options: tuple[str, ...] = ()
     pending_normal_card_preview_keys: tuple[str, ...] = ()
+    pending_normal_card_sources: tuple[CardRewardSource, ...] = ()
     pending_event_card_options: tuple[str, ...] = ()
     pending_event_card_preview_keys: tuple[str, ...] = ()
     pending_event_card_reward_character: BoardGameClass | None = None
@@ -1669,10 +1672,64 @@ def skip_rare_card_choice(state: RunState) -> RunState:
                    pending_rare_card_preview_keys=())
 
 
-def open_normal_card_pack(state: RunState) -> RunState:
+def open_normal_card_pack(
+        state: RunState,
+        sources: tuple[BoardGameClass | None, ...] | None = None) -> RunState:
     """Reveal the next pack's three physical card previews."""
     if state.pending_normal_card_packs <= 0 or state.pending_normal_card_options:
         raise ValueError("no unopened normal card pack")
+    prismatic = (state.run_mode == RunMode.DAILY
+                 and DailyModifier.PRISMATIC_SHARD in state.daily_modifiers)
+    if prismatic:
+        expected = DAILY_MODIFIER_DEFINITIONS[
+            DailyModifier.PRISMATIC_SHARD].distinct_normal_reward_sources
+        if (state.character is None or type(sources) is not tuple
+                or len(sources) != expected
+                or any(source is not None and not isinstance(source, BoardGameClass)
+                       for source in sources)
+                or len(set(sources)) != expected):
+            raise ValueError("Prismatic Shard requires three distinct reward decks")
+        result = state
+        options: list[str] = []
+        origins: list[CardRewardSource] = []
+        for source in sources:
+            if source is None:
+                drawn, deck = draw_colorless_offer(result.colorless_reward_deck, 1)
+                result = replace(result, colorless_reward_deck=deck)
+                origins.append(CardRewardSource(None))
+            else:
+                own = source == result.character
+                if own:
+                    normal, rare = result.normal_reward_deck, result.rare_reward_deck
+                else:
+                    normal_pools = result.other_normal_reward_decks or {}
+                    rare_pools = result.other_rare_reward_decks or {}
+                    if source not in normal_pools or source not in rare_pools:
+                        raise ValueError("selected character reward deck is unavailable")
+                    normal, rare = normal_pools[source], rare_pools[source]
+                is_rare = bool(normal and normal[0] == golden_ticket_key(source))
+                drawn, normal, rare = draw_normal_offer(normal, rare, 1)
+                if own:
+                    result = replace(result, normal_reward_deck=normal,
+                                     rare_reward_deck=rare)
+                else:
+                    result = replace(result,
+                                     other_normal_reward_decks={**normal_pools, source: normal},
+                                     other_rare_reward_decks={**rare_pools, source: rare})
+                origins.append(CardRewardSource(source, is_rare))
+            options.append(drawn[0])
+        catalog = result.reward_card_catalog or {}
+        if any(key not in catalog for key in options):
+            raise NotImplementedError("Prismatic card preview has no playable definition")
+        previews = tuple(_preview_obtained_card_key(
+            state, catalog[key].upgrade
+            if _elite_reward_upgrades_cards(state) and catalog[key].upgrade is not None
+            else catalog[key]) for key in options)
+        return replace(result, pending_normal_card_options=tuple(options),
+                       pending_normal_card_preview_keys=previews,
+                       pending_normal_card_sources=tuple(origins))
+    if sources is not None:
+        raise ValueError("reward deck selection requires Prismatic Shard")
     options, deck, rare_deck = draw_normal_offer(
         state.normal_reward_deck, state.rare_reward_deck)
     catalog = state.reward_card_catalog or {}
@@ -1914,6 +1971,40 @@ def claim_normal_card_choice(state: RunState, option_index: int) -> RunState:
     if _elite_reward_upgrades_cards(state) and card.upgrade is not None:
         card = card.upgrade
     result = obtain_card(state, card)
+    if result.pending_normal_card_sources:
+        origin = result.pending_normal_card_sources[option_index]
+        if origin.character is None:
+            return replace(result,
+                           colorless_reward_deck=remove_colorless_reward_copy(
+                               result.colorless_reward_deck, key),
+                           pending_normal_card_options=(),
+                           pending_normal_card_preview_keys=(),
+                           pending_normal_card_sources=(),
+                           pending_normal_card_packs=result.pending_normal_card_packs - 1)
+        own = origin.character == result.character
+        if own:
+            normal_deck, rare_deck = result.normal_reward_deck, result.rare_reward_deck
+        else:
+            assert result.other_normal_reward_decks is not None
+            assert result.other_rare_reward_decks is not None
+            normal_deck = result.other_normal_reward_decks[origin.character]
+            rare_deck = result.other_rare_reward_decks[origin.character]
+        if origin.rare:
+            rare_deck = remove_rare_reward_copy(rare_deck, key)
+        else:
+            for _ in range(2):
+                if key in normal_deck:
+                    normal_deck = remove_normal_reward_copy(normal_deck, key)
+        changes = ({"normal_reward_deck": normal_deck,
+                    "rare_reward_deck": rare_deck} if own else {
+                    "other_normal_reward_decks": {
+                        **result.other_normal_reward_decks, origin.character: normal_deck},
+                    "other_rare_reward_decks": {
+                        **result.other_rare_reward_decks, origin.character: rare_deck}})
+        return replace(result, **changes, pending_normal_card_options=(),
+                       pending_normal_card_preview_keys=(),
+                       pending_normal_card_sources=(),
+                       pending_normal_card_packs=result.pending_normal_card_packs - 1)
     normal_deck, rare_deck = result.normal_reward_deck, result.rare_reward_deck
     for _ in range(2):
         if key in normal_deck:
@@ -1980,6 +2071,7 @@ def skip_normal_card_pack(state: RunState) -> RunState:
         raise ValueError("no normal card pack to skip")
     return replace(state, pending_normal_card_options=(),
                    pending_normal_card_preview_keys=(),
+                   pending_normal_card_sources=(),
                    pending_normal_card_packs=state.pending_normal_card_packs - 1)
 
 

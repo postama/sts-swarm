@@ -16,6 +16,8 @@ class DailyModifierDefinition:
     encounter_card_reward_replacement: Effect | None = None
     conceals_map_tokens: bool = False
     starting_effects: tuple[Effect, ...] = ()
+    distinct_normal_reward_sources: int = 0
+    distinct_rare_reward_sources: int = 0
 
 
 TERMINAL = DailyModifierDefinition(DailyModifier.TERMINAL, (
@@ -53,7 +55,9 @@ UNCERTAIN_FUTURE = DailyModifierDefinition(
 PRISMATIC_SHARD = DailyModifierDefinition(
     DailyModifier.PRISMATIC_SHARD, (), starting_effects=(
         Effect(EffectType.GAIN_SPECIFIC_RELIC, 1, Target.SELF,
-               relic=PRISMATIC_SHARD_RELIC),))
+               relic=PRISMATIC_SHARD_RELIC),),
+    distinct_normal_reward_sources=3,
+    distinct_rare_reward_sources=3)
 
 DAILY_MODIFIER_DEFINITIONS = {
     definition.modifier: definition

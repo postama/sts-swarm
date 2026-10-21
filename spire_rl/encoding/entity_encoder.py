@@ -21,6 +21,7 @@ from spire_rl.game.neow import (NeowDailyBlessing, NeowDailySealedDeck, NeowOpti
                                 NeowQuickStartDestination,
                                 NeowQuickStartTransform)
 from spire_rl.game.daily_modifiers import DailyModifierDefinition
+from spire_rl.game.card_reward_source import CardRewardSource
 from spire_rl.game.combat_rewards import CombatCardRewardRule
 from spire_rl.game.run_map import (BURNING_ELITE_EFFECT,
                                   EMERALD_KEY_REWARD_EFFECT, MapRoom,
@@ -45,6 +46,7 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | NeowQuickStartUpgrades | NeowQuickStartMerchant
           | NeowQuickStartDestination | NeowDailyBlessing | NeowDailySealedDeck | MapRoom
           | MapRoomObservation
+          | CardRewardSource
           | DailyModifierDefinition
           | CampfireRecall | SapphireKeyChoice | ActFourGate
           | AscensionStartingCard | AscensionMaxHpLoss
@@ -1039,6 +1041,13 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
 
 def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     """No display key or entity ID enters the representation."""
+    if isinstance(entity, CardRewardSource):
+        return (MechanicToken(1), MechanicToken(
+            293, entity_type=9,
+            resource=int(Resource.COLORLESS_REWARD_CARDS
+                         if entity.character is None else Resource.RARE_REWARD_CARDS
+                         if entity.rare else Resource.NORMAL_REWARD_CARDS),
+            reward_character=int(entity.character or 0)))
     if isinstance(entity, CombatCardRewardRule):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=7)]
         tokens.extend(MechanicToken(
@@ -1157,6 +1166,17 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             tokens.extend(_nested_effect_tokens(effect))
             if effect.relic is not None:
                 tokens.extend(mechanic_tokens(effect.relic)[1:])
+        if entity.distinct_normal_reward_sources:
+            tokens.append(MechanicToken(
+                291, resource=int(Resource.NORMAL_REWARD_CARDS),
+                amount=math.log1p(entity.distinct_normal_reward_sources)))
+            tokens.append(MechanicToken(
+                291, resource=int(Resource.COLORLESS_REWARD_CARDS),
+                amount=math.log1p(entity.distinct_normal_reward_sources)))
+        if entity.distinct_rare_reward_sources:
+            tokens.append(MechanicToken(
+                292, resource=int(Resource.RARE_REWARD_CARDS),
+                amount=math.log1p(entity.distinct_rare_reward_sources)))
         if entity.conceals_map_tokens:
             tokens.append(MechanicToken(290, resource=int(Resource.MAP_PATHS)))
         if entity.encounter_card_reward_replacement is not None:
@@ -1761,7 +1781,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(291, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(294, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1810,6 +1830,7 @@ class SemanticEntityEncoder(nn.Module):
                                        NeowDailyBlessing, NeowDailySealedDeck,
                                        DailyModifierDefinition, MapRoom,
                                        MapRoomObservation,
+                                       CardRewardSource,
                                        CampfireRecall, SapphireKeyChoice,
                                        ActFourGate, AscensionStartingCard,
                                        AscensionMaxHpLoss,
