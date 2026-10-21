@@ -111,6 +111,7 @@ class RunState:
     monster_rng_state: int = 0
     active_event: EventDefinition | None = None
     event_resolved: bool = False
+    daily_event_completion_pending: bool = False
     event_rng_state: int = 0
     event_revealed_card_indices: tuple[int, ...] = ()
     event_revealed_relic_index: int | None = None
@@ -747,6 +748,27 @@ def _apply_daily_modifier_trigger(state: RunState, trigger: Trigger) -> RunState
             for effect in triggered.effects:
                 result = _resolve_run_effect(result, effect)
     return result
+
+
+def _settle_daily_event_if_ready(state: RunState) -> RunState:
+    if (state.run_mode != RunMode.DAILY
+            or DailyModifier.DEADLY_EVENTS not in state.daily_modifiers):
+        return state
+    result = replace(state, daily_event_completion_pending=True)
+    if result.pending_event_encounter is not None or _neow_has_pending_rewards(result):
+        return result
+    return finish_daily_event(result)
+
+
+def finish_daily_event(state: RunState) -> RunState:
+    """Apply a pending Daily event-end rule once its rewards are resolved."""
+    if (state.current_room != RoomKind.EVENT or not state.event_resolved
+            or not state.daily_event_completion_pending):
+        raise ValueError("no Daily event completion is pending")
+    if state.pending_event_encounter is not None or _neow_has_pending_rewards(state):
+        raise ValueError("resolve Event combat and rewards before finishing the Event")
+    result = _apply_daily_modifier_trigger(state, Trigger.EVENT_COMPLETED)
+    return replace(result, daily_event_completion_pending=False)
 
 
 def remove_deck_card(state: RunState, index: int) -> RunState:
@@ -1664,6 +1686,7 @@ def start_neow_daily_blessing(state: RunState, *,
                                            DailyModifier.CURSED,
                                            DailyModifier.TERMINAL,
                                            DailyModifier.NIGHT_TERRORS,
+                                           DailyModifier.DEADLY_EVENTS,
                                            DailyModifier.SPECIALIZED,
                                            DailyModifier.SEALED_DECK}
     if unsupported:
@@ -2186,6 +2209,8 @@ def _payable_relic_count(state: RunState) -> int:
 def advance_region(state: RunState, region: RunRegion) -> RunState:
     if state.player_hp <= 0:
         raise ValueError("a defeated player cannot advance")
+    if state.daily_event_completion_pending:
+        raise ValueError("finish Daily Event before advancing")
     if (state.region == ASCENSION_DOUBLE_BOSS.region
             and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
             and 0 < state.bosses_defeated_in_region
@@ -2362,6 +2387,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
     """Resolve mapped relic effects when the run enters a room."""
     if state.player_hp <= 0:
         raise ValueError("a defeated player cannot enter a room")
+    if state.daily_event_completion_pending:
+        raise ValueError("finish Daily Event before entering another room")
     if (state.region == ASCENSION_DOUBLE_BOSS.region
             and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
             and 0 < state.bosses_defeated_in_region
@@ -2413,6 +2440,7 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
                      shop_purge_used=False, shop_cards=(), shop_relics=(),
                      shop_potions=(), shop_open=False, shop_access=False,
                      active_event=None, event_resolved=False,
+                     daily_event_completion_pending=False,
                      event_revealed_relic_index=None,
                      event_hidden_relic_index=None, event_stage=None,
                      event_die_success=None, event_die_rolls=(),
@@ -2455,7 +2483,7 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
             result = replace(result, gold=max(0, result.gold - event.first_exordium_skip_refund_gold))
         if event.first_exordium_skip_marker is not None:
             result = equip_relic(result, event.first_exordium_skip_marker)
-        return replace(result, event_resolved=True)
+        return _settle_daily_event_if_ready(replace(result, event_resolved=True))
     rng = RNG(state.event_rng_state)
     revealed_relic_index = None
     hidden_relic_index = None
@@ -2778,10 +2806,11 @@ def choose_event_option(state: RunState, option_key: str, *,
         result = open_shop(replace(result, shop_access=True))
     if option.next_stage is not None:
         return replace(result, event_stage=option.next_stage)
-    return replace(result, active_event=None, event_resolved=True,
-                   event_revealed_card_indices=(),
-                   event_revealed_relic_index=None,
-                   event_hidden_relic_index=None, event_stage=None)
+    result = replace(result, active_event=None, event_resolved=True,
+                     event_revealed_card_indices=(),
+                     event_revealed_relic_index=None,
+                     event_hidden_relic_index=None, event_stage=None)
+    return _settle_daily_event_if_ready(result)
 
 
 def rest_at_campfire(state: RunState, *,
@@ -3089,4 +3118,6 @@ def finish_combat(state: RunState, combat: GameState, *,
                          first_boss_encounter_key=(
                              combat.encounter_reward_key if first_double_boss
                              else state.first_boss_encounter_key))
+    if state.pending_event_encounter is not None:
+        result = _settle_daily_event_if_ready(result)
     return result

@@ -112,7 +112,10 @@ them in this event branch. Shiny gains five cards from the physical rare
 reward deck. Cursed gains two cards from the physical Curse deck. Terminal
 loses one HP at the end of each won combat, before rewards; a lethal loss
 ends the run without granting those rewards. Night Terrors prevents Rest at
-campfires while leaving other campfire actions available. Specialized displays five copies
+campfires while leaving other campfire actions available. Deadly Events loses
+two HP after each Event, including an Event with combat, once its rewards are
+resolved. `finish_daily_event` closes any Event that leaves a reward choice
+pending. Specialized displays five copies
 of a supplied random-card outcome without acquiring them. With Sealed Deck,
 Specialized instead acquires five copies of that card before the Sealed offer.
 The random-card distribution is unresolved. Sealed Deck consumes explicit rarity outcomes to

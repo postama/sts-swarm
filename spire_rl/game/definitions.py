@@ -322,6 +322,7 @@ class Trigger(IntEnum):
     TURN_START_AFTER_INTENT = 65
     RELIC_OFFER_FOR_PURCHASE = 66
     COMBAT_END = 67
+    EVENT_COMPLETED = 68
 
 
 class Resource(IntEnum):
@@ -450,6 +451,7 @@ class DailyModifier(IntEnum):
     CURSED = 7
     TERMINAL = 8
     NIGHT_TERRORS = 9
+    DEADLY_EVENTS = 10
 
 
 class ActKey(IntEnum):

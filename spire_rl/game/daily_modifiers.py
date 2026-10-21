@@ -22,6 +22,13 @@ TERMINAL = DailyModifierDefinition(DailyModifier.TERMINAL, (
 NIGHT_TERRORS = DailyModifierDefinition(
     DailyModifier.NIGHT_TERRORS, (), prevents_campfire_rest=True)
 
+DEADLY_EVENTS = DailyModifierDefinition(DailyModifier.DEADLY_EVENTS, (
+    TriggeredEffect(Trigger.EVENT_COMPLETED, 1.0, (
+        Effect(EffectType.LOSE_HP, 2, Target.SELF),
+    )),
+))
+
 DAILY_MODIFIER_DEFINITIONS = {
-    definition.modifier: definition for definition in (TERMINAL, NIGHT_TERRORS)
+    definition.modifier: definition
+    for definition in (TERMINAL, NIGHT_TERRORS, DEADLY_EVENTS)
 }
