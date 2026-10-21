@@ -3,8 +3,9 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, PlayCard, Resource, new_game, step
-from spire_rl.game.content.board_game.cards import CARDS, OUTMANEUVER
+from spire_rl.game import (EffectType, EndTurn, PlayCard, ReplayCard, Resource,
+                           new_game, step)
+from spire_rl.game.content.board_game.cards import BURST, CARDS, OUTMANEUVER
 
 
 @pytest.mark.parametrize("card,gain", ((OUTMANEUVER, 2), (OUTMANEUVER.upgrade, 3)))
@@ -30,3 +31,19 @@ def test_outmaneuver_registered_and_encodes_retain_condition():
                    token.resource == Resource.ENERGY and
                    token.retained_last_turn_condition == 1 and
                    token.amount == math.log1p(gain) for token in tokens)
+
+
+@pytest.mark.parametrize("card,gain", ((OUTMANEUVER, 2), (OUTMANEUVER.upgrade, 3)))
+@pytest.mark.parametrize("retained", (False, True))
+def test_outmaneuver_rechecks_retained_condition_when_burst_replays_it(card, gain, retained):
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.energy = 0
+    state.hand = [BURST.upgrade.key, card.key]
+    state.retained_hand_indices = {1} if retained else set()
+    burst = step(state, PlayCard(0))
+    first = step(burst, PlayCard(0))
+    assert first.pending_skill_replay == card.key
+    assert first.energy == (gain if retained else 0)
+    replayed = step(first, ReplayCard())
+    assert replayed.energy == (2 * gain if retained else 0)
+    assert replayed.pending_skill_replay is None
