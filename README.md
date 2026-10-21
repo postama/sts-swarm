@@ -124,7 +124,8 @@ Transformed replaces each ordinary Card Reward icon with a skippable chosen
 Transform, using the same physical reward deck and non-Curse eligibility as
 other Transforms. `claim_transform_reward` and `skip_transform_reward` resolve
 these offers before leaving the room. Rare and colorless card rewards are
-unaffected.
+unaffected. Vintage replaces the default Card Reward after ordinary Encounter
+rooms with one physical relic draw. Elite and Boss rewards are unaffected.
 Specialized displays five copies
 of a supplied random-card outcome without acquiring them. With Sealed Deck,
 Specialized instead acquires five copies of that card before the Sealed offer.

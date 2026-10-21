@@ -1731,10 +1731,13 @@ def start_neow_daily_blessing(state: RunState, *,
                                            DailyModifier.DEADLY_EVENTS,
                                            DailyModifier.INSANITY,
                                            DailyModifier.TRANSFORMED,
+                                           DailyModifier.VINTAGE,
                                            DailyModifier.SPECIALIZED,
                                            DailyModifier.SEALED_DECK}
     if unsupported:
         raise NotImplementedError("daily Neow modifier behavior is not yet modeled")
+    if {DailyModifier.TRANSFORMED, DailyModifier.VINTAGE} <= state.daily_modifiers:
+        raise NotImplementedError("Transformed and Vintage reward replacement conflict")
     if (DailyModifier.SPECIALIZED in state.daily_modifiers
             and specialized_card_key is None):
         raise ValueError("Specialized requires a random card chance outcome")
@@ -3134,8 +3137,16 @@ def finish_combat(state: RunState, combat: GameState, *,
     result = _apply_daily_modifier_trigger(result, Trigger.COMBAT_END)
     if result.player_hp <= 0:
         return result
-    if (state.current_room in DEFAULT_COMBAT_CARD_REWARD.room_kinds
-            and state.normal_reward_deck):
+    if (state.run_mode == RunMode.DAILY
+            and state.current_room == RoomKind.COMBAT
+            and DailyModifier.VINTAGE in state.daily_modifiers):
+        replacement = DAILY_MODIFIER_DEFINITIONS[
+            DailyModifier.VINTAGE].encounter_card_reward_replacement
+        assert replacement is not None
+        result = _resolve_run_effect(result, replacement,
+                                     reward_source="daily:vintage:encounter")
+    elif (state.current_room in DEFAULT_COMBAT_CARD_REWARD.room_kinds
+          and state.normal_reward_deck):
         result = _resolve_run_effect(result, DEFAULT_COMBAT_CARD_REWARD.effect)
     if (state.current_room == RoomKind.ELITE and state.run_map is not None
             and state.map_position is not None
