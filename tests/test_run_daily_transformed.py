@@ -60,7 +60,7 @@ def test_event_card_reward_icon_transforms_without_revealing_a_pack():
 def test_transformed_definition_encodes_replacement_and_physical_pool():
     tokens = mechanic_tokens(TRANSFORMED)
     replaced = next(token for token in tokens
-                    if token.kind == 284)
+                    if token.kind == 287)
     transform = next(token for token in tokens
                      if token.effect_type == EffectType.TRANSFORM_MASTER_DECK_CARDS
                      and token.resource == Resource.MASTER_DECK_CARDS)

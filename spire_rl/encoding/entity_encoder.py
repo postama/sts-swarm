@@ -21,6 +21,7 @@ from spire_rl.game.neow import (NeowDailyBlessing, NeowDailySealedDeck, NeowOpti
                                 NeowQuickStartDestination,
                                 NeowQuickStartTransform)
 from spire_rl.game.daily_modifiers import DailyModifierDefinition
+from spire_rl.game.combat_rewards import CombatCardRewardRule
 from spire_rl.game.run_map import (BURNING_ELITE_EFFECT,
                                   EMERALD_KEY_REWARD_EFFECT, MapRoom)
 from spire_rl.game.campfire import CampfireRecall
@@ -46,7 +47,7 @@ Entity = (CardDefinition | RelicDefinition | EnemyDefinition | PotionDefinition
           | CampfireRecall | SapphireKeyChoice | ActFourGate
           | AscensionStartingCard | AscensionMaxHpLoss
           | AscensionStartingHpBelowMax | AscensionTransitionHeal
-          | DoubleBossRule | ActCardRewardShuffle)
+          | DoubleBossRule | ActCardRewardShuffle | CombatCardRewardRule)
 
 
 @dataclass(frozen=True)
@@ -1036,6 +1037,13 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
 
 def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
     """No display key or entity ID enters the representation."""
+    if isinstance(entity, CombatCardRewardRule):
+        tokens = [MechanicToken(1), MechanicToken(2, entity_type=7)]
+        tokens.extend(MechanicToken(
+            288, room_kind=int(room_kind), trigger=int(Trigger.COMBAT_REWARD))
+            for room_kind in entity.room_kinds)
+        tokens.extend(_nested_effect_tokens(entity.effect))
+        return tuple(tokens)
     if isinstance(entity, ActCardRewardShuffle):
         tokens = [MechanicToken(1), MechanicToken(
             284, entity_type=13, resource=int(Resource.NORMAL_REWARD_CARDS))]
@@ -1138,7 +1146,7 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=9)]
         if entity.normal_card_reward_replacement is not None:
             tokens.append(MechanicToken(
-                284, effect_type=int(EffectType.OFFER_NORMAL_CARD_PACKS),
+                287, effect_type=int(EffectType.OFFER_NORMAL_CARD_PACKS),
                 resource=int(Resource.NORMAL_REWARD_CARDS)))
             tokens.extend(_nested_effect_tokens(
                 entity.normal_card_reward_replacement))
@@ -1731,7 +1739,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(287, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(289, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1784,7 +1792,8 @@ class SemanticEntityEncoder(nn.Module):
                                        AscensionMaxHpLoss,
                                        AscensionStartingHpBelowMax,
                                        AscensionTransitionHeal, DoubleBossRule,
-                                       ActCardRewardShuffle))
+                                       ActCardRewardShuffle,
+                                       CombatCardRewardRule))
         batch = [entities] if single else list(entities)
         if not batch:
             raise ValueError("at least one entity is required")

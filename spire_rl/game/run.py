@@ -25,6 +25,7 @@ from .encounter_deck import (shuffled_boss_encounter_deck,
 from .ascension_boss import ASCENSION_DOUBLE_BOSS
 from .act_reward_shuffle import ACT_CARD_REWARD_SHUFFLE
 from .daily_modifiers import DAILY_MODIFIER_DEFINITIONS
+from .combat_rewards import DEFAULT_COMBAT_CARD_REWARD
 from .run_map import BURNING_ELITE_EFFECT, EMERALD_KEY_REWARD_EFFECT, RunMap, ending_map
 from .shop import ShopCardOffer, ShopRelicOffer, ShopPotionOffer, shop_card_price
 from .shop_prices import RELIC_PRICES, POTION_PRICES
@@ -3133,6 +3134,9 @@ def finish_combat(state: RunState, combat: GameState, *,
     result = _apply_daily_modifier_trigger(result, Trigger.COMBAT_END)
     if result.player_hp <= 0:
         return result
+    if (state.current_room in DEFAULT_COMBAT_CARD_REWARD.room_kinds
+            and state.normal_reward_deck):
+        result = _resolve_run_effect(result, DEFAULT_COMBAT_CARD_REWARD.effect)
     if (state.current_room == RoomKind.ELITE and state.run_map is not None
             and state.map_position is not None
             and state.run_map.room(state.map_position).burning_elite):
