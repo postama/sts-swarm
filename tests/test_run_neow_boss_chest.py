@@ -45,7 +45,7 @@ def test_boss_chest_definition_exposes_physical_three_way_choice(target, rounds)
     assert SemanticEntityEncoder()(chest).shape == (64,)
 
 
-def _neow_stage(*, boss_relics=BOSS_RELICS):
+def _neow_stage(target=RunRegion.CITY, *, boss_relics=BOSS_RELICS):
     state = new_run((), {}, player_hp=10,
                     boss_relic_deck=tuple(relic.key for relic in boss_relics),
                     relic_deck=(ANCHOR.key, BLOOD_VIAL.key,
@@ -53,14 +53,20 @@ def _neow_stage(*, boss_relics=BOSS_RELICS):
                     relic_catalog={relic.key: relic for relic in
                                    (*boss_relics, ANCHOR, BLOOD_VIAL,
                                     BLUE_CANDLE)})
-    return replace(state, neow_blessing_offered=True)
+    return replace(state, neow_blessing_offered=True,
+                   neow_quick_start_target=target,
+                   neow_quick_start_transform_resolved=True,
+                   neow_die_started=True,
+                   neow_quick_start_potion_offered=True,
+                   neow_quick_start_relics_started=True,
+                   neow_quick_start_rare_started=True)
 
 
 @pytest.mark.parametrize("target,rounds", ((RunRegion.CITY, 1),
                                           (RunRegion.BEYOND, 2),
                                           (RunRegion.ENDING, 2)))
 def test_quick_start_act_sets_physical_boss_relic_rounds(target, rounds):
-    state = _neow_stage()
+    state = _neow_stage(target)
     first = start_neow_quick_start_boss_relics(state, target)
     assert first.pending_boss_relic_options == (
         WHITE_BEAST.key, SOZU.key, EMPTY_CAGE.key)
@@ -76,11 +82,12 @@ def test_quick_start_act_sets_physical_boss_relic_rounds(target, rounds):
 
 
 def test_two_quick_start_rounds_allow_skip_then_claim_and_keep_unpicked_relics():
-    first = start_neow_quick_start_boss_relics(_neow_stage(), RunRegion.BEYOND)
+    first = start_neow_quick_start_boss_relics(
+        _neow_stage(RunRegion.BEYOND), RunRegion.BEYOND)
     skipped = skip_neow_quick_start_boss_relic_round(first)
     assert skipped.relics == ()
     assert skipped.neow_boss_relic_rounds_remaining == 1
-    with pytest.raises(ValueError, match="Neow boss relic rounds"):
+    with pytest.raises(ValueError, match="finish Neow quick start through its merchant"):
         enter_room(skipped, RoomKind.COMBAT)
     second = next_neow_quick_start_boss_relic_round(skipped)
     assert second.pending_boss_relic_options == (
@@ -90,11 +97,13 @@ def test_two_quick_start_rounds_allow_skip_then_claim_and_keep_unpicked_relics()
     assert claimed.neow_boss_relic_rounds_remaining == 0
     assert claimed.pending_boss_relic_options == ()
     assert WHITE_BEAST.key in claimed.boss_relic_deck
-    assert enter_room(claimed, RoomKind.COMBAT).current_room == RoomKind.COMBAT
+    with pytest.raises(ValueError, match="finish Neow quick start through its merchant"):
+        enter_room(claimed, RoomKind.COMBAT)
 
 
 def test_first_relic_effects_must_resolve_before_next_neow_round():
-    state = _neow_stage(boss_relics=(CALLING_BELL, SOZU, EMPTY_CAGE,
+    state = _neow_stage(RunRegion.BEYOND,
+                        boss_relics=(CALLING_BELL, SOZU, EMPTY_CAGE,
                                      COFFEE_DRIPPER, WHITE_BEAST))
     first = start_neow_quick_start_boss_relics(state, RunRegion.BEYOND)
     bell = claim_boss_relic_choice(first, 0)
@@ -111,6 +120,9 @@ def test_first_relic_effects_must_resolve_before_next_neow_round():
 
 def test_quick_start_chest_rejects_invalid_stage_and_extra_rounds():
     state = _neow_stage()
+    with pytest.raises(ValueError, match="selected quick-start Act"):
+        start_neow_quick_start_boss_relics(
+            replace(state, neow_quick_start_target=None), RunRegion.CITY)
     with pytest.raises(ValueError, match="completed starting blessing"):
         start_neow_quick_start_boss_relics(
             replace(state, neow_blessing_offered=False), RunRegion.CITY)

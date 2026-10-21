@@ -1359,29 +1359,26 @@ def start_neow_quick_start_boss_relics(state: RunState,
     if (state.neow_quick_start_target is not None
             and state.neow_quick_start_target != target_region):
         raise ValueError("Neow boss relics must use the selected quick-start Act")
-    if (not state.neow_blessing_offered or state.neow_blessing_options
+    if (state.run_mode != RunMode.STANDARD
+            or not state.neow_blessing_offered or state.neow_blessing_options
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None or state.neow_boss_relic_stage_started):
         raise ValueError("Neow boss relic stage requires a completed starting blessing")
     if _neow_has_pending_rewards(state):
         raise ValueError("resolve existing rewards before Neow boss relic stage")
-    if (state.neow_quick_start_target is not None
-            and not state.neow_quick_start_transform_resolved):
+    if state.neow_quick_start_target is None:
+        raise ValueError("Neow boss relics require a selected quick-start Act")
+    if not state.neow_quick_start_transform_resolved:
         raise ValueError("resolve quick-start transform before boss relics")
-    if (state.neow_quick_start_target is not None
-            and (not state.neow_die_started
-                 or state.neow_die_rounds_remaining)):
+    if not state.neow_die_started or state.neow_die_rounds_remaining:
         raise ValueError("resolve quick-start die before boss relics")
-    if (state.neow_quick_start_target is not None
-            and not state.neow_quick_start_potion_offered):
+    if not state.neow_quick_start_potion_offered:
         raise ValueError("offer quick-start potion before boss relics")
-    if (state.neow_quick_start_target is not None
-            and (not state.neow_quick_start_relics_started
-                 or state.neow_quick_start_relics_remaining)):
+    if (not state.neow_quick_start_relics_started
+            or state.neow_quick_start_relics_remaining):
         raise ValueError("resolve quick-start relics before boss relics")
-    if (state.neow_quick_start_target is not None
-            and (not state.neow_quick_start_rare_started
-                 or state.neow_quick_start_rare_rounds_remaining)):
+    if (not state.neow_quick_start_rare_started
+            or state.neow_quick_start_rare_rounds_remaining):
         raise ValueError("resolve quick-start rare cards before boss relics")
     return _draw_boss_relic_choices(replace(
         state, neow_boss_relic_rounds_remaining=chest.rounds,
