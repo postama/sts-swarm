@@ -1153,6 +1153,10 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                               amount=math.log1p(entity.choose_count)))
     if isinstance(entity, DailyModifierDefinition):
         tokens = [MechanicToken(1), MechanicToken(2, entity_type=9)]
+        for effect in entity.starting_effects:
+            tokens.extend(_nested_effect_tokens(effect))
+            if effect.relic is not None:
+                tokens.extend(mechanic_tokens(effect.relic)[1:])
         if entity.conceals_map_tokens:
             tokens.append(MechanicToken(290, resource=int(Resource.MAP_PATHS)))
         if entity.encounter_card_reward_replacement is not None:

@@ -457,6 +457,7 @@ class DailyModifier(IntEnum):
     TRANSFORMED = 12
     VINTAGE = 13
     UNCERTAIN_FUTURE = 14
+    PRISMATIC_SHARD = 15
 
 
 class ActKey(IntEnum):

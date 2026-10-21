@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from .definitions import (DailyModifier, Effect, EffectType, Target, Trigger,
                           TriggeredEffect)
+from .content.board_game.relics import PRISMATIC_SHARD as PRISMATIC_SHARD_RELIC
 
 
 @dataclass(frozen=True, slots=True)
@@ -14,6 +15,7 @@ class DailyModifierDefinition:
     normal_card_reward_replacement: Effect | None = None
     encounter_card_reward_replacement: Effect | None = None
     conceals_map_tokens: bool = False
+    starting_effects: tuple[Effect, ...] = ()
 
 
 TERMINAL = DailyModifierDefinition(DailyModifier.TERMINAL, (
@@ -48,8 +50,14 @@ VINTAGE = DailyModifierDefinition(
 UNCERTAIN_FUTURE = DailyModifierDefinition(
     DailyModifier.UNCERTAIN_FUTURE, (), conceals_map_tokens=True)
 
+PRISMATIC_SHARD = DailyModifierDefinition(
+    DailyModifier.PRISMATIC_SHARD, (), starting_effects=(
+        Effect(EffectType.GAIN_SPECIFIC_RELIC, 1, Target.SELF,
+               relic=PRISMATIC_SHARD_RELIC),))
+
 DAILY_MODIFIER_DEFINITIONS = {
     definition.modifier: definition
     for definition in (TERMINAL, NIGHT_TERRORS, DEADLY_EVENTS, INSANITY,
-                       TRANSFORMED, VINTAGE, UNCERTAIN_FUTURE)
+                       TRANSFORMED, VINTAGE, UNCERTAIN_FUTURE,
+                       PRISMATIC_SHARD)
 }

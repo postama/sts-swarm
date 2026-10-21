@@ -1740,6 +1740,7 @@ def start_neow_daily_blessing(state: RunState, *,
                                            DailyModifier.TRANSFORMED,
                                            DailyModifier.VINTAGE,
                                            DailyModifier.UNCERTAIN_FUTURE,
+                                           DailyModifier.PRISMATIC_SHARD,
                                            DailyModifier.SPECIALIZED,
                                            DailyModifier.SEALED_DECK}
     if unsupported:
@@ -1755,6 +1756,11 @@ def start_neow_daily_blessing(state: RunState, *,
     if (DailyModifier.SEALED_DECK in state.daily_modifiers) != (sealed_rarity_rolls is not None):
         raise ValueError("Sealed Deck requires explicit rarity chance outcomes")
     result = state
+    for modifier in sorted(state.daily_modifiers):
+        definition = DAILY_MODIFIER_DEFINITIONS.get(modifier)
+        if definition is not None:
+            for effect in definition.starting_effects:
+                result = _resolve_run_effect(result, effect)
     if DailyModifier.HEIRLOOM in state.daily_modifiers:
         for effect in NEOW_DAILY_HEIRLOOM.effects:
             result = _resolve_run_effect(result, effect)
