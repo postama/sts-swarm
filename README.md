@@ -28,6 +28,8 @@ Board-game potions are passed to `new_game(potions=(...))` and consumed with
 `UsePotion(index)`. Combat accepts multiple enemies through `new_game(enemies=...)`;
 targeted card plays and common area damage and debuffs distinguish enemy members.
 Other multi-enemy interactions are still being converted and verified.
+The mapped Spore Cloud power covers solo combat; its multiplayer same-row
+Vulnerable target remains in `known_gameplay_gaps.json`.
 Map rooms can mark the source's emerald elite token. Entering that elite and
 starting combat inserts two temporary Burn status cards into random draw-pile
 positions after the opening hand is drawn. The map room and insertion effect

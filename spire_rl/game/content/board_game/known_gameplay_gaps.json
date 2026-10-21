@@ -1,4 +1,6 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
-  "gaps": {}
+  "gaps": {
+    "powers/BGSporeCloudPower.java": "Solo combat applies Vulnerable on owner death when another enemy remains. The physical multiplayer rule targets the player in the dying Fungi Beast's row; GameState has only one player, and the pinned mod's onDeath implementation explicitly leaves same-row targeting as a TODO."
+  }
 }

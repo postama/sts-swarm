@@ -34,7 +34,10 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
     assert "multi-character" in coverage["partially_implemented_source_paths"][
         "neow/BGNeowQuickStart.java"]["remaining"]
     assert coverage["source_files"]["neow"] == 5
-    assert not coverage["known_gameplay_gaps"]
+    assert set(coverage["known_gameplay_gaps"]) == {
+        "powers/BGSporeCloudPower.java"}
+    assert "same-row" in coverage["known_gameplay_gaps"][
+        "powers/BGSporeCloudPower.java"]
     assert 0 < coverage["with_playable_module"]["events"] < coverage["source_files"]["events"]
     assert coverage["triaged_source_paths"]["events/LockRelicsEvent.java"] == "support"
     assert coverage["triaged_source_paths"]["cards/BGColorless/BGDistilledChaosChoice.java"] == "shared"
