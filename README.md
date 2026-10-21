@@ -154,6 +154,8 @@ Matching board-game encounter rewards are queued when a run combat ends;
 ordinary and Elite rooms also offer the default physical Card Reward, while
 Boss rooms use their separate rare card and Boss relic rewards. A Daily
 Transformed run replaces that default Card Reward with a Transform.
+Relics can be claimed before independent Gold, Potion, and Upgrade rewards;
+those offers remain pending until individually resolved.
 
 Multi-enemy encounters can start from a tuple of enemies and supply their group
 key at combat start. This is not

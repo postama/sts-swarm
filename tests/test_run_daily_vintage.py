@@ -7,7 +7,7 @@ import pytest
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (DailyModifier, EffectType, EncounterRewardDefinition,
                            EnemyDefinition, Resource, RoomKind, RunMode, UsePotion,
-                           begin_combat, claim_gold_reward, claim_relic_reward, enter_room,
+                           begin_combat, claim_relic_reward, enter_room,
                            equip_relic, finish_combat,
                            finish_neow_daily_blessing, new_run,
                            skip_relic_reward, start_neow_daily_blessing, step)
@@ -45,11 +45,12 @@ def test_vintage_encounter_replaces_card_pack_with_physical_relic_reward():
     assert offered.pending_relic_reward_source == "daily:vintage:encounter"
     assert offered.pending_gold_rewards == (2,)
     assert offered.normal_reward_deck == (CLEAVE.key,)
-    claimed = claim_relic_reward(claim_gold_reward(offered), 0)
+    claimed = claim_relic_reward(offered, 0)
     assert claimed.relics == (ANCHOR,)
     assert claimed.relic_deck == ()
     assert claimed.pending_relic_rewards == ()
-    skipped = skip_relic_reward(claim_gold_reward(offered), 0)
+    assert claimed.pending_gold_rewards == (2,)
+    skipped = skip_relic_reward(offered, 0)
     assert skipped.relics == ()
     assert skipped.relic_deck == (ANCHOR.key,)
 

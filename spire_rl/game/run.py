@@ -2182,8 +2182,6 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
         raise ValueError("resolve event relic before equipping another relic")
     if state.pending_event_card_options:
         raise ValueError("resolve event card choice before equipping another relic")
-    if state.pending_potion_rewards or state.pending_gold_rewards or state.pending_upgrade_rewards:
-        raise ValueError("resolve pending rewards before equipping another relic")
     if any(owned.key == relic.key for owned in state.relics):
         raise ValueError("relic is already equipped")
     assert state.relic_catalog is not None
