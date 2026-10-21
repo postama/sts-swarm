@@ -36,3 +36,27 @@ def test_masterful_stab_registered_and_encodes_hp_loss_cost():
         tokens = mechanic_tokens(card)
         assert any(token.kind == 41 and token.resource == Resource.PLAYER_HP and
                    token.amount == math.log1p(cost) for token in tokens)
+
+
+@pytest.mark.parametrize("card,cost", (
+    (MASTERFUL_STAB, 2), (MASTERFUL_STAB.upgrade, 1),
+))
+def test_masterful_stab_cost_distinguishes_blocked_damage_from_hp_loss(card, cost):
+    state = new_game(deck=(card.key,), cards=CARDS, hand_size=1,
+                     player_hp=10, enemy_hp=10, enemy_attack=0)
+    state.energy = 0
+    state.block = 2
+    blocked = state.clone()
+    _resolve(blocked, Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER))
+    assert (blocked.player_hp, blocked.block) == (10, 0)
+    assert not blocked.player_lost_hp_this_combat
+    assert PlayCard(0) in legal_actions(blocked)
+
+    wounded = state.clone()
+    wounded.block = 1
+    _resolve(wounded, Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER))
+    assert (wounded.player_hp, wounded.block) == (9, 0)
+    assert wounded.player_lost_hp_this_combat
+    assert PlayCard(0) not in legal_actions(wounded)
+    wounded.energy = cost
+    assert PlayCard(0) in legal_actions(wounded)
