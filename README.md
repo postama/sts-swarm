@@ -121,11 +121,13 @@ normal Card Rewards draw one card from each of three different chosen character
 or colorless decks. Each preview retains its physical source for claiming or
 skipping. Boss rare rewards likewise draw from three distinct chosen character
 rare decks before revealing, and a claim removes only its source copy.
-Three-card rare offers granted by Events use the same source rule. The
-five-card Enchiridion interaction is explicitly unresolved because it asks for
+Three-card rare offers granted by Events use the same source rule. N'loth's
+relic trade pays its hidden relic before the mixed offer; its potion trade
+still draws one random rare card directly. Enchiridion's five-card interaction
+is explicitly unresolved because it asks for
 five previews while the modifier requires different character decks, of which
-there are four. Terminal
-loses one HP at the end of each won combat, before rewards; a lethal loss
+there are four. Terminal loses one HP at the end of each won combat, before
+rewards; a lethal loss
 ends the run without granting those rewards. Night Terrors prevents Rest at
 campfires while leaving other campfire actions available. Deadly Events loses
 two HP after each Event, including an Event with combat, once its rewards are
