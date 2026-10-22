@@ -650,8 +650,9 @@ class Effect:
                                       EffectType.GAIN_STRENGTH)):
             raise ValueError("summoner target requires Block, healing, or Strength")
         if (self.target == Target.CHOSEN_ENEMY
-                and self.type != EffectType.APPLY_POISON):
-            raise ValueError("chosen-enemy target requires Poison")
+                and self.type not in (EffectType.APPLY_POISON,
+                                      EffectType.DEAL_DAMAGE)):
+            raise ValueError("chosen-enemy target requires Poison or damage")
         if (self.type == EffectType.ENSURE_MIN_ORB_SLOTS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("minimum Orb slots require a positive self target")
