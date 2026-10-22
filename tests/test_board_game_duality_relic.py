@@ -1,7 +1,8 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, ChooseCardOption, CopyDieAbility,
-                           Effect, EffectType, PlayCard, Target, Trigger,
-                           legal_actions, new_game, step)
+from spire_rl.game import (CardDefinition, ChooseCardOption, ChooseEnemyTarget,
+                           CopyDieAbility, Effect, EffectType, EnemyDefinition,
+                           PlayCard, Target, Trigger, legal_actions, new_game,
+                           step)
 from spire_rl.game.content.board_game.cards import (CARDS, DUALITY_2_BLOCK,
                                                     DUALITY_2_DAMAGE)
 from spire_rl.game.content.board_game.relics import (DUALITY, LOADED_DIE,
@@ -25,7 +26,8 @@ def test_duality_wildcard_copy_offers_block_or_damage():
     block = step(state, CopyDieAbility(1, 0))
     damage = step(state, CopyDieAbility(1, 1))
     assert (block.block, block.enemy_hp) == (2, 10)
-    assert (damage.block, damage.enemy_hp) == (0, 8)
+    assert (damage.block, damage.enemy_hp) == (0, 10)
+    assert step(damage, ChooseEnemyTarget(0)).enemy_hp == 8
 
 
 def test_duality_two_copy_is_fixed_block():
@@ -70,4 +72,16 @@ def test_duality_damage_option_is_thorns_and_ignores_strength():
     state = new_game(deck=(), cards={choice.key: choice}, enemy_hp=10)
     state.hand = [choice.key]
     state.player_strength = 3
-    assert step(step(state, PlayCard(0)), ChooseCardOption(0)).enemy_hp == 8
+    pending = step(step(state, PlayCard(0)), ChooseCardOption(0))
+    assert legal_actions(pending) == (ChooseEnemyTarget(0),)
+    assert step(pending, ChooseEnemyTarget(0)).enemy_hp == 8
+
+
+def test_duality_damage_option_chooses_among_living_enemies():
+    state = new_game(seed=0, deck=(), relics=(LOADED_DIE, DUALITY),
+                     enemies=(EnemyDefinition("first", 8, 0),
+                              EnemyDefinition("second", 8, 0)))
+    pending = step(state, CopyDieAbility(1, 1))
+    assert set(legal_actions(pending)) == {ChooseEnemyTarget(0), ChooseEnemyTarget(1)}
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert (chosen.enemy_hp, chosen.enemy_members[1].hp) == (8, 6)
