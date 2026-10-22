@@ -212,6 +212,7 @@ class EffectType(IntEnum):
     GAIN_DUPLICATE_RANDOM_CARD = 198
     GAIN_RANDOM_BOSS_RELIC = 199
     TRANSFORM_RANDOM_MASTER_DECK_CARDS = 200
+    GAIN_RANDOM_BOSS_RELIC_REWARDS = 201
 
 
 class Target(IntEnum):
@@ -674,7 +675,8 @@ class Effect:
                           EffectType.OBTAIN_PENDING_CURSE)
                 and (self.amount != 1 or self.target != Target.SELF)):
             raise ValueError("pending Curse steps require one self-targeted card")
-        if (self.type == EffectType.GAIN_RANDOM_RELIC_REWARDS
+        if (self.type in (EffectType.GAIN_RANDOM_RELIC_REWARDS,
+                          EffectType.GAIN_RANDOM_BOSS_RELIC_REWARDS)
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("random relic rewards require a positive self-targeted count")
         if (self.type == EffectType.GAIN_RANDOM_RELIC

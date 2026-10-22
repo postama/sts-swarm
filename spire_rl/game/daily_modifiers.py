@@ -13,7 +13,7 @@ class DailyModifierDefinition:
     triggered_effects: tuple[TriggeredEffect, ...]
     prevents_campfire_rest: bool = False
     normal_card_reward_replacement: Effect | None = None
-    encounter_card_reward_replacement: Effect | None = None
+    encounter_relic_reward_replacement: Effect | None = None
     conceals_map_tokens: bool = False
     starting_effects: tuple[Effect, ...] = ()
     distinct_normal_reward_sources: int = 0
@@ -46,8 +46,8 @@ TRANSFORMED = DailyModifierDefinition(
         EffectType.TRANSFORM_MASTER_DECK_CARDS, 1, Target.SELF))
 
 VINTAGE = DailyModifierDefinition(
-    DailyModifier.VINTAGE, (), encounter_card_reward_replacement=Effect(
-        EffectType.GAIN_RANDOM_RELIC_REWARDS, 1, Target.SELF))
+    DailyModifier.VINTAGE, (), encounter_relic_reward_replacement=Effect(
+        EffectType.GAIN_RANDOM_BOSS_RELIC_REWARDS, 1, Target.SELF))
 
 UNCERTAIN_FUTURE = DailyModifierDefinition(
     DailyModifier.UNCERTAIN_FUTURE, (), conceals_map_tokens=True)
