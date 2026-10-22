@@ -2066,10 +2066,17 @@ def _finish_start_turn_after_draw(state: GameState) -> None:
                   for potion in state.potions for effect in potion.effects)
     if state.die_roll_locked:
         _trigger(state, Trigger.DIE_LOCK)
-        for index in state.living_enemy_indices():
-            with _target_enemy(state, index):
-                _apply_enemy_intent_effects(state)
-        _trigger(state, Trigger.TURN_START_AFTER_INTENT)
+        if state.pending_enemy_target_effects:
+            state.pending_die_lock_after_enemy_choice = True
+        else:
+            _finish_die_lock(state)
+
+
+def _finish_die_lock(state: GameState) -> None:
+    for index in state.living_enemy_indices():
+        with _target_enemy(state, index):
+            _apply_enemy_intent_effects(state)
+    _trigger(state, Trigger.TURN_START_AFTER_INTENT)
 
 
 def _complete_start_turn(state: GameState) -> None:
@@ -3049,8 +3056,10 @@ def _lock_die_roll(state: GameState) -> None:
             if potion_index is not None:
                 state.potions.pop(potion_index)
     _trigger(state, Trigger.DIE_LOCK)
-    _apply_enemy_intent_effects(state)
-    _trigger(state, Trigger.TURN_START_AFTER_INTENT)
+    if state.pending_enemy_target_effects:
+        state.pending_die_lock_after_enemy_choice = True
+    else:
+        _finish_die_lock(state)
 
 
 def step(state: GameState, action: Action) -> GameState:
@@ -3063,6 +3072,11 @@ def step(state: GameState, action: Action) -> GameState:
         effect = result.pending_enemy_target_effects.pop(0)
         with _target_enemy(result, action.enemy_index):
             _resolve(result, replace(effect, target=Target.ENEMY))
+        if (not result.pending_enemy_target_effects
+                and result.pending_die_lock_after_enemy_choice
+                and not result.terminal):
+            result.pending_die_lock_after_enemy_choice = False
+            _finish_die_lock(result)
         if (not result.pending_enemy_target_effects
                 and result.pending_end_turn_after_enemy_choice
                 and not result.terminal):
