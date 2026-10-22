@@ -91,6 +91,7 @@ class RunState:
     pending_boss_relic_options: tuple[str, ...] = ()
     pending_boss_card_options: tuple[str, ...] = ()
     pending_boss_card_preview_keys: tuple[str, ...] = ()
+    pending_boss_card_sources: tuple[CardRewardSource, ...] = ()
     pending_relic_reward_source: RelicDefinition | str | None = None
     run_map: RunMap | None = None
     map_position: str | None = None
@@ -1637,6 +1638,23 @@ def claim_boss_card_choice(state: RunState, option_index: int) -> RunState:
     if key not in state.reward_card_catalog:
         raise NotImplementedError(f"boss card has no playable definition: {key}")
     result = obtain_card(state, state.reward_card_catalog[key])
+    if result.pending_boss_card_sources:
+        source = result.pending_boss_card_sources[option_index].character
+        assert source is not None
+        if source == result.character:
+            return replace(result,
+                           rare_reward_deck=remove_rare_reward_copy(
+                               result.rare_reward_deck, key),
+                           pending_boss_card_options=(),
+                           pending_boss_card_preview_keys=(),
+                           pending_boss_card_sources=())
+        assert result.other_rare_reward_decks is not None
+        return replace(result, other_rare_reward_decks={
+            **result.other_rare_reward_decks,
+            source: remove_rare_reward_copy(
+                result.other_rare_reward_decks[source], key)},
+            pending_boss_card_options=(), pending_boss_card_preview_keys=(),
+            pending_boss_card_sources=())
     return replace(result,
                    rare_reward_deck=remove_rare_reward_copy(result.rare_reward_deck, key),
                    pending_boss_card_options=(), pending_boss_card_preview_keys=())
@@ -1647,7 +1665,40 @@ def skip_boss_card_choice(state: RunState) -> RunState:
     if not state.pending_boss_card_options:
         raise ValueError("no boss card choice to skip")
     return replace(state, pending_boss_card_options=(),
-                   pending_boss_card_preview_keys=())
+                   pending_boss_card_preview_keys=(),
+                   pending_boss_card_sources=())
+
+
+def _draw_prismatic_rare_offer(
+        state: RunState, sources: tuple[BoardGameClass, ...] | None,
+        ) -> tuple[RunState, tuple[str, ...], tuple[CardRewardSource, ...]]:
+    """Draw one rare card from each selected character's physical rare deck."""
+    expected = DAILY_MODIFIER_DEFINITIONS[
+        DailyModifier.PRISMATIC_SHARD].distinct_rare_reward_sources
+    if (state.character is None or type(sources) is not tuple
+            or len(sources) != expected
+            or any(not isinstance(source, BoardGameClass) for source in sources)
+            or len(set(sources)) != expected):
+        raise ValueError("Prismatic Shard requires three distinct rare character decks")
+    result = state
+    options: list[str] = []
+    origins: list[CardRewardSource] = []
+    for source in sources:
+        if source == result.character:
+            drawn, deck = draw_rare_offer(result.rare_reward_deck, 1)
+            result = replace(result, rare_reward_deck=deck)
+        else:
+            pools = result.other_rare_reward_decks or {}
+            if source not in pools:
+                raise ValueError("selected character rare deck is unavailable")
+            drawn, deck = draw_rare_offer(pools[source], 1)
+            result = replace(result, other_rare_reward_decks={**pools, source: deck})
+        options.append(drawn[0])
+        origins.append(CardRewardSource(source, rare=True))
+    catalog = result.reward_card_catalog or {}
+    if any(key not in catalog for key in options):
+        raise NotImplementedError("Prismatic rare preview has no playable definition")
+    return result, tuple(options), tuple(origins)
 
 
 def claim_rare_card_choice(state: RunState, option_index: int) -> RunState:
@@ -3229,7 +3280,8 @@ def begin_combat(state: RunState,
 
 def finish_combat(state: RunState, combat: GameState, *,
                   encounter_reward: EncounterRewardDefinition | None = None,
-                  ascension: int = 0) -> RunState:
+                  ascension: int = 0,
+                  boss_rare_sources: tuple[BoardGameClass, ...] | None = None) -> RunState:
     """Carry persistent resources from a won combat back into the run."""
     if (state.region == ASCENSION_DOUBLE_BOSS.region
             and state.ascension >= ASCENSION_DOUBLE_BOSS.minimum_ascension
@@ -3334,10 +3386,21 @@ def finish_combat(state: RunState, combat: GameState, *,
                     result = replace(result, potion_deck=deck,
                                      pending_potion_rewards=result.pending_potion_rewards
                                      + (potion,))
-    if (state.current_room == RoomKind.BOSS
-            and state.region in (RunRegion.EXORDIUM, RunRegion.CITY)):
+    boss_rare_reward = (state.current_room == RoomKind.BOSS
+                        and state.region in (RunRegion.EXORDIUM, RunRegion.CITY))
+    prismatic_boss_rare = (boss_rare_reward and state.run_mode == RunMode.DAILY
+                           and DailyModifier.PRISMATIC_SHARD in state.daily_modifiers)
+    if boss_rare_sources is not None and not prismatic_boss_rare:
+        raise ValueError("boss rare deck selection requires Prismatic Shard")
+    if boss_rare_reward:
         result = _draw_boss_relic_choices(result)
-        if result.rare_reward_deck:
+        if prismatic_boss_rare:
+            result, cards, sources = _draw_prismatic_rare_offer(
+                result, boss_rare_sources)
+            result = replace(result, pending_boss_card_options=cards,
+                             pending_boss_card_preview_keys=_event_card_preview_keys(result, cards),
+                             pending_boss_card_sources=sources)
+        elif result.rare_reward_deck:
             cards, rare_deck = draw_rare_offer(result.rare_reward_deck, 3)
             result = replace(result, rare_reward_deck=rare_deck,
                              pending_boss_card_options=cards,
