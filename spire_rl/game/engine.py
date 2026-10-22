@@ -577,9 +577,6 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                             hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
                             previous_effect_killed_enemy=previous_effect_killed_enemy,
                             potion_draw_pending=potion_draw_pending)
-    if effect.target == Target.CHOSEN_ENEMY:
-        state.pending_enemy_target_effects.append(effect)
-        return
     if ((effect.target in (Target.OTHER_ENEMIES, Target.OTHER_ATTACKING_ENEMIES)
          or (len(state.enemy_members) > 1 and effect.target in (
              Target.ALL_ENEMIES, Target.ENEMY_ROW)))
@@ -679,6 +676,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                                          * _effective_x_energy(state, x_energy)),
                          x_amount_per_energy=0)
     if len(state.orbs) < effect.min_orbs:
+        return
+    if effect.target == Target.CHOSEN_ENEMY:
+        state.pending_enemy_target_effects.append(effect)
         return
     if effect.type in (EffectType.DEAL_DAMAGE_PER_RESOURCE,
                        EffectType.GAIN_BLOCK_PER_RESOURCE):
@@ -3064,6 +3064,17 @@ def step(state: GameState, action: Action) -> GameState:
         with _target_enemy(result, action.enemy_index):
             _resolve(result, replace(effect, target=Target.ENEMY))
         if (not result.pending_enemy_target_effects
+                and result.pending_end_turn_after_enemy_choice
+                and not result.terminal):
+            result.pending_end_turn_after_enemy_choice = False
+            if (result.pending_autoplay_cards or result.autoplay_queue
+                    or result.autoplay_chain_remaining):
+                result.pending_end_turn_after_autoplay = True
+            else:
+                choices = result.pending_end_turn_orb_choices
+                result.pending_end_turn_orb_choices = ()
+                _resolve_end_turn_events(result, choices)
+        if (not result.pending_enemy_target_effects
                 and result.pending_turn_start_after_enemy_choice
                 and not result.terminal):
             result.pending_turn_start_after_enemy_choice = False
@@ -3362,7 +3373,10 @@ def step(state: GameState, action: Action) -> GameState:
                     and power.auto_activate_at_end_turn
                     and result.power_uses_this_turn.get(key, 0) < power.active_uses_per_turn):
                 _activate_power(result, key)
-        if (result.pending_autoplay_cards or result.autoplay_queue
+        if result.pending_enemy_target_effects:
+            result.pending_end_turn_after_enemy_choice = True
+            result.pending_end_turn_orb_choices = action.orb_choices
+        elif (result.pending_autoplay_cards or result.autoplay_queue
                 or result.autoplay_chain_remaining):
             result.pending_end_turn_after_autoplay = True
             result.pending_end_turn_orb_choices = action.orb_choices

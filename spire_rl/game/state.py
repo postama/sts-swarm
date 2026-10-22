@@ -236,6 +236,7 @@ class GameState:
     active_enemy_index: int = 0
     pending_enemy_target_effects: list[Effect] = field(default_factory=list)
     pending_turn_start_after_enemy_choice: bool = False
+    pending_end_turn_after_enemy_choice: bool = False
     enemy_death_triggered: bool = False
     enemy_row: int = 0
     enemy_attached_cards: list[tuple[str, str]] = field(default_factory=list)
@@ -489,6 +490,7 @@ class GameState:
             self.active_enemy_index,
             self.pending_enemy_target_effects.copy(),
             self.pending_turn_start_after_enemy_choice,
+            self.pending_end_turn_after_enemy_choice,
             self.enemy_death_triggered,
             self.enemy_row,
             self.enemy_attached_cards.copy(),
