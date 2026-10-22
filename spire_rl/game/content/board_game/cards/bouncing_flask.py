@@ -4,7 +4,7 @@ from ....definitions import CardDefinition, Effect, EffectType, Target
 
 
 def _bounces(count: int) -> tuple[Effect, ...]:
-    return (Effect(EffectType.APPLY_POISON, 1, Target.ENEMY),) * count
+    return (Effect(EffectType.APPLY_POISON, 1, Target.CHOSEN_ENEMY),) * count
 
 
 UPGRADED = CardDefinition("BGBouncingFlask+", 2, _bounces(3))
