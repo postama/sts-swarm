@@ -652,8 +652,9 @@ class Effect:
         if (self.target == Target.CHOSEN_ENEMY
                 and self.type not in (EffectType.APPLY_POISON,
                                       EffectType.APPLY_WEAK,
+                                      EffectType.APPLY_VULNERABLE,
                                       EffectType.DEAL_DAMAGE)):
-            raise ValueError("chosen-enemy target requires Poison, Weak, or damage")
+            raise ValueError("chosen-enemy target requires Poison, Weak, Vulnerable, or damage")
         if (self.type == EffectType.ENSURE_MIN_ORB_SLOTS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("minimum Orb slots require a positive self target")
