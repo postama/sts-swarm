@@ -101,6 +101,7 @@ class RunState:
     reward_card_catalog: dict[str, CardDefinition] | None = None
     pending_rare_card_options: tuple[str, ...] = ()
     pending_rare_card_preview_keys: tuple[str, ...] = ()
+    pending_rare_card_sources: tuple[CardRewardSource, ...] = ()
     normal_reward_deck: tuple[str, ...] = ()
     normal_reward_rng_state: int = 0
     pending_normal_card_packs: int = 0
@@ -457,7 +458,8 @@ def _elite_reward_upgrades_cards(state: RunState) -> bool:
 
 def _resolve_run_effect(state: RunState, effect: Effect, *,
                         reward_source: RelicDefinition | str | None = None,
-                        chance_card_key: str | None = None) -> RunState:
+                        chance_card_key: str | None = None,
+                        rare_reward_sources: tuple[BoardGameClass, ...] | None = None) -> RunState:
     if effect.required_selected_card_rarity is not None:
         raise ValueError("selected-card rarity requires an event choice")
     if effect.required_event_die_success is not None:
@@ -683,6 +685,18 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
     if effect.type == EffectType.OFFER_RARE_CARD_CHOICE:
         if state.pending_rare_card_options:
             raise ValueError("rare card choice is already pending")
+        if (state.run_mode == RunMode.DAILY
+                and DailyModifier.PRISMATIC_SHARD in state.daily_modifiers):
+            if effect.amount != 3:
+                raise NotImplementedError(
+                    "Prismatic Shard with a non-three-card rare offer is unresolved")
+            result, options, sources = _draw_prismatic_rare_offer(
+                state, rare_reward_sources)
+            return replace(result, pending_rare_card_options=options,
+                           pending_rare_card_preview_keys=_event_card_preview_keys(result, options),
+                           pending_rare_card_sources=sources)
+        if rare_reward_sources is not None:
+            raise ValueError("rare deck selection requires a Prismatic rare reward")
         options, deck = draw_rare_offer(state.rare_reward_deck, effect.amount)
         return replace(state, rare_reward_deck=deck,
                        pending_rare_card_options=options,
@@ -1710,6 +1724,20 @@ def claim_rare_card_choice(state: RunState, option_index: int) -> RunState:
     if key not in state.reward_card_catalog:
         raise NotImplementedError(f"rare reward has no playable definition: {key}")
     result = obtain_card(state, state.reward_card_catalog[key])
+    if result.pending_rare_card_sources:
+        source = result.pending_rare_card_sources[option_index].character
+        assert source is not None
+        if source == result.character:
+            return replace(result, rare_reward_deck=remove_rare_reward_copy(
+                result.rare_reward_deck, key), pending_rare_card_options=(),
+                pending_rare_card_preview_keys=(), pending_rare_card_sources=())
+        assert result.other_rare_reward_decks is not None
+        return replace(result, other_rare_reward_decks={
+            **result.other_rare_reward_decks,
+            source: remove_rare_reward_copy(
+                result.other_rare_reward_decks[source], key)},
+            pending_rare_card_options=(), pending_rare_card_preview_keys=(),
+            pending_rare_card_sources=())
     return replace(result,
                    rare_reward_deck=remove_rare_reward_copy(result.rare_reward_deck, key),
                    pending_rare_card_options=(), pending_rare_card_preview_keys=())
@@ -1720,7 +1748,8 @@ def skip_rare_card_choice(state: RunState) -> RunState:
     if not state.pending_rare_card_options:
         raise ValueError("no rare card choice to skip")
     return replace(state, pending_rare_card_options=(),
-                   pending_rare_card_preview_keys=())
+                   pending_rare_card_preview_keys=(),
+                   pending_rare_card_sources=())
 
 
 def open_normal_card_pack(
@@ -2857,7 +2886,8 @@ def choose_event_option(state: RunState, option_key: str, *,
                         transform_card_indices: tuple[int, ...] | None = None,
                         upgrade_card_indices: tuple[int, ...] | None = None,
                         pay_relic_index: int | None = None,
-                        pay_potion_index: int | None = None) -> RunState:
+                        pay_potion_index: int | None = None,
+                        rare_reward_sources: tuple[BoardGameClass, ...] | None = None) -> RunState:
     """Resolve one visible option in effect order, consuming this event."""
     if state.active_event is None or state.current_room != RoomKind.EVENT:
         raise ValueError("no active event")
@@ -2945,6 +2975,7 @@ def choose_event_option(state: RunState, option_key: str, *,
     used_payment_choice = False
     used_relic_choice = False
     used_potion_choice = False
+    used_rare_sources = False
     for position, effect in enumerate(option.effects):
         if effect.required_selected_card_rarity is not None:
             if selected_card_rarity != effect.required_selected_card_rarity:
@@ -3048,7 +3079,12 @@ def choose_event_option(state: RunState, option_key: str, *,
             break
         else:
             result = _resolve_run_effect(result, effect,
-                                         reward_source=state.active_event.key)
+                                         reward_source=state.active_event.key,
+                                         rare_reward_sources=(rare_reward_sources
+                                                              if effect.type == EffectType.OFFER_RARE_CARD_CHOICE
+                                                              else None))
+            if effect.type == EffectType.OFFER_RARE_CARD_CHOICE:
+                used_rare_sources = True
     if remove_card_indices is not None and not used_removal_choice:
         raise ValueError("event option does not remove a deck card")
     if transform_card_indices is not None and not used_transform_choice:
@@ -3059,6 +3095,8 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option does not exchange a relic")
     if pay_potion_index is not None and not used_potion_choice:
         raise ValueError("event option does not exchange a potion")
+    if rare_reward_sources is not None and not used_rare_sources:
+        raise ValueError("event option does not offer a rare card choice")
     if option.consumes_event_die_relic_effect is not None:
         result = replace(result, used_event_die_relic_effects=(
             result.used_event_die_relic_effects
