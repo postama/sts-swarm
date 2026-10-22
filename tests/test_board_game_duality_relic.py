@@ -14,6 +14,9 @@ def test_duality_rolled_effects_are_distinct():
                                         (4, 3, 0, 10)):
         state = new_game(seed=seed, deck=(), relics=(DUALITY,),
                          enemy_hp=10, enemy_attack=0)
+        if roll == 4:
+            assert legal_actions(state) == (ChooseEnemyTarget(0),)
+            state = step(state, ChooseEnemyTarget(0))
         assert (state.enemy_roll, state.block, state.enemy_hp) == (
             roll, block, enemy_hp)
 
@@ -33,6 +36,7 @@ def test_duality_wildcard_copy_offers_block_or_damage():
 def test_duality_two_copy_is_fixed_block():
     state = new_game(seed=1, deck=(), relics=(NILRYS_CODEX, DUALITY),
                      enemy_hp=10, enemy_attack=0)
+    state = step(state, ChooseEnemyTarget(0))
     assert state.enemy_hp == 8
     copied = step(state, CopyDieAbility(1))
     assert (copied.block, copied.enemy_hp) == (2, 8)
@@ -46,6 +50,8 @@ def test_duality_encoder_preserves_choice_and_two_copy():
     assert sum(t.kind == 31 for t in tokens) == 2
     assert any(t.trigger == Trigger.DIE_COPY_TWO_USED for t in tokens)
     assert sum(t.effect_type == EffectType.GAIN_BLOCK for t in tokens) == 3
+    assert any(t.effect_type == EffectType.DEAL_DAMAGE
+               and t.target == Target.CHOSEN_ENEMY for t in tokens)
 
 
 def test_duality_block_option_is_fixed_with_dexterity():
