@@ -30,6 +30,16 @@ class ScryContinuation:
     skill_replay: bool
 
 
+@dataclass(frozen=True, slots=True)
+class PendingEnemyTargetEffect:
+    effect: Effect
+    attack: bool = False
+    card: CardDefinition | None = None
+    card_effect: bool = False
+    was_retained_last_turn: bool = False
+    played_cost: int | None = None
+
+
 @dataclass(slots=True)
 class EnemyMember:
     """One enemy's mutable combat values, separate from shared player state."""
@@ -234,7 +244,10 @@ class GameState:
     played_cards_this_turn: tuple[CardDefinition, ...] = ()
     enemy_members: list[EnemyMember] = field(default_factory=list)
     active_enemy_index: int = 0
-    pending_enemy_target_effects: list[Effect] = field(default_factory=list)
+    pending_enemy_target_effects: list[PendingEnemyTargetEffect] = field(default_factory=list)
+    pending_attack_vulnerable_targets: set[int] = field(default_factory=set)
+    pending_attack_status_cleanup: bool = False
+    pending_attack_weak_consumed: bool = False
     pending_turn_start_after_enemy_choice: bool = False
     pending_end_turn_after_enemy_choice: bool = False
     pending_die_lock_after_enemy_choice: bool = False
@@ -490,6 +503,9 @@ class GameState:
             [member.clone() for member in self.enemy_members],
             self.active_enemy_index,
             self.pending_enemy_target_effects.copy(),
+            self.pending_attack_vulnerable_targets.copy(),
+            self.pending_attack_status_cleanup,
+            self.pending_attack_weak_consumed,
             self.pending_turn_start_after_enemy_choice,
             self.pending_end_turn_after_enemy_choice,
             self.pending_die_lock_after_enemy_choice,

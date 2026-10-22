@@ -12,7 +12,8 @@ from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger
 from .rng import RNG
-from .state import EnemyMember, GameState, PurchaseOffer, ScryContinuation
+from .state import (EnemyMember, GameState, PendingEnemyTargetEffect,
+                    PurchaseOffer, ScryContinuation)
 
 
 class IllegalAction(ValueError):
@@ -678,7 +679,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if len(state.orbs) < effect.min_orbs:
         return
     if effect.target == Target.CHOSEN_ENEMY:
-        state.pending_enemy_target_effects.append(effect)
+        state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
+            effect, attack=attack, card=card, card_effect=card_effect,
+            was_retained_last_turn=was_retained_last_turn,
+            played_cost=state.current_play_cost if card_effect else None))
         return
     if effect.type in (EffectType.DEAL_DAMAGE_PER_RESOURCE,
                        EffectType.GAIN_BLOCK_PER_RESOURCE):
@@ -2604,6 +2608,29 @@ def _last_copyable_card_at_cost(state: GameState, cost: int) -> CardDefinition |
                  and played.copyable and played.cost == cost), None)
 
 
+def _finish_attack_status(state: GameState, *, weak_consumed: bool) -> None:
+    if not weak_consumed:
+        state.player_weak = max(0, state.player_weak - 1)
+        _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
+                           amount=state.player_weak)
+    if state.next_attack_strength:
+        state.player_strength = max(0, state.player_strength
+                                    - state.next_attack_strength)
+        state.next_attack_strength = 0
+    expired = tuple(key for key, power in state.player_power_definitions.items()
+                    if any(effect.type == EffectType.GAIN_NEXT_ATTACK_STRENGTH
+                           for effect in power.stack_effects))
+    for key in expired:
+        state.power_stacks.pop(key, None)
+        state.player_power_definitions.pop(key, None)
+    if expired:
+        state.active_powers = [source for source in state.active_powers
+                               if not any(effect.type == EffectType.APPLY_POWER
+                                          and effect.power is not None
+                                          and effect.power.key in expired
+                                          for effect in state.cards[source].effects)]
+
+
 def _play_card_effects(state: GameState, card: CardDefinition,
                        action: PlayCard | ReplayCard, *,
                        was_retained_last_turn: bool = False,
@@ -2700,32 +2727,24 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         if state.pending_scry_cards:
             remaining_effects = card.effects[index + 1:]
             break
+    deferred_attack_target = any(
+        pending.attack and pending.card is card
+        and pending.effect.type == EffectType.DEAL_DAMAGE
+        for pending in state.pending_enemy_target_effects)
     if vulnerable_used:
-        state.enemy_vulnerable -= 1
-        _sync_status_power(state, player=False,
-                           status_effect=EffectType.APPLY_VULNERABLE,
-                           amount=state.enemy_vulnerable)
+        if deferred_attack_target:
+            state.pending_attack_vulnerable_targets.add(state.active_enemy_index)
+        else:
+            state.enemy_vulnerable -= 1
+            _sync_status_power(state, player=False,
+                               status_effect=EffectType.APPLY_VULNERABLE,
+                               amount=state.enemy_vulnerable)
     if card.is_attack:
-        if not weak_consumed:
-            state.player_weak = max(0, state.player_weak - 1)
-            _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
-                               amount=state.player_weak)
-        if state.next_attack_strength:
-            state.player_strength = max(0, state.player_strength
-                                        - state.next_attack_strength)
-            state.next_attack_strength = 0
-        expired = tuple(key for key, power in state.player_power_definitions.items()
-                        if any(effect.type == EffectType.GAIN_NEXT_ATTACK_STRENGTH
-                               for effect in power.stack_effects))
-        for key in expired:
-            state.power_stacks.pop(key, None)
-            state.player_power_definitions.pop(key, None)
-        if expired:
-            state.active_powers = [source for source in state.active_powers
-                                   if not any(effect.type == EffectType.APPLY_POWER
-                                              and effect.power is not None
-                                              and effect.power.key in expired
-                                              for effect in state.cards[source].effects)]
+        if deferred_attack_target:
+            state.pending_attack_status_cleanup = True
+            state.pending_attack_weak_consumed = weak_consumed
+        else:
+            _finish_attack_status(state, weak_consumed=weak_consumed)
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
     state.played_cards_this_turn += (card,)
@@ -3069,9 +3088,32 @@ def step(state: GameState, action: Action) -> GameState:
     result.last_hand_exhaust_count = 0
     result.last_hand_discard_count = 0
     if isinstance(action, ChooseEnemyTarget):
-        effect = result.pending_enemy_target_effects.pop(0)
+        pending = result.pending_enemy_target_effects.pop(0)
+        previous_play_cost = result.current_play_cost
+        if pending.played_cost is not None:
+            result.current_play_cost = pending.played_cost
         with _target_enemy(result, action.enemy_index):
-            _resolve(result, replace(effect, target=Target.ENEMY))
+            if (pending.attack and pending.effect.type == EffectType.DEAL_DAMAGE
+                    and result.enemy_vulnerable > 0):
+                result.pending_attack_vulnerable_targets.add(action.enemy_index)
+            _resolve(result, replace(pending.effect, target=Target.ENEMY),
+                     attack=pending.attack, card=pending.card,
+                     card_effect=pending.card_effect,
+                     was_retained_last_turn=pending.was_retained_last_turn)
+        result.current_play_cost = previous_play_cost
+        if (result.pending_attack_status_cleanup
+                and not any(item.attack for item in result.pending_enemy_target_effects)):
+            for index in result.pending_attack_vulnerable_targets:
+                with _target_enemy(result, index):
+                    result.enemy_vulnerable = max(0, result.enemy_vulnerable - 1)
+                    _sync_status_power(result, player=False,
+                                       status_effect=EffectType.APPLY_VULNERABLE,
+                                       amount=result.enemy_vulnerable)
+            result.pending_attack_vulnerable_targets.clear()
+            result.pending_attack_status_cleanup = False
+            _finish_attack_status(result,
+                                  weak_consumed=result.pending_attack_weak_consumed)
+            result.pending_attack_weak_consumed = False
         if (not result.pending_enemy_target_effects
                 and result.pending_die_lock_after_enemy_choice
                 and not result.terminal):
