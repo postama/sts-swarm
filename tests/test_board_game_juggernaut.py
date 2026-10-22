@@ -1,6 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, PlayCard,
-                           Target, Trigger, new_game, step)
+from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect, EffectType,
+                           PlayCard, Target, Trigger, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, JUGGERNAUT
 from spire_rl.game.content.board_game.powers import JUGGERNAUT as POWER
 
@@ -20,6 +20,7 @@ def test_juggernaut_card_and_upgrade_apply_source_stack_values():
         state = step(state, PlayCard(0))
         assert state.power_stacks[POWER.key] == stacks
         state = step(state, PlayCard(0))
+        state = step(state, ChooseEnemyTarget(0))
         assert state.enemy_hp == 20 - stacks
 
 
