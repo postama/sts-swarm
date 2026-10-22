@@ -8,7 +8,7 @@ from ..powers.trigger_charons_ashes import POWER as WINDOW
 EFFECTS = (
     Effect(EffectType.EXHAUST_CHOSEN_CARDS, 1, Target.SELF,
            min_chosen_cards=1),
-    Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY,
+    Effect(EffectType.DEAL_DAMAGE, 2, Target.CHOSEN_ENEMY,
            damage_kind=DamageKind.THORNS),
 )
 

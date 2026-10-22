@@ -1,7 +1,8 @@
 """Charon's Ashes converts one chosen hand card into 2 Thorns damage."""
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, CopyDieAbility, EffectType, Resource,
+from spire_rl.game import (CardDefinition, ChooseEnemyTarget, CopyDieAbility,
+                           EffectType, EnemyDefinition, Resource, Target,
                            UseRelic, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.relics import CHARONS_ASHES, RELICS
 from spire_rl.game.content.board_game.powers import TRIGGER_CHARONS_ASHES
@@ -35,6 +36,8 @@ def test_ashes_can_exhaust_either_card_once_on_roll_one_or_two():
         used = step(state, UseRelic(0, (1,)))
         assert used.exhaust_pile == [B.key]
         assert used.hand == [A.key]
+        assert legal_actions(used) == (ChooseEnemyTarget(0),)
+        used = step(used, ChooseEnemyTarget(0))
         assert (used.enemy_block, used.enemy_hp) == (0, 19)
         assert used.relic_uses_this_turn == [1]
         assert not any(isinstance(action, UseRelic) for action in legal_actions(used))
@@ -69,8 +72,27 @@ def test_ashes_die_two_copy_uses_the_same_chosen_card_effects():
     state.die_copy_two = True
     copied = step(state, CopyDieAbility(0, 0, (0,)))
     assert copied.exhaust_pile == [A.key]
+    copied = step(copied, ChooseEnemyTarget(0))
     assert copied.enemy_hp == 18
     assert not copied.die_copy_two
+
+
+def test_ashes_exhausts_card_then_chooses_a_living_enemy():
+    state = new_game(seed=0, deck=(), cards=CARDS,
+                     relics=(CHARONS_ASHES,),
+                     enemies=(EnemyDefinition("first", 8, 0),
+                              EnemyDefinition("second", 8, 0)))
+    state.hand = [A.key]
+    state.enemy_roll = 1
+    state.die_roll_locked = True
+    state.power_stacks.pop(TRIGGER_CHARONS_ASHES.key, None)
+    state.player_power_definitions.pop(TRIGGER_CHARONS_ASHES.key, None)
+    _trigger(state, Trigger.DIE_LOCK)
+    pending = step(state, UseRelic(0, (0,)))
+    assert pending.exhaust_pile == [A.key]
+    assert set(legal_actions(pending)) == {ChooseEnemyTarget(0), ChooseEnemyTarget(1)}
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert (chosen.enemy_hp, chosen.enemy_members[1].hp) == (8, 6)
 
 
 def test_ashes_is_registered_with_roll_exhaust_and_damage_inputs():
@@ -80,7 +102,8 @@ def test_ashes_is_registered_with_roll_exhaust_and_damage_inputs():
                for token in tokens) == 2
     assert any(token.effect_type == EffectType.EXHAUST_CHOSEN_CARDS
                for token in tokens)
-    assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.CHOSEN_ENEMY for token in tokens)
     assert any(token.kind == 103 for token in tokens)
     assert any(token.kind == 186 for token in tokens)
     assert sum(token.kind == 187 for token in tokens) == 2
