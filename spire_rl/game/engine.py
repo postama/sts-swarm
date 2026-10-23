@@ -1199,7 +1199,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if state.pending_draw_double_play:
             raise ValueError("draw-pile double-play choice is already pending")
         state.pending_draw_double_play = any(
-            state.cards[key].is_attack or state.cards[key].is_skill
+            _can_play_twice(state.cards[key])
             for key in state.draw_pile)
     elif effect.type == EffectType.SHUFFLE_DRAW_PILE and effect.target == Target.SELF:
         if state.pending_draw_search_count or state.pending_draw_double_play:
@@ -2325,7 +2325,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.pending_draw_double_play:
         return tuple(ChooseDrawPileCardToPlayTwice(index)
                      for index, key in enumerate(state.draw_pile)
-                     if state.cards[key].is_attack or state.cards[key].is_skill)
+                     if _can_play_twice(state.cards[key]))
     if state.pending_exhaust_choice:
         return tuple(ChooseExhaustCard(index) for index, key
                      in enumerate(state.exhaust_pile)
@@ -2611,6 +2611,11 @@ def _last_copyable_card_at_cost(state: GameState, cost: int) -> CardDefinition |
     return next((played for played in reversed(state.played_cards_this_turn)
                  if (played.is_attack or played.is_skill)
                  and played.copyable and played.cost == cost), None)
+
+
+def _can_play_twice(card: CardDefinition) -> bool:
+    return ((card.is_attack or card.is_skill)
+            and card.copyable and card.replayable)
 
 
 def _finish_attack_status(state: GameState, *, weak_consumed: bool) -> None:
@@ -3022,20 +3027,20 @@ def _resolve_played_card(state: GameState, card: CardDefinition,
                          was_retained_last_turn: bool = False,
                          exhaust_due_to_power: bool = False) -> None:
     repeat_count = 1
-    if card.is_attack and card.copyable and state.triple_attack_replays > 0:
+    if card.is_attack and _can_play_twice(card) and state.triple_attack_replays > 0:
         repeat_count = 3
         _resolve(state, Effect(EffectType.CLEAR_ATTACK_TRIPLE, 1, Target.SELF))
         _trigger(state, Trigger.ATTACK_REPLAY_USED)
-    elif card.is_attack and card.copyable and state.attack_replays > 0:
+    elif card.is_attack and _can_play_twice(card) and state.attack_replays > 0:
         repeat_count = 2
         _resolve(state, Effect(EffectType.CLEAR_ATTACK_REPLAY, 1, Target.SELF))
         _trigger(state, Trigger.ATTACK_REPLAY_USED)
-    elif card.is_attack and card.copyable and state.echo_form_uses > 0:
+    elif card.is_attack and _can_play_twice(card) and state.echo_form_uses > 0:
         repeat_count = 2
         state.echo_form_uses -= 1
         _trigger(state, Trigger.ATTACK_REPLAY_USED)
     skill_replay = False
-    if card.is_skill and card.copyable:
+    if card.is_skill and _can_play_twice(card):
         if state.skill_replays > 0:
             skill_replay = True
             _resolve(state, Effect(EffectType.CLEAR_SKILL_REPLAY, 1, Target.SELF))

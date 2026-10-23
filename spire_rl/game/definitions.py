@@ -1554,6 +1554,7 @@ class CardDefinition:
     on_master_deck_remove_effects: tuple[Effect, ...] = ()
     purgeable: bool = True
     rarity: CardRarity | None = None
+    replayable: bool = True
 
     def __post_init__(self) -> None:
         if self.rarity is None:

@@ -20,7 +20,10 @@ SKILL = CardDefinition("test-skill", 1, (
     Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),
 ), card_kind=CardKind.SKILL, exhaust=True)
 POWER = CardDefinition("test-power", 1, (), card_kind=CardKind.POWER, power=True)
-CARDS = {card.key: card for card in (DOUBLE_PLAY, ATTACK, SKILL, POWER)}
+NONREPLAYABLE = CardDefinition("test-nonreplayable", 1, SKILL.effects,
+                               card_kind=CardKind.SKILL, replayable=False)
+CARDS = {card.key: card for card in (DOUBLE_PLAY, ATTACK, SKILL, POWER,
+                                     NONREPLAYABLE)}
 
 
 @pytest.mark.parametrize("chosen,expected_hp,expected_block", (
@@ -53,11 +56,19 @@ def test_double_play_chooses_attack_or_skill_for_free_and_exhausts_original(
 def test_double_play_with_no_eligible_card_still_shuffles():
     state = new_game(deck=(), cards=CARDS, enemy_attack=0)
     state.hand = [DOUBLE_PLAY.key]
-    state.draw_pile = [POWER.key]
+    state.draw_pile = [POWER.key, NONREPLAYABLE.key]
     after = step(state, PlayCard(0))
     assert not after.pending_draw_double_play
     assert not after.pending_draw_shuffle
     assert after.autoplay_queue == ()
+
+
+def test_double_play_choice_excludes_nonreplayable_cards():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [DOUBLE_PLAY.key]
+    state.draw_pile = [NONREPLAYABLE.key, ATTACK.key]
+    pending = step(state, PlayCard(0))
+    assert legal_actions(pending) == (ChooseDrawPileCardToPlayTwice(1),)
 
 
 def test_double_play_has_choice_and_repeat_semantics_in_encoder():

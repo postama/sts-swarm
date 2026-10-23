@@ -20,11 +20,14 @@ ATTACK = CardDefinition("test-attack", 1, (
     Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
 ))
 UNCOPYABLE = CardDefinition("test-uncopyable", 1, ATTACK.effects, copyable=False)
+NONREPLAYABLE = CardDefinition("test-nonreplayable", 1, ATTACK.effects,
+                               replayable=False)
 SKILL = CardDefinition("test-skill", 1, (Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),))
 
 
 def _pending(cards=(ATTACK,)):
-    state = new_game(deck=(), cards={card.key: card for card in (ATTACK, UNCOPYABLE, SKILL)},
+    state = new_game(deck=(), cards={card.key: card for card in
+                                  (ATTACK, UNCOPYABLE, NONREPLAYABLE, SKILL)},
                      potions=(POTION,), enemy_hp=10, enemy_attack=0)
     state.hand = [card.key for card in cards]
     return step(state, UsePotion(0))
@@ -58,6 +61,18 @@ def test_replay_waits_for_copyable_attack_and_expires_at_turn_end():
     remaining = step(_pending(), EndTurn())
     assert remaining.attack_replays == 0
     assert REPLAY.key not in remaining.power_stacks
+
+
+def test_nonreplayable_attack_keeps_replay_charge_but_remains_copyable():
+    pending = _pending((NONREPLAYABLE, ATTACK))
+    first = step(pending, PlayCard(0))
+    assert (first.enemy_hp, first.attack_replays) == (9, 1)
+    second = step(first, PlayCard(0))
+    assert (second.enemy_hp, second.attack_replays) == (7, 0)
+    assert NONREPLAYABLE.copyable
+    assert {token.kind for token in mechanic_tokens(NONREPLAYABLE)} >= {294}
+    assert not any(token.kind == 32 for token in mechanic_tokens(NONREPLAYABLE))
+    assert SemanticEntityEncoder()(NONREPLAYABLE).shape == (64,)
 
 
 def test_replay_is_encoded_as_timed_resource_and_card_copyability():
