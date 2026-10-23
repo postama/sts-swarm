@@ -38,7 +38,8 @@ def test_awakened_one_first_phase_cycle_and_curiosity():
     assert state.enemy_power_stacks[CURIOSITY.key] == 1
     state.hand = [power_card.key]
     state = step(state, PlayCard(0))
-    assert (state.powers_played_this_combat, state.enemy_strength) == (1, 1)
+    assert (state.powers_played_this_combat, state.enemy_strength) == (1, 0)
+    assert state.enemy_attack == 4
     for expected_move in (1, 2, 0):
         state = step(state, EndTurn())
         assert state.enemy_move_index == expected_move
@@ -51,7 +52,7 @@ def test_high_ascension_rebirth_clears_powers_then_uses_power_count():
                      enemy=AWAKENED_ONE_VARIANTS[1], player_hp=100)
     state.hand = [power_card.key]
     state = step(state, PlayCard(0))
-    assert state.enemy_strength == 1  # Curiosity during first phase
+    assert state.enemy_strength == 0  # Curiosity is a live attack bonus.
     _resolve(state, Effect(EffectType.DEAL_DAMAGE, 50, Target.ENEMY))
     assert state.enemy_hp == 0
     assert state.enemy_pending_lethal_move
@@ -96,6 +97,8 @@ def test_awakened_one_model_inputs_include_rebirth_and_power_count():
                and token.amount == math.log1p(1) for token in tokens)
     assert any(token.effect_type == EffectType.ADD_TO_DISCARD
                and token.target == Target.PLAYER for token in tokens)
+    assert any(token.resource == Resource.PLAYER_POWERS_IN_PLAY
+               and token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
     assert SemanticEntityEncoder()(AWAKENED_ONE_VARIANTS[1]).shape == (64,)
 
 
