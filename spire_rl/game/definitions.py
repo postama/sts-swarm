@@ -654,8 +654,9 @@ class Effect:
                 and self.type not in (EffectType.APPLY_POISON,
                                       EffectType.APPLY_WEAK,
                                       EffectType.APPLY_VULNERABLE,
-                                      EffectType.DEAL_DAMAGE)):
-            raise ValueError("chosen-enemy target requires Poison, Weak, Vulnerable, or damage")
+                                      EffectType.DEAL_DAMAGE,
+                                      EffectType.PLAY_VIRTUAL_ATTACK)):
+            raise ValueError("chosen-enemy target requires an enemy effect")
         if (self.type == EffectType.ENSURE_MIN_ORB_SLOTS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("minimum Orb slots require a positive self target")
@@ -1059,7 +1060,8 @@ class Effect:
         if card_effect != (self.card is not None):
             raise ValueError("card is required only for card generation or virtual attack")
         if self.type == EffectType.PLAY_VIRTUAL_ATTACK and (
-                self.target not in (Target.ENEMY, Target.ALL_ENEMIES)
+                self.target not in (Target.ENEMY, Target.ALL_ENEMIES,
+                                    Target.CHOSEN_ENEMY)
                 or self.amount == 0 or not self.card.is_attack):
             raise ValueError("virtual attack requires an attack card and positive count")
         if self.type == EffectType.PLAY_SCRIED_CARD and (

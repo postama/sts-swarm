@@ -678,6 +678,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                          x_amount_per_energy=0)
     if len(state.orbs) < effect.min_orbs:
         return
+    if effect.type == EffectType.PLAY_VIRTUAL_ATTACK and effect.target == Target.CHOSEN_ENEMY:
+        for _ in range(effect.amount):
+            state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
+                replace(effect, amount=1)))
+        return
     if effect.target == Target.CHOSEN_ENEMY:
         state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
             effect, attack=attack, card=card, card_effect=card_effect,
