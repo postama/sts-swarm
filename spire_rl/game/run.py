@@ -643,19 +643,15 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
             result = obtain_card(result, result.reward_card_catalog[key])
             result = replace(result, rare_reward_deck=remove_rare_reward_copy(deck, key))
         return result
-    if effect.type in (EffectType.GAIN_RANDOM_RELIC_REWARDS,
-                       EffectType.GAIN_RANDOM_BOSS_RELIC_REWARDS):
+    if effect.type == EffectType.GAIN_RANDOM_RELIC_REWARDS:
         if reward_source is None or state.pending_relic_rewards:
             raise ValueError("relic reward draw requires a fresh source")
-        boss = effect.type == EffectType.GAIN_RANDOM_BOSS_RELIC_REWARDS
-        deck = state.boss_relic_deck if boss else state.relic_deck
-        draw = draw_boss_relic_key if boss else draw_relic_key
+        deck = state.relic_deck
         drawn = []
         for _ in range(effect.amount):
-            key, deck = draw(deck)
+            key, deck = draw_relic_key(deck)
             drawn.append(key)
-        return replace(state, **({"boss_relic_deck": deck} if boss else
-                                 {"relic_deck": deck}),
+        return replace(state, relic_deck=deck,
                        pending_relic_rewards=tuple(drawn),
                        pending_relic_reward_source=reward_source)
     if effect.type == EffectType.GAIN_RANDOM_RELIC:
@@ -1886,6 +1882,8 @@ def start_neow_daily_blessing(state: RunState, *,
                                            DailyModifier.SEALED_DECK}
     if unsupported:
         raise NotImplementedError("daily Neow modifier behavior is not yet modeled")
+    if {DailyModifier.TRANSFORMED, DailyModifier.VINTAGE} <= state.daily_modifiers:
+        raise NotImplementedError("Transformed and Vintage reward replacement conflict")
     if (DailyModifier.SPECIALIZED in state.daily_modifiers
             and specialized_card_key is None):
         raise ValueError("Specialized requires a random card chance outcome")
@@ -3374,7 +3372,15 @@ def finish_combat(state: RunState, combat: GameState, *,
     result = _apply_daily_modifier_trigger(result, Trigger.COMBAT_END)
     if result.player_hp <= 0:
         return result
-    if (state.current_room in DEFAULT_COMBAT_CARD_REWARD.room_kinds
+    if (state.run_mode == RunMode.DAILY
+            and state.current_room == RoomKind.COMBAT
+            and DailyModifier.VINTAGE in state.daily_modifiers):
+        replacement = DAILY_MODIFIER_DEFINITIONS[
+            DailyModifier.VINTAGE].encounter_card_reward_replacement
+        assert replacement is not None
+        result = _resolve_run_effect(result, replacement,
+                                     reward_source="daily:vintage:encounter")
+    elif (state.current_room in DEFAULT_COMBAT_CARD_REWARD.room_kinds
           and state.normal_reward_deck):
         result = _resolve_run_effect(result, DEFAULT_COMBAT_CARD_REWARD.effect)
     if (state.current_room == RoomKind.ELITE and state.run_map is not None
@@ -3388,13 +3394,6 @@ def finish_combat(state: RunState, combat: GameState, *,
         encounter_reward = ENCOUNTER_REWARDS[combat.encounter_reward_key]
     if encounter_reward is not None:
         for effect in encounter_reward.effects:
-            if (state.run_mode == RunMode.DAILY
-                    and DailyModifier.VINTAGE in state.daily_modifiers
-                    and effect.type == EffectType.GAIN_RANDOM_RELIC_REWARDS):
-                replacement = DAILY_MODIFIER_DEFINITIONS[
-                    DailyModifier.VINTAGE].encounter_relic_reward_replacement
-                assert replacement is not None
-                effect = replace(replacement, amount=effect.amount)
             if (effect.type == EffectType.OFFER_GOLD_REWARD
                     and state.current_room == RoomKind.BOSS and ascension >= 10):
                 amount = max(0, effect.amount - 1)
@@ -3403,8 +3402,7 @@ def finish_combat(state: RunState, combat: GameState, *,
                 effect = replace(effect, amount=amount)
             result = _resolve_run_effect(
                 result, effect, reward_source=f"encounter:{encounter_reward.key}")
-            if (effect.type in (EffectType.GAIN_RANDOM_RELIC_REWARDS,
-                                EffectType.GAIN_RANDOM_BOSS_RELIC_REWARDS)
+            if (effect.type == EffectType.GAIN_RANDOM_RELIC_REWARDS
                     and state.current_room == RoomKind.ELITE
                     and ActKey.SAPPHIRE not in result.act_keys
                     and result.pending_relic_rewards):

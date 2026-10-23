@@ -133,7 +133,6 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.PAY_POTION)
                                    else int(Resource.OWNED_RELICS)
                                    if effect.type in (EffectType.GAIN_RANDOM_RELIC_REWARDS,
-                                                      EffectType.GAIN_RANDOM_BOSS_RELIC_REWARDS,
                                                       EffectType.GAIN_RANDOM_RELIC,
                                                       EffectType.GAIN_RANDOM_BOSS_RELIC,
                                                       EffectType.GAIN_SPECIFIC_RELIC,
@@ -753,8 +752,7 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
         tokens.append(MechanicToken(273, target=int(effect.target),
                                     resource=int(Resource.RELIC_REWARD_DECK),
                                     amount=math.log1p(effect.amount)))
-    if effect.type in (EffectType.GAIN_RANDOM_BOSS_RELIC,
-                       EffectType.GAIN_RANDOM_BOSS_RELIC_REWARDS):
+    if effect.type == EffectType.GAIN_RANDOM_BOSS_RELIC:
         tokens.append(MechanicToken(273, target=int(effect.target),
                                     resource=int(Resource.BOSS_RELIC_REWARD_DECK),
                                     amount=math.log1p(effect.amount)))
@@ -1181,13 +1179,13 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 amount=math.log1p(entity.distinct_rare_reward_sources)))
         if entity.conceals_map_tokens:
             tokens.append(MechanicToken(290, resource=int(Resource.MAP_PATHS)))
-        if entity.encounter_relic_reward_replacement is not None:
+        if entity.encounter_card_reward_replacement is not None:
             tokens.append(MechanicToken(
-                289, effect_type=int(EffectType.GAIN_RANDOM_RELIC_REWARDS),
+                289, effect_type=int(EffectType.OFFER_NORMAL_CARD_PACKS),
                 room_kind=int(RoomKind.COMBAT),
-                resource=int(Resource.RELIC_REWARD_DECK)))
+                resource=int(Resource.NORMAL_REWARD_CARDS)))
             tokens.extend(_nested_effect_tokens(
-                entity.encounter_relic_reward_replacement))
+                entity.encounter_card_reward_replacement))
         if entity.normal_card_reward_replacement is not None:
             tokens.append(MechanicToken(
                 287, effect_type=int(EffectType.OFFER_NORMAL_CARD_PACKS),
