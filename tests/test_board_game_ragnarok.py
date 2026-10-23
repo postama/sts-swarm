@@ -78,3 +78,16 @@ def test_ragnarok_uses_and_consumes_vulnerable_once_per_target():
         result = step(result, ChooseEnemyTarget(index))
     assert (result.enemy_hp, result.enemy_vulnerable) == (16, 1)
     assert (result.enemy_members[1].hp, result.enemy_members[1].vulnerable) == (14, 1)
+
+
+def test_ragnarok_recalculates_vulnerable_when_switching_away_and_back():
+    state = new_game(deck=(RAGNAROK.key,), cards=CARDS, hand_size=1,
+                     enemies=(EnemyDefinition("vulnerable", 20, 0),
+                              EnemyDefinition("normal", 20, 0)))
+    state.enemy_vulnerable = 1
+    result = step(state, PlayCard(0))
+    assert (result.enemy_hp, result.enemy_vulnerable) == (18, 1)
+    for index in (1, 0, 1, 0):
+        result = step(result, ChooseEnemyTarget(index))
+    assert (result.enemy_hp, result.enemy_vulnerable) == (14, 0)
+    assert (result.enemy_members[1].hp, result.enemy_members[1].vulnerable) == (18, 0)

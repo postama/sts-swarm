@@ -1,4 +1,9 @@
-"""Ragnarok and upgrade. Source: cards/BGPurple/BGRagnarok.java."""
+"""Ragnarok and upgrade. Source: cards/BGPurple/BGRagnarok.java.
+
+Rulebook v2.30 pages 14 and 24 resolve the source's target-switch TODO:
+Vulnerable affects hits against each target and each affected target loses one
+token after the full multi-hit Attack.
+"""
 
 from ....definitions import CardDefinition, Effect, EffectType, Target
 

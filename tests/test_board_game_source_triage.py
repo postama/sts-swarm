@@ -36,7 +36,6 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
     assert coverage["source_files"]["neow"] == 5
     assert set(coverage["known_gameplay_gaps"]) == {
         "cards/BGCurse/BGShame.java",
-        "cards/BGPurple/BGRagnarok.java",
         "potions/BGCunningPotion.java",
         "powers/BGCuriosityPower.java",
         "powers/BGSporeCloudPower.java"}
