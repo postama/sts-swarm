@@ -5,5 +5,5 @@ from ..cards.shiv_surrogate import CARD as SHIV
 
 
 POTION = PotionDefinition("BGCunningPotion", (
-    Effect(EffectType.PLAY_VIRTUAL_ATTACK, 3, Target.ENEMY, card=SHIV),
+    Effect(EffectType.PLAY_VIRTUAL_ATTACK, 3, Target.CHOSEN_ENEMY, card=SHIV),
 ))

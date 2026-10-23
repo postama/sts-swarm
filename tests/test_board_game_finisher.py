@@ -1,4 +1,5 @@
-from spire_rl.game import PlayCard, UsePotion, UseShiv, new_game, step
+from spire_rl.game import (ChooseEnemyTarget, PlayCard, UsePotion, UseShiv,
+                           new_game, step)
 from spire_rl.game.content.board_game.cards import FINISHER, STRIKE_GREEN
 from spire_rl.game.content.board_game.cards.finisher import UPGRADED
 from spire_rl.game.content.board_game.cards import CARDS
@@ -33,6 +34,8 @@ def test_finisher_counts_real_and_virtual_shivs_as_previous_attacks():
     after_dance = step(state, PlayCard(0))
     after_real = step(after_dance, UseShiv())
     after_potion = step(after_real, UsePotion(0))
+    for _ in range(3):
+        after_potion = step(after_potion, ChooseEnemyTarget(0))
     assert (after_potion.enemy_hp, after_potion.attacks_played_this_turn,
             after_potion.cards_played_this_turn) == (16, 4, 1)
     finished = step(after_potion, PlayCard(0))

@@ -1,7 +1,8 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (EffectType, PlayCard, Resource, Trigger, UsePotion,
+from spire_rl.game import (ChooseEnemyTarget, EffectType, PlayCard, Resource,
+                           Trigger, UsePotion,
                            new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, ENVENOM
 from spire_rl.game.content.board_game.potions import CUNNING_POTION
@@ -45,4 +46,6 @@ def test_envenom_poison_applies_to_each_cunning_potion_shiv():
     state.hand = ["BGEnvenom"]
     after_power = step(state, PlayCard(0))
     after_potion = step(after_power, UsePotion(0))
+    for _ in range(3):
+        after_potion = step(after_potion, ChooseEnemyTarget(0))
     assert (after_potion.enemy_hp, after_potion.enemy_poison) == (17, 3)
