@@ -1,11 +1,10 @@
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, PlayCard, Target,
-                           Trigger, new_game, step)
-from spire_rl.game.content.board_game.powers import (CURIOSITY, POWERS,
-                                                     UNCAPPED_STRENGTH)
+from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
+                           Resource, Target, new_game, step)
+from spire_rl.game.content.board_game.powers import CURIOSITY, POWERS
 
 
-def test_curiosity_stacks_uncapped_strength_only_for_power_cards():
+def test_curiosity_counts_powers_in_play_without_granting_strength():
     assert POWERS[CURIOSITY.key] is CURIOSITY
     grant = CardDefinition("grant_curiosity_fixture", 0, (
         Effect(EffectType.APPLY_POWER, 2, Target.ENEMY, power=CURIOSITY),
@@ -20,9 +19,13 @@ def test_curiosity_stacks_uncapped_strength_only_for_power_cards():
     after_skill = step(active, PlayCard(0))
     assert after_skill.enemy_strength == 7
     after_power = step(after_skill, PlayCard(0))
-    assert after_power.enemy_strength == 9
-    assert after_power.enemy_power_stacks[UNCAPPED_STRENGTH.key] == 2
+    assert after_power.enemy_strength == 7
+    assert after_power.enemy_power_stacks[CURIOSITY.key] == 2
+    assert after_power.active_powers == [power_card.key]
+    attacked = step(after_power, EndTurn())
+    assert attacked.player_hp == state.player_hp - 16
     tokens = mechanic_tokens(CURIOSITY)
-    assert any(token.trigger == Trigger.POWER_CARD_PLAYED for token in tokens)
-    assert any(token.kind == 123 for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.resource == Resource.PLAYER_POWERS_IN_PLAY
+               and token.amount > 0 for token in tokens)
     assert SemanticEntityEncoder()(CURIOSITY).shape == (64,)

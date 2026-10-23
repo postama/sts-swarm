@@ -1,13 +1,12 @@
-"""Curiosity; source: powers/BGCuriosityPower.java."""
+"""Curiosity; source: powers/BGCuriosityPower.java.
 
-from ....definitions import (Effect, EffectType, PowerDefinition, Target,
-                             Trigger, TriggeredEffect)
-from .uncapped_strength import POWER as UNCAPPED_STRENGTH
+The printed text scales attacks with the player's Powers currently in play.
+The pinned mod grants uncapped Strength on each Power play and marks removal
+when a Power leaves play as unfinished.
+"""
+
+from ....definitions import PowerDefinition
 
 
-POWER = PowerDefinition("BGCuriosityPower", (), (
-    TriggeredEffect(Trigger.POWER_CARD_PLAYED, 1.0, (
-        Effect(EffectType.APPLY_POWER, 1, Target.ENEMY,
-               power=UNCAPPED_STRENGTH),
-    ), scale_with_power_stacks=True),
-))
+POWER = PowerDefinition("BGCuriosityPower", (),
+                        enemy_attack_bonus_per_player_power_in_play=1)

@@ -38,6 +38,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "cards/BGCurse/BGShame.java",
         "cards/BGPurple/BGRagnarok.java",
         "potions/BGCunningPotion.java",
+        "powers/BGCuriosityPower.java",
         "powers/BGSporeCloudPower.java"}
     assert "same-row" in coverage["known_gameplay_gaps"][
         "powers/BGSporeCloudPower.java"]
