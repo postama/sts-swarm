@@ -1073,7 +1073,9 @@ class Effect:
                 self.target not in (Target.ENEMY, Target.ALL_ENEMIES)
                 or not self.card.is_attack):
             raise ValueError("Shiv barrage requires an attack card and enemy target")
-        if self.type == EffectType.ADD_TO_DRAW_TOP and self.target not in (Target.SELF, Target.PLAYER):
+        if (self.type == EffectType.ADD_TO_DRAW_TOP
+                and self.target not in (Target.SELF, Target.PLAYER,
+                                        Target.ALL_PLAYERS)):
             raise ValueError("draw-pile generation must target the player")
         if (self.type == EffectType.ADD_TO_DRAW_RANDOM
                 and (self.target not in (Target.SELF, Target.PLAYER)
