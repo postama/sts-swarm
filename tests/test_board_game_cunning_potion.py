@@ -2,6 +2,7 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (ChooseEnemyTarget, EffectType, EnemyDefinition,
                            Target, UsePotion, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.potions import CUNNING_POTION, POTIONS
+from spire_rl.game.content.board_game.enemies.red_louse import ENEMY as RED_LOUSE
 
 
 def test_cunning_potion_throws_three_free_shivs_without_accuracy_or_tokens():
@@ -30,6 +31,22 @@ def test_cunning_potion_chooses_each_shiv_target_separately():
             ChooseEnemyTarget(0), ChooseEnemyTarget(1)}
         pending = step(pending, ChooseEnemyTarget(index))
     assert (pending.enemy_hp, pending.enemy_members[1].hp) == (9, 8)
+
+
+def test_cunning_potion_triggers_curl_up_between_separate_shiv_attacks():
+    state = new_game(deck=(), potions=(CUNNING_POTION,), enemy=RED_LOUSE)
+    assert (state.enemy_hp, state.enemy_curl_up, state.enemy_block) == (3, 2, 0)
+
+    after = step(state, UsePotion(0))
+    after = step(after, ChooseEnemyTarget(0))
+    assert (after.enemy_hp, after.enemy_curl_up, after.enemy_block) == (2, 0, 2)
+    assert after.enemy_power_stacks == {}
+
+    after = step(after, ChooseEnemyTarget(0))
+    assert (after.enemy_hp, after.enemy_block) == (2, 1)
+    after = step(after, ChooseEnemyTarget(0))
+    assert (after.enemy_hp, after.enemy_block) == (2, 0)
+    assert after.attacks_played_this_turn == 3
 
 
 def test_cunning_potion_registered_and_encodes_three_virtual_attacks():
