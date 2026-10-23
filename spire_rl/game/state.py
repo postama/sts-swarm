@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 
 from .actions import PlayCard, ReplayCard
-from .definitions import CardDefinition, CardTag, Effect, EncounterRewardDefinition, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, ScriptedEnemyMove, Stance
+from .definitions import CardDefinition, CardTag, Effect, EncounterRewardDefinition, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, ScriptedEnemyMove, Stance, Trigger
 from .rng import RNG
 
 
@@ -271,6 +271,7 @@ class GameState:
     monster_variant_pools: dict[str, tuple[int, ...]] = field(default_factory=dict)
     monster_rng_state: int = 0
     pending_end_turn_cards_before_metallicize: bool = False
+    pending_card_play_triggers: tuple[Trigger | None, dict[str, int], int] | None = None
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -529,4 +530,8 @@ class GameState:
             self.monster_variant_pools.copy(),
             self.monster_rng_state,
             self.pending_end_turn_cards_before_metallicize,
+            (None if self.pending_card_play_triggers is None else
+             (self.pending_card_play_triggers[0],
+              self.pending_card_play_triggers[1].copy(),
+              self.pending_card_play_triggers[2])),
         )

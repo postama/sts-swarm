@@ -2651,6 +2651,17 @@ def _finish_attack_status(state: GameState, *, weak_consumed: bool) -> None:
                                           for effect in state.cards[source].effects)]
 
 
+def _finish_card_play_triggers(state: GameState, trigger: Trigger | None,
+                               power_stacks_at_play: dict[str, int],
+                               relic_count_at_play: int) -> None:
+    if trigger is not None:
+        _trigger(state, trigger, power_stacks_at_trigger=power_stacks_at_play,
+                 relic_count_at_trigger=relic_count_at_play)
+    _trigger(state, Trigger.CARD_PLAYED,
+             power_stacks_at_trigger=power_stacks_at_play,
+             relic_count_at_trigger=relic_count_at_play)
+
+
 def _play_card_effects(state: GameState, card: CardDefinition,
                        action: PlayCard | ReplayCard, *,
                        was_retained_last_turn: bool = False,
@@ -2661,10 +2672,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                                if played_cost is None else played_cost)
     card_play_trigger = (Trigger.POWER_CARD_PLAYED if card.power else
                          Trigger.SKILL_CARD_PLAYED if card.is_skill else None)
-    power_stacks_at_play = (state.power_stacks.copy()
-                            if card_play_trigger is not None else None)
-    relic_count_at_play = (len(state.relics)
-                           if card_play_trigger is not None else None)
+    power_stacks_at_play = state.power_stacks.copy()
+    relic_count_at_play = len(state.relics)
     if card.power:
         state.powers_played_this_combat += 1
         state.power_cards_played_this_turn += 1
@@ -2769,13 +2778,15 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         else:
             _finish_attack_status(state, weak_consumed=weak_consumed)
         state.attacks_played_this_turn += 1
-    if card_play_trigger is not None:
-        _trigger(state, card_play_trigger,
-                 power_stacks_at_trigger=power_stacks_at_play,
-                 relic_count_at_trigger=relic_count_at_play)
     state.cards_played_this_turn += 1
     state.played_cards_this_turn += (card,)
-    _trigger(state, Trigger.CARD_PLAYED)
+    if state.pending_scry_cards:
+        state.pending_card_play_triggers = (card_play_trigger,
+                                            power_stacks_at_play,
+                                            relic_count_at_play)
+    else:
+        _finish_card_play_triggers(state, card_play_trigger,
+                                   power_stacks_at_play, relic_count_at_play)
     if count_for_card_play_budget:
         for key, power in state.player_power_definitions.items():
             if power.card_play_budget:
@@ -2803,6 +2814,10 @@ def _resume_scry_continuation(state: GameState) -> None:
             state.pending_scry_continuation = replace(
                 continuation, remaining_effects=continuation.remaining_effects[index + 1:])
             return
+    pending_triggers = state.pending_card_play_triggers
+    state.pending_card_play_triggers = None
+    if pending_triggers is not None:
+        _finish_card_play_triggers(state, *pending_triggers)
     for replay_index in range(continuation.repetitions_left):
         if state.terminal:
             break
