@@ -2310,7 +2310,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         pending_discards = tuple(DiscardPendingPotion(index)
                                  for index in range(len(state.pending_potions)))
         discards = tuple(DiscardPotion(index) for index in range(len(state.potions)))
-        uses = tuple(UsePotion(index, indices, discard_index, discard_indices)
+        uses = tuple(UsePotion(index, indices, discard_index, discard_indices,
+                               enemy_index)
                      for index, potion in enumerate(state.potions)
                      if potion.effects and not any(effect.type == EffectType.SELECT_DIE_ROLL
                                                    for effect in potion.effects)
@@ -2318,7 +2319,11 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                      for discard_index in _discard_choices(potion.effects,
                                                            len(state.discard_pile))
                      for discard_indices in _multi_discard_choices(potion.effects,
-                                                                   len(state.discard_pile)))
+                                                                   len(state.discard_pile))
+                     for enemy_index in (state.living_enemy_indices()
+                                         if any(effect.target == Target.ENEMY
+                                                for effect in potion.effects)
+                                         else (0,)))
         return claims + pending_discards + discards + uses
     if state.pending_card_options:
         return tuple(ChooseCardOption(index)
@@ -2572,7 +2577,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             state.cards[key].end_turn_effects for key in state.hand):
         end_turns += tuple(EndTurn(action.orb_choices, True)
                            for action in end_turns)
-    potion_actions = tuple(UsePotion(index, indices, discard_index, discard_indices)
+    potion_actions = tuple(UsePotion(index, indices, discard_index, discard_indices,
+                                     enemy_index)
                            for index, potion in enumerate(state.potions)
                            if potion.effects and not any(effect.type == EffectType.SELECT_DIE_ROLL
                                       for effect in potion.effects)
@@ -2580,7 +2586,11 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                            for discard_index in _discard_choices(potion.effects,
                                                                  len(state.discard_pile))
                            for discard_indices in _multi_discard_choices(potion.effects,
-                                                                         len(state.discard_pile)))
+                                                                         len(state.discard_pile))
+                           for enemy_index in (state.living_enemy_indices()
+                                               if any(effect.target == Target.ENEMY
+                                                      for effect in potion.effects)
+                                               else (0,)))
     relic_actions = []
     for index, relic in enumerate(state.relics):
         if ((not relic.active_effects)
@@ -3453,11 +3463,12 @@ def step(state: GameState, action: Action) -> GameState:
     elif isinstance(action, UsePotion):
         had_full_inventory = len(result.potions) >= result.potion_capacity
         potion = result.potions.pop(action.potion_index)
-        for effect in potion.effects:
-            _resolve(result, effect, chosen_hand_indices=action.hand_indices,
-                     chosen_discard_index=action.discard_index,
-                     chosen_discard_indices=action.discard_indices,
-                     potion_draw_pending=had_full_inventory)
+        with _target_enemy(result, action.enemy_index):
+            for effect in potion.effects:
+                _resolve(result, effect, chosen_hand_indices=action.hand_indices,
+                         chosen_discard_index=action.discard_index,
+                         chosen_discard_indices=action.discard_indices,
+                         potion_draw_pending=had_full_inventory)
     elif isinstance(action, DiscardPotion):
         result.potions.pop(action.potion_index)
     elif isinstance(action, ClaimPendingPotion):

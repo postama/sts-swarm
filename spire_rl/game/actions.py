@@ -112,6 +112,7 @@ class UsePotion:
     hand_indices: tuple[int, ...] = ()
     discard_index: int | None = None
     discard_indices: tuple[int, ...] = ()
+    enemy_index: int = 0
 
 
 @dataclass(frozen=True, slots=True)
