@@ -56,8 +56,11 @@ def test_juggernaut_chooses_a_living_enemy_after_block_from_a_relic():
     state.hand = [GRANT.key, power_card.key]
     state = step(state, PlayCard(0))
     assert state.block == 1
+    assert set(legal_actions(state)) == {ChooseEnemyTarget(0), ChooseEnemyTarget(1)}
+    state = step(state, ChooseEnemyTarget(0))
+    assert state.enemy_hp == 6
     state = step(state, PlayCard(0))
     assert state.block == 2
     assert set(legal_actions(state)) == {ChooseEnemyTarget(0), ChooseEnemyTarget(1)}
     chosen = step(state, ChooseEnemyTarget(1))
-    assert (chosen.enemy_hp, chosen.enemy_members[1].hp) == (8, 6)
+    assert (chosen.enemy_hp, chosen.enemy_members[1].hp) == (6, 6)
