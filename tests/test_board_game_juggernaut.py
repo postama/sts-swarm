@@ -3,6 +3,7 @@ from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect, EffectType
                            PlayCard, Target, Trigger, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, JUGGERNAUT
 from spire_rl.game.content.board_game.powers import JUGGERNAUT as POWER
+from spire_rl.game.content.board_game.relics import BIRD_FACED_URN
 
 
 BLOCK = CardDefinition("block-after-juggernaut", 0, (
@@ -28,3 +29,15 @@ def test_juggernaut_card_encodes_power_and_block_trigger():
     tokens = mechanic_tokens(JUGGERNAUT)
     assert any(t.effect_type == EffectType.APPLY_POWER for t in tokens)
     assert any(t.trigger == Trigger.PLAYER_BLOCK_GAINED for t in tokens)
+
+
+def test_juggernaut_reacts_to_bird_faced_urn_on_its_own_play():
+    state = new_game(deck=(), cards=CARDS, relics=(BIRD_FACED_URN,),
+                     enemy_hp=10, enemy_attack=0)
+    state.hand = [JUGGERNAUT.key]
+    pending = step(state, PlayCard(0))
+    assert pending.block == 1
+    assert pending.power_stacks[POWER.key] == 1
+    assert pending.pending_enemy_target_effects
+    resolved = step(pending, ChooseEnemyTarget(0))
+    assert resolved.enemy_hp == 9
