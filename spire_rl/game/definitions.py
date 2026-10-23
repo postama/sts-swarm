@@ -227,6 +227,7 @@ class Target(IntEnum):
     OTHER_ENEMIES = 10
     SUMMONER = 11
     OTHER_ATTACKING_ENEMIES = 12
+    ALL_PLAYERS = 13
 
 
 class Stance(IntEnum):

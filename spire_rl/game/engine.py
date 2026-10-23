@@ -573,6 +573,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              hand_was_nonempty_before_effects: bool | None = None,
              previous_effect_killed_enemy: bool = False,
              potion_draw_pending: bool = False) -> bool | None:
+    if effect.target == Target.ALL_PLAYERS:
+        effect = replace(effect, target=Target.PLAYER)
     if effect.target == Target.SUMMONER:
         index = state.enemy_summoner_index
         if index is None or index not in state.living_enemy_indices():
