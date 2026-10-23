@@ -18,9 +18,10 @@ def test_distilled_chaos_plays_chosen_order_for_zero_energy():
     pending = step(state, UsePotion(0))
     assert pending.pending_autoplay_cards == (STRIKE_WATCHER.key,
                                               DEFEND_WATCHER.key, PROTECT.key)
-    assert len(legal_actions(pending)) == 6
-    chosen = step(pending, ChooseAutoplayOrder((2, 0, 1)))
-    for _ in range(3):
+    assert len(legal_actions(pending)) == 3
+    chosen = pending
+    for index in (2, 0, 0):
+        chosen = step(chosen, ChooseAutoplayOrder((index,)))
         chosen = step(chosen, PlayQueuedCard())
     assert (chosen.enemy_hp, chosen.block, chosen.energy) == (19, 4, 3)
     assert chosen.hand == [STRIKE_WATCHER.key]
@@ -38,8 +39,9 @@ def test_distilled_chaos_handles_fewer_than_three_cards(drawn):
     pending = step(state, UsePotion(0))
     assert len(pending.pending_autoplay_cards) == drawn
     if drawn:
-        chosen = step(pending, ChooseAutoplayOrder(tuple(range(drawn))))
+        chosen = pending
         for _ in range(drawn):
+            chosen = step(chosen, ChooseAutoplayOrder((0,)))
             chosen = step(chosen, PlayQueuedCard())
         assert chosen.enemy_hp == 20 - drawn
         assert chosen.energy == 3

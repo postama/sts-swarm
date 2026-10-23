@@ -1186,10 +1186,21 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif effect.type == EffectType.DRAW_AND_QUEUE_PLAY and effect.target == Target.SELF:
         if effect.sequential_queued_play:
             state.autoplay_chain_remaining += effect.amount - 1
+        if state.pending_autoplay_cards:
+            state.autoplay_pool_stack += ((state.pending_autoplay_cards,
+                                           state.pending_autoplay_exhaust,
+                                           len(state.autoplay_queue)),)
+            state.pending_autoplay_cards = ()
+            state.pending_autoplay_exhaust = False
+            state.autoplay_card_selected = False
         drawn = _draw(state, 1 if effect.sequential_queued_play else effect.amount)
         if drawn:
             state.pending_autoplay_cards = drawn
             state.pending_autoplay_exhaust = effect.exhaust_queued_played
+        elif state.autoplay_pool_stack:
+            (state.pending_autoplay_cards, state.pending_autoplay_exhaust,
+             _) = state.autoplay_pool_stack[-1]
+            state.autoplay_pool_stack = state.autoplay_pool_stack[:-1]
     elif effect.type == EffectType.SCRY and effect.target == Target.SELF:
         if state.terminal:
             return
@@ -2433,9 +2444,9 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         declines = ((DeclineTwoDieCopy(),) if state.die_copy_two else ()) + (
             (DeclineDieCopy(),) if state.die_copy_any else ())
         return copies + declines
-    if state.pending_autoplay_cards:
-        return tuple(ChooseAutoplayOrder(order)
-                     for order in permutations(range(len(state.pending_autoplay_cards))))
+    if state.pending_autoplay_cards and not state.autoplay_card_selected:
+        return tuple(ChooseAutoplayOrder((index,))
+                     for index in range(len(state.pending_autoplay_cards)))
     if state.autoplay_queue:
         key = state.autoplay_queue[0]
         card = state.cards[key]
@@ -3316,14 +3327,16 @@ def step(state: GameState, action: Action) -> GameState:
             result.pending_turn_start_after_scry = False
             _complete_start_turn(result)
     elif isinstance(action, ChooseAutoplayOrder):
-        selected = tuple(result.pending_autoplay_cards[index]
-                         for index in action.drawn_indices)
+        index, = action.drawn_indices
+        selected = result.pending_autoplay_cards[index]
         exhaust = result.pending_autoplay_exhaust
-        result.pending_autoplay_cards = ()
-        result.pending_autoplay_exhaust = False
-        result.autoplay_queue = selected + result.autoplay_queue
-        result.autoplay_exhaust_queue = ((exhaust,) * len(selected)
-                                         + result.autoplay_exhaust_queue)
+        result.pending_autoplay_cards = (result.pending_autoplay_cards[:index]
+                                         + result.pending_autoplay_cards[index + 1:])
+        if not result.pending_autoplay_cards:
+            result.pending_autoplay_exhaust = False
+        result.autoplay_card_selected = True
+        result.autoplay_queue = (selected,) + result.autoplay_queue
+        result.autoplay_exhaust_queue = (exhaust,) + result.autoplay_exhaust_queue
     elif isinstance(action, ChooseExhaustCard):
         result.hand.append(result.exhaust_pile.pop(action.exhaust_index))
         result.pending_exhaust_choice = False
@@ -3406,6 +3419,7 @@ def step(state: GameState, action: Action) -> GameState:
             _place_played_card(result, card,
                                exhaust_due_to_power=exhaust_due_to_power)
     elif isinstance(action, PlayQueuedCard):
+        result.autoplay_card_selected = False
         key = result.autoplay_queue[0]
         result.autoplay_queue = result.autoplay_queue[1:]
         exhaust_after_play = result.autoplay_exhaust_queue[0]
@@ -3444,6 +3458,11 @@ def step(state: GameState, action: Action) -> GameState:
             result.cards.pop(key)
         elif not in_discard:
             result.discard_pile.append(key)
+        if (not result.pending_autoplay_cards and result.autoplay_pool_stack
+                and len(result.autoplay_queue) == result.autoplay_pool_stack[-1][2]):
+            (result.pending_autoplay_cards, result.pending_autoplay_exhaust,
+             _) = result.autoplay_pool_stack[-1]
+            result.autoplay_pool_stack = result.autoplay_pool_stack[:-1]
     elif isinstance(action, ContinueAutoplay):
         result.autoplay_chain_remaining -= 1
         _resolve(result, Effect(EffectType.DRAW_AND_QUEUE_PLAY, 1, Target.SELF))

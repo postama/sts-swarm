@@ -59,6 +59,8 @@ class ChooseScryDiscards:
 
 @dataclass(frozen=True, slots=True)
 class ChooseAutoplayOrder:
+    """Choose the next revealed card to play; drawn_indices has one index."""
+
     drawn_indices: tuple[int, ...]
 
 

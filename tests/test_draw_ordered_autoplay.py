@@ -23,8 +23,9 @@ EXHAUST_DRAW = CardDefinition("exhaust_draw", 0, (
            exhaust_queued_played=True),))
 POWER = CardDefinition("queued_power", 0, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),),
                        power=True)
+DRAW = CardDefinition("queued_draw", 0, (Effect(EffectType.DRAW_CARDS, 1, Target.SELF),))
 CARDS = {card.key: card for card in (FIRST, SECOND, BLOCK, UNPLAYABLE, SCRY,
-                                      X_CARD, EXHAUST_DRAW, POWER)}
+                                      X_CARD, EXHAUST_DRAW, POWER, DRAW)}
 
 
 def test_drawn_cards_play_in_selected_order_without_energy_cost():
@@ -33,15 +34,48 @@ def test_drawn_cards_play_in_selected_order_without_energy_cost():
     state.draw_pile = [BLOCK.key, SECOND.key, FIRST.key]
     pending = step(state, UsePotion(0))
     assert pending.pending_autoplay_cards == (FIRST.key, SECOND.key, BLOCK.key)
-    assert len(legal_actions(pending)) == 6
-    chosen = step(pending, ChooseAutoplayOrder((2, 0, 1)))
-    assert chosen.autoplay_queue == (BLOCK.key, FIRST.key, SECOND.key)
-    for _ in range(3):
+    assert len(legal_actions(pending)) == 3
+    chosen = pending
+    for index in (2, 0, 0):
+        chosen = step(chosen, ChooseAutoplayOrder((index,)))
         chosen = step(chosen, PlayQueuedCard())
     assert (chosen.enemy_hp, chosen.block, chosen.energy) == (15, 2, 3)
     assert (chosen.cards_played_this_turn, chosen.attacks_played_this_turn) == (3, 2)
     assert chosen.hand == []
     assert chosen.discard_pile == [BLOCK.key, FIRST.key, SECOND.key]
+
+
+def test_next_autoplay_choice_can_use_information_drawn_by_first_card():
+    state = new_game(deck=(), cards=CARDS, potions=(POTION,), enemy_attack=0)
+    state.hand = []
+    state.draw_pile = [UNPLAYABLE.key, BLOCK.key, FIRST.key, DRAW.key]
+    pending = step(state, UsePotion(0))
+    assert pending.pending_autoplay_cards == (DRAW.key, FIRST.key, BLOCK.key)
+    assert ChooseAutoplayOrder((0, 1, 2)) not in legal_actions(pending)
+
+    chosen = step(pending, ChooseAutoplayOrder((0,)))
+    after_draw = step(chosen, PlayQueuedCard())
+    assert after_draw.hand[-1] == UNPLAYABLE.key
+    assert after_draw.pending_autoplay_cards == (FIRST.key, BLOCK.key)
+    assert set(legal_actions(after_draw)) == {
+        ChooseAutoplayOrder((0,)), ChooseAutoplayOrder((1,))}
+
+
+def test_nested_autoplay_finishes_before_resuming_outer_card_choices():
+    state = new_game(deck=(), cards=CARDS, potions=(POTION,), enemy_attack=0)
+    state.hand = []
+    state.draw_pile = [SECOND.key, FIRST.key, BLOCK.key, EXHAUST_DRAW.key]
+    outer = step(state, UsePotion(0))
+    nested = step(step(outer, ChooseAutoplayOrder((0,))), PlayQueuedCard())
+    assert nested.pending_autoplay_cards == (SECOND.key,)
+    assert len(nested.autoplay_pool_stack) == 1
+
+    resumed = step(step(nested, ChooseAutoplayOrder((0,))), PlayQueuedCard())
+    assert resumed.exhaust_pile == [SECOND.key]
+    assert resumed.pending_autoplay_cards == (BLOCK.key, FIRST.key)
+    assert resumed.autoplay_pool_stack == ()
+    assert set(legal_actions(resumed)) == {
+        ChooseAutoplayOrder((0,)), ChooseAutoplayOrder((1,))}
 
 
 def test_unplayable_drawn_card_goes_to_discard_without_counting_as_played():
@@ -63,14 +97,14 @@ def test_queued_play_waits_for_scry_then_resumes_next_card():
     state = new_game(deck=(), cards=CARDS, potions=(two,), enemy_hp=20, enemy_attack=0)
     state.hand = []
     state.draw_pile = [BLOCK.key, FIRST.key, SCRY.key]
-    chosen = step(step(state, UsePotion(0)), ChooseAutoplayOrder((0, 1)))
+    chosen = step(step(state, UsePotion(0)), ChooseAutoplayOrder((0,)))
     scried = step(chosen, PlayQueuedCard())
     assert scried.pending_scry_cards == (BLOCK.key,)
-    assert scried.autoplay_queue == (FIRST.key,)
+    assert scried.pending_autoplay_cards == (FIRST.key,)
     assert all(isinstance(action, ChooseScryDiscards) for action in legal_actions(scried))
     resolved = step(scried, ChooseScryDiscards())
-    assert PlayQueuedCard() in legal_actions(resolved)
-    final = step(resolved, PlayQueuedCard())
+    assert ChooseAutoplayOrder((0,)) in legal_actions(resolved)
+    final = step(step(resolved, ChooseAutoplayOrder((0,))), PlayQueuedCard())
     assert (final.enemy_hp, final.energy, final.cards_played_this_turn) == (18, 3, 2)
 
 
