@@ -34,8 +34,8 @@ Map rooms can mark the source's emerald elite token. Entering that elite and
 starting combat inserts two temporary Burn status cards into random draw-pile
 positions after the opening hand is drawn. The map room and insertion effect
 both have typed mechanic inputs. Winning the marked elite adds the Emerald Key
-to the run. Elite relic rewards and treasure-room relics can instead be traded
-for the Sapphire Key. The linked relic and key cannot both be taken. The
+to the run. Elite relic rewards and revealed Merchant relics can instead be
+traded for the Sapphire Key. The linked relic and key cannot both be taken. The
 multi-player key timing remains pending. Ordinary progression into Act IV
 requires all three keys. Act IV entry uses the source's fixed Rest, Shop,
 Event/Elite, and Boss route; the third room is an Elite from Ascension 11.

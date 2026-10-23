@@ -36,7 +36,7 @@ from .run import resolve_daily_random_transform
 from .run import claim_transform_reward, skip_transform_reward
 from .run import choose_neow_daily_sealed_cards
 from .run import recall_at_campfire
-from .run import claim_sapphire_key, skip_sapphire_key
+from .run import claim_sapphire_key, claim_sapphire_key_from_shop, skip_sapphire_key
 
 __all__ = ["CARDS", "LUCKY_SHIELD", "RELICS", "STARTER_COMBAT", "CardDefinition", "CardKind", "CardRarity", "CardTag", "Effect", "EffectType", "EnemyDefinition", "OrbDefinition", "PotionDefinition", "PowerDefinition", "RelicDefinition", "Resource", "RoomKind", "RunRegion", "ScenarioDefinition", "Stance", "Target", "Trigger", "TriggeredEffect", "ChooseAutoplayOrder", "ChooseCardOption", "ChooseDrawPileCards", "ChooseDrawPileCardToPlayTwice", "ChooseEnemyTarget", "ChooseExhaustCard", "ChooseRetainCards", "ChooseScryDiscards", "ContinueAutoplay", "CopyDieAbility", "DeclineDieCopy", "DeclineTwoDieCopy", "DiscardCard", "DiscardCards", "DiscardExcessShiv", "DiscardPotion", "ClaimPendingPotion", "EndTurn", "LockDieRoll", "ResolvePendingEndTurn", "SelectDieRoll", "PlayCard", "PlayQueuedCard", "PutHandCardOnDrawTop", "ReplayCard", "UsePotion", "UseRelic", "UsePower", "UseShiv", "UseMiracle", "IllegalAction", "legal_actions", "new_game", "step", "GameState", "RunState", "MapRoom", "RunMap", "new_run", "remove_deck_card", "obtain_card", "obtain_potion", "use_run_potion", "discard_run_potion", "claim_run_pending_potion", "claim_potion_reward", "skip_potion_reward", "equip_relic", "activate_run_relic", "pay_relic", "advance_region", "enter_room", "move_to_map_room", "rest_at_campfire", "smith_at_campfire", "begin_combat", "finish_combat"]
 __all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
@@ -68,7 +68,7 @@ __all__ += ["BuyPurchaseOffer", "ChooseCourierDeck", "DiscardPendingPotion",
             "EnemyVariantPoolDefinition", "EventDefinition", "EventOptionDefinition",
             "start_event", "available_event_options", "choose_event_option"]
 __all__ += ["recall_at_campfire"]
-__all__ += ["claim_sapphire_key", "skip_sapphire_key"]
+__all__ += ["claim_sapphire_key", "claim_sapphire_key_from_shop", "skip_sapphire_key"]
 __all__ += ["claim_transform_reward", "skip_transform_reward"]
 __all__ += ["CombatCardRewardRule", "DEFAULT_COMBAT_CARD_REWARD"]
 __all__ += ["ending_map"]

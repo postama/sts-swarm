@@ -398,6 +398,7 @@ class Resource(IntEnum):
     BOSS_RELIC_REWARD_DECK = 69
     BOSS_ENCOUNTER_DECK = 70
     ASCENSION_LEVEL = 71
+    SHOP_RELIC_OFFERS = 72
 
 
 class BoardGameClass(IntEnum):

@@ -1116,7 +1116,9 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 MechanicToken(257, entity_type=12,
                               room_kind=int(entity.room_kind),
                               resource=int(Resource.RUN_ROOM)),
-                MechanicToken(258, resource=int(Resource.RELIC_REWARD_OPTIONS),
+                MechanicToken(258, resource=int(Resource.SHOP_RELIC_OFFERS
+                                                if entity.room_kind == RoomKind.SHOP
+                                                else Resource.RELIC_REWARD_OPTIONS),
                               amount=math.log1p(1)),
                 *_nested_effect_tokens(entity.reward))
     if isinstance(entity, CampfireRecall):

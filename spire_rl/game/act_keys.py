@@ -1,4 +1,4 @@
-"""Act-key reward choices used by the board-game run."""
+"""Act-key reward choices from board-game rulebook v2.30, page 22."""
 
 from dataclasses import dataclass
 
@@ -17,14 +17,14 @@ class SapphireKeyChoice:
     reward: Effect = SAPPHIRE_KEY_EFFECT
 
     def __post_init__(self) -> None:
-        if self.room_kind not in (RoomKind.ELITE, RoomKind.TREASURE):
-            raise ValueError("Sapphire Key choice requires an elite or treasure reward")
+        if self.room_kind not in (RoomKind.ELITE, RoomKind.SHOP):
+            raise ValueError("Sapphire Key choice requires an elite or merchant relic")
         if self.reward != SAPPHIRE_KEY_EFFECT:
             raise ValueError("Sapphire Key choice requires the Sapphire gain effect")
 
 
 SAPPHIRE_KEY_ELITE_CHOICE = SapphireKeyChoice(RoomKind.ELITE)
-SAPPHIRE_KEY_TREASURE_CHOICE = SapphireKeyChoice(RoomKind.TREASURE)
+SAPPHIRE_KEY_MERCHANT_CHOICE = SapphireKeyChoice(RoomKind.SHOP)
 
 
 @dataclass(frozen=True, slots=True)

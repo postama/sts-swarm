@@ -960,6 +960,19 @@ def purchase_shop_relic(state: RunState, offer_index: int) -> RunState:
                    + result.shop_relics[offer_index + 1:])
 
 
+def claim_sapphire_key_from_shop(state: RunState, offer_index: int) -> RunState:
+    """Discard one revealed Merchant relic to take the Sapphire Key."""
+    if state.current_room != RoomKind.SHOP or not state.shop_open:
+        raise ValueError("Sapphire Key Merchant choice requires an open shop")
+    if ActKey.SAPPHIRE in state.act_keys:
+        raise ValueError("Sapphire Key was already obtained")
+    if not 0 <= offer_index < len(state.shop_relics):
+        raise IndexError("shop relic offer index out of range")
+    result = _resolve_run_effect(state, SAPPHIRE_KEY_EFFECT)
+    return replace(result, shop_relics=result.shop_relics[:offer_index]
+                   + result.shop_relics[offer_index + 1:])
+
+
 def purchase_shop_potion(state: RunState, offer_index: int) -> RunState:
     if not state.shop_open:
         raise ValueError("shop is not open")
@@ -2749,11 +2762,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
         key, relic_deck = draw_relic_key(state.relic_deck)
         if state.relic_catalog is None or key not in state.relic_catalog:
             raise NotImplementedError(f"treasure relic has no playable definition: {key}")
-        offer_key = ActKey.SAPPHIRE not in state.act_keys
         return replace(result, relic_deck=relic_deck,
-                       pending_relic_rewards=(key,),
-                       pending_sapphire_key=offer_key,
-                       pending_sapphire_relic_index=0 if offer_key else None)
+                       pending_relic_rewards=(key,))
     if kind != RoomKind.EVENT:
         return result
     for relic in state.relics:
