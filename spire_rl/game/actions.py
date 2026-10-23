@@ -93,6 +93,7 @@ class ChooseCardOption:
 @dataclass(frozen=True, slots=True)
 class EndTurn:
     orb_choices: tuple[int, ...] = ()
+    cards_before_metallicize: bool = False
 
 
 @dataclass(frozen=True, slots=True)

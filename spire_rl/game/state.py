@@ -270,6 +270,7 @@ class GameState:
     encounter_reward: EncounterRewardDefinition | None = None
     monster_variant_pools: dict[str, tuple[int, ...]] = field(default_factory=dict)
     monster_rng_state: int = 0
+    pending_end_turn_cards_before_metallicize: bool = False
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -527,4 +528,5 @@ class GameState:
             self.encounter_reward,
             self.monster_variant_pools.copy(),
             self.monster_rng_state,
+            self.pending_end_turn_cards_before_metallicize,
         )

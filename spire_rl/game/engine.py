@@ -2523,6 +2523,10 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     else:
         end_turns = tuple(EndTurn(choices) for choices in
                           product(loop_slots, repeat=len(state.orb_loops)))
+    if state.player_metallicize and any(
+            state.cards[key].end_turn_effects for key in state.hand):
+        end_turns += tuple(EndTurn(action.orb_choices, True)
+                           for action in end_turns)
     potion_actions = tuple(UsePotion(index, indices, discard_index, discard_indices)
                            for index, potion in enumerate(state.potions)
                            if potion.effects and not any(effect.type == EffectType.SELECT_DIE_ROLL
@@ -2990,7 +2994,8 @@ def _activate_power(state: GameState, key: str) -> None:
         _resolve(state, replace(effect, amount=amount))
 
 
-def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...]) -> None:
+def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...],
+                             cards_before_metallicize: bool = False) -> None:
     for slot, repeats in zip(orb_choices, state.orb_loops):
         for _ in range(repeats):
             if state.enemy_hp <= 0:
@@ -3003,11 +3008,14 @@ def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...]) -> 
     if not _has_poison_proccer(state) and (
             state.enemy_poison or any(member.poison for member in state.enemy_members)):
         _resolve(state, Effect(EffectType.PROC_POISON, 0, Target.ALL_ENEMIES))
-    state.block += state.player_metallicize
+    if not cards_before_metallicize:
+        state.block += state.player_metallicize
     _trigger(state, Trigger.END_TURN_BEFORE_CARDS)
     for key in state.hand:
         for effect in state.cards[key].end_turn_effects:
             _resolve(state, effect)
+    if cards_before_metallicize:
+        state.block += state.player_metallicize
     _trigger(state, Trigger.END_TURN)
     if not state.terminal and STANCE_RULES[state.stance].end_turn_self_damage:
         _resolve(state, Effect(EffectType.DEAL_DAMAGE,
@@ -3139,7 +3147,9 @@ def step(state: GameState, action: Action) -> GameState:
             else:
                 choices = result.pending_end_turn_orb_choices
                 result.pending_end_turn_orb_choices = ()
-                _resolve_end_turn_events(result, choices)
+                cards_first = result.pending_end_turn_cards_before_metallicize
+                result.pending_end_turn_cards_before_metallicize = False
+                _resolve_end_turn_events(result, choices, cards_first)
         if (not result.pending_enemy_target_effects
                 and result.pending_turn_start_after_enemy_choice
                 and not result.terminal):
@@ -3346,7 +3356,9 @@ def step(state: GameState, action: Action) -> GameState:
         result.pending_end_turn_after_autoplay = False
         choices = result.pending_end_turn_orb_choices
         result.pending_end_turn_orb_choices = ()
-        _resolve_end_turn_events(result, choices)
+        cards_first = result.pending_end_turn_cards_before_metallicize
+        result.pending_end_turn_cards_before_metallicize = False
+        _resolve_end_turn_events(result, choices, cards_first)
     elif isinstance(action, UsePotion):
         had_full_inventory = len(result.potions) >= result.potion_capacity
         potion = result.potions.pop(action.potion_index)
@@ -3442,12 +3454,15 @@ def step(state: GameState, action: Action) -> GameState:
         if result.pending_enemy_target_effects:
             result.pending_end_turn_after_enemy_choice = True
             result.pending_end_turn_orb_choices = action.orb_choices
+            result.pending_end_turn_cards_before_metallicize = action.cards_before_metallicize
         elif (result.pending_autoplay_cards or result.autoplay_queue
                 or result.autoplay_chain_remaining):
             result.pending_end_turn_after_autoplay = True
             result.pending_end_turn_orb_choices = action.orb_choices
+            result.pending_end_turn_cards_before_metallicize = action.cards_before_metallicize
         else:
-            _resolve_end_turn_events(result, action.orb_choices)
+            _resolve_end_turn_events(result, action.orb_choices,
+                                     action.cards_before_metallicize)
     _flush_deferred_effects(result)
     if state.winner is None and result.winner == "player" and result.player_hp > 0:
         _trigger(result, Trigger.PRE_VICTORY)
