@@ -29,3 +29,13 @@ def test_three_sentries_ascension_variants_and_elite_reward():
     assert sum(token.entity_type == 3 for token in tokens) == 3
     assert any(token.effect_type == EffectType.GAIN_RANDOM_RELIC_REWARDS
                for token in tokens)
+
+
+def test_three_sentries_default_encounter_uses_run_ascension():
+    for ascension, expected in ((0, "BGSentry_2D"),
+                                (1, "BGSentry_2D_a1"),
+                                (12, "BGSentry_2D_a12")):
+        run = enter_room(new_run((), {}, player_hp=30, ascension=ascension),
+                         RoomKind.ELITE)
+        combat = begin_combat(run, THREE_SENTRIES)
+        assert combat.enemy_members[2].definition.key == expected

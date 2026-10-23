@@ -37,6 +37,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
     assert set(coverage["known_gameplay_gaps"]) == {
         "cards/BGCurse/BGShame.java",
         "monsters/bgcity/BGSnakePlant.java",
+        "monsters/bgexordium/BGSentry.java",
         "powers/BGCuriosityPower.java",
         "powers/BGSporeCloudPower.java"}
     assert "same-row" in coverage["known_gameplay_gaps"][

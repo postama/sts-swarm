@@ -42,9 +42,25 @@ def test_sentry_variants_are_registered_and_encode_die_or_scripted_moves():
         assert ENEMIES[enemy.key] is enemy
         tokens = mechanic_tokens(enemy)
         assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
-                   and token.target == Target.PLAYER for token in tokens)
+                   and token.target in (Target.PLAYER, Target.ALL_PLAYERS)
+                   for token in tokens)
         assert any(token.kind == (34 if enemy.scripted_moves else 14)
                    for token in tokens)
+
+
+def test_ascension_twelve_sentry_opening_dazed_is_area_but_later_two_are_not():
+    enemy = make_sentry("2D", 12)
+    opening, _, double_daze = enemy.scripted_moves
+    assert (opening.effects[0].amount, opening.effects[0].target) == (
+        1, Target.ALL_PLAYERS)
+    assert (double_daze.effects[0].amount, double_daze.effects[0].target) == (
+        2, Target.PLAYER)
+    state = new_game(deck=(), cards=CARDS, enemy=enemy)
+    after = step(state, EndTurn())
+    assert after.hand.count("BGDazed") == 1
+    assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
+               and token.target == Target.ALL_PLAYERS
+               for token in mechanic_tokens(enemy))
 
 
 def test_sentry_rejects_unregistered_pattern():

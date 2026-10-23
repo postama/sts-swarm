@@ -10,7 +10,7 @@ from .cultist_and_spike_slime import ENCOUNTER as CULTIST_AND_SPIKE_SLIME
 from .slime_trio import ENCOUNTER as SLIME_TRIO
 from .three_louse_hard import ENCOUNTER as THREE_LOUSE_HARD
 from .fungi_beasts import ENCOUNTER as FUNGI_BEASTS
-from .three_sentries import ENCOUNTER as THREE_SENTRIES
+from .three_sentries import ENCOUNTER as THREE_SENTRIES, make_three_sentries
 from .a7_spheric_guardian_and_sentry import ENCOUNTER as A7_SPHERIC_GUARDIAN_AND_SENTRY
 from .a7_looter_and_acid_slime import ENCOUNTER as A7_LOOTER_AND_ACID_SLIME
 from .a7_jaw_worm_and_spike_slime import ENCOUNTER as A7_JAW_WORM_AND_SPIKE_SLIME
@@ -93,4 +93,5 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
 
 ASCENSION_FACTORIES = {
     SNAKE_PLANT.key: make_snake_plant_encounter,
+    THREE_SENTRIES.key: make_three_sentries,
 }
