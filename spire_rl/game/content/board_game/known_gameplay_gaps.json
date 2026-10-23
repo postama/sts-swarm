@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "cards/BGCurse/BGShame.java": "Rulebook v2.30 page 12 allows players to choose the order of end-of-turn abilities. Shame loses 1 Block and Metallicize gains Block at end of turn; the simulator currently always grants Metallicize Block before Shame, so it cannot choose the reverse order. The pinned mod also flags its Metallicize interaction as suspect.",
     "cards/BGPurple/BGRagnarok.java": "The pinned source explicitly marks switched-target Vulnerable damage as unresolved. The simulator calculates damage from each chosen target and consumes Vulnerable once per target after the Attack; the mod's intended behavior for a switch from an initially Vulnerable target remains uncertain.",
     "potions/BGCunningPotion.java": "The pinned source explicitly leaves Curl Up timing across its three Shivs unresolved. The simulator resolves each virtual Attack and its reactions before the next target choice; the intended board-game timing remains uncertain.",
     "powers/BGSporeCloudPower.java": "Solo combat applies Vulnerable on owner death when another enemy remains. The physical multiplayer rule targets the player in the dying Fungi Beast's row; GameState has only one player, and the pinned mod's onDeath implementation explicitly leaves same-row targeting as a TODO."
