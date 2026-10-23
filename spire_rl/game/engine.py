@@ -2662,6 +2662,15 @@ def _finish_card_play_triggers(state: GameState, trigger: Trigger | None,
              relic_count_at_trigger=relic_count_at_play)
 
 
+def _finish_pending_card_play_triggers(state: GameState) -> None:
+    if (state.pending_scry_cards or state.pending_enemy_target_effects
+            or state.pending_card_play_triggers is None):
+        return
+    pending = state.pending_card_play_triggers
+    state.pending_card_play_triggers = None
+    _finish_card_play_triggers(state, *pending)
+
+
 def _play_card_effects(state: GameState, card: CardDefinition,
                        action: PlayCard | ReplayCard, *,
                        was_retained_last_turn: bool = False,
@@ -2780,7 +2789,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
     state.played_cards_this_turn += (card,)
-    if state.pending_scry_cards:
+    if state.pending_scry_cards or state.pending_enemy_target_effects:
         state.pending_card_play_triggers = (card_play_trigger,
                                             power_stacks_at_play,
                                             relic_count_at_play)
@@ -2814,10 +2823,7 @@ def _resume_scry_continuation(state: GameState) -> None:
             state.pending_scry_continuation = replace(
                 continuation, remaining_effects=continuation.remaining_effects[index + 1:])
             return
-    pending_triggers = state.pending_card_play_triggers
-    state.pending_card_play_triggers = None
-    if pending_triggers is not None:
-        _finish_card_play_triggers(state, *pending_triggers)
+    _finish_pending_card_play_triggers(state)
     for replay_index in range(continuation.repetitions_left):
         if state.terminal:
             break
@@ -3160,6 +3166,7 @@ def step(state: GameState, action: Action) -> GameState:
             _finish_attack_status(result,
                                   weak_consumed=result.pending_attack_weak_consumed)
             result.pending_attack_weak_consumed = False
+        _finish_pending_card_play_triggers(result)
         if (not result.pending_enemy_target_effects
                 and result.pending_die_lock_after_enemy_choice
                 and not result.terminal):
