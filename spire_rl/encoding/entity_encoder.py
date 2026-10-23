@@ -579,6 +579,12 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
         tokens.append(MechanicToken(142, effect_type=int(EffectType.DEAL_DAMAGE),
                                     target=int(Target.ENEMY),
                                     resource=int(Resource.ENEMY_HP)))
+    if power.enemy_attack_bonus_per_player_power_in_play:
+        tokens.append(MechanicToken(
+            295, effect_type=int(EffectType.DEAL_DAMAGE),
+            target=int(Target.PLAYER), damage_kind=int(DamageKind.NORMAL),
+            resource=int(Resource.PLAYER_POWERS_IN_PLAY),
+            amount=math.log1p(power.enemy_attack_bonus_per_player_power_in_play)))
     if power.enemy_turn_ends_to_expire is not None:
         tokens.append(MechanicToken(143, trigger=int(Trigger.ENEMY_TURN_END),
                                     resource=int(Resource.TURN_NUMBER),
@@ -1785,7 +1791,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(295, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(296, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

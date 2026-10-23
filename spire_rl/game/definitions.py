@@ -399,6 +399,7 @@ class Resource(IntEnum):
     BOSS_ENCOUNTER_DECK = 70
     ASCENSION_LEVEL = 71
     SHOP_RELIC_OFFERS = 72
+    PLAYER_POWERS_IN_PLAY = 73
 
 
 class BoardGameClass(IntEnum):
@@ -1440,10 +1441,13 @@ class PowerDefinition:
     marks_block_break_mode_shift: bool = False
     marks_different_enemy_rows: bool = False
     expires_on_manual_card_play: bool = False
+    enemy_attack_bonus_per_player_power_in_play: int = 0
 
     def __post_init__(self) -> None:
         if self.revive_if_group_survives_hp < 0:
             raise ValueError("group revival HP must be nonnegative")
+        if self.enemy_attack_bonus_per_player_power_in_play < 0:
+            raise ValueError("Power-card attack bonus must be nonnegative")
         if self.status_effect is not None and self.status_effect not in (
                 EffectType.APPLY_WEAK, EffectType.APPLY_VULNERABLE):
             raise ValueError("unsupported owner-relative status effect")
@@ -1500,7 +1504,8 @@ class PowerDefinition:
                 or self.marks_first_defeat_revival
                 or self.marks_block_break_mode_shift
                 or self.marks_different_enemy_rows
-                or self.expires_on_manual_card_play):
+                or self.expires_on_manual_card_play
+                or self.enemy_attack_bonus_per_player_power_in_play):
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE
