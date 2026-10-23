@@ -38,5 +38,11 @@ board-game map room or enemy. `BGNeowBossChest.java` is a Quick Start boss
 relic offer helper, not a boss. Both are classified by their behavior rather
 than counted as board-game entities.
 
+The pinned Neow event also calls video-game Daily Climb modifiers, including
+Draft, Sealed Deck, and Specialized. The [board-game rulebook v2.30](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf)
+lists its printed Daily Climb modifiers on page 21 without those three. Source
+branches for them remain tracked as mod behavior, not evidence of printed
+board-game rules.
+
 The orb inventory includes `DefaultOrb.java`, an unreferenced template in the
 pinned mod. It is tracked as an unmapped source file rather than a playable orb.
