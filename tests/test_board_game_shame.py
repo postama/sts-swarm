@@ -20,3 +20,14 @@ def test_shame_encoder_exposes_timed_block_loss():
     assert any(token.trigger == Trigger.END_TURN for token in tokens)
     assert any(token.effect_type == EffectType.LOSE_BLOCK
                and token.target == Target.PLAYER for token in tokens)
+
+
+def test_shame_can_resolve_before_or_after_metallicize():
+    state = new_game(deck=(), cards={SHAME.key: SHAME}, enemy_attack=1)
+    state.hand = [SHAME.key]
+    state.player_metallicize = 1
+    assert EndTurn(cards_before_metallicize=True) in legal_actions(state)
+    metallicize_first = step(state, EndTurn())
+    shame_first = step(state, EndTurn(cards_before_metallicize=True))
+    assert metallicize_first.player_hp == state.player_hp - 1
+    assert shame_first.player_hp == state.player_hp
