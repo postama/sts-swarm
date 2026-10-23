@@ -17,7 +17,7 @@ ATTACK = CardDefinition("test_attack", 0, (
 ), card_kind=CardKind.ATTACK)
 
 
-def test_enemy_power_reacts_to_skill_before_its_block():
+def test_enemy_power_reacts_after_skill_block_is_gained():
     enemy = EnemyDefinition("anger_enemy", hp=10, attack=0, prebattle_effects=(
         Effect(EffectType.APPLY_POWER, 2, Target.ENEMY, power=ANGER),
     ))
@@ -26,9 +26,9 @@ def test_enemy_power_reacts_to_skill_before_its_block():
                      hand_size=2, enemy=enemy)
     skill = step(state, PlayCard(state.hand.index(SKILL.key)))
     assert (skill.player_hp, skill.block, skill.enemy_power_stacks) == (
-        28, 1, {ANGER.key: 2})
+        29, 0, {ANGER.key: 2})
     attack = step(skill, PlayCard(skill.hand.index(ATTACK.key)))
-    assert (attack.player_hp, attack.enemy_hp) == (28, 9)
+    assert (attack.player_hp, attack.enemy_hp) == (29, 9)
     assert state.player_hp == 30
     tokens = mechanic_tokens(enemy)
     assert any(token.trigger == Trigger.SKILL_CARD_PLAYED for token in tokens)

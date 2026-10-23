@@ -15,16 +15,16 @@ RELIC = RelicDefinition("test-power-card-relic", (
 ))
 
 
-def test_power_card_trigger_resolves_before_card_effects():
+def test_power_card_trigger_resolves_after_card_effects():
     cards = {card.key: card for card in (POWER_CARD, ATTACK_CARD)}
     state = new_game(deck=(POWER_CARD.key, ATTACK_CARD.key), cards=cards,
                      hand_size=2, relics=(RELIC,))
     power_choice = PlayCard(state.hand.index(POWER_CARD.key))
     after_power = step(state, power_choice)
-    assert after_power.block == 2
+    assert after_power.block == 1
     attack_choice = PlayCard(after_power.hand.index(ATTACK_CARD.key))
     after_attack = step(after_power, attack_choice)
-    assert after_attack.block == 2
+    assert after_attack.block == 1
 
 
 def test_power_card_trigger_is_encoded():

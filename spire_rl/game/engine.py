@@ -1700,8 +1700,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
 
 def _trigger(state: GameState, trigger: Trigger, *,
              drawn_card: CardDefinition | None = None,
-             trigger_amount: int = 1) -> None:
-    for relic_index, relic in enumerate(state.relics):
+             trigger_amount: int = 1,
+             power_stacks_at_trigger: dict[str, int] | None = None,
+             relic_count_at_trigger: int | None = None) -> None:
+    relics = (state.relics if relic_count_at_trigger is None else
+              state.relics[:relic_count_at_trigger])
+    for relic_index, relic in enumerate(relics):
         for trigger_index, triggered in enumerate(relic.triggered_effects):
             usage_key = ("relic", relic_index, trigger_index)
             if (triggered.trigger == trigger
@@ -1743,7 +1747,9 @@ def _trigger(state: GameState, trigger: Trigger, *,
                         _resolve(state, resolved)
 
     for key, power in tuple(state.player_power_definitions.items()):
-        stacks = state.power_stacks.get(key, 0)
+        stacks = (state.power_stacks.get(key, 0)
+                  if power_stacks_at_trigger is None else
+                  power_stacks_at_trigger.get(key, 0))
         if not stacks:
             continue
         for trigger_index, triggered in enumerate(power.triggered_effects):
@@ -2653,12 +2659,15 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     previous_play_cost = state.current_play_cost
     state.current_play_cost = (_effective_card_cost(state, card)
                                if played_cost is None else played_cost)
-    if card.is_skill:
-        _trigger(state, Trigger.SKILL_CARD_PLAYED)
+    card_play_trigger = (Trigger.POWER_CARD_PLAYED if card.power else
+                         Trigger.SKILL_CARD_PLAYED if card.is_skill else None)
+    power_stacks_at_play = (state.power_stacks.copy()
+                            if card_play_trigger is not None else None)
+    relic_count_at_play = (len(state.relics)
+                           if card_play_trigger is not None else None)
     if card.power:
         state.powers_played_this_combat += 1
         state.power_cards_played_this_turn += 1
-        _trigger(state, Trigger.POWER_CARD_PLAYED)
     hand_was_nonempty_before_effects = bool(state.hand)
     snapshots = {}
     for index, effect in enumerate(card.effects):
@@ -2760,6 +2769,10 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         else:
             _finish_attack_status(state, weak_consumed=weak_consumed)
         state.attacks_played_this_turn += 1
+    if card_play_trigger is not None:
+        _trigger(state, card_play_trigger,
+                 power_stacks_at_trigger=power_stacks_at_play,
+                 relic_count_at_trigger=relic_count_at_play)
     state.cards_played_this_turn += 1
     state.played_cards_this_turn += (card,)
     _trigger(state, Trigger.CARD_PLAYED)
