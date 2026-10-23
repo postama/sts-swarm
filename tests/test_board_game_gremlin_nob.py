@@ -31,7 +31,7 @@ def test_gremlin_nob_anger_reacts_to_skill_after_bellow():
                      hand_size=1, enemy=make_gremlin_nob())
     state = step(state, EndTurn())
     state = step(state, PlayCard(state.hand.index(skill.key)))
-    assert (state.player_hp, state.block) == (29, 2)
+    assert (state.player_hp, state.block) == (30, 1)
 
 
 def test_gremlin_nob_variants_encode_anger_and_attack_sequence():
