@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 from itertools import combinations, permutations, product
 
-from .actions import (Action, BuyPurchaseOffer, ClaimPendingPotion, ChooseAutoplayOrder, ChooseCardOption, ChooseCourierDeck, ChooseDrawPileCards, ChooseDrawPileCardToPlayTwice, ChooseEnemyTarget, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv, DiscardPendingPotion, DiscardPotion, DiscardPurchaseOffer,
+from .actions import (Action, BuyPurchaseOffer, ClaimPendingPotion, ChooseAutoplayOrder, ChooseCardOption, ChooseCourierDeck, ChooseDrawPileCards, ChooseDrawPileCardToPlayTwice, ChooseEndTurnHandOrder, ChooseEnemyTarget, ChooseExhaustCard, ChooseRetainCards, ChooseScryDiscards, ContinueAutoplay, CopyDieAbility, DeclineDieCopy, DiscardCard, DiscardCards, DiscardExcessShiv, DiscardPendingPotion, DiscardPotion, DiscardPurchaseOffer,
                       DeclineTwoDieCopy, EndTurn,
                       LockDieRoll, PlayCard, PlayQueuedCard, PutHandCardOnDrawTop, ReplayCard, ResolvePendingEndTurn, SelectDieRoll,
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
@@ -2459,6 +2459,22 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         return (ContinueAutoplay(),)
     if state.pending_end_turn_after_autoplay:
         return (ResolvePendingEndTurn(),)
+    if state.pending_end_turn_hand_order:
+        indices = tuple(i for i, key in enumerate(state.hand)
+                        if state.cards[key].end_turn_effects)
+        def unique_orders(remaining: tuple[int, ...]):
+            if not remaining:
+                yield ()
+                return
+            seen: set[str] = set()
+            for index in remaining:
+                key = state.hand[index]
+                if key in seen:
+                    continue
+                seen.add(key)
+                for suffix in unique_orders(tuple(i for i in remaining if i != index)):
+                    yield (index,) + suffix
+        return tuple(ChooseEndTurnHandOrder(order) for order in unique_orders(indices))
     playable = []
     next_card_requirement = _next_card_energy_requirement(state)
     card_play_blocked = any(
@@ -3051,6 +3067,27 @@ def _activate_power(state: GameState, key: str) -> None:
         _resolve(state, replace(effect, amount=amount))
 
 
+def _finish_end_turn_hand_effects(state: GameState, hand_indices: tuple[int, ...],
+                                  metallicize_after_cards: bool) -> None:
+    for key in tuple(state.hand[index] for index in hand_indices):
+        for effect in state.cards[key].end_turn_effects:
+            _resolve(state, effect)
+    if metallicize_after_cards:
+        state.block += state.player_metallicize
+    _trigger(state, Trigger.END_TURN)
+    if not state.terminal and STANCE_RULES[state.stance].end_turn_self_damage:
+        _resolve(state, Effect(EffectType.DEAL_DAMAGE,
+                               STANCE_RULES[state.stance].end_turn_self_damage,
+                               Target.PLAYER, damage_kind=DamageKind.THORNS))
+    if (not state.terminal and (state.temporary_retain_all or
+                               state.chosen_retain_capacity +
+                               state.temporary_chosen_retain_capacity)
+            and any(not state.cards[key].retain for key in state.hand)):
+        state.pending_retain_choice = True
+    else:
+        _finish_end_turn(state)
+
+
 def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...],
                              cards_before_metallicize: bool = False) -> None:
     for slot, repeats in zip(orb_choices, state.orb_loops):
@@ -3068,23 +3105,13 @@ def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...],
     if not cards_before_metallicize:
         state.block += state.player_metallicize
     _trigger(state, Trigger.END_TURN_BEFORE_CARDS)
-    for key in state.hand:
-        for effect in state.cards[key].end_turn_effects:
-            _resolve(state, effect)
-    if cards_before_metallicize:
-        state.block += state.player_metallicize
-    _trigger(state, Trigger.END_TURN)
-    if not state.terminal and STANCE_RULES[state.stance].end_turn_self_damage:
-        _resolve(state, Effect(EffectType.DEAL_DAMAGE,
-                               STANCE_RULES[state.stance].end_turn_self_damage,
-                               Target.PLAYER, damage_kind=DamageKind.THORNS))
-    if (not state.terminal and (state.temporary_retain_all or
-                               state.chosen_retain_capacity +
-                               state.temporary_chosen_retain_capacity)
-            and any(not state.cards[key].retain for key in state.hand)):
-        state.pending_retain_choice = True
-    else:
-        _finish_end_turn(state)
+    indices = tuple(i for i, key in enumerate(state.hand)
+                    if state.cards[key].end_turn_effects)
+    if len({state.hand[index] for index in indices}) > 1 and not state.terminal:
+        state.pending_end_turn_hand_order = True
+        state.pending_end_turn_metallicize_after_cards = cards_before_metallicize
+        return
+    _finish_end_turn_hand_effects(state, indices, cards_before_metallicize)
 
 
 def _resolve_played_card(state: GameState, card: CardDefinition,
@@ -3417,6 +3444,12 @@ def step(state: GameState, action: Action) -> GameState:
         cards_first = result.pending_end_turn_cards_before_metallicize
         result.pending_end_turn_cards_before_metallicize = False
         _resolve_end_turn_events(result, choices, cards_first)
+    elif isinstance(action, ChooseEndTurnHandOrder):
+        result.pending_end_turn_hand_order = False
+        metallicize_after_cards = result.pending_end_turn_metallicize_after_cards
+        result.pending_end_turn_metallicize_after_cards = False
+        _finish_end_turn_hand_effects(result, action.hand_indices,
+                                      metallicize_after_cards)
     elif isinstance(action, UsePotion):
         had_full_inventory = len(result.potions) >= result.potion_capacity
         potion = result.potions.pop(action.potion_index)

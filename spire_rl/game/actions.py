@@ -81,6 +81,11 @@ class ResolvePendingEndTurn:
 
 
 @dataclass(frozen=True, slots=True)
+class ChooseEndTurnHandOrder:
+    hand_indices: tuple[int, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class ChooseExhaustCard:
     exhaust_index: int
 
@@ -197,7 +202,7 @@ class DeclineTwoDieCopy:
 Action = (PlayCard | ChooseEnemyTarget | ReplayCard | DiscardCard | DiscardCards | PutHandCardOnDrawTop |
           ChooseDrawPileCards | ChooseDrawPileCardToPlayTwice | ChooseScryDiscards |
           ChooseAutoplayOrder | PlayQueuedCard |
-          ContinueAutoplay | ResolvePendingEndTurn |
+          ContinueAutoplay | ResolvePendingEndTurn | ChooseEndTurnHandOrder |
           ChooseExhaustCard | ChooseCardOption |
           ChooseRetainCards |
           UsePotion | DiscardPotion | ClaimPendingPotion | DiscardPendingPotion |

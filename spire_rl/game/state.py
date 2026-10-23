@@ -272,6 +272,8 @@ class GameState:
     monster_rng_state: int = 0
     pending_end_turn_cards_before_metallicize: bool = False
     pending_card_play_triggers: tuple[Trigger | None, dict[str, int], int] | None = None
+    pending_end_turn_hand_order: bool = False
+    pending_end_turn_metallicize_after_cards: bool = False
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -534,4 +536,6 @@ class GameState:
              (self.pending_card_play_triggers[0],
               self.pending_card_play_triggers[1].copy(),
               self.pending_card_play_triggers[2])),
+            self.pending_end_turn_hand_order,
+            self.pending_end_turn_metallicize_after_cards,
         )
