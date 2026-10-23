@@ -5,7 +5,7 @@ import pytest
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (ChooseAutoplayOrder, EffectType, PlayQueuedCard,
                            Resource, UsePotion, legal_actions, new_game, step)
-from spire_rl.game.content.board_game.cards import (CARDS, DEFEND_WATCHER,
+from spire_rl.game.content.board_game.cards import (BACKFLIP, CARDS, DEFEND_WATCHER,
                                                     PROTECT, STRIKE_WATCHER)
 from spire_rl.game.content.board_game.potions import DISTILLED_CHAOS, POTIONS
 
@@ -47,6 +47,26 @@ def test_distilled_chaos_handles_fewer_than_three_cards(drawn):
         assert chosen.energy == 3
     else:
         assert pending.autoplay_queue == ()
+
+
+def test_distilled_chaos_chooses_next_card_after_backflip_draws():
+    state = new_game(deck=(), cards=CARDS, potions=(DISTILLED_CHAOS,),
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = []
+    state.draw_pile = [DEFEND_WATCHER.key, PROTECT.key,
+                       STRIKE_WATCHER.key, BACKFLIP.key]
+    pending = step(state, UsePotion(0))
+    assert pending.pending_autoplay_cards == (
+        BACKFLIP.key, STRIKE_WATCHER.key, PROTECT.key)
+    assert ChooseAutoplayOrder((0, 1, 2)) not in legal_actions(pending)
+
+    after_backflip = step(step(pending, ChooseAutoplayOrder((0,))),
+                          PlayQueuedCard())
+    assert DEFEND_WATCHER.key in after_backflip.hand
+    assert after_backflip.pending_autoplay_cards == (
+        STRIKE_WATCHER.key, PROTECT.key)
+    assert set(legal_actions(after_backflip)) == {
+        ChooseAutoplayOrder((0,)), ChooseAutoplayOrder((1,))}
 
 
 def test_distilled_chaos_encoder_exposes_draw_and_free_play_quantity():
