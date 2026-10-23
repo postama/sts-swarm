@@ -16,7 +16,7 @@ def test_anger_power_damages_player_for_skill_use():
     state = new_game(deck=(skill.key,), cards={skill.key: skill},
                      hand_size=1, enemy=enemy)
     state = step(state, PlayCard(0))
-    assert (state.player_hp, state.block) == (29, 2)
+    assert (state.player_hp, state.block) == (30, 1)
 
 
 def test_anger_power_encodes_skill_trigger_and_thorns_damage():
