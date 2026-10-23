@@ -43,7 +43,7 @@ from .spheric_guardian import ENEMY as SPHERIC_GUARDIAN
 from .orb_walker import ENEMY as ORB_WALKER, VARIANTS as ORB_WALKER_VARIANTS
 from .spire_growth import ENEMY as SPIRE_GROWTH
 from .gremlin_nob import ENEMY as GREMLIN_NOB, VARIANTS as GREMLIN_NOB_VARIANTS
-from .snake_plant import ENEMY as SNAKE_PLANT
+from .snake_plant import ENEMY as SNAKE_PLANT, VARIANTS as SNAKE_PLANT_VARIANTS
 from .snake_dagger import ENEMY as SNAKE_DAGGER
 from .reptomancer import ENEMY as REPTOMANCER, VARIANTS as REPTOMANCER_VARIANTS
 from .the_collector import ENEMY as THE_COLLECTOR, VARIANTS as THE_COLLECTOR_VARIANTS
@@ -84,7 +84,7 @@ ENEMIES: dict[str, EnemyDefinition] = {
                                    SNEAKY_GREMLIN, SNEAKY_GREMLIN_LEADER,
                                    *SHELLED_PARASITE_VARIANTS,
                                    *SLIME_BOSS_VARIANTS,
-                                   SNAKE_DAGGER, *REPTOMANCER_VARIANTS, SNAKE_PLANT, SNECKO, SPHERIC_GUARDIAN, SPIRE_GROWTH, SPIRE_SPEAR, SPIRE_SHIELD, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
+                                   SNAKE_DAGGER, *REPTOMANCER_VARIANTS, *SNAKE_PLANT_VARIANTS, SNECKO, SPHERIC_GUARDIAN, SPIRE_GROWTH, SPIRE_SPEAR, SPIRE_SHIELD, TRANSIENT, *SPIKER_VARIANTS, SPIKE_SLIME_SMALL,
                                    *SPIKE_SLIME_MEDIUM_VARIANTS, TORCH_HEAD,
                                    *GREEN_LOUSE_VARIANTS, *RED_LOUSE_VARIANTS,
                                    *TEST_LOUSE_VARIANTS, *TIME_EATER_VARIANTS,

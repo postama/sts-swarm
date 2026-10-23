@@ -13,3 +13,12 @@ def test_snake_plant_encounter_moves_and_reward():
         (1, 2, 3, 4), (5, 6)]
     combat.enemy_hp = 0
     assert finish_combat(run, combat).pending_gold_rewards == (1,)
+
+
+def test_snake_plant_run_encounter_selects_ascension_seven_area_variant():
+    low = enter_room(new_run((), {}, player_hp=30, ascension=6), RoomKind.COMBAT)
+    high = enter_room(new_run((), {}, player_hp=30, ascension=7), RoomKind.COMBAT)
+    assert begin_combat(low, SNAKE_PLANT).enemy_definition.key == "BGSnakePlant"
+    high_combat = begin_combat(high, SNAKE_PLANT)
+    assert high_combat.enemy_definition.key == "BGSnakePlant_A7"
+    assert high_combat.encounter_reward_key == SNAKE_PLANT.key

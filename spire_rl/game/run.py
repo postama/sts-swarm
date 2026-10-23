@@ -3250,6 +3250,13 @@ def begin_combat(state: RunState,
     if state.neow_curse_wait_for_rewards:
         raise ValueError("resolve Neow Curse before starting combat")
     from .content.board_game.encounter_rewards import ENCOUNTER_REWARDS
+    from .content.board_game.encounters import ASCENSION_FACTORIES, ENCOUNTERS
+
+    selected_enemy = enemy
+    if isinstance(enemy, EncounterDefinition) and ENCOUNTERS.get(enemy.key) is enemy:
+        factory = ASCENSION_FACTORIES.get(enemy.key)
+        if factory is not None:
+            enemy = factory(state.ascension)
 
     defined_reward = None
     if isinstance(enemy, EncounterDefinition):
@@ -3272,7 +3279,8 @@ def begin_combat(state: RunState,
     else:
         raise ValueError("encounter must contain enemy definitions")
     if state.pending_event_encounter is not None:
-        if not isinstance(enemy, EncounterDefinition) or enemy != state.pending_event_encounter:
+        if (not isinstance(selected_enemy, EncounterDefinition)
+                or selected_enemy != state.pending_event_encounter):
             raise ValueError("begin the selected event encounter")
         defined_reward = state.pending_event_encounter_reward
     reward_key = primary_enemy.key if encounter_key is None and enemy_members is None else encounter_key

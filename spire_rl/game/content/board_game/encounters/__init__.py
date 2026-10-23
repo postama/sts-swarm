@@ -52,7 +52,7 @@ from .looter import ENCOUNTER as LOOTER
 from .lagavulin import ENCOUNTER as LAGAVULIN
 from .gremlin_nob import ENCOUNTER as GREMLIN_NOB
 from .spheric_guardian import ENCOUNTER as SPHERIC_GUARDIAN
-from .snake_plant import ENCOUNTER as SNAKE_PLANT
+from .snake_plant import ENCOUNTER as SNAKE_PLANT, make_snake_plant_encounter
 from .snecko import ENCOUNTER as SNECKO
 from .book_of_stabbing import ENCOUNTER as BOOK_OF_STABBING
 from .gremlin_leader import ENCOUNTER as GREMLIN_LEADER
@@ -89,3 +89,8 @@ ENCOUNTERS = {encounter.key: encounter for encounter in
                BOOK_OF_STABBING, GREMLIN_LEADER, TASKMASTER, AUTOMATON,
                COLLECTOR, CHAMP, SPIRE_GROWTH, HEXAGHOST, SLIME_BOSS,
                THE_GUARDIAN)}
+
+
+ASCENSION_FACTORIES = {
+    SNAKE_PLANT.key: make_snake_plant_encounter,
+}
