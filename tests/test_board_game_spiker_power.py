@@ -14,6 +14,9 @@ ATTACK = CardDefinition("test-spiker-attack", 0, (
 SKILL = CardDefinition("test-spiker-skill", 0, (
     Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
 ), card_kind=CardKind.SKILL)
+DEBUFF_ATTACK = CardDefinition("test-spiker-debuff-attack", 0, (
+    Effect(EffectType.APPLY_WEAK, 1, Target.ENEMY),
+), card_kind=CardKind.ATTACK)
 
 
 def _state(stacks=1):
@@ -21,7 +24,8 @@ def _state(stacks=1):
                             prebattle_effects=(
                                 Effect(EffectType.APPLY_POWER, stacks,
                                        Target.ENEMY, power=SPIKER),))
-    state = new_game(deck=(), cards={ATTACK.key: ATTACK, SKILL.key: SKILL},
+    state = new_game(deck=(), cards={card.key: card for card in
+                                    (ATTACK, SKILL, DEBUFF_ATTACK)},
                      enemy=enemy, player_hp=10)
     state.hand = [ATTACK.key, SKILL.key]
     return state
@@ -44,6 +48,13 @@ def test_spiker_thorns_reflects_even_when_attack_is_blocked():
     assert (played.enemy_hp, played.enemy_block, played.player_hp) == (10, 1, 8)
 
 
+def test_spiker_thorns_reacts_to_attack_without_damage():
+    state = _state(2)
+    state.hand = [DEBUFF_ATTACK.key]
+    played = step(state, PlayCard(0))
+    assert (played.enemy_hp, played.enemy_weak, played.player_hp) == (10, 1, 8)
+
+
 def test_spiker_delayed_reflection_skips_fight_ending_hit():
     state = _state(2)
     state.enemy_hp = 1
@@ -59,7 +70,5 @@ def test_spiker_power_encodes_thorns_timing_and_limit():
                and token.damage_kind == DamageKind.THORNS for token in tokens)
     assert any(token.kind == 107 for token in tokens)
     assert any(token.kind == 29 for token in tokens)
-    assert any(token.trigger == Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED
-               for token in tokens)
-    assert any(token.kind == 299 and token.trigger == Trigger.ATTACK_CARD_PLAYED
+    assert any(token.trigger == Trigger.ATTACK_EFFECT_TARGETED_ENEMY
                for token in tokens)
