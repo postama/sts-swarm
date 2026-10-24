@@ -1,9 +1,9 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardKind, Effect, EffectType, PlayCard,
-                           PotionDefinition, Target, Trigger, UsePotion,
-                           new_game, step)
+from spire_rl.game import (CardKind, ChooseEnemyTarget, Effect, EffectType,
+                           EnemyDefinition, PlayCard, PotionDefinition, Target,
+                           Trigger, UsePotion, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import A_THOUSAND_CUTS, CARDS
 from spire_rl.game.content.board_game.powers import A_THOUSAND_CUTS as POWER
 
@@ -23,8 +23,24 @@ def test_a_thousand_cuts_damages_on_later_reshuffle(card, damage):
     assert powered.energy == state.energy - 2
     assert powered.power_stacks[POWER.key] == damage
     assert powered.active_powers == [card.key]
-    after_draw = step(powered, UsePotion(0))
+    pending = step(powered, UsePotion(0))
+    assert legal_actions(pending) == (ChooseEnemyTarget(0),)
+    after_draw = step(pending, ChooseEnemyTarget(0))
     assert (after_draw.enemy_hp, after_draw.hand) == (20 - damage, ["BGStrike_G"])
+
+
+def test_a_thousand_cuts_damages_only_the_selected_row():
+    enemies = tuple(EnemyDefinition(f"cuts-{index}", 20, 0)
+                    for index in range(3))
+    state = new_game(deck=(), cards=CARDS, potions=(DRAW,),
+                     enemies=enemies, enemy_rows=(0, 1, 1))
+    state.hand = [A_THOUSAND_CUTS.key]
+    state.discard_pile = ["BGStrike_G"]
+    powered = step(state, PlayCard(0))
+    pending = step(powered, UsePotion(0))
+    assert legal_actions(pending) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert [member.hp for member in chosen.enemy_members] == [20, 15, 15]
 
 
 def test_a_thousand_cuts_registered_and_encodes_shuffle_power():

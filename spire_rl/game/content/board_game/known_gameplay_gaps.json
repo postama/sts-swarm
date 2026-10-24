@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "powers/BGAThousandCutsPower.java": "The printed power deals damage to any row when the draw pile is shuffled. The playable definition chooses one occupied row; pinned BGAThousandCutsPower.java instead damages every enemy. During a reshuffle caused by drawing, the simulator currently draws the card and may run later draw effects before the row choice. This reveals information too early and can change effect order, so the entity remains partially implemented.",
     "cards/BGCurse/BGShame.java": "Rulebook v2.30 page 12 allows players to choose the order of end-of-turn abilities. The simulator offers both relative orders for hand-card effects and Metallicize, and now allows ordering distinct hand-card effects, including Shame. Other end-of-turn abilities still resolve in a fixed order. The pinned mod also flags Shame's Metallicize interaction as suspect.",
     "potions/BGExplosivePotion.java": "The printed potion says to deal 2 damage to any row. The playable definition lets the player choose one occupied enemy row and affects only that row. Pinned BGExplosivePotion.java instead uses DamageAllEnemiesAction and hits every row.",
     "relics/BGMercuryHourglass.java": "The printed relic deals 1 damage to any row on a die result of 1 or 2. The playable relic chooses one occupied row, including when its die ability is copied. Pinned BGMercuryHourglass.java instead uses DamageAllEnemiesAction and hits every row.",

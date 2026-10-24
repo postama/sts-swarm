@@ -1,7 +1,6 @@
 """A Thousand Cuts; source: powers/BGAThousandCutsPower.java.
 
-The source damages a chosen row; the current simulator has one enemy, so its
-area target reaches that enemy.
+The printed power chooses any row. The pinned mod damages all enemies instead.
 """
 
 from ....definitions import (DamageKind, Effect, EffectType, PowerDefinition,
@@ -11,7 +10,7 @@ from ....definitions import (DamageKind, Effect, EffectType, PowerDefinition,
 POWER = PowerDefinition("BoardGame:BGAThousandCutsPower", (), (
     TriggeredEffect(
         Trigger.DRAW_PILE_SHUFFLED, 1.0,
-        (Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_ENEMIES,
+        (Effect(EffectType.DEAL_DAMAGE, 1, Target.CHOSEN_ENEMY_ROW,
                 damage_kind=DamageKind.THORNS),),
         scale_with_power_stacks=True,
     ),
