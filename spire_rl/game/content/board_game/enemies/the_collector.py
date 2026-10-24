@@ -11,7 +11,7 @@ _SUMMON = (Effect(EffectType.SUMMON_ENEMY, 2, Target.SELF,
                   enemy_options=(TORCH_HEAD, TORCH_HEAD),
                   summon_slot_group="collector_torch_heads"),)
 _FIREBALL = (
-    Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),
+    Effect(EffectType.DEAL_DAMAGE, 3, Target.ALL_PLAYERS),
     Effect(EffectType.GAIN_STRENGTH, 1, Target.ALL_ENEMIES),
 )
 
@@ -21,7 +21,7 @@ def make_the_collector(ascension: int = 0) -> EnemyDefinition:
         raise ValueError("ascension must be from 0 to 20")
     late = ascension >= 10
     rake = (Effect(EffectType.DEAL_DAMAGE, 6 if late else 5,
-                   Target.PLAYER),)
+                   Target.ALL_PLAYERS),)
     debuff = (
         Effect(EffectType.APPLY_WEAK, 2, Target.PLAYER),
         Effect(EffectType.ADD_TO_DRAW_TOP, 2, Target.PLAYER, card=DAZED),

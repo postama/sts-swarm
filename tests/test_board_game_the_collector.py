@@ -24,6 +24,9 @@ def test_collector_source_values_and_scripted_cycle(ascension, hp, rake, burns):
     ]
     assert enemy.scripted_loop_start == 4
     assert enemy.scripted_moves[2].effects[0].amount == rake
+    assert all(move.effects[0].target == Target.ALL_PLAYERS
+               for move in (enemy.scripted_moves[index]
+                            for index in (1, 2, 5, 6)))
     assert enemy.scripted_moves[3].effects[0].amount == 2
     assert enemy.scripted_moves[3].effects[1].amount == 2
     assert enemy.scripted_moves[3].effects[2].amount == burns
@@ -79,6 +82,8 @@ def test_collector_model_inputs_include_repeated_loop_and_statuses():
                and token.target == Target.PLAYER for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_STRENGTH
                and token.target == Target.ALL_ENEMIES for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS for token in tokens)
     assert SemanticEntityEncoder()(THE_COLLECTOR_VARIANTS[1]).shape == (64,)
 
 
