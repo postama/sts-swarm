@@ -1,4 +1,8 @@
-"""Time Eater's cycle and Haste; source: monsters/bgbeyond/BGTimeEater.java."""
+"""Time Eater's cycle and Haste; source: monsters/bgbeyond/BGTimeEater.java.
+
+The bestiary marks both attacks as area damage and adds Dazed to head slam
+only from Ascension 10. The pinned mod adds Dazed at every level.
+"""
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
                              ScriptedEnemyMove, Target)
@@ -17,25 +21,26 @@ def make_time_eater(ascension: int = 0) -> EnemyDefinition:
         f"BGTimeEater{'_a10' if hard else ''}", 64 if hard else 60, 0,
         prebattle_effects=(
             Effect(EffectType.APPLY_POWER, 1, Target.ENEMY, power=PHASE_WARNING),
-            Effect(EffectType.APPLY_POWER, 5, Target.PLAYER, power=TIME_WARP),
+            Effect(EffectType.APPLY_POWER, 5, Target.ALL_PLAYERS, power=TIME_WARP),
         ),
         scripted_moves=(
             ScriptedEnemyMove("reverberate", (
-                Effect(EffectType.DEAL_DAMAGE, reverb, Target.PLAYER),
-                Effect(EffectType.DEAL_DAMAGE, reverb, Target.PLAYER),
-                Effect(EffectType.APPLY_POWER, 4, Target.PLAYER,
+                Effect(EffectType.DEAL_DAMAGE, reverb, Target.ALL_PLAYERS),
+                Effect(EffectType.DEAL_DAMAGE, reverb, Target.ALL_PLAYERS),
+                Effect(EffectType.APPLY_POWER, 4, Target.ALL_PLAYERS,
                        power=TIME_WARP),
             )),
             ScriptedEnemyMove("ripple", (
                 Effect(EffectType.ADD_TO_DISCARD, 3, Target.PLAYER, card=SLIMED),
-                Effect(EffectType.APPLY_POWER, 3, Target.PLAYER,
+                Effect(EffectType.APPLY_POWER, 3, Target.ALL_PLAYERS,
                        power=TIME_WARP),
             )),
             ScriptedEnemyMove("head_slam", (
-                Effect(EffectType.DEAL_DAMAGE, 6, Target.PLAYER),
-                Effect(EffectType.ADD_TO_DRAW_TOP, 1, Target.PLAYER, card=DAZED),
+                Effect(EffectType.DEAL_DAMAGE, 6, Target.ALL_PLAYERS),
+                *((Effect(EffectType.ADD_TO_DRAW_TOP, 1,
+                          Target.ALL_PLAYERS, card=DAZED),) if hard else ()),
                 Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
-                Effect(EffectType.APPLY_POWER, 5, Target.PLAYER,
+                Effect(EffectType.APPLY_POWER, 5, Target.ALL_PLAYERS,
                        power=TIME_WARP),
             )),
         ), scripted_loop_start=0,

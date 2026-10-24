@@ -27,7 +27,8 @@ def test_time_eater_cycle_and_haste(ascension, hp, reverb, haste_heal):
     assert (state.player_hp, state.enemy_strength,
             state.power_stacks[TIME_WARP.key]) == (94 - 2 * reverb, 1, 5)
     assert sum(pile.count("BGDazed") for pile in
-               (state.hand, state.draw_pile, state.discard_pile, state.exhaust_pile)) == 1
+               (state.hand, state.draw_pile, state.discard_pile, state.exhaust_pile)) == (
+                   1 if ascension >= 10 else 0)
     state = step(state, EndTurn())
     assert (state.player_hp, state.power_stacks[TIME_WARP.key]) == (
         94 - 2 * reverb - 2 * (reverb + 1), 4)
@@ -50,9 +51,14 @@ def test_time_eater_variants_encode_moves_phase_and_power():
         assert sum(token.kind == 22 for token in tokens) == 3
         assert any(token.kind == 135 for token in tokens)
         assert any(token.effect_type == EffectType.APPLY_POWER
-                   and token.target == Target.PLAYER for token in tokens)
+                   and token.target == Target.ALL_PLAYERS for token in tokens)
         assert any(token.effect_type == EffectType.APPLY_POWER
                    and token.target == Target.ENEMY for token in tokens)
+        assert sum(token.effect_type == EffectType.DEAL_DAMAGE
+                   and token.target == Target.ALL_PLAYERS for token in tokens) == 3
+        assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
+                   and token.target == Target.ALL_PLAYERS for token in tokens) == (
+                       enemy.key.endswith("_a10"))
         assert SemanticEntityEncoder()(enemy).shape == (64,)
 
 
