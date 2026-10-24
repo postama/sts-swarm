@@ -1770,6 +1770,7 @@ class EnemyMove:
     rolls: tuple[int, ...]
     effects: tuple[Effect, ...]
     intent_effects: tuple[Effect, ...] = ()
+    acts_last: bool = False
 
     def __post_init__(self) -> None:
         if not self.rolls or any(roll not in range(1, 7) for roll in self.rolls):
@@ -1783,6 +1784,7 @@ class ScriptedEnemyMove:
     next_move_index: int | None = None
     next_if_summons_alive: int | None = None
     next_if_no_summons: int | None = None
+    acts_last: bool = False
 
 
 @dataclass(frozen=True, slots=True)

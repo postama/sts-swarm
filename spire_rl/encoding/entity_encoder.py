@@ -1663,6 +1663,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         if entity.on_first_hp_loss_move is not None:
             tokens.append(MechanicToken(161, trigger=int(Trigger.ENEMY_HP_LOST),
                                         resource=int(Resource.ENEMY_PHASE)))
+            if entity.on_first_hp_loss_move.acts_last:
+                tokens.append(MechanicToken(296, trigger=int(Trigger.ENEMY_TURN)))
             for effect in entity.on_first_hp_loss_move.effects:
                 tokens.extend(_nested_effect_tokens(effect))
         if (entity.on_block_broken_effects or
@@ -1687,6 +1689,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             if entity.on_ally_defeat_move is not None:
                 tokens.append(MechanicToken(166, trigger=int(Trigger.ENEMY_TURN),
                                             resource=int(Resource.ENEMY_PHASE)))
+                if entity.on_ally_defeat_move.acts_last:
+                    tokens.append(MechanicToken(296, trigger=int(Trigger.ENEMY_TURN)))
                 for effect in entity.on_ally_defeat_move.effects:
                     tokens.extend(_nested_effect_tokens(effect))
         if entity.on_lethal_move is not None:
@@ -1696,6 +1700,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 tokens.extend(_nested_effect_tokens(effect))
             tokens.append(MechanicToken(180, trigger=int(Trigger.ENEMY_TURN),
                                         resource=int(Resource.ENEMY_PHASE)))
+            if entity.on_lethal_move.acts_last:
+                tokens.append(MechanicToken(296, trigger=int(Trigger.ENEMY_TURN)))
             for effect in entity.on_lethal_move.effects:
                 tokens.extend(_nested_effect_tokens(effect))
             if entity.on_lethal_move.next_move_index is not None:
@@ -1711,6 +1717,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             for index, move in enumerate(entity.scripted_moves):
                 tokens.append(MechanicToken(22, trigger=int(Trigger.ENEMY_TURN),
                                             amount=math.log1p(index + 1)))
+                if move.acts_last:
+                    tokens.append(MechanicToken(296, trigger=int(Trigger.ENEMY_TURN)))
                 for effect in move.effects:
                     tokens.extend(_nested_effect_tokens(effect))
                 if entity.facing_effects_by_move:
@@ -1740,6 +1748,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             for move in entity.moves:
                 tokens.append(MechanicToken(4, probability=len(move.rolls) / 6))
                 tokens.extend(MechanicToken(14, amount=float(roll)) for roll in sorted(move.rolls))
+                if move.acts_last:
+                    tokens.append(MechanicToken(296, trigger=int(Trigger.ENEMY_TURN)))
                 if move.intent_effects:
                     tokens.append(MechanicToken(4, trigger=int(Trigger.DIE_LOCK),
                                                 probability=1.0))
@@ -1791,7 +1801,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(296, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(297, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

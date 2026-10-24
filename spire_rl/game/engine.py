@@ -3066,7 +3066,12 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
             with _target_enemy(state, enemy_index):
                 if not state.enemy_barricade:
                     state.enemy_block = 0
+        enemy_order = []
         for enemy_index in state.combat_enemy_indices():
+            with _target_enemy(state, enemy_index):
+                move = _current_enemy_move(state)
+                enemy_order.append((bool(move and move.acts_last), enemy_index))
+        for _, enemy_index in sorted(enemy_order):
             with _target_enemy(state, enemy_index):
                 _take_enemy_turn(state)
             if state.player_hp <= 0:
