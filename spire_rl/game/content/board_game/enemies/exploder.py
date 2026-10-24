@@ -1,7 +1,8 @@
 """Exploder; source: monsters/bgbeyond/BGExploder.java.
 
 Its Explosive power counts down, while the source's scripted move sequence
-performs the final attack and self-destruction.
+performs the final attack and self-destruction. The bestiary marks the final
+blast as an area attack; the pinned mod damages only its one local player.
 """
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
@@ -19,7 +20,7 @@ ENEMY = EnemyDefinition("BGExploder", hp=8, attack=0,
     )),
     ScriptedEnemyMove("pause", ()),
     ScriptedEnemyMove("explode", (
-        Effect(EffectType.DEAL_DAMAGE, 10, Target.PLAYER),
+        Effect(EffectType.DEAL_DAMAGE, 10, Target.ALL_PLAYERS),
         Effect(EffectType.DEFEAT_SELF, 0, Target.ENEMY),
     )),
 ))
