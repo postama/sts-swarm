@@ -18,6 +18,9 @@ def test_gremlin_leader_source_values_and_moves():
     ]
     assert [enemy.scripted_moves[0].effects[0].amount
             for enemy in GREMLIN_LEADER_VARIANTS] == [2, 3, 3]
+    assert all(enemy.scripted_moves[0].effects[0].target == Target.ALL_PLAYERS
+               and enemy.scripted_moves[1].effects[0].target == Target.ALL_PLAYERS
+               for enemy in GREMLIN_LEADER_VARIANTS)
     with pytest.raises(ValueError, match="ascension"):
         make_gremlin_leader(21)
 
@@ -67,4 +70,6 @@ def test_leader_model_inputs_include_slots_group_block_and_strength():
                and token.amount == math.log1p(1) for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_STRENGTH
                and token.target == Target.ALL_ENEMIES for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS for token in tokens)
     assert SemanticEntityEncoder()(GREMLIN_LEADER_VARIANTS[2]).shape == (64,)

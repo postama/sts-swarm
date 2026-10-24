@@ -2,6 +2,8 @@
 
 The opening and Rally use BGSpawnTwoGremlinsForGremlinLeaderAction.java's
 fixed two slots. Their types come from BGExordium.pickTwoGremlins.
+The bestiary marks both Leader attacks as area damage; the pinned mod damages
+only its local player.
 """
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
@@ -24,7 +26,7 @@ def make_gremlin_leader(ascension: int = 0) -> EnemyDefinition:
         hp, suffix = 30, ""
     encourage = (
         Effect(EffectType.DEAL_DAMAGE, 3 if ascension >= 1 else 2,
-               Target.PLAYER),
+               Target.ALL_PLAYERS),
         Effect(EffectType.GAIN_STRENGTH, 1, Target.ALL_ENEMIES),
         Effect(EffectType.GAIN_BLOCK, 1, Target.ALL_ENEMIES),
     )
@@ -37,7 +39,7 @@ def make_gremlin_leader(ascension: int = 0) -> EnemyDefinition:
         scripted_moves=(
             ScriptedEnemyMove("encourage", encourage),
             ScriptedEnemyMove("stab", (
-                Effect(EffectType.DEAL_DAMAGE, 5, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, 5, Target.ALL_PLAYERS),
             )),
             ScriptedEnemyMove("rally", rally),
         ), scripted_loop_start=0,
