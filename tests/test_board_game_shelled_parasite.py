@@ -21,6 +21,9 @@ def test_parasite_source_hp_and_move_sequence():
         "fell", "double_strike", "life_suck",
     ]
     assert SHELLED_PARASITE_VARIANTS[0].scripted_loop_start == 1
+    for enemy in SHELLED_PARASITE_VARIANTS:
+        assert [move.effects[0].target for move in enemy.scripted_moves] == [
+            Target.PLAYER, Target.PLAYER, Target.ALL_PLAYERS]
     with pytest.raises(ValueError, match="ascension"):
         make_shelled_parasite(21)
 
@@ -80,4 +83,6 @@ def test_parasite_model_input_contains_status_block_and_ally_watcher():
     assert any(token.effect_type == EffectType.APPLY_POWER
                and token.target == Target.OTHER_ATTACKING_ENEMIES
                for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS for token in tokens)
     assert SemanticEntityEncoder()(SHELLED_PARASITE_VARIANTS[0]).shape == (64,)

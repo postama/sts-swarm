@@ -1,6 +1,8 @@
 """Shelled Parasite; source: monsters/bgcity/BGShelledParasite.java.
 
 BoardGame.java also pairs it with a summoned Fungi Beast at ascension seven.
+The bestiary marks only the third-turn hit as area damage. The pinned mod
+applies that hit to its one local player.
 """
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
@@ -29,7 +31,7 @@ def make_shelled_parasite(ascension: int = 0) -> EnemyDefinition:
                        power=VULNERABLE_WATCH),
             )),
             ScriptedEnemyMove("life_suck", (
-                Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, 2, Target.ALL_PLAYERS),
             ) + defend),
         ), scripted_loop_start=1,
     )
