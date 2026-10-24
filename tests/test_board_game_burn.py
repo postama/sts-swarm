@@ -1,12 +1,13 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import CardKind, EndTurn, legal_actions, new_game, step
 from spire_rl.game.content.board_game.cards import BURN, CARDS
-from spire_rl.game.definitions import DamageKind, EffectType
+from spire_rl.game.definitions import CardTag, DamageKind, EffectType
 
 
 def test_burn_is_unplayable_and_deals_one_turn_end_damage():
     assert BURN.kind == CardKind.STATUS
     assert any(token.card_kind == CardKind.STATUS for token in mechanic_tokens(BURN))
+    assert any(token.card_tag == CardTag.BOARD_GAME_STATUS for token in mechanic_tokens(BURN))
     assert BURN.end_turn_effects[0].damage_kind == DamageKind.THORNS
     assert any(token.effect_type == EffectType.DEAL_DAMAGE
                and token.damage_kind == DamageKind.THORNS
