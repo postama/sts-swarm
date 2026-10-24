@@ -17,6 +17,9 @@ SKILL = CardDefinition("test-spiker-skill", 0, (
 DEBUFF_ATTACK = CardDefinition("test-spiker-debuff-attack", 0, (
     Effect(EffectType.APPLY_WEAK, 1, Target.ENEMY),
 ), card_kind=CardKind.ATTACK)
+AREA_ATTACK = CardDefinition("test-spiker-area-attack", 0, (
+    Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_ENEMIES),
+), card_kind=CardKind.ATTACK)
 
 
 def _state(stacks=1):
@@ -53,6 +56,34 @@ def test_spiker_thorns_reacts_to_attack_without_damage():
     state.hand = [DEBUFF_ATTACK.key]
     played = step(state, PlayCard(0))
     assert (played.enemy_hp, played.enemy_weak, played.player_hp) == (10, 1, 8)
+
+
+def test_each_living_spiker_reflects_an_area_attack():
+    enemies = tuple(EnemyDefinition(f"test-spiker-{index}", hp, 0,
+                                    prebattle_effects=(Effect(
+                                        EffectType.APPLY_POWER, 1, Target.ENEMY,
+                                        power=SPIKER),))
+                    for index, hp in enumerate((10, 10)))
+    state = new_game(deck=(), cards={AREA_ATTACK.key: AREA_ATTACK},
+                     enemies=enemies, player_hp=10)
+    state.hand = [AREA_ATTACK.key]
+    played = step(state, PlayCard(0))
+    assert [member.hp for member in played.enemy_members] == [9, 9]
+    assert played.player_hp == 8
+
+
+def test_killed_spiker_does_not_suppress_another_spikers_reflection():
+    enemies = tuple(EnemyDefinition(f"test-spiker-{index}", hp, 0,
+                                    prebattle_effects=(Effect(
+                                        EffectType.APPLY_POWER, 1, Target.ENEMY,
+                                        power=SPIKER),))
+                    for index, hp in enumerate((1, 10)))
+    state = new_game(deck=(), cards={AREA_ATTACK.key: AREA_ATTACK},
+                     enemies=enemies, player_hp=10)
+    state.hand = [AREA_ATTACK.key]
+    played = step(state, PlayCard(0))
+    assert [member.hp for member in played.enemy_members] == [0, 9]
+    assert played.player_hp == 9
 
 
 def test_spiker_delayed_reflection_skips_fight_ending_hit():

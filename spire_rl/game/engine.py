@@ -290,7 +290,8 @@ def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
                 state.potions.pop(index)
                 for effect in triggered.effects:
                     if triggered.defer_to_action_end:
-                        state.deferred_effects.append((effect, triggered.requires_living_enemy, None))
+                        state.deferred_effects.append((effect, triggered.requires_living_enemy,
+                                                       None, state.active_enemy_index))
                     else:
                         _resolve(state, effect)
                 return
@@ -1789,7 +1790,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     resolved = (replace(effect, amount=effect.amount * trigger_amount)
                                 if triggered.scale_with_trigger_amount else effect)
                     if triggered.defer_to_action_end:
-                        state.deferred_effects.append((resolved, triggered.requires_living_enemy, None))
+                        state.deferred_effects.append((resolved, triggered.requires_living_enemy,
+                                                       None, state.active_enemy_index))
                     else:
                         _resolve(state, resolved)
 
@@ -1840,7 +1842,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                         amount *= trigger_amount
                     resolved = replace(effect, amount=amount)
                     if triggered.defer_to_action_end:
-                        state.deferred_effects.append((resolved, triggered.requires_living_enemy, None))
+                        state.deferred_effects.append((resolved, triggered.requires_living_enemy,
+                                                       None, state.active_enemy_index))
                     else:
                         _resolve(state, resolved)
         if trigger == Trigger.END_TURN and power.expires_after_end_turn:
@@ -1943,10 +1946,11 @@ def _trigger(state: GameState, trigger: Trigger, *,
                         amount *= trigger_amount
                     resolved = replace(effect, amount=amount)
                     if triggered.defer_to_action_end:
-                        source = (f"enemy_power:{key}:{trigger_index}"
+                        source = (f"enemy_power:{state.active_enemy_index}:{key}:{trigger_index}"
                                   if triggered.replace_deferred_from_same_source else None)
-                        pending = (resolved, triggered.requires_living_enemy, source)
-                        previous = next((index for index, (_, _, queued_source)
+                        pending = (resolved, triggered.requires_living_enemy,
+                                   source, state.active_enemy_index)
+                        previous = next((index for index, (_, _, queued_source, _)
                                          in enumerate(state.deferred_effects)
                                          if source is not None and queued_source == source), None)
                         if previous is None:
@@ -1983,8 +1987,9 @@ def _flush_deferred_effects(state: GameState) -> None:
     while state.deferred_effects:
         pending = state.deferred_effects
         state.deferred_effects = []
-        for effect, requires_living_enemy, _ in pending:
-            if not requires_living_enemy or state.enemy_hp > 0:
+        for effect, requires_living_enemy, _, enemy_index in pending:
+            if (not requires_living_enemy
+                    or enemy_index in state.living_enemy_indices()):
                 _resolve(state, effect)
 
 
