@@ -672,6 +672,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         return
     if effect.min_enemy_roll is not None and state.enemy_roll < effect.min_enemy_roll:
         return
+    if (card_effect and attack and state.enemy_hp > 0
+            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES,
+                                  Target.ENEMY_ROW)):
+        _trigger(state, Trigger.ATTACK_EFFECT_TARGETED_ENEMY)
     if effect.x_repeat_per_energy:
         if x_energy is None:
             raise ValueError("X repetition requires chosen Energy")
