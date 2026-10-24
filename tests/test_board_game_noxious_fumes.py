@@ -18,14 +18,16 @@ def test_noxious_fumes_poison_starts_on_next_turn():
     assert step(pending, ChooseEnemyTarget(0)).enemy_poison == 1
 
 
-def test_upgraded_noxious_fumes_targets_all_enemies():
+def test_upgraded_noxious_fumes_chooses_an_enemy_row():
     assert NOXIOUS_FUMES.upgraded() is UPGRADED
     assert UPGRADED.effects[0].target == Target.SELF
     assert UPGRADED.effects[0].power is NOXIOUS_FUMES_AOE
     state = new_game(deck=(UPGRADED.key,), cards={UPGRADED.key: UPGRADED}, hand_size=1)
     result = step(state, PlayCard(0))
     assert (result.power_stacks[NOXIOUS_FUMES_AOE.key], result.enemy_poison) == (1, 0)
-    assert step(result, EndTurn()).enemy_poison == 1
+    pending = step(result, EndTurn())
+    assert legal_actions(pending) == (ChooseEnemyTarget(0),)
+    assert step(pending, ChooseEnemyTarget(0)).enemy_poison == 1
 
 
 def test_fumes_card_encoding_exposes_power_timing_and_target():
@@ -34,7 +36,7 @@ def test_fumes_card_encoding_exposes_power_timing_and_target():
     assert any(token.effect_type == EffectType.APPLY_POISON
                and token.target == Target.CHOSEN_ENEMY for token in normal)
     assert any(token.effect_type == EffectType.APPLY_POISON
-               and token.target == Target.ALL_ENEMIES for token in upgraded)
+               and token.target == Target.CHOSEN_ENEMY_ROW for token in upgraded)
 
 
 def test_single_target_fumes_chooses_a_living_enemy_after_draw():
@@ -49,3 +51,17 @@ def test_single_target_fumes_chooses_a_living_enemy_after_draw():
     assert (chosen.enemy_poison, chosen.turn) == (0, 2)
     chosen.switch_enemy(1)
     assert chosen.enemy_poison == 1
+
+
+def test_upgraded_fumes_poison_reaches_only_the_chosen_row():
+    enemies = tuple(EnemyDefinition(f"fumes-{index}", 6, 0)
+                    for index in range(3))
+    state = new_game(deck=(), cards={UPGRADED.key: UPGRADED},
+                     enemies=enemies, enemy_rows=(0, 1, 1))
+    state.hand = [UPGRADED.key]
+    played = step(state, PlayCard(0))
+    pending = step(played, EndTurn())
+    assert legal_actions(pending) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert [member.poison for member in chosen.enemy_members] == [0, 1, 1]
+    assert chosen.turn == 2
