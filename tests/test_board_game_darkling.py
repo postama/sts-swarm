@@ -31,7 +31,7 @@ def test_darkling_patterns_and_prebattle_regrow_match_source():
         make_darkling("S2S")
 
 
-def test_darkling_moves_have_distinct_hit_order_block_and_healing():
+def test_darkling_moves_have_distinct_hit_order_and_block_without_nip_healing():
     state = new_game(deck=(), enemy=DARKLING_VARIANTS[0], player_hp=20)
     _set_enemy_move_for_roll(state, 1)
     chomped = step(state, EndTurn())
@@ -42,7 +42,7 @@ def test_darkling_moves_have_distinct_hit_order_block_and_healing():
     hardened.enemy_hp = 5
     _set_enemy_move_for_roll(hardened, 5)
     nipped = step(hardened, EndTurn())
-    assert (nipped.enemy_hp, nipped.player_hp) == (7, 12)
+    assert (nipped.enemy_hp, nipped.player_hp) == (5, 12)
 
 
 def test_darkling_group_revival_then_simultaneous_defeat():
@@ -68,3 +68,4 @@ def test_darkling_model_inputs_include_regrow_hp_and_multihit():
                and token.target == Target.PLAYER
                and token.amount == math.log1p(2) for token in tokens) >= 2
     assert DARKLING_VARIANTS[0].prebattle_effects[0].power is REGROW
+    assert not any(token.effect_type == EffectType.HEAL for token in tokens)

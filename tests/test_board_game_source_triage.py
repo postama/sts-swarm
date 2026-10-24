@@ -39,6 +39,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgbeyond/BGAwakenedOne.java",
         "monsters/bgending/BGCorruptHeart.java",
         "monsters/bgbeyond/BGDeca.java",
+        "monsters/bgbeyond/BGDarkling.java",
         "monsters/bgbeyond/BGDonu.java",
         "monsters/bgbeyond/BGGiantHead.java",
         "monsters/bgbeyond/BGNemesis.java",

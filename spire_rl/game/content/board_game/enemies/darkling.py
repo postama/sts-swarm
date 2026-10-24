@@ -19,10 +19,7 @@ def make_darkling(pattern: str) -> EnemyDefinition:
         Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
     )
     chomp = (Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),) * 2
-    nip = (
-        Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),
-        Effect(EffectType.HEAL, 2, Target.ENEMY),
-    )
+    nip = (Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),)
     choices = {"S": ("harden", harden), "2": ("chomp", chomp),
                "3": ("nip", nip)}
     moves = (tuple(EnemyMove(choices[code][0], (index * 2 + 1,
