@@ -40,3 +40,18 @@ def test_chosen_row_target_has_typed_model_inputs():
 def test_chosen_row_requires_a_damage_effect():
     with pytest.raises(ValueError, match="chosen enemy-row"):
         Effect(EffectType.APPLY_WEAK, 1, Target.CHOSEN_ENEMY_ROW)
+
+
+def test_chosen_row_poison_applies_to_every_living_enemy_in_selected_row():
+    enemies = tuple(EnemyDefinition(f"row-{index}", 5, 0)
+                    for index in range(3))
+    state = new_game(deck=(), enemies=enemies, enemy_rows=(0, 1, 1))
+    effect = Effect(EffectType.APPLY_POISON, 2, Target.CHOSEN_ENEMY_ROW)
+    _resolve(state, effect)
+    assert legal_actions(state) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    selected = step(state, ChooseEnemyTarget(1))
+    assert [member.poison for member in selected.enemy_members] == [0, 2, 2]
+    tokens = mechanic_tokens(PowerDefinition("row-poison-test", (effect,)))
+    assert any(token.effect_type == EffectType.APPLY_POISON
+               and token.target == Target.CHOSEN_ENEMY_ROW
+               for token in tokens)

@@ -1533,7 +1533,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         _sync_status_power(state, player=True,
                            status_effect=EffectType.APPLY_VULNERABLE,
                            amount=state.player_vulnerable)
-    elif effect.type == EffectType.APPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
+    elif (effect.type == EffectType.APPLY_POISON
+          and effect.target in (Target.ENEMY, Target.ALL_ENEMIES, Target.ENEMY_ROW)):
         before = state.enemy_poison
         state.enemy_poison = min(30, state.enemy_poison + effect.amount)
         _sync_enemy_poison_power(state)

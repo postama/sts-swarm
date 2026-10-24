@@ -46,4 +46,10 @@ def test_row_target_is_explicit_in_model_input():
                and token.target == Target.ENEMY_ROW
                and token.amount == math.log1p(2) for token in tokens)
     with pytest.raises(ValueError, match="enemy-row target"):
-        Effect(EffectType.APPLY_POISON, 1, Target.ENEMY_ROW)
+        Effect(EffectType.GAIN_ENERGY, 1, Target.ENEMY_ROW)
+
+
+def test_row_poison_reaches_only_living_members_in_source_row():
+    state = new_game(deck=(), enemies=ENEMIES, enemy_rows=(0, 1, 0))
+    _resolve(state, Effect(EffectType.APPLY_POISON, 2, Target.ENEMY_ROW))
+    assert [member.poison for member in state.enemy_members] == [2, 0, 2]

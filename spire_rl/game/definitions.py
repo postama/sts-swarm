@@ -658,11 +658,11 @@ class Effect:
                      or self.power is None)):
             raise ValueError("card attachment requires damage, enemy target, and power")
         if (self.target == Target.ENEMY_ROW
-                and self.type != EffectType.DEAL_DAMAGE):
-            raise ValueError("enemy-row target requires damage")
+                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.APPLY_POISON)):
+            raise ValueError("enemy-row target requires damage or Poison")
         if (self.target == Target.CHOSEN_ENEMY_ROW
-                and self.type != EffectType.DEAL_DAMAGE):
-            raise ValueError("chosen enemy-row target requires damage")
+                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.APPLY_POISON)):
+            raise ValueError("chosen enemy-row target requires damage or Poison")
         if (self.target == Target.OTHER_ENEMY
                 and self.type != EffectType.DEAL_DAMAGE):
             raise ValueError("other-enemy target requires damage")
