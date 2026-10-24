@@ -25,8 +25,11 @@ def test_awakened_one_encounter_cultists_rebirth_and_reward(ascension, boss_key)
     assert combat.enemy_pending_lethal_move
     assert combat.winner is None
     combat = step(combat, EndTurn())
-    assert combat.enemy_members[2].hp == 50
-    combat.switch_enemy(2)
+    assert combat.enemy_members[2].hp == 0
+    assert combat.enemy_members[3].definition.key == (
+        "BGAwakenedOne2_a10" if ascension >= 10 else "BGAwakenedOne2")
+    assert combat.enemy_members[3].hp == 50
+    combat.switch_enemy(3)
     _resolve(combat, Effect(EffectType.DEAL_DAMAGE, 50, Target.ENEMY))
     assert combat.winner is None
     for index in (0, 1):

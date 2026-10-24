@@ -13,22 +13,24 @@ from spire_rl.game.content.board_game.powers import CURIOSITY
 from spire_rl.game.engine import _resolve
 
 
-@pytest.mark.parametrize("ascension,soul,echo", (
-    (0, 5, 7), (10, 6, 6),
+@pytest.mark.parametrize("ascension,soul", (
+    (0, 5), (10, 6),
 ))
-def test_awakened_one_source_values_and_phase_moves(ascension, soul, echo):
+def test_awakened_one_source_values_and_phase_moves(ascension, soul):
     enemy = make_awakened_one(ascension)
     assert ENEMIES[enemy.key] == enemy
     assert enemy.hp == 50
     assert [move.key for move in enemy.scripted_moves] == [
         "slash", "soul_strike", "double_strike",
-        "dark_echo", "sludge", "double_tackle",
     ]
     assert enemy.scripted_moves[1].effects[0].amount == soul
-    assert enemy.scripted_moves[3].effects[0].amount == echo
+    assert all(effect.target == Target.ALL_PLAYERS
+               for move in enemy.scripted_moves for effect in move.effects)
     assert enemy.on_lethal_move.key == "rebirth"
-    assert enemy.on_lethal_move.next_move_index == 3
-    assert len(enemy.on_lethal_move.effects) == (2 if ascension >= 10 else 1)
+    assert [effect.type for effect in enemy.on_lethal_move.effects] == [
+        EffectType.SUMMON_ENEMY, EffectType.DEFEAT_SELF,
+    ]
+    assert enemy.on_lethal_move.effects[0].hidden_summoned_enemy
 
 
 def test_awakened_one_first_phase_cycle_and_curiosity():
@@ -61,18 +63,21 @@ def test_high_ascension_rebirth_clears_powers_then_uses_power_count():
     assert state.enemy_override_move.key == "rebirth"
     state = step(state, EndTurn())
     assert not state.enemy_pending_lethal_move
-    assert (state.enemy_hp, state.enemy_strength) == (50, 1)
-    assert (state.enemy_move_index, state.enemy_attack) == (3, 7)
+    assert state.enemy_members[0].hp == 0
+    assert state.enemy_members[1].definition.key == "BGAwakenedOne2_a10"
+    assert state.enemy_members[1].strength == 1
+    state.switch_enemy(1)
+    assert (state.enemy_move_index, state.enemy_attack) == (0, 7)
     state = step(state, EndTurn())
-    assert (state.player_hp, state.enemy_move_index) == (93, 4)
+    assert (state.player_hp, state.enemy_move_index) == (93, 1)
     state.cards["filler"] = CardDefinition("filler", 0, ())
     state.draw_pile = ["filler"] * 10
     state = step(state, EndTurn())
-    assert (state.player_hp, state.enemy_move_index) == (88, 5)
+    assert (state.player_hp, state.enemy_move_index) == (88, 2)
     assert state.discard_pile.count("BGVoidCard") == 2
     state = step(state, EndTurn())
     assert (state.player_hp, state.enemy_strength,
-            state.enemy_move_index) == (80, 2, 3)
+            state.enemy_move_index) == (80, 2, 0)
     _resolve(state, Effect(EffectType.DEAL_DAMAGE, 50, Target.ENEMY))
     assert (state.enemy_hp, state.winner) == (0, "player")
 
@@ -82,7 +87,8 @@ def test_base_ascension_rebirth_does_not_gain_power_count_strength():
     state.powers_played_this_combat = 3
     _resolve(state, Effect(EffectType.DEAL_DAMAGE, 50, Target.ENEMY))
     state = step(state, EndTurn())
-    assert (state.enemy_hp, state.enemy_strength, state.enemy_attack) == (50, 0, 7)
+    assert state.enemy_members[0].hp == 0
+    assert (state.enemy_members[1].hp, state.enemy_members[1].strength) == (50, 0)
 
 
 def test_awakened_one_model_inputs_include_rebirth_and_power_count():
@@ -93,10 +99,13 @@ def test_awakened_one_model_inputs_include_rebirth_and_power_count():
                for token in tokens)
     assert any(token.effect_type == EffectType.CLEAR_ALL_ENEMY_POWERS
                for token in tokens)
-    assert any(token.resource == Resource.POWERS_PLAYED_THIS_COMBAT
-               and token.amount == math.log1p(1) for token in tokens)
-    assert any(token.effect_type == EffectType.ADD_TO_DISCARD
-               and token.target == Target.PLAYER for token in tokens)
+    assert any(token.effect_type == EffectType.SUMMON_ENEMY for token in tokens)
+    assert any(token.kind == 298 for token in tokens)
+    assert not any(token.effect_type == EffectType.ADD_TO_DISCARD
+                   for token in tokens)
+    assert not any(token.effect_type == EffectType.DEAL_DAMAGE
+                   and token.amount == math.log1p(4)
+                   and token.target == Target.ALL_PLAYERS for token in tokens)
     assert any(token.resource == Resource.PLAYER_POWERS_IN_PLAY
                and token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
     assert SemanticEntityEncoder()(AWAKENED_ONE_VARIANTS[1]).shape == (64,)
