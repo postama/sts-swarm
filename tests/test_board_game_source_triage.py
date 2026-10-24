@@ -73,6 +73,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgending/BGSpireSpear.java",
         "monsters/bgexordium/BGSlimeBoss.java",
         "powers/BGCuriosityPower.java",
+        "powers/BGBerserkPower.java",
         "powers/BGBeatOfDeathPower.java",
         "powers/BGSpikerPower.java",
         "powers/BGSporeCloudPower.java"}

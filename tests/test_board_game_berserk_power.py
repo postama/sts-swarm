@@ -12,7 +12,7 @@ def test_berserk_power_is_registered_with_exact_exhaust_trigger():
     assert trigger.scale_with_power_stacks
     effect, = trigger.effects
     assert (effect.type, effect.amount, effect.target, effect.damage_kind) == (
-        EffectType.DEAL_DAMAGE, 1, Target.ALL_ENEMIES, DamageKind.THORNS)
+        EffectType.DEAL_DAMAGE, 1, Target.CHOSEN_ENEMY_ROW, DamageKind.THORNS)
 
 
 def test_berserk_power_encoder_preserves_damage_and_timing():
@@ -21,4 +21,5 @@ def test_berserk_power_encoder_preserves_damage_and_timing():
     assert any(token.kind == 25 for token in tokens)
     assert any(token.effect_type == EffectType.DEAL_DAMAGE
                and token.damage_kind == DamageKind.THORNS for token in tokens)
+    assert any(token.kind == 300 for token in tokens)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(BERSERK).shape == (16,)
