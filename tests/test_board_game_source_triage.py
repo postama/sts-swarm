@@ -76,6 +76,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGBerserkPower.java",
         "powers/BGOmegaPower.java",
         "powers/BGPanachePower.java",
+        "powers/BGCombustPower.java",
         "powers/BGBeatOfDeathPower.java",
         "powers/BGSpikerPower.java",
         "powers/BGSporeCloudPower.java"}

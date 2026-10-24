@@ -1,8 +1,9 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardKind, EffectType, EndTurn, PlayCard, Trigger,
-                           UsePower, legal_actions, new_game, step)
+from spire_rl.game import (CardKind, ChooseEnemyTarget, EffectType, EndTurn,
+                           EnemyDefinition, PlayCard, Trigger, UsePower,
+                           legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, COMBUST
 from spire_rl.game.content.board_game.powers import COMBUST as COMBUST_POWER
 
@@ -19,7 +20,9 @@ def test_combust_grants_scaled_active_power(card, damage):
     assert powered.enemy_hp == 10
     assert powered.player_hp == state.player_hp
     assert UsePower(COMBUST_POWER.key) in legal_actions(powered)
-    used = step(powered, UsePower(COMBUST_POWER.key))
+    pending = step(powered, UsePower(COMBUST_POWER.key))
+    assert legal_actions(pending) == (ChooseEnemyTarget(0),)
+    used = step(pending, ChooseEnemyTarget(0))
     assert used.enemy_hp == 10 - damage
     assert used.player_hp == state.player_hp
     assert UsePower(COMBUST_POWER.key) not in legal_actions(used)
@@ -31,10 +34,31 @@ def test_combust_stacks_and_auto_activates_at_end_turn():
     state.hand = [COMBUST.key, COMBUST.upgrade.key]
     twice = step(step(state, PlayCard(0)), PlayCard(0))
     assert twice.power_stacks[COMBUST_POWER.key] == 3
-    after = step(twice, EndTurn())
+    pending = step(twice, EndTurn())
+    assert legal_actions(pending) == (ChooseEnemyTarget(0),)
+    after = step(pending, ChooseEnemyTarget(0))
     assert after.enemy_hp == 7
     assert UsePower(COMBUST_POWER.key) in legal_actions(after)
     tokens = mechanic_tokens(COMBUST)
     assert any(token.effect_type == EffectType.APPLY_POWER for token in tokens)
     assert any(token.trigger == Trigger.POWER_ACTIVATE for token in tokens)
     assert any(token.trigger == Trigger.END_TURN for token in tokens)
+
+
+def test_combust_manual_and_auto_activation_choose_one_row():
+    enemies = tuple(EnemyDefinition(f"combust-row-{index}", 5, 0)
+                    for index in range(3))
+    state = new_game(deck=(), cards=CARDS, enemies=enemies,
+                     enemy_rows=(0, 1, 1))
+    state.hand = [COMBUST.key]
+    powered = step(state, PlayCard(0))
+    manual = step(powered, UsePower(COMBUST_POWER.key))
+    assert legal_actions(manual) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    after_manual = step(manual, ChooseEnemyTarget(1))
+    assert [member.hp for member in after_manual.enemy_members] == [5, 4, 4]
+    assert [member.hp for member in step(after_manual, EndTurn()).enemy_members] == [5, 4, 4]
+
+    auto = step(powered, EndTurn())
+    assert legal_actions(auto) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    after_auto = step(auto, ChooseEnemyTarget(1))
+    assert [member.hp for member in after_auto.enemy_members] == [5, 4, 4]
