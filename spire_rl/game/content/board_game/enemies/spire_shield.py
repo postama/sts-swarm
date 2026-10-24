@@ -17,7 +17,7 @@ ENEMY = EnemyDefinition(
             Effect(EffectType.GAIN_BLOCK, 20, Target.ENEMY),
         ), next_move_index=1),
         ScriptedEnemyMove("bash", (
-            Effect(EffectType.DEAL_DAMAGE, 8, Target.PLAYER),
+            Effect(EffectType.DEAL_DAMAGE, 8, Target.ALL_PLAYERS),
         ), next_move_index=2),
         ScriptedEnemyMove("strengthen", (
             Effect(EffectType.GAIN_STRENGTH, 2, Target.ALL_ENEMIES),

@@ -39,9 +39,14 @@ def test_spire_shield_and_spear_cycle_with_shield_facing_penalties():
 
 def test_spire_shield_registered_and_encodes_facing_effects():
     assert ENEMIES[SPIRE_SHIELD.key] is SPIRE_SHIELD
+    assert SPIRE_SHIELD.scripted_moves[1].effects[0].target == Target.ALL_PLAYERS
     tokens = mechanic_tokens(SPIRE_SHIELD)
     assert sum(token.kind == 22 for token in tokens) == 3
     assert any(token.effect_type == EffectType.LOSE_ENERGY for token in tokens)
     assert any(token.effect_type == EffectType.PREVENT_DRAW for token in tokens)
     assert any(token.effect_type == EffectType.APPLY_POWER
                for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS for token in tokens)
+    assert all(effect.target == Target.SELF
+               for effect in SPIRE_SHIELD.facing_effects_by_move[0])
