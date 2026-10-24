@@ -50,12 +50,17 @@ def test_giant_head_variants_encode_countdown_slow_and_strength():
         "BGGiantHead", "BGGiantHead_a1", "BGGiantHead_a12"}
     for enemy in GIANT_HEAD_VARIANTS:
         assert ENEMIES[enemy.key] is enemy
+        assert all(effect.target == Target.ALL_PLAYERS
+                   for move in enemy.scripted_moves for effect in move.effects
+                   if effect.type == EffectType.DEAL_DAMAGE)
         tokens = mechanic_tokens(enemy)
         assert sum(token.kind == 22 for token in tokens) == 4
         assert any(token.kind == 34 for token in tokens)
         assert any(token.kind == 106 for token in tokens)
         assert any(token.effect_type == EffectType.GAIN_STRENGTH
                    and token.target == Target.ENEMY for token in tokens)
+        assert any(token.effect_type == EffectType.DEAL_DAMAGE
+                   and token.target == Target.ALL_PLAYERS for token in tokens)
 
 
 def test_giant_head_rejects_invalid_ascension():

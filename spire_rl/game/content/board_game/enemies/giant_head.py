@@ -14,7 +14,7 @@ def make_giant_head(ascension: int = 0) -> EnemyDefinition:
         hp, secondary, smash, suffix = 85, 5, 8, "_a1"
     else:
         hp, secondary, smash, suffix = 80, 0, 7, ""
-    opening = ((Effect(EffectType.DEAL_DAMAGE, secondary, Target.PLAYER),)
+    opening = ((Effect(EffectType.DEAL_DAMAGE, secondary, Target.ALL_PLAYERS),)
                if secondary else ())
     return EnemyDefinition(
         f"BGGiantHead{suffix}", hp, 0,
@@ -25,7 +25,7 @@ def make_giant_head(ascension: int = 0) -> EnemyDefinition:
             ScriptedEnemyMove("count_2", opening),
             ScriptedEnemyMove("count_1", ()),
             ScriptedEnemyMove("it_is_time", (
-                Effect(EffectType.DEAL_DAMAGE, smash, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, smash, Target.ALL_PLAYERS),
                 Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
             )),
         ),
