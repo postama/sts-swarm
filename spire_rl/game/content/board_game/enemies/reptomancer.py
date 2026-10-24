@@ -2,6 +2,8 @@
 
 The source's two dagger positions are persistent summon slots. Its next intent
 is chosen after each attack according to whether either dagger remains alive.
+The bestiary marks every attack and the higher-Ascension Dazed as area effects.
+The pinned mod applies them only to its local player.
 """
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
@@ -28,19 +30,19 @@ def make_reptomancer(ascension: int = 0) -> EnemyDefinition:
         hp, suffix = 35, ""
     if ascension == 0:
         first = (
-            Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),
-            Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),
+            Effect(EffectType.DEAL_DAMAGE, 3, Target.ALL_PLAYERS),
+            Effect(EffectType.DEAL_DAMAGE, 3, Target.ALL_PLAYERS),
         )
-        second = (Effect(EffectType.DEAL_DAMAGE, 7, Target.PLAYER),)
+        second = (Effect(EffectType.DEAL_DAMAGE, 7, Target.ALL_PLAYERS),)
     else:
         first = (
-            Effect(EffectType.DEAL_DAMAGE, 7, Target.PLAYER),
+            Effect(EffectType.DEAL_DAMAGE, 7, Target.ALL_PLAYERS),
             Effect(EffectType.ADD_TO_DRAW_TOP, 2 if ascension >= 12 else 1,
-                   Target.PLAYER, card=DAZED),
+                   Target.ALL_PLAYERS, card=DAZED),
         )
         second = (
-            Effect(EffectType.DEAL_DAMAGE, 4, Target.PLAYER),
-            Effect(EffectType.DEAL_DAMAGE, 4, Target.PLAYER),
+            Effect(EffectType.DEAL_DAMAGE, 4, Target.ALL_PLAYERS),
+            Effect(EffectType.DEAL_DAMAGE, 4, Target.ALL_PLAYERS),
             Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
         )
     return EnemyDefinition(

@@ -26,6 +26,10 @@ def test_reptomancer_source_variants(ascension, hp, first, second, dazed):
             if effect.type == EffectType.DEAL_DAMAGE] == list(second)
     assert sum(effect.amount for effect in enemy.scripted_moves[1].effects
                if effect.type == EffectType.ADD_TO_DRAW_TOP) == dazed
+    assert all(effect.target == Target.ALL_PLAYERS
+               for move in enemy.scripted_moves[1:] for effect in move.effects
+               if effect.type in (EffectType.DEAL_DAMAGE,
+                                  EffectType.ADD_TO_DRAW_TOP))
     assert enemy.scripted_moves[1].next_if_summons_alive == 2
     assert enemy.scripted_moves[1].next_if_no_summons == 0
 
@@ -86,6 +90,10 @@ def test_reptomancer_branch_and_damage_are_model_inputs():
                for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_STRENGTH
                and token.target == Target.ENEMY for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS for token in tokens)
+    assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
+               and token.target == Target.ALL_PLAYERS for token in tokens)
     assert SemanticEntityEncoder()(REPTOMANCER_VARIANTS[2]).shape == (64,)
 
 
