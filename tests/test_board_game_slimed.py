@@ -1,6 +1,7 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import CardKind, PlayCard, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS, SLIMED
+from spire_rl.game.definitions import CardTag
 
 
 def test_slimed_costs_one_energy_to_purge():
@@ -11,3 +12,4 @@ def test_slimed_costs_one_energy_to_purge():
     assert result.exhaust_pile == []
     assert SLIMED.kind == CardKind.STATUS and not SLIMED.is_skill
     assert mechanic_tokens(SLIMED)[1].card_kind == CardKind.STATUS
+    assert any(token.card_tag == CardTag.BOARD_GAME_STATUS for token in mechanic_tokens(SLIMED))
