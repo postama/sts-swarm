@@ -1,4 +1,8 @@
-"""Donu's alternating moves; source: monsters/bgbeyond/BGDonu.java."""
+"""Donu's alternating moves; source: monsters/bgbeyond/BGDonu.java.
+
+The bestiary marks the two-hit beam as an area attack; the pinned mod damages
+only its local player.
+"""
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
                              ScriptedEnemyMove, Target)
@@ -16,8 +20,8 @@ def make_donu(ascension: int = 0) -> EnemyDefinition:
                                           Target.ALL_ENEMIES),
                                )),
                                ScriptedEnemyMove("beam", (
-                                   Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),
-                                   Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),
+                                   Effect(EffectType.DEAL_DAMAGE, 3, Target.ALL_PLAYERS),
+                                   Effect(EffectType.DEAL_DAMAGE, 3, Target.ALL_PLAYERS),
                                )),
                            ), scripted_loop_start=0)
 

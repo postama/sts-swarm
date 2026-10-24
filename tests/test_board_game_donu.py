@@ -46,4 +46,5 @@ def test_donu_model_input_preserves_strength_target_and_two_hits():
                and token.target == Target.ALL_ENEMIES
                and token.amount == math.log1p(1) for token in tokens)
     assert sum(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS
                and token.amount == math.log1p(3) for token in tokens) == 2
