@@ -115,6 +115,7 @@ def _resource_amount(state: GameState, resource: Resource, *, pre_payment: bool 
         Resource.PLAYER_BLOCK: state.block,
         Resource.HAND_CARDS: len(state.hand),
         Resource.POWERS_PLAYED_THIS_COMBAT: state.powers_played_this_combat,
+        Resource.PLAYER_POWERS_IN_PLAY: len(state.active_powers),
     }[resource]
 
 

@@ -841,8 +841,9 @@ class Effect:
                              Resource.HAND_CARDS))
         strength_scaled = (self.type == EffectType.GAIN_STRENGTH
                            and self.target == Target.ENEMY
-                           and self.scaling_resource ==
-                           Resource.POWERS_PLAYED_THIS_COMBAT)
+                           and self.scaling_resource in (
+                               Resource.POWERS_PLAYED_THIS_COMBAT,
+                               Resource.PLAYER_POWERS_IN_PLAY))
         if ((self.scaling_resource is None) != (self.bonus_per_resource_unit == 0)
                 or self.bonus_per_resource_unit < 0
                 or (self.scaling_resource is not None

@@ -40,3 +40,22 @@ def test_strength_scaling_requires_power_count_and_enemy_target():
         Effect(EffectType.GAIN_STRENGTH, 0, Target.ENEMY,
                scaling_resource=Resource.HAND_CARDS,
                bonus_per_resource_unit=1)
+
+
+def test_strength_can_scale_with_powers_currently_in_play():
+    state = new_game(deck=(), enemy=EnemyDefinition("boss", 10, 0))
+    state.powers_played_this_combat = 4
+    state.active_powers = ["still_active"]
+    gain = Effect(EffectType.GAIN_STRENGTH, 0, Target.ENEMY,
+                  scaling_resource=Resource.PLAYER_POWERS_IN_PLAY,
+                  bonus_per_resource_unit=1, ignore_strength_cap=True)
+    _resolve(state, gain)
+    assert state.enemy_strength == 1
+    state.active_powers.clear()
+    _resolve(state, gain)
+    assert state.enemy_strength == 1
+    tokens = mechanic_tokens(EnemyDefinition("boss", 10, 0, scripted_moves=(
+        ScriptedEnemyMove("gain", (gain,)),
+    )))
+    assert any(token.resource == Resource.PLAYER_POWERS_IN_PLAY
+               and token.amount == math.log1p(1) for token in tokens)
