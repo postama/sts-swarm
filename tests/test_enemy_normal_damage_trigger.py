@@ -1,5 +1,7 @@
 """Normal damage to an enemy triggers independently of card kind and HP loss."""
 
+import pytest
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType, PlayCard,
                            PowerDefinition, Target, Trigger, TriggeredEffect,
@@ -12,6 +14,11 @@ RESPONSE = PowerDefinition("respond-to-normal", (), (
     TriggeredEffect(Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED, 1.0, (
         Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),
     )),
+))
+ATTACK_RESPONSE = PowerDefinition("respond-to-normal-attack", (), (
+    TriggeredEffect(Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED, 1.0, (
+        Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),
+    ), requires_attack=True),
 ))
 SKILL = CardDefinition("damaging-skill", 0, (
     Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
@@ -48,3 +55,21 @@ def test_trigger_is_part_of_power_semantics():
     tokens = mechanic_tokens(RESPONSE)
     assert any(token.trigger == Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED
                for token in tokens)
+
+
+def test_normal_damage_can_require_an_attack_card():
+    state = new_game(deck=(), cards={card.key: card for card in (SKILL, ATTACK)},
+                     enemy_hp=10, enemy_attack=0)
+    state.hand = [SKILL.key, ATTACK.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.ENEMY,
+                           power=ATTACK_RESPONSE))
+    after_skill = step(state, PlayCard(0))
+    assert (after_skill.enemy_hp, after_skill.block) == (9, 0)
+    after_attack = step(after_skill, PlayCard(0))
+    assert (after_attack.enemy_hp, after_attack.block) == (8, 1)
+    assert any(token.kind == 299 for token in mechanic_tokens(ATTACK_RESPONSE))
+
+
+def test_attack_condition_requires_normal_damage_trigger():
+    with pytest.raises(ValueError, match="attack condition"):
+        TriggeredEffect(Trigger.TURN_START, 1.0, (), requires_attack=True)

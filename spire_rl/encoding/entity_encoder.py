@@ -637,6 +637,8 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
                                         stance=int(triggered.requires_stance)))
         if triggered.requires_living_enemy:
             tokens.append(MechanicToken(28))
+        if triggered.requires_attack:
+            tokens.append(MechanicToken(299, trigger=int(Trigger.ATTACK_CARD_PLAYED)))
         if triggered.requires_other_living_enemy:
             tokens.append(MechanicToken(162, trigger=int(Trigger.ENEMY_DEFEATED),
                                         resource=int(Resource.LIVING_ENEMIES),
@@ -1613,6 +1615,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                                             stance=int(triggered.requires_stance)))
             if triggered.requires_living_enemy:
                 tokens.append(MechanicToken(28))
+            if triggered.requires_attack:
+                tokens.append(MechanicToken(299, trigger=int(Trigger.ATTACK_CARD_PLAYED)))
             if triggered.requires_non_ending_region:
                 tokens.append(MechanicToken(149, resource=int(Resource.RUN_REGION)))
             if triggered.defer_to_action_end:
@@ -1812,7 +1816,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(299, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(300, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

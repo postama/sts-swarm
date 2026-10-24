@@ -559,9 +559,11 @@ def _react_to_enemy_block_broken(state: GameState) -> None:
             if _is_enemy_player_attack(effect))
 
 
-def _trigger_zero_hit_attack_status(state: GameState, target: Target) -> None:
+def _trigger_zero_hit_attack_status(state: GameState, target: Target,
+                                    *, attack: bool) -> None:
     if target in (Target.ENEMY, Target.ALL_ENEMIES) and state.enemy_hp > 0:
-        _trigger(state, Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED, trigger_amount=0)
+        _trigger(state, Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED,
+                 trigger_amount=0, from_attack=attack)
 
 
 def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
@@ -678,7 +680,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         hits = (effect.x_repeat_per_energy * _effective_x_energy(state, x_energy)
                 + effect.x_bonus_repeats)
         if hits == 0 and effect.zero_hit_attack_status:
-            _trigger_zero_hit_attack_status(state, effect.target)
+            _trigger_zero_hit_attack_status(state, effect.target, attack=attack)
         for _ in range(hits):
             if state.terminal:
                 break
@@ -731,7 +733,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         hits = _orb_hit_count(state, effect)
         if hits == 0 and effect.zero_hit_attack_status:
-            _trigger_zero_hit_attack_status(state, effect.target)
+            _trigger_zero_hit_attack_status(state, effect.target, attack=attack)
         for _ in range(hits):
             if state.enemy_hp <= 0:
                 break
@@ -824,7 +826,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _react_to_enemy_block_broken(state)
         if effect.damage_kind == DamageKind.NORMAL:
             _trigger(state, Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED,
-                     trigger_amount=damage)
+                     trigger_amount=damage, from_attack=attack)
         if effect.gain_block_equal_enemy_hp_lost:
             _gain_player_block(state, actual_hp_lost)
         if attack and effect.damage_kind == DamageKind.NORMAL:
@@ -1740,6 +1742,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
 def _trigger(state: GameState, trigger: Trigger, *,
              drawn_card: CardDefinition | None = None,
              trigger_amount: int = 1,
+             from_attack: bool = False,
              power_stacks_at_trigger: dict[str, int] | None = None,
              relic_count_at_trigger: int | None = None) -> None:
     relics = (state.relics if relic_count_at_trigger is None else
@@ -1748,6 +1751,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
         for trigger_index, triggered in enumerate(relic.triggered_effects):
             usage_key = ("relic", relic_index, trigger_index)
             if (triggered.trigger == trigger
+                    and (not triggered.requires_attack or from_attack)
                     and (not triggered.requires_die_rolls
                          or state.enemy_roll in triggered.requires_die_rolls)
                     and (not triggered.requires_other_living_enemy
@@ -1794,6 +1798,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
         for trigger_index, triggered in enumerate(power.triggered_effects):
             usage_key = ("player_power", key, trigger_index)
             if (triggered.trigger == trigger
+                    and (not triggered.requires_attack or from_attack)
                     and (not triggered.requires_die_rolls
                          or state.enemy_roll in triggered.requires_die_rolls)
                     and (not triggered.requires_other_living_enemy
@@ -1903,6 +1908,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
         for trigger_index, triggered in enumerate(power.triggered_effects):
             usage_key = ("enemy_power", key, trigger_index)
             if (triggered.trigger == trigger
+                    and (not triggered.requires_attack or from_attack)
                     and (not triggered.requires_other_living_enemy
                          or bool(state.living_enemy_indices()))
                     and (triggered.requires_stance is None or
