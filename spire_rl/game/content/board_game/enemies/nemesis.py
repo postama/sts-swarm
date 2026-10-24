@@ -1,4 +1,8 @@
-"""Nemesis scripted cycle; source: monsters/bgbeyond/BGNemesis.java."""
+"""Nemesis scripted cycle; source: monsters/bgbeyond/BGNemesis.java.
+
+The bestiary marks every hit and Burn insertion as area effects. The pinned
+mod applies them only to its local player.
+"""
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
                              ScriptedEnemyMove, Target)
@@ -21,21 +25,21 @@ def make_nemesis(ascension: int = 0) -> EnemyDefinition:
         hp, 0,
         scripted_moves=(
             ScriptedEnemyMove("burn", (
-                Effect(EffectType.ADD_TO_DISCARD, burn_count, Target.PLAYER, card=BURN),
+                Effect(EffectType.ADD_TO_DISCARD, burn_count, Target.ALL_PLAYERS, card=BURN),
                 intangible,
             )),
             ScriptedEnemyMove("slash", (
-                Effect(EffectType.DEAL_DAMAGE, first_hit, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, first_hit, Target.ALL_PLAYERS),
                 intangible,
             )),
             ScriptedEnemyMove("fire", (
-                *(Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER)
+                *(Effect(EffectType.DEAL_DAMAGE, 2, Target.ALL_PLAYERS)
                   for _ in range(fire_count)),
-                Effect(EffectType.ADD_TO_DISCARD, second_burn, Target.PLAYER, card=BURN),
+                Effect(EffectType.ADD_TO_DISCARD, second_burn, Target.ALL_PLAYERS, card=BURN),
                 intangible,
             )),
             ScriptedEnemyMove("scythe", (
-                Effect(EffectType.DEAL_DAMAGE, heavy_hit, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, heavy_hit, Target.ALL_PLAYERS),
                 intangible,
             )),
         ), scripted_loop_start=2,

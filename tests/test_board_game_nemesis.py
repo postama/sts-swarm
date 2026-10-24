@@ -29,6 +29,10 @@ def test_nemesis_source_values_and_move_cycle(
     assert fire_move.effects[-2].amount == secondary_burn
     assert all(move.effects[-1].power is INTANGIBLE_ENEMY
                for move in enemy.scripted_moves)
+    assert all(effect.target == Target.ALL_PLAYERS
+               for move in enemy.scripted_moves for effect in move.effects
+               if effect.type in (EffectType.DEAL_DAMAGE,
+                                  EffectType.ADD_TO_DISCARD))
 
 
 def test_nemesis_turns_apply_alternating_intangible_and_burns():
@@ -67,6 +71,10 @@ def test_nemesis_registry_and_encoder_include_timed_power():
     tokens = mechanic_tokens(NEMESIS_VARIANTS[0])
     assert any(token.effect_type == EffectType.APPLY_POWER
                and token.target == Target.ENEMY for token in tokens)
+    assert any(token.effect_type == EffectType.ADD_TO_DISCARD
+               and token.target == Target.ALL_PLAYERS for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS for token in tokens)
     assert any(token.kind == 142 for token in tokens)
     assert SemanticEntityEncoder()(NEMESIS_VARIANTS[0]).shape == (64,)
 
