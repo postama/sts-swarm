@@ -35,7 +35,11 @@ def test_hexaghost_variants_are_registered_with_burn_block_strength_and_loop():
         assert sum(token.kind == 22 for token in tokens) == 6
         assert any(token.kind == 34 for token in tokens)
         assert any(token.effect_type == EffectType.ADD_TO_DISCARD
-                   and token.target == Target.PLAYER for token in tokens)
+                   and token.target == Target.ALL_PLAYERS for token in tokens)
+        assert all(effect.target == Target.ALL_PLAYERS
+                   for move in enemy.scripted_moves for effect in move.effects
+                   if effect.type in (EffectType.DEAL_DAMAGE,
+                                      EffectType.ADD_TO_DISCARD))
         assert any(token.effect_type == EffectType.GAIN_BLOCK
                    and token.target == Target.ENEMY for token in tokens)
         assert any(token.effect_type == EffectType.GAIN_STRENGTH
