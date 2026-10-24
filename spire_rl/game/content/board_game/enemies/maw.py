@@ -2,6 +2,8 @@
 
 The source's later bite intent advertises three hits, but takeTurn keeps
 multiCount at two; these definitions follow the executed damage actions.
+The bestiary marks the opening roar as acting last, with area Vulnerable and
+area damage from Ascension 7. The pinned mod affects only its local player.
 """
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
@@ -11,13 +13,14 @@ from ....definitions import (Effect, EffectType, EnemyDefinition,
 def make_maw(ascension: int = 0) -> EnemyDefinition:
     if not 0 <= ascension <= 20:
         raise ValueError("ascension must be from 0 to 20")
-    opening = ((Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),)
+    opening = ((Effect(EffectType.DEAL_DAMAGE, 2, Target.ALL_PLAYERS),)
                if ascension >= 7 else ()) + (
-                   Effect(EffectType.APPLY_VULNERABLE, 1, Target.PLAYER),
+                   Effect(EffectType.APPLY_VULNERABLE, 1, Target.ALL_PLAYERS),
                )
     return EnemyDefinition(f"BGMaw{'_a7' if ascension >= 7 else ''}",
                            hp=28, attack=0, scripted_moves=(
-                               ScriptedEnemyMove("roar", opening),
+                               ScriptedEnemyMove("roar", opening,
+                                                 acts_last=True),
                                ScriptedEnemyMove("bite_twice", (
                                    Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),
                                    Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),

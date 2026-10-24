@@ -41,6 +41,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgbeyond/BGNemesis.java",
         "monsters/bgbeyond/BGSpireGrowth.java",
         "monsters/bgbeyond/BGTimeEater.java",
+        "monsters/bgbeyond/BGMaw.java",
         "monsters/bgbeyond/BGWrithingMass.java",
         "monsters/bgexordium/BGAcidSlime_L.java",
         "monsters/bgcity/BGBookOfStabbing.java",
