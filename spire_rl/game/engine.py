@@ -3210,6 +3210,15 @@ def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...],
     if not cards_before_metallicize:
         state.block += state.player_metallicize
     _trigger(state, Trigger.END_TURN_BEFORE_CARDS)
+    if state.pending_enemy_target_effects:
+        state.pending_end_turn_hand_effects_after_enemy_choice = True
+        state.pending_end_turn_metallicize_after_cards = cards_before_metallicize
+        return
+    _continue_end_turn_hand_effects(state, cards_before_metallicize)
+
+
+def _continue_end_turn_hand_effects(state: GameState,
+                                    cards_before_metallicize: bool) -> None:
     indices = tuple(i for i, key in enumerate(state.hand)
                     if state.cards[key].end_turn_effects)
     if len({state.hand[index] for index in indices}) > 1 and not state.terminal:
@@ -3349,6 +3358,13 @@ def step(state: GameState, action: Action) -> GameState:
                 cards_first = result.pending_end_turn_cards_before_metallicize
                 result.pending_end_turn_cards_before_metallicize = False
                 _resolve_end_turn_events(result, choices, cards_first)
+        if (not result.pending_enemy_target_effects
+                and result.pending_end_turn_hand_effects_after_enemy_choice
+                and not result.terminal):
+            result.pending_end_turn_hand_effects_after_enemy_choice = False
+            cards_first = result.pending_end_turn_metallicize_after_cards
+            result.pending_end_turn_metallicize_after_cards = False
+            _continue_end_turn_hand_effects(result, cards_first)
         if (not result.pending_enemy_target_effects
                 and result.pending_finish_end_turn_after_enemy_choice
                 and not result.terminal):
