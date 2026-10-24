@@ -1,6 +1,8 @@
 """Bronze Automaton; source: monsters/bgcity/BGBronzeAutomaton.java.
 
 It opens with one Bronze Orb from BGTheCity.java's variant pool.
+The bestiary marks both attacks as area damage. The pinned mod damages only
+its local player.
 """
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
@@ -24,12 +26,13 @@ def make_bronze_automaton(ascension: int = 0) -> EnemyDefinition:
         scripted_moves=(
             ScriptedEnemyMove("boost", boost + (cleanse if late else ())),
             ScriptedEnemyMove("flail", (
-                Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),
-                Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_PLAYERS),
+                Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_PLAYERS),
             )),
             ScriptedEnemyMove("boost_cleanse", boost + cleanse),
             ScriptedEnemyMove("hyper_beam", (
-                Effect(EffectType.DEAL_DAMAGE, 9 if late else 7, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, 9 if late else 7,
+                       Target.ALL_PLAYERS),
             )),
         ), scripted_loop_start=0,
     )

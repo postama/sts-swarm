@@ -21,6 +21,10 @@ def test_automaton_source_hp_and_move_order():
     assert [move.effects[0].amount for move in
             (BRONZE_AUTOMATON_VARIANTS[0].scripted_moves[3],
              BRONZE_AUTOMATON_VARIANTS[1].scripted_moves[3])] == [7, 9]
+    assert all(effect.target == Target.ALL_PLAYERS
+               for enemy in BRONZE_AUTOMATON_VARIANTS
+               for move in (enemy.scripted_moves[1], enemy.scripted_moves[3])
+               for effect in move.effects)
     with pytest.raises(ValueError, match="ascension"):
         make_bronze_automaton(-1)
 
@@ -72,5 +76,6 @@ def test_automaton_model_input_includes_spawn_cleanse_and_damage():
     assert any(token.effect_type == EffectType.CLEAR_WEAK
                and token.target == Target.ENEMY for token in tokens)
     assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS
                and token.amount == math.log1p(9) for token in tokens)
     assert SemanticEntityEncoder()(BRONZE_AUTOMATON_VARIANTS[1]).shape == (64,)
