@@ -283,6 +283,8 @@ class GameState:
     pending_end_turn_metallicize_after_cards: bool = False
     autoplay_pool_stack: tuple[tuple[tuple[str, ...], bool, int], ...] = ()
     autoplay_card_selected: bool = False
+    pending_draw_count: int = 0
+    pending_start_turn_draw: bool = False
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -554,4 +556,6 @@ class GameState:
             self.pending_end_turn_metallicize_after_cards,
             self.autoplay_pool_stack,
             self.autoplay_card_selected,
+            self.pending_draw_count,
+            self.pending_start_turn_draw,
         )

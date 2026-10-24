@@ -2018,7 +2018,7 @@ def _draw(state: GameState, count: int) -> tuple[str, ...]:
     if state.no_draw:
         return ()
     drawn = []
-    for _ in range(count):
+    for index in range(count):
         if not state.draw_pile:
             if not state.discard_pile:
                 break
@@ -2027,6 +2027,9 @@ def _draw(state: GameState, count: int) -> tuple[str, ...]:
             _shuffle_draw_pile(state)
             if state.terminal:
                 break
+            if state.pending_enemy_target_effects:
+                state.pending_draw_count += count - index
+                break
         key = state.draw_pile.pop()
         drawn.append(key)
         state.hand.append(key)
@@ -2034,6 +2037,9 @@ def _draw(state: GameState, count: int) -> tuple[str, ...]:
         for effect in card.on_draw_effects:
             _resolve(state, effect, card=card)
         _trigger(state, Trigger.CARD_DRAW, drawn_card=card)
+        if state.pending_enemy_target_effects and index + 1 < count:
+            state.pending_draw_count += count - index - 1
+            break
     return tuple(drawn)
 
 
@@ -2168,6 +2174,9 @@ def _complete_start_turn(state: GameState) -> None:
     if state.turn == 1:
         _trigger(state, Trigger.FIRST_TURN_START)
     _draw(state, state.hand_size + state.extra_draw_per_turn)
+    if state.pending_draw_count:
+        state.pending_start_turn_draw = True
+        return
     _trigger(state, Trigger.TURN_START_AFTER_DRAW)
     if state.pending_enemy_target_effects:
         state.pending_turn_start_after_enemy_choice = True
@@ -3327,6 +3336,20 @@ def step(state: GameState, action: Action) -> GameState:
                      was_retained_last_turn=pending.was_retained_last_turn)
         result.current_play_cost = previous_play_cost
         result.current_card_play_id = previous_card_play_id
+        if (not result.pending_enemy_target_effects
+                and result.pending_draw_count and not result.terminal):
+            count = result.pending_draw_count
+            result.pending_draw_count = 0
+            _draw(result, count)
+            if (result.pending_start_turn_draw and not result.pending_draw_count
+                    and not result.pending_enemy_target_effects
+                    and not result.terminal):
+                result.pending_start_turn_draw = False
+                _trigger(result, Trigger.TURN_START_AFTER_DRAW)
+                if result.pending_enemy_target_effects:
+                    result.pending_turn_start_after_enemy_choice = True
+                else:
+                    _finish_start_turn_after_draw(result)
         if (result.pending_attack_status_cleanup
                 and not any(item.attack for item in result.pending_enemy_target_effects)):
             for index in result.pending_attack_vulnerable_targets:
