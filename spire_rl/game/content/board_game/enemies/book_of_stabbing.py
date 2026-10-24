@@ -1,4 +1,8 @@
-"""Book of Stabbing; source: monsters/bgcity/BGBookOfStabbing.java."""
+"""Book of Stabbing; source: monsters/bgcity/BGBookOfStabbing.java.
+
+The bestiary marks its two-hit move as area damage, while the large stab is
+single-target. The pinned mod applies both to its one local player.
+"""
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
                              ScriptedEnemyMove, Target)
@@ -12,9 +16,9 @@ def make_book_of_stabbing(ascension: int = 0) -> EnemyDefinition:
     big_damage = 4 if ascension >= 12 else 3
     double_stab = ScriptedEnemyMove("double_stab", (
         Effect(EffectType.REMOVE_POWER, 0, Target.ENEMY, power=PAINFUL_STABS),
-        Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),
+        Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_PLAYERS),
         Effect(EffectType.APPLY_POWER, 1, Target.ENEMY, power=PAINFUL_STABS),
-        Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),
+        Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_PLAYERS),
         Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
     ))
     big_stab = ScriptedEnemyMove("big_stab", (

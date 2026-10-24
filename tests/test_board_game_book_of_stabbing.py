@@ -50,6 +50,17 @@ def test_book_variants_are_registered_and_encode_power_toggle():
         tokens = mechanic_tokens(enemy)
         assert any(token.effect_type == EffectType.REMOVE_POWER and
                    token.target == Target.ENEMY for token in tokens)
+        double_stab = next(move for move in enemy.scripted_moves
+                           if move.key == "double_stab")
+        big_stab = next(move for move in enemy.scripted_moves
+                        if move.key == "big_stab")
+        assert [effect.target for effect in double_stab.effects
+                if effect.type == EffectType.DEAL_DAMAGE] == [
+                    Target.ALL_PLAYERS, Target.ALL_PLAYERS]
+        assert big_stab.effects[0].target == Target.PLAYER
+        assert sum(token.effect_type == EffectType.DEAL_DAMAGE
+                   and token.target == Target.ALL_PLAYERS
+                   for token in tokens) == 2
 
 
 def test_book_rejects_invalid_ascension():
