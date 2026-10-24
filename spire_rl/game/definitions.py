@@ -417,6 +417,7 @@ class CardTag(IntEnum):
     STARTER_STRIKE = 1
     CLAW_2 = 2
     STARTER_DEFEND = 3
+    BOARD_GAME_STATUS = 4
 
 
 class CardKind(IntEnum):
@@ -1366,6 +1367,7 @@ class TriggeredEffect:
     defer_to_action_end: bool = False
     replace_deferred_from_same_source: bool = False
     drawn_card_kinds: tuple[CardKind, ...] = ()
+    drawn_card_tags: tuple[CardTag, ...] = ()
     scale_with_trigger_amount: bool = False
     max_triggers_per_turn: int | None = None
     max_triggers_per_combat: int | None = None
@@ -1389,7 +1391,7 @@ class TriggeredEffect:
             raise ValueError("region condition requires an event-room trigger")
         if not 0 <= self.probability <= 1:
             raise ValueError("trigger probability must be in [0, 1]")
-        if self.drawn_card_kinds and self.trigger != Trigger.CARD_DRAW:
+        if (self.drawn_card_kinds or self.drawn_card_tags) and self.trigger != Trigger.CARD_DRAW:
             raise ValueError("drawn-card condition requires the card-draw trigger")
         if self.requires_attack and self.trigger != Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED:
             raise ValueError("attack condition requires enemy normal-damage trigger")
@@ -1397,6 +1399,8 @@ class TriggeredEffect:
             raise ValueError("deferred replacement requires action-end timing")
         if len(set(self.drawn_card_kinds)) != len(self.drawn_card_kinds):
             raise ValueError("drawn-card kinds must be unique")
+        if len(set(self.drawn_card_tags)) != len(self.drawn_card_tags):
+            raise ValueError("drawn-card tags must be unique")
         if (self.scale_with_trigger_amount
                 and self.trigger not in (Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
                                          Trigger.ENEMY_HP_LOST)):
@@ -1412,6 +1416,7 @@ class TriggeredEffect:
         if self.max_player_hp_exclusive is not None and self.max_player_hp_exclusive <= 0:
             raise ValueError("player HP limit must be positive")
         object.__setattr__(self, "drawn_card_kinds", tuple(sorted(self.drawn_card_kinds)))
+        object.__setattr__(self, "drawn_card_tags", tuple(sorted(self.drawn_card_tags)))
 
 
 @dataclass(frozen=True, slots=True)

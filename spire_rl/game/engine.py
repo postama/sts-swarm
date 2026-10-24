@@ -10,7 +10,7 @@ from .actions import (Action, BuyPurchaseOffer, ClaimPendingPotion, ChooseAutopl
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger
+from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger, TriggeredEffect
 from .rng import RNG
 from .state import (CardEffectContinuation, DrawResultContinuation,
                     EffectSequenceContinuation,
@@ -1753,6 +1753,15 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         raise ValueError(f"unsupported effect and target: {effect}")
 
 
+def _matches_drawn_card(triggered: TriggeredEffect,
+                        drawn_card: CardDefinition | None) -> bool:
+    if not triggered.drawn_card_kinds and not triggered.drawn_card_tags:
+        return True
+    return (drawn_card is not None
+            and (drawn_card.kind in triggered.drawn_card_kinds
+                 or any(tag in drawn_card.tags for tag in triggered.drawn_card_tags)))
+
+
 def _trigger(state: GameState, trigger: Trigger, *,
              drawn_card: CardDefinition | None = None,
              trigger_amount: int = 1,
@@ -1778,9 +1787,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     and (triggered.max_triggers_per_combat is None or
                          state.trigger_uses_this_combat.get(usage_key, 0)
                          < triggered.max_triggers_per_combat)
-                    and (not triggered.drawn_card_kinds or
-                         (drawn_card is not None and
-                          drawn_card.kind in triggered.drawn_card_kinds))
+                    and _matches_drawn_card(triggered, drawn_card)
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.max_player_block_exclusive is None or
                          state.block < triggered.max_player_block_exclusive)
@@ -1826,9 +1833,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     and (triggered.max_triggers_per_combat is None or
                          state.trigger_uses_this_combat.get(usage_key, 0)
                          < triggered.max_triggers_per_combat)
-                    and (not triggered.drawn_card_kinds or
-                         (drawn_card is not None and
-                          drawn_card.kind in triggered.drawn_card_kinds))
+                    and _matches_drawn_card(triggered, drawn_card)
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.max_player_block_exclusive is None or
                          state.block < triggered.max_player_block_exclusive)
@@ -1935,9 +1940,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     and (triggered.max_triggers_per_combat is None or
                          state.trigger_uses_this_combat.get(usage_key, 0)
                          < triggered.max_triggers_per_combat)
-                    and (not triggered.drawn_card_kinds or
-                         (drawn_card is not None and
-                          drawn_card.kind in triggered.drawn_card_kinds))
+                    and _matches_drawn_card(triggered, drawn_card)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
                          state.rng.random() < triggered.probability))):
