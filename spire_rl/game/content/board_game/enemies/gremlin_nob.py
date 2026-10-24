@@ -1,4 +1,8 @@
-"""Gremlin Nob ascension variants; source: monsters/bgexordium/BGGremlinNob.java."""
+"""Gremlin Nob ascension variants; source: monsters/bgexordium/BGGremlinNob.java.
+
+The bestiary marks the repeated attack and Ascension 12 opening hit as area
+damage; the pinned mod can damage only its local player.
+"""
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
                              ScriptedEnemyMove, Target)
@@ -17,8 +21,8 @@ def make_gremlin_nob(ascension: int = 0) -> EnemyDefinition:
 
     opening = (Effect(EffectType.APPLY_POWER, 1, Target.ENEMY, power=ANGER),)
     if ascension >= 12:
-        opening += (Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),)
-    attack = (Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),)
+        opening += (Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_PLAYERS),)
+    attack = (Effect(EffectType.DEAL_DAMAGE, 3, Target.ALL_PLAYERS),)
     if ascension >= 1:
         attack += (Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),)
     return EnemyDefinition(f"BGGremlinNob{suffix}", hp=hp, attack=0,

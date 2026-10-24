@@ -42,7 +42,10 @@ def test_gremlin_nob_variants_encode_anger_and_attack_sequence():
         tokens = mechanic_tokens(enemy)
         assert any(token.trigger == Trigger.SKILL_CARD_PLAYED for token in tokens)
         assert any(token.effect_type == EffectType.DEAL_DAMAGE
-                   and token.target == Target.PLAYER for token in tokens)
+                   and token.target == Target.ALL_PLAYERS for token in tokens)
+        assert enemy.scripted_moves[1].effects[0].target == Target.ALL_PLAYERS
+    assert GREMLIN_NOB_VARIANTS[0].scripted_moves[0].effects[0].target == Target.ENEMY
+    assert GREMLIN_NOB_VARIANTS[2].scripted_moves[0].effects[1].target == Target.ALL_PLAYERS
 
 
 def test_gremlin_nob_rejects_invalid_ascension():
