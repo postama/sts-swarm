@@ -550,6 +550,7 @@ class Effect:
     summon_pool: str | None = None
     summon_slot_group: str | None = None
     on_summon_effects: tuple[Effect, ...] = ()
+    hidden_summoned_enemy: bool = False
     requires_enemy_attacking: bool = False
     required_living_enemy_index: int | None = None
     zero_hit_attack_status: bool = False
@@ -640,6 +641,10 @@ class Effect:
                 or (self.on_summon_effects
                     and self.type != EffectType.SUMMON_ENEMY)):
             raise ValueError("on-summon effects require a summon effect")
+        if (type(self.hidden_summoned_enemy) is not bool
+                or (self.hidden_summoned_enemy
+                    and self.type != EffectType.SUMMON_ENEMY)):
+            raise ValueError("hidden summoned enemy requires a summon effect")
         if (self.type != EffectType.SUMMON_ENEMY
                 and (self.enemy is not None or self.max_living_summons is not None
                      or self.enemy_options or self.summon_pool is not None

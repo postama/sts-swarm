@@ -141,3 +141,28 @@ def test_post_summon_effects_are_only_valid_on_summons():
         Effect(EffectType.GAIN_BLOCK, 1, Target.SELF,
                on_summon_effects=(Effect(EffectType.GAIN_STRENGTH, 1,
                                          Target.ENEMY),))
+
+
+def test_hidden_summoned_enemy_does_not_reveal_future_mechanics_to_encoder():
+    hidden = EnemyDefinition("hidden_phase", 99, 0, moves=(
+        EnemyMove("secret_hit", (1, 2, 3, 4, 5, 6), (
+            Effect(EffectType.DEAL_DAMAGE, 17, Target.PLAYER),
+        )),
+    ))
+    summon = Effect(EffectType.SUMMON_ENEMY, 1, Target.SELF, enemy=hidden,
+                    hidden_summoned_enemy=True)
+    source = EnemyDefinition("source", 10, 0, moves=(
+        EnemyMove("reveal_later", (1, 2, 3, 4, 5, 6), (summon,)),
+    ))
+    tokens = mechanic_tokens(source)
+    assert any(token.kind == 298 for token in tokens)
+    assert not any(token.effect_type == EffectType.DEAL_DAMAGE
+                   and token.amount == math.log1p(17) for token in tokens)
+    assert not any(token.amount == math.log1p(99) for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.amount == math.log1p(17)
+               for token in mechanic_tokens(hidden))
+    assert SemanticEntityEncoder()(source).shape == (64,)
+    with pytest.raises(ValueError, match="hidden summoned enemy"):
+        Effect(EffectType.GAIN_BLOCK, 1, Target.SELF,
+               hidden_summoned_enemy=True)
