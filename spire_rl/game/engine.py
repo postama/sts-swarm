@@ -1686,6 +1686,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 with _target_enemy(state, index):
                     for opening in summoned.prebattle_effects:
                         _resolve(state, opening)
+                    for nested in effect.on_summon_effects:
+                        _resolve(state, nested)
             return None
         summon_keys = ({effect.enemy.key} if effect.enemy is not None else
                        {option.key for option in effect.enemy_options})
@@ -1719,6 +1721,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             with _target_enemy(state, index):
                 for opening in summoned.prebattle_effects:
                     _resolve(state, opening)
+                for nested in effect.on_summon_effects:
+                    _resolve(state, nested)
     else:
         raise ValueError(f"unsupported effect and target: {effect}")
 

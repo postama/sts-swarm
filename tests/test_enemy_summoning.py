@@ -103,3 +103,41 @@ def test_default_encoder_retains_large_summoned_option_sets():
     ))
     assert 128 < len(mechanic_tokens(source)) <= 512
     assert SemanticEntityEncoder()(source).shape == (64,)
+
+
+@pytest.mark.parametrize("slotted", (False, True))
+def test_summon_applies_post_summon_effect_after_prebattle(slotted):
+    child = EnemyDefinition("buffed_child", 3, 0, prebattle_effects=(
+        Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
+    ))
+    summon = Effect(EffectType.SUMMON_ENEMY, 1, Target.SELF,
+                    enemy_options=(child,),
+                    summon_slot_group="test_slots" if slotted else None,
+                    on_summon_effects=(
+                        Effect(EffectType.GAIN_STRENGTH, 2, Target.ENEMY),
+                    ))
+    state = new_game(deck=(), enemy=EnemyDefinition("source", 10, 0))
+    _resolve(state, summon)
+    assert state.enemy_members[1].strength == 3
+    assert state.enemy_strength == 0
+    if slotted:
+        _resolve(state, summon)
+        assert len(state.enemy_members) == 2
+
+    source = EnemyDefinition("source", 10, 0, moves=(
+        EnemyMove("summon", (1, 2, 3, 4, 5, 6), (summon,)),
+    ))
+    tokens = mechanic_tokens(source)
+    assert any(token.kind == 297 and token.target == Target.ENEMY
+               for token in tokens)
+    assert any(token.effect_type == EffectType.GAIN_STRENGTH
+               and token.target == Target.ENEMY
+               and token.amount == math.log1p(2) for token in tokens)
+    assert SemanticEntityEncoder()(source).shape == (64,)
+
+
+def test_post_summon_effects_are_only_valid_on_summons():
+    with pytest.raises(ValueError, match="on-summon"):
+        Effect(EffectType.GAIN_BLOCK, 1, Target.SELF,
+               on_summon_effects=(Effect(EffectType.GAIN_STRENGTH, 1,
+                                         Target.ENEMY),))
