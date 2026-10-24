@@ -19,6 +19,9 @@ def test_large_slime_source_forms_and_ascension_values():
     assert [move.key for move in normal.scripted_moves] == [
         "splash", "dazed_tackle", "summon",
     ]
+    for enemy in (normal, late):
+        assert enemy.scripted_moves[0].effects[0].target == Target.ALL_PLAYERS
+        assert enemy.scripted_moves[1].effects[0].target == Target.PLAYER
     assert {pattern for pattern in HARD_PATTERNS} == {"4SW", "SW4", "W4S"}
     assert all(enemy.hp == 12 for enemy in ACID_SLIME_LARGE_VARIANTS[2:])
     assert all(enemy.prebattle_effects[0].type == EffectType.GAIN_STRENGTH
@@ -71,4 +74,6 @@ def test_large_slime_model_input_includes_spawned_mechanics_and_counts():
                for token in tokens)
     assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
                and token.target == Target.PLAYER for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS for token in tokens)
     assert SemanticEntityEncoder()(ACID_SLIME_LARGE_VARIANTS[0]).shape == (64,)

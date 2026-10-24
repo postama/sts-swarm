@@ -2,6 +2,8 @@
 
 BoardGame.java uses the non-hard repeating sequence. BGSlimeBoss.java summons
 the hard form, whose patterns come from BGExordium.java.
+The bestiary marks only the non-hard opening splash as area damage. The pinned
+mod applies that move to its one local player.
 """
 
 from ....definitions import (Effect, EffectType, EnemyDefinition, EnemyMove,
@@ -52,7 +54,8 @@ def make_large_acid_slime(*, hard: bool = False, pattern: str | None = None,
         f"BGAcidSlime_L{'_a7' if late else ''}", hp=9 if late else 8,
         attack=0, scripted_moves=(
             ScriptedEnemyMove("splash", (
-                Effect(EffectType.DEAL_DAMAGE, 2 if late else 1, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, 2 if late else 1,
+                       Target.ALL_PLAYERS),
             )),
             ScriptedEnemyMove("dazed_tackle", (
                 Effect(EffectType.DEAL_DAMAGE, 4, Target.PLAYER),
