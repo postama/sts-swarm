@@ -50,6 +50,8 @@ from .the_collector import ENEMY as THE_COLLECTOR, VARIANTS as THE_COLLECTOR_VAR
 from .champ import ENEMY as CHAMP, VARIANTS as CHAMP_VARIANTS
 from .the_guardian import ENEMY as THE_GUARDIAN, VARIANTS as THE_GUARDIAN_VARIANTS
 from .awakened_one import ENEMY as AWAKENED_ONE, VARIANTS as AWAKENED_ONE_VARIANTS
+from .awakened_one_phase_two import (ENEMY as AWAKENED_ONE_PHASE_TWO,
+                                     VARIANTS as AWAKENED_ONE_PHASE_TWO_VARIANTS)
 from .maw import ENEMY as MAW, VARIANTS as MAW_VARIANTS
 from .mugger import ENEMY as MUGGER
 from .sentry import ENEMY as SENTRY, VARIANTS as SENTRY_VARIANTS
@@ -66,6 +68,7 @@ from .spire_shield import ENEMY as SPIRE_SHIELD
 ENEMIES: dict[str, EnemyDefinition] = {
     enemy.key: enemy for enemy in (*ACID_SLIME_LARGE_VARIANTS, *ACID_SLIME_MEDIUM_VARIANTS,
                                    *AWAKENED_ONE_VARIANTS,
+                                   *AWAKENED_ONE_PHASE_TWO_VARIANTS,
                                    *ANGRY_GREMLIN_VARIANTS,
                                    *BLUE_SLAVER_VARIANTS, *BRONZE_AUTOMATON_VARIANTS,
                                    *BRONZE_ORB_VARIANTS,
