@@ -5,7 +5,7 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import Effect, EffectType, EndTurn, Target, new_game, step
+from spire_rl.game import Effect, EffectType, EndTurn, Resource, Target, new_game, step
 from spire_rl.game.content.board_game.enemies import CHAMP_VARIANTS, ENEMIES
 from spire_rl.game.content.board_game.enemies.champ import make_champ
 from spire_rl.game.content.board_game.powers import CHAMP_PHASE2_WARNING
@@ -27,7 +27,9 @@ def test_champ_source_values_and_phase_moves(
     assert enemy.scripted_moves[2].effects[0].amount == stance_damage
     assert enemy.scripted_moves[2].effects[1].amount == 3
     assert enemy.scripted_moves[5].effects[0].amount == gloat_strength
-    assert enemy.on_first_defeat_effects[0].amount == 40
+    assert enemy.on_first_defeat_effects[0].amount == 0
+    assert enemy.on_first_defeat_effects[0].scaling_resource == Resource.PLAYERS_IN_COMBAT
+    assert enemy.on_first_defeat_effects[0].bonus_per_resource_unit == 40
     assert all(effect.target == Target.ALL_PLAYERS
                for move in enemy.scripted_moves for effect in move.effects
                if effect.type in (EffectType.DEAL_DAMAGE, EffectType.APPLY_WEAK))
@@ -83,6 +85,8 @@ def test_champ_phase_transition_and_damage_are_model_inputs():
     assert any(token.kind == 175 and token.amount == math.log1p(4)
                for token in tokens)
     assert any(token.effect_type == EffectType.HEAL
+               and token.target == Target.ENEMY for token in tokens)
+    assert any(token.resource == Resource.PLAYERS_IN_COMBAT
                and token.amount == math.log1p(40) for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_BLOCK
                and token.target == Target.ENEMY for token in tokens)

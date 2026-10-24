@@ -5,7 +5,7 @@ as the next intent. The first phase's stance grants three Block after attacking.
 """
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
-                             ScriptedEnemyMove, Target)
+                             Resource, ScriptedEnemyMove, Target)
 from ..powers.champ_phase2_warning import POWER as PHASE_WARNING
 
 
@@ -45,7 +45,9 @@ def make_champ(ascension: int = 0) -> EnemyDefinition:
             ), next_move_index=4),
         ),
         on_first_defeat_effects=(
-            Effect(EffectType.HEAL, 40, Target.ENEMY),
+            Effect(EffectType.HEAL, 0, Target.ENEMY,
+                   scaling_resource=Resource.PLAYERS_IN_COMBAT,
+                   bonus_per_resource_unit=40),
             Effect(EffectType.REMOVE_POWER, 0, Target.ENEMY,
                    power=PHASE_WARNING),
         ), on_first_defeat_next_move_index=3,
