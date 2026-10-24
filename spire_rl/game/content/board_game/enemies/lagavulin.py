@@ -9,9 +9,9 @@ from ....definitions import (Effect, EffectType, EnemyDefinition,
                              ScriptedEnemyMove, Target)
 
 
-_ATTACK = Effect(EffectType.DEAL_DAMAGE, 4, Target.PLAYER)
+_ATTACK = Effect(EffectType.DEAL_DAMAGE, 4, Target.ALL_PLAYERS)
 _STRENGTH = Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY)
-_WEAK = Effect(EffectType.APPLY_WEAK, 2, Target.PLAYER)
+_WEAK = Effect(EffectType.APPLY_WEAK, 2, Target.ALL_PLAYERS)
 
 
 def make_lagavulin(ascension: int = 0) -> EnemyDefinition:

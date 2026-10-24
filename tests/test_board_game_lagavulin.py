@@ -3,7 +3,7 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (EffectType, EndTurn, PlayCard, Resource, Trigger,
+from spire_rl.game import (EffectType, EndTurn, PlayCard, Resource, Target, Trigger,
                            new_game, step)
 from spire_rl.game.content.board_game.cards import STRIKE_RED
 from spire_rl.game.content.board_game.enemies import ENEMIES, LAGAVULIN
@@ -68,3 +68,13 @@ def test_lagavulin_registry_and_model_inputs_include_phase_and_effects() -> None
     assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
     assert any(token.effect_type == EffectType.APPLY_WEAK for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_STRENGTH for token in tokens)
+    for ascension in (0, 1, 12):
+        variant = make_lagavulin(ascension)
+        assert all(effect.target == Target.ALL_PLAYERS
+                   for move in variant.scripted_moves
+                   for effect in move.effects
+                   if effect.type in (EffectType.DEAL_DAMAGE,
+                                      EffectType.APPLY_WEAK))
+        assert any(token.target == Target.ALL_PLAYERS
+                   and token.effect_type == EffectType.APPLY_WEAK
+                   for token in mechanic_tokens(variant))
