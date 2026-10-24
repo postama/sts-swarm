@@ -5,7 +5,7 @@ is present. Its older HP-damage threshold code is commented out.
 """
 
 from ....definitions import (DamageKind, Effect, EffectType, EnemyDefinition,
-                             PowerDefinition, ScriptedEnemyMove, Target,
+                             PowerDefinition, Resource, ScriptedEnemyMove, Target,
                              Trigger, TriggeredEffect)
 from ..powers.mode_shift import POWER as MODE_SHIFT
 
@@ -29,13 +29,14 @@ def make_the_guardian(ascension: int = 0) -> EnemyDefinition:
                                   power=MODE_SHIFT),),
         scripted_moves=(
             ScriptedEnemyMove("whirlwind_charge", (
-                Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),
-                Effect(EffectType.GAIN_BLOCK, 6 if late else 5,
-                       Target.ENEMY),
+                Effect(EffectType.DEAL_DAMAGE, 2, Target.ALL_PLAYERS),
+                Effect(EffectType.GAIN_BLOCK, 0, Target.ENEMY,
+                       scaling_resource=Resource.PLAYERS_IN_COMBAT,
+                       bonus_per_resource_unit=6 if late else 5),
             ), next_move_index=1),
             ScriptedEnemyMove("fierce_bash", (
                 Effect(EffectType.DEAL_DAMAGE, 7 if late else 6,
-                       Target.PLAYER),
+                       Target.ALL_PLAYERS),
             ), next_move_index=0),
             ScriptedEnemyMove("close_up", (
                 Effect(EffectType.APPLY_POWER, 1, Target.ENEMY,
@@ -43,13 +44,13 @@ def make_the_guardian(ascension: int = 0) -> EnemyDefinition:
             ), next_move_index=3),
             ScriptedEnemyMove("roll_attack", (
                 Effect(EffectType.DEAL_DAMAGE, 3 if late else 2,
-                       Target.PLAYER),
+                       Target.ALL_PLAYERS),
             ), next_move_index=4),
             ScriptedEnemyMove("twin_smash", (
                 Effect(EffectType.APPLY_POWER, 1, Target.ENEMY,
                        power=MODE_SHIFT),
                 Effect(EffectType.CLEAR_BLOCK, 0, Target.ENEMY),
-                Effect(EffectType.DEAL_DAMAGE, 4, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, 4, Target.ALL_PLAYERS),
                 Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
                 Effect(EffectType.REMOVE_POWER, 0, Target.ENEMY,
                        power=_SHARP_HIDE),

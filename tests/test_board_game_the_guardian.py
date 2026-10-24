@@ -23,10 +23,15 @@ def test_guardian_source_values_and_moves(ascension, block, bash, roll):
         "whirlwind_charge", "fierce_bash", "close_up", "roll_attack",
         "twin_smash",
     ]
-    assert enemy.scripted_moves[0].effects[1].amount == block
+    assert enemy.scripted_moves[0].effects[1].amount == 0
+    assert enemy.scripted_moves[0].effects[1].scaling_resource == Resource.PLAYERS_IN_COMBAT
+    assert enemy.scripted_moves[0].effects[1].bonus_per_resource_unit == block
     assert enemy.scripted_moves[1].effects[0].amount == bash
     assert enemy.scripted_moves[3].effects[0].amount == roll
     assert enemy.scripted_moves[4].effects[2].amount == 4
+    assert all(effect.target == Target.ALL_PLAYERS
+               for move in enemy.scripted_moves for effect in move.effects
+               if effect.type == EffectType.DEAL_DAMAGE)
     assert enemy.on_block_broken_next_move_index == 2
     assert enemy.on_block_broken_required_power is MODE_SHIFT
 
@@ -96,6 +101,10 @@ def test_guardian_model_inputs_include_block_break_and_strength():
                and token.target == Target.ENEMY for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_STRENGTH
                and token.target == Target.ENEMY for token in tokens)
+    assert any(token.resource == Resource.PLAYERS_IN_COMBAT
+               and token.amount == math.log1p(6) for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS for token in tokens)
     assert SemanticEntityEncoder()(THE_GUARDIAN_VARIANTS[1]).shape == (64,)
 
 
