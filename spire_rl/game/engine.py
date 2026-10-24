@@ -2330,6 +2330,23 @@ def _queued_card_playable(state: GameState, card: CardDefinition) -> bool:
     return True
 
 
+def _potion_enemy_choices(state: GameState, potion: PotionDefinition) -> tuple[int, ...]:
+    living = state.living_enemy_indices()
+    if any(effect.target == Target.ENEMY for effect in potion.effects):
+        return living
+    if not any(effect.target == Target.ENEMY_ROW for effect in potion.effects):
+        return (0,)
+    rows: set[int] = set()
+    representatives = []
+    for index in living:
+        row = (state.enemy_row if index == state.active_enemy_index
+               else state.enemy_members[index].row)
+        if row not in rows:
+            rows.add(row)
+            representatives.append(index)
+    return tuple(representatives)
+
+
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
@@ -2366,10 +2383,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                                                            len(state.discard_pile))
                      for discard_indices in _multi_discard_choices(potion.effects,
                                                                    len(state.discard_pile))
-                     for enemy_index in (state.living_enemy_indices()
-                                         if any(effect.target == Target.ENEMY
-                                                for effect in potion.effects)
-                                         else (0,)))
+                     for enemy_index in _potion_enemy_choices(state, potion))
         return claims + pending_discards + discards + uses
     if state.pending_card_options:
         return tuple(ChooseCardOption(index)
@@ -2633,10 +2647,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                                                                  len(state.discard_pile))
                            for discard_indices in _multi_discard_choices(potion.effects,
                                                                          len(state.discard_pile))
-                           for enemy_index in (state.living_enemy_indices()
-                                               if any(effect.target == Target.ENEMY
-                                                      for effect in potion.effects)
-                                               else (0,)))
+                           for enemy_index in _potion_enemy_choices(state, potion))
     relic_actions = []
     for index, relic in enumerate(state.relics):
         if ((not relic.active_effects)
