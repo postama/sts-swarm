@@ -51,6 +51,16 @@ def test_healer_heals_and_strengthens_living_allies():
     assert strengthened.enemy_strength == 1
 
 
+def test_healer_strength_move_acts_after_ally_attack():
+    ally = EnemyDefinition("healer_attacking_ally", 10, 2)
+    state = new_game(deck=(), enemies=(HEALER_VARIANTS[0], ally), player_hp=30)
+    _set_enemy_move_for_roll(state, 5)
+    after = step(state, EndTurn())
+    assert after.player_hp == 28
+    after.switch_enemy(1)
+    assert after.enemy_strength == 1
+
+
 def test_healer_model_inputs_distinguish_damage_weak_heal_and_strength():
     tokens = mechanic_tokens(HEALER_VARIANTS[0])
     assert any(token.effect_type == EffectType.DEAL_DAMAGE
@@ -61,3 +71,6 @@ def test_healer_model_inputs_distinguish_damage_weak_heal_and_strength():
                and token.amount == math.log1p(3) for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_STRENGTH
                and token.target == Target.ALL_ENEMIES for token in tokens)
+    assert all(sum(move.acts_last for move in enemy.moves) == 1
+               for enemy in HEALER_VARIANTS)
+    assert any(token.kind == 296 for token in tokens)

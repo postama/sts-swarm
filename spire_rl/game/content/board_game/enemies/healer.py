@@ -2,6 +2,7 @@
 
 BGTheCity.java supplies H2S and 2SH. Healer's death reaction is represented
 by the surviving Centurion definition.
+The bestiary marks the Strength-to-all move as acting last.
 """
 
 from ....definitions import Effect, EffectType, EnemyDefinition, EnemyMove, Target
@@ -23,7 +24,8 @@ def make_healer(pattern: str) -> EnemyDefinition:
                                          Target.ALL_ENEMIES),)),
     }
     moves = tuple(EnemyMove(choices[code][0], (index * 2 + 1,
-                                                index * 2 + 2), choices[code][1])
+                                                index * 2 + 2), choices[code][1],
+                            acts_last=(code == "S"))
                   for index, code in enumerate(pattern))
     return EnemyDefinition(f"BGHealer_{pattern}", hp=12, attack=0, moves=moves)
 
