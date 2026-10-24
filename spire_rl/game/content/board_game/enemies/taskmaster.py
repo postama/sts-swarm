@@ -1,4 +1,6 @@
-"""Taskmaster ascension variants; source: monsters/bgcity/BGTaskmaster.java."""
+"""Taskmaster ascension variants; source: monsters/bgcity/BGTaskmaster.java
+and Bestiary-Monsters.json BGSlaverBoss.
+"""
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
                              ScriptedEnemyMove, Target)
@@ -19,18 +21,18 @@ def make_taskmaster(ascension: int = 0) -> EnemyDefinition:
 
     if ascension == 0:
         moves = (ScriptedEnemyMove("whip_strength", (
-            Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),
+            Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_PLAYERS),
             Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
         )),)
     else:
         dazed_strike = ScriptedEnemyMove("scouring_whip", (
-            Effect(EffectType.DEAL_DAMAGE, 1 if opens_with_dazed else 2, Target.PLAYER),
-            Effect(EffectType.ADD_TO_DRAW_TOP, 1, Target.PLAYER, card=DAZED),
+            Effect(EffectType.ADD_TO_DRAW_TOP,
+                   1 if opens_with_dazed else 2, Target.ALL_PLAYERS, card=DAZED),
             Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
         ))
         moves = ((dazed_strike,) if opens_with_dazed else (
             ScriptedEnemyMove("opening_whip", (
-                Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_PLAYERS),
             )), dazed_strike))
 
     return EnemyDefinition(f"BGSlaverBoss{key_suffix}", hp=hp, attack=0,
