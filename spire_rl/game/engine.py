@@ -116,6 +116,7 @@ def _resource_amount(state: GameState, resource: Resource, *, pre_payment: bool 
         Resource.HAND_CARDS: len(state.hand),
         Resource.POWERS_PLAYED_THIS_COMBAT: state.powers_played_this_combat,
         Resource.PLAYER_POWERS_IN_PLAY: len(state.active_powers),
+        Resource.PLAYERS_IN_COMBAT: 1,
     }[resource]
 
 
@@ -912,7 +913,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         _gain_player_block(state, state.last_hand_exhaust_count * per_card)
     elif (effect.type == EffectType.GAIN_BLOCK
           and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
-        state.enemy_block += effect.amount
+        state.enemy_block += (effect.amount
+                              + effect.bonus_per_resource_unit
+                              * _resource_amount(state, effect.scaling_resource)
+                              if effect.scaling_resource is not None
+                              else effect.amount)
     elif effect.type == EffectType.LOSE_BLOCK and effect.target in (Target.SELF, Target.PLAYER):
         state.block = max(0, state.block - effect.amount)
     elif effect.type == EffectType.CLEAR_BLOCK:
@@ -1136,7 +1141,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.player_hp = min(state.player_max_hp, state.player_hp + effect.amount)
     elif (effect.type == EffectType.HEAL
           and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
-        state.enemy_hp = min(state.enemy_max_hp, state.enemy_hp + effect.amount)
+        amount = (effect.amount
+                  + effect.bonus_per_resource_unit
+                  * _resource_amount(state, effect.scaling_resource)
+                  if effect.scaling_resource is not None else effect.amount)
+        state.enemy_hp = min(state.enemy_max_hp, state.enemy_hp + amount)
     elif effect.type == EffectType.HEAL_TO_HP and effect.target == Target.SELF:
         state.player_hp = min(state.player_max_hp, max(state.player_hp, effect.amount))
     elif effect.type == EffectType.SET_MAX_HP and effect.target == Target.SELF:

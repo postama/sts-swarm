@@ -401,6 +401,7 @@ class Resource(IntEnum):
     ASCENSION_LEVEL = 71
     SHOP_RELIC_OFFERS = 72
     PLAYER_POWERS_IN_PLAY = 73
+    PLAYERS_IN_COMBAT = 74
 
 
 class BoardGameClass(IntEnum):
@@ -849,10 +850,16 @@ class Effect:
                            and self.scaling_resource in (
                                Resource.POWERS_PLAYED_THIS_COMBAT,
                                Resource.PLAYER_POWERS_IN_PLAY))
+        per_player_scaled = (self.type in (EffectType.GAIN_BLOCK,
+                                           EffectType.HEAL)
+                             and self.target == Target.ENEMY
+                             and self.scaling_resource ==
+                             Resource.PLAYERS_IN_COMBAT)
         if ((self.scaling_resource is None) != (self.bonus_per_resource_unit == 0)
                 or self.bonus_per_resource_unit < 0
                 or (self.scaling_resource is not None
-                    and not (damage_scaled or strength_scaled))):
+                    and not (damage_scaled or strength_scaled
+                             or per_player_scaled))):
             raise ValueError("resource scaling requires supported damage or enemy Strength")
         if self.type == EffectType.GAIN_MIRACLES and self.target != Target.SELF:
             raise ValueError("Miracle gain requires self target")
