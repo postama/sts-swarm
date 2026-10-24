@@ -4,19 +4,19 @@ The mod applies the video game's FireBreathingPower. Status or Curse draws
 queue row damage; the source has no separate mod power class.
 """
 
-from ....definitions import (CardDefinition, CardKind, DamageKind, Effect,
+from ....definitions import (CardDefinition, CardKind, CardTag, DamageKind, Effect,
                              EffectType, PowerDefinition, Target, Trigger,
                              TriggeredEffect)
 
 
 POWER = PowerDefinition("Fire Breathing", (), (
     TriggeredEffect(Trigger.CARD_DRAW, 1.0,
-                    (Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_ENEMIES,
+                    (Effect(EffectType.DEAL_DAMAGE, 1, Target.CHOSEN_ENEMY_ROW,
                             damage_kind=DamageKind.THORNS),),
                     scale_with_power_stacks=True,
                     requires_living_enemy=True,
-                    defer_to_action_end=True,
-                    drawn_card_kinds=(CardKind.STATUS, CardKind.CURSE)),
+                    drawn_card_kinds=(CardKind.CURSE,),
+                    drawn_card_tags=(CardTag.BOARD_GAME_STATUS,)),
 ))
 
 
