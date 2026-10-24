@@ -1,4 +1,4 @@
-"""Slime Boss; source: monsters/bgexordium/BGSlimeBoss.java.
+"""Slime Boss; source: monsters/bgexordium/BGSlimeBoss.java and bestiary.
 
 Its lethal hit queues a split into one hard Large Acid Slime, one Medium Acid
 Slime, and one Medium Spike Slime. Variant pools are defined in BGExordium.java.
@@ -21,7 +21,10 @@ def make_slime_boss(ascension: int = 0) -> EnemyDefinition:
         for pattern in ("4SW", "SW4", "W4S", "W4S"))
     split = ScriptedEnemyMove("split", (
         Effect(EffectType.SUMMON_ENEMY, 1, Target.SELF,
-               enemy_options=large_options, summon_pool="large_acid_slime"),
+               enemy_options=large_options, summon_pool="large_acid_slime",
+               on_summon_effects=(
+                   Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
+               ) if late else ()),
         Effect(EffectType.SUMMON_ENEMY, 1, Target.SELF,
                enemy_options=ACID_MEDIUM_VARIANTS,
                summon_pool="acid_slime_medium"),
@@ -35,14 +38,15 @@ def make_slime_boss(ascension: int = 0) -> EnemyDefinition:
         attack=0, scripted_moves=(
             ScriptedEnemyMove("sticky", (
                 Effect(EffectType.ADD_TO_DISCARD, 4 if late else 3,
-                       Target.PLAYER, card=SLIMED),
+                       Target.ALL_PLAYERS, card=SLIMED),
             )),
             ScriptedEnemyMove("tackle", (
-                Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),
-                Effect(EffectType.ADD_TO_DISCARD, 2, Target.PLAYER, card=SLIMED),
+                Effect(EffectType.DEAL_DAMAGE, 3, Target.ALL_PLAYERS),
+                Effect(EffectType.ADD_TO_DISCARD, 2, Target.ALL_PLAYERS,
+                       card=SLIMED),
             )),
             ScriptedEnemyMove("slam", (
-                Effect(EffectType.DEAL_DAMAGE, 6, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, 6, Target.ALL_PLAYERS),
             )),
         ), scripted_loop_start=0, on_lethal_move=split,
     )

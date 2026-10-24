@@ -24,6 +24,10 @@ def test_slime_boss_source_hp_move_order_and_status_amounts():
     ]
     assert SLIME_BOSS_VARIANTS[0].scripted_moves[0].effects[0].amount == 3
     assert SLIME_BOSS_VARIANTS[1].scripted_moves[0].effects[0].amount == 4
+    for variant in SLIME_BOSS_VARIANTS:
+        assert all(effect.target == Target.ALL_PLAYERS
+                   for move in variant.scripted_moves
+                   for effect in move.effects)
     assert SLIME_BOSS_VARIANTS[0].on_lethal_move.effects[-1].type == EffectType.DEFEAT_SELF
     with pytest.raises(ValueError, match="ascension"):
         make_slime_boss(21)
@@ -73,5 +77,21 @@ def test_slime_boss_model_input_includes_split_children_and_statuses():
     assert sum(token.effect_type == EffectType.SUMMON_ENEMY for token in tokens) == 3
     assert any(token.effect_type == EffectType.ADD_TO_DISCARD
                and token.amount == math.log1p(3)
-               and token.target == Target.PLAYER for token in tokens)
+               and token.target == Target.ALL_PLAYERS for token in tokens)
+    late_tokens = mechanic_tokens(SLIME_BOSS_VARIANTS[1])
+    assert any(token.kind == 297 and token.target == Target.ENEMY
+               for token in late_tokens)
+    assert any(token.effect_type == EffectType.GAIN_STRENGTH
+               and token.target == Target.ENEMY
+               and token.amount == math.log1p(1) for token in late_tokens)
     assert SemanticEntityEncoder()(SLIME_BOSS_VARIANTS[0]).shape == (64,)
+
+
+def test_ascension_ten_split_adds_strength_to_large_slime_only():
+    state = new_game(seed=5, deck=(), cards={LETHAL.key: LETHAL},
+                     enemy=SLIME_BOSS_VARIANTS[1], player_hp=30)
+    state.hand = [LETHAL.key]
+    pending = step(state, PlayCard(0))
+    split = step(pending, EndTurn())
+    assert [member.strength for member in split.enemy_members[1:]] == [2, 0, 0]
+    assert split.enemy_members[1].definition.key.startswith("BGAcidSlime_L_hard_")
