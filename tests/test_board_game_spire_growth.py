@@ -30,6 +30,12 @@ def test_spire_growth_encoder_preserves_opening_die_faces_and_hit_order():
     assert any(token.kind == 35 for token in tokens)
     assert sum(token.kind == 14 for token in tokens) == 6
     hits = [token.amount for token in tokens
-            if token.effect_type == EffectType.DEAL_DAMAGE
-            and token.target == Target.PLAYER]
+            if token.effect_type == EffectType.DEAL_DAMAGE]
     assert len(hits) == 4 and hits[0] < hits[1] and hits[2] > hits[3]
+    assert [[effect.target for effect in move.effects]
+            for move in SPIRE_GROWTH.moves] == [
+                [Target.PLAYER, Target.ALL_PLAYERS],
+                [Target.PLAYER, Target.ALL_PLAYERS],
+            ]
+    assert sum(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS for token in tokens) == 2
