@@ -305,6 +305,7 @@ class GameState:
     pending_start_turn_draw: bool = False
     pending_effect_sequence_continuation: EffectSequenceContinuation | None = None
     pending_draw_result_continuation: DrawResultContinuation | None = None
+    pending_draw_discard_after_draw: bool = False
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -580,4 +581,5 @@ class GameState:
             self.pending_start_turn_draw,
             self.pending_effect_sequence_continuation,
             self.pending_draw_result_continuation,
+            self.pending_draw_discard_after_draw,
         )

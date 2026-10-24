@@ -2,7 +2,7 @@
 
 from spire_rl.game import (CardDefinition, CardKind, ChooseAutoplayOrder,
                            ChooseEnemyTarget, Effect, EffectType,
-                           EndTurn, EnemyDefinition, PlayCard, PotionDefinition,
+                           DiscardCard, EndTurn, EnemyDefinition, PlayCard, PotionDefinition,
                            PowerDefinition, RelicDefinition, Target, Trigger,
                            TriggeredEffect, UsePotion, UseRelic, legal_actions,
                            new_game, step)
@@ -150,3 +150,19 @@ def test_conditional_skill_block_waits_for_shuffle_choice_and_draw():
     assert (pending.hand, pending.block) == ([], 0)
     chosen = step(pending, ChooseEnemyTarget(1))
     assert (chosen.hand, chosen.block) == ([skill.key], 3)
+
+
+def test_draw_then_discard_waits_for_shuffle_choice_before_discard_choice():
+    held = CardDefinition("held", 0, ())
+    state = new_game(deck=(), cards={held.key: held, DRAWN.key: DRAWN},
+                     enemies=ENEMIES, enemy_rows=(0, 1))
+    state.hand = [held.key]
+    state.discard_pile = [DRAWN.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=POWER))
+    _resolve(state, Effect(EffectType.DRAW_THEN_DISCARD_CHOICE, 1, Target.SELF))
+    assert (state.hand, state.pending_discard_count) == ([held.key], 0)
+    assert legal_actions(state) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    chosen = step(state, ChooseEnemyTarget(1))
+    assert (chosen.hand, chosen.block, chosen.pending_discard_count) == (
+        [held.key, DRAWN.key], 2, 1)
+    assert legal_actions(chosen) == (DiscardCard(0), DiscardCard(1))

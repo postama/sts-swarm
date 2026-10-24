@@ -64,6 +64,9 @@ def _advance_draw_discard_choices(state: GameState) -> None:
     while not state.pending_discard_count and state.pending_draw_discard_choices:
         state.pending_draw_discard_choices -= 1
         _draw(state, 1)
+        if state.pending_draw_count or state.pending_enemy_target_effects:
+            state.pending_draw_discard_after_draw = True
+            return
         if state.hand:
             state.pending_discard_count = 1
 
@@ -3393,6 +3396,15 @@ def step(state: GameState, action: Action) -> GameState:
             continuation = result.pending_draw_result_continuation
             result.pending_draw_result_continuation = None
             _finish_draw_result(result, continuation)
+        if (not result.pending_enemy_target_effects
+                and not result.pending_draw_count
+                and result.pending_draw_discard_after_draw
+                and not result.terminal):
+            result.pending_draw_discard_after_draw = False
+            if result.hand:
+                result.pending_discard_count = 1
+            else:
+                _advance_draw_discard_choices(result)
         if (result.pending_start_turn_draw and not result.pending_draw_count
                 and not result.pending_enemy_target_effects
                 and not result.terminal):
