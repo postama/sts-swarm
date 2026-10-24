@@ -36,3 +36,16 @@ def test_player_count_scaling_requires_enemy_block_or_healing():
         Effect(EffectType.GAIN_BLOCK, 0, Target.SELF,
                scaling_resource=Resource.PLAYERS_IN_COMBAT,
                bonus_per_resource_unit=5)
+
+
+def test_first_defeat_can_recover_with_resource_scaled_healing():
+    heal = Effect(EffectType.HEAL, 0, Target.ENEMY,
+                  scaling_resource=Resource.PLAYERS_IN_COMBAT,
+                  bonus_per_resource_unit=4)
+    enemy = EnemyDefinition("reviving_enemy", 10, 0,
+                            scripted_moves=(ScriptedEnemyMove("wait", ()),),
+                            on_first_defeat_effects=(heal,),
+                            on_first_defeat_next_move_index=0)
+    state = new_game(deck=(), enemy=enemy)
+    _resolve(state, Effect(EffectType.DEAL_DAMAGE, 10, Target.ENEMY))
+    assert (state.enemy_hp, state.enemy_first_defeat_used) == (4, True)

@@ -1883,7 +1883,8 @@ class EnemyDefinition:
         if self.on_first_defeat_effects and (
                 self.on_first_defeat_effects[0].type != EffectType.HEAL
                 or self.on_first_defeat_effects[0].target != Target.ENEMY
-                or self.on_first_defeat_effects[0].amount <= 0):
+                or (self.on_first_defeat_effects[0].amount <= 0
+                    and self.on_first_defeat_effects[0].scaling_resource is None)):
             raise ValueError("first-defeat effects must begin with enemy healing")
         if (self.on_first_defeat_next_move_index is not None and
                 (not self.on_first_defeat_effects or
