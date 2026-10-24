@@ -61,6 +61,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgexordium/BGSentry.java",
         "monsters/bgexordium/BGSlimeBoss.java",
         "powers/BGCuriosityPower.java",
+        "powers/BGBeatOfDeathPower.java",
         "powers/BGSporeCloudPower.java"}
     assert "same-row" in coverage["known_gameplay_gaps"][
         "powers/BGSporeCloudPower.java"]

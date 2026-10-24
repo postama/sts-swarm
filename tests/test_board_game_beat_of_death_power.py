@@ -45,5 +45,6 @@ def test_beat_is_registered_and_encodes_enemy_turn_thorns():
     tokens = mechanic_tokens(BEAT_OF_DEATH)
     assert any(token.trigger == Trigger.ENEMY_TURN for token in tokens)
     assert any(token.effect_type == EffectType.DEAL_DAMAGE
-               and token.damage_kind == DamageKind.THORNS for token in tokens)
+               and token.damage_kind == DamageKind.THORNS
+               and token.target == Target.ALL_PLAYERS for token in tokens)
     assert SemanticEntityEncoder()(BEAT_OF_DEATH).shape == (64,)
