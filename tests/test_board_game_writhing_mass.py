@@ -4,7 +4,7 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType, EndTurn,
-                           PlayCard, Target, Trigger, new_game, step)
+                           EnemyDefinition, PlayCard, Target, Trigger, new_game, step)
 from spire_rl.game.content.board_game.enemies import ENEMIES, WRITHING_MASS
 from spire_rl.game.content.board_game.powers import REACTIVE
 
@@ -48,6 +48,14 @@ def test_writhing_mass_reacts_to_surviving_normal_hit():
     assert after.rng.state == expected.rng.state
 
 
+def test_writhing_mass_die_one_acts_after_an_ally_attack():
+    ally = EnemyDefinition("mass_ally", 5, 2)
+    state = new_game(deck=(), enemies=(WRITHING_MASS, ally))
+    state.enemy_move_index = 0
+    after = step(state, EndTurn())
+    assert (after.player_hp, after.player_vulnerable) == (28, 1)
+
+
 def test_writhing_mass_semantics_include_moves_and_reaction():
     assert ENEMIES[WRITHING_MASS.key] is WRITHING_MASS
     tokens = mechanic_tokens(WRITHING_MASS)
@@ -55,4 +63,12 @@ def test_writhing_mass_semantics_include_moves_and_reaction():
     assert any(token.trigger == Trigger.ENEMY_NONLETHAL_NORMAL_HP_LOST
                for token in tokens)
     assert any(token.effect_type == EffectType.REROLL_ENEMY_DIE for token in tokens)
+    assert WRITHING_MASS.moves[0].acts_last
+    assert WRITHING_MASS.moves[0].effects[0].target == Target.ALL_PLAYERS
+    assert WRITHING_MASS.moves[1].effects[0].target == Target.ALL_PLAYERS
+    assert any(token.kind == 296 for token in tokens)
+    assert any(token.effect_type == EffectType.APPLY_VULNERABLE
+               and token.target == Target.ALL_PLAYERS for token in tokens)
+    assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
+               and token.target == Target.ALL_PLAYERS for token in tokens)
     assert SemanticEntityEncoder()(WRITHING_MASS).shape == (64,)
