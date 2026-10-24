@@ -1,5 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, Target, Trigger, new_game, step
+from spire_rl.game import (ChooseEnemyTarget, EffectType, EndTurn, Target,
+                           Trigger, new_game, step)
 from spire_rl.game.content.board_game.powers import OMEGA, POWERS
 from spire_rl.game.definitions import DamageKind
 
@@ -11,10 +12,10 @@ def test_omega_power_deals_stack_scaled_thorns_damage_before_end_turn_cards():
     state.enemy_block = 2
     state.player_strength = 3
     state.enemy_vulnerable = 1
-    finished = step(state, EndTurn())
+    finished = step(step(state, EndTurn()), ChooseEnemyTarget(0))
     assert (finished.enemy_block, finished.enemy_hp) == (0, 17)
     assert finished.power_stacks[OMEGA.key] == 5
-    again = step(finished, EndTurn())
+    again = step(step(finished, EndTurn()), ChooseEnemyTarget(0))
     assert again.enemy_hp == 12
 
 
@@ -23,6 +24,7 @@ def test_omega_power_encodes_timing_target_damage_kind_and_stack_scaling():
     tokens = mechanic_tokens(OMEGA)
     assert any(token.trigger == Trigger.END_TURN_BEFORE_CARDS for token in tokens)
     assert any(token.effect_type == EffectType.DEAL_DAMAGE
-               and token.target == Target.ALL_ENEMIES
+               and token.target == Target.CHOSEN_ENEMY_ROW
                and token.damage_kind == DamageKind.THORNS for token in tokens)
+    assert any(token.kind == 300 for token in tokens)
     assert any(token.kind == 25 for token in tokens)
