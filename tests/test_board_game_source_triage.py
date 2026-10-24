@@ -50,6 +50,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgexordium/BGAcidSlime_L.java",
         "monsters/bgcity/BGBookOfStabbing.java",
         "monsters/bgcity/BGBronzeAutomaton.java",
+        "monsters/bgcity/BGChamp.java",
         "monsters/bgcity/BGChosen.java",
         "monsters/bgcity/BGGremlinLeader.java",
         "monsters/bgcity/BGShelledParasite.java",

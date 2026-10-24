@@ -27,7 +27,10 @@ def test_champ_source_values_and_phase_moves(
     assert enemy.scripted_moves[2].effects[0].amount == stance_damage
     assert enemy.scripted_moves[2].effects[1].amount == 3
     assert enemy.scripted_moves[5].effects[0].amount == gloat_strength
-    assert enemy.on_first_defeat_effects[0].amount == hp
+    assert enemy.on_first_defeat_effects[0].amount == 40
+    assert all(effect.target == Target.ALL_PLAYERS
+               for move in enemy.scripted_moves for effect in move.effects
+               if effect.type in (EffectType.DEAL_DAMAGE, EffectType.APPLY_WEAK))
     assert enemy.on_first_defeat_next_move_index == 3
 
 
@@ -80,14 +83,21 @@ def test_champ_phase_transition_and_damage_are_model_inputs():
     assert any(token.kind == 175 and token.amount == math.log1p(4)
                for token in tokens)
     assert any(token.effect_type == EffectType.HEAL
-               and token.amount == math.log1p(45) for token in tokens)
+               and token.amount == math.log1p(40) for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_BLOCK
                and token.target == Target.ENEMY for token in tokens)
     assert sum(token.effect_type == EffectType.DEAL_DAMAGE
-               and token.target == Target.PLAYER for token in tokens) >= 4
+               and token.target == Target.ALL_PLAYERS for token in tokens) >= 4
     assert SemanticEntityEncoder()(CHAMP_VARIANTS[1]).shape == (64,)
 
 
 def test_champ_rejects_invalid_ascension():
     with pytest.raises(ValueError, match="ascension"):
         make_champ(21)
+
+
+def test_high_ascension_champ_rebirth_heals_printed_amount_below_max_hp():
+    state = new_game(deck=(), enemy=CHAMP_VARIANTS[1], player_hp=100)
+    _resolve(state, Effect(EffectType.DEAL_DAMAGE, 45, Target.ENEMY))
+    assert (state.enemy_hp, state.enemy_max_hp) == (40, 45)
+    assert (state.enemy_move_index, state.enemy_attack) == (3, 0)

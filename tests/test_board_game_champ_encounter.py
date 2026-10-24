@@ -19,9 +19,9 @@ def test_champ_encounter_two_defeats_and_gold(ascension, key, hp):
     combat = begin_combat(run, encounter)
     assert (combat.enemy_definition.key, combat.enemy_hp) == (key, hp)
     _resolve(combat, Effect(EffectType.DEAL_DAMAGE, hp, Target.ENEMY))
-    assert (combat.enemy_hp, combat.enemy_first_defeat_used) == (hp, True)
+    assert (combat.enemy_hp, combat.enemy_first_defeat_used) == (40, True)
     assert combat.enemy_move_index == 3
     assert combat.winner is None
-    _resolve(combat, Effect(EffectType.DEAL_DAMAGE, hp, Target.ENEMY))
+    _resolve(combat, Effect(EffectType.DEAL_DAMAGE, 40, Target.ENEMY))
     assert combat.winner == "player"
     assert finish_combat(run, combat).pending_gold_rewards == (3,)
