@@ -1,6 +1,7 @@
 """Medium Spike Slime variants; source: monsters/bgexordium/BGSpikeSlime_M.java.
 
 BGExordium.getSummonSpikeSlime supplies 2DV, V2D, DV2, or VD2.
+The bestiary marks V as acting last.
 """
 
 from ....definitions import Effect, EffectType, EnemyDefinition, EnemyMove, Target
@@ -26,7 +27,8 @@ def make_spike_slime_medium(pattern: str, *, hp: int = 5,
         )),
     }
     moves = tuple(EnemyMove(choices[code][0], (2 * index + 1, 2 * index + 2),
-                            choices[code][1]) for index, code in enumerate(pattern))
+                            choices[code][1], acts_last=(code == "V"))
+                  for index, code in enumerate(pattern))
     prebattle = ((Effect(EffectType.APPLY_POISON, poison, Target.ENEMY),)
                  if poison else ())
     suffix = f"_hp{hp}_poison{poison}" if (hp, poison) != (5, 0) else ""
