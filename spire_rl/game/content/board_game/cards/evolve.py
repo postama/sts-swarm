@@ -4,7 +4,7 @@ The mod applies the video game's EvolvePower. Its draw trigger is represented
 here because this source has no separate mod power class.
 """
 
-from ....definitions import (CardDefinition, CardKind, Effect, EffectType,
+from ....definitions import (CardDefinition, CardKind, CardTag, Effect, EffectType,
                              PowerDefinition, Target, Trigger, TriggeredEffect)
 
 
@@ -13,7 +13,7 @@ POWER = PowerDefinition("Evolve", (), (
                     (Effect(EffectType.DRAW_CARDS, 1, Target.SELF),),
                     scale_with_power_stacks=True,
                     defer_to_action_end=True,
-                    drawn_card_kinds=(CardKind.STATUS,)),
+                    drawn_card_tags=(CardTag.BOARD_GAME_STATUS,)),
 ))
 
 EFFECTS = (Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=POWER),)

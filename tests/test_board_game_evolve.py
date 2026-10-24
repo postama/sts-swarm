@@ -3,12 +3,12 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardKind, EffectType, PlayCard, PotionDefinition,
+from spire_rl.game import (CardDefinition, CardKind, EffectType, PlayCard, PotionDefinition,
                            Target, Trigger, UsePotion, new_game, step)
 from spire_rl.game.content.board_game.cards import (BURN, CARDS, DAZED,
                                                     EVOLVE, SLIMED, VOID_CARD)
 from spire_rl.game.content.board_game.cards.evolve import POWER
-from spire_rl.game.definitions import Effect
+from spire_rl.game.definitions import CardTag, Effect
 
 
 DRAW = PotionDefinition("draw-one", (Effect(EffectType.DRAW_CARDS, 1, Target.SELF),))
@@ -44,12 +44,24 @@ def test_evolve_stacks_and_excludes_curses():
     assert after.hand == [DAZED.key, "BGDefend_R", "BGStrike_R"]
 
 
+def test_evolve_excludes_unmarked_status_cards():
+    surrogate = CardDefinition("surrogate-status", 0, (), playable=False,
+                               card_kind=CardKind.STATUS)
+    cards = {**CARDS, surrogate.key: surrogate}
+    state = new_game(deck=(), cards=cards, potions=(DRAW,), enemy_attack=0)
+    state.hand = [EVOLVE.key]
+    state.draw_pile = ["BGStrike_R", surrogate.key]
+    after = step(step(state, PlayCard(0)), UsePotion(0))
+    assert after.hand == [surrogate.key]
+    assert after.draw_pile == ["BGStrike_R"]
+
+
 def test_evolve_encoder_shows_status_draw_condition_and_upgrade_cost():
     for card, cost in ((EVOLVE, 1), (EVOLVE.upgrade, 0)):
         tokens = mechanic_tokens(card)
         assert any(token.effect_type == EffectType.APPLY_POWER for token in tokens)
         assert any(token.trigger == Trigger.CARD_DRAW for token in tokens)
-        assert any(token.kind == 52 and token.card_kind == CardKind.STATUS
+        assert any(token.kind == 301 and token.card_tag == CardTag.BOARD_GAME_STATUS
                    for token in tokens)
         assert any(token.kind == 3 and token.amount == math.log1p(cost)
                    for token in tokens)
