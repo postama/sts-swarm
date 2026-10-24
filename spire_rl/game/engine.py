@@ -706,7 +706,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
                 replace(effect, amount=1), card_play_id=state.current_card_play_id))
         return
-    if effect.target == Target.CHOSEN_ENEMY:
+    if effect.target in (Target.CHOSEN_ENEMY, Target.CHOSEN_ENEMY_ROW):
         state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
             effect, attack=attack, card=card, card_effect=card_effect,
             was_retained_last_turn=was_retained_last_turn,
@@ -2336,9 +2336,13 @@ def _potion_enemy_choices(state: GameState, potion: PotionDefinition) -> tuple[i
         return living
     if not any(effect.target == Target.ENEMY_ROW for effect in potion.effects):
         return (0,)
+    return _living_row_representatives(state)
+
+
+def _living_row_representatives(state: GameState) -> tuple[int, ...]:
     rows: set[int] = set()
     representatives = []
-    for index in living:
+    for index in state.living_enemy_indices():
         row = (state.enemy_row if index == state.active_enemy_index
                else state.enemy_members[index].row)
         if row not in rows:
@@ -2351,8 +2355,11 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
     if state.pending_enemy_target_effects:
-        return tuple(ChooseEnemyTarget(index)
-                     for index in state.living_enemy_indices())
+        pending_target = state.pending_enemy_target_effects[0].effect.target
+        indices = (_living_row_representatives(state)
+                   if pending_target == Target.CHOSEN_ENEMY_ROW
+                   else state.living_enemy_indices())
+        return tuple(ChooseEnemyTarget(index) for index in indices)
     if state.pending_purchase_offer is not None:
         offer = state.pending_purchase_offer
         buy = ((BuyPurchaseOffer(),)
@@ -3287,7 +3294,10 @@ def step(state: GameState, action: Action) -> GameState:
             if (pending.attack and pending.effect.type == EffectType.DEAL_DAMAGE
                     and result.enemy_vulnerable > 0):
                 result.pending_attack_vulnerable_targets.add(action.enemy_index)
-            _resolve(result, replace(pending.effect, target=Target.ENEMY),
+            target = (Target.ENEMY_ROW
+                      if pending.effect.target == Target.CHOSEN_ENEMY_ROW
+                      else Target.ENEMY)
+            _resolve(result, replace(pending.effect, target=target),
                      attack=pending.attack, card=pending.card,
                      card_effect=pending.card_effect,
                      was_retained_last_turn=pending.was_retained_last_turn)

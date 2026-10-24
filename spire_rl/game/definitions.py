@@ -228,6 +228,7 @@ class Target(IntEnum):
     SUMMONER = 11
     OTHER_ATTACKING_ENEMIES = 12
     ALL_PLAYERS = 13
+    CHOSEN_ENEMY_ROW = 14
 
 
 class Stance(IntEnum):
@@ -659,6 +660,9 @@ class Effect:
         if (self.target == Target.ENEMY_ROW
                 and self.type != EffectType.DEAL_DAMAGE):
             raise ValueError("enemy-row target requires damage")
+        if (self.target == Target.CHOSEN_ENEMY_ROW
+                and self.type != EffectType.DEAL_DAMAGE):
+            raise ValueError("chosen enemy-row target requires damage")
         if (self.target == Target.OTHER_ENEMY
                 and self.type != EffectType.DEAL_DAMAGE):
             raise ValueError("other-enemy target requires damage")
