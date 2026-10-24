@@ -1,4 +1,6 @@
-"""Corrupt Heart's opening and repeating cycle; source: monsters/bgending/BGCorruptHeart.java."""
+"""Corrupt Heart's opening and repeating cycle; source:
+monsters/bgending/BGCorruptHeart.java and Bestiary-Monsters.json.
+"""
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
                              ScriptedEnemyMove, Target)
@@ -24,18 +26,18 @@ def make_corrupt_heart(ascension: int = 0) -> EnemyDefinition:
         ),
         scripted_moves=(
             ScriptedEnemyMove("debilitate", (
-                Effect(EffectType.APPLY_WEAK, 1, Target.PLAYER),
-                Effect(EffectType.APPLY_VULNERABLE, 1, Target.PLAYER),
-                Effect(EffectType.ADD_TO_DRAW_TOP, 5, Target.PLAYER, card=status),
+                Effect(EffectType.APPLY_WEAK, 1, Target.ALL_PLAYERS),
+                Effect(EffectType.APPLY_VULNERABLE, 1, Target.ALL_PLAYERS),
+                Effect(EffectType.ADD_TO_DRAW_TOP, 5, Target.ALL_PLAYERS,
+                       card=status),
                 Effect(EffectType.SHUFFLE_DRAW_PILE, 0, Target.SELF),
             )),
             ScriptedEnemyMove("echo_attack", (
-                Effect(EffectType.DEAL_DAMAGE, 5, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, 5, Target.ALL_PLAYERS),
             )),
             ScriptedEnemyMove("blood_shots", (
-                Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),
-                Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),
-                Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),
+                Effect(EffectType.DEAL_DAMAGE, 2, Target.ALL_PLAYERS),
+                Effect(EffectType.DEAL_DAMAGE, 2, Target.ALL_PLAYERS),
             )),
             ScriptedEnemyMove("buff", (
                 Effect(EffectType.GAIN_STRENGTH, 2, Target.ENEMY),

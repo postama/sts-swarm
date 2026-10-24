@@ -56,7 +56,12 @@ def test_heart_variants_encode_cycle_statuses_and_powers():
         assert sum(token.kind == 22 for token in tokens) == 4
         assert any(token.kind == 34 for token in tokens)
         assert any(token.effect_type == EffectType.APPLY_WEAK
-                   and token.target == Target.PLAYER for token in tokens)
+                   and token.target == Target.ALL_PLAYERS for token in tokens)
+        assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
+                   and token.target == Target.ALL_PLAYERS for token in tokens)
+        assert [effect.target for effect in enemy.scripted_moves[2].effects] == [
+            Target.ALL_PLAYERS, Target.ALL_PLAYERS,
+        ]
         assert any(token.effect_type == EffectType.REMOVE_POWER
                    and token.target == Target.ENEMY for token in tokens)
         assert SemanticEntityEncoder()(enemy).shape == (64,)
@@ -65,3 +70,14 @@ def test_heart_variants_encode_cycle_statuses_and_powers():
 def test_heart_rejects_invalid_ascension():
     with pytest.raises(ValueError, match="ascension"):
         make_corrupt_heart(21)
+
+
+def test_heart_printed_blood_shots_are_two_separate_hits():
+    state = new_game(deck=(), enemy=CORRUPT_HEART_VARIANTS[0], player_hp=30)
+    state.enemy_move_index = 2
+    state.enemy_forced_move_index = 2
+    state.block = 2
+    state.enemy_strength = 1
+    result = step(state, EndTurn())
+    # Beat of Death consumes one Block; each 3-damage hit resolves separately.
+    assert (result.player_hp, result.block) == (25, 0)
