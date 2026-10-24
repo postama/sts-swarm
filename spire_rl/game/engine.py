@@ -3126,6 +3126,13 @@ def _finish_end_turn(state: GameState, chosen_retain_indices: tuple[int, ...] = 
     state.forced_retain_hand_indices.clear()
     for key in exhausted:
         _exhaust_card(state, key)
+    if state.pending_enemy_target_effects:
+        state.pending_end_turn_enemy_phase_after_enemy_choice = True
+        return
+    _finish_end_turn_enemy_phase(state)
+
+
+def _finish_end_turn_enemy_phase(state: GameState) -> None:
     if not state.terminal:
         for enemy_index in state.living_enemy_indices():
             with _target_enemy(state, enemy_index):
@@ -3170,6 +3177,13 @@ def _finish_end_turn_hand_effects(state: GameState, hand_indices: tuple[int, ...
         _resolve(state, Effect(EffectType.DEAL_DAMAGE,
                                STANCE_RULES[state.stance].end_turn_self_damage,
                                Target.PLAYER, damage_kind=DamageKind.THORNS))
+    if state.pending_enemy_target_effects:
+        state.pending_finish_end_turn_after_enemy_choice = True
+        return
+    _finish_end_turn_after_effects(state)
+
+
+def _finish_end_turn_after_effects(state: GameState) -> None:
     if (not state.terminal and (state.temporary_retain_all or
                                state.chosen_retain_capacity +
                                state.temporary_chosen_retain_capacity)
@@ -3335,6 +3349,16 @@ def step(state: GameState, action: Action) -> GameState:
                 cards_first = result.pending_end_turn_cards_before_metallicize
                 result.pending_end_turn_cards_before_metallicize = False
                 _resolve_end_turn_events(result, choices, cards_first)
+        if (not result.pending_enemy_target_effects
+                and result.pending_finish_end_turn_after_enemy_choice
+                and not result.terminal):
+            result.pending_finish_end_turn_after_enemy_choice = False
+            _finish_end_turn_after_effects(result)
+        if (not result.pending_enemy_target_effects
+                and result.pending_end_turn_enemy_phase_after_enemy_choice
+                and not result.terminal):
+            result.pending_end_turn_enemy_phase_after_enemy_choice = False
+            _finish_end_turn_enemy_phase(result)
         if (not result.pending_enemy_target_effects
                 and result.pending_turn_start_after_enemy_choice
                 and not result.terminal):

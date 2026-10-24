@@ -252,6 +252,8 @@ class GameState:
     pending_attack_weak_consumed: bool = False
     pending_turn_start_after_enemy_choice: bool = False
     pending_end_turn_after_enemy_choice: bool = False
+    pending_finish_end_turn_after_enemy_choice: bool = False
+    pending_end_turn_enemy_phase_after_enemy_choice: bool = False
     pending_die_lock_after_enemy_choice: bool = False
     enemy_death_triggered: bool = False
     enemy_row: int = 0
@@ -518,6 +520,8 @@ class GameState:
             self.pending_attack_weak_consumed,
             self.pending_turn_start_after_enemy_choice,
             self.pending_end_turn_after_enemy_choice,
+            self.pending_finish_end_turn_after_enemy_choice,
+            self.pending_end_turn_enemy_phase_after_enemy_choice,
             self.pending_die_lock_after_enemy_choice,
             self.enemy_death_triggered,
             self.enemy_row,
