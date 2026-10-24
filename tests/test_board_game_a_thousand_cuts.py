@@ -25,6 +25,7 @@ def test_a_thousand_cuts_damages_on_later_reshuffle(card, damage):
     assert powered.active_powers == [card.key]
     pending = step(powered, UsePotion(0))
     assert legal_actions(pending) == (ChooseEnemyTarget(0),)
+    assert pending.hand == []
     after_draw = step(pending, ChooseEnemyTarget(0))
     assert (after_draw.enemy_hp, after_draw.hand) == (20 - damage, ["BGStrike_G"])
 
@@ -39,6 +40,7 @@ def test_a_thousand_cuts_damages_only_the_selected_row():
     powered = step(state, PlayCard(0))
     pending = step(powered, UsePotion(0))
     assert legal_actions(pending) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    assert pending.hand == []
     chosen = step(pending, ChooseEnemyTarget(1))
     assert [member.hp for member in chosen.enemy_members] == [20, 15, 15]
 

@@ -20,6 +20,7 @@ def test_a_thousand_cuts_damages_on_reshuffle_using_power_stacks():
                            power=A_THOUSAND_CUTS))
     pending = step(state, UsePotion(0))
     assert legal_actions(pending) == (ChooseEnemyTarget(0),)
+    assert pending.hand == []
     after = step(pending, ChooseEnemyTarget(0))
     assert (after.enemy_hp, after.enemy_block, after.hand) == (12, 0, [CARD.key])
     assert after.power_stacks[A_THOUSAND_CUTS.key] == 5
