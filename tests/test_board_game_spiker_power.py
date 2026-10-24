@@ -27,13 +27,21 @@ def _state(stacks=1):
     return state
 
 
-def test_spiker_thorns_reflects_once_per_damaging_card_and_caps_at_five():
+def test_spiker_thorns_reflects_once_per_attack_and_caps_at_five():
     state = _state(8)
     assert state.enemy_power_stacks[SPIKER.key] == 5
     state.block = 2
     played = step(state, PlayCard(0))
     assert (played.enemy_hp, played.block, played.player_hp) == (8, 0, 7)
-    assert step(played, PlayCard(0)).player_hp == 2
+    after_skill = step(played, PlayCard(0))
+    assert (after_skill.enemy_hp, after_skill.player_hp) == (7, 7)
+
+
+def test_spiker_thorns_reflects_even_when_attack_is_blocked():
+    state = _state(2)
+    state.enemy_block = 3
+    played = step(state, PlayCard(0))
+    assert (played.enemy_hp, played.enemy_block, played.player_hp) == (10, 1, 8)
 
 
 def test_spiker_delayed_reflection_skips_fight_ending_hit():
@@ -52,4 +60,6 @@ def test_spiker_power_encodes_thorns_timing_and_limit():
     assert any(token.kind == 107 for token in tokens)
     assert any(token.kind == 29 for token in tokens)
     assert any(token.trigger == Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED
+               for token in tokens)
+    assert any(token.kind == 299 and token.trigger == Trigger.ATTACK_CARD_PLAYED
                for token in tokens)
