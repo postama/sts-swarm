@@ -8,7 +8,7 @@ from spire_rl.game import (CardDefinition, CardKind, ChooseEnemyTarget, Effect,
                            PotionDefinition, Target, Trigger, UsePotion,
                            legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import (CARDS, DAZED,
-                                                    FIRE_BREATHING, WRITHE)
+                                                    EVOLVE, FIRE_BREATHING, WRITHE)
 from spire_rl.game.content.board_game.cards.fire_breathing import POWER
 from spire_rl.game.definitions import CardTag, DamageKind
 
@@ -114,6 +114,19 @@ def test_fire_breathing_chooses_row_before_next_card_is_drawn():
     assert pending.hand == [DAZED.key]
     assert pending.draw_pile == ["BGStrike_R"]
     assert legal_actions(pending) == (ChooseEnemyTarget(0),)
+    chosen = step(pending, ChooseEnemyTarget(0))
+    assert chosen.hand == [DAZED.key, "BGStrike_R"]
+    assert chosen.enemy_hp == state.enemy_hp - 2
+
+
+def test_fire_breathing_row_choice_precedes_evolve_bonus_draw():
+    state = new_game(deck=(), cards=CARDS, potions=(DRAW,), enemy_attack=0)
+    state.hand = [FIRE_BREATHING.key, EVOLVE.key]
+    state.draw_pile = ["BGStrike_R", DAZED.key]
+    powered = step(step(state, PlayCard(0)), PlayCard(0))
+    pending = step(powered, UsePotion(0))
+    assert pending.hand == [DAZED.key]
+    assert pending.draw_pile == ["BGStrike_R"]
     chosen = step(pending, ChooseEnemyTarget(0))
     assert chosen.hand == [DAZED.key, "BGStrike_R"]
     assert chosen.enemy_hp == state.enemy_hp - 2

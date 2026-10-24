@@ -2001,13 +2001,11 @@ def _trigger(state: GameState, trigger: Trigger, *,
 
 
 def _flush_deferred_effects(state: GameState) -> None:
-    while state.deferred_effects:
-        pending = state.deferred_effects
-        state.deferred_effects = []
-        for effect, requires_living_enemy, _, enemy_index in pending:
-            if (not requires_living_enemy
-                    or enemy_index in state.living_enemy_indices()):
-                _resolve(state, effect)
+    while state.deferred_effects and not state.pending_enemy_target_effects:
+        effect, requires_living_enemy, _, enemy_index = state.deferred_effects.pop(0)
+        if (not requires_living_enemy
+                or enemy_index in state.living_enemy_indices()):
+            _resolve(state, effect)
 
 
 def _exhaust_card(state: GameState, key: str) -> None:
