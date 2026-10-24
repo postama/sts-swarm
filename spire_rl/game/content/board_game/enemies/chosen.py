@@ -1,6 +1,8 @@
 """Chosen HP variants; source: monsters/bgcity/BGChosen.java.
 
 BoardGame.java uses 14 HP with Cultist and 16 HP with Byrd.
+The bestiary marks the opening damage and Dazed as area effects; later moves
+target one player. The pinned mod applies the opener only to its local player.
 """
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
@@ -14,8 +16,8 @@ def make_chosen(hp: int = 14) -> EnemyDefinition:
     key = "BGChosen" if hp == 14 else "BGChosen_hp16"
     return EnemyDefinition(key, hp=hp, attack=0, scripted_moves=(
         ScriptedEnemyMove("opening_hex", (
-            Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),
-            Effect(EffectType.ADD_TO_DRAW_TOP, 1, Target.PLAYER, card=DAZED),
+            Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_PLAYERS),
+            Effect(EffectType.ADD_TO_DRAW_TOP, 1, Target.ALL_PLAYERS, card=DAZED),
         )),
         ScriptedEnemyMove("hex_strike", (
             Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),

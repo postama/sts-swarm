@@ -26,7 +26,12 @@ def test_chosen_encoder_preserves_damage_dazed_strength_and_loop():
     tokens = mechanic_tokens(CHOSEN)
     assert any(t.kind == 34 for t in tokens)
     assert sum(t.effect_type == EffectType.DEAL_DAMAGE
-               and t.target == Target.PLAYER for t in tokens) == 3
+               and t.target == Target.PLAYER for t in tokens) == 2
+    assert sum(t.effect_type == EffectType.DEAL_DAMAGE
+               and t.target == Target.ALL_PLAYERS for t in tokens) == 1
     assert sum(t.effect_type == EffectType.ADD_TO_DRAW_TOP for t in tokens) == 2
+    assert CHOSEN.scripted_moves[0].effects[0].target == Target.ALL_PLAYERS
+    assert CHOSEN.scripted_moves[0].effects[1].target == Target.ALL_PLAYERS
+    assert CHOSEN.scripted_moves[1].effects[1].target == Target.PLAYER
     assert any(t.effect_type == EffectType.GAIN_STRENGTH
                and t.target == Target.ENEMY for t in tokens)

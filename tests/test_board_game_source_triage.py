@@ -37,6 +37,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
     assert set(coverage["known_gameplay_gaps"]) == {
         "cards/BGCurse/BGShame.java",
         "monsters/bgcity/BGBookOfStabbing.java",
+        "monsters/bgcity/BGChosen.java",
         "monsters/bgbeyond/BGExploder.java",
         "monsters/bgcity/BGSnakePlant.java",
         "monsters/bgexordium/BGFungiBeast.java",
