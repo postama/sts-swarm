@@ -1130,9 +1130,11 @@ class Effect:
             raise ValueError("power is required only for power apply/removal effects")
         if power_effect and self.target not in (Target.SELF, Target.ENEMY,
                                                 Target.PLAYER) and not (
-                self.type == EffectType.APPLY_POWER
-                and self.target == Target.OTHER_ATTACKING_ENEMIES):
-            raise ValueError("power apply/removal must target self, player, or enemy")
+                (self.type in (EffectType.APPLY_POWER, EffectType.REMOVE_POWER)
+                 and self.target == Target.ALL_PLAYERS)
+                or (self.type == EffectType.APPLY_POWER
+                    and self.target == Target.OTHER_ATTACKING_ENEMIES)):
+            raise ValueError("power apply/removal has an unsupported target")
         if self.type == EffectType.APPLY_TIMED_POWER and self.target == Target.PLAYER:
             raise ValueError("timed power must target self")
         if (self.type == EffectType.APPLY_TIMED_POWER
