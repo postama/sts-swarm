@@ -1,4 +1,8 @@
-"""Deca's alternating moves; source: monsters/bgbeyond/BGDeca.java."""
+"""Deca's alternating moves; source: monsters/bgbeyond/BGDeca.java.
+
+The bestiary marks both the beam and status move as area effects; the pinned
+mod applies them only to its local player.
+"""
 
 from ....definitions import (Effect, EffectType, EnemyDefinition,
                              ScriptedEnemyMove, Target)
@@ -15,14 +19,14 @@ def make_deca(ascension: int = 0) -> EnemyDefinition:
     return EnemyDefinition(f"BGDeca{suffix}", hp=hp, attack=0,
                            scripted_moves=(
                                ScriptedEnemyMove("beam", (
-                                   Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),
-                                   Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),
+                                   Effect(EffectType.DEAL_DAMAGE, 3, Target.ALL_PLAYERS),
+                                   Effect(EffectType.DEAL_DAMAGE, 3, Target.ALL_PLAYERS),
                                )),
                                ScriptedEnemyMove("square_of_protection", (
                                    Effect(EffectType.ADD_TO_DRAW_TOP, 1,
-                                          Target.PLAYER, card=DAZED),
+                                          Target.ALL_PLAYERS, card=DAZED),
                                    Effect(EffectType.ADD_TO_DISCARD, slime_amount,
-                                          Target.PLAYER, card=SLIMED),
+                                          Target.ALL_PLAYERS, card=SLIMED),
                                )),
                            ), scripted_loop_start=0)
 

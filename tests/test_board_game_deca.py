@@ -50,9 +50,11 @@ def test_deca_and_donu_act_in_source_encounter_order():
 def test_deca_model_input_has_distinct_hit_and_status_quantities():
     tokens = mechanic_tokens(DECA_VARIANTS[1])
     assert sum(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS
                and token.amount == math.log1p(3) for token in tokens) == 2
     assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
-               and token.target == Target.PLAYER
+               and token.target == Target.ALL_PLAYERS
                and token.amount == math.log1p(1) for token in tokens)
     assert any(token.effect_type == EffectType.ADD_TO_DISCARD
+               and token.target == Target.ALL_PLAYERS
                and token.amount == math.log1p(2) for token in tokens)
