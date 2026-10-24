@@ -19,7 +19,7 @@ class PurchaseOffer:
 
 
 @dataclass(frozen=True, slots=True)
-class ScryContinuation:
+class CardEffectContinuation:
     card_key: str
     action: PlayCard | ReplayCard
     remaining_effects: tuple[Effect, ...]
@@ -29,6 +29,16 @@ class ScryContinuation:
     exhaust_due_to_power: bool
     skill_replay: bool
     card_play_id: int
+
+
+@dataclass(frozen=True, slots=True)
+class EffectSequenceContinuation:
+    remaining_effects: tuple[Effect, ...]
+    enemy_index: int
+    chosen_hand_indices: tuple[int, ...]
+    chosen_discard_index: int | None
+    chosen_discard_indices: tuple[int, ...]
+    potion_draw_pending: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,7 +222,7 @@ class GameState:
     miracles: int = 0
     current_play_miracles: int | None = None
     pending_scry_cards: tuple[str, ...] = ()
-    pending_scry_continuation: ScryContinuation | None = None
+    pending_card_effect_continuation: CardEffectContinuation | None = None
     pending_turn_start_after_scry: bool = False
     pending_power_stacks: dict[str, int] = field(default_factory=dict)
     forced_retain_hand_indices: set[int] = field(default_factory=set)
@@ -285,6 +295,7 @@ class GameState:
     autoplay_card_selected: bool = False
     pending_draw_count: int = 0
     pending_start_turn_draw: bool = False
+    pending_effect_sequence_continuation: EffectSequenceContinuation | None = None
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -483,7 +494,7 @@ class GameState:
             self.miracles,
             self.current_play_miracles,
             self.pending_scry_cards,
-            self.pending_scry_continuation,
+            self.pending_card_effect_continuation,
             self.pending_turn_start_after_scry,
             self.pending_power_stacks.copy(),
             self.forced_retain_hand_indices.copy(),
@@ -558,4 +569,5 @@ class GameState:
             self.autoplay_card_selected,
             self.pending_draw_count,
             self.pending_start_turn_draw,
+            self.pending_effect_sequence_continuation,
         )

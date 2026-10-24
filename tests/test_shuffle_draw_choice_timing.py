@@ -1,9 +1,10 @@
 """A shuffle choice resolves before the newly shuffled card is drawn."""
 
 from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect, EffectType,
-                           EndTurn, EnemyDefinition, PotionDefinition,
-                           PowerDefinition, Target, Trigger, TriggeredEffect,
-                           UsePotion, legal_actions, new_game, step)
+                           EndTurn, EnemyDefinition, PlayCard, PotionDefinition,
+                           PowerDefinition, RelicDefinition, Target, Trigger,
+                           TriggeredEffect, UsePotion, UseRelic, legal_actions,
+                           new_game, step)
 from spire_rl.game.engine import _resolve
 
 
@@ -46,4 +47,74 @@ def test_start_turn_draw_and_after_draw_trigger_wait_for_row_choice():
     assert (pending.hand, pending.block) == ([], 0)
     chosen = step(pending, ChooseEnemyTarget(0))
     assert (chosen.hand, chosen.block, chosen.turn) == ([DRAWN.key], 2, 2)
+    assert [member.hp for member in chosen.enemy_members] == [7, 8]
+
+
+def test_later_card_effects_wait_until_shuffle_choice_and_draw_finish():
+    draw_then_block = CardDefinition("draw_then_block", 0, (
+        Effect(EffectType.DRAW_CARDS, 1, Target.SELF),
+        Effect(EffectType.GAIN_BLOCK, 3, Target.SELF),
+    ))
+    state = new_game(deck=(), cards={DRAWN.key: DRAWN,
+                                     draw_then_block.key: draw_then_block},
+                     enemies=ENEMIES, enemy_rows=(0, 1))
+    state.hand = [draw_then_block.key]
+    state.discard_pile = [DRAWN.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=POWER))
+    pending = step(state, PlayCard(0))
+    assert legal_actions(pending) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    assert (pending.hand, pending.block, pending.discard_pile) == ([], 0, [])
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert (chosen.hand, chosen.block, chosen.discard_pile) == (
+        [DRAWN.key], 5, [draw_then_block.key])
+    assert [member.hp for member in chosen.enemy_members] == [8, 7]
+
+
+def test_later_potion_effects_wait_until_shuffle_choice_and_draw_finish():
+    potion = PotionDefinition("draw_then_block", (
+        Effect(EffectType.DRAW_CARDS, 1, Target.SELF),
+        Effect(EffectType.GAIN_BLOCK, 3, Target.SELF),
+    ))
+    state = new_game(deck=(), cards={DRAWN.key: DRAWN}, potions=(potion,),
+                     enemies=ENEMIES, enemy_rows=(0, 1))
+    state.discard_pile = [DRAWN.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=POWER))
+    pending = step(state, UsePotion(0))
+    assert (pending.hand, pending.block) == ([], 0)
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert (chosen.hand, chosen.block) == ([DRAWN.key], 5)
+    assert [member.hp for member in chosen.enemy_members] == [8, 7]
+
+
+def test_later_relic_effects_wait_until_shuffle_choice_and_draw_finish():
+    relic = RelicDefinition("draw_then_block", (), active_effects=(
+        Effect(EffectType.DRAW_CARDS, 1, Target.SELF),
+        Effect(EffectType.GAIN_BLOCK, 3, Target.SELF),
+    ), active_uses_per_combat=1)
+    state = new_game(deck=(), cards={DRAWN.key: DRAWN}, relics=(relic,),
+                     enemies=ENEMIES, enemy_rows=(0, 1))
+    state.discard_pile = [DRAWN.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=POWER))
+    pending = step(state, UseRelic(0))
+    assert (pending.hand, pending.block) == ([], 0)
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert (chosen.hand, chosen.block) == ([DRAWN.key], 5)
+    assert [member.hp for member in chosen.enemy_members] == [8, 7]
+
+
+def test_multi_card_draw_keeps_cards_after_the_shuffle_hidden_until_choice():
+    first = CardDefinition("first_draw", 0, ())
+    potion = PotionDefinition("draw_two", (
+        Effect(EffectType.DRAW_CARDS, 2, Target.SELF),
+    ))
+    state = new_game(deck=(), cards={first.key: first, DRAWN.key: DRAWN},
+                     potions=(potion,), enemies=ENEMIES, enemy_rows=(0, 1))
+    state.draw_pile = [first.key]
+    state.discard_pile = [DRAWN.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=POWER))
+    pending = step(state, UsePotion(0))
+    assert (pending.hand, pending.block) == ([first.key], 0)
+    assert pending.draw_pile == [DRAWN.key]
+    chosen = step(pending, ChooseEnemyTarget(0))
+    assert (chosen.hand, chosen.block) == ([first.key, DRAWN.key], 2)
     assert [member.hp for member in chosen.enemy_members] == [7, 8]

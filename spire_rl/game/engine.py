@@ -12,8 +12,9 @@ from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger
 from .rng import RNG
-from .state import (EnemyMember, GameState, PendingEnemyTargetEffect,
-                    PurchaseOffer, ScryContinuation)
+from .state import (CardEffectContinuation, EffectSequenceContinuation,
+                    EnemyMember, GameState, PendingEnemyTargetEffect,
+                    PurchaseOffer)
 
 
 class IllegalAction(ValueError):
@@ -2043,6 +2044,23 @@ def _draw(state: GameState, count: int) -> tuple[str, ...]:
     return tuple(drawn)
 
 
+def _resolve_effect_sequence(state: GameState,
+                             continuation: EffectSequenceContinuation) -> None:
+    state.pending_effect_sequence_continuation = None
+    with _target_enemy(state, continuation.enemy_index):
+        for index, effect in enumerate(continuation.remaining_effects):
+            _resolve(state, effect,
+                     chosen_hand_indices=continuation.chosen_hand_indices,
+                     chosen_discard_index=continuation.chosen_discard_index,
+                     chosen_discard_indices=continuation.chosen_discard_indices,
+                     potion_draw_pending=continuation.potion_draw_pending)
+            if state.pending_draw_count:
+                state.pending_effect_sequence_continuation = replace(
+                    continuation,
+                    remaining_effects=continuation.remaining_effects[index + 1:])
+                return
+
+
 def _current_enemy_move(state: GameState):
     if state.enemy_override_move is not None:
         return state.enemy_override_move
@@ -2787,6 +2805,7 @@ def _finish_card_play_triggers(state: GameState, trigger: Trigger | None,
 
 def _finish_pending_card_play_triggers(state: GameState) -> None:
     if (state.pending_scry_cards or state.pending_enemy_target_effects
+            or state.pending_draw_count or state.pending_card_effect_continuation
             or state.pending_card_play_triggers is None):
         return
     pending = state.pending_card_play_triggers
@@ -2892,7 +2911,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             snapshot_amount=snapshots.get(index),
             hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
             previous_effect_killed_enemy=previous_effect_killed_enemy))
-        if state.pending_scry_cards:
+        if state.pending_scry_cards or state.pending_draw_count:
             remaining_effects = card.effects[index + 1:]
             break
     deferred_attack_target = any(
@@ -2916,7 +2935,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         state.attacks_played_this_turn += 1
     state.cards_played_this_turn += 1
     state.played_cards_this_turn += (card,)
-    if state.pending_scry_cards or state.pending_enemy_target_effects:
+    if (state.pending_scry_cards or state.pending_draw_count
+            or state.pending_enemy_target_effects):
         state.pending_card_play_triggers = (card_play_trigger,
                                             power_stacks_at_play,
                                             relic_count_at_play)
@@ -2933,11 +2953,11 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     return remaining_effects, card_play_id
 
 
-def _resume_scry_continuation(state: GameState) -> None:
-    continuation = state.pending_scry_continuation
+def _resume_card_effect_continuation(state: GameState) -> None:
+    continuation = state.pending_card_effect_continuation
     if continuation is None:
         return
-    state.pending_scry_continuation = None
+    state.pending_card_effect_continuation = None
     card = state.cards[continuation.card_key]
     previous_card_play_id = state.current_card_play_id
     state.current_card_play_id = continuation.card_play_id
@@ -2949,8 +2969,8 @@ def _resume_scry_continuation(state: GameState) -> None:
                  chosen_hand_indices=continuation.action.hand_indices,
                  chosen_discard_index=continuation.action.discard_index,
                  chosen_discard_indices=continuation.action.discard_indices)
-        if state.pending_scry_cards:
-            state.pending_scry_continuation = replace(
+        if state.pending_scry_cards or state.pending_draw_count:
+            state.pending_card_effect_continuation = replace(
                 continuation, remaining_effects=continuation.remaining_effects[index + 1:])
             state.current_card_play_id = previous_card_play_id
             return
@@ -2965,8 +2985,8 @@ def _resume_scry_continuation(state: GameState) -> None:
             state, card, continuation.action,
             was_retained_last_turn=continuation.was_retained_last_turn,
             played_cost=continuation.played_cost)
-        if state.pending_scry_cards:
-            state.pending_scry_continuation = replace(
+        if state.pending_scry_cards or state.pending_draw_count:
+            state.pending_card_effect_continuation = replace(
                 continuation, remaining_effects=remaining,
                 card_play_id=card_play_id,
                 repetitions_left=continuation.repetitions_left - replay_index - 1)
@@ -3271,15 +3291,15 @@ def _resolve_played_card(state: GameState, card: CardDefinition,
         remaining, card_play_id = _play_card_effects(
             state, card, action, was_retained_last_turn=was_retained_last_turn,
             played_cost=cost)
-        if state.pending_scry_cards:
-            state.pending_scry_continuation = ScryContinuation(
+        if state.pending_scry_cards or state.pending_draw_count:
+            state.pending_card_effect_continuation = CardEffectContinuation(
                 card.key, action, remaining, repeat_count - replay_index - 1,
                 was_retained_last_turn, cost, exhaust_due_to_power, skill_replay,
                 card_play_id)
             break
         if replay_index < repeat_count - 1 and not state.pending_enemy_target_effects:
             _flush_deferred_effects(state)
-    if state.pending_scry_cards:
+    if state.pending_scry_cards or state.pending_draw_count:
         return
     if skill_replay and not state.terminal:
         state.pending_skill_replay = card.key
@@ -3350,6 +3370,18 @@ def step(state: GameState, action: Action) -> GameState:
                     result.pending_turn_start_after_enemy_choice = True
                 else:
                     _finish_start_turn_after_draw(result)
+        if (not result.pending_enemy_target_effects
+                and not result.pending_draw_count
+                and not result.pending_scry_cards
+                and result.pending_card_effect_continuation is not None
+                and not result.terminal):
+            _resume_card_effect_continuation(result)
+        if (not result.pending_enemy_target_effects
+                and not result.pending_draw_count
+                and result.pending_effect_sequence_continuation is not None
+                and not result.terminal):
+            _resolve_effect_sequence(result,
+                                     result.pending_effect_sequence_continuation)
         if (result.pending_attack_status_cleanup
                 and not any(item.attack for item in result.pending_enemy_target_effects)):
             for index in result.pending_attack_vulnerable_targets:
@@ -3465,7 +3497,7 @@ def step(state: GameState, action: Action) -> GameState:
                     _resolve(result, effect, card=card)
             if not autoplay:
                 result.discard_pile.append(key)
-        _resume_scry_continuation(result)
+        _resume_card_effect_continuation(result)
         if result.pending_turn_start_after_scry and not result.pending_scry_cards:
             result.pending_turn_start_after_scry = False
             _complete_start_turn(result)
@@ -3554,8 +3586,8 @@ def step(state: GameState, action: Action) -> GameState:
         _consume_free_powers(result, _free_power_keys(result, card))
         remaining, card_play_id = _play_card_effects(
             result, card, action, was_retained_last_turn=was_retained_last_turn)
-        if result.pending_scry_cards:
-            result.pending_scry_continuation = ScryContinuation(
+        if result.pending_scry_cards or result.pending_draw_count:
+            result.pending_card_effect_continuation = CardEffectContinuation(
                 key, action, remaining, 0, was_retained_last_turn, None,
                 exhaust_due_to_power, False, card_play_id)
         else:
@@ -3625,12 +3657,9 @@ def step(state: GameState, action: Action) -> GameState:
     elif isinstance(action, UsePotion):
         had_full_inventory = len(result.potions) >= result.potion_capacity
         potion = result.potions.pop(action.potion_index)
-        with _target_enemy(result, action.enemy_index):
-            for effect in potion.effects:
-                _resolve(result, effect, chosen_hand_indices=action.hand_indices,
-                         chosen_discard_index=action.discard_index,
-                         chosen_discard_indices=action.discard_indices,
-                         potion_draw_pending=had_full_inventory)
+        _resolve_effect_sequence(result, EffectSequenceContinuation(
+            potion.effects, action.enemy_index, action.hand_indices,
+            action.discard_index, action.discard_indices, had_full_inventory))
     elif isinstance(action, DiscardPotion):
         result.potions.pop(action.potion_index)
     elif isinstance(action, ClaimPendingPotion):
@@ -3700,10 +3729,10 @@ def step(state: GameState, action: Action) -> GameState:
                 result.relic_uses[action.relic_index] += 1
             if relic.active_uses_per_turn:
                 result.relic_uses_this_turn[action.relic_index] += 1
-        for effect in relic.active_effects:
-            _resolve(result, effect, chosen_hand_indices=action.hand_indices,
-                     chosen_discard_index=action.discard_index,
-                     chosen_discard_indices=action.discard_indices)
+        _resolve_effect_sequence(result, EffectSequenceContinuation(
+            relic.active_effects, result.active_enemy_index,
+            action.hand_indices, action.discard_index, action.discard_indices,
+            False))
     elif isinstance(action, UsePower):
         _activate_power(result, action.power_key)
     elif isinstance(action, ChooseRetainCards):
