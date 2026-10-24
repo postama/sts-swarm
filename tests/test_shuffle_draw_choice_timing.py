@@ -1,6 +1,7 @@
 """A shuffle choice resolves before the newly shuffled card is drawn."""
 
-from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect, EffectType,
+from spire_rl.game import (CardDefinition, CardKind, ChooseAutoplayOrder,
+                           ChooseEnemyTarget, Effect, EffectType,
                            EndTurn, EnemyDefinition, PlayCard, PotionDefinition,
                            PowerDefinition, RelicDefinition, Target, Trigger,
                            TriggeredEffect, UsePotion, UseRelic, legal_actions,
@@ -118,3 +119,34 @@ def test_multi_card_draw_keeps_cards_after_the_shuffle_hidden_until_choice():
     chosen = step(pending, ChooseEnemyTarget(0))
     assert (chosen.hand, chosen.block) == ([first.key, DRAWN.key], 2)
     assert [member.hp for member in chosen.enemy_members] == [7, 8]
+
+
+def test_queued_play_receives_card_drawn_after_shuffle_choice():
+    potion = PotionDefinition("draw_and_queue", (
+        Effect(EffectType.DRAW_AND_QUEUE_PLAY, 1, Target.SELF),
+    ))
+    state = new_game(deck=(), cards={DRAWN.key: DRAWN}, potions=(potion,),
+                     enemies=ENEMIES, enemy_rows=(0, 1))
+    state.discard_pile = [DRAWN.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=POWER))
+    pending = step(state, UsePotion(0))
+    assert pending.pending_autoplay_cards == ()
+    assert pending.hand == []
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert chosen.pending_autoplay_cards == (DRAWN.key,)
+    assert legal_actions(chosen) == (ChooseAutoplayOrder((0,)),)
+
+
+def test_conditional_skill_block_waits_for_shuffle_choice_and_draw():
+    skill = CardDefinition("skill_drawn", 0, (), card_kind=CardKind.SKILL)
+    potion = PotionDefinition("skill_draw", (
+        Effect(EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL, 3, Target.SELF),
+    ))
+    state = new_game(deck=(), cards={skill.key: skill}, potions=(potion,),
+                     enemies=ENEMIES, enemy_rows=(0, 1))
+    state.discard_pile = [skill.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=POWER))
+    pending = step(state, UsePotion(0))
+    assert (pending.hand, pending.block) == ([], 0)
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert (chosen.hand, chosen.block) == ([skill.key], 3)

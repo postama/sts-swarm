@@ -12,7 +12,8 @@ from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
 from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger
 from .rng import RNG
-from .state import (CardEffectContinuation, EffectSequenceContinuation,
+from .state import (CardEffectContinuation, DrawResultContinuation,
+                    EffectSequenceContinuation,
                     EnemyMember, GameState, PendingEnemyTargetEffect,
                     PurchaseOffer)
 
@@ -1216,13 +1217,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.pending_autoplay_exhaust = False
             state.autoplay_card_selected = False
         drawn = _draw(state, 1 if effect.sequential_queued_play else effect.amount)
-        if drawn:
-            state.pending_autoplay_cards = drawn
-            state.pending_autoplay_exhaust = effect.exhaust_queued_played
-        elif state.autoplay_pool_stack:
-            (state.pending_autoplay_cards, state.pending_autoplay_exhaust,
-             _) = state.autoplay_pool_stack[-1]
-            state.autoplay_pool_stack = state.autoplay_pool_stack[:-1]
+        continuation = DrawResultContinuation(
+            "queued_play", drawn, effect.amount, effect.exhaust_queued_played)
+        if state.pending_draw_count:
+            state.pending_draw_result_continuation = continuation
+        else:
+            _finish_draw_result(state, continuation)
     elif effect.type == EffectType.SCRY and effect.target == Target.SELF:
         if state.terminal:
             return
@@ -1267,8 +1267,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.temporary_retain_all = True
     elif effect.type == EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL and effect.target == Target.SELF:
         drawn = _draw(state, 1)
-        if drawn and state.cards[drawn[0]].is_skill:
-            _gain_player_block(state, max(0, effect.amount + state.player_dexterity))
+        continuation = DrawResultContinuation("skill_block", drawn, effect.amount)
+        if state.pending_draw_count:
+            state.pending_draw_result_continuation = continuation
+        else:
+            _finish_draw_result(state, continuation)
     elif effect.type == EffectType.DRAW_TO_HAND_SIZE and effect.target == Target.SELF:
         _draw(state, max(0, effect.amount - len(state.hand)))
     elif effect.type == EffectType.REROLL_DIE and effect.target == Target.SELF:
@@ -2059,6 +2062,24 @@ def _resolve_effect_sequence(state: GameState,
                     continuation,
                     remaining_effects=continuation.remaining_effects[index + 1:])
                 return
+
+
+def _finish_draw_result(state: GameState,
+                        continuation: DrawResultContinuation) -> None:
+    if continuation.kind == "queued_play":
+        if continuation.drawn:
+            state.pending_autoplay_cards = continuation.drawn
+            state.pending_autoplay_exhaust = continuation.exhaust_queued_played
+        elif state.autoplay_pool_stack:
+            (state.pending_autoplay_cards, state.pending_autoplay_exhaust,
+             _) = state.autoplay_pool_stack[-1]
+            state.autoplay_pool_stack = state.autoplay_pool_stack[:-1]
+    elif continuation.kind == "skill_block":
+        if continuation.drawn and state.cards[continuation.drawn[0]].is_skill:
+            _gain_player_block(state, max(0, continuation.amount
+                                          + state.player_dexterity))
+    else:
+        raise ValueError("unknown draw result continuation")
 
 
 def _current_enemy_move(state: GameState):
@@ -3360,16 +3381,27 @@ def step(state: GameState, action: Action) -> GameState:
                 and result.pending_draw_count and not result.terminal):
             count = result.pending_draw_count
             result.pending_draw_count = 0
-            _draw(result, count)
-            if (result.pending_start_turn_draw and not result.pending_draw_count
-                    and not result.pending_enemy_target_effects
-                    and not result.terminal):
-                result.pending_start_turn_draw = False
-                _trigger(result, Trigger.TURN_START_AFTER_DRAW)
-                if result.pending_enemy_target_effects:
-                    result.pending_turn_start_after_enemy_choice = True
-                else:
-                    _finish_start_turn_after_draw(result)
+            drawn = _draw(result, count)
+            if result.pending_draw_result_continuation is not None:
+                result.pending_draw_result_continuation = replace(
+                    result.pending_draw_result_continuation,
+                    drawn=result.pending_draw_result_continuation.drawn + drawn)
+        if (not result.pending_enemy_target_effects
+                and not result.pending_draw_count
+                and result.pending_draw_result_continuation is not None
+                and not result.terminal):
+            continuation = result.pending_draw_result_continuation
+            result.pending_draw_result_continuation = None
+            _finish_draw_result(result, continuation)
+        if (result.pending_start_turn_draw and not result.pending_draw_count
+                and not result.pending_enemy_target_effects
+                and not result.terminal):
+            result.pending_start_turn_draw = False
+            _trigger(result, Trigger.TURN_START_AFTER_DRAW)
+            if result.pending_enemy_target_effects:
+                result.pending_turn_start_after_enemy_choice = True
+            else:
+                _finish_start_turn_after_draw(result)
         if (not result.pending_enemy_target_effects
                 and not result.pending_draw_count
                 and not result.pending_scry_cards

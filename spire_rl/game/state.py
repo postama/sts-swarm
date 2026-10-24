@@ -42,6 +42,14 @@ class EffectSequenceContinuation:
 
 
 @dataclass(frozen=True, slots=True)
+class DrawResultContinuation:
+    kind: str
+    drawn: tuple[str, ...]
+    amount: int
+    exhaust_queued_played: bool = False
+
+
+@dataclass(frozen=True, slots=True)
 class PendingEnemyTargetEffect:
     effect: Effect
     attack: bool = False
@@ -296,6 +304,7 @@ class GameState:
     pending_draw_count: int = 0
     pending_start_turn_draw: bool = False
     pending_effect_sequence_continuation: EffectSequenceContinuation | None = None
+    pending_draw_result_continuation: DrawResultContinuation | None = None
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -570,4 +579,5 @@ class GameState:
             self.pending_draw_count,
             self.pending_start_turn_draw,
             self.pending_effect_sequence_continuation,
+            self.pending_draw_result_continuation,
         )
