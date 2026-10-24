@@ -95,6 +95,19 @@ def test_a_thousand_cuts_draw_then_discard_waits_for_damage_row():
     assert legal_actions(chosen) == (DiscardCard(0),)
 
 
+def test_a_thousand_cuts_resolves_before_void_on_draw_exhaust():
+    state = new_game(deck=(), cards=CARDS, potions=(DRAW,),
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = [A_THOUSAND_CUTS.key]
+    state.discard_pile = ["BGVoidCard"]
+    powered = step(state, PlayCard(0))
+    pending = step(powered, UsePotion(0))
+    assert (pending.hand, pending.energy) == ([], 1)
+    chosen = step(pending, ChooseEnemyTarget(0))
+    assert (chosen.enemy_hp, chosen.energy, chosen.hand) == (15, 0, [])
+    assert "BGVoidCard" not in chosen.draw_pile + chosen.discard_pile + chosen.exhaust_pile
+
+
 def test_a_thousand_cuts_registered_and_encodes_shuffle_power():
     assert CARDS[A_THOUSAND_CUTS.key] is A_THOUSAND_CUTS
     assert CARDS[A_THOUSAND_CUTS.upgrade.key] is A_THOUSAND_CUTS.upgrade
