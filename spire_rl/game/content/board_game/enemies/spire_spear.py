@@ -12,14 +12,14 @@ ENEMY = EnemyDefinition(
                               power=DIFFERENT_ROWS),),
     scripted_moves=(
         ScriptedEnemyMove("piercer", (
-            Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),
-            Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),
+            Effect(EffectType.DEAL_DAMAGE, 2, Target.ALL_PLAYERS),
+            Effect(EffectType.DEAL_DAMAGE, 2, Target.ALL_PLAYERS),
         ), next_move_index=1),
         ScriptedEnemyMove("burn_strike", (
-            Effect(EffectType.ADD_TO_DRAW_TOP, 2, Target.PLAYER, card=DAZED),
+            Effect(EffectType.ADD_TO_DRAW_TOP, 2, Target.ALL_PLAYERS, card=DAZED),
         ), next_move_index=2),
         ScriptedEnemyMove("skewer", (
-            Effect(EffectType.DEAL_DAMAGE, 9, Target.PLAYER),
+            Effect(EffectType.DEAL_DAMAGE, 9, Target.ALL_PLAYERS),
         ), next_move_index=0),
     ), scripted_loop_start=0,
     facing_effects_by_move=((
