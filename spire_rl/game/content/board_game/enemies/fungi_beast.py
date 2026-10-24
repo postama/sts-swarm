@@ -1,8 +1,8 @@
 """Fungi Beast encounter variants; source: monsters/bgexordium/BGFungiBeast.java.
 
 BoardGame.java uses 21S and S21 in the two-beast encounter, and s2! for
-the summoned beast. The source's ! move currently uses the same one-hit
-attack-and-Strength action as 1.
+the summoned beast. The bestiary marks 1 as an area attack and ! as a
+single-target attack. The pinned Java implementation has a TODO for that.
 """
 
 from ....definitions import Effect, EffectType, EnemyDefinition, EnemyMove, Target
@@ -19,7 +19,7 @@ def make_fungi_beast(pattern: str, *, summoned: bool = False) -> EnemyDefinition
     choices = {
         "2": ("bite", (Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),)),
         "1": ("power_up", (
-            Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),
+            Effect(EffectType.DEAL_DAMAGE, 1, Target.ALL_PLAYERS),
             Effect(EffectType.GAIN_STRENGTH, 1, Target.ENEMY),
         )),
         "!": ("power_up", (

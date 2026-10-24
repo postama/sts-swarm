@@ -44,6 +44,22 @@ def test_fungi_beast_grow_and_attack_buff_follow_roll():
     assert (attacked.player_hp, attacked.enemy_strength) == (17, 3)
 
 
+def test_fungi_beast_area_power_up_differs_from_summoned_single_target():
+    area = make_fungi_beast("21S")
+    single = make_fungi_beast("s2!", summoned=True)
+    assert area.moves[1].effects[0].target == Target.ALL_PLAYERS
+    assert single.moves[2].effects[0].target == Target.PLAYER
+
+    state = new_game(deck=(), enemy=area, player_hp=20)
+    _set_enemy_move_for_roll(state, 3)
+    result = step(state, EndTurn())
+    assert (result.player_hp, result.enemy_strength) == (19, 1)
+
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS
+               for token in mechanic_tokens(area))
+
+
 def test_fungi_beast_death_spore_cloud_hits_player_while_ally_lives():
     state = new_game(deck=(), cards={STRIKE.key: STRIKE}, enemies=(
         FUNGI_BEAST_VARIANTS[0], EnemyDefinition("ally", 5, 0)))
