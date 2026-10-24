@@ -40,6 +40,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgcity/BGSnakePlant.java",
         "monsters/bgexordium/BGFungiBeast.java",
         "monsters/bgexordium/BGGremlinFat.java",
+        "monsters/bgexordium/BGGremlinWizard.java",
         "monsters/bgexordium/BGSentry.java",
         "powers/BGCuriosityPower.java",
         "powers/BGSporeCloudPower.java"}

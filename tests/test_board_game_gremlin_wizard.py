@@ -20,4 +20,5 @@ def test_gremlin_wizard_encoder_preserves_charge_and_attack_sequence():
     assert sum(t.kind == 22 for t in tokens) == 2
     assert any(t.kind == 23 for t in tokens)
     assert sum(t.effect_type == EffectType.DEAL_DAMAGE
-               and t.target == Target.PLAYER for t in tokens) == 1
+               and t.target == Target.ALL_PLAYERS for t in tokens) == 1
+    assert GREMLIN_WIZARD.scripted_moves[1].effects[0].target == Target.ALL_PLAYERS
