@@ -28,6 +28,7 @@ class ScryContinuation:
     played_cost: int | None
     exhaust_due_to_power: bool
     skill_replay: bool
+    card_play_id: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +39,7 @@ class PendingEnemyTargetEffect:
     card_effect: bool = False
     was_retained_last_turn: bool = False
     played_cost: int | None = None
+    card_play_id: int | None = None
 
 
 @dataclass(slots=True)
@@ -272,6 +274,8 @@ class GameState:
     monster_rng_state: int = 0
     pending_end_turn_cards_before_metallicize: bool = False
     pending_card_play_triggers: tuple[Trigger | None, dict[str, int], int] | None = None
+    next_card_play_id: int = 0
+    current_card_play_id: int | None = None
     pending_end_turn_hand_order: bool = False
     pending_end_turn_metallicize_after_cards: bool = False
     autoplay_pool_stack: tuple[tuple[tuple[str, ...], bool, int], ...] = ()
@@ -538,6 +542,8 @@ class GameState:
              (self.pending_card_play_triggers[0],
               self.pending_card_play_triggers[1].copy(),
               self.pending_card_play_triggers[2])),
+            self.next_card_play_id,
+            self.current_card_play_id,
             self.pending_end_turn_hand_order,
             self.pending_end_turn_metallicize_after_cards,
             self.autoplay_pool_stack,

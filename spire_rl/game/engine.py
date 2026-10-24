@@ -704,13 +704,14 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if effect.type == EffectType.PLAY_VIRTUAL_ATTACK and effect.target == Target.CHOSEN_ENEMY:
         for _ in range(effect.amount):
             state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
-                replace(effect, amount=1)))
+                replace(effect, amount=1), card_play_id=state.current_card_play_id))
         return
     if effect.target == Target.CHOSEN_ENEMY:
         state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
             effect, attack=attack, card=card, card_effect=card_effect,
             was_retained_last_turn=was_retained_last_turn,
-            played_cost=state.current_play_cost if card_effect else None))
+            played_cost=state.current_play_cost if card_effect else None,
+            card_play_id=state.current_card_play_id))
         return
     if effect.type in (EffectType.DEAL_DAMAGE_PER_RESOURCE,
                        EffectType.GAIN_BLOCK_PER_RESOURCE):
@@ -1946,8 +1947,13 @@ def _trigger(state: GameState, trigger: Trigger, *,
                         amount *= trigger_amount
                     resolved = replace(effect, amount=amount)
                     if triggered.defer_to_action_end:
-                        source = (f"enemy_power:{state.active_enemy_index}:{key}:{trigger_index}"
-                                  if triggered.replace_deferred_from_same_source else None)
+                        source = None
+                        if triggered.replace_deferred_from_same_source:
+                            source = (f"enemy_power:{state.active_enemy_index}:{key}:"
+                                      f"{trigger_index}:{state.current_card_play_id}"
+                                      if trigger == Trigger.ATTACK_EFFECT_TARGETED_ENEMY
+                                      else f"enemy_power:{state.active_enemy_index}:"
+                                           f"{key}:{trigger_index}")
                         pending = (resolved, triggered.requires_living_enemy,
                                    source, state.active_enemy_index)
                         previous = next((index for index, (_, _, queued_source, _)
@@ -2764,7 +2770,11 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                        action: PlayCard | ReplayCard, *,
                        was_retained_last_turn: bool = False,
                        played_cost: int | None = None,
-                       count_for_card_play_budget: bool = True) -> tuple[Effect, ...]:
+                       count_for_card_play_budget: bool = True) -> tuple[tuple[Effect, ...], int]:
+    previous_card_play_id = state.current_card_play_id
+    state.next_card_play_id += 1
+    card_play_id = state.next_card_play_id
+    state.current_card_play_id = card_play_id
     previous_play_cost = state.current_play_cost
     state.current_play_cost = (_effective_card_cost(state, card)
                                if played_cost is None else played_cost)
@@ -2891,7 +2901,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                 state.power_stacks[key] = max(0, state.power_stacks.get(key, 0) - 1)
     _consume_card_play_powers(state)
     state.current_play_cost = previous_play_cost
-    return remaining_effects
+    state.current_card_play_id = previous_card_play_id
+    return remaining_effects, card_play_id
 
 
 def _resume_scry_continuation(state: GameState) -> None:
@@ -2900,6 +2911,8 @@ def _resume_scry_continuation(state: GameState) -> None:
         return
     state.pending_scry_continuation = None
     card = state.cards[continuation.card_key]
+    previous_card_play_id = state.current_card_play_id
+    state.current_card_play_id = continuation.card_play_id
     for index, effect in enumerate(continuation.remaining_effects):
         _resolve(state, effect, attack=card.is_attack, card_effect=True, card=card,
                  was_retained_last_turn=continuation.was_retained_last_turn,
@@ -2911,18 +2924,23 @@ def _resume_scry_continuation(state: GameState) -> None:
         if state.pending_scry_cards:
             state.pending_scry_continuation = replace(
                 continuation, remaining_effects=continuation.remaining_effects[index + 1:])
+            state.current_card_play_id = previous_card_play_id
             return
+    state.current_card_play_id = previous_card_play_id
     _finish_pending_card_play_triggers(state)
+    if continuation.repetitions_left and not state.pending_enemy_target_effects:
+        _flush_deferred_effects(state)
     for replay_index in range(continuation.repetitions_left):
         if state.terminal:
             break
-        remaining = _play_card_effects(
+        remaining, card_play_id = _play_card_effects(
             state, card, continuation.action,
             was_retained_last_turn=continuation.was_retained_last_turn,
             played_cost=continuation.played_cost)
         if state.pending_scry_cards:
             state.pending_scry_continuation = replace(
                 continuation, remaining_effects=remaining,
+                card_play_id=card_play_id,
                 repetitions_left=continuation.repetitions_left - replay_index - 1)
             return
     if continuation.skill_replay and not state.terminal:
@@ -3199,14 +3217,17 @@ def _resolve_played_card(state: GameState, card: CardDefinition,
     for replay_index in range(repeat_count):
         if state.terminal:
             break
-        remaining = _play_card_effects(state, card, action,
-                                       was_retained_last_turn=was_retained_last_turn,
-                                       played_cost=cost)
+        remaining, card_play_id = _play_card_effects(
+            state, card, action, was_retained_last_turn=was_retained_last_turn,
+            played_cost=cost)
         if state.pending_scry_cards:
             state.pending_scry_continuation = ScryContinuation(
                 card.key, action, remaining, repeat_count - replay_index - 1,
-                was_retained_last_turn, cost, exhaust_due_to_power, skill_replay)
+                was_retained_last_turn, cost, exhaust_due_to_power, skill_replay,
+                card_play_id)
             break
+        if replay_index < repeat_count - 1 and not state.pending_enemy_target_effects:
+            _flush_deferred_effects(state)
     if state.pending_scry_cards:
         return
     if skill_replay and not state.terminal:
@@ -3247,6 +3268,8 @@ def step(state: GameState, action: Action) -> GameState:
     if isinstance(action, ChooseEnemyTarget):
         pending = result.pending_enemy_target_effects.pop(0)
         previous_play_cost = result.current_play_cost
+        previous_card_play_id = result.current_card_play_id
+        result.current_card_play_id = pending.card_play_id
         if pending.played_cost is not None:
             result.current_play_cost = pending.played_cost
         with _target_enemy(result, action.enemy_index):
@@ -3258,6 +3281,7 @@ def step(state: GameState, action: Action) -> GameState:
                      card_effect=pending.card_effect,
                      was_retained_last_turn=pending.was_retained_last_turn)
         result.current_play_cost = previous_play_cost
+        result.current_card_play_id = previous_card_play_id
         if (result.pending_attack_status_cleanup
                 and not any(item.attack for item in result.pending_enemy_target_effects)):
             for index in result.pending_attack_vulnerable_targets:
@@ -3443,12 +3467,12 @@ def step(state: GameState, action: Action) -> GameState:
                                 (card.is_skill and
                                  _active_power_has(result, "exhaust_skills_on_play")))
         _consume_free_powers(result, _free_power_keys(result, card))
-        remaining = _play_card_effects(result, card, action,
-                                       was_retained_last_turn=was_retained_last_turn)
+        remaining, card_play_id = _play_card_effects(
+            result, card, action, was_retained_last_turn=was_retained_last_turn)
         if result.pending_scry_cards:
             result.pending_scry_continuation = ScryContinuation(
                 key, action, remaining, 0, was_retained_last_turn, None,
-                exhaust_due_to_power, False)
+                exhaust_due_to_power, False, card_play_id)
         else:
             _place_played_card(result, card,
                                exhaust_due_to_power=exhaust_due_to_power)
