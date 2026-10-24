@@ -408,6 +408,11 @@ def _enemy_attack_hit_value(state: GameState, effect: Effect) -> int:
     return effect.amount + state.enemy_strength + _enemy_attack_power_bonus(state)
 
 
+def _is_enemy_player_attack(effect: Effect) -> bool:
+    return (effect.type == EffectType.DEAL_DAMAGE
+            and effect.target in (Target.PLAYER, Target.ALL_PLAYERS))
+
+
 def _gain_energy(state: GameState, amount: int) -> None:
     state.energy = min(ENERGY_CAP, state.energy + amount)
 
@@ -426,8 +431,7 @@ def _recover_enemy_from_first_defeat(state: GameState) -> None:
         state.enemy_attack = sum(
             _enemy_attack_hit_value(state, effect)
             for effect in enemy.on_lethal_move.effects
-            if effect.type == EffectType.DEAL_DAMAGE
-            and effect.target == Target.PLAYER)
+            if _is_enemy_player_attack(effect))
         for effect in enemy.on_lethal_effects:
             _resolve(state, effect)
         return
@@ -444,8 +448,7 @@ def _recover_enemy_from_first_defeat(state: GameState) -> None:
             state.enemy_attack = sum(
                 _enemy_attack_hit_value(state, effect)
                 for effect in enemy.scripted_moves[index].effects
-                if effect.type == EffectType.DEAL_DAMAGE
-                and effect.target == Target.PLAYER)
+                if _is_enemy_player_attack(effect))
     if state.enemy_hp == 0 and not state.enemy_death_triggered:
         state.enemy_death_triggered = True
         _trigger(state, Trigger.ENEMY_DEFEATED)
@@ -500,8 +503,7 @@ def _react_to_ally_defeat(state: GameState) -> None:
                 state.enemy_attack = sum(
                     _enemy_attack_hit_value(state, effect)
                     for effect in enemy.on_ally_defeat_move.effects
-                    if effect.type == EffectType.DEAL_DAMAGE
-                    and effect.target == Target.PLAYER)
+                    if _is_enemy_player_attack(effect))
 
 
 def _revive_half_dead_enemies(state: GameState) -> None:
@@ -530,7 +532,7 @@ def _react_to_first_enemy_hp_loss(state: GameState) -> None:
     state.enemy_attack = sum(
         _enemy_attack_hit_value(state, effect)
         for effect in enemy.on_first_hp_loss_move.effects
-        if effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
+        if _is_enemy_player_attack(effect)
     )
 
 
@@ -552,8 +554,7 @@ def _react_to_enemy_block_broken(state: GameState) -> None:
         state.enemy_attack = sum(
             _enemy_attack_hit_value(state, effect)
             for effect in enemy.scripted_moves[index].effects
-            if effect.type == EffectType.DEAL_DAMAGE
-            and effect.target == Target.PLAYER)
+            if _is_enemy_player_attack(effect))
 
 
 def _trigger_zero_hit_attack_status(state: GameState, target: Target) -> None:
@@ -2022,8 +2023,7 @@ def _refresh_enemy_attack_intents(state: GameState) -> None:
                 state.enemy_attack = sum(
                     _enemy_attack_hit_value(state, effect)
                     for effect in move.effects
-                    if effect.type == EffectType.DEAL_DAMAGE
-                    and effect.target == Target.PLAYER)
+                    if _is_enemy_player_attack(effect))
 
 
 def _apply_enemy_intent_effects(state: GameState) -> None:
@@ -2037,8 +2037,7 @@ def _enemy_intended_hit_count(state: GameState) -> int:
     move = _current_enemy_move(state)
     if move is None:
         return int(state.enemy_attack > 0)
-    return sum(effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
-               for effect in move.effects)
+    return sum(_is_enemy_player_attack(effect) for effect in move.effects)
 
 
 def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
@@ -2051,8 +2050,7 @@ def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
         state.enemy_attack = sum(
             _enemy_attack_hit_value(state, effect)
             for effect in enemy.on_ally_defeat_move.effects
-            if effect.type == EffectType.DEAL_DAMAGE
-            and effect.target == Target.PLAYER)
+            if _is_enemy_player_attack(effect))
         return
     if enemy is None or not (enemy.moves or enemy.scripted_moves):
         return
@@ -2078,7 +2076,7 @@ def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
     state.enemy_attack = sum(
         _enemy_attack_hit_value(state, effect)
         for effect in move.effects
-        if effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
+        if _is_enemy_player_attack(effect)
     )
 
 
@@ -2986,7 +2984,7 @@ def _take_enemy_turn(state: GameState) -> None:
     move = _current_enemy_move(state)
     if move is not None:
         for effect in move.effects:
-            is_attack = effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER
+            is_attack = _is_enemy_player_attack(effect)
             _resolve(state, effect, attack=is_attack)
             if is_attack:
                 state.enemy_weak = max(0, state.enemy_weak - 1)
