@@ -30,6 +30,11 @@
       "tests/test_board_game_void_card.py::test_void_card_auto_exhausts_on_draw_when_energy_is_available",
       "tests/test_board_game_void_card.py::test_void_card_stays_in_hand_if_energy_is_unavailable",
       "tests/test_board_game_void_card.py::test_void_card_can_be_played_to_exhaust_and_is_encoded"
+    ],
+    "relics/BGBlueCandle.java": [
+      "tests/test_board_game_blue_candle.py::test_blue_candle_exhausts_up_to_two_chosen_cards_once_per_combat",
+      "tests/test_board_game_blue_candle.py::test_blue_candle_may_exhaust_only_one_card",
+      "tests/test_board_game_blue_candle.py::test_blue_candle_encoder_preserves_selection_limit"
     ]
   }
 }

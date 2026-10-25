@@ -24,3 +24,14 @@ def test_blue_candle_encoder_preserves_selection_limit():
     assert any(token.trigger == Trigger.RELIC_ACTIVATE for token in tokens)
     assert any(token.effect_type == EffectType.EXHAUST_CHOSEN_CARDS
                and token.amount > 0 for token in tokens)
+
+
+def test_blue_candle_may_exhaust_only_one_card():
+    state = new_game(deck=("BGStrike_R", "BGDefend_R"), cards=CARDS,
+                     hand_size=2, relics=(BLUE_CANDLE,))
+    chosen = state.hand[0]
+    assert UseRelic(0, (0,)) in legal_actions(state)
+    after = step(state, UseRelic(0, (0,)))
+    assert after.hand == [state.hand[1]]
+    assert after.exhaust_pile == [chosen]
+    assert not any(isinstance(action, UseRelic) for action in legal_actions(after))

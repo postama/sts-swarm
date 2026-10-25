@@ -91,6 +91,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "cards/BGStatus/BGDazed.java",
         "cards/BGStatus/BGSlimed.java",
         "cards/BGStatus/BGVoidCard.java",
+        "relics/BGBlueCandle.java",
     }
     assert "same-row" in coverage["known_gameplay_gaps"][
         "powers/BGSporeCloudPower.java"]
