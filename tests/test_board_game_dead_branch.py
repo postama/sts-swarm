@@ -27,6 +27,8 @@ def test_dead_branch_ignores_cards_that_purge_on_exhaust():
     after_draw = step(after_exhaust, UseRelic(1))
     assert after_draw.hand == after_exhaust.hand
     assert after_draw.draw_pile == after_exhaust.draw_pile
+    assert not any(isinstance(action, UseRelic) and action.relic_index == 1
+                   for action in legal_actions(after_draw))
 
 
 def test_dead_branch_encoder_has_exhaust_pile_count_and_activation():

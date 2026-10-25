@@ -35,6 +35,11 @@
       "tests/test_board_game_blue_candle.py::test_blue_candle_exhausts_up_to_two_chosen_cards_once_per_combat",
       "tests/test_board_game_blue_candle.py::test_blue_candle_may_exhaust_only_one_card",
       "tests/test_board_game_blue_candle.py::test_blue_candle_encoder_preserves_selection_limit"
+    ],
+    "relics/BGDeadBranch.java": [
+      "tests/test_board_game_dead_branch.py::test_dead_branch_draws_for_each_card_in_exhaust_pile_once",
+      "tests/test_board_game_dead_branch.py::test_dead_branch_ignores_cards_that_purge_on_exhaust",
+      "tests/test_board_game_dead_branch.py::test_dead_branch_encoder_has_exhaust_pile_count_and_activation"
     ]
   }
 }
