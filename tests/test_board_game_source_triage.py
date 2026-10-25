@@ -84,6 +84,14 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGBeatOfDeathPower.java",
         "powers/BGSpikerPower.java",
         "powers/BGSporeCloudPower.java"}
+    assert set(coverage["reviewed_behavior_paths"]) == {
+        "cards/BGRed/BGEvolve.java",
+        "cards/BGRed/BGFireBreathing.java",
+        "cards/BGStatus/BGBurn.java",
+        "cards/BGStatus/BGDazed.java",
+        "cards/BGStatus/BGSlimed.java",
+        "cards/BGStatus/BGVoidCard.java",
+    }
     assert "same-row" in coverage["known_gameplay_gaps"][
         "powers/BGSporeCloudPower.java"]
     assert 0 < coverage["with_playable_module"]["events"] < coverage["source_files"]["events"]

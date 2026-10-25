@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import importlib
 import json
 import re
@@ -16,6 +17,7 @@ BOARD_GAME = ROOT / "spire_rl/game/content/board_game"
 INVENTORY = BOARD_GAME / "source_inventory.json"
 TRIAGE = BOARD_GAME / "source_triage.json"
 GAMEPLAY_GAPS = BOARD_GAME / "known_gameplay_gaps.json"
+BEHAVIOR_VERIFICATION = BOARD_GAME / "behavior_verification.json"
 SOURCE_COMMIT = "6001b5c26cca103085d9cf36eb44b5f405c52cb9"
 KINDS = ("cards", "relics", "potions", "monsters", "powers", "orbs", "events",
          "neow")
@@ -154,9 +156,36 @@ def report() -> dict[str, object]:
             or any(path not in mapped or not isinstance(reason, str) or not reason
                    for path, reason in gaps["gaps"].items())):
         raise ValueError("known gameplay gaps need mapped source paths and evidence")
+    verification = json.loads(BEHAVIOR_VERIFICATION.read_text())
+    reviewed = verification.get("reviewed")
+    if verification.get("source_commit") != SOURCE_COMMIT or not isinstance(reviewed, dict):
+        raise ValueError("behavior verification must use the pinned source commit")
+    test_functions: dict[str, set[str]] = {}
+    for path, node_ids in reviewed.items():
+        if path not in mapped or not isinstance(node_ids, list) or not node_ids:
+            raise ValueError(f"behavior review needs a mapped source and tests: {path}")
+        for node_id in node_ids:
+            if not isinstance(node_id, str) or node_id.count("::") != 1:
+                raise ValueError(f"invalid behavior test node: {node_id}")
+            test_path, function = node_id.split("::")
+            if (not test_path.startswith("tests/test_")
+                    or ".." in Path(test_path).parts
+                    or not function.startswith("test_")):
+                raise ValueError(f"invalid behavior test node: {node_id}")
+            if test_path not in test_functions:
+                source = ROOT / test_path
+                if not source.is_file():
+                    raise ValueError(f"missing behavior test file: {test_path}")
+                test_functions[test_path] = {
+                    node.name for node in ast.parse(source.read_text()).body
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                }
+            if function not in test_functions[test_path]:
+                raise ValueError(f"missing behavior test function: {node_id}")
     return {
         "source_commit": SOURCE_COMMIT,
         "known_gameplay_gaps": gaps["gaps"],
+        "reviewed_behavior_paths": reviewed,
         "source_files": dict(totals),
         "with_playable_module": dict(represented),
         "unmapped_source_paths": unmapped,
@@ -203,6 +232,9 @@ def main() -> None:
     print(f"Partially implemented pending files: "
           f"{len(data['partially_implemented_source_paths'])}")
     print(f"Known gameplay gaps in mapped files: {len(data['known_gameplay_gaps'])}")
+    print(f"Source files with curated behavior reviews: "
+          f"{len(data['reviewed_behavior_paths'])}/"
+          f"{sum(data['with_playable_module'].values())} mapped source files")
     print("Triaged source files: " + ", ".join(
         f"{kind}={data['triage_counts'].get(kind, 0)}"
         for kind in ("shared", "support", "disabled")))

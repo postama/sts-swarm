@@ -1,9 +1,9 @@
-# Verified board-game definitions
+# Playable board-game definitions
 
-Definitions here are verified against the pinned
+Definitions here are based on the pinned
 [`StSBoardGameMod`](https://github.com/LuaViper/StSBoardGameMod) source commit
 `6001b5c26cca103085d9cf36eb44b5f405c52cb9`. Each playable item is
-kept in its own file and committed separately with a behavior test. Cards,
+kept in its own file and should be committed separately with a behavior test. Cards,
 relics, enemies, potions, powers, orbs, and run events have separate registries. Upgraded card variants
 are registered under their own keys ending in `+`.
 
@@ -32,6 +32,11 @@ A cited or triaged file is an accounting entry, not proof that every gameplay
 interaction is implemented. Review source and behavioral tests before calling
 an entity complete. `known_gameplay_gaps.json` records identified gaps in
 already cited modules; its list is not an exhaustive completion audit.
+`behavior_verification.json` is a deliberately curated list of source files
+whose gameplay has been reviewed against specific behavioral tests. The
+coverage report validates those test references and counts them separately
+from registered modules. An absent review entry means unreviewed, not
+necessarily unimplemented; adding a test file alone does not add an entry.
 
 `BGNeowRoom.java` is a video-game room patch that opens the Neow event, not a
 board-game map room or enemy. `BGNeowBossChest.java` is a Quick Start boss

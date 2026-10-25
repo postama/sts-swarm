@@ -1,0 +1,35 @@
+{
+  "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
+  "reviewed": {
+    "cards/BGRed/BGEvolve.java": [
+      "tests/test_board_game_evolve.py::test_evolve_draws_one_extra_after_status_is_drawn",
+      "tests/test_board_game_evolve.py::test_evolve_excludes_unmarked_status_cards",
+      "tests/test_board_game_evolve.py::test_evolve_stacks_and_excludes_curses",
+      "tests/test_board_game_evolve.py::test_evolve_encoder_shows_status_draw_condition_and_upgrade_cost"
+    ],
+    "cards/BGRed/BGFireBreathing.java": [
+      "tests/test_board_game_fire_breathing.py::test_fire_breathing_damages_on_status_and_curse_draws",
+      "tests/test_board_game_fire_breathing.py::test_fire_breathing_powers_stack_and_encode_both_drawn_kinds",
+      "tests/test_board_game_fire_breathing.py::test_fire_breathing_recognizes_each_playable_curse",
+      "tests/test_board_game_fire_breathing.py::test_fire_breathing_hits_only_the_chosen_row",
+      "tests/test_board_game_fire_breathing.py::test_fire_breathing_excludes_unmarked_status_cards",
+      "tests/test_board_game_fire_breathing.py::test_fire_breathing_chooses_row_before_next_card_is_drawn",
+      "tests/test_board_game_fire_breathing.py::test_fire_breathing_row_choice_precedes_evolve_bonus_draw",
+      "tests/test_board_game_fire_breathing.py::test_fire_breathing_and_evolve_offer_a_row_for_each_chained_status"
+    ],
+    "cards/BGStatus/BGBurn.java": [
+      "tests/test_board_game_burn.py::test_burn_is_unplayable_and_deals_one_turn_end_damage"
+    ],
+    "cards/BGStatus/BGDazed.java": [
+      "tests/test_board_game_dazed.py::test_dazed_cannot_be_played_and_disappears_at_turn_end"
+    ],
+    "cards/BGStatus/BGSlimed.java": [
+      "tests/test_board_game_slimed.py::test_slimed_costs_one_energy_to_purge"
+    ],
+    "cards/BGStatus/BGVoidCard.java": [
+      "tests/test_board_game_void_card.py::test_void_card_auto_exhausts_on_draw_when_energy_is_available",
+      "tests/test_board_game_void_card.py::test_void_card_stays_in_hand_if_energy_is_unavailable",
+      "tests/test_board_game_void_card.py::test_void_card_can_be_played_to_exhaust_and_is_encoded"
+    ]
+  }
+}
