@@ -130,3 +130,23 @@ def test_fire_breathing_row_choice_precedes_evolve_bonus_draw():
     chosen = step(pending, ChooseEnemyTarget(0))
     assert chosen.hand == [DAZED.key, "BGStrike_R"]
     assert chosen.enemy_hp == state.enemy_hp - 2
+
+
+@pytest.mark.parametrize("power_order", (
+    (FIRE_BREATHING.key, EVOLVE.key),
+    (EVOLVE.key, FIRE_BREATHING.key),
+))
+def test_fire_breathing_and_evolve_offer_a_row_for_each_chained_status(power_order):
+    state = new_game(deck=(), cards=CARDS, potions=(DRAW,), enemy_attack=0)
+    state.hand = list(power_order)
+    state.draw_pile = ["BGStrike_R", DAZED.key, DAZED.key]
+    powered = step(step(state, PlayCard(0)), PlayCard(0))
+    first = step(powered, UsePotion(0))
+    assert first.hand == [DAZED.key]
+    assert legal_actions(first) == (ChooseEnemyTarget(0),)
+    second = step(first, ChooseEnemyTarget(0))
+    assert second.hand == [DAZED.key, DAZED.key]
+    assert legal_actions(second) == (ChooseEnemyTarget(0),)
+    done = step(second, ChooseEnemyTarget(0))
+    assert done.hand == [DAZED.key, DAZED.key, "BGStrike_R"]
+    assert done.enemy_hp == state.enemy_hp - 4
