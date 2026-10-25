@@ -36,6 +36,11 @@
       "tests/test_board_game_blue_candle.py::test_blue_candle_may_exhaust_only_one_card",
       "tests/test_board_game_blue_candle.py::test_blue_candle_encoder_preserves_selection_limit"
     ],
+    "relics/BGCentennialPuzzle.java": [
+      "tests/test_board_game_centennial_puzzle.py::test_centennial_puzzle_draws_three_once_after_hp_loss",
+      "tests/test_board_game_centennial_puzzle.py::test_centennial_puzzle_encoder_keeps_condition_and_draw_amount",
+      "tests/test_board_game_centennial_puzzle.py::test_centennial_puzzle_bought_after_hp_loss_is_immediately_usable"
+    ],
     "relics/BGDeadBranch.java": [
       "tests/test_board_game_dead_branch.py::test_dead_branch_draws_for_each_card_in_exhaust_pile_once",
       "tests/test_board_game_dead_branch.py::test_dead_branch_ignores_cards_that_purge_on_exhaust",
