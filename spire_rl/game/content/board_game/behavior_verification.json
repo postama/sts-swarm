@@ -291,6 +291,10 @@
       "tests/test_board_game_bird_faced_urn.py::test_bird_faced_urn_gains_block_on_power_play_only",
       "tests/test_board_game_bird_faced_urn.py::test_bird_faced_urn_encoder_preserves_trigger_and_block_amount",
       "tests/test_board_game_bird_faced_urn.py::test_bird_faced_urn_triggers_once_per_power_and_absorbs_damage"
+    ],
+    "relics/BGBurningBlood.java": [
+      "tests/test_board_game_burning_blood.py::test_burning_blood_heals_one_on_victory",
+      "tests/test_board_game_burning_blood.py::test_burning_blood_heal_caps_and_persists_to_run"
     ]
   }
 }
