@@ -202,6 +202,13 @@
     "potions/BGSwiftPotion.java": [
       "tests/test_board_game_swift_potion.py::test_swift_potion_is_consumed_and_applies_its_effect",
       "tests/test_board_game_swift_potion.py::test_swift_potion_respects_no_draw_and_encodes_three_cards"
+    ],
+    "potions/BGDistilledChaos.java": [
+      "tests/test_board_game_distilled_chaos.py::test_distilled_chaos_plays_chosen_order_for_zero_energy",
+      "tests/test_board_game_distilled_chaos.py::test_distilled_chaos_handles_fewer_than_three_cards",
+      "tests/test_board_game_distilled_chaos.py::test_distilled_chaos_chooses_next_card_after_backflip_draws",
+      "tests/test_board_game_distilled_chaos.py::test_distilled_chaos_encoder_exposes_draw_and_free_play_quantity",
+      "tests/test_board_game_distilled_chaos.py::test_distilled_chaos_skips_unplayable_dazed_and_continues_queue"
     ]
   }
 }

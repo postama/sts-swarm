@@ -5,7 +5,8 @@ import pytest
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (ChooseAutoplayOrder, EffectType, PlayQueuedCard,
                            Resource, UsePotion, legal_actions, new_game, step)
-from spire_rl.game.content.board_game.cards import (BACKFLIP, CARDS, DEFEND_WATCHER,
+from spire_rl.game.content.board_game.cards import (BACKFLIP, CARDS, DAZED,
+                                                    DEFEND_WATCHER,
                                                     PROTECT, STRIKE_WATCHER)
 from spire_rl.game.content.board_game.potions import DISTILLED_CHAOS, POTIONS
 
@@ -77,3 +78,24 @@ def test_distilled_chaos_encoder_exposes_draw_and_free_play_quantity():
     assert any(token.kind == 98 and token.resource == Resource.DRAW_PILE_CARDS
                for token in tokens)
     assert any(token.kind == 100 and token.resource == Resource.ENERGY for token in tokens)
+
+
+def test_distilled_chaos_skips_unplayable_dazed_and_continues_queue():
+    state = new_game(deck=(), cards=CARDS, potions=(DISTILLED_CHAOS,),
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = []
+    state.draw_pile = [STRIKE_WATCHER.key, DAZED.key, PROTECT.key]
+    pending = step(state, UsePotion(0))
+    assert pending.pending_autoplay_cards == (
+        PROTECT.key, DAZED.key, STRIKE_WATCHER.key)
+
+    skipped = step(step(pending, ChooseAutoplayOrder((1,))), PlayQueuedCard())
+    assert skipped.discard_pile == [DAZED.key]
+    assert set(legal_actions(skipped)) == {
+        ChooseAutoplayOrder((0,)), ChooseAutoplayOrder((1,))}
+
+    chosen = step(step(skipped, ChooseAutoplayOrder((1,))), PlayQueuedCard())
+    assert chosen.enemy_hp == 19
+    finished = step(step(chosen, ChooseAutoplayOrder((0,))), PlayQueuedCard())
+    assert finished.block == 3
+    assert finished.energy == 3
