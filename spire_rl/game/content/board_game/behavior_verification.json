@@ -257,6 +257,11 @@
       "tests/test_board_game_skill_potion.py::test_skill_potion_is_consumed_and_replays_next_skill",
       "tests/test_board_game_skill_potion.py::test_skill_potion_encodes_burst_mechanic",
       "tests/test_board_game_skill_potion.py::test_skill_potion_waits_through_attack_but_expires_at_turn_end"
+    ],
+    "potions/BGSteroidPotion.java": [
+      "tests/test_board_game_steroid_potion.py::test_steroid_potion_grants_one_strength_for_this_turn",
+      "tests/test_board_game_steroid_potion.py::test_steroid_potion_strength_caps_and_adds_to_attack_damage",
+      "tests/test_player_strength.py::test_temporary_strength_does_not_reduce_uncapped_strength"
     ]
   }
 }
