@@ -286,6 +286,11 @@
       "tests/test_board_game_calipers.py::test_calipers_keeps_leftover_block_once_after_enemy_attack",
       "tests/test_board_game_calipers.py::test_calipers_encoder_keeps_duration_and_block_resource",
       "tests/test_board_game_calipers.py::test_calipers_does_not_preserve_block_consumed_by_enemy_attack"
+    ],
+    "relics/BGBirdFacedUrn.java": [
+      "tests/test_board_game_bird_faced_urn.py::test_bird_faced_urn_gains_block_on_power_play_only",
+      "tests/test_board_game_bird_faced_urn.py::test_bird_faced_urn_encoder_preserves_trigger_and_block_amount",
+      "tests/test_board_game_bird_faced_urn.py::test_bird_faced_urn_triggers_once_per_power_and_absorbs_damage"
     ]
   }
 }
