@@ -261,7 +261,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.GAIN_TEMP_CHOSEN_RETAIN,
                                                       EffectType.GAIN_TEMP_RETAIN_ALL)
                                    else int(Resource.DRAW_PILE_CARDS)
-                                   if effect.type in (EffectType.EXHAUST_DRAW_PILE,
+                                   if effect.type in (EffectType.DRAW_CARDS,
+                                                      EffectType.EXHAUST_DRAW_PILE,
                                                       EffectType.ADD_TO_DRAW_TOP,
                                                       EffectType.ADD_TO_DRAW_RANDOM,
                                                       EffectType.DRAW_ONE_GAIN_BLOCK_IF_SKILL,
