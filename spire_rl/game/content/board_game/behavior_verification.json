@@ -188,6 +188,11 @@
       "tests/test_board_game_weak_potion.py::test_weak_potion_is_consumed_and_applies_its_effect",
       "tests/test_board_game_weak_potion.py::test_weak_potion_applies_two_weak_only_to_chosen_enemy",
       "tests/test_board_game_weak_potion.py::test_weak_potion_reduces_only_chosen_enemys_attack_and_spends_one_token"
+    ],
+    "potions/BGAncientPotion.java": [
+      "tests/test_board_game_ancient_potion.py::test_ancient_potion_removes_player_weak_and_vulnerable",
+      "tests/test_board_game_ancient_potion.py::test_ancient_potion_restores_attack_and_incoming_damage_without_immunity",
+      "tests/test_board_game_ancient_potion.py::test_ancient_potion_encodes_both_status_removals"
     ]
   }
 }
