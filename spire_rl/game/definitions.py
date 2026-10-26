@@ -563,7 +563,12 @@ class Effect:
     act_key: ActKey | None = None
 
     def __post_init__(self) -> None:
-        if self.amount < 0:
+        if self.amount < 0 and not (
+                self.type in (EffectType.GAIN_ORB_PASSIVE_BONUS,
+                              EffectType.GAIN_ORB_EVOKE_BONUS)
+                or (self.type == EffectType.APPLY_POWER
+                    and self.power is not None
+                    and self.power.min_stacks is not None)):
             raise ValueError("effect amount must be nonnegative")
         if (self.type == EffectType.GAIN_ACT_KEY and
                 (self.amount != 1 or self.target != Target.SELF
@@ -1062,7 +1067,8 @@ class Effect:
         if (self.min_enemy_roll is not None and self.max_enemy_roll is not None
                 and self.min_enemy_roll > self.max_enemy_roll):
             raise ValueError("enemy die roll range is empty")
-        if (self.min_chosen_cards < 0 or self.min_chosen_cards > self.amount
+        if (self.min_chosen_cards < 0 or
+                (self.min_chosen_cards and self.min_chosen_cards > self.amount)
                 or (self.min_chosen_cards
                     and self.type not in (EffectType.EXHAUST_CHOSEN_CARDS,
                                           EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY))):
@@ -1481,8 +1487,14 @@ class PowerDefinition:
     marks_different_enemy_rows: bool = False
     expires_on_manual_card_play: bool = False
     enemy_attack_bonus_per_player_power_in_play: int = 0
+    min_stacks: int | None = None
 
     def __post_init__(self) -> None:
+        if self.min_stacks is not None:
+            if self.min_stacks >= 0:
+                raise ValueError("minimum signed power stacks must be negative")
+            if self.replace_stacks_on_apply or self.defer_stacks_until_end_turn:
+                raise ValueError("signed power stacks cannot replace or defer stacks")
         if self.revive_if_group_survives_hp < 0:
             raise ValueError("group revival HP must be nonnegative")
         if self.enemy_attack_bonus_per_player_power_in_play < 0:

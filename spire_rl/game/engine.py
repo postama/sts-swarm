@@ -1050,11 +1050,17 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             pending = (state.pending_power_stacks.get(effect.power.key, 0)
                        if player_target and effect.power.defer_stacks_until_end_turn
                        else 0)
-            applied = (min(effect.amount, effect.power.max_stacks)
-                       if effect.power.replace_stacks_on_apply
-                       and effect.power.max_stacks is not None else
-                       effect.amount if effect.power.max_stacks is None else
-                       min(effect.amount, max(0, effect.power.max_stacks - existing - pending)))
+            if effect.power.min_stacks is not None:
+                total = max(effect.power.min_stacks, existing + effect.amount)
+                if effect.power.max_stacks is not None:
+                    total = min(effect.power.max_stacks, total)
+                applied = total - existing
+            else:
+                applied = (min(effect.amount, effect.power.max_stacks)
+                           if effect.power.replace_stacks_on_apply
+                           and effect.power.max_stacks is not None else
+                           effect.amount if effect.power.max_stacks is None else
+                           min(effect.amount, max(0, effect.power.max_stacks - existing - pending)))
             if applied == 0:
                 return
             if player_target and effect.power.defer_stacks_until_end_turn:
@@ -1063,12 +1069,20 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 stacks[effect.power.key] = (applied if effect.power.replace_stacks_on_apply
                                             else existing + applied)
             if player_target:
-                state.player_power_definitions[effect.power.key] = effect.power
+                if effect.power.min_stacks is not None and not stacks[effect.power.key]:
+                    stacks.pop(effect.power.key)
+                    state.player_power_definitions.pop(effect.power.key, None)
+                else:
+                    state.player_power_definitions[effect.power.key] = effect.power
                 if effect.power.prevent_hp_loss:
                     source_key = card.key if card_effect and card is not None else None
                     state.hp_loss_prevention_sources.append((effect.power, source_key, applied))
             else:
-                state.enemy_power_definitions[effect.power.key] = effect.power
+                if effect.power.min_stacks is not None and not stacks[effect.power.key]:
+                    stacks.pop(effect.power.key)
+                    state.enemy_power_definitions.pop(effect.power.key, None)
+                else:
+                    state.enemy_power_definitions[effect.power.key] = effect.power
                 if effect.power.enemy_turn_ends_to_expire is not None:
                     state.enemy_power_turn_ends_remaining[effect.power.key] = (
                         effect.power.enemy_turn_ends_to_expire)

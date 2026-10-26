@@ -386,7 +386,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                     else 0),
                          amount=(math.log1p(1 / effect.amount)
                                  if effect.type == EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP
-                                 else math.log1p(effect.amount)),
+                                 else math.copysign(math.log1p(abs(effect.amount)),
+                                                    effect.amount)),
                          strength_multiplier=(math.log1p(effect.strength_multiplier)
                                               if effect.type in (EffectType.DEAL_DAMAGE,
                                                                  EffectType.DEAL_DAMAGE_PER_RESOURCE,
@@ -613,6 +614,8 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
         tokens.append(MechanicToken(185, trigger=int(Trigger.CARD_PLAYED)))
     if power.max_stacks is not None:
         tokens.append(MechanicToken(29, amount=math.log1p(power.max_stacks)))
+    if power.min_stacks is not None:
+        tokens.append(MechanicToken(302, amount=-math.log1p(-power.min_stacks)))
     if power.stack_effects:
         tokens.append(MechanicToken(4, trigger=int(Trigger.POWER_STACK)))
         for effect in power.stack_effects:
@@ -1824,7 +1827,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(302, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(303, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
