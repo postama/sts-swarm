@@ -380,10 +380,15 @@ def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -
         for key, power in state.player_power_definitions.items()
     )
     for effect in effects:
+        target = (Target.ALL_ENEMIES
+                  if area_damage and effect.type == EffectType.DEAL_DAMAGE
+                  and effect.target in (Target.ENEMY, Target.CHOSEN_ENEMY)
+                  else Target.ENEMY
+                  if effect.target == Target.CHOSEN_ENEMY
+                  and len(state.living_enemy_indices()) == 1
+                  else effect.target)
         _resolve(state, replace(effect, amount=max(0, effect.amount + bonus),
-                                target=(Target.ALL_ENEMIES
-                                        if area_damage and effect.type == EffectType.DEAL_DAMAGE
-                                        and effect.target == Target.ENEMY else effect.target),
+                                target=target,
                                 damage_kind=(DamageKind.THORNS
                                              if effect.type == EffectType.DEAL_DAMAGE
                                              else effect.damage_kind)))
@@ -2069,7 +2074,7 @@ def _resolve_effect_sequence(state: GameState,
                      chosen_discard_index=continuation.chosen_discard_index,
                      chosen_discard_indices=continuation.chosen_discard_indices,
                      potion_draw_pending=continuation.potion_draw_pending)
-            if state.pending_draw_count:
+            if state.pending_draw_count or state.pending_enemy_target_effects:
                 state.pending_effect_sequence_continuation = replace(
                     continuation,
                     remaining_effects=continuation.remaining_effects[index + 1:])
@@ -2944,7 +2949,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             snapshot_amount=snapshots.get(index),
             hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
             previous_effect_killed_enemy=previous_effect_killed_enemy))
-        if state.pending_scry_cards or state.pending_draw_count:
+        if (state.pending_scry_cards or state.pending_draw_count
+                or state.pending_enemy_target_effects):
             remaining_effects = card.effects[index + 1:]
             break
     deferred_attack_target = any(
@@ -3002,7 +3008,8 @@ def _resume_card_effect_continuation(state: GameState) -> None:
                  chosen_hand_indices=continuation.action.hand_indices,
                  chosen_discard_index=continuation.action.discard_index,
                  chosen_discard_indices=continuation.action.discard_indices)
-        if state.pending_scry_cards or state.pending_draw_count:
+        if (state.pending_scry_cards or state.pending_draw_count
+                or state.pending_enemy_target_effects):
             state.pending_card_effect_continuation = replace(
                 continuation, remaining_effects=continuation.remaining_effects[index + 1:])
             state.current_card_play_id = previous_card_play_id
@@ -3339,7 +3346,8 @@ def _resolve_played_card(state: GameState, card: CardDefinition,
         remaining, card_play_id = _play_card_effects(
             state, card, action, was_retained_last_turn=was_retained_last_turn,
             played_cost=cost)
-        if state.pending_scry_cards or state.pending_draw_count:
+        if (state.pending_scry_cards or state.pending_draw_count
+                or state.pending_enemy_target_effects):
             state.pending_card_effect_continuation = CardEffectContinuation(
                 card.key, action, remaining, repeat_count - replay_index - 1,
                 was_retained_last_turn, cost, exhaust_due_to_power, skill_replay,

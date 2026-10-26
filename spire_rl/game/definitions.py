@@ -1080,7 +1080,8 @@ class Effect:
             raise ValueError("damage kind requires a damage effect")
         if (self.bonus_per_power_played
                 and (self.type != EffectType.DEAL_DAMAGE
-                     or self.target not in (Target.ENEMY, Target.ALL_ENEMIES))):
+                     or self.target not in (Target.ENEMY, Target.ALL_ENEMIES,
+                                            Target.CHOSEN_ENEMY))):
             raise ValueError("Power-play bonus requires damage to enemies")
         card_effect = self.type in (EffectType.ADD_TO_DISCARD, EffectType.ADD_TO_DRAW_TOP,
                                     EffectType.ADD_TO_DRAW_RANDOM,
