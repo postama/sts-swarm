@@ -1548,7 +1548,7 @@ class PowerDefinition:
             raise ValueError("power must define stack behavior or triggers")
         if self.orb_damage_all_enemies is not None and not any(
                 effect.type == EffectType.DEAL_DAMAGE
-                and effect.target == Target.ENEMY
+                and effect.target in (Target.ENEMY, Target.CHOSEN_ENEMY)
                 for effect in (self.orb_damage_all_enemies.passive_effects
                                + self.orb_damage_all_enemies.evoke_effects)):
             raise ValueError("area orb modifier requires single-enemy orb damage")

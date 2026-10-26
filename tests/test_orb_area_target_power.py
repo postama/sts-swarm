@@ -1,7 +1,7 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import EffectType, PowerDefinition, Target, new_game
+from spire_rl.game import Effect, EffectType, PowerDefinition, Target, new_game
 from spire_rl.game.content.board_game.orbs import LIGHTNING
 from spire_rl.game import engine
 from spire_rl.game.definitions import OrbDefinition
@@ -35,3 +35,10 @@ def test_orb_area_power_requires_orb_damage():
     blank = OrbDefinition("blank_orb", (), ())
     with pytest.raises(ValueError):
         PowerDefinition("invalid_area", (), orb_damage_all_enemies=blank)
+
+
+def test_orb_area_power_accepts_chosen_enemy_orb_damage():
+    chosen = OrbDefinition("chosen_orb", (
+        Effect(EffectType.DEAL_DAMAGE, 1, Target.CHOSEN_ENEMY),), ())
+    power = PowerDefinition("chosen_area", (), orb_damage_all_enemies=chosen)
+    assert power.orb_damage_all_enemies is chosen
