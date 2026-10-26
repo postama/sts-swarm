@@ -310,6 +310,12 @@
       "tests/test_board_game_bag_of_preparation.py::test_bag_of_preparation_source_trade_price_is_seven_gold",
       "tests/test_board_game_bag_of_preparation.py::test_bag_of_preparation_draws_two_extra_at_combat_start",
       "tests/test_board_game_bag_of_preparation.py::test_bag_of_preparation_draws_only_available_cards_and_encodes_two"
+    ],
+    "relics/BGInkBottle.java": [
+      "tests/test_board_game_ink_bottle.py::test_ink_bottle_draws_on_five_and_six_only",
+      "tests/test_board_game_ink_bottle.py::test_ink_bottle_ability_can_be_copied",
+      "tests/test_board_game_ink_bottle.py::test_ink_bottle_encoder_marks_die_range_and_draw",
+      "tests/test_board_game_ink_bottle.py::test_copied_ink_bottle_draw_respects_no_draw"
     ]
   }
 }

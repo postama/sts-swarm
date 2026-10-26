@@ -125,6 +125,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "relics/BGBlackBlood.java",
         "relics/BGBloodVial.java",
         "relics/BGBagOfPreparation.java",
+        "relics/BGInkBottle.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",
         "orbs/BGLightning.java",
