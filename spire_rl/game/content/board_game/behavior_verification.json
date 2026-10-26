@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGPray.java": [
+      "tests/test_board_game_miracles.py::test_pray_gains_miracles_before_drawing_then_prevents_further_draw",
+      "tests/test_board_game_pray.py::test_pray_converts_excess_miracles_before_drawing_and_locking_draw",
+      "tests/test_board_game_pray.py::test_pray_still_gains_miracle_when_draw_is_already_prevented"
+    ],
     "cards/BGRed/BGBattleTrance.java": [
       "tests/test_board_game_battle_trance.py::test_battle_trance_draws_three_then_prevents_further_draws",
       "tests/test_board_game_battle_trance.py::test_upgraded_battle_trance_draws_four",
