@@ -1,7 +1,9 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, PlayCard, legal_actions, new_game, step
+from spire_rl.game import (ChooseEnemyTarget, EffectType, EndTurn,
+                           EnemyDefinition, PlayCard, legal_actions,
+                           new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, LOOP
-from spire_rl.game.content.board_game.orbs import DARK, FROST
+from spire_rl.game.content.board_game.orbs import DARK, FROST, LIGHTNING
 from spire_rl.game.content.board_game.powers import LOOP as LOOP_POWER
 
 
@@ -26,3 +28,20 @@ def test_loop_encoder_includes_linked_power_and_end_turn_timing():
     assert any(token.entity_type == 6 for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_ORB_LOOP for token in tokens)
     assert mechanic_tokens(LOOP) != mechanic_tokens(LOOP.upgrade)
+
+
+def test_loop_card_and_upgrade_repeat_lightning_with_independent_targets():
+    enemies = (EnemyDefinition("first", 6, 0), EnemyDefinition("second", 6, 0))
+    for card, hits in ((LOOP, 2), (LOOP.upgrade, 3)):
+        state = new_game(deck=(card.key,), cards=CARDS, hand_size=1,
+                         enemies=enemies, orb_slots=1)
+        state.orbs = [LIGHTNING]
+        played = step(state, PlayCard(0))
+        assert played.energy == state.energy - 1
+        pending = step(played, EndTurn((0,)))
+        for hit in range(hits):
+            assert legal_actions(pending) == (ChooseEnemyTarget(0),
+                                              ChooseEnemyTarget(1))
+            pending = step(pending, ChooseEnemyTarget(1))
+            assert [enemy.hp for enemy in pending.enemy_members] == [6, 5 - hit]
+        assert pending.turn == state.turn + 1

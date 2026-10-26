@@ -53,6 +53,11 @@
       "tests/test_board_game_defragment.py::test_defragment_encodes_timing_bonus_and_ethereal_upgrade",
       "tests/test_board_game_defragment.py::test_unplayed_defragment_exhausts_only_before_upgrade"
     ],
+    "cards/BGBlue/BGLoop.java": [
+      "tests/test_board_game_loop.py::test_loop_and_upgrade_repeat_eligible_orb_passive_at_end_turn",
+      "tests/test_board_game_loop.py::test_loop_encoder_includes_linked_power_and_end_turn_timing",
+      "tests/test_board_game_loop.py::test_loop_card_and_upgrade_repeat_lightning_with_independent_targets"
+    ],
     "cards/BGBlue/BGReprogram.java": [
       "tests/test_board_game_reprogram.py::test_reprogram_grants_strength_and_removes_orbs_without_evoking",
       "tests/test_board_game_reprogram.py::test_reprogram_encoder_preserves_effect_order_and_upgrade_cost",

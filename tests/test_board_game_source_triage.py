@@ -98,6 +98,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "cards/BGBlue/BGConsume.java",
         "cards/BGBlue/BGStaticDischarge.java",
         "cards/BGBlue/BGDefragment.java",
+        "cards/BGBlue/BGLoop.java",
         "cards/BGBlue/BGReprogram.java",
         "cards/BGPurple/BGPray.java",
         "cards/BGColorless/BGTheBomb.java",
