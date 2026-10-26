@@ -269,6 +269,12 @@
       "tests/test_board_game_mercury_hourglass.py::test_mercury_hourglass_chooses_one_row",
       "tests/test_board_game_mercury_hourglass.py::test_mercury_hourglass_encodes_roll_and_damage_kind",
       "tests/test_board_game_mercury_hourglass.py::test_copied_mercury_hourglass_chooses_row_and_resolves_block"
+    ],
+    "relics/BGAkabeko.java": [
+      "tests/test_board_game_akabeko_relic.py::test_akabeko_relic_can_be_activated_once_before_attack",
+      "tests/test_board_game_akabeko_relic.py::test_akabeko_relic_at_strength_cap_consumes_without_reduction",
+      "tests/test_board_game_akabeko_relic.py::test_akabeko_relic_encoder_links_activation_to_power",
+      "tests/test_board_game_akabeko_relic.py::test_akabeko_strength_waits_for_attack_across_turns"
     ]
   }
 }
