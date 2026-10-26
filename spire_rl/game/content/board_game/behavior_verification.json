@@ -275,6 +275,12 @@
       "tests/test_board_game_akabeko_relic.py::test_akabeko_relic_at_strength_cap_consumes_without_reduction",
       "tests/test_board_game_akabeko_relic.py::test_akabeko_relic_encoder_links_activation_to_power",
       "tests/test_board_game_akabeko_relic.py::test_akabeko_strength_waits_for_attack_across_turns"
+    ],
+    "relics/BGAnchor.java": [
+      "tests/test_board_game_anchor.py::test_anchor_source_trade_price_is_six_gold",
+      "tests/test_board_game_anchor.py::test_anchor_grants_two_block_only_at_combat_start",
+      "tests/test_board_game_anchor.py::test_anchor_can_be_given_as_event_payment",
+      "tests/test_board_game_anchor.py::test_anchor_block_absorbs_two_of_three_incoming_damage"
     ]
   }
 }

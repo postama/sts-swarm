@@ -1,5 +1,8 @@
+import math
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EndTurn, Resource, new_game, new_run, pay_relic, step
+from spire_rl.game import (EffectType, EndTurn, Resource, Target, Trigger,
+                           new_game, new_run, pay_relic, step)
 from spire_rl.game.content.board_game.relics import ANCHOR
 
 
@@ -21,3 +24,15 @@ def test_anchor_can_be_given_as_event_payment():
     assert run.relics == (ANCHOR,)
     assert any(token.kind == 146 and token.resource == Resource.OWNED_RELICS
                for token in mechanic_tokens(ANCHOR))
+
+
+def test_anchor_block_absorbs_two_of_three_incoming_damage():
+    state = new_game(deck=(), relics=(ANCHOR,), enemy_attack=3)
+    assert (state.player_hp, state.block) == (30, 2)
+    after = step(state, EndTurn())
+    assert (after.player_hp, after.block) == (29, 0)
+    tokens = mechanic_tokens(ANCHOR)
+    assert any(token.trigger == Trigger.COMBAT_START for token in tokens)
+    assert any(token.effect_type == EffectType.GAIN_BLOCK
+               and token.target == Target.SELF
+               and token.amount == math.log1p(2) for token in tokens)

@@ -118,6 +118,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "potions/BGGhostInAJar.java",
         "relics/BGMercuryHourglass.java",
         "relics/BGAkabeko.java",
+        "relics/BGAnchor.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",
         "orbs/BGLightning.java",
