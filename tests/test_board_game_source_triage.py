@@ -92,6 +92,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "orbs/BGFrost.java",
         "orbs/BGLightning.java",
         "powers/BGOrbEvokePower.java",
+        "powers/BGOrbEndOfTurnPower.java",
         "cards/BGBlue/BGConsume.java",
         "cards/BGBlue/BGReprogram.java",
         "cards/BGPurple/BGPray.java",
