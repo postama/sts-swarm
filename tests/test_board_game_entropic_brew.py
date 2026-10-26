@@ -1,7 +1,10 @@
 """Entropic Brew draws two potions in combat and outside combat."""
 
-from spire_rl.game import (ClaimPendingPotion, EffectType, UsePotion,
-                           new_game, new_run,
+import math
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (ClaimPendingPotion, EffectType, EndTurn, Resource,
+                           UsePotion, legal_actions, new_game, new_run,
                            step, use_run_potion)
 from spire_rl.game.content.board_game.potions import (BLOCK_POTION, ENERGY_POTION,
                                                       ENTROPIC_BREW, POTIONS)
@@ -27,9 +30,22 @@ def test_entropic_brew_full_inventory_offers_two_pending_choices() -> None:
     used = step(state, UsePotion(0))
     assert used.potions == [BLOCK_POTION]
     assert used.pending_potions == [BLOCK_POTION, ENERGY_POTION]
+    assert EndTurn() not in legal_actions(used)
     selected = step(used, ClaimPendingPotion(1))
     assert selected.potions == [BLOCK_POTION, ENERGY_POTION]
     assert selected.pending_potions == [BLOCK_POTION]
+
+
+def test_entropic_brew_one_open_slot_gains_both_after_consumption() -> None:
+    state = new_game(deck=(), enemy_attack=0, potions=(ENTROPIC_BREW,),
+                     potion_capacity=2, potion_deck=DECK)
+    used = step(state, UsePotion(0))
+    assert used.potions == [BLOCK_POTION, ENERGY_POTION]
+    assert used.pending_potions == []
+    assert any(token.effect_type == EffectType.GAIN_RANDOM_POTIONS
+               and token.resource == Resource.OWNED_POTIONS
+               and token.amount == math.log1p(2)
+               for token in mechanic_tokens(ENTROPIC_BREW))
 
 
 def test_entropic_brew_works_outside_combat_and_sozu_blocks_gains() -> None:

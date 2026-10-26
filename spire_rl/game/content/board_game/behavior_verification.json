@@ -235,6 +235,12 @@
       "tests/test_board_game_elixir.py::test_elixir_exhausts_up_to_three_chosen_cards",
       "tests/test_board_game_elixir.py::test_elixir_exhaust_triggers_feel_no_pain",
       "tests/test_board_game_elixir.py::test_elixir_allows_fewer_than_three_chosen_cards"
+    ],
+    "potions/BGEntropicBrew.java": [
+      "tests/test_board_game_entropic_brew.py::test_entropic_brew_definition_and_combat_draw",
+      "tests/test_board_game_entropic_brew.py::test_entropic_brew_full_inventory_offers_two_pending_choices",
+      "tests/test_board_game_entropic_brew.py::test_entropic_brew_one_open_slot_gains_both_after_consumption",
+      "tests/test_board_game_entropic_brew.py::test_entropic_brew_works_outside_combat_and_sozu_blocks_gains"
     ]
   }
 }
