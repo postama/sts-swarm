@@ -1654,7 +1654,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                                 if effect.ignore_strength_cap else
                                 min(8, max(0, state.enemy_strength + amount)))
     elif effect.type == EffectType.GAIN_TEMP_STRENGTH and effect.target == Target.SELF:
-        gained = min(effect.amount, 8 - state.player_strength)
+        gained = min(effect.amount, max(0, 8 - state.player_strength))
         state.player_strength += gained
         state.temporary_strength += gained
     elif effect.type == EffectType.GAIN_NEXT_ATTACK_STRENGTH and effect.target == Target.SELF:

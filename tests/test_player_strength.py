@@ -27,6 +27,19 @@ def test_temporary_strength_expires_at_end_of_turn():
     assert (next_turn.player_strength, next_turn.temporary_strength) == (7, 0)
 
 
+def test_temporary_strength_does_not_reduce_uncapped_strength():
+    uncapped = PotionDefinition("uncapped", (
+        Effect(EffectType.GAIN_STRENGTH, 9, Target.SELF,
+               ignore_strength_cap=True),))
+    temporary = PotionDefinition("temp", (
+        Effect(EffectType.GAIN_TEMP_STRENGTH, 1, Target.SELF),))
+    state = new_game(potions=(uncapped, temporary), enemy_attack=0)
+    raised = step(state, UsePotion(0))
+    assert raised.player_strength == 9
+    after = step(raised, UsePotion(0))
+    assert (after.player_strength, after.temporary_strength) == (9, 0)
+
+
 def test_doubling_strength_respects_cap_and_original_temporary_expiry():
     double = CardDefinition("double", 0, (Effect(EffectType.DOUBLE_STRENGTH, 0, Target.SELF),))
     state = new_game(deck=(double.key,), cards={double.key: double}, hand_size=1)
