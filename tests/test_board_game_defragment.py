@@ -26,3 +26,14 @@ def test_defragment_encodes_timing_bonus_and_ethereal_upgrade():
     assert any(token.effect_type == EffectType.GAIN_ORB_PASSIVE_BONUS for token in tokens)
     assert any(token.kind == 9 for token in tokens)
     assert not any(token.kind == 9 for token in mechanic_tokens(DEFRAGMENT.upgrade))
+
+
+def test_unplayed_defragment_exhausts_only_before_upgrade():
+    for card, exhausts in ((DEFRAGMENT, True),
+                           (DEFRAGMENT.upgrade, False)):
+        state = new_game(deck=(card.key,), cards=CARDS, hand_size=1,
+                         enemy_attack=0)
+        ended = step(state, EndTurn())
+        assert (card.key in ended.exhaust_pile) is exhausts
+        assert (card.key in ended.hand) is not exhausts
+        assert ended.orb_passive_bonus == 0

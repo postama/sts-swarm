@@ -43,6 +43,11 @@
       "tests/test_board_game_static_discharge.py::test_static_discharge_card_encodes_target_orb_and_stack_count",
       "tests/test_board_game_static_discharge.py::test_upgraded_static_discharge_costs_two_and_boosts_chosen_lightning_hit"
     ],
+    "cards/BGBlue/BGDefragment.java": [
+      "tests/test_board_game_defragment.py::test_defragment_boosts_orb_passives_and_upgrade_loses_ethereal",
+      "tests/test_board_game_defragment.py::test_defragment_encodes_timing_bonus_and_ethereal_upgrade",
+      "tests/test_board_game_defragment.py::test_unplayed_defragment_exhausts_only_before_upgrade"
+    ],
     "cards/BGBlue/BGReprogram.java": [
       "tests/test_board_game_reprogram.py::test_reprogram_grants_strength_and_removes_orbs_without_evoking",
       "tests/test_board_game_reprogram.py::test_reprogram_encoder_preserves_effect_order_and_upgrade_cost",
