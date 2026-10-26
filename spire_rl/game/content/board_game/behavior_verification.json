@@ -146,6 +146,11 @@
       "tests/test_board_game_self_forming_clay.py::test_self_forming_clay_requires_actual_hp_loss_then_gains_three_block_once",
       "tests/test_board_game_self_forming_clay.py::test_self_forming_clay_encodes_hp_condition_and_block_gain",
       "tests/test_board_game_self_forming_clay.py::test_self_forming_clay_bought_after_hp_loss_can_gain_block"
+    ],
+    "potions/BGGhostInAJar.java": [
+      "tests/test_board_game_ghost_in_a_jar.py::test_ghost_in_a_jar_caps_hp_loss_and_is_consumed",
+      "tests/test_board_game_ghost_in_a_jar.py::test_ghost_in_a_jar_encoder_links_potion_to_power",
+      "tests/test_board_game_ghost_in_a_jar.py::test_ghost_in_a_jar_counts_hp_lost_before_drinking_it"
     ]
   }
 }
