@@ -38,6 +38,11 @@
       "tests/test_board_game_loop_power.py::test_loop_power_encodes_end_turn_orb_trigger",
       "tests/test_board_game_loop_power.py::test_looped_lightning_chooses_target_for_each_repeat_and_regular_passive"
     ],
+    "powers/BGInvinciblePlayerPower.java": [
+      "tests/test_board_game_invincible_power.py::test_invincible_power_caps_one_total_hp_loss_and_expires",
+      "tests/test_board_game_invincible_power.py::test_invincible_power_registry_and_encoder_preserve_nonstacking_expiry",
+      "tests/test_board_game_invincible_power.py::test_invincible_power_cannot_restore_spent_hp_allowance_by_stacking"
+    ],
     "cards/BGBlue/BGConsume.java": [
       "tests/test_board_game_consume.py::test_consume_boosts_each_evoke_and_upgrade_reduces_cost",
       "tests/test_board_game_consume.py::test_consume_encodes_evoke_bonus_distinctly",
