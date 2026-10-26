@@ -220,6 +220,12 @@
       "tests/test_board_game_gamblers_brew.py::test_gamblers_brew_is_retained_if_original_die_result_is_accepted",
       "tests/test_board_game_gamblers_brew.py::test_abacus_takes_priority_over_gamblers_brew_for_one_step_increase",
       "tests/test_board_game_gamblers_brew.py::test_gamblers_brew_encoder_marks_die_choice"
+    ],
+    "potions/BGExplosivePotion.java": [
+      "tests/test_board_game_explosive_potion.py::test_explosive_potion_normal_area_damage_triggers_curl_up",
+      "tests/test_board_game_explosive_potion.py::test_explosive_potion_uses_vulnerable_but_not_player_strength",
+      "tests/test_board_game_explosive_potion.py::test_explosive_potion_chooses_one_occupied_row",
+      "tests/test_board_game_explosive_potion.py::test_explosive_potion_resolves_block_per_enemy_in_chosen_row"
     ]
   }
 }

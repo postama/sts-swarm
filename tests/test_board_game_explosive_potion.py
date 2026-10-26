@@ -38,3 +38,17 @@ def test_explosive_potion_chooses_one_occupied_row():
     second_row = step(state, UsePotion(0, enemy_index=1))
     assert [member.hp for member in first_row.enemy_members] == [3, 5, 5]
     assert [member.hp for member in second_row.enemy_members] == [5, 3, 3]
+
+
+def test_explosive_potion_resolves_block_per_enemy_in_chosen_row():
+    enemies = tuple(EnemyDefinition(f"blocked-row-enemy-{index}", 5, 0)
+                    for index in range(3))
+    state = new_game(deck=(), enemies=enemies, enemy_rows=(0, 1, 1),
+                     potions=(EXPLOSIVE_POTION,))
+    state.enemy_block = 2
+    state.enemy_members[0].block = 2
+    state.enemy_members[1].block = 1
+    state.enemy_members[2].block = 3
+    after = step(state, UsePotion(0, enemy_index=1))
+    assert [(member.hp, member.block) for member in after.enemy_members] == [
+        (5, 2), (4, 0), (5, 1)]
