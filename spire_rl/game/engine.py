@@ -1768,6 +1768,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
              from_attack: bool = False,
              power_stacks_at_trigger: dict[str, int] | None = None,
              relic_count_at_trigger: int | None = None) -> None:
+    stop_on_combat_end = trigger in (Trigger.END_TURN_BEFORE_CARDS,
+                                     Trigger.END_TURN)
     relics = (state.relics if relic_count_at_trigger is None else
               state.relics[:relic_count_at_trigger])
     for relic_index, relic in enumerate(relics):
@@ -1810,6 +1812,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                                                        None, state.active_enemy_index))
                     else:
                         _resolve(state, resolved)
+                    if stop_on_combat_end and state.terminal:
+                        return
 
     for key, power in tuple(state.player_power_definitions.items()):
         stacks = (state.power_stacks.get(key, 0)
@@ -1860,6 +1864,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                                                        None, state.active_enemy_index))
                     else:
                         _resolve(state, resolved)
+                    if stop_on_combat_end and state.terminal:
+                        return
         if trigger == Trigger.END_TURN and power.expires_after_end_turn:
             state.power_stacks.pop(key, None)
             state.player_power_definitions.pop(key, None)
@@ -1902,6 +1908,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                 expired_keys.add(power.key)
                 if power.remove_power_play_count_on_expiry:
                     state.powers_played_this_combat = max(0, state.powers_played_this_combat - 1)
+            if stop_on_combat_end and state.terminal:
+                break
         for key in expired_keys:
             if (not any(power.key == key for power, _, _ in state.timed_power_instances)
                     and not state.power_stacks.get(key, 0)):
@@ -3222,13 +3230,19 @@ def _activate_power(state: GameState, key: str) -> None:
 
 def _finish_end_turn_hand_effects(state: GameState, hand_indices: tuple[int, ...],
                                   metallicize_after_cards: bool) -> None:
+    if state.terminal:
+        return
     for key in tuple(state.hand[index] for index in hand_indices):
         for effect in state.cards[key].end_turn_effects:
             _resolve(state, effect)
+            if state.terminal:
+                return
     if metallicize_after_cards:
         state.block += state.player_metallicize
     _trigger(state, Trigger.END_TURN)
-    if not state.terminal and STANCE_RULES[state.stance].end_turn_self_damage:
+    if state.terminal:
+        return
+    if STANCE_RULES[state.stance].end_turn_self_damage:
         _resolve(state, Effect(EffectType.DEAL_DAMAGE,
                                STANCE_RULES[state.stance].end_turn_self_damage,
                                Target.PLAYER, damage_kind=DamageKind.THORNS))
@@ -3239,9 +3253,10 @@ def _finish_end_turn_hand_effects(state: GameState, hand_indices: tuple[int, ...
 
 
 def _finish_end_turn_after_effects(state: GameState) -> None:
-    if (not state.terminal and (state.temporary_retain_all or
-                               state.chosen_retain_capacity +
-                               state.temporary_chosen_retain_capacity)
+    if state.terminal:
+        return
+    if ((state.temporary_retain_all or
+         state.chosen_retain_capacity + state.temporary_chosen_retain_capacity)
             and any(not state.cards[key].retain for key in state.hand)):
         state.pending_retain_choice = True
     else:
@@ -3259,12 +3274,18 @@ def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...],
         if state.enemy_hp <= 0:
             break
         _resolve_orb_effects(state, orb, evoke=False)
+    if state.terminal:
+        return
     if not _has_poison_proccer(state) and (
             state.enemy_poison or any(member.poison for member in state.enemy_members)):
         _resolve(state, Effect(EffectType.PROC_POISON, 0, Target.ALL_ENEMIES))
+    if state.terminal:
+        return
     if not cards_before_metallicize:
         state.block += state.player_metallicize
     _trigger(state, Trigger.END_TURN_BEFORE_CARDS)
+    if state.terminal:
+        return
     if state.pending_enemy_target_effects:
         state.pending_end_turn_hand_effects_after_enemy_choice = True
         state.pending_end_turn_metallicize_after_cards = cards_before_metallicize
@@ -3274,9 +3295,11 @@ def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...],
 
 def _continue_end_turn_hand_effects(state: GameState,
                                     cards_before_metallicize: bool) -> None:
+    if state.terminal:
+        return
     indices = tuple(i for i, key in enumerate(state.hand)
                     if state.cards[key].end_turn_effects)
-    if len({state.hand[index] for index in indices}) > 1 and not state.terminal:
+    if len({state.hand[index] for index in indices}) > 1:
         state.pending_end_turn_hand_order = True
         state.pending_end_turn_metallicize_after_cards = cards_before_metallicize
         return
