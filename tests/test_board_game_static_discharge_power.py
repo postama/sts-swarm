@@ -1,5 +1,7 @@
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import CardDefinition, Effect, EffectType, EndTurn, PlayCard, Target, new_game, step
+from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect, EffectType,
+                           EndTurn, EnemyDefinition, PlayCard, Target,
+                           legal_actions, new_game, step)
 from spire_rl.game.content.board_game.orbs import FROST, LIGHTNING
 from spire_rl.game.content.board_game.powers import POWERS, STATIC_DISCHARGE
 
@@ -24,3 +26,19 @@ def test_static_discharge_power_encodes_orb_type():
     assert any(token.effect_type == EffectType.GAIN_ORB_TYPE_PASSIVE_BONUS for token in tokens)
     assert any(token.entity_type == 5 for token in tokens)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(STATIC_DISCHARGE).shape == (16,)
+
+
+def test_static_discharge_boosted_lightning_still_chooses_enemy():
+    apply = CardDefinition("apply", 0, (
+        Effect(EffectType.APPLY_POWER, 2, Target.SELF, power=STATIC_DISCHARGE),))
+    enemies = (EnemyDefinition("first", 5, 0), EnemyDefinition("second", 5, 0))
+    state = new_game(deck=(apply.key,), cards={apply.key: apply},
+                     hand_size=1, enemies=enemies, enemy_attack=0)
+    state.orbs = [LIGHTNING, FROST]
+
+    boosted = step(state, PlayCard(0))
+    pending = step(boosted, EndTurn())
+    assert legal_actions(pending) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in chosen.enemy_members] == [5, 2]
+    assert chosen.orb_type_passive_bonuses == {LIGHTNING.key: 2}

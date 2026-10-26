@@ -28,6 +28,11 @@
       "tests/test_board_game_orb_end_of_turn_power.py::test_orb_end_of_turn_power_is_encoded_without_its_key",
       "tests/test_board_game_orb_end_of_turn_power.py::test_orb_end_of_turn_power_allows_negative_stacks_and_clamps_both_bounds"
     ],
+    "powers/BGStaticDischargePower.java": [
+      "tests/test_board_game_static_discharge_power.py::test_static_discharge_power_stacks_only_lightning_passives",
+      "tests/test_board_game_static_discharge_power.py::test_static_discharge_power_encodes_orb_type",
+      "tests/test_board_game_static_discharge_power.py::test_static_discharge_boosted_lightning_still_chooses_enemy"
+    ],
     "cards/BGBlue/BGConsume.java": [
       "tests/test_board_game_consume.py::test_consume_boosts_each_evoke_and_upgrade_reduces_cost",
       "tests/test_board_game_consume.py::test_consume_encodes_evoke_bonus_distinctly",
