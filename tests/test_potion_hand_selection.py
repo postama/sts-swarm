@@ -2,7 +2,7 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType, IllegalAction,
-                           PotionDefinition, Target, UsePotion, legal_actions,
+                           PotionDefinition, Resource, Target, UsePotion, legal_actions,
                            new_game, step)
 
 
@@ -28,6 +28,7 @@ def test_potion_exhausts_selected_cards_and_is_consumed():
 
 def test_potion_choice_limit_is_encoded():
     assert any(token.effect_type == EffectType.EXHAUST_CHOSEN_CARDS
+               and token.resource == Resource.HAND_CARDS
                and token.amount > 0 for token in mechanic_tokens(POTION))
     with pytest.raises(ValueError):
         PotionDefinition("bad-order", (

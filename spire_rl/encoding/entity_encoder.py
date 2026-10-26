@@ -254,6 +254,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.DISCARD_HAND_AND_DRAW,
                                                       EffectType.DISCARD_CHOSEN_HAND,
                                                       EffectType.DISCARD_ANY_HAND,
+                                                      EffectType.EXHAUST_CHOSEN_CARDS,
                                                       EffectType.DRAW_THEN_DISCARD_CHOICE,
                                                       EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP,
                                                       EffectType.GAIN_CHOSEN_RETAIN,
