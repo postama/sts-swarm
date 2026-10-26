@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGConsume.java": [
+      "tests/test_board_game_consume.py::test_consume_boosts_each_evoke_and_upgrade_reduces_cost",
+      "tests/test_board_game_consume.py::test_consume_encodes_evoke_bonus_distinctly",
+      "tests/test_board_game_consume.py::test_consume_boosts_frost_evoke_but_not_passive_block"
+    ],
     "cards/BGBlue/BGReprogram.java": [
       "tests/test_board_game_reprogram.py::test_reprogram_grants_strength_and_removes_orbs_without_evoking",
       "tests/test_board_game_reprogram.py::test_reprogram_encoder_preserves_effect_order_and_upgrade_cost",
