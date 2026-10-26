@@ -5,7 +5,7 @@ from spire_rl.game import (EffectType, LockDieRoll, Resource, SelectDieRoll,
                            Trigger, UsePotion, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.potions import GAMBLERS_BREW, POTIONS
 from spire_rl.game.content.board_game.powers import INVINCIBLE_PLAYER
-from spire_rl.game.content.board_game.relics import INCENSE_BURNER
+from spire_rl.game.content.board_game.relics import INCENSE_BURNER, THE_ABACUS
 
 
 def test_gamblers_brew_changes_die_before_incense_burner_and_is_consumed():
@@ -27,6 +27,16 @@ def test_gamblers_brew_is_retained_if_original_die_result_is_accepted():
     state = new_game(seed=4, deck=(), potions=(GAMBLERS_BREW,), enemy_attack=0)
     locked = step(step(state, SelectDieRoll(6)), SelectDieRoll(3))
     assert step(locked, LockDieRoll()).potions == [GAMBLERS_BREW]
+
+
+def test_abacus_takes_priority_over_gamblers_brew_for_one_step_increase():
+    state = new_game(seed=4, deck=(), potions=(GAMBLERS_BREW,),
+                     relics=(THE_ABACUS,), enemy_attack=0)
+    assert state.initial_die_roll == 3
+    locked = step(step(state, SelectDieRoll(4)), LockDieRoll())
+    assert locked.enemy_roll == 4
+    assert locked.relic_uses == [1]
+    assert locked.potions == [GAMBLERS_BREW]
 
 
 def test_gamblers_brew_encoder_marks_die_choice():
