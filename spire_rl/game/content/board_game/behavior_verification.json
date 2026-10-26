@@ -193,6 +193,11 @@
       "tests/test_board_game_ancient_potion.py::test_ancient_potion_removes_player_weak_and_vulnerable",
       "tests/test_board_game_ancient_potion.py::test_ancient_potion_restores_attack_and_incoming_damage_without_immunity",
       "tests/test_board_game_ancient_potion.py::test_ancient_potion_encodes_both_status_removals"
+    ],
+    "potions/BGBloodPotion.java": [
+      "tests/test_board_game_blood_potion.py::test_blood_potion_is_consumed_and_applies_its_effect",
+      "tests/test_board_game_blood_potion.py::test_blood_potion_heals_two_outside_combat_and_caps_at_max_hp",
+      "tests/test_board_game_blood_potion.py::test_blood_potion_encodes_self_heal_amount"
     ]
   }
 }
