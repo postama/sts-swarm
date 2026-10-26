@@ -28,6 +28,12 @@
       "tests/test_board_game_masterful_stab.py::test_masterful_stab_cost_distinguishes_blocked_damage_from_hp_loss",
       "tests/test_board_game_masterful_stab.py::test_masterful_stab_cost_remembers_hp_loss_after_full_heal"
     ],
+    "cards/BGGreen/BGBulletTime.java": [
+      "tests/test_board_game_bullet_time.py::test_bullet_time_cost_and_upgrade_match_source",
+      "tests/test_board_game_bullet_time.py::test_bullet_time_frees_current_hand_and_prevents_draw_this_turn",
+      "tests/test_board_game_bullet_time.py::test_bullet_time_encodes_both_rules",
+      "tests/test_board_game_bullet_time.py::test_bullet_time_discount_excludes_card_retrieved_later"
+    ],
     "cards/BGStatus/BGBurn.java": [
       "tests/test_board_game_burn.py::test_burn_is_unplayable_and_deals_one_turn_end_damage",
       "tests/test_board_game_burn.py::test_burn_localized_upgrade_is_not_playable_in_pinned_source"

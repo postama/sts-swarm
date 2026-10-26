@@ -1,7 +1,7 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn,
                            PlayCard, Target, legal_actions, new_game, step)
-from spire_rl.game.content.board_game.cards import BULLET_TIME, CARDS
+from spire_rl.game.content.board_game.cards import BULLET_TIME, CARDS, HOLOGRAM
 
 
 BLOCK = CardDefinition("block-after-bullet-time", 2, (
@@ -38,3 +38,18 @@ def test_bullet_time_frees_current_hand_and_prevents_draw_this_turn():
 def test_bullet_time_encodes_both_rules():
     effects = [t.effect_type for t in mechanic_tokens(BULLET_TIME) if t.effect_type]
     assert effects == [EffectType.PREVENT_DRAW, EffectType.MAKE_CURRENT_HAND_FREE]
+
+
+def test_bullet_time_discount_excludes_card_retrieved_later():
+    cards = {card.key: card for card in (BULLET_TIME, HOLOGRAM, BLOCK)}
+    state = new_game(deck=(), cards=cards, enemy_attack=0)
+    state.hand = [BULLET_TIME.key, HOLOGRAM.key]
+    state.discard_pile = [BLOCK.key]
+
+    discounted = step(state, PlayCard(0))
+    assert discounted.energy == 0
+    assert PlayCard(0, discard_index=0) in legal_actions(discounted)
+    retrieved = step(discounted, PlayCard(0, discard_index=0))
+
+    assert retrieved.hand == [BLOCK.key]
+    assert PlayCard(0) not in legal_actions(retrieved)
