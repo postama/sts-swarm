@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGReprogram.java": [
+      "tests/test_board_game_reprogram.py::test_reprogram_grants_strength_and_removes_orbs_without_evoking",
+      "tests/test_board_game_reprogram.py::test_reprogram_encoder_preserves_effect_order_and_upgrade_cost",
+      "tests/test_board_game_reprogram.py::test_reprogram_still_removes_orbs_at_strength_cap"
+    ],
     "cards/BGPurple/BGPray.java": [
       "tests/test_board_game_miracles.py::test_pray_gains_miracles_before_drawing_then_prevents_further_draw",
       "tests/test_board_game_pray.py::test_pray_converts_excess_miracles_before_drawing_and_locking_draw",

@@ -23,3 +23,17 @@ def test_reprogram_encoder_preserves_effect_order_and_upgrade_cost():
         assert card.cost == cost
         effects = [t.effect_type for t in mechanic_tokens(card) if t.effect_type]
         assert effects == [EffectType.GAIN_STRENGTH, EffectType.REMOVE_ALL_ORBS]
+
+
+def test_reprogram_still_removes_orbs_at_strength_cap():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [REPROGRAM.key]
+    state.player_strength = 8
+    state.orbs = [LIGHTNING, FROST]
+
+    result = step(state, PlayCard(0))
+
+    assert result.player_strength == 8
+    assert result.orbs == []
+    assert result.enemy_hp == state.enemy_hp
+    assert result.block == state.block
