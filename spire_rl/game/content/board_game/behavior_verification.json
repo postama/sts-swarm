@@ -226,6 +226,10 @@
       "tests/test_board_game_explosive_potion.py::test_explosive_potion_uses_vulnerable_but_not_player_strength",
       "tests/test_board_game_explosive_potion.py::test_explosive_potion_chooses_one_occupied_row",
       "tests/test_board_game_explosive_potion.py::test_explosive_potion_resolves_block_per_enemy_in_chosen_row"
+    ],
+    "potions/BGEnergyPotion.java": [
+      "tests/test_board_game_energy_potion.py::test_energy_potion_is_consumed_and_applies_its_effect",
+      "tests/test_board_game_energy_potion.py::test_energy_potion_pays_for_card_and_encodes_two_energy"
     ]
   }
 }
