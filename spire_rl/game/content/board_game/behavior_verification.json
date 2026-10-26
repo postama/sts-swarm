@@ -241,6 +241,11 @@
       "tests/test_board_game_entropic_brew.py::test_entropic_brew_full_inventory_offers_two_pending_choices",
       "tests/test_board_game_entropic_brew.py::test_entropic_brew_one_open_slot_gains_both_after_consumption",
       "tests/test_board_game_entropic_brew.py::test_entropic_brew_works_outside_combat_and_sozu_blocks_gains"
+    ],
+    "potions/BGAttackPotion.java": [
+      "tests/test_board_game_attack_potion.py::test_attack_potion_is_consumed_and_replays_next_attack",
+      "tests/test_board_game_attack_potion.py::test_attack_potion_encoder_links_to_replay_power",
+      "tests/test_board_game_attack_potion.py::test_attack_potion_waits_through_skill_but_expires_at_turn_end"
     ]
   }
 }
