@@ -1,5 +1,8 @@
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import CardDefinition, Effect, EffectType, EndTurn, PlayCard, Target, new_game, step
+from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect, EffectType,
+                           EndTurn, EnemyDefinition, PlayCard, Target,
+                           legal_actions, new_game, step)
+from spire_rl.game.content.board_game.cards import CARDS, DUALCAST
 from spire_rl.game.content.board_game.orbs import DARK, ORBS
 
 
@@ -41,5 +44,22 @@ def test_dark_has_no_passive_and_obeys_three_orb_empty_slot_cap():
 def test_dark_encoder_exposes_power_history_and_orb_cap():
     tokens = mechanic_tokens(DARK)
     assert any(token.bonus_per_power_played > 0 for token in tokens)
+    assert any(token.target == Target.CHOSEN_ENEMY for token in tokens)
     assert any(token.kind == 19 and token.amount > 0 for token in tokens)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(DARK).shape == (16,)
+
+
+def test_dark_evoke_chooses_each_enemy_target_independently():
+    enemies = (EnemyDefinition("dark-first", 12, 0),
+               EnemyDefinition("dark-second", 12, 0))
+    state = new_game(deck=(), cards=CARDS, enemies=enemies)
+    state.hand = [DUALCAST.key]
+    state.orbs = [DARK]
+
+    pending = step(state, PlayCard(0, orb_index=0))
+    assert legal_actions(pending) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    first = step(pending, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in first.enemy_members] == [12, 9]
+    assert legal_actions(first) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    second = step(first, ChooseEnemyTarget(0))
+    assert [enemy.hp for enemy in second.enemy_members] == [9, 9]

@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "orbs/BGDark.java": [
+      "tests/test_board_game_dark.py::test_dark_evoke_scales_with_powers_played_and_ignores_attack_strength",
+      "tests/test_board_game_dark.py::test_dark_has_no_passive_and_obeys_three_orb_empty_slot_cap",
+      "tests/test_board_game_dark.py::test_dark_encoder_exposes_power_history_and_orb_cap",
+      "tests/test_board_game_dark.py::test_dark_evoke_chooses_each_enemy_target_independently"
+    ],
     "powers/BGOrbEvokePower.java": [
       "tests/test_board_game_orb_evoke_power.py::test_orb_evoke_power_stacks_and_modifies_evoke_only",
       "tests/test_board_game_orb_evoke_power.py::test_orb_evoke_power_encodes_evoke_modifier",
