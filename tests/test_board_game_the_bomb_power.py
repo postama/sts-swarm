@@ -38,3 +38,21 @@ def test_bomb_power_model_tokens_encode_timing_and_damage():
                    and token.target == Target.ALL_ENEMIES
                    and token.amount > 0 for token in tokens)
         assert power.triggered_effects[0].effects[0].amount == damage
+
+
+def test_two_bombs_keep_independent_countdowns_and_exhaust_both_sources():
+    card = CardDefinition("two-bomb-fixture", 0, (
+        Effect(EffectType.APPLY_TIMED_POWER, 3, Target.SELF, power=POWER),
+    ), power=True)
+    state = new_game(deck=(), cards={card.key: card}, enemy_hp=30,
+                     enemy_attack=0)
+    state.hand = [card.key, card.key]
+    state = step(step(state, PlayCard(0)), PlayCard(0))
+    assert len(state.timed_power_instances) == 2
+    for _ in range(3):
+        state = step(state, EndTurn())
+    assert state.enemy_hp == 10
+    assert state.timed_power_instances == []
+    assert state.active_powers == []
+    assert state.exhaust_pile == [card.key, card.key]
+    assert state.powers_played_this_combat == 0

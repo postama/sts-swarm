@@ -43,6 +43,11 @@
       "tests/test_board_game_the_bomb_card.py::test_lethal_bomb_ends_combat_before_burn_in_hand",
       "tests/test_board_game_the_bomb_card.py::test_lethal_bomb_skips_later_end_turn_power"
     ],
+    "powers/BGTheBombPower.java": [
+      "tests/test_board_game_the_bomb_power.py::test_bomb_power_delays_damage_then_exhausts_its_source",
+      "tests/test_board_game_the_bomb_power.py::test_bomb_power_model_tokens_encode_timing_and_damage",
+      "tests/test_board_game_the_bomb_power.py::test_two_bombs_keep_independent_countdowns_and_exhaust_both_sources"
+    ],
     "relics/BGBlueCandle.java": [
       "tests/test_board_game_blue_candle.py::test_blue_candle_exhausts_up_to_two_chosen_cards_once_per_combat",
       "tests/test_board_game_blue_candle.py::test_blue_candle_may_exhaust_only_one_card",
