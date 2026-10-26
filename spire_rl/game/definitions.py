@@ -404,6 +404,7 @@ class Resource(IntEnum):
     SHOP_RELIC_OFFERS = 72
     PLAYER_POWERS_IN_PLAY = 73
     PLAYERS_IN_COMBAT = 74
+    PLAYER_HP_LOST_THIS_TURN = 75
 
 
 class BoardGameClass(IntEnum):

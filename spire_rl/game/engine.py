@@ -273,6 +273,7 @@ def _lose_player_hp(state: GameState, amount: int, *, from_damage: bool = False)
     state.player_hp = max(0, state.player_hp - lost)
     if lost:
         state.player_lost_hp_this_combat = True
+        state.player_hp_lost_this_turn += lost
     if from_damage and lost and state.player_hp == 0:
         _trigger_automatic_potion(state, Trigger.PLAYER_FATAL_DAMAGE)
     return lost
@@ -1132,7 +1133,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             ]
     elif effect.type == EffectType.SET_HP_LOSS_CAP and effect.target == Target.SELF:
         if state.player_hp_loss_cap_remaining is None:
-            state.player_hp_loss_cap_remaining = effect.amount
+            state.player_hp_loss_cap_remaining = max(
+                0, effect.amount - state.player_hp_lost_this_turn)
     elif effect.type == EffectType.CLEAR_HP_LOSS_CAP and effect.target == Target.SELF:
         state.player_hp_loss_cap_remaining = None
         for key, power in tuple(state.player_power_definitions.items()):
@@ -2259,6 +2261,7 @@ def _start_turn(state: GameState) -> None:
                        any(relic.retain_unused_energy for relic in state.relics)
                        else 0)
     state.turn += 1
+    state.player_hp_lost_this_turn = 0
     state.cards_played_this_turn = 0
     state.played_cards_this_turn = ()
     state.attacks_played_this_turn = 0

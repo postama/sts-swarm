@@ -65,12 +65,37 @@ def test_cap_also_limits_direct_hp_loss_and_cannot_replenish_while_active():
     assert second_potion.power_stacks[POWER.key] == 1
 
 
+def test_cap_counts_hp_lost_earlier_in_turn_even_after_healing():
+    loss = CardDefinition("early-loss", 0, (
+        Effect(EffectType.LOSE_HP, 2, Target.SELF),))
+    heal = CardDefinition("heal", 0, (
+        Effect(EffectType.HEAL, 2, Target.SELF),))
+    state = new_game(deck=(), cards={card.key: card for card in (loss, heal)},
+                     potions=(POTION,), enemy_attack=3)
+    state.player_hp = 10
+    state.hand = [loss.key, heal.key]
+
+    damaged = step(state, PlayCard(0))
+    assert damaged.player_hp_lost_this_turn == 2
+    healed = step(damaged, PlayCard(0))
+    assert healed.player_hp == 10
+    assert healed.player_hp_lost_this_turn == 2
+
+    protected = step(healed, UsePotion(0))
+    assert protected.player_hp_loss_cap_remaining == 0
+    next_turn = step(protected, EndTurn())
+    assert next_turn.player_hp == 10
+    assert next_turn.player_hp_lost_this_turn == 0
+
+
 def test_hp_loss_cap_power_has_typed_model_inputs():
     tokens = mechanic_tokens(POWER)
     assert any(t.effect_type == EffectType.SET_HP_LOSS_CAP
                and t.resource == Resource.PLAYER_HP for t in tokens)
     assert any(t.effect_type == EffectType.CLEAR_HP_LOSS_CAP
                and t.resource == Resource.PLAYER_HP for t in tokens)
+    assert any(t.kind == 303 and t.resource == Resource.PLAYER_HP_LOST_THIS_TURN
+               for t in tokens)
     assert any(t.kind == 29 and t.amount > 0 for t in tokens)
     assert SemanticEntityEncoder(embedding_dim=16, heads=2, layers=1)(POWER).shape == (16,)
     with pytest.raises(ValueError, match="maximum power stacks"):
