@@ -11,6 +11,11 @@ REVIVE = PotionDefinition("test-fatal-damage-potion", (), (
         Effect(EffectType.HEAL, 2, Target.SELF),
     )),
 ))
+REVIVE_ANY = PotionDefinition("test-fatal-hp-loss-potion", (), (
+    TriggeredEffect(Trigger.PLAYER_FATAL_HP_LOSS, 1.0, (
+        Effect(EffectType.HEAL, 2, Target.SELF),
+    )),
+))
 
 
 def test_automatic_potion_consumes_on_first_fatal_damage_hit_only():
@@ -39,3 +44,16 @@ def test_automatic_potion_encodes_trigger_and_healing():
     assert any(token.effect_type == EffectType.HEAL and token.amount for token in tokens)
     with pytest.raises(ValueError):
         PotionDefinition("empty", ())
+
+
+@pytest.mark.parametrize("effect", (
+    Effect(EffectType.LOSE_HP, 1, Target.SELF),
+    Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),
+))
+def test_fatal_hp_loss_trigger_covers_damage_and_direct_loss(effect):
+    state = new_game(deck=(), potions=(REVIVE_ANY,), enemy_attack=0)
+    state.player_hp = 1
+    _resolve(state, effect)
+    assert (state.player_hp, state.potions) == (2, [])
+    assert any(token.trigger == Trigger.PLAYER_FATAL_HP_LOSS
+               for token in mechanic_tokens(REVIVE_ANY))

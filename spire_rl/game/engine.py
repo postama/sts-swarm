@@ -274,8 +274,10 @@ def _lose_player_hp(state: GameState, amount: int, *, from_damage: bool = False)
     if lost:
         state.player_lost_hp_this_combat = True
         state.player_hp_lost_this_turn += lost
-    if from_damage and lost and state.player_hp == 0:
-        _trigger_automatic_potion(state, Trigger.PLAYER_FATAL_DAMAGE)
+    if lost and state.player_hp == 0:
+        _trigger_automatic_potion(state, Trigger.PLAYER_FATAL_HP_LOSS)
+        if from_damage and state.player_hp == 0:
+            _trigger_automatic_potion(state, Trigger.PLAYER_FATAL_DAMAGE)
     return lost
 
 
