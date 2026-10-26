@@ -25,3 +25,17 @@ def test_fire_potion_targets_one_enemy_and_bypasses_flight_normal_damage_cap():
                and token.target == Target.ENEMY
                and token.damage_kind == DamageKind.THORNS
                for token in mechanic_tokens(FIRE_POTION))
+
+
+def test_fire_potion_uses_enemy_block_without_player_attack_modifiers():
+    enemies = (EnemyDefinition("plain", 6, 0),
+               EnemyDefinition("shielded", 6, 0))
+    state = new_game(deck=(), potions=(FIRE_POTION,), enemies=enemies)
+    state.enemy_members[1].block = 2
+    state.player_strength = 3
+    state.player_weak = 1
+
+    after = step(state, UsePotion(0, enemy_index=1))
+    assert [enemy.hp for enemy in after.enemy_members] == [6, 4]
+    assert after.enemy_members[1].block == 0
+    assert after.potions == []

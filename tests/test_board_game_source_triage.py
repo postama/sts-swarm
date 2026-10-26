@@ -94,6 +94,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGInvinciblePlayerPower.java",
         "potions/BGBlockPotion.java",
         "potions/BGSneckoOil.java",
+        "potions/BGFirePotion.java",
         "potions/BGGhostInAJar.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",

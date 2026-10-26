@@ -166,6 +166,11 @@
       "tests/test_board_game_snecko_oil.py::test_snecko_oil_draws_five_then_places_two_dazed_on_top",
       "tests/test_board_game_snecko_oil.py::test_snecko_oil_encodes_ordered_draw_and_generated_cards",
       "tests/test_board_game_snecko_oil.py::test_snecko_oil_adds_dazed_even_when_draw_is_prevented"
+    ],
+    "potions/BGFirePotion.java": [
+      "tests/test_board_game_fire_potion.py::test_fire_potion_is_consumed_and_applies_its_effect",
+      "tests/test_board_game_fire_potion.py::test_fire_potion_targets_one_enemy_and_bypasses_flight_normal_damage_cap",
+      "tests/test_board_game_fire_potion.py::test_fire_potion_uses_enemy_block_without_player_attack_modifiers"
     ]
   }
 }
