@@ -198,6 +198,10 @@
       "tests/test_board_game_blood_potion.py::test_blood_potion_is_consumed_and_applies_its_effect",
       "tests/test_board_game_blood_potion.py::test_blood_potion_heals_two_outside_combat_and_caps_at_max_hp",
       "tests/test_board_game_blood_potion.py::test_blood_potion_encodes_self_heal_amount"
+    ],
+    "potions/BGSwiftPotion.java": [
+      "tests/test_board_game_swift_potion.py::test_swift_potion_is_consumed_and_applies_its_effect",
+      "tests/test_board_game_swift_potion.py::test_swift_potion_respects_no_draw_and_encodes_three_cards"
     ]
   }
 }
