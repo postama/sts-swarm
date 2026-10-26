@@ -1,3 +1,5 @@
+import math
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (ChooseEnemyTarget, EffectType, EnemyDefinition,
                            Target, UsePotion, legal_actions, new_game, step)
@@ -53,5 +55,6 @@ def test_cunning_potion_registered_and_encodes_three_virtual_attacks():
     assert POTIONS[CUNNING_POTION.key] is CUNNING_POTION
     tokens = mechanic_tokens(CUNNING_POTION)
     assert any(token.effect_type == EffectType.PLAY_VIRTUAL_ATTACK
-               and token.target == Target.CHOSEN_ENEMY for token in tokens)
+               and token.target == Target.CHOSEN_ENEMY
+               and token.amount == math.log1p(3) for token in tokens)
     assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)

@@ -246,6 +246,12 @@
       "tests/test_board_game_attack_potion.py::test_attack_potion_is_consumed_and_replays_next_attack",
       "tests/test_board_game_attack_potion.py::test_attack_potion_encoder_links_to_replay_power",
       "tests/test_board_game_attack_potion.py::test_attack_potion_waits_through_skill_but_expires_at_turn_end"
+    ],
+    "potions/BGCunningPotion.java": [
+      "tests/test_board_game_cunning_potion.py::test_cunning_potion_throws_three_free_shivs_without_accuracy_or_tokens",
+      "tests/test_board_game_cunning_potion.py::test_cunning_potion_chooses_each_shiv_target_separately",
+      "tests/test_board_game_cunning_potion.py::test_cunning_potion_triggers_curl_up_between_separate_shiv_attacks",
+      "tests/test_board_game_cunning_potion.py::test_cunning_potion_registered_and_encodes_three_virtual_attacks"
     ]
   }
 }
