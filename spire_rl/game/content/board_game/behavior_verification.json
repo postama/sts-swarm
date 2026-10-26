@@ -17,6 +17,12 @@
       "tests/test_board_game_fire_breathing.py::test_fire_breathing_row_choice_precedes_evolve_bonus_draw",
       "tests/test_board_game_fire_breathing.py::test_fire_breathing_and_evolve_offer_a_row_for_each_chained_status"
     ],
+    "cards/BGGreen/BGMasterfulStab.java": [
+      "tests/test_board_game_masterful_stab.py::test_masterful_stab_damage_and_cost_after_hp_loss",
+      "tests/test_board_game_masterful_stab.py::test_masterful_stab_registered_and_encodes_hp_loss_cost",
+      "tests/test_board_game_masterful_stab.py::test_masterful_stab_cost_distinguishes_blocked_damage_from_hp_loss",
+      "tests/test_board_game_masterful_stab.py::test_masterful_stab_cost_remembers_hp_loss_after_full_heal"
+    ],
     "cards/BGStatus/BGBurn.java": [
       "tests/test_board_game_burn.py::test_burn_is_unplayable_and_deals_one_turn_end_damage"
     ],

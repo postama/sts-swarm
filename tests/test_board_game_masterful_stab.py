@@ -60,3 +60,19 @@ def test_masterful_stab_cost_distinguishes_blocked_damage_from_hp_loss(card, cos
     assert PlayCard(0) not in legal_actions(wounded)
     wounded.energy = cost
     assert PlayCard(0) in legal_actions(wounded)
+
+
+@pytest.mark.parametrize("card,cost", (
+    (MASTERFUL_STAB, 2), (MASTERFUL_STAB.upgrade, 1),
+))
+def test_masterful_stab_cost_remembers_hp_loss_after_full_heal(card, cost):
+    state = new_game(deck=(card.key,), cards=CARDS, hand_size=1,
+                     player_hp=10, enemy_hp=10, enemy_attack=0)
+    _resolve(state, Effect(EffectType.LOSE_HP, 1, Target.SELF))
+    _resolve(state, Effect(EffectType.HEAL, 1, Target.SELF))
+    assert state.player_hp == state.player_max_hp == 10
+    assert state.player_lost_hp_this_combat
+    state.energy = cost - 1
+    assert PlayCard(0) not in legal_actions(state)
+    state.energy = cost
+    assert PlayCard(0) in legal_actions(state)
