@@ -252,6 +252,11 @@
       "tests/test_board_game_cunning_potion.py::test_cunning_potion_chooses_each_shiv_target_separately",
       "tests/test_board_game_cunning_potion.py::test_cunning_potion_triggers_curl_up_between_separate_shiv_attacks",
       "tests/test_board_game_cunning_potion.py::test_cunning_potion_registered_and_encodes_three_virtual_attacks"
+    ],
+    "potions/BGSkillPotion.java": [
+      "tests/test_board_game_skill_potion.py::test_skill_potion_is_consumed_and_replays_next_skill",
+      "tests/test_board_game_skill_potion.py::test_skill_potion_encodes_burst_mechanic",
+      "tests/test_board_game_skill_potion.py::test_skill_potion_waits_through_attack_but_expires_at_turn_end"
     ]
   }
 }
