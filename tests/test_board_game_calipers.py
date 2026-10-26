@@ -28,3 +28,12 @@ def test_calipers_encoder_keeps_duration_and_block_resource():
                token.resource == Resource.PLAYER_BLOCK and
                token.trigger == Trigger.TURN_START and
                token.amount == math.log1p(1) for token in tokens)
+
+
+def test_calipers_does_not_preserve_block_consumed_by_enemy_attack():
+    state = new_game(deck=(), relics=(CALIPERS,), enemy_attack=3)
+    state.block = 2
+    activated = step(state, UseRelic(0))
+    next_turn = step(activated, EndTurn())
+    assert (next_turn.player_hp, next_turn.block) == (29, 0)
+    assert next_turn.block_retention_turns == 0

@@ -281,6 +281,11 @@
       "tests/test_board_game_anchor.py::test_anchor_grants_two_block_only_at_combat_start",
       "tests/test_board_game_anchor.py::test_anchor_can_be_given_as_event_payment",
       "tests/test_board_game_anchor.py::test_anchor_block_absorbs_two_of_three_incoming_damage"
+    ],
+    "relics/BGCalipers.java": [
+      "tests/test_board_game_calipers.py::test_calipers_keeps_leftover_block_once_after_enemy_attack",
+      "tests/test_board_game_calipers.py::test_calipers_encoder_keeps_duration_and_block_resource",
+      "tests/test_board_game_calipers.py::test_calipers_does_not_preserve_block_consumed_by_enemy_attack"
     ]
   }
 }
