@@ -42,6 +42,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "potions/BGExplosivePotion.java",
         "relics/BGMercuryHourglass.java",
         "relics/BGCentennialPuzzle.java",
+        "relics/BGSelfFormingClay.java",
         "monsters/bgbeyond/BGAwakenedOne.java",
         "monsters/bgending/BGCorruptHeart.java",
         "monsters/bgbeyond/BGDeca.java",
@@ -95,6 +96,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "relics/BGBlueCandle.java",
         "relics/BGCentennialPuzzle.java",
         "relics/BGDeadBranch.java",
+        "relics/BGSelfFormingClay.java",
     }
     assert "same-row" in coverage["known_gameplay_gaps"][
         "powers/BGSporeCloudPower.java"]
