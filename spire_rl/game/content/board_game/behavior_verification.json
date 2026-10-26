@@ -7,6 +7,11 @@
       "tests/test_board_game_dark.py::test_dark_encoder_exposes_power_history_and_orb_cap",
       "tests/test_board_game_dark.py::test_dark_evoke_chooses_each_enemy_target_independently"
     ],
+    "orbs/BGFrost.java": [
+      "tests/test_board_game_frost.py::test_frost_passive_and_evoke_grant_one_block_each",
+      "tests/test_board_game_frost.py::test_frost_is_registered_and_encodes_block_timing",
+      "tests/test_board_game_frost.py::test_frost_passive_and_evoke_use_separate_orb_bonuses"
+    ],
     "orbs/BGLightning.java": [
       "tests/test_board_game_lightning.py::test_lightning_passive_and_evoke_use_source_amounts_and_ignore_attack_modifiers",
       "tests/test_board_game_lightning.py::test_lightning_is_registered_and_encodes_passive_and_evoke",
