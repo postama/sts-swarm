@@ -3,5 +3,5 @@
 from ....definitions import Effect, EffectType, PotionDefinition, Target
 
 POTION = PotionDefinition(
-    "BGBlock Potion", (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),)
+    "BGBlock Potion", (Effect(EffectType.GAIN_BLOCK, 2, Target.ANY_PLAYER),)
 )

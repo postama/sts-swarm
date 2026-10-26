@@ -156,6 +156,11 @@
       "tests/test_board_game_ghost_in_a_jar.py::test_ghost_in_a_jar_caps_hp_loss_and_is_consumed",
       "tests/test_board_game_ghost_in_a_jar.py::test_ghost_in_a_jar_encoder_links_potion_to_power",
       "tests/test_board_game_ghost_in_a_jar.py::test_ghost_in_a_jar_counts_hp_lost_before_drinking_it"
+    ],
+    "potions/BGBlockPotion.java": [
+      "tests/test_board_game_block_potion.py::test_block_potion_is_consumed_and_applies_its_effect",
+      "tests/test_board_game_block_potion.py::test_block_potion_absorbs_damage_and_ignores_card_dexterity",
+      "tests/test_board_game_block_potion.py::test_block_potion_encodes_any_player_target"
     ]
   }
 }

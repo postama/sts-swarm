@@ -42,6 +42,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "cards/BGCurse/BGShame.java",
         "potions/BGExplosivePotion.java",
         "potions/BGGhostInAJar.java",
+        "potions/BGBlockPotion.java",
         "relics/BGMercuryHourglass.java",
         "relics/BGCentennialPuzzle.java",
         "relics/BGSelfFormingClay.java",
@@ -91,6 +92,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGSporeCloudPower.java"}
     assert set(coverage["reviewed_behavior_paths"]) == {
         "powers/BGInvinciblePlayerPower.java",
+        "potions/BGBlockPotion.java",
         "potions/BGGhostInAJar.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",
