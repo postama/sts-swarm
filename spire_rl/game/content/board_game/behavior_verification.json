@@ -37,6 +37,12 @@
       "tests/test_board_game_void_card.py::test_void_card_stays_in_hand_if_energy_is_unavailable",
       "tests/test_board_game_void_card.py::test_void_card_can_be_played_to_exhaust_and_is_encoded"
     ],
+    "cards/BGColorless/BGTheBomb.java": [
+      "tests/test_board_game_the_bomb_card.py::test_the_bomb_deals_delayed_damage_and_exhausts",
+      "tests/test_board_game_the_bomb_card.py::test_the_bomb_upgrade_encodes_duration_timing_and_damage",
+      "tests/test_board_game_the_bomb_card.py::test_lethal_bomb_ends_combat_before_burn_in_hand",
+      "tests/test_board_game_the_bomb_card.py::test_lethal_bomb_skips_later_end_turn_power"
+    ],
     "relics/BGBlueCandle.java": [
       "tests/test_board_game_blue_candle.py::test_blue_candle_exhausts_up_to_two_chosen_cards_once_per_combat",
       "tests/test_board_game_blue_candle.py::test_blue_candle_may_exhaust_only_one_card",
