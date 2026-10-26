@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGOrbEvokePower.java": [
+      "tests/test_board_game_orb_evoke_power.py::test_orb_evoke_power_stacks_and_modifies_evoke_only",
+      "tests/test_board_game_orb_evoke_power.py::test_orb_evoke_power_encodes_evoke_modifier",
+      "tests/test_board_game_orb_evoke_power.py::test_orb_evoke_power_caps_stacks_and_encodes_its_cap"
+    ],
     "cards/BGBlue/BGConsume.java": [
       "tests/test_board_game_consume.py::test_consume_boosts_each_evoke_and_upgrade_reduces_cost",
       "tests/test_board_game_consume.py::test_consume_encodes_evoke_bonus_distinctly",
