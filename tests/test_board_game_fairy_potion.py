@@ -33,7 +33,7 @@ def test_fairy_potion_registered_and_encodes_fatal_damage_heal():
     assert POTIONS[FAIRY_POTION.key] is FAIRY_POTION
     tokens = mechanic_tokens(FAIRY_POTION)
     assert any(token.trigger == Trigger.PLAYER_FATAL_HP_LOSS for token in tokens)
-    assert any(token.effect_type == EffectType.HEAL and token.amount for token in tokens)
+    assert any(token.effect_type == EffectType.HEAL_TO_HP and token.amount for token in tokens)
 
 
 def test_fairy_potion_revives_after_lethal_direct_hp_loss():
