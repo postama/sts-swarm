@@ -42,6 +42,12 @@ class EffectSequenceContinuation:
 
 
 @dataclass(frozen=True, slots=True)
+class EndTurnOrbContinuation:
+    remaining_orbs: tuple[OrbDefinition, ...]
+    cards_before_metallicize: bool
+
+
+@dataclass(frozen=True, slots=True)
 class DrawResultContinuation:
     kind: str
     drawn: tuple[str, ...]
@@ -306,6 +312,7 @@ class GameState:
     pending_effect_sequence_continuation: EffectSequenceContinuation | None = None
     pending_draw_result_continuation: DrawResultContinuation | None = None
     pending_draw_discard_after_draw: bool = False
+    pending_end_turn_orb_continuation: EndTurnOrbContinuation | None = None
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -582,4 +589,5 @@ class GameState:
             self.pending_effect_sequence_continuation,
             self.pending_draw_result_continuation,
             self.pending_draw_discard_after_draw,
+            self.pending_end_turn_orb_continuation,
         )

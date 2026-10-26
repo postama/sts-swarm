@@ -13,7 +13,7 @@ from .content.scenarios import STARTER_COMBAT
 from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger, TriggeredEffect
 from .rng import RNG
 from .state import (CardEffectContinuation, DrawResultContinuation,
-                    EffectSequenceContinuation,
+                    EffectSequenceContinuation, EndTurnOrbContinuation,
                     EnemyMember, GameState, PendingEnemyTargetEffect,
                     PurchaseOffer)
 
@@ -3272,15 +3272,28 @@ def _finish_end_turn_after_effects(state: GameState) -> None:
 
 def _resolve_end_turn_events(state: GameState, orb_choices: tuple[int, ...],
                              cards_before_metallicize: bool = False) -> None:
-    for slot, repeats in zip(orb_choices, state.orb_loops):
-        for _ in range(repeats):
-            if state.enemy_hp <= 0:
-                break
-            _resolve_orb_effects(state, state.orbs[slot], evoke=False)
-    for orb in tuple(state.orbs):
-        if state.enemy_hp <= 0:
+    passive_orbs = tuple(state.orbs[slot]
+                         for slot, repeats in zip(orb_choices, state.orb_loops)
+                         for _ in range(repeats)) + tuple(state.orbs)
+    _continue_end_turn_orb_passives(state, passive_orbs, cards_before_metallicize)
+
+
+def _continue_end_turn_orb_passives(state: GameState,
+                                   remaining_orbs: tuple[OrbDefinition, ...],
+                                   cards_before_metallicize: bool) -> None:
+    for index, orb in enumerate(remaining_orbs):
+        if state.terminal or not state.living_enemy_indices():
             break
         _resolve_orb_effects(state, orb, evoke=False)
+        if state.pending_enemy_target_effects:
+            state.pending_end_turn_orb_continuation = EndTurnOrbContinuation(
+                remaining_orbs[index + 1:], cards_before_metallicize)
+            return
+    _finish_end_turn_events_after_orbs(state, cards_before_metallicize)
+
+
+def _finish_end_turn_events_after_orbs(state: GameState,
+                                      cards_before_metallicize: bool) -> None:
     if state.terminal:
         return
     if not _has_poison_proccer(state) and (
@@ -3490,6 +3503,14 @@ def step(state: GameState, action: Action) -> GameState:
                 cards_first = result.pending_end_turn_cards_before_metallicize
                 result.pending_end_turn_cards_before_metallicize = False
                 _resolve_end_turn_events(result, choices, cards_first)
+        if (not result.pending_enemy_target_effects
+                and result.pending_end_turn_orb_continuation is not None
+                and not result.terminal):
+            continuation = result.pending_end_turn_orb_continuation
+            result.pending_end_turn_orb_continuation = None
+            _continue_end_turn_orb_passives(
+                result, continuation.remaining_orbs,
+                continuation.cards_before_metallicize)
         if (not result.pending_enemy_target_effects
                 and result.pending_end_turn_hand_effects_after_enemy_choice
                 and not result.terminal):
