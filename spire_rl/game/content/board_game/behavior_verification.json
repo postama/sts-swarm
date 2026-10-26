@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGBattleTrance.java": [
+      "tests/test_board_game_battle_trance.py::test_battle_trance_draws_three_then_prevents_further_draws",
+      "tests/test_board_game_battle_trance.py::test_upgraded_battle_trance_draws_four",
+      "tests/test_board_game_battle_trance.py::test_battle_trance_cannot_draw_after_bullet_time_applies_no_draw"
+    ],
     "cards/BGRed/BGEvolve.java": [
       "tests/test_board_game_evolve.py::test_evolve_draws_one_extra_after_status_is_drawn",
       "tests/test_board_game_evolve.py::test_evolve_excludes_unmarked_status_cards",
