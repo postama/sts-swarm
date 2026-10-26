@@ -5,7 +5,7 @@ from ....definitions import (Effect, EffectType, PotionDefinition, Target,
 
 
 POTION = PotionDefinition("BGFairyPotion", (), (
-    TriggeredEffect(Trigger.PLAYER_FATAL_DAMAGE, 1.0, (
+    TriggeredEffect(Trigger.PLAYER_FATAL_HP_LOSS, 1.0, (
         Effect(EffectType.HEAL, 2, Target.SELF),
     )),
 ))

@@ -171,6 +171,13 @@
       "tests/test_board_game_fire_potion.py::test_fire_potion_is_consumed_and_applies_its_effect",
       "tests/test_board_game_fire_potion.py::test_fire_potion_targets_one_enemy_and_bypasses_flight_normal_damage_cap",
       "tests/test_board_game_fire_potion.py::test_fire_potion_uses_enemy_block_without_player_attack_modifiers"
+    ],
+    "potions/BGFairyPotion.java": [
+      "tests/test_board_game_fairy_potion.py::test_fairy_potion_automatically_revives_after_lethal_damage",
+      "tests/test_board_game_fairy_potion.py::test_fairy_potion_does_not_protect_remaining_hits",
+      "tests/test_board_game_fairy_potion.py::test_fairy_potion_registered_and_encodes_fatal_damage_heal",
+      "tests/test_board_game_fairy_potion.py::test_fairy_potion_revives_after_lethal_direct_hp_loss",
+      "tests/test_board_game_fairy_potion.py::test_fairy_potion_waits_when_block_prevents_fatal_damage"
     ]
   }
 }
