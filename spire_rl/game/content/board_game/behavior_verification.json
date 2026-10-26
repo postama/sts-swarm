@@ -304,6 +304,12 @@
     "relics/BGBloodVial.java": [
       "tests/test_board_game_blood_vial.py::test_blood_vial_heals_one_at_combat_start_without_overhealing",
       "tests/test_board_game_blood_vial.py::test_blood_vial_start_heal_carries_to_run_after_victory"
+    ],
+    "relics/BGBagOfPreparation.java": [
+      "tests/test_board_game_bag_of_preparation.py::test_common_relic_is_eligible_as_event_payment",
+      "tests/test_board_game_bag_of_preparation.py::test_bag_of_preparation_source_trade_price_is_seven_gold",
+      "tests/test_board_game_bag_of_preparation.py::test_bag_of_preparation_draws_two_extra_at_combat_start",
+      "tests/test_board_game_bag_of_preparation.py::test_bag_of_preparation_draws_only_available_cards_and_encodes_two"
     ]
   }
 }
