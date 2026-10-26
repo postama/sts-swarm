@@ -1,4 +1,8 @@
-"""Burn status; source: cards/BGStatus/BGBurn.java."""
+"""Burn status; source: cards/BGStatus/BGBurn.java.
+
+The localization has an upgrade description, but the pinned Java upgrade()
+body is commented out, so no upgraded Burn can be acquired.
+"""
 
 from ....definitions import CardDefinition, CardKind, CardTag, DamageKind, Effect, EffectType, Target
 

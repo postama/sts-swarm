@@ -24,7 +24,8 @@
       "tests/test_board_game_masterful_stab.py::test_masterful_stab_cost_remembers_hp_loss_after_full_heal"
     ],
     "cards/BGStatus/BGBurn.java": [
-      "tests/test_board_game_burn.py::test_burn_is_unplayable_and_deals_one_turn_end_damage"
+      "tests/test_board_game_burn.py::test_burn_is_unplayable_and_deals_one_turn_end_damage",
+      "tests/test_board_game_burn.py::test_burn_localized_upgrade_is_not_playable_in_pinned_source"
     ],
     "cards/BGStatus/BGDazed.java": [
       "tests/test_board_game_dazed.py::test_dazed_cannot_be_played_and_disappears_at_turn_end"
