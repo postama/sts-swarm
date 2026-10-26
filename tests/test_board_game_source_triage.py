@@ -104,6 +104,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "potions/BGBloodPotion.java",
         "potions/BGSwiftPotion.java",
         "potions/BGDistilledChaos.java",
+        "potions/BGLiquidMemories.java",
         "potions/BGGhostInAJar.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",

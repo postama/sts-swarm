@@ -209,6 +209,11 @@
       "tests/test_board_game_distilled_chaos.py::test_distilled_chaos_chooses_next_card_after_backflip_draws",
       "tests/test_board_game_distilled_chaos.py::test_distilled_chaos_encoder_exposes_draw_and_free_play_quantity",
       "tests/test_board_game_distilled_chaos.py::test_distilled_chaos_skips_unplayable_dazed_and_continues_queue"
+    ],
+    "potions/BGLiquidMemories.java": [
+      "tests/test_board_game_liquid_memories.py::test_liquid_memories_returns_chosen_card_at_zero_cost",
+      "tests/test_board_game_liquid_memories.py::test_liquid_memories_registered_and_encodes_free_discard_return",
+      "tests/test_free_moved_card.py::test_free_cost_expires_on_turn_end_for_retained_card"
     ]
   }
 }

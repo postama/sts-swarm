@@ -14,6 +14,7 @@ def test_liquid_memories_returns_chosen_card_at_zero_cost():
     state.energy = 0
     action = UsePotion(0, discard_index=1)
     assert action in legal_actions(state)
+    assert UsePotion(0, discard_index=0) in legal_actions(state)
     returned = step(state, action)
     assert returned.hand == [MASTERFUL_STAB.key]
     assert returned.discard_pile == ["BGStrike_R"]
