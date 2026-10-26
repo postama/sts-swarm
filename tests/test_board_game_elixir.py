@@ -1,5 +1,8 @@
+import math
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, UsePotion, legal_actions, new_game, step
+from spire_rl.game import (EffectType, PlayCard, Resource, UsePotion,
+                           legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.potions import ELIXIR, POTIONS
 
@@ -24,4 +27,18 @@ def test_elixir_exhaust_triggers_feel_no_pain():
     result = step(after_power, UsePotion(0, (0, 1)))
     assert result.block == 2
     assert any(token.effect_type == EffectType.EXHAUST_CHOSEN_CARDS
-               and token.amount > 0 for token in mechanic_tokens(ELIXIR))
+               and token.resource == Resource.HAND_CARDS
+               and token.amount == math.log1p(3)
+               for token in mechanic_tokens(ELIXIR))
+
+
+def test_elixir_allows_fewer_than_three_chosen_cards():
+    state = new_game(deck=("BGStrike_R",) * 2, cards=CARDS,
+                     hand_size=2, potions=(ELIXIR,), enemy_attack=0)
+    assert UsePotion(0, ()) in legal_actions(state)
+    assert UsePotion(0, (0,)) in legal_actions(state)
+    assert UsePotion(0, (0, 1)) in legal_actions(state)
+    after = step(state, UsePotion(0, (1,)))
+    assert after.hand == ["BGStrike_R"]
+    assert after.exhaust_pile == ["BGStrike_R"]
+    assert after.potions == []

@@ -230,6 +230,11 @@
     "potions/BGEnergyPotion.java": [
       "tests/test_board_game_energy_potion.py::test_energy_potion_is_consumed_and_applies_its_effect",
       "tests/test_board_game_energy_potion.py::test_energy_potion_pays_for_card_and_encodes_two_energy"
+    ],
+    "potions/BGElixir.java": [
+      "tests/test_board_game_elixir.py::test_elixir_exhausts_up_to_three_chosen_cards",
+      "tests/test_board_game_elixir.py::test_elixir_exhaust_triggers_feel_no_pain",
+      "tests/test_board_game_elixir.py::test_elixir_allows_fewer_than_three_chosen_cards"
     ]
   }
 }
