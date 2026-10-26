@@ -262,6 +262,13 @@
       "tests/test_board_game_steroid_potion.py::test_steroid_potion_grants_one_strength_for_this_turn",
       "tests/test_board_game_steroid_potion.py::test_steroid_potion_strength_caps_and_adds_to_attack_damage",
       "tests/test_player_strength.py::test_temporary_strength_does_not_reduce_uncapped_strength"
+    ],
+    "relics/BGMercuryHourglass.java": [
+      "tests/test_board_game_mercury_hourglass.py::test_mercury_hourglass_damages_on_one_or_two_only",
+      "tests/test_board_game_mercury_hourglass.py::test_mercury_hourglass_can_be_copied_by_nilrys",
+      "tests/test_board_game_mercury_hourglass.py::test_mercury_hourglass_chooses_one_row",
+      "tests/test_board_game_mercury_hourglass.py::test_mercury_hourglass_encodes_roll_and_damage_kind",
+      "tests/test_board_game_mercury_hourglass.py::test_copied_mercury_hourglass_chooses_row_and_resolves_block"
     ]
   }
 }

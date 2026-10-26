@@ -51,3 +51,21 @@ def test_mercury_hourglass_encodes_roll_and_damage_kind():
     assert any(t.enemy_roll_condition == 1 and t.min_enemy_roll < t.max_enemy_roll
                for t in damage)
     assert any(t.kind == 30 for t in tokens)
+
+
+def test_copied_mercury_hourglass_chooses_row_and_resolves_block():
+    enemies = tuple(EnemyDefinition(f"copied-hourglass-{index}", 5, 0)
+                    for index in range(3))
+    state = new_game(seed=1, deck=(),
+                     relics=(NILRYS_CODEX, MERCURY_HOURGLASS),
+                     enemies=enemies, enemy_rows=(0, 1, 1))
+    assert state.enemy_roll == 4
+    state.enemy_members[0].block = 1
+    state.enemy_block = 1
+    state.enemy_members[1].block = 1
+    copied = step(state, CopyDieAbility(1))
+    assert set(legal_actions(copied)) == {
+        ChooseEnemyTarget(0), ChooseEnemyTarget(1)}
+    selected = step(copied, ChooseEnemyTarget(1))
+    assert [(member.hp, member.block) for member in selected.enemy_members] == [
+        (5, 1), (5, 0), (4, 0)]
