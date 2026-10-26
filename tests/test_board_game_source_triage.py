@@ -123,6 +123,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "relics/BGBirdFacedUrn.java",
         "relics/BGBurningBlood.java",
         "relics/BGBlackBlood.java",
+        "relics/BGBloodVial.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",
         "orbs/BGLightning.java",

@@ -300,6 +300,10 @@
       "tests/test_board_game_black_blood.py::test_boss_relic_is_not_eligible_as_event_payment",
       "tests/test_board_game_black_blood.py::test_black_blood_heals_two_on_victory_without_exceeding_max_hp",
       "tests/test_board_game_black_blood.py::test_black_blood_two_hp_heal_persists_to_run"
+    ],
+    "relics/BGBloodVial.java": [
+      "tests/test_board_game_blood_vial.py::test_blood_vial_heals_one_at_combat_start_without_overhealing",
+      "tests/test_board_game_blood_vial.py::test_blood_vial_start_heal_carries_to_run_after_victory"
     ]
   }
 }
