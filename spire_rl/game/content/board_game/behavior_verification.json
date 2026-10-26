@@ -161,6 +161,11 @@
       "tests/test_board_game_block_potion.py::test_block_potion_is_consumed_and_applies_its_effect",
       "tests/test_board_game_block_potion.py::test_block_potion_absorbs_damage_and_ignores_card_dexterity",
       "tests/test_board_game_block_potion.py::test_block_potion_encodes_any_player_target"
+    ],
+    "potions/BGSneckoOil.java": [
+      "tests/test_board_game_snecko_oil.py::test_snecko_oil_draws_five_then_places_two_dazed_on_top",
+      "tests/test_board_game_snecko_oil.py::test_snecko_oil_encodes_ordered_draw_and_generated_cards",
+      "tests/test_board_game_snecko_oil.py::test_snecko_oil_adds_dazed_even_when_draw_is_prevented"
     ]
   }
 }

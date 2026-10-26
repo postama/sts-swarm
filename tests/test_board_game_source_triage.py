@@ -93,6 +93,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
     assert set(coverage["reviewed_behavior_paths"]) == {
         "powers/BGInvinciblePlayerPower.java",
         "potions/BGBlockPotion.java",
+        "potions/BGSneckoOil.java",
         "potions/BGGhostInAJar.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",
