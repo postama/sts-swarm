@@ -471,6 +471,14 @@
       "tests/test_board_game_gremlin_nob.py::test_gremlin_nob_variants_encode_anger_and_attack_sequence",
       "tests/test_board_game_gremlin_nob.py::test_gremlin_nob_model_inputs_keep_attack_and_strength_quantities"
     ],
+    "monsters/bgexordium/BGFungiBeast.java": [
+      "tests/test_board_game_fungi_beast.py::test_fungi_beast_patterns_and_stats_match_source",
+      "tests/test_board_game_fungi_beast.py::test_fungi_beast_grow_and_attack_buff_follow_roll",
+      "tests/test_board_game_fungi_beast.py::test_fungi_beast_each_die_pair_selects_source_move",
+      "tests/test_board_game_fungi_beast.py::test_fungi_beast_area_power_up_differs_from_summoned_single_target",
+      "tests/test_board_game_fungi_beast.py::test_fungi_beast_death_spore_cloud_hits_player_while_ally_lives",
+      "tests/test_board_game_fungi_beast.py::test_fungi_beast_encoder_includes_growth_and_conditional_death"
+    ],
     "monsters/bgexordium/BGGremlinWizard.java": [
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_charges_then_attacks_each_turn",
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_encoder_preserves_charge_and_attack_sequence",

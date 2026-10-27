@@ -44,6 +44,22 @@ def test_fungi_beast_grow_and_attack_buff_follow_roll():
     assert (attacked.player_hp, attacked.enemy_strength) == (17, 3)
 
 
+@pytest.mark.parametrize("pattern,summoned,expected", (
+    ("21S", False, ((18, 0), (19, 1), (20, 2))),
+    ("S21", False, ((20, 2), (18, 0), (19, 1))),
+    ("s2!", True, ((20, 1), (18, 0), (19, 1))),
+))
+def test_fungi_beast_each_die_pair_selects_source_move(
+        pattern, summoned, expected):
+    enemy = make_fungi_beast(pattern, summoned=summoned)
+    for pair_index, outcome in enumerate(expected):
+        for roll in (pair_index * 2 + 1, pair_index * 2 + 2):
+            state = new_game(deck=(), enemy=enemy, player_hp=20)
+            _set_enemy_move_for_roll(state, roll)
+            result = step(state, EndTurn())
+            assert (result.player_hp, result.enemy_strength) == outcome
+
+
 def test_fungi_beast_area_power_up_differs_from_summoned_single_target():
     area = make_fungi_beast("21S")
     single = make_fungi_beast("s2!", summoned=True)
@@ -72,8 +88,18 @@ def test_fungi_beast_death_spore_cloud_hits_player_while_ally_lives():
 def test_fungi_beast_encoder_includes_growth_and_conditional_death():
     tokens = mechanic_tokens(FUNGI_BEAST_VARIANTS[0])
     assert any(token.effect_type == EffectType.GAIN_STRENGTH
-               and token.target == Target.ENEMY and token.amount == math.log1p(2)
+               and token.target == Target.ENEMY
+               and token.resource == Resource.ENEMY_STRENGTH
+               and token.amount == math.log1p(2)
                for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.PLAYER
+               and token.resource == Resource.PLAYER_HP
+               and token.amount == math.log1p(2) for token in tokens)
     assert any(token.trigger == Trigger.ENEMY_DEFEATED for token in tokens)
     assert any(token.kind == 162 and token.resource == Resource.LIVING_ENEMIES
                for token in tokens)
+    summoned_tokens = mechanic_tokens(FUNGI_BEAST_VARIANTS[2])
+    assert any(token.effect_type == EffectType.GAIN_STRENGTH
+               and token.resource == Resource.ENEMY_STRENGTH
+               and token.amount == math.log1p(1) for token in summoned_tokens)
