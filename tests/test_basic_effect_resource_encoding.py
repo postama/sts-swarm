@@ -30,3 +30,13 @@ def test_plain_damage_targets_enemy_hp_and_keeps_normal_damage_kind():
                and token.damage_kind == DAMAGE.damage_kind
                and token.amount == math.log1p(4)
                for token in mechanic_tokens(card))
+
+
+def test_chosen_enemy_damage_targets_enemy_hp():
+    chosen = Effect(EffectType.DEAL_DAMAGE, 2, Target.CHOSEN_ENEMY)
+    card = CardDefinition("chosen-damage", 1, (chosen,))
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.CHOSEN_ENEMY
+               and token.resource == Resource.ENEMY_HP
+               and token.amount == math.log1p(2)
+               for token in mechanic_tokens(card))

@@ -337,7 +337,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                          Target.SUMMONER)
                                    else int(Resource.ENEMY_HP)
                                    if effect.type == EffectType.DEAL_DAMAGE
-                                   and effect.target in (Target.ENEMY, Target.ALL_ENEMIES,
+                                   and effect.target in (Target.ENEMY, Target.CHOSEN_ENEMY,
+                                                         Target.ALL_ENEMIES,
                                                          Target.OTHER_ENEMY, Target.ENEMY_ROW,
                                                          Target.CHOSEN_ENEMY_ROW,
                                                          Target.OTHER_ENEMIES)
