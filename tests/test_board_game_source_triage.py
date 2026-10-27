@@ -166,6 +166,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGOrbEvokePower.java",
         "powers/BGAngerPower.java",
         "powers/BGSporeCloudPower.java",
+        "powers/BGPoisonPower.java",
         "powers/BGWeakPower.java",
         "powers/BGVulnerablePower.java",
         "powers/BGOrbEndOfTurnPower.java",

@@ -61,6 +61,12 @@
       "tests/test_board_game_bash.py::test_bash_blocked_damage_still_applies_vulnerable",
       "tests/test_board_game_bash.py::test_bash_model_inputs_preserve_effect_order_and_upgrade_damage"
     ],
+    "powers/BGPoisonPower.java": [
+      "tests/test_board_game_poison_power.py::test_source_poison_power_tracks_tokens_and_procs_without_decay",
+      "tests/test_board_game_poison_power.py::test_source_poison_power_caps_at_thirty_tokens",
+      "tests/test_board_game_poison_power.py::test_poison_pool_is_shared_across_enemies_for_apply_and_multiply",
+      "tests/test_board_game_poison_power.py::test_poison_power_encodes_shared_token_pool_and_enemy_poison"
+    ],
     "powers/BGWeakPower.java": [
       "tests/test_board_game_weak_power.py::test_source_weak_power_caps_at_three_and_is_spent_after_enemy_attacks",
       "tests/test_board_game_weak_power.py::test_source_weak_power_can_be_applied_to_player",

@@ -172,6 +172,17 @@ def _sync_enemy_poison_power(state: GameState) -> None:
         state.enemy_power_stacks[POISON.key] = state.enemy_poison
 
 
+def _poison_pool_limit_for_active_enemy(state: GameState) -> int:
+    from .content.board_game.powers.poison import POWER as POISON
+
+    assert POISON.shared_pool_resource == Resource.TOTAL_ENEMY_POISON
+    assert POISON.max_stacks is not None
+    other_poison = sum(state.enemy_members[index].poison
+                       for index in state.living_enemy_indices()
+                       if index != state.active_enemy_index)
+    return max(0, POISON.max_stacks - other_poison)
+
+
 def _sync_status_power(state: GameState, *, player: bool,
                        status_effect: EffectType, amount: int) -> None:
     definitions = (state.player_power_definitions if player
@@ -1566,7 +1577,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif (effect.type == EffectType.APPLY_POISON
           and effect.target in (Target.ENEMY, Target.ALL_ENEMIES, Target.ENEMY_ROW)):
         before = state.enemy_poison
-        state.enemy_poison = min(30, state.enemy_poison + effect.amount)
+        state.enemy_poison = min(_poison_pool_limit_for_active_enemy(state),
+                                 state.enemy_poison + effect.amount)
         _sync_enemy_poison_power(state)
         _ensure_poison_proccer(state)
         if state.enemy_poison > before:
@@ -1574,7 +1586,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                      trigger_amount=state.enemy_poison - before)
     elif effect.type == EffectType.MULTIPLY_POISON and effect.target in (Target.ENEMY, Target.ALL_ENEMIES):
         before = state.enemy_poison
-        state.enemy_poison = min(30, state.enemy_poison * effect.amount)
+        state.enemy_poison = min(_poison_pool_limit_for_active_enemy(state),
+                                 state.enemy_poison * effect.amount)
         _sync_enemy_poison_power(state)
         _ensure_poison_proccer(state)
         if state.enemy_poison > before:

@@ -640,7 +640,9 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
     if power.expires_on_manual_card_play:
         tokens.append(MechanicToken(185, trigger=int(Trigger.CARD_PLAYED)))
     if power.max_stacks is not None:
-        tokens.append(MechanicToken(29, amount=math.log1p(power.max_stacks)))
+        tokens.append(MechanicToken(
+            29, resource=int(power.shared_pool_resource or 0),
+            amount=math.log1p(power.max_stacks)))
     if power.min_stacks is not None:
         tokens.append(MechanicToken(302, amount=-math.log1p(-power.min_stacks)))
     if power.stack_effects:

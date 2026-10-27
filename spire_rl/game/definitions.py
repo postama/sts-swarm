@@ -406,6 +406,7 @@ class Resource(IntEnum):
     PLAYER_POWERS_IN_PLAY = 73
     PLAYERS_IN_COMBAT = 74
     PLAYER_HP_LOST_THIS_TURN = 75
+    TOTAL_ENEMY_POISON = 76
 
 
 class BoardGameClass(IntEnum):
@@ -1490,6 +1491,7 @@ class PowerDefinition:
     expires_on_manual_card_play: bool = False
     enemy_attack_bonus_per_player_power_in_play: int = 0
     min_stacks: int | None = None
+    shared_pool_resource: Resource | None = None
 
     def __post_init__(self) -> None:
         if self.min_stacks is not None:
@@ -1574,6 +1576,8 @@ class PowerDefinition:
             raise ValueError("automatic activation requires active effects")
         if self.max_stacks is not None and self.max_stacks <= 0:
             raise ValueError("maximum power stacks must be positive")
+        if self.shared_pool_resource is not None and self.max_stacks is None:
+            raise ValueError("shared power pool requires a stack limit")
         if any(effect.type == EffectType.APPLY_POWER for effect in self.stack_effects):
             raise ValueError("power stack effects cannot apply another power")
 
