@@ -47,6 +47,9 @@ def test_ashes_can_exhaust_either_card_once_on_roll_one_or_two():
 def test_ashes_is_unavailable_on_other_rolls_or_without_a_hand_card():
     state = _state(3)
     assert not any(isinstance(action, UseRelic) for action in legal_actions(state))
+    empty_hand = _state(1)
+    empty_hand.hand.clear()
+    assert not any(isinstance(action, UseRelic) for action in legal_actions(empty_hand))
 
 
 def test_ashes_window_closes_when_card_played_before_using_relic():
@@ -62,9 +65,15 @@ def test_ashes_opportunity_matches_actual_start_roll():
                          relics=(CHARONS_ASHES,))
         assert (TRIGGER_CHARONS_ASHES.key in state.power_stacks) == (
             state.enemy_roll in (1, 2))
-    state.enemy_roll = 1
-    state.hand = []
-    assert not any(isinstance(action, UseRelic) for action in legal_actions(state))
+
+
+def test_ashes_thorns_damage_ignores_strength_and_weak():
+    state = _state(1)
+    state.player_strength = 5
+    state.player_weak = 2
+    pending = step(state, UseRelic(0, (0,)))
+    damaged = step(pending, ChooseEnemyTarget(0))
+    assert damaged.enemy_hp == 18
 
 
 def test_ashes_die_two_copy_uses_the_same_chosen_card_effects():

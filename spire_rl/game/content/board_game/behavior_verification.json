@@ -334,6 +334,16 @@
       "tests/test_board_game_captains_wheel.py::test_captains_wheel_encoder_links_die_three_to_block",
       "tests/test_board_game_captains_wheel.py::test_captains_wheel_ability_can_be_copied_on_die_six",
       "tests/test_board_game_captains_wheel.py::test_copied_captains_wheel_block_absorbs_enemy_damage"
+    ],
+    "relics/BGCharonsAshes.java": [
+      "tests/test_board_game_charons_ashes.py::test_ashes_can_exhaust_either_card_once_on_roll_one_or_two",
+      "tests/test_board_game_charons_ashes.py::test_ashes_is_unavailable_on_other_rolls_or_without_a_hand_card",
+      "tests/test_board_game_charons_ashes.py::test_ashes_window_closes_when_card_played_before_using_relic",
+      "tests/test_board_game_charons_ashes.py::test_ashes_opportunity_matches_actual_start_roll",
+      "tests/test_board_game_charons_ashes.py::test_ashes_die_two_copy_uses_the_same_chosen_card_effects",
+      "tests/test_board_game_charons_ashes.py::test_ashes_exhausts_card_then_chooses_a_living_enemy",
+      "tests/test_board_game_charons_ashes.py::test_ashes_is_registered_with_roll_exhaust_and_damage_inputs",
+      "tests/test_board_game_charons_ashes.py::test_ashes_thorns_damage_ignores_strength_and_weak"
     ]
   }
 }
