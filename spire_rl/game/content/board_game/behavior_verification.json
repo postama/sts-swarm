@@ -327,6 +327,12 @@
       "tests/test_board_game_horn_cleat.py::test_horn_cleat_ability_can_be_copied_on_die_six",
       "tests/test_board_game_horn_cleat.py::test_horn_cleat_is_eligible_for_nilrys_two_ability_copy",
       "tests/test_board_game_horn_cleat.py::test_copied_horn_cleat_block_absorbs_one_enemy_damage"
+    ],
+    "relics/BGCaptainsWheel.java": [
+      "tests/test_board_game_captains_wheel.py::test_captains_wheel_gives_three_block_only_on_locked_three",
+      "tests/test_board_game_captains_wheel.py::test_captains_wheel_encoder_links_die_three_to_block",
+      "tests/test_board_game_captains_wheel.py::test_captains_wheel_ability_can_be_copied_on_die_six",
+      "tests/test_board_game_captains_wheel.py::test_copied_captains_wheel_block_absorbs_enemy_damage"
     ]
   }
 }
