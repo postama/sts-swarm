@@ -439,6 +439,12 @@
       "tests/test_board_game_fat_gremlin.py::test_fat_gremlin_repeats_area_attack_with_strength_and_encoded_target",
       "tests/test_board_game_fat_gremlin.py::test_fat_gremlin_attack_respects_block_and_does_not_apply_weak"
     ],
+    "monsters/bgexordium/BGGremlinSneaky.java": [
+      "tests/test_board_game_sneaky_gremlin.py::test_sneaky_gremlin_has_two_hp_and_attacks_for_two",
+      "tests/test_board_game_sneaky_gremlin.py::test_sneaky_gremlin_repeats_attack_and_block_absorbs_damage",
+      "tests/test_board_game_sneaky_gremlin.py::test_sneaky_gremlin_strength_and_model_inputs_preserve_damage_relation",
+      "tests/test_board_game_sneaky_gremlin_leader.py::test_sneaky_leader_summons_two_without_replacement"
+    ],
     "monsters/bgexordium/BGGremlinWizard.java": [
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_charges_then_attacks_each_turn",
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_encoder_preserves_charge_and_attack_sequence",
