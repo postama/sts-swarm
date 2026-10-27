@@ -12,6 +12,11 @@
       "tests/test_board_game_strike_blue.py::test_upgraded_strike_blue_is_free",
       "tests/test_board_game_strike_blue.py::test_defect_strike_upgrade_preserves_damage_and_typed_enemy_hp_input"
     ],
+    "cards/BGGreen/BGStrike_Green.java": [
+      "tests/test_board_game_strike_green.py::test_strike_green",
+      "tests/test_board_game_strike_green.py::test_upgraded_silent_strike_deals_two_damage",
+      "tests/test_board_game_strike_green.py::test_silent_strike_upgrade_adds_damage_before_block_and_encodes_hp"
+    ],
     "cards/BGRed/BGDefend_Red.java": [
       "tests/test_board_game_defend_red.py::test_defend_red",
       "tests/test_board_game_defend_red.py::test_upgraded_red_defend_grants_two_block",
