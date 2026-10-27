@@ -373,6 +373,9 @@
     "cards/BGColorless/BGGremlinHornDrawACard.java": [
       "tests/test_board_game_gremlin_horn_draw_a_card.py::test_gremlin_horn_draw_option_draws_one_card_and_is_registered",
       "tests/test_board_game_gremlin_horn_draw_a_card.py::test_gremlin_horn_draw_option_respects_no_draw"
+    ],
+    "cards/BGColorless/BGGremlinHornGainEnergy.java": [
+      "tests/test_board_game_gremlin_horn_gain_energy.py::test_gremlin_horn_energy_option_is_shared_by_both_relics"
     ]
   }
 }
