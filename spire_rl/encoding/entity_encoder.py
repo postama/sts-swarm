@@ -118,6 +118,18 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.ENEMY_BLOCK if effect.target == Target.ENEMY
                                        else Resource.PLAYER_BLOCK)
                                    if effect.type == EffectType.CLEAR_BLOCK
+                                   else int(Resource.ENEMY_WEAK
+                                            if effect.target in (Target.ENEMY,
+                                                                 Target.ALL_ENEMIES)
+                                            else Resource.PLAYER_WEAK)
+                                   if effect.type in (EffectType.APPLY_WEAK,
+                                                      EffectType.CLEAR_WEAK)
+                                   else int(Resource.ENEMY_VULNERABLE
+                                            if effect.target in (Target.ENEMY,
+                                                                 Target.ALL_ENEMIES)
+                                            else Resource.PLAYER_VULNERABLE)
+                                   if effect.type in (EffectType.APPLY_VULNERABLE,
+                                                      EffectType.CLEAR_VULNERABLE)
                                    else int(Resource.PLAYER_VULNERABLE)
                                    if effect.type == EffectType.REDUCE_VULNERABLE
                                    else int(Resource.PLAYER_GOLD)
