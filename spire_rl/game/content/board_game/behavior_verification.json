@@ -358,6 +358,11 @@
       "tests/test_board_game_frozen_core.py::test_frozen_core_grants_block_each_end_turn",
       "tests/test_board_game_frozen_core.py::test_frozen_core_end_turn_block_absorbs_one_damage",
       "tests/test_board_game_frozen_core.py::test_frozen_core_encoder_links_combat_power_to_future_block"
+    ],
+    "powers/BGMetallicize2Power.java": [
+      "tests/test_board_game_metallicize_2_power.py::test_metallicize_2_power_grants_block_each_end_turn",
+      "tests/test_board_game_metallicize_2_power.py::test_metallicize_2_power_encoder_exposes_block_generation",
+      "tests/test_board_game_metallicize_2_power.py::test_metallicize_2_power_stacks_block_before_enemy_damage"
     ]
   }
 }
