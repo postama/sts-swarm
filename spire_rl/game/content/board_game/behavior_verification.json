@@ -438,6 +438,11 @@
       "tests/test_board_game_fat_gremlin.py::test_fat_gremlin_solo_attack",
       "tests/test_board_game_fat_gremlin.py::test_fat_gremlin_repeats_area_attack_with_strength_and_encoded_target",
       "tests/test_board_game_fat_gremlin.py::test_fat_gremlin_attack_respects_block_and_does_not_apply_weak"
+    ],
+    "monsters/bgexordium/BGGremlinWizard.java": [
+      "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_charges_then_attacks_each_turn",
+      "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_encoder_preserves_charge_and_attack_sequence",
+      "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_blast_uses_block_before_hp"
     ]
   }
 }

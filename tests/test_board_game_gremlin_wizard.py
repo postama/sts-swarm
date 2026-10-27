@@ -1,5 +1,8 @@
+import math
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, Target, new_game, step
+from spire_rl.game import (EffectType, EndTurn, Resource, Target, new_game,
+                           step)
 from spire_rl.game.content.board_game.enemies import ENEMIES, GREMLIN_WIZARD
 
 
@@ -20,5 +23,17 @@ def test_gremlin_wizard_encoder_preserves_charge_and_attack_sequence():
     assert sum(t.kind == 22 for t in tokens) == 2
     assert any(t.kind == 23 for t in tokens)
     assert sum(t.effect_type == EffectType.DEAL_DAMAGE
-               and t.target == Target.ALL_PLAYERS for t in tokens) == 1
+               and t.target == Target.ALL_PLAYERS
+               and t.resource == Resource.PLAYER_HP
+               and t.amount == math.log1p(3) for t in tokens) == 1
     assert GREMLIN_WIZARD.scripted_moves[1].effects[0].target == Target.ALL_PLAYERS
+
+
+def test_gremlin_wizard_blast_uses_block_before_hp():
+    state = new_game(deck=(), enemy=GREMLIN_WIZARD)
+    charged = step(state, EndTurn())
+    charged.block = 3
+    blocked = step(charged, EndTurn())
+    assert (blocked.player_hp, blocked.block) == (state.player_hp, 0)
+    unblocked = step(blocked, EndTurn())
+    assert unblocked.player_hp == state.player_hp - 3
