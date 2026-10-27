@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGBodySlam.java": [
+      "tests/test_board_game_body_slam.py::test_body_slam_deals_damage_equal_to_current_block",
+      "tests/test_board_game_body_slam.py::test_upgraded_body_slam_costs_zero",
+      "tests/test_board_game_body_slam.py::test_source_body_slam_uses_current_block_as_normal_attack_base"
+    ],
     "relics/BGMutagenicStrength.java": [
       "tests/test_board_game_mutagenic_strength.py::test_mutagenic_strength_only_lasts_first_turn",
       "tests/test_board_game_mutagenic_strength.py::test_source_mutagenic_strength_boosts_first_turn_attack_and_preserves_other_strength"
