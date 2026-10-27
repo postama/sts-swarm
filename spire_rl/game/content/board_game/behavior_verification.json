@@ -320,6 +320,13 @@
     "relics/BGOrichalcum.java": [
       "tests/test_board_game_orichalcum.py::test_orichalcum_grants_one_block_only_when_unblocked",
       "tests/test_board_game_orichalcum.py::test_orichalcum_block_can_be_retained_by_calipers_once"
+    ],
+    "relics/BGHornCleat.java": [
+      "tests/test_board_game_horn_cleat.py::test_horn_cleat_grants_one_block_on_rolls_one_and_two",
+      "tests/test_board_game_horn_cleat.py::test_horn_cleat_encoder_marks_die_range_and_block",
+      "tests/test_board_game_horn_cleat.py::test_horn_cleat_ability_can_be_copied_on_die_six",
+      "tests/test_board_game_horn_cleat.py::test_horn_cleat_is_eligible_for_nilrys_two_ability_copy",
+      "tests/test_board_game_horn_cleat.py::test_copied_horn_cleat_block_absorbs_one_enemy_damage"
     ]
   }
 }
