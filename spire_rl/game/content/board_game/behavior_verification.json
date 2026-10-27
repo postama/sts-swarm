@@ -387,6 +387,12 @@
       "tests/test_board_game_lantern.py::test_lantern_grants_one_energy_only_on_first_turn",
       "tests/test_board_game_lantern.py::test_lantern_first_turn_energy_makes_four_cost_card_playable",
       "tests/test_board_game_lantern.py::test_lantern_encoder_keeps_first_turn_energy_relationship"
+    ],
+    "relics/BGIceCream.java": [
+      "tests/test_board_game_ice_cream.py::test_ice_cream_retains_unused_energy_up_to_six",
+      "tests/test_board_game_ice_cream.py::test_ice_cream_recharges_normally_after_all_energy_is_spent",
+      "tests/test_board_game_ice_cream.py::test_board_game_energy_cap_applies_to_direct_gain_with_ice_cream",
+      "tests/test_board_game_ice_cream.py::test_ice_cream_is_registered_and_encodes_energy_carryover"
     ]
   }
 }
