@@ -141,6 +141,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "relics/BGLantern.java",
         "relics/BGIceCream.java",
         "monsters/bgexordium/BGJawWorm.java",
+        "monsters/bgexordium/BGCultist.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",
         "orbs/BGLightning.java",

@@ -401,6 +401,11 @@
       "tests/test_board_game_jaw_worm.py::test_jaw_worm_thrash_uses_player_block_before_hp",
       "tests/test_board_game_jaw_worm_variants.py::test_registered_jaw_worm_variants_match_source_hp_and_roll_pairs",
       "tests/test_board_game_jaw_worm_variants.py::test_jaw_worm_variants_resolve_source_damage_and_block"
+    ],
+    "monsters/bgexordium/BGCultist.java": [
+      "tests/test_board_game_cultist.py::test_cultist_ritual_and_first_three_attacks",
+      "tests/test_board_game_cultist.py::test_cultist_source_mechanics_are_model_inputs",
+      "tests/test_board_game_cultist.py::test_cultist_opening_attack_hits_block_before_hp_and_still_gains_strength"
     ]
   }
 }
