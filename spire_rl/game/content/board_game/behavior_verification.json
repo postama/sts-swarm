@@ -363,6 +363,12 @@
       "tests/test_board_game_metallicize_2_power.py::test_metallicize_2_power_grants_block_each_end_turn",
       "tests/test_board_game_metallicize_2_power.py::test_metallicize_2_power_encoder_exposes_block_generation",
       "tests/test_board_game_metallicize_2_power.py::test_metallicize_2_power_stacks_block_before_enemy_damage"
+    ],
+    "relics/BGGremlinHorn.java": [
+      "tests/test_board_game_gremlin_horn.py::test_gremlin_horn_draws_on_four_and_gains_energy_on_five",
+      "tests/test_board_game_gremlin_horn.py::test_gremlin_horn_wildcard_copy_offers_draw_or_energy",
+      "tests/test_board_game_gremlin_horn.py::test_gremlin_horn_encoder_marks_two_rolled_effects_and_choice",
+      "tests/test_board_game_gremlin_horn.py::test_gremlin_horn_copied_draw_respects_no_draw"
     ]
   }
 }
