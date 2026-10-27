@@ -333,6 +333,12 @@
       "tests/test_board_game_captains_wheel.py::test_captains_wheel_encoder_links_die_three_to_block",
       "tests/test_board_game_captains_wheel.py::test_captains_wheel_ability_can_be_copied_on_die_six",
       "tests/test_board_game_captains_wheel.py::test_copied_captains_wheel_block_absorbs_enemy_damage"
+    ],
+    "relics/BGCentennialPuzzle.java": [
+      "tests/test_board_game_centennial_puzzle.py::test_centennial_puzzle_draws_three_once_after_hp_loss",
+      "tests/test_board_game_centennial_puzzle.py::test_centennial_puzzle_encoder_keeps_condition_and_draw_amount",
+      "tests/test_board_game_centennial_puzzle.py::test_centennial_puzzle_needs_actual_hp_loss_and_remains_ready_next_turn",
+      "tests/test_board_game_centennial_puzzle.py::test_centennial_puzzle_bought_after_hp_loss_is_immediately_usable"
     ]
   }
 }

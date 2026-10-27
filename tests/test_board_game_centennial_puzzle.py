@@ -27,8 +27,20 @@ def test_centennial_puzzle_encoder_keeps_condition_and_draw_amount():
     tokens = mechanic_tokens(CENTENNIAL_PUZZLE)
     assert any(token.kind == 58 and token.resource == Resource.PLAYER_HP
                for token in tokens)
-    assert any(token.effect_type == EffectType.DRAW_CARDS for token in tokens)
+    assert any(token.effect_type == EffectType.DRAW_CARDS
+               and token.amount > 0 for token in tokens)
     assert CENTENNIAL_PUZZLE.active_effects[0].amount == 3
+
+
+def test_centennial_puzzle_needs_actual_hp_loss_and_remains_ready_next_turn():
+    state = new_game(deck=(), relics=(CENTENNIAL_PUZZLE,), enemy_attack=1)
+    _resolve(state, Effect(EffectType.GAIN_BLOCK, 1, Target.SELF))
+    blocked = step(state, EndTurn())
+    assert blocked.player_hp == state.player_hp
+    assert UseRelic(0) not in legal_actions(blocked)
+    hurt = step(blocked, EndTurn())
+    assert hurt.player_hp == state.player_hp - 1
+    assert UseRelic(0) in legal_actions(hurt)
 
 
 def test_centennial_puzzle_bought_after_hp_loss_is_immediately_usable():
