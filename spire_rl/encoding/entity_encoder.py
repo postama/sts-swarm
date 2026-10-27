@@ -240,7 +240,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.REFRESH_ECHO_FORM)
                                    else int(Resource.PLAYER_BLOCK)
                                    if effect.type == EffectType.GAIN_BLOCK_RETENTION
-                                   else int(Resource.PLAYER_STRENGTH)
+                                   else int(Resource.ENEMY_STRENGTH
+                                            if effect.target == Target.ENEMY
+                                            else Resource.PLAYER_STRENGTH)
                                    if effect.type in (EffectType.GAIN_STRENGTH,
                                                       EffectType.GAIN_TEMP_STRENGTH,
                                                       EffectType.DOUBLE_STRENGTH,
