@@ -369,6 +369,10 @@
       "tests/test_board_game_gremlin_horn.py::test_gremlin_horn_wildcard_copy_offers_draw_or_energy",
       "tests/test_board_game_gremlin_horn.py::test_gremlin_horn_encoder_marks_two_rolled_effects_and_choice",
       "tests/test_board_game_gremlin_horn.py::test_gremlin_horn_copied_draw_respects_no_draw"
+    ],
+    "cards/BGColorless/BGGremlinHornDrawACard.java": [
+      "tests/test_board_game_gremlin_horn_draw_a_card.py::test_gremlin_horn_draw_option_draws_one_card_and_is_registered",
+      "tests/test_board_game_gremlin_horn_draw_a_card.py::test_gremlin_horn_draw_option_respects_no_draw"
     ]
   }
 }
