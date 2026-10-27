@@ -376,6 +376,12 @@
     ],
     "cards/BGColorless/BGGremlinHornGainEnergy.java": [
       "tests/test_board_game_gremlin_horn_gain_energy.py::test_gremlin_horn_energy_option_is_shared_by_both_relics"
+    ],
+    "relics/BGHappyFlower.java": [
+      "tests/test_board_game_happy_flower.py::test_happy_flower_gains_energy_on_three_or_four",
+      "tests/test_board_game_happy_flower.py::test_happy_flower_ability_can_be_copied_by_loaded_die",
+      "tests/test_board_game_happy_flower.py::test_happy_flower_energy_enables_four_cost_card_only_on_matching_roll",
+      "tests/test_board_game_happy_flower.py::test_happy_flower_encoder_marks_die_range"
     ]
   }
 }

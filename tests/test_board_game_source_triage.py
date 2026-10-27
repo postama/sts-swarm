@@ -137,6 +137,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "relics/BGGremlinHorn.java",
         "cards/BGColorless/BGGremlinHornDrawACard.java",
         "cards/BGColorless/BGGremlinHornGainEnergy.java",
+        "relics/BGHappyFlower.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",
         "orbs/BGLightning.java",
