@@ -357,11 +357,14 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                          Target.ALL_ENEMIES,
                                                          Target.OTHER_ENEMY, Target.ENEMY_ROW,
                                                          Target.CHOSEN_ENEMY_ROW,
-                                                         Target.OTHER_ENEMIES)
+                                                         Target.OTHER_ENEMIES,
+                                                         Target.OTHER_ATTACKING_ENEMIES,
+                                                         Target.SUMMONER)
                                    else int(Resource.PLAYER_HP)
                                    if effect.type == EffectType.DEAL_DAMAGE
                                    and effect.target in (Target.SELF, Target.PLAYER,
-                                                         Target.ANY_PLAYER)
+                                                         Target.ANY_PLAYER,
+                                                         Target.ALL_PLAYERS)
                                    else 0),
                          damage_kind=(int(effect.damage_kind)
                                      if effect.type in (EffectType.DEAL_DAMAGE,

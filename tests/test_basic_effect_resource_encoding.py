@@ -3,8 +3,10 @@
 import math
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, RelicDefinition,
-                           Resource, Target, Trigger, TriggeredEffect)
+from spire_rl.game import (CardDefinition, Effect, EffectType, EnemyDefinition,
+                           RelicDefinition, Resource, Target, Trigger,
+                           TriggeredEffect)
+from spire_rl.game.definitions import EnemyMove
 
 
 BLOCK = Effect(EffectType.GAIN_BLOCK, 3, Target.SELF)
@@ -40,3 +42,14 @@ def test_chosen_enemy_damage_targets_enemy_hp():
                and token.resource == Resource.ENEMY_HP
                and token.amount == math.log1p(2)
                for token in mechanic_tokens(card))
+
+
+def test_area_player_damage_targets_player_hp():
+    area = Effect(EffectType.DEAL_DAMAGE, 2, Target.ALL_PLAYERS)
+    enemy = EnemyDefinition("area-enemy", 8, 0, moves=(EnemyMove(
+        "splash", (1, 2, 3, 4, 5, 6), (area,)),))
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS
+               and token.resource == Resource.PLAYER_HP
+               and token.amount == math.log1p(2)
+               for token in mechanic_tokens(enemy))
