@@ -393,6 +393,14 @@
       "tests/test_board_game_ice_cream.py::test_ice_cream_recharges_normally_after_all_energy_is_spent",
       "tests/test_board_game_ice_cream.py::test_board_game_energy_cap_applies_to_direct_gain_with_ice_cream",
       "tests/test_board_game_ice_cream.py::test_ice_cream_is_registered_and_encodes_energy_carryover"
+    ],
+    "monsters/bgexordium/BGJawWorm.java": [
+      "tests/test_board_game_jaw_worm.py::test_jaw_worm_bellow_thrash_and_chomp",
+      "tests/test_board_game_jaw_worm.py::test_jaw_worm_move_set_has_semantic_embedding",
+      "tests/test_board_game_jaw_worm.py::test_jaw_worm_die_faces_select_source_move_pairs",
+      "tests/test_board_game_jaw_worm.py::test_jaw_worm_thrash_uses_player_block_before_hp",
+      "tests/test_board_game_jaw_worm_variants.py::test_registered_jaw_worm_variants_match_source_hp_and_roll_pairs",
+      "tests/test_board_game_jaw_worm_variants.py::test_jaw_worm_variants_resolve_source_damage_and_block"
     ]
   }
 }
