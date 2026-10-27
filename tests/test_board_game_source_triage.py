@@ -178,6 +178,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "cards/BGRed/BGBattleTrance.java",
         "cards/BGRed/BGEvolve.java",
         "cards/BGRed/BGFireBreathing.java",
+        "cards/BGRed/BGBash.java",
         "cards/BGGreen/BGMasterfulStab.java",
         "cards/BGGreen/BGBulletTime.java",
         "cards/BGStatus/BGBurn.java",

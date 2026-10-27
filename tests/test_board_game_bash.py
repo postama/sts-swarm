@@ -1,4 +1,7 @@
-from spire_rl.game import PlayCard, new_game, step
+import math
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import EffectType, PlayCard, Resource, Target, new_game, step
 from spire_rl.game.content.board_game.cards import BASH, CARDS, STRIKE_RED
 
 
@@ -25,3 +28,27 @@ def test_bash_reapplies_vulnerable_after_spending_existing_token_at_cap():
     state.enemy_vulnerable = 3
     result = step(state, PlayCard(0))
     assert (result.enemy_hp, result.enemy_vulnerable) == (16, 3)
+
+
+def test_bash_blocked_damage_still_applies_vulnerable():
+    state = new_game(deck=(BASH.key,), cards=CARDS, hand_size=1,
+                     enemy_hp=20)
+    state.enemy_block = 2
+    result = step(state, PlayCard(0))
+    assert (result.enemy_hp, result.enemy_block,
+            result.enemy_vulnerable) == (20, 0, 1)
+
+
+def test_bash_model_inputs_preserve_effect_order_and_upgrade_damage():
+    for card, damage in ((BASH, 2), (BASH.upgraded(), 4)):
+        assert [effect.type for effect in card.effects] == [
+            EffectType.DEAL_DAMAGE, EffectType.APPLY_VULNERABLE]
+        tokens = mechanic_tokens(card)
+        assert any(token.effect_type == EffectType.DEAL_DAMAGE
+                   and token.target == Target.ENEMY
+                   and token.resource == Resource.ENEMY_HP
+                   and token.amount == math.log1p(damage) for token in tokens)
+        assert any(token.effect_type == EffectType.APPLY_VULNERABLE
+                   and token.target == Target.ENEMY
+                   and token.resource == Resource.ENEMY_VULNERABLE
+                   and token.amount == math.log1p(1) for token in tokens)
