@@ -382,6 +382,11 @@
       "tests/test_board_game_happy_flower.py::test_happy_flower_ability_can_be_copied_by_loaded_die",
       "tests/test_board_game_happy_flower.py::test_happy_flower_energy_enables_four_cost_card_only_on_matching_roll",
       "tests/test_board_game_happy_flower.py::test_happy_flower_encoder_marks_die_range"
+    ],
+    "relics/BGLantern.java": [
+      "tests/test_board_game_lantern.py::test_lantern_grants_one_energy_only_on_first_turn",
+      "tests/test_board_game_lantern.py::test_lantern_first_turn_energy_makes_four_cost_card_playable",
+      "tests/test_board_game_lantern.py::test_lantern_encoder_keeps_first_turn_energy_relationship"
     ]
   }
 }
