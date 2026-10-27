@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "cards/BGRed/BGDefend_Red.java": "The printed upgraded Defend grants 2 Block to any player. Its typed target is ANY_PLAYER and solo combat grants the Block to the only player. GameState has one player, so choosing a multiplayer recipient and updating that player's Block are not modeled; the pinned Java card uses self-targeting and marks any-player targeting as a TODO.",
     "monsters/bgexordium/BGAcidSlime_M.java": "The simulator treats Poison inherited by a summoned Medium Acid Slime as board-game Poison tokens: it deals damage without decrementing the token count. The pinned constructor attaches the video game's PoisonPower instead of BGPoisonPower, so that inherited Poison would decrement after its normal tick.",
     "monsters/bgexordium/BGSpikeSlime_M.java": "The optional playable Medium Spike Slime factory can preserve inherited Poison on a spawned slime. The pinned BGSpikeSlime_M constructor accepts poisonAmount but never applies it; normal source registrations use zero. This affects hypothetical nonzero-poison construction, while the registered source encounters are unaffected.",
     "cards/BGGreen/BGBulletTime.java": "The pinned card source explicitly leaves Exhume/Hologram interactions as a TODO. Its action marks each card currently in hand as free for the turn; the simulator tracks this by hand position, so a discounted card that leaves and reenters the hand loses the discount. The correct board-game behavior for that case remains unverified.",

@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGDefend_Red.java": [
+      "tests/test_board_game_defend_red.py::test_defend_red",
+      "tests/test_board_game_defend_red.py::test_upgraded_red_defend_grants_two_block",
+      "tests/test_board_game_defend_red.py::test_red_defend_upgrade_encodes_any_player_block_amount"
+    ],
     "cards/BGRed/BGBash.java": [
       "tests/test_board_game_bash.py::test_bash_applies_vulnerable_for_next_attack",
       "tests/test_board_game_bash.py::test_upgraded_bash_deals_four_before_applying_vulnerable",
