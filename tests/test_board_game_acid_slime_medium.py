@@ -1,6 +1,9 @@
+import math
+
 from spire_rl.encoding import SemanticEntityEncoder
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EndTurn, new_game, step
+from spire_rl.game import EndTurn, Resource, new_game, step
+from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.enemies import ACID_SLIME_MEDIUM_VARIANTS, ENEMIES
 from spire_rl.game.content.board_game.enemies.acid_slime_medium import make_acid_slime_medium
 from spire_rl.game.definitions import EffectType, Target
@@ -36,6 +39,30 @@ def test_medium_acid_slime_inherited_poison_and_encoder():
     assert (state.enemy_hp, state.enemy_poison) == (5, 2)
     tokens = mechanic_tokens(ACID_SLIME_MEDIUM_VARIANTS[0])
     assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
-               and token.target == Target.PLAYER for token in tokens)
-    assert any(token.effect_type == EffectType.APPLY_WEAK for token in tokens)
+               and token.target == Target.PLAYER
+               and token.resource == Resource.DRAW_PILE_CARDS
+               and token.amount == math.log1p(1) for token in tokens)
+    assert any(token.effect_type == EffectType.APPLY_WEAK
+               and token.resource == Resource.PLAYER_WEAK
+               and token.amount == math.log1p(1) for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.resource == Resource.PLAYER_HP
+               and token.amount == math.log1p(2) for token in tokens)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(poisoned).shape == (16,)
+
+
+def test_medium_acid_slime_spit_places_dazed_above_existing_draw_cards():
+    state = new_game(deck=(), cards=CARDS, hand_size=1,
+                     enemy=ACID_SLIME_MEDIUM_VARIANTS[0])
+    state.draw_pile = ["BGDefend_R"]
+    state.enemy_move_index = 0
+    after = step(state, EndTurn())
+    assert after.hand == ["BGDazed"]
+    assert after.draw_pile == ["BGDefend_R"]
+
+
+def test_medium_acid_slime_inherited_poison_keeps_board_game_tokens():
+    state = new_game(deck=(), enemy=make_acid_slime_medium("CAL", poison=2))
+    state.enemy_move_index = 2
+    after = step(state, EndTurn())
+    assert (after.enemy_hp, after.enemy_poison) == (3, 2)

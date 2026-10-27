@@ -406,6 +406,13 @@
       "tests/test_board_game_cultist.py::test_cultist_ritual_and_first_three_attacks",
       "tests/test_board_game_cultist.py::test_cultist_source_mechanics_are_model_inputs",
       "tests/test_board_game_cultist.py::test_cultist_opening_attack_hits_block_before_hp_and_still_gains_strength"
+    ],
+    "monsters/bgexordium/BGAcidSlime_M.java": [
+      "tests/test_board_game_acid_slime_medium.py::test_medium_acid_slime_variants_match_source_die_tables",
+      "tests/test_board_game_acid_slime_medium.py::test_medium_acid_slime_spit_and_lick",
+      "tests/test_board_game_acid_slime_medium.py::test_medium_acid_slime_inherited_poison_and_encoder",
+      "tests/test_board_game_acid_slime_medium.py::test_medium_acid_slime_spit_places_dazed_above_existing_draw_cards",
+      "tests/test_board_game_acid_slime_medium.py::test_medium_acid_slime_inherited_poison_keeps_board_game_tokens"
     ]
   }
 }
