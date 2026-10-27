@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGMutagenicStrength.java": [
+      "tests/test_board_game_mutagenic_strength.py::test_mutagenic_strength_only_lasts_first_turn",
+      "tests/test_board_game_mutagenic_strength.py::test_source_mutagenic_strength_boosts_first_turn_attack_and_preserves_other_strength"
+    ],
     "cards/BGGreen/BGPoisonedStab.java": [
       "tests/test_board_game_poisoned_stab.py::test_poisoned_stab_damages_applies_poison_and_exhausts",
       "tests/test_board_game_poisoned_stab.py::test_upgraded_poisoned_stab_applies_two_poison",

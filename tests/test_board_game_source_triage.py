@@ -123,6 +123,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "potions/BGSteroidPotion.java",
         "potions/BGGhostInAJar.java",
         "relics/BGMercuryHourglass.java",
+        "relics/BGMutagenicStrength.java",
         "relics/BGAkabeko.java",
         "relics/BGAnchor.java",
         "relics/BGCalipers.java",
