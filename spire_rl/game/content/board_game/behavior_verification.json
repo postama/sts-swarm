@@ -458,6 +458,14 @@
       "tests/test_board_game_angry_gremlin.py::test_leader_starts_with_two_weighted_pool_gremlins",
       "tests/test_board_game_angry_gremlin.py::test_angry_gremlin_model_input_includes_damage_reaction_and_pool"
     ],
+    "monsters/bgexordium/BGGremlinNob.java": [
+      "tests/test_board_game_gremlin_nob.py::test_gremlin_nob_bellows_then_repeats_strengthening_attacks",
+      "tests/test_board_game_gremlin_nob.py::test_gremlin_nob_anger_reacts_to_skill_after_bellow",
+      "tests/test_board_game_gremlin_nob.py::test_gremlin_nob_repeats_attacks_with_post_hit_strength",
+      "tests/test_board_game_gremlin_nob.py::test_gremlin_nob_opening_and_repeat_damage_use_block_before_hp",
+      "tests/test_board_game_gremlin_nob.py::test_gremlin_nob_variants_encode_anger_and_attack_sequence",
+      "tests/test_board_game_gremlin_nob.py::test_gremlin_nob_model_inputs_keep_attack_and_strength_quantities"
+    ],
     "monsters/bgexordium/BGGremlinWizard.java": [
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_charges_then_attacks_each_turn",
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_encoder_preserves_charge_and_attack_sequence",
