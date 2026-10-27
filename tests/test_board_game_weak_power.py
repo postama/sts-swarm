@@ -1,7 +1,8 @@
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn,
-                           PlayCard, Target, new_game, step)
+                           PlayCard, Resource, Target, new_game, step)
 from spire_rl.game.content.board_game.powers import POWERS, WEAK
+from spire_rl.game.content.board_game.enemies.lagavulin import make_lagavulin
 
 
 def test_source_weak_power_caps_at_three_and_is_spent_after_enemy_attacks():
@@ -18,7 +19,9 @@ def test_source_weak_power_caps_at_three_and_is_spent_after_enemy_attacks():
             after_attack.enemy_power_stacks[WEAK.key]) == (29, 2, 2)
     tokens = mechanic_tokens(WEAK)
     assert any(token.kind == 126 for token in tokens)
-    assert any(token.kind == 127 for token in tokens)
+    assert any(token.kind == 127
+               and token.resource == Resource.OUTGOING_NORMAL_DAMAGE
+               for token in tokens)
     assert SemanticEntityEncoder()(WEAK).shape == (64,)
 
 
@@ -37,3 +40,26 @@ def test_source_weak_power_can_be_applied_to_player():
     assert result.enemy_hp == 9
     assert result.player_weak == 0
     assert WEAK.key not in result.power_stacks
+
+
+def test_enemy_weak_is_not_spent_on_debuff_turn():
+    grant = CardDefinition("weak_lagavulin", 0, (
+        Effect(EffectType.APPLY_POWER, 2, Target.ENEMY, power=WEAK),
+    ))
+    state = new_game(deck=(), cards={grant.key: grant},
+                     enemy=make_lagavulin(1))
+    state.hand = [grant.key]
+    weakened = step(state, PlayCard(0))
+    siphon = step(weakened, EndTurn())
+    assert (siphon.player_weak, siphon.enemy_weak) == (2, 2)
+    attack = step(siphon, EndTurn())
+    assert (attack.player_hp, attack.enemy_weak) == (27, 1)
+
+
+def test_enemy_weak_and_player_vulnerable_cancel_for_same_normal_hit():
+    state = new_game(deck=(), enemy_attack=3)
+    state.enemy_weak = 1
+    state.player_vulnerable = 1
+    result = step(state, EndTurn())
+    assert (result.player_hp, result.enemy_weak,
+            result.player_vulnerable) == (27, 0, 0)

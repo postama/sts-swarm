@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGWeakPower.java": [
+      "tests/test_board_game_weak_power.py::test_source_weak_power_caps_at_three_and_is_spent_after_enemy_attacks",
+      "tests/test_board_game_weak_power.py::test_source_weak_power_can_be_applied_to_player",
+      "tests/test_board_game_weak_power.py::test_enemy_weak_is_not_spent_on_debuff_turn",
+      "tests/test_board_game_weak_power.py::test_enemy_weak_and_player_vulnerable_cancel_for_same_normal_hit"
+    ],
     "powers/BGSporeCloudPower.java": [
       "tests/test_board_game_spore_cloud.py::test_spore_cloud_applies_vulnerable_only_if_an_enemy_survives",
       "tests/test_board_game_spore_cloud.py::test_spore_cloud_stacks_scale_vulnerable_on_owner_death",
