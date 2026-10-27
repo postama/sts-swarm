@@ -344,6 +344,10 @@
       "tests/test_board_game_charons_ashes.py::test_ashes_exhausts_card_then_chooses_a_living_enemy",
       "tests/test_board_game_charons_ashes.py::test_ashes_is_registered_with_roll_exhaust_and_damage_inputs",
       "tests/test_board_game_charons_ashes.py::test_ashes_thorns_damage_ignores_strength_and_weak"
+    ],
+    "relics/BGCrackedCore.java": [
+      "tests/test_board_game_cracked_core.py::test_cracked_core_channels_before_first_turn_and_lightning_triggers_at_end",
+      "tests/test_board_game_cracked_core.py::test_cracked_core_encoder_includes_prebattle_channel_and_orb_behavior"
     ]
   }
 }
