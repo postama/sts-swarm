@@ -341,7 +341,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
                                                       EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED)
                                    else int(Resource.PLAYER_BLOCK)
-                                   if effect.type == EffectType.GAIN_BLOCK_IF_NO_BLOCK
+                                   if effect.type in (EffectType.GAIN_BLOCK_IF_NO_BLOCK,
+                                                      EffectType.DEAL_DAMAGE_EQUAL_BLOCK)
                                    else int(Resource.PLAYER_BLOCK)
                                    if effect.type in (EffectType.GAIN_BLOCK,
                                                       EffectType.GAIN_METALLICIZE)
