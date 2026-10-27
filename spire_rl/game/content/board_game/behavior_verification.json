@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGOffering.java": [
+      "tests/test_board_game_offering.py::test_offering_loses_hp_gains_energy_draws_and_exhausts",
+      "tests/test_board_game_offering.py::test_upgraded_offering_draws_five",
+      "tests/test_board_game_offering.py::test_offering_hp_cost_bypasses_block",
+      "tests/test_board_game_offering.py::test_offering_model_inputs_preserve_order_and_resource_types"
+    ],
     "cards/BGRed/BGStrike_Red.java": [
       "tests/test_board_game_strike_red.py::test_ironclad_strike_base_card",
       "tests/test_board_game_strike_red.py::test_upgraded_ironclad_strike_deals_two_damage",
