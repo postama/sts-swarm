@@ -353,6 +353,11 @@
       "tests/test_board_game_coffee_dripper.py::test_coffee_dripper_grants_one_energy_each_turn",
       "tests/test_board_game_coffee_dripper.py::test_coffee_dripper_disables_rest_and_encodes_both_rules",
       "tests/test_board_game_coffee_dripper.py::test_coffee_dripper_still_allows_smithing_at_campfire"
+    ],
+    "relics/BGFrozenCore.java": [
+      "tests/test_board_game_frozen_core.py::test_frozen_core_grants_block_each_end_turn",
+      "tests/test_board_game_frozen_core.py::test_frozen_core_end_turn_block_absorbs_one_damage",
+      "tests/test_board_game_frozen_core.py::test_frozen_core_encoder_links_combat_power_to_future_block"
     ]
   }
 }
