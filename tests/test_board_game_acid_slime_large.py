@@ -5,7 +5,7 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, Target, new_game, step
+from spire_rl.game import EffectType, EndTurn, Resource, Target, new_game, step
 from spire_rl.game.content.board_game.enemies import (ACID_SLIME_LARGE_VARIANTS,
                                                       ENEMIES)
 from spire_rl.game.content.board_game.enemies.acid_slime_large import (
@@ -73,7 +73,27 @@ def test_large_slime_model_input_includes_spawned_mechanics_and_counts():
     assert any(token.kind == 168 and token.amount == math.log1p(4)
                for token in tokens)
     assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
-               and token.target == Target.PLAYER for token in tokens)
+               and token.target == Target.PLAYER
+               and token.resource == Resource.DRAW_PILE_CARDS for token in tokens)
     assert any(token.effect_type == EffectType.DEAL_DAMAGE
-               and token.target == Target.ALL_PLAYERS for token in tokens)
+               and token.target == Target.ALL_PLAYERS
+               and token.resource == Resource.PLAYER_HP for token in tokens)
     assert SemanticEntityEncoder()(ACID_SLIME_LARGE_VARIANTS[0]).shape == (64,)
+
+
+def test_large_slime_splash_respects_player_block():
+    state = new_game(deck=(), enemy=ACID_SLIME_LARGE_VARIANTS[0])
+    state.block = 1
+    after = step(state, EndTurn())
+    assert (after.player_hp, after.block) == (state.player_hp, 0)
+
+
+def test_hard_large_slime_encodes_ascension_strength_and_weak():
+    enemy = make_large_acid_slime(hard=True, pattern="SW4", ascension=10)
+    tokens = mechanic_tokens(enemy)
+    assert any(token.effect_type == EffectType.GAIN_STRENGTH
+               and token.resource == Resource.ENEMY_STRENGTH
+               and token.amount == math.log1p(1) for token in tokens)
+    assert any(token.effect_type == EffectType.APPLY_WEAK
+               and token.resource == Resource.PLAYER_WEAK
+               and token.amount == math.log1p(2) for token in tokens)

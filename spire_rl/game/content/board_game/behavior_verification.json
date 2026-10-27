@@ -413,6 +413,14 @@
       "tests/test_board_game_acid_slime_medium.py::test_medium_acid_slime_inherited_poison_and_encoder",
       "tests/test_board_game_acid_slime_medium.py::test_medium_acid_slime_spit_places_dazed_above_existing_draw_cards",
       "tests/test_board_game_acid_slime_medium.py::test_medium_acid_slime_inherited_poison_keeps_board_game_tokens"
+    ],
+    "monsters/bgexordium/BGAcidSlime_L.java": [
+      "tests/test_board_game_acid_slime_large.py::test_large_slime_source_forms_and_ascension_values",
+      "tests/test_board_game_acid_slime_large.py::test_normal_large_slime_splashes_dazes_then_summons_a_medium_slime",
+      "tests/test_board_game_acid_slime_large.py::test_hard_large_slime_roll_moves_and_strength_at_ascension_ten",
+      "tests/test_board_game_acid_slime_large.py::test_large_slime_model_input_includes_spawned_mechanics_and_counts",
+      "tests/test_board_game_acid_slime_large.py::test_large_slime_splash_respects_player_block",
+      "tests/test_board_game_acid_slime_large.py::test_hard_large_slime_encodes_ascension_strength_and_weak"
     ]
   }
 }

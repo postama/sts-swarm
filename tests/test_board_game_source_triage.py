@@ -144,6 +144,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgexordium/BGJawWorm.java",
         "monsters/bgexordium/BGCultist.java",
         "monsters/bgexordium/BGAcidSlime_M.java",
+        "monsters/bgexordium/BGAcidSlime_L.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",
         "orbs/BGLightning.java",
