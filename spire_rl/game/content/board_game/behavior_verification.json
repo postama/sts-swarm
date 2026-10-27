@@ -348,6 +348,11 @@
     "relics/BGCrackedCore.java": [
       "tests/test_board_game_cracked_core.py::test_cracked_core_channels_before_first_turn_and_lightning_triggers_at_end",
       "tests/test_board_game_cracked_core.py::test_cracked_core_encoder_includes_prebattle_channel_and_orb_behavior"
+    ],
+    "relics/BGCoffeeDripper.java": [
+      "tests/test_board_game_coffee_dripper.py::test_coffee_dripper_grants_one_energy_each_turn",
+      "tests/test_board_game_coffee_dripper.py::test_coffee_dripper_disables_rest_and_encodes_both_rules",
+      "tests/test_board_game_coffee_dripper.py::test_coffee_dripper_still_allows_smithing_at_campfire"
     ]
   }
 }
