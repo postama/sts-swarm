@@ -479,6 +479,15 @@
       "tests/test_board_game_fungi_beast.py::test_fungi_beast_death_spore_cloud_hits_player_while_ally_lives",
       "tests/test_board_game_fungi_beast.py::test_fungi_beast_encoder_includes_growth_and_conditional_death"
     ],
+    "monsters/bgexordium/BGSentry.java": [
+      "tests/test_board_game_sentry.py::test_sentry_base_patterns_follow_die_halves",
+      "tests/test_board_game_sentry.py::test_sentry_each_die_half_selects_source_move",
+      "tests/test_board_game_sentry.py::test_sentry_beam_uses_block_before_player_hp",
+      "tests/test_board_game_sentry.py::test_ascended_two_d_sentry_alternates_beam_and_double_daze",
+      "tests/test_board_game_sentry.py::test_sentry_variants_are_registered_and_encode_die_or_scripted_moves",
+      "tests/test_board_game_sentry.py::test_ascension_twelve_sentry_opening_dazed_is_area_but_later_two_are_not",
+      "tests/test_board_game_sentry.py::test_sentry_model_inputs_link_damage_and_dazed_to_distinct_resources"
+    ],
     "monsters/bgexordium/BGGremlinWizard.java": [
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_charges_then_attacks_each_turn",
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_encoder_preserves_charge_and_attack_sequence",
