@@ -7,6 +7,12 @@
       "tests/test_board_game_weak_power.py::test_enemy_weak_is_not_spent_on_debuff_turn",
       "tests/test_board_game_weak_power.py::test_enemy_weak_and_player_vulnerable_cancel_for_same_normal_hit"
     ],
+    "powers/BGVulnerablePower.java": [
+      "tests/test_board_game_vulnerable_power.py::test_source_vulnerable_power_caps_and_is_spent_by_normal_attack",
+      "tests/test_board_game_vulnerable_power.py::test_source_vulnerable_power_on_player_doubles_next_enemy_attack",
+      "tests/test_board_game_vulnerable_power.py::test_blocked_normal_attack_still_spends_enemy_vulnerable",
+      "tests/test_board_game_vulnerable_power.py::test_player_weak_and_enemy_vulnerable_cancel_on_normal_attack"
+    ],
     "powers/BGSporeCloudPower.java": [
       "tests/test_board_game_spore_cloud.py::test_spore_cloud_applies_vulnerable_only_if_an_enemy_survives",
       "tests/test_board_game_spore_cloud.py::test_spore_cloud_stacks_scale_vulnerable_on_owner_death",
