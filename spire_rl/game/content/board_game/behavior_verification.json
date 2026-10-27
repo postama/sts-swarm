@@ -61,6 +61,10 @@
       "tests/test_board_game_bash.py::test_bash_blocked_damage_still_applies_vulnerable",
       "tests/test_board_game_bash.py::test_bash_model_inputs_preserve_effect_order_and_upgrade_damage"
     ],
+    "powers/BGDexterityPower.java": [
+      "tests/test_board_game_dexterity_power.py::test_source_dexterity_power_modifies_card_block_and_tracks_stacks",
+      "tests/test_board_game_dexterity_power.py::test_source_dexterity_allows_negative_stacks_and_removes_zero_power"
+    ],
     "powers/BGPoisonProccerPower.java": [
       "tests/test_board_game_poison_proccer_power.py::test_poison_proccer_source_power_resolves_at_player_end_turn",
       "tests/test_board_game_poison_proccer_power.py::test_poison_proccer_treats_every_poisoned_enemy_once_without_spending_tokens"
