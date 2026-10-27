@@ -318,6 +318,9 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.repeat_resource is not None
                                    else int(Resource.ORBS_IN_PLAY)
                                    if effect.bonus_per_orb or effect.type in (
+                                       EffectType.CHANNEL_ORB, EffectType.EVOKE_ORB,
+                                       EffectType.RECURSE_ORB, EffectType.REMOVE_ALL_ORBS,
+                                       EffectType.EVOKE_ALL_ORBS,
                                        EffectType.DEAL_DAMAGE_PER_ORB, EffectType.DRAW_PER_ORB_TYPE)
                                    else int(Resource.HAND_CARDS_EXHAUSTED)
                                    if effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
