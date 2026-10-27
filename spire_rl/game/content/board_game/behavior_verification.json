@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGSporeCloudPower.java": [
+      "tests/test_board_game_spore_cloud.py::test_spore_cloud_applies_vulnerable_only_if_an_enemy_survives",
+      "tests/test_board_game_spore_cloud.py::test_spore_cloud_stacks_scale_vulnerable_on_owner_death",
+      "tests/test_board_game_spore_cloud.py::test_spore_cloud_definition_exposes_timing_and_survivor_condition"
+    ],
     "powers/BGAngerPower.java": [
       "tests/test_board_game_anger_power.py::test_anger_power_damages_player_for_skill_use",
       "tests/test_board_game_anger_power.py::test_anger_hits_for_each_skill_and_respects_block",

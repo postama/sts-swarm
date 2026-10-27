@@ -27,12 +27,23 @@ def test_spore_cloud_applies_vulnerable_only_if_an_enemy_survives():
     assert step(solo, PlayCard(0)).player_vulnerable == 0
 
 
+def test_spore_cloud_stacks_scale_vulnerable_on_owner_death():
+    state = new_game(deck=(), cards={STRIKE.key: STRIKE}, enemies=(
+        OWNER, EnemyDefinition("ally", 5, 0)))
+    state.enemy_power_stacks[SPORE_CLOUD.key] = 2
+    state.hand = [STRIKE.key]
+    result = step(state, PlayCard(0))
+    assert (result.enemy_hp, result.player_vulnerable) == (0, 2)
+
+
 def test_spore_cloud_definition_exposes_timing_and_survivor_condition():
     assert POWERS[SPORE_CLOUD.key] is SPORE_CLOUD
     tokens = mechanic_tokens(SPORE_CLOUD)
     assert any(token.trigger == Trigger.ENEMY_DEFEATED for token in tokens)
     assert any(token.effect_type == EffectType.APPLY_VULNERABLE
-               and token.target == Target.PLAYER and token.amount == math.log1p(1)
+               and token.target == Target.PLAYER
+               and token.resource == Resource.PLAYER_VULNERABLE
+               and token.amount == math.log1p(1)
                for token in tokens)
     assert any(token.kind == 162 and token.resource == Resource.LIVING_ENEMIES
                for token in tokens)
