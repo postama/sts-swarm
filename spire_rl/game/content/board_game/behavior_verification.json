@@ -428,6 +428,11 @@
       "tests/test_board_game_spike_slime_medium.py::test_medium_spike_slime_vulnerable_move_acts_after_ally",
       "tests/test_board_game_spike_slime_medium.py::test_medium_spike_slime_inherited_hp_and_poison_and_encoder",
       "tests/test_board_game_spike_slime_medium.py::test_medium_spike_slime_lick_block_and_following_vulnerable_damage"
+    ],
+    "monsters/bgexordium/BGSpikeSlime_S.java": [
+      "tests/test_board_game_spike_slime_small.py::test_small_spike_slime_has_three_hp_and_attacks_for_one",
+      "tests/test_board_game_spike_slime_small.py::test_small_spike_slime_attack_uses_block_before_hp",
+      "tests/test_board_game_spike_slime_small.py::test_small_spike_slime_encoder_keeps_hp_and_damage_quantities"
     ]
   }
 }
