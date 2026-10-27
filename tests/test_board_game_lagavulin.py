@@ -1,5 +1,7 @@
 """Lagavulin's opening and attack/Weak/Strength cycles across ascensions."""
 
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -40,6 +42,18 @@ def test_damage_before_sleep_changes_intent_to_stunned_without_extra_turn() -> N
     assert after_stun.enemy_attack == 4
 
 
+def test_blocked_attack_does_not_wake_sleeping_lagavulin() -> None:
+    state = new_game(deck=(STRIKE_RED.key,),
+                     cards={STRIKE_RED.key: STRIKE_RED}, hand_size=1,
+                     enemy=LAGAVULIN)
+    state.enemy_block = 1
+    hit = step(state, PlayCard(0))
+    assert (hit.enemy_hp, hit.enemy_block, hit.enemy_override_move) == (
+        22, 0, None)
+    after_sleep = step(hit, EndTurn())
+    assert (after_sleep.player_hp, after_sleep.enemy_attack) == (30, 4)
+
+
 def test_higher_ascensions_open_with_weak_and_shift_strength_timing() -> None:
     a1 = _combat(1)
     assert a1.enemy_hp == 22
@@ -60,6 +74,21 @@ def test_higher_ascensions_open_with_weak_and_shift_strength_timing() -> None:
         make_lagavulin(21)
 
 
+def test_ascension_twelve_strength_applies_after_attack_and_cycle_repeats() -> None:
+    state = _combat(12)
+    siphon = step(state, EndTurn())
+    assert (siphon.player_weak, siphon.enemy_attack) == (2, 4)
+    siphon.block = 4
+    first = step(siphon, EndTurn())
+    assert (first.player_hp, first.block, first.enemy_strength,
+            first.enemy_attack) == (30, 0, 1, 5)
+    second = step(first, EndTurn())
+    assert (second.player_hp, second.enemy_strength, second.enemy_attack) == (
+        25, 1, 0)
+    next_siphon = step(second, EndTurn())
+    assert (next_siphon.player_weak, next_siphon.enemy_attack) == (3, 5)
+
+
 def test_lagavulin_registry_and_model_inputs_include_phase_and_effects() -> None:
     assert ENEMIES[LAGAVULIN.key] is LAGAVULIN
     tokens = mechanic_tokens(LAGAVULIN)
@@ -78,3 +107,21 @@ def test_lagavulin_registry_and_model_inputs_include_phase_and_effects() -> None
         assert any(token.target == Target.ALL_PLAYERS
                    and token.effect_type == EffectType.APPLY_WEAK
                    for token in mechanic_tokens(variant))
+
+
+def test_lagavulin_encoder_links_wake_and_combat_quantities() -> None:
+    tokens = mechanic_tokens(LAGAVULIN)
+    assert any(token.trigger == Trigger.ENEMY_HP_LOST
+               and token.resource == Resource.ENEMY_PHASE for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ALL_PLAYERS
+               and token.resource == Resource.PLAYER_HP
+               and token.amount == math.log1p(4) for token in tokens)
+    assert any(token.effect_type == EffectType.APPLY_WEAK
+               and token.target == Target.ALL_PLAYERS
+               and token.resource == Resource.PLAYER_WEAK
+               and token.amount == math.log1p(2) for token in tokens)
+    assert any(token.effect_type == EffectType.GAIN_STRENGTH
+               and token.target == Target.ENEMY
+               and token.resource == Resource.ENEMY_STRENGTH
+               and token.amount == math.log1p(1) for token in tokens)

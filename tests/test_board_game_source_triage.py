@@ -154,6 +154,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgexordium/BGGremlinNob.java",
         "monsters/bgexordium/BGFungiBeast.java",
         "monsters/bgexordium/BGSentry.java",
+        "monsters/bgexordium/BGLagavulin.java",
         "monsters/bgexordium/BGGremlinWizard.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",

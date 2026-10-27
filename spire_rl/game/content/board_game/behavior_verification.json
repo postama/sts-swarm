@@ -488,6 +488,15 @@
       "tests/test_board_game_sentry.py::test_ascension_twelve_sentry_opening_dazed_is_area_but_later_two_are_not",
       "tests/test_board_game_sentry.py::test_sentry_model_inputs_link_damage_and_dazed_to_distinct_resources"
     ],
+    "monsters/bgexordium/BGLagavulin.java": [
+      "tests/test_board_game_lagavulin.py::test_sleeping_lagavulin_waits_then_attacks_twice_and_siphons",
+      "tests/test_board_game_lagavulin.py::test_damage_before_sleep_changes_intent_to_stunned_without_extra_turn",
+      "tests/test_board_game_lagavulin.py::test_blocked_attack_does_not_wake_sleeping_lagavulin",
+      "tests/test_board_game_lagavulin.py::test_higher_ascensions_open_with_weak_and_shift_strength_timing",
+      "tests/test_board_game_lagavulin.py::test_ascension_twelve_strength_applies_after_attack_and_cycle_repeats",
+      "tests/test_board_game_lagavulin.py::test_lagavulin_registry_and_model_inputs_include_phase_and_effects",
+      "tests/test_board_game_lagavulin.py::test_lagavulin_encoder_links_wake_and_combat_quantities"
+    ],
     "monsters/bgexordium/BGGremlinWizard.java": [
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_charges_then_attacks_each_turn",
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_encoder_preserves_charge_and_attack_sequence",
