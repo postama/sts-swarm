@@ -421,6 +421,13 @@
       "tests/test_board_game_acid_slime_large.py::test_large_slime_model_input_includes_spawned_mechanics_and_counts",
       "tests/test_board_game_acid_slime_large.py::test_large_slime_splash_respects_player_block",
       "tests/test_board_game_acid_slime_large.py::test_hard_large_slime_encodes_ascension_strength_and_weak"
+    ],
+    "monsters/bgexordium/BGSpikeSlime_M.java": [
+      "tests/test_board_game_spike_slime_medium.py::test_medium_spike_slime_variants_match_source_die_tables",
+      "tests/test_board_game_spike_slime_medium.py::test_medium_spike_slime_dazed_and_vulnerable_moves",
+      "tests/test_board_game_spike_slime_medium.py::test_medium_spike_slime_vulnerable_move_acts_after_ally",
+      "tests/test_board_game_spike_slime_medium.py::test_medium_spike_slime_inherited_hp_and_poison_and_encoder",
+      "tests/test_board_game_spike_slime_medium.py::test_medium_spike_slime_lick_block_and_following_vulnerable_damage"
     ]
   }
 }

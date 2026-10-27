@@ -1,6 +1,8 @@
+import math
+
 from spire_rl.encoding import SemanticEntityEncoder
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EndTurn, EnemyDefinition, new_game, step
+from spire_rl.game import EndTurn, EnemyDefinition, Resource, new_game, step
 from spire_rl.game.content.board_game.enemies import ENEMIES, SPIKE_SLIME_MEDIUM_VARIANTS
 from spire_rl.game.content.board_game.enemies.spike_slime_medium import make_spike_slime_medium
 from spire_rl.game.definitions import EffectType
@@ -48,7 +50,25 @@ def test_medium_spike_slime_inherited_hp_and_poison_and_encoder():
     state = new_game(enemy=inherited)
     assert (state.enemy_hp, state.enemy_poison) == (3, 2)
     tokens = mechanic_tokens(SPIKE_SLIME_MEDIUM_VARIANTS[0])
-    assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP for token in tokens)
-    assert any(token.effect_type == EffectType.APPLY_VULNERABLE for token in tokens)
+    assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
+               and token.resource == Resource.DRAW_PILE_CARDS
+               and token.amount == math.log1p(1) for token in tokens)
+    assert any(token.effect_type == EffectType.APPLY_VULNERABLE
+               and token.resource == Resource.PLAYER_VULNERABLE
+               and token.amount == math.log1p(1) for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.resource == Resource.PLAYER_HP
+               and token.amount == math.log1p(2) for token in tokens)
     assert any(token.kind == 296 for token in tokens)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(inherited).shape == (16,)
+
+
+def test_medium_spike_slime_lick_block_and_following_vulnerable_damage():
+    state = new_game(deck=(), enemy=SPIKE_SLIME_MEDIUM_VARIANTS[0])
+    state.enemy_move_index = 2
+    state.block = 1
+    licked = step(state, EndTurn())
+    assert (licked.player_hp, licked.block, licked.player_vulnerable) == (30, 0, 1)
+    licked.enemy_move_index = 0
+    tackled = step(licked, EndTurn())
+    assert tackled.player_hp == 26
