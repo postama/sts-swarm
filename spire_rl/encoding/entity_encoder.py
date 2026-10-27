@@ -328,7 +328,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.PLAYER_BLOCK)
                                    if effect.type == EffectType.GAIN_BLOCK_IF_NO_BLOCK
                                    else int(Resource.PLAYER_BLOCK)
-                                   if effect.type == EffectType.GAIN_BLOCK
+                                   if effect.type in (EffectType.GAIN_BLOCK,
+                                                      EffectType.GAIN_METALLICIZE)
                                    and effect.target in (Target.SELF, Target.PLAYER,
                                                          Target.ANY_PLAYER)
                                    else int(Resource.ENEMY_BLOCK)
