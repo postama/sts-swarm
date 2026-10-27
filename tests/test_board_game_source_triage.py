@@ -150,6 +150,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgexordium/BGSpikeSlime_S.java",
         "monsters/bgexordium/BGGremlinFat.java",
         "monsters/bgexordium/BGGremlinSneaky.java",
+        "monsters/bgexordium/BGGremlinAngry.java",
         "monsters/bgexordium/BGGremlinWizard.java",
         "orbs/BGDark.java",
         "orbs/BGFrost.java",

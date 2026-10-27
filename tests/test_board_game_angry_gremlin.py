@@ -3,8 +3,8 @@
 import math
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
-                           Target, Trigger, new_game, step)
+from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType, EndTurn, PlayCard,
+                           Resource, Target, Trigger, new_game, step)
 from spire_rl.game.content.board_game.enemies import ANGRY_GREMLIN_VARIANTS, ENEMIES
 from spire_rl.game.content.board_game.enemies.angry_gremlin import ANGRY, LEADER, MINION
 
@@ -42,6 +42,20 @@ def test_angry_power_gains_strength_after_attack_hp_loss():
     assert (result.enemy_hp, result.enemy_strength) == (4, 0)
 
 
+def test_angry_power_requires_attack_hp_loss_and_preserves_future_damage():
+    skill = CardDefinition("angry_gremlin_damage_skill", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
+    ), card_kind=CardKind.SKILL)
+    state = new_game(deck=(), cards={skill.key: skill, STRIKE.key: STRIKE},
+                     enemy=MINION)
+    state.hand = [skill.key, STRIKE.key]
+    after_skill = step(state, PlayCard(0))
+    assert (after_skill.enemy_hp, after_skill.enemy_strength) == (3, 0)
+    after_attack = step(after_skill, PlayCard(0))
+    assert (after_attack.enemy_hp, after_attack.enemy_strength) == (2, 1)
+    assert step(after_attack, EndTurn()).player_hp == 28
+
+
 def test_leader_starts_with_two_weighted_pool_gremlins():
     state = new_game(seed=2, deck=(), enemy=LEADER)
     assert len(state.enemy_members) == 3
@@ -59,5 +73,6 @@ def test_angry_gremlin_model_input_includes_damage_reaction_and_pool():
                and token.amount == math.log1p(2) for token in tokens)
     assert any(token.trigger == Trigger.ENEMY_ATTACK_HP_LOST for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_STRENGTH
+               and token.resource == Resource.ENEMY_STRENGTH
                and token.amount == math.log1p(1) for token in tokens)
     assert SemanticEntityEncoder()(LEADER).shape == (64,)

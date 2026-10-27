@@ -445,6 +445,13 @@
       "tests/test_board_game_sneaky_gremlin.py::test_sneaky_gremlin_strength_and_model_inputs_preserve_damage_relation",
       "tests/test_board_game_sneaky_gremlin_leader.py::test_sneaky_leader_summons_two_without_replacement"
     ],
+    "monsters/bgexordium/BGGremlinAngry.java": [
+      "tests/test_board_game_angry_gremlin.py::test_angry_gremlin_source_stats_and_team_are_registered",
+      "tests/test_board_game_angry_gremlin.py::test_angry_power_gains_strength_after_attack_hp_loss",
+      "tests/test_board_game_angry_gremlin.py::test_angry_power_requires_attack_hp_loss_and_preserves_future_damage",
+      "tests/test_board_game_angry_gremlin.py::test_leader_starts_with_two_weighted_pool_gremlins",
+      "tests/test_board_game_angry_gremlin.py::test_angry_gremlin_model_input_includes_damage_reaction_and_pool"
+    ],
     "monsters/bgexordium/BGGremlinWizard.java": [
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_charges_then_attacks_each_turn",
       "tests/test_board_game_gremlin_wizard.py::test_gremlin_wizard_encoder_preserves_charge_and_attack_sequence",
