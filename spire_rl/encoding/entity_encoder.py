@@ -246,7 +246,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type in (EffectType.GAIN_STRENGTH,
                                                       EffectType.GAIN_TEMP_STRENGTH,
                                                       EffectType.DOUBLE_STRENGTH,
-                                                      EffectType.GAIN_NEXT_ATTACK_STRENGTH)
+                                                      EffectType.GAIN_NEXT_ATTACK_STRENGTH,
+                                                      EffectType.GAIN_RITUAL)
                                    else int(Resource.PLAYER_DEXTERITY)
                                    if effect.type in (EffectType.GAIN_DEXTERITY,
                                                       EffectType.LOSE_DEXTERITY)
