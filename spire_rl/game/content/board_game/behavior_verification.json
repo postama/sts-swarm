@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGPoisonedStab.java": [
+      "tests/test_board_game_poisoned_stab.py::test_poisoned_stab_damages_applies_poison_and_exhausts",
+      "tests/test_board_game_poisoned_stab.py::test_upgraded_poisoned_stab_applies_two_poison",
+      "tests/test_board_game_poisoned_stab.py::test_poisoned_stab_applies_poison_through_block",
+      "tests/test_board_game_poisoned_stab.py::test_poisoned_stab_upgrade_encodes_damage_and_poison_separately"
+    ],
     "cards/BGRed/BGOffering.java": [
       "tests/test_board_game_offering.py::test_offering_loses_hp_gains_energy_draws_and_exhausts",
       "tests/test_board_game_offering.py::test_upgraded_offering_draws_five",
