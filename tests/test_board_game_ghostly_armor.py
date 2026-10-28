@@ -37,7 +37,7 @@ def test_source_ghostly_armor_uses_dexterity_when_played_and_exhausts_if_not():
         tokens = mechanic_tokens(card)
         assert any(token.kind == 5
                    and token.effect_type == EffectType.GAIN_BLOCK
-                   and token.target == Target.SELF
+                   and token.target == Target.ANY_PLAYER
                    and token.resource == Resource.PLAYER_BLOCK
                    and token.amount == math.log1p(printed_block)
                    for token in tokens)
