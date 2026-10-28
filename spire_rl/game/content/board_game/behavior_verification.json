@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGRupture.java": [
+      "tests/test_board_game_rupture.py::test_rupture_loses_hp_and_grants_strength",
+      "tests/test_board_game_rupture.py::test_upgraded_rupture_costs_zero",
+      "tests/test_board_game_rupture.py::test_rupture_loses_hp_through_block_and_preserves_printed_effect_order"
+    ],
     "cards/BGRed/BGLimitBreak.java": [
       "tests/test_board_game_limit_break.py::test_limit_break_doubles_strength_and_exhausts",
       "tests/test_board_game_limit_break.py::test_upgraded_limit_break_does_not_exhaust",
