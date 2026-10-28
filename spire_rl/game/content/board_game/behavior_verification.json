@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGClothesline.java": [
+      "tests/test_board_game_clothesline.py::test_clothesline_damages_and_weakens",
+      "tests/test_board_game_clothesline.py::test_upgraded_clothesline_deals_four_damage",
+      "tests/test_board_game_clothesline.py::test_source_clothesline_weak_applies_after_blocked_hit_and_reduces_attack"
+    ],
     "cards/BGRed/BGBloodForBlood.java": [
       "tests/test_board_game_blood_for_blood.py::test_blood_for_blood_cost_and_damage_after_hp_loss",
       "tests/test_board_game_blood_for_blood.py::test_blood_for_blood_registered_and_encodes_cost_change",
