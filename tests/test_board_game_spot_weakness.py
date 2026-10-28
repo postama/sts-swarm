@@ -1,7 +1,9 @@
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, new_game, step
+from spire_rl.game import EffectType, PlayCard, Resource, Target, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS, SPOT_WEAKNESS
 
 
@@ -30,5 +32,8 @@ def test_spot_weakness_encoder_preserves_threshold_magnitude():
     upgraded = next(token for token in mechanic_tokens(SPOT_WEAKNESS.upgraded())
                     if token.effect_type)
     assert base.effect_type == upgraded.effect_type == EffectType.GAIN_STRENGTH
+    assert base.target == upgraded.target == Target.ANY_PLAYER
+    assert base.resource == upgraded.resource == Resource.PLAYER_STRENGTH
+    assert base.amount == upgraded.amount == pytest.approx(math.log1p(1))
     assert base.enemy_roll_condition == upgraded.enemy_roll_condition == 1
     assert upgraded.max_enemy_roll > base.max_enemy_roll

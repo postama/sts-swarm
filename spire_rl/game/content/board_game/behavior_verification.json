@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGSpotWeakness.java": [
+      "tests/test_board_game_spot_weakness.py::test_spot_weakness_gains_strength_on_rolls_one_to_three",
+      "tests/test_board_game_spot_weakness.py::test_upgraded_spot_weakness_extends_threshold_to_four",
+      "tests/test_board_game_spot_weakness.py::test_spot_weakness_encoder_preserves_threshold_magnitude"
+    ],
     "cards/BGGreen/BGSetup.java": [
       "tests/test_board_game_setup.py::test_setup_gains_energy_and_exhausts",
       "tests/test_board_game_setup.py::test_setup_registered_and_encodes_energy_gain"
