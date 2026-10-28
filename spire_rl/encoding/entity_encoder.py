@@ -259,7 +259,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.GAIN_TEMP_STRENGTH,
                                                       EffectType.DOUBLE_STRENGTH,
                                                       EffectType.GAIN_NEXT_ATTACK_STRENGTH,
-                                                      EffectType.GAIN_RITUAL)
+                                                      EffectType.GAIN_RITUAL,
+                                                      EffectType.GAIN_DEMON_FORM)
                                    else int(Resource.PLAYER_DEXTERITY)
                                    if effect.type in (EffectType.GAIN_DEXTERITY,
                                                       EffectType.LOSE_DEXTERITY)
