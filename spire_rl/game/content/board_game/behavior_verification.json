@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGGhostlyArmor.java": [
+      "tests/test_board_game_ghostly_armor.py::test_ghostly_armor_blocks_two_or_exhausts_if_unplayed",
+      "tests/test_board_game_ghostly_armor.py::test_upgraded_ghostly_armor_blocks_three",
+      "tests/test_board_game_ghostly_armor.py::test_source_ghostly_armor_uses_dexterity_when_played_and_exhausts_if_not"
+    ],
     "cards/BGRed/BGFeelNoPain.java": [
       "tests/test_board_game_feel_no_pain.py::test_feel_no_pain_stacks_block_on_exhaust",
       "tests/test_board_game_feel_no_pain.py::test_feel_no_pain_upgrade_cost_and_encoder_timing",
