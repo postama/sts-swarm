@@ -408,6 +408,7 @@ class Resource(IntEnum):
     PLAYER_HP_LOST_THIS_TURN = 75
     TOTAL_ENEMY_POISON = 76
     PLAYER_HP_LOST_THIS_COMBAT = 77
+    HAND_ATTACK_CARDS = 78
 
 
 class BoardGameClass(IntEnum):

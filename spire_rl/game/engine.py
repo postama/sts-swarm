@@ -1176,7 +1176,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         state.enemy_block = 0
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
         amount = max(0, effect.amount + (state.player_dexterity if card_effect else 0))
-        _gain_player_block(state, amount * sum(state.cards[key].is_attack for key in state.hand))
+        attack_count = sum(state.cards[key].is_attack for key in state.hand)
+        for _ in range(attack_count):
+            _gain_player_block(state, amount)
     elif effect.type == EffectType.GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO and effect.target == Target.SELF:
         if (state.discard_pile and
                 _effective_card_cost(state, state.cards[state.discard_pile[-1]]) == 0):
