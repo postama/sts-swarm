@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "cards/BGColorless/BGGoodInstincts.java": "The printed Good Instincts grants Block to any player. Its typed target is ANY_PLAYER and solo combat grants Block to the only player. GameState has one player, so choosing a multiplayer recipient and updating that player's Block are not modeled; the pinned Java card targets self and marks any-player targeting as a TODO.",
     "cards/BGRed/BGGhostlyArmor.java": "The printed Ghostly Armor grants Block to any player. Its typed target is ANY_PLAYER and solo combat grants Block to the only player. GameState has one player, so choosing a multiplayer recipient and updating that player's Block are not modeled; the pinned Java card targets self.",
     "cards/BGRed/BGPowerThrough.java": "The printed Power Through grants Block to any player. Its typed target is ANY_PLAYER and solo combat grants the Block to the only player. GameState has one player, so choosing a multiplayer recipient and updating that player's Block are not modeled; the pinned Java card uses self-targeting and marks any-player targeting as a TODO.",
     "cards/BGRed/BGDefend_Red.java": "The printed upgraded Defend grants 2 Block to any player. Its typed target is ANY_PLAYER and solo combat grants the Block to the only player. GameState has one player, so choosing a multiplayer recipient and updating that player's Block are not modeled; the pinned Java card uses self-targeting and marks any-player targeting as a TODO.",

@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGGoodInstincts.java": [
+      "tests/test_board_game_good_instincts.py::test_good_instincts_grants_block_at_zero_cost",
+      "tests/test_board_game_good_instincts.py::test_source_good_instincts_upgrade_and_any_player_target"
+    ],
     "cards/BGRed/BGPowerThrough.java": [
       "tests/test_board_game_power_through.py::test_power_through_block_and_generated_dazed_upgrade",
       "tests/test_board_game_power_through.py::test_power_through_encodes_block_and_draw_pile_status",
