@@ -34,5 +34,5 @@ def test_blood_for_blood_registered_and_encodes_cost_change():
     for card, cost in ((BLOOD_FOR_BLOOD, 1), (BLOOD_FOR_BLOOD.upgrade, 0)):
         assert card.kind == CardKind.ATTACK
         tokens = mechanic_tokens(card)
-        assert any(token.kind == 41 and token.resource == Resource.PLAYER_HP and
+        assert any(token.kind == 41 and token.resource == Resource.PLAYER_HP_LOST_THIS_COMBAT and
                    token.amount == math.log1p(cost) for token in tokens)

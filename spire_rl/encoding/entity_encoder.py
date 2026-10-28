@@ -1066,7 +1066,7 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
     if card.retain:
         tokens.append(MechanicToken(8))
     if card.cost_if_player_lost_hp is not None:
-        tokens.append(MechanicToken(41, resource=int(Resource.PLAYER_HP),
+        tokens.append(MechanicToken(41, resource=int(Resource.PLAYER_HP_LOST_THIS_COMBAT),
                                     amount=math.log1p(card.cost_if_player_lost_hp)))
     if card.cost_reduction_per_power_played:
         tokens.append(MechanicToken(55,

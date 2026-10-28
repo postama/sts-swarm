@@ -34,7 +34,7 @@ def test_masterful_stab_registered_and_encodes_hp_loss_cost():
     for card, cost in ((MASTERFUL_STAB, 2), (MASTERFUL_STAB.upgrade, 1)):
         assert card.kind == CardKind.ATTACK
         tokens = mechanic_tokens(card)
-        assert any(token.kind == 41 and token.resource == Resource.PLAYER_HP and
+        assert any(token.kind == 41 and token.resource == Resource.PLAYER_HP_LOST_THIS_COMBAT and
                    token.amount == math.log1p(cost) for token in tokens)
 
 

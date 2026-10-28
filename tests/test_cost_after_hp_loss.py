@@ -42,7 +42,9 @@ def test_blocked_hit_and_healing_handle_hp_loss_history():
 
 def test_conditional_cost_is_typed_and_normalized_model_input():
     tokens = mechanic_tokens(CARD)
-    assert any(token.kind == 41 and token.resource == Resource.PLAYER_HP and
+    assert Resource.PLAYER_HP_LOST_THIS_COMBAT != Resource.PLAYER_HP
+    assert Resource.PLAYER_HP_LOST_THIS_COMBAT != Resource.PLAYER_HP_LOST_THIS_TURN
+    assert any(token.kind == 41 and token.resource == Resource.PLAYER_HP_LOST_THIS_COMBAT and
                token.amount == math.log1p(2) for token in tokens)
     assert SemanticEntityEncoder()(CARD).shape == (64,)
 
