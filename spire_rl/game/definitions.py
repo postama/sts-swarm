@@ -1033,8 +1033,9 @@ class Effect:
                   self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
             raise ValueError("first-turn bonus requires damage to enemies")
         if self.bonus_per_orb < 0 or (self.bonus_per_orb and
-                                      (self.type != EffectType.GAIN_BLOCK or self.target != Target.SELF)):
-            raise ValueError("orb-count bonus requires self-targeted Block")
+                                      (self.type != EffectType.GAIN_BLOCK or
+                                       self.target not in (Target.SELF, Target.ANY_PLAYER))):
+            raise ValueError("orb-count bonus requires player-targeted Block")
         if self.extra_orb_hits < 0 or (self.extra_orb_hits and
                                       self.type != EffectType.DEAL_DAMAGE_PER_ORB):
             raise ValueError("extra Orb hits require Orb-scaled damage")

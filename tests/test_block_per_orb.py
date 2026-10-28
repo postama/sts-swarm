@@ -30,3 +30,17 @@ def test_block_orb_scaling_is_typed_model_input():
     assert SemanticEntityEncoder(embedding_dim=16, heads=2, layers=1)(BLOCK).shape == (16,)
     with pytest.raises(ValueError, match="orb-count bonus"):
         Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY, bonus_per_orb=1)
+
+
+def test_orb_scaled_block_can_target_any_player_in_solo_combat():
+    card = CardDefinition("any-player-orb-block", 1, (
+        Effect(EffectType.GAIN_BLOCK, 1, Target.ANY_PLAYER, bonus_per_orb=2),
+    ))
+    state = new_game(deck=(card.key,), cards={card.key: card}, hand_size=1,
+                     orb_slots=2)
+    state.orbs = [ORB, ORB]
+    result = step(state, PlayCard(0))
+    assert result.block == 5
+    token = next(t for t in mechanic_tokens(card) if t.kind == 5)
+    assert (token.target, token.resource) == (Target.ANY_PLAYER,
+                                              Resource.ORBS_IN_PLAY)
