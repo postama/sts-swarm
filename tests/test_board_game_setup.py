@@ -3,7 +3,7 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, new_game, step
+from spire_rl.game import EffectType, PlayCard, Resource, Target, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS, SETUP
 
 
@@ -21,6 +21,7 @@ def test_setup_registered_and_encodes_energy_gain():
     assert CARDS[SETUP.upgrade.key] is SETUP.upgrade
     for card, gain in ((SETUP, 1), (SETUP.upgrade, 2)):
         assert any(token.effect_type == EffectType.GAIN_ENERGY and
+                   token.target == Target.ANY_PLAYER and
                    token.resource == Resource.ENERGY and
                    token.amount == math.log1p(gain)
                    for token in mechanic_tokens(card))

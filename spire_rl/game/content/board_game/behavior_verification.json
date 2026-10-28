@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGSetup.java": [
+      "tests/test_board_game_setup.py::test_setup_gains_energy_and_exhausts",
+      "tests/test_board_game_setup.py::test_setup_registered_and_encodes_energy_gain"
+    ],
     "cards/BGRed/BGSentinel.java": [
       "tests/test_board_game_sentinel.py::test_sentinel_play_gains_block_and_exhaust_grants_energy",
       "tests/test_board_game_sentinel.py::test_sentinel_exhaust_works_through_elixir",
