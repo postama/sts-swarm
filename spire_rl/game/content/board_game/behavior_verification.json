@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGEntrench.java": [
+      "tests/test_board_game_entrench.py::test_entrench_doubles_block_and_exhausts",
+      "tests/test_board_game_entrench.py::test_upgraded_entrench_returns_to_discard",
+      "tests/test_board_game_entrench.py::test_source_entrench_doubles_current_block_without_dexterity_bonus"
+    ],
     "cards/BGRed/BGBodySlam.java": [
       "tests/test_board_game_body_slam.py::test_body_slam_deals_damage_equal_to_current_block",
       "tests/test_board_game_body_slam.py::test_upgraded_body_slam_costs_zero",
