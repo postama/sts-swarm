@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGDodgeAndRoll.java": [
+      "tests/test_board_game_dodge_and_roll.py::test_dodge_and_roll_gains_two_separate_block",
+      "tests/test_board_game_dodge_and_roll.py::test_upgraded_dodge_and_roll_gains_three",
+      "tests/test_board_game_dodge_and_roll.py::test_source_dodge_and_roll_keeps_independent_any_player_block_grants"
+    ],
     "cards/BGBlue/BGStack.java": [
       "tests/test_board_game_stack.py::test_stack_gains_block_from_orb_count_plus_dexterity",
       "tests/test_board_game_stack.py::test_stack_encoder_exposes_orb_count_and_base_upgrade"
