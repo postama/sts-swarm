@@ -39,3 +39,16 @@ def test_flame_barrier_registered_and_encodes_intent_hits_as_skill():
         assert any(token.effect_type == EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT and
                    token.resource == Resource.ENEMY_INTENDED_HITS and
                    token.damage_kind == DamageKind.THORNS for token in tokens)
+
+
+def test_source_flame_barrier_resolves_each_hit_through_block_and_skips_nonattackers():
+    defending_enemy = EnemyDefinition("defending-intent", 10, 0, scripted_moves=(
+        ScriptedEnemyMove("defend", (Effect(EffectType.GAIN_BLOCK, 2, Target.ENEMY),)),
+    ))
+    state = new_game(deck=(), cards=CARDS, enemies=(ENEMY, defending_enemy))
+    state.hand = [FLAME_BARRIER.key]
+    state.enemy_block = 1
+    after = step(state, PlayCard(0))
+    assert (after.enemy_hp, after.enemy_block) == (9, 0)
+    assert after.enemy_members[1].hp == 10
+    assert after.block == 3

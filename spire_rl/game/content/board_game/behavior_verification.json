@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGFlameBarrier.java": [
+      "tests/test_board_game_flame_barrier.py::test_flame_barrier_blocks_and_hits_per_declared_enemy_attack",
+      "tests/test_board_game_flame_barrier.py::test_flame_barrier_registered_and_encodes_intent_hits_as_skill",
+      "tests/test_board_game_flame_barrier.py::test_source_flame_barrier_resolves_each_hit_through_block_and_skips_nonattackers"
+    ],
     "cards/BGRed/BGRage.java": [
       "tests/test_board_game_rage.py::test_rage_grants_one_block_per_attack_remaining_in_hand",
       "tests/test_board_game_rage.py::test_upgraded_rage_costs_zero",
