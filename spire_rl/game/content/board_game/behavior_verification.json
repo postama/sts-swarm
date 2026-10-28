@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGTrueGrit.java": [
+      "tests/test_board_game_true_grit.py::test_true_grit_and_upgrade_gain_block_and_exhaust_one_card",
+      "tests/test_board_game_true_grit.py::test_true_grit_exhaust_triggers_feel_no_pain",
+      "tests/test_board_game_true_grit.py::test_true_grit_encoder_has_block_and_exact_selection"
+    ],
     "cards/BGPurple/BGVigilance.java": [
       "tests/test_board_game_vigilance.py::test_vigilance_gains_block_then_enters_calm",
       "tests/test_board_game_vigilance.py::test_vigilance_leaves_wrath_before_end_turn_damage",

@@ -1,5 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, legal_actions, new_game, step
+from spire_rl.game import (EffectType, PlayCard, Resource, Target,
+                           legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, TRUE_GRIT
 
 
@@ -32,6 +33,10 @@ def test_true_grit_exhaust_triggers_feel_no_pain():
 def test_true_grit_encoder_has_block_and_exact_selection():
     for card in (TRUE_GRIT, TRUE_GRIT.upgraded()):
         tokens = mechanic_tokens(card)
-        assert any(token.effect_type == EffectType.GAIN_BLOCK for token in tokens)
+        assert any(token.effect_type == EffectType.GAIN_BLOCK
+                   and token.target == Target.ANY_PLAYER
+                   and token.resource == Resource.PLAYER_BLOCK
+                   for token in tokens)
         assert any(token.effect_type == EffectType.EXHAUST_CHOSEN_CARDS
+                   and token.target == Target.SELF
                    and token.min_chosen_cards > 0 for token in tokens)
