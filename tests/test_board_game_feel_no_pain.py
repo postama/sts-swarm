@@ -1,6 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Trigger, new_game, step
-from spire_rl.game.content.board_game.cards import CARDS, FEEL_NO_PAIN
+from spire_rl.game import EffectType, EndTurn, PlayCard, Resource, Trigger, new_game, step
+from spire_rl.game.content.board_game.cards import CARDS, CARNAGE, FEEL_NO_PAIN
 from spire_rl.game.content.board_game.cards.feel_no_pain import POWER
 
 
@@ -23,3 +23,16 @@ def test_feel_no_pain_upgrade_cost_and_encoder_timing():
         tokens = mechanic_tokens(card)
         assert any(token.trigger == Trigger.CARD_EXHAUST for token in tokens)
         assert any(token.effect_type == EffectType.GAIN_BLOCK for token in tokens)
+
+
+def test_source_feel_no_pain_blocks_attack_after_ethereal_end_turn_exhaust():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=1)
+    state.hand = [FEEL_NO_PAIN.key, CARNAGE.key]
+    active = step(state, PlayCard(0))
+    after_turn = step(active, EndTurn())
+    assert CARNAGE.key in after_turn.exhaust_pile
+    assert (after_turn.player_hp, after_turn.block) == (30, 0)
+    assert active.power_stacks[POWER.key] == 1
+    tokens = mechanic_tokens(POWER)
+    assert any(token.effect_type == EffectType.GAIN_BLOCK
+               and token.resource == Resource.PLAYER_BLOCK for token in tokens)

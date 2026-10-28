@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGFeelNoPain.java": [
+      "tests/test_board_game_feel_no_pain.py::test_feel_no_pain_stacks_block_on_exhaust",
+      "tests/test_board_game_feel_no_pain.py::test_feel_no_pain_upgrade_cost_and_encoder_timing",
+      "tests/test_board_game_feel_no_pain.py::test_source_feel_no_pain_blocks_attack_after_ethereal_end_turn_exhaust"
+    ],
     "cards/BGRed/BGFlameBarrier.java": [
       "tests/test_board_game_flame_barrier.py::test_flame_barrier_blocks_and_hits_per_declared_enemy_attack",
       "tests/test_board_game_flame_barrier.py::test_flame_barrier_registered_and_encodes_intent_hits_as_skill",
