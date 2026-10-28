@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGPowerThrough.java": [
+      "tests/test_board_game_power_through.py::test_power_through_block_and_generated_dazed_upgrade",
+      "tests/test_board_game_power_through.py::test_power_through_encodes_block_and_draw_pile_status",
+      "tests/test_board_game_power_through.py::test_source_power_through_preserves_any_player_block_target"
+    ],
     "cards/BGRed/BGGhostlyArmor.java": [
       "tests/test_board_game_ghostly_armor.py::test_ghostly_armor_blocks_two_or_exhausts_if_unplayed",
       "tests/test_board_game_ghostly_armor.py::test_upgraded_ghostly_armor_blocks_three",
