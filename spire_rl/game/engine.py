@@ -1632,7 +1632,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         _sync_status_power(state, player=False,
                            status_effect=EffectType.APPLY_VULNERABLE,
                            amount=0)
-    elif effect.type == EffectType.GAIN_STRENGTH and effect.target == Target.SELF:
+    elif (effect.type == EffectType.GAIN_STRENGTH
+          and effect.target in (Target.SELF, Target.ANY_PLAYER)):
         state.player_strength = (state.player_strength + effect.amount
                                  if effect.ignore_strength_cap else
                                  min(8, max(0, state.player_strength + effect.amount)))
