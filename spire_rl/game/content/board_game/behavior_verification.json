@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGInflame.java": [
+      "tests/test_board_game_inflame.py::test_inflame_grants_permanent_strength_to_later_attacks",
+      "tests/test_board_game_inflame.py::test_upgraded_inflame_costs_one",
+      "tests/test_board_game_inflame.py::test_inflame_variants_encode_the_same_strength_effect"
+    ],
     "cards/BGRed/BGSpotWeakness.java": [
       "tests/test_board_game_spot_weakness.py::test_spot_weakness_gains_strength_on_rolls_one_to_three",
       "tests/test_board_game_spot_weakness.py::test_upgraded_spot_weakness_extends_threshold_to_four",

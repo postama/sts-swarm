@@ -1,4 +1,5 @@
-from spire_rl.game import PlayCard, new_game, step
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import EffectType, PlayCard, Resource, Target, new_game, step
 from spire_rl.game.content.board_game.cards import INFLAME, STRIKE_RED
 from spire_rl.game.content.board_game.cards.inflame import UPGRADED
 
@@ -19,3 +20,13 @@ def test_upgraded_inflame_costs_one():
     result = step(state, PlayCard(0))
     assert (result.player_strength, result.energy) == (1, 2)
     assert result.active_powers == [UPGRADED.key]
+
+
+def test_inflame_variants_encode_the_same_strength_effect():
+    assert INFLAME.power and UPGRADED.power
+    assert (INFLAME.cost, UPGRADED.cost) == (2, 1)
+    for card in (INFLAME, UPGRADED):
+        effect = next(token for token in mechanic_tokens(card) if token.effect_type)
+        assert effect.effect_type == EffectType.GAIN_STRENGTH
+        assert effect.target == Target.SELF
+        assert effect.resource == Resource.PLAYER_STRENGTH
