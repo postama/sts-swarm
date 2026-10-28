@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGLeap.java": [
+      "tests/test_board_game_leap.py::test_leap_grants_two_block_for_one_energy",
+      "tests/test_board_game_leap.py::test_source_leap_upgrade_encodes_any_player_block"
+    ],
     "cards/BGRed/BGTrueGrit.java": [
       "tests/test_board_game_true_grit.py::test_true_grit_and_upgrade_gain_block_and_exhaust_one_card",
       "tests/test_board_game_true_grit.py::test_true_grit_exhaust_triggers_feel_no_pain",
