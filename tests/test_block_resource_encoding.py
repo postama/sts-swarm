@@ -26,3 +26,16 @@ def test_metallicize_links_future_block_to_player_block_with_magnitude():
                and token.resource == Resource.PLAYER_BLOCK
                and token.amount == math.log1p(2)
                for token in mechanic_tokens(card))
+
+
+def test_block_retention_effects_link_to_existing_player_block():
+    for effect_type in (EffectType.GAIN_BARRICADE,
+                        EffectType.GAIN_BLOCK_RETENTION):
+        card = CardDefinition(f"retention-{effect_type.name}", 0, (
+            Effect(effect_type, 0 if effect_type == EffectType.GAIN_BARRICADE else 1,
+                   Target.SELF),
+        ))
+        assert any(token.kind == 5
+                   and token.effect_type == effect_type
+                   and token.resource == Resource.PLAYER_BLOCK
+                   for token in mechanic_tokens(card))
