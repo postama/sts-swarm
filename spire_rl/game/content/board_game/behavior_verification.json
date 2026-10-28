@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGBarricade.java": [
+      "tests/test_board_game_barricade.py::test_barricade_keeps_remaining_block_after_enemy_attack",
+      "tests/test_board_game_barricade.py::test_upgraded_barricade_costs_one",
+      "tests/test_board_game_barricade.py::test_source_barricade_retains_block_across_multiple_enemy_turns"
+    ],
     "cards/BGRed/BGHeavyBlade.java": [
       "tests/test_board_game_heavy_blade.py::test_heavy_blade_triples_strength_bonus",
       "tests/test_board_game_heavy_blade.py::test_upgraded_heavy_blade_quintuples_strength_bonus",
