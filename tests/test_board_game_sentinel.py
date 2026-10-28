@@ -1,5 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Trigger, UsePotion, UseRelic, new_game, step
+from spire_rl.game import (EffectType, PlayCard, Resource, Target, Trigger,
+                           UsePotion, UseRelic, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, SENTINEL
 from spire_rl.game.content.board_game.potions import ELIXIR
 from spire_rl.game.content.board_game.relics import BLUE_CANDLE
@@ -32,6 +33,12 @@ def test_sentinel_exhaust_works_through_elixir():
 def test_sentinel_encoder_distinguishes_play_and_exhaust_effects():
     for card in (SENTINEL, SENTINEL.upgraded()):
         tokens = mechanic_tokens(card)
-        assert any(token.effect_type == EffectType.GAIN_BLOCK for token in tokens)
+        assert any(token.effect_type == EffectType.GAIN_BLOCK
+                   and token.target == Target.ANY_PLAYER
+                   and token.resource == Resource.PLAYER_BLOCK
+                   for token in tokens)
         assert any(token.trigger == Trigger.CARD_EXHAUST for token in tokens)
-        assert any(token.effect_type == EffectType.GAIN_ENERGY for token in tokens)
+        assert any(token.effect_type == EffectType.GAIN_ENERGY
+                   and token.target == Target.SELF
+                   and token.resource == Resource.ENERGY
+                   for token in tokens)
