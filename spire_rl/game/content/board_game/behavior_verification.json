@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGBloodForBlood.java": [
+      "tests/test_board_game_blood_for_blood.py::test_blood_for_blood_cost_and_damage_after_hp_loss",
+      "tests/test_board_game_blood_for_blood.py::test_blood_for_blood_registered_and_encodes_cost_change",
+      "tests/test_board_game_blood_for_blood.py::test_source_blood_for_blood_uses_hp_loss_history_after_healing"
+    ],
     "cards/BGRed/BGCarnage.java": [
       "tests/test_board_game_carnage.py::test_carnage_deals_four_damage_and_is_ethereal",
       "tests/test_board_game_carnage.py::test_upgraded_carnage_deals_six_damage",

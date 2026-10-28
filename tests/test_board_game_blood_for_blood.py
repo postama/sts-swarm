@@ -36,3 +36,22 @@ def test_blood_for_blood_registered_and_encodes_cost_change():
         tokens = mechanic_tokens(card)
         assert any(token.kind == 41 and token.resource == Resource.PLAYER_HP_LOST_THIS_COMBAT and
                    token.amount == math.log1p(cost) for token in tokens)
+        assert any(token.kind == 5 and token.effect_type == EffectType.DEAL_DAMAGE
+                   and token.resource == Resource.ENEMY_HP
+                   and token.amount == math.log1p(4) for token in tokens)
+
+
+def test_source_blood_for_blood_uses_hp_loss_history_after_healing():
+    state = new_game(deck=(BLOOD_FOR_BLOOD.key,), cards=CARDS, hand_size=1,
+                     enemy_hp=10, enemy_attack=0)
+    state.block = 1
+    _resolve(state, Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER))
+    state.energy = 1
+    assert PlayCard(0) not in legal_actions(state)
+
+    _resolve(state, Effect(EffectType.LOSE_HP, 1, Target.SELF))
+    _resolve(state, Effect(EffectType.HEAL, 1, Target.SELF))
+    assert state.player_hp == state.player_max_hp
+    assert PlayCard(0) in legal_actions(state)
+    result = step(state, PlayCard(0))
+    assert (result.energy, result.enemy_hp) == (0, 6)
