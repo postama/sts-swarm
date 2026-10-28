@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGCarnage.java": [
+      "tests/test_board_game_carnage.py::test_carnage_deals_four_damage_and_is_ethereal",
+      "tests/test_board_game_carnage.py::test_upgraded_carnage_deals_six_damage",
+      "tests/test_board_game_carnage.py::test_source_carnage_is_normal_attack_and_ethereal_only_when_unplayed"
+    ],
     "cards/BGRed/BGBarricade.java": [
       "tests/test_board_game_barricade.py::test_barricade_keeps_remaining_block_after_enemy_attack",
       "tests/test_board_game_barricade.py::test_upgraded_barricade_costs_one",
