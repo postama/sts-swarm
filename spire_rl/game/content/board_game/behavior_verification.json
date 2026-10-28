@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGGlacier.java": [
+      "tests/test_board_game_glacier.py::test_glacier_gains_card_block_then_channels_frost",
+      "tests/test_board_game_glacier.py::test_glacier_encodes_block_and_orb_separately",
+      "tests/test_board_game_glacier.py::test_source_glacier_upgrade_changes_only_block_recipient"
+    ],
     "cards/BGPurple/BGProtect.java": [
       "tests/test_board_game_protect.py::test_protect_is_retained_and_grants_three_block_when_played",
       "tests/test_board_game_protect.py::test_source_protect_upgrade_retains_and_encodes_any_player_block"
