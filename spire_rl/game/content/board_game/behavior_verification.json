@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGDemonForm.java": [
+      "tests/test_board_game_demon_form.py::test_demon_form_grants_one_strength_on_later_turns",
+      "tests/test_board_game_demon_form.py::test_upgraded_demon_form_costs_two",
+      "tests/test_board_game_demon_form.py::test_demon_form_variants_encode_future_strength"
+    ],
     "cards/BGRed/BGFlex.java": [
       "tests/test_board_game_flex.py::test_flex_grants_temporary_strength_and_exhausts",
       "tests/test_board_game_flex.py::test_upgraded_flex_does_not_exhaust",
