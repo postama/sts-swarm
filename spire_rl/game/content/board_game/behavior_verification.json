@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGVigilance.java": [
+      "tests/test_board_game_vigilance.py::test_vigilance_gains_block_then_enters_calm",
+      "tests/test_board_game_vigilance.py::test_vigilance_leaves_wrath_before_end_turn_damage",
+      "tests/test_board_game_vigilance.py::test_vigilance_variants_encode_block_then_calm"
+    ],
     "cards/BGGreen/BGDodgeAndRoll.java": [
       "tests/test_board_game_dodge_and_roll.py::test_dodge_and_roll_gains_two_separate_block",
       "tests/test_board_game_dodge_and_roll.py::test_upgraded_dodge_and_roll_gains_three",

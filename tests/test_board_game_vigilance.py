@@ -1,7 +1,8 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, PlayCard, Stance, new_game, step
+from spire_rl.game import (EffectType, EndTurn, PlayCard, Resource, Stance,
+                           Target, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, VIGILANCE
 
 
@@ -35,4 +36,7 @@ def test_vigilance_variants_encode_block_then_calm():
         stance_position = next(i for i, token in enumerate(tokens)
                                if token.kind == 5 and token.effect_type == EffectType.CHANGE_STANCE)
         assert block_position < stance_position
+        assert tokens[block_position].target == Target.ANY_PLAYER
+        assert tokens[block_position].resource == Resource.PLAYER_BLOCK
+        assert tokens[stance_position].target == Target.SELF
         assert tokens[stance_position].stance == Stance.CALM
