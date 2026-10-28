@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGRage.java": [
+      "tests/test_board_game_rage.py::test_rage_grants_one_block_per_attack_remaining_in_hand",
+      "tests/test_board_game_rage.py::test_upgraded_rage_costs_zero",
+      "tests/test_board_game_rage.py::test_source_rage_grants_dexterity_modified_block_per_attack"
+    ],
     "cards/BGRed/BGDisarm.java": [
       "tests/test_board_game_disarm.py::test_disarm_applies_two_weak_and_exhausts",
       "tests/test_board_game_disarm.py::test_upgraded_disarm_applies_three_weak",
