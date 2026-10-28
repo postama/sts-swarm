@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGHeavyBlade.java": [
+      "tests/test_board_game_heavy_blade.py::test_heavy_blade_triples_strength_bonus",
+      "tests/test_board_game_heavy_blade.py::test_upgraded_heavy_blade_quintuples_strength_bonus",
+      "tests/test_board_game_heavy_blade.py::test_source_heavy_blade_multiplies_strength_for_damage_without_changing_stacks"
+    ],
     "cards/BGRed/BGEntrench.java": [
       "tests/test_board_game_entrench.py::test_entrench_doubles_block_and_exhausts",
       "tests/test_board_game_entrench.py::test_upgraded_entrench_returns_to_discard",
