@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGDisarm.java": [
+      "tests/test_board_game_disarm.py::test_disarm_applies_two_weak_and_exhausts",
+      "tests/test_board_game_disarm.py::test_upgraded_disarm_applies_three_weak",
+      "tests/test_board_game_disarm.py::test_source_disarm_uses_weak_tokens_without_reducing_enemy_strength"
+    ],
     "cards/BGRed/BGClothesline.java": [
       "tests/test_board_game_clothesline.py::test_clothesline_damages_and_weakens",
       "tests/test_board_game_clothesline.py::test_upgraded_clothesline_deals_four_damage",
