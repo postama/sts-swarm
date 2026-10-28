@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGFlex.java": [
+      "tests/test_board_game_flex.py::test_flex_grants_temporary_strength_and_exhausts",
+      "tests/test_board_game_flex.py::test_upgraded_flex_does_not_exhaust",
+      "tests/test_board_game_flex.py::test_flex_only_schedules_strength_it_can_gain_under_the_cap",
+      "tests/test_board_game_flex.py::test_temporary_strength_has_typed_strength_model_input"
+    ],
     "cards/BGRed/BGInflame.java": [
       "tests/test_board_game_inflame.py::test_inflame_grants_permanent_strength_to_later_attacks",
       "tests/test_board_game_inflame.py::test_upgraded_inflame_costs_one",
