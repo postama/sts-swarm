@@ -1216,7 +1216,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                     state.pending_potions.append(potion)
                 else:
                     state.potions.append(potion)
-    elif effect.type == EffectType.GAIN_ENERGY and effect.target == Target.SELF:
+    elif (effect.type == EffectType.GAIN_ENERGY
+          and effect.target in (Target.SELF, Target.ANY_PLAYER)):
         _gain_energy(state, effect.amount +
                      effect.per_hand_discard * state.last_hand_discard_count)
     elif effect.type == EffectType.CHANGE_STANCE and effect.target == Target.SELF:
