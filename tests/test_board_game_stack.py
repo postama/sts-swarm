@@ -1,5 +1,5 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, new_game, step
+from spire_rl.game import EffectType, PlayCard, Resource, Target, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS, STACK
 from spire_rl.game.content.board_game.orbs import FROST, LIGHTNING
 
@@ -22,5 +22,6 @@ def test_stack_encoder_exposes_orb_count_and_base_upgrade():
     upgraded = next(t for t in mechanic_tokens(STACK.upgraded()) if t.effect_type)
     assert base.effect_type == upgraded.effect_type == EffectType.GAIN_BLOCK
     assert base.resource == upgraded.resource == Resource.ORBS_IN_PLAY
+    assert base.target == upgraded.target == Target.ANY_PLAYER
     assert base.bonus_per_orb == upgraded.bonus_per_orb
     assert upgraded.amount > base.amount
