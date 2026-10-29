@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgexordium/BGRedLouse.java": [
+      "tests/test_board_game_red_louse.py::test_red_louse_encounter_variants_and_die_tables",
+      "tests/test_board_game_red_louse.py::test_red_louse_curl_up_and_strength_move",
+      "tests/test_board_game_red_louse.py::test_red_louse_bites_apply_strength_then_block"
+    ],
     "cards/BGCurse/BGParasite.java": [
       "tests/test_board_game_parasite.py::test_parasite_removal_loses_two_hp_for_each_copy",
       "tests/test_board_game_parasite.py::test_parasite_hp_loss_is_clamped_and_encoded",
