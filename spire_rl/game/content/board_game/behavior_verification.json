@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGToolbox.java": [
+      "tests/test_board_game_toolbox.py::test_toolbox_wraps_one_to_six_and_spends_on_lock",
+      "tests/test_board_game_toolbox.py::test_toolbox_overrides_abacus_tentative_selection",
+      "tests/test_board_game_toolbox.py::test_toolbox_encoder_marks_negative_direction_and_one_step",
+      "tests/test_board_game_toolbox.py::test_toolbox_tentative_roll_updates_enemy_move_before_lock"
+    ],
     "relics/BGTheAbacus.java": [
       "tests/test_board_game_the_abacus.py::test_the_abacus_wraps_six_to_one_and_spends_only_when_locked",
       "tests/test_board_game_the_abacus.py::test_the_abacus_encoder_marks_die_step_and_one_use",
