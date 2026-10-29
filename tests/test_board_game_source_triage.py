@@ -36,6 +36,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
     assert coverage["source_files"]["neow"] == 5
     assert set(coverage["known_gameplay_gaps"]) == {
         "cards/BGRed/BGJuggernaut.java",
+        "cards/BGBlue/BGCoreSurge.java",
         "powers/BGCombustPower.java",
         "cards/BGRed/BGPerfectedStrike.java",
         "cards/BGRed/BGFeed.java",
@@ -118,6 +119,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGInvinciblePlayerPower.java",
         "powers/BGSporeCloudPower.java"}
     assert set(coverage["reviewed_behavior_paths"]) == {
+        "cards/BGBlue/BGCoreSurge.java",
         "cards/BGBlue/BGBeamCell.java",
         "cards/BGBlue/BGBuffer.java",
         "cards/BGBlue/BGChargeBattery.java",
