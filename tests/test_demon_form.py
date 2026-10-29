@@ -1,5 +1,5 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EndTurn, PlayCard, Resource, new_game, step
+from spire_rl.game import EndTurn, PlayCard, Resource, Trigger, new_game, step
 from spire_rl.game.definitions import CardDefinition, Effect, EffectType, Target
 
 
@@ -22,4 +22,9 @@ def test_demon_form_encoder_links_future_gain_to_strength():
     assert any(token.effect_type == EffectType.GAIN_DEMON_FORM
                and token.resource == Resource.PLAYER_STRENGTH
                and token.target == Target.SELF
+               for token in mechanic_tokens(card))
+    assert any(token.kind == 305
+               and token.effect_type == EffectType.GAIN_STRENGTH
+               and token.trigger == Trigger.TURN_START
+               and token.resource == Resource.PLAYER_STRENGTH
                for token in mechanic_tokens(card))

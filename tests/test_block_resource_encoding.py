@@ -4,7 +4,7 @@ import math
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game.definitions import (CardDefinition, Effect, EffectType,
-                                      Resource, Target)
+                                      Resource, Target, Trigger)
 
 
 def test_plain_and_conditional_block_gain_share_block_resource():
@@ -23,6 +23,12 @@ def test_metallicize_links_future_block_to_player_block_with_magnitude():
     card = CardDefinition("metallicize-card", 0, (
         Effect(EffectType.GAIN_METALLICIZE, 2, Target.SELF),), power=True)
     assert any(token.effect_type == EffectType.GAIN_METALLICIZE
+               and token.resource == Resource.PLAYER_BLOCK
+               and token.amount == math.log1p(2)
+               for token in mechanic_tokens(card))
+    assert any(token.kind == 305
+               and token.effect_type == EffectType.GAIN_BLOCK
+               and token.trigger == Trigger.END_TURN
                and token.resource == Resource.PLAYER_BLOCK
                and token.amount == math.log1p(2)
                for token in mechanic_tokens(card))
