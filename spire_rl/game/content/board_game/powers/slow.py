@@ -1,4 +1,8 @@
-"""Slow's Attack damage bonus; source: powers/BGSlowPower.java."""
+"""Slow's Attack damage bonus; source: powers/BGSlowPower.java.
+
+The printed localization limits the bonus to Attacks. The Java damage callback
+also applies it to normal damage from Skills; this follows the printed rule.
+"""
 
 from ....definitions import PowerDefinition
 

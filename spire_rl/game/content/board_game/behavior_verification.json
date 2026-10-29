@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGSlowPower.java": [
+      "tests/test_board_game_slow_power.py::test_slow_applies_on_normal_attack_and_stays_at_one_stack",
+      "tests/test_board_game_slow_power.py::test_slow_printed_rule_does_not_boost_damage_from_skill",
+      "tests/test_board_game_slow_power.py::test_slow_is_registered_with_damage_and_enemy_hp_inputs",
+      "tests/test_board_game_giant_head.py::test_giant_head_slow_adds_one_damage_before_enemy_block"
+    ],
     "powers/BGFlightPower.java": [
       "tests/test_board_game_flight_power.py::test_flight_caps_each_hit_after_attack_modifiers",
       "tests/test_board_game_flight_power.py::test_flight_caps_before_block_is_consumed_for_each_hit",
