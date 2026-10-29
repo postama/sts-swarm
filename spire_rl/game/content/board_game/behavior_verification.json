@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGTheBoot.java": [
+      "tests/test_board_game_the_boot.py::test_the_boot_damages_on_four_through_six",
+      "tests/test_board_game_the_boot.py::test_the_boot_damage_respects_block_and_can_be_copied",
+      "tests/test_board_game_the_boot.py::test_the_boot_chooses_between_living_enemies",
+      "tests/test_board_game_the_boot.py::test_the_boot_encoder_marks_die_range_and_thorns_damage",
+      "tests/test_board_game_the_boot.py::test_the_boot_damage_ignores_attack_strength_and_vulnerable"
+    ],
     "relics/BGPenNib.java": [
       "tests/test_board_game_pen_nib.py::test_pen_nib_applies_one_vulnerable_on_five_only",
       "tests/test_board_game_pen_nib.py::test_pen_nib_vulnerable_doubles_next_attack_and_copy_can_reapply",

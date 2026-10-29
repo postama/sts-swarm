@@ -47,3 +47,13 @@ def test_the_boot_encoder_marks_die_range_and_thorns_damage():
                for t in damage)
     assert any(t.enemy_roll_condition and t.min_enemy_roll < t.max_enemy_roll
                for t in damage)
+
+
+def test_the_boot_damage_ignores_attack_strength_and_vulnerable():
+    state = new_game(seed=1, deck=(), relics=(THE_BOOT,),
+                     enemy_hp=10, enemy_attack=0)
+    state.player_strength = 3
+    state.enemy_vulnerable = 1
+    resolved = step(state, ChooseEnemyTarget(0))
+    assert resolved.enemy_hp == 9
+    assert resolved.enemy_vulnerable == 1
