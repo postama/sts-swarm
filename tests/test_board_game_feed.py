@@ -4,6 +4,7 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, PlayCard, PowerDefinition, Resource,
                            new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, FEED
+from spire_rl.game.content.board_game.enemies import SLIME_BOSS_VARIANTS
 
 
 @pytest.mark.parametrize("card,strength", ((FEED, 1), (FEED.upgrade, 2)))
@@ -36,6 +37,22 @@ def test_feed_does_not_reward_killing_a_minion():
     state.enemy_power_definitions[minion.key] = minion
     played = step(state, PlayCard(0))
     assert (played.enemy_hp, played.player_strength) == (0, 0)
+
+
+def test_feed_uses_strength_for_lethal_damage_and_not_for_pending_split():
+    state = new_game(deck=(), cards={FEED.key: FEED}, enemy_hp=5)
+    state.hand = [FEED.key]
+    state.player_strength = 2
+    lethal = step(state, PlayCard(0))
+    assert (lethal.enemy_hp, lethal.player_strength) == (0, 3)
+
+    state = new_game(deck=(), cards={FEED.key: FEED},
+                     enemy=SLIME_BOSS_VARIANTS[0])
+    state.enemy_hp = 3
+    state.hand = [FEED.key]
+    splitting = step(state, PlayCard(0))
+    assert splitting.enemy_pending_lethal_move
+    assert (splitting.enemy_hp, splitting.player_strength) == (0, 0)
 
 
 def test_feed_card_is_registered_and_encodes_reward_condition():

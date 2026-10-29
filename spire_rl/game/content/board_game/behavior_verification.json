@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGFeed.java": [
+      "tests/test_board_game_feed.py::test_feed_kill_awards_source_strength_and_exhausts",
+      "tests/test_board_game_feed.py::test_feed_requires_unblocked_lethal_damage",
+      "tests/test_board_game_feed.py::test_feed_does_not_reward_killing_a_minion",
+      "tests/test_board_game_feed.py::test_feed_uses_strength_for_lethal_damage_and_not_for_pending_split",
+      "tests/test_board_game_feed.py::test_feed_card_is_registered_and_encodes_reward_condition"
+    ],
     "cards/BGRed/BGRupture.java": [
       "tests/test_board_game_rupture.py::test_rupture_loses_hp_and_grants_strength",
       "tests/test_board_game_rupture.py::test_upgraded_rupture_costs_zero",
