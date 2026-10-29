@@ -79,6 +79,7 @@ def _effective_card_cost(state: GameState, card: CardDefinition, *,
     if cost < 0:
         return cost
     discount = state.powers_played_this_combat * card.cost_reduction_per_power_played
+    discount += len(state.active_powers) * card.cost_reduction_per_power_in_play
     if retained_last_turn:
         discount += sum(
             state.power_stacks.get(key, 0) * power.retained_card_cost_discount_per_stack

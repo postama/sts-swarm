@@ -1622,6 +1622,7 @@ class CardDefinition:
     cost_if_player_lost_hp: int | None = None
     recoverable_from_exhaust: bool = True
     cost_reduction_per_power_played: int = 0
+    cost_reduction_per_power_in_play: int = 0
     option_damage_uses_attack_modifiers: bool = False
     on_master_deck_remove_effects: tuple[Effect, ...] = ()
     purgeable: bool = True
@@ -1651,6 +1652,9 @@ class CardDefinition:
         if (self.cost_reduction_per_power_played < 0 or
                 (self.cost_reduction_per_power_played and self.cost == -1)):
             raise ValueError("Power-play cost reduction requires a nonnegative fixed cost")
+        if (self.cost_reduction_per_power_in_play < 0 or
+                (self.cost_reduction_per_power_in_play and self.cost == -1)):
+            raise ValueError("In-play Power cost reduction requires a nonnegative fixed cost")
         if self.min_x_energy < 0 or (self.cost != -1 and self.min_x_energy):
             raise ValueError("minimum X Energy requires an X-cost card")
         if self.upgrade is not None and self.upgrade.key == self.key:

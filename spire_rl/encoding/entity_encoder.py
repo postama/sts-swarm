@@ -1103,6 +1103,10 @@ def _card_tokens(card: CardDefinition, include_generated: bool = True) -> tuple[
         tokens.append(MechanicToken(55,
                                     resource=int(Resource.POWERS_PLAYED_THIS_COMBAT),
                                     amount=math.log1p(card.cost_reduction_per_power_played)))
+    if card.cost_reduction_per_power_in_play:
+        tokens.append(MechanicToken(55,
+                                    resource=int(Resource.PLAYER_POWERS_IN_PLAY),
+                                    amount=math.log1p(card.cost_reduction_per_power_in_play)))
     if card.rebound:
         tokens.append(MechanicToken(26))
     if card.attack_only_hand:
