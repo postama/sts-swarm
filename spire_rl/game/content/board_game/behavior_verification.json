@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGClaw2.java": [
+      "tests/test_board_game_claw_2.py::test_claw_2_buffs_all_copies_after_each_attack",
+      "tests/test_board_game_claw_2.py::test_claw_2_upgrade_shares_combat_bonus_with_base_card",
+      "tests/test_board_game_claw_2.py::test_claw_2_printed_all_cards_bonus_applies_to_later_copy",
+      "tests/test_board_game_claw_2.py::test_claw_2_does_not_mutate_distinct_claw_mechanic",
+      "tests/test_board_game_claw_2.py::test_claw_2_registered_and_exposes_damage_growth_to_encoder"
+    ],
     "cards/BGBlue/BGClaw.java": [
       "tests/test_board_game_claw.py::test_claw_checks_top_discard_card_at_play_time",
       "tests/test_board_game_claw.py::test_upgraded_claw_has_larger_bonus_only_with_zero_cost_discard",

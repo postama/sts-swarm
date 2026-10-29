@@ -27,6 +27,16 @@ def test_claw_2_upgrade_shares_combat_bonus_with_base_card():
     assert second.enemy_hp == 16  # 1, then upgraded 2 + one shared bonus.
 
 
+def test_claw_2_printed_all_cards_bonus_applies_to_later_copy():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
+    state.hand = [CLAW_2.key]
+    first = step(state, PlayCard(0))
+    first.hand = [CLAW_2.key]  # A copy created after the first Claw resolved.
+    second = step(first, PlayCard(0))
+    assert (first.enemy_hp, second.enemy_hp) == (19, 17)
+    assert second.card_damage_bonuses[CardTag.CLAW_2] == 2
+
+
 def test_claw_2_does_not_mutate_distinct_claw_mechanic():
     state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
     state.hand = [CLAW_2.key, CLAW.key]

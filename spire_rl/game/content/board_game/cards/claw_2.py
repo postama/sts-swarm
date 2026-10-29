@@ -1,4 +1,9 @@
-"""Claw 2 and upgrade; source: cards/BGBlue/BGClaw2.java and actions/BGClawAction.java."""
+"""Claw 2 and upgrade; source: cards/BGBlue/BGClaw2.java and actions/BGClawAction.java.
+
+The printed text increases damage of all Claw cards this combat. The pinned
+action mutates copies currently in card zones; the shared bonus also applies to
+copies created later in this combat.
+"""
 
 from ....definitions import (CardDefinition, CardKind, CardTag, Effect,
                              EffectType, Target)
