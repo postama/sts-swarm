@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGJuggernautPower.java": [
+      "tests/test_board_game_juggernaut.py::test_juggernaut_card_and_upgrade_apply_source_stack_values",
+      "tests/test_board_game_juggernaut.py::test_juggernaut_power_stops_triggering_at_twenty_block",
+      "tests/test_board_game_juggernaut.py::test_juggernaut_power_encodes_block_cap_and_chosen_damage_target"
+    ],
     "cards/BGRed/BGJuggernaut.java": [
       "tests/test_board_game_juggernaut.py::test_juggernaut_card_and_upgrade_apply_source_stack_values",
       "tests/test_board_game_juggernaut.py::test_juggernaut_card_encodes_power_and_block_trigger",
