@@ -314,11 +314,12 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type in (EffectType.DRAW_PER_EXHAUST_CARD,
                                                       EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)
                                    else int(Resource.DISCARD_PILE_CARDS)
-                                   if effect.type in (EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP,
+                                   if (effect.bonus_if_last_discard_cost_zero
+                                       or effect.type in (EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP,
                                                       EffectType.MOVE_CHOSEN_DISCARD_TO_HAND,
                                                       EffectType.MOVE_MATCHING_COST_DISCARD_TO_HAND,
                                                       EffectType.MOVE_TOP_DISCARD_IF_COST_TO_HAND,
-                                                      EffectType.EXHAUST_SELF_FROM_DISCARD)
+                                                      EffectType.EXHAUST_SELF_FROM_DISCARD))
                                    else int(Resource.EXHAUST_PILE_CARDS)
                                    if effect.type == EffectType.RETURN_CHOSEN_EXHAUST_TO_HAND
                                    else int(Resource.CARDS_DISCARDED_THIS_TURN)

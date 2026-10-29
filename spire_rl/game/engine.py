@@ -337,8 +337,7 @@ def _outgoing_damage(state: GameState, effect: Effect, *, attack: bool,
             state, effect.scaling_resource, pre_payment=True)
     if state.enemy_hp == state.enemy_max_hp:
         damage += effect.bonus_if_enemy_full_hp
-    if (state.discard_pile and
-            _effective_card_cost(state, state.cards[state.discard_pile[-1]]) == 0):
+    if state.discard_pile and state.cards[state.discard_pile[-1]].cost == 0:
         damage += effect.bonus_if_last_discard_cost_zero
     damage += effect.bonus_per_strike_in_hand * sum(state.cards[key].strike for key in state.hand)
     damage += effect.bonus_per_power_played * state.powers_played_this_combat
