@@ -216,6 +216,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "relics/BGStrikeDummy.java",
         "relics/BGGoldenEye.java",
         "relics/BGDuVuDoll.java",
+        "relics/BGDuality.java",
         "powers/BGCombustPower.java",
         "cards/BGRed/BGRupture.java",
         "cards/BGRed/BGLimitBreak.java",

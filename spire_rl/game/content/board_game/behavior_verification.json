@@ -1,6 +1,15 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGDuality.java": [
+      "tests/test_board_game_duality_relic.py::test_duality_rolled_effects_are_distinct",
+      "tests/test_board_game_duality_relic.py::test_duality_wildcard_copy_offers_block_or_damage",
+      "tests/test_board_game_duality_relic.py::test_duality_two_copy_is_fixed_block",
+      "tests/test_board_game_duality_relic.py::test_duality_encoder_preserves_choice_and_two_copy",
+      "tests/test_board_game_duality_relic.py::test_duality_block_option_is_fixed_with_dexterity",
+      "tests/test_board_game_duality_relic.py::test_duality_damage_option_is_thorns_and_ignores_strength",
+      "tests/test_board_game_duality_relic.py::test_duality_damage_option_chooses_among_living_enemies"
+    ],
     "relics/BGDuVuDoll.java": [
       "tests/test_board_game_du_vu_doll.py::test_du_vu_doll_gains_temporary_strength_per_curse_draw",
       "tests/test_board_game_du_vu_doll.py::test_du_vu_doll_respects_strength_cap_and_non_curses",
