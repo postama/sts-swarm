@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGCurse/BGDoubt.java": [
+      "tests/test_board_game_doubt.py::test_doubt_applies_weak_at_end_of_turn_without_being_playable",
+      "tests/test_board_game_doubt.py::test_doubt_weak_reduces_and_is_consumed_by_next_attack",
+      "tests/test_board_game_doubt.py::test_doubt_encoder_exposes_timed_player_weak"
+    ],
     "cards/BGCurse/BGRegret.java": [
       "tests/test_board_game_regret.py::test_regret_is_unplayable_and_retained_at_turn_end",
       "tests/test_board_game_regret.py::test_regret_remains_retained_across_turns_and_encodes_retain"
