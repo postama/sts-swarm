@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGCurlUpPower.java": [
+      "tests/test_board_game_curl_up_power.py::test_curl_up_source_power_is_registered_and_encodes_its_reaction",
+      "tests/test_board_game_curl_up_power.py::test_curl_up_grants_block_only_after_nonlethal_hp_loss",
+      "tests/test_enemy_curl_up_mechanic.py::test_lightning_thorns_damage_triggers_curl_up",
+      "tests/test_enemy_curl_up_mechanic.py::test_potion_damage_also_triggers_curl_up_after_hp_loss"
+    ],
     "monsters/bgbeyond/BGSpiker.java": [
       "tests/test_board_game_spiker.py::test_spiker_patterns_cover_die_halves",
       "tests/test_board_game_spiker.py::test_spiker_gains_thorns_and_attacks_for_two",
