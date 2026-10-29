@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgbeyond/BGRepulsor.java": [
+      "tests/test_board_game_repulsor.py::test_repulsor_patterns_map_die_halves_to_attacks",
+      "tests/test_board_game_repulsor.py::test_repulsor_daze_attack_deals_one_and_adds_two_dazed",
+      "tests/test_board_game_repulsor.py::test_repulsor_places_dazed_on_draw_top_before_next_hand",
+      "tests/test_board_game_repulsor.py::test_repulsor_attack_three_respects_block_and_is_encoded"
+    ],
     "powers/BGExplosivePower.java": [
       "tests/test_board_game_exploder.py::test_exploder_attacks_pauses_then_explodes_and_dies",
       "tests/test_board_game_exploder.py::test_explosive_power_counts_down_without_own_blast_effect"

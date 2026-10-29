@@ -1,7 +1,7 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, new_game, step
+from spire_rl.game import EffectType, EndTurn, Resource, Target, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.enemies import ENEMIES, REPULSOR_VARIANTS
 from spire_rl.game.content.board_game.enemies.repulsor import make_repulsor
@@ -28,6 +28,18 @@ def test_repulsor_daze_attack_deals_one_and_adds_two_dazed():
     assert zones.count("BGDazed") == 2
 
 
+def test_repulsor_places_dazed_on_draw_top_before_next_hand():
+    state = new_game(deck=("BGStrike_R",), cards=CARDS,
+                     enemy=REPULSOR_VARIANTS[0], hand_size=1)
+    state.hand = []
+    state.draw_pile = ["BGStrike_R"]
+    state.enemy_move_index = 1
+    result = step(state, EndTurn())
+    assert result.hand == ["BGDazed"]
+    assert result.draw_pile[-1] == "BGDazed"
+    assert result.player_hp == state.player_hp - 1
+
+
 def test_repulsor_attack_three_respects_block_and_is_encoded():
     enemy = REPULSOR_VARIANTS[1]
     state = new_game(deck=("BGStrike_R",), cards=CARDS, enemy=enemy)
@@ -39,4 +51,6 @@ def test_repulsor_attack_three_respects_block_and_is_encoded():
     assert any(token.effect_type == EffectType.DEAL_DAMAGE and token.amount > 0
                for token in tokens)
     assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
+               and token.target == Target.PLAYER
+               and token.resource == Resource.DRAW_PILE_CARDS
                for token in tokens)
