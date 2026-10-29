@@ -4,7 +4,7 @@ import torch
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import PlayCard, new_game, step
 from spire_rl.game.content.board_game.cards import PERFECTED_STRIKE, STRIKE_RED
-from spire_rl.game.definitions import CardDefinition, CardTag, Effect, EffectType, RelicDefinition, Target
+from spire_rl.game.definitions import CardDefinition, CardTag, Effect, EffectType, RelicDefinition, Resource, Target
 
 
 def test_tagged_damage_bonus_applies_only_to_matching_attacks():
@@ -42,7 +42,10 @@ def test_tagged_bonus_is_represented_in_shared_mechanic_tokens():
                required_card_tag=CardTag.STARTER_STRIKE),
     ))
     assert any(token.card_tag == CardTag.STARTER_STRIKE for token in mechanic_tokens(tagged))
-    assert any(token.card_tag == CardTag.STARTER_STRIKE for token in mechanic_tokens(bonus))
+    assert any(token.card_tag == CardTag.STARTER_STRIKE
+               and token.effect_type == EffectType.GAIN_CARD_DAMAGE_BONUS
+               and token.resource == Resource.OUTGOING_NORMAL_DAMAGE
+               for token in mechanic_tokens(bonus))
     model = SemanticEntityEncoder(embedding_dim=16, layers=1)
     assert torch.isfinite(model([tagged, bonus])).all()
 

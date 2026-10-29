@@ -186,6 +186,10 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type in (EffectType.GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS,
                                                       EffectType.GRANT_NEXT_CARD_FREE,
                                                       EffectType.GRANT_NEXT_ATTACK_FREE)
+                                   else int(Resource.OUTGOING_NORMAL_DAMAGE)
+                                   if effect.type == EffectType.GAIN_CARD_DAMAGE_BONUS
+                                   else int(Resource.PLAYER_BLOCK)
+                                   if effect.type == EffectType.GAIN_CARD_BLOCK_BONUS
                                    else int(Resource.HAND_CARDS)
                                    if effect.type == EffectType.MAKE_CURRENT_HAND_FREE
                                    else int(Resource.HAND_CARDS)

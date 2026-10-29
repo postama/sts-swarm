@@ -4,7 +4,7 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (CardDefinition, CardKind, CardTag, Effect, EffectType,
-                           PlayCard, PowerDefinition, Target, new_game, step)
+                           PlayCard, PowerDefinition, Resource, Target, new_game, step)
 from spire_rl.game.engine import _resolve
 
 
@@ -33,7 +33,8 @@ def test_tagged_bonus_only_affects_matching_card_and_survives_clone():
 def test_tagged_block_bonus_is_encoded_and_validated():
     tokens = mechanic_tokens(BONUS)
     assert any(token.effect_type == EffectType.GAIN_CARD_BLOCK_BONUS
-               and token.card_tag == CardTag.STARTER_DEFEND for token in tokens)
+               and token.card_tag == CardTag.STARTER_DEFEND
+               and token.resource == Resource.PLAYER_BLOCK for token in tokens)
     assert SemanticEntityEncoder()(BONUS).shape == (64,)
     with pytest.raises(ValueError, match="card tag"):
         Effect(EffectType.GAIN_CARD_BLOCK_BONUS, 1, Target.SELF)
