@@ -45,6 +45,7 @@ def make_awakened_one(ascension: int = 0) -> EnemyDefinition:
                    hidden_summoned_enemy=True),
             Effect(EffectType.DEFEAT_SELF, 0, Target.ENEMY),
         )),
+        lethal_phase_counts_as_kill=True,
     )
 
 

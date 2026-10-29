@@ -8,6 +8,7 @@ from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tok
 from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn,
                            PlayCard, Resource, Target, Trigger, new_game, step)
 from spire_rl.game.content.board_game.enemies import AWAKENED_ONE_VARIANTS, ENEMIES
+from spire_rl.game.content.board_game.cards import FEED
 from spire_rl.game.content.board_game.enemies.awakened_one import make_awakened_one
 from spire_rl.game.content.board_game.powers import CURIOSITY
 from spire_rl.game.engine import _resolve
@@ -46,6 +47,18 @@ def test_awakened_one_first_phase_cycle_and_curiosity():
         state = step(state, EndTurn())
         assert state.enemy_move_index == expected_move
     assert state.player_hp == 84  # 4, 6, then two 3-damage hits
+
+
+def test_awakened_one_first_lethal_phase_counts_for_feed():
+    enemy = AWAKENED_ONE_VARIANTS[0]
+    state = new_game(deck=(), cards={FEED.key: FEED}, enemy=enemy)
+    state.enemy_hp = 3
+    state.hand = [FEED.key]
+    result = step(state, PlayCard(0))
+    assert result.enemy_pending_lethal_move
+    assert result.player_strength == 1
+    assert any(token.kind == 304 and token.resource == Resource.ENEMY_HP
+               for token in mechanic_tokens(enemy))
 
 
 def test_high_ascension_rebirth_clears_powers_then_uses_power_count():
