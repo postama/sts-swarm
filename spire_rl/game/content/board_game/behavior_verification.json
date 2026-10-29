@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgexordium/BGRedSlaver.java": [
+      "tests/test_board_game_red_slaver.py::test_red_slaver_die_faces_and_entangle_damage_through_block",
+      "tests/test_board_game_red_slaver.py::test_red_slaver_scrape_and_stab",
+      "tests/test_board_game_red_slaver.py::test_red_slaver_model_inputs_include_damage_vulnerable_and_dazed",
+      "tests/test_board_game_red_slaver.py::test_red_slaver_scrape_applies_vulnerable_after_blocked_hit"
+    ],
     "monsters/bgexordium/BGBlueSlaver.java": [
       "tests/test_board_game_blue_slaver.py::test_blue_slaver_encounter_patterns",
       "tests/test_board_game_blue_slaver.py::test_blue_slaver_rake_and_stab_effect_order",

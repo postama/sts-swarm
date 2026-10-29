@@ -32,3 +32,18 @@ def test_red_slaver_model_inputs_include_damage_vulnerable_and_dazed():
     assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
     assert any(token.effect_type == EffectType.APPLY_VULNERABLE for token in tokens)
     assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP for token in tokens)
+    assert [effect.type for effect in RED_SLAVER.moves[0].effects] == [
+        EffectType.ADD_TO_DRAW_TOP, EffectType.DEAL_DAMAGE,
+    ]
+    assert [effect.type for effect in RED_SLAVER.moves[1].effects] == [
+        EffectType.DEAL_DAMAGE, EffectType.APPLY_VULNERABLE,
+    ]
+
+
+def test_red_slaver_scrape_applies_vulnerable_after_blocked_hit():
+    state = new_game(deck=(), enemy=RED_SLAVER, enemy_attack=0)
+    state.enemy_move_index = 1
+    state.block = 2
+    scraped = step(state, EndTurn())
+    assert scraped.player_hp == state.player_hp
+    assert scraped.player_vulnerable == 1
