@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGOddlySmoothStone.java": [
+      "tests/test_board_game_oddly_smooth_stone.py::test_oddly_smooth_stone_gains_two_block_on_four_only",
+      "tests/test_board_game_oddly_smooth_stone.py::test_oddly_smooth_stone_ability_can_be_copied",
+      "tests/test_board_game_oddly_smooth_stone.py::test_oddly_smooth_stone_block_absorbs_enemy_attack",
+      "tests/test_board_game_oddly_smooth_stone.py::test_oddly_smooth_stone_encoder_marks_four_and_block"
+    ],
     "relics/BGVajra.java": [
       "tests/test_board_game_vajra.py::test_vajra_strength_on_die_two_expires_at_end_of_turn",
       "tests/test_board_game_vajra.py::test_vajra_copy_respects_strength_cap",
