@@ -33,3 +33,14 @@ def test_beam_cell_encoder_keeps_damage_before_roll_condition():
             EffectType.DEAL_DAMAGE, EffectType.APPLY_VULNERABLE]
         assert bool(effects[1].enemy_roll_condition) is conditional
         assert (effects[1].max_enemy_roll > 0) is conditional
+
+
+def test_beam_cell_applies_vulnerable_after_a_blocked_attack():
+    state = new_game(deck=(BEAM_CELL.key,), cards=CARDS, hand_size=1)
+    state.hand = [BEAM_CELL.key]
+    state.enemy_roll = 2
+    state.enemy_block = 1
+    result = step(state, PlayCard(0))
+    assert result.enemy_hp == state.enemy_hp
+    assert result.enemy_block == 0
+    assert result.enemy_vulnerable == 1

@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGBeamCell.java": [
+      "tests/test_board_game_beam_cell.py::test_beam_cell_applies_vulnerable_only_on_low_enemy_roll",
+      "tests/test_board_game_beam_cell.py::test_upgraded_beam_cell_always_applies_vulnerable",
+      "tests/test_board_game_beam_cell.py::test_beam_cell_encoder_keeps_damage_before_roll_condition",
+      "tests/test_board_game_beam_cell.py::test_beam_cell_applies_vulnerable_after_a_blocked_attack"
+    ],
     "cards/BGBlue/BGChargeBattery.java": [
       "tests/test_board_game_charge_battery.py::test_charge_battery_block_and_energy_depend_on_filled_orbs",
       "tests/test_board_game_charge_battery.py::test_charge_battery_encodes_energy_threshold",
