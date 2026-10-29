@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGCurse/BGPain.java": [
+      "tests/test_board_game_pain.py::test_pain_loses_hp_only_with_at_most_two_cards_in_hand",
+      "tests/test_board_game_pain.py::test_two_pain_copies_are_separate_hp_losses_for_buffer",
+      "tests/test_board_game_pain.py::test_pain_is_unplayable_and_encoded_with_hand_condition"
+    ],
     "cards/BGCurse/BGShame.java": [
       "tests/test_board_game_shame.py::test_shame_removes_one_block_before_enemy_attack",
       "tests/test_board_game_shame.py::test_shame_can_resolve_before_or_after_metallicize",
