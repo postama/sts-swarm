@@ -1,8 +1,10 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, PlayCard,
-                           PowerDefinition, Resource, Target, new_game, step)
+from spire_rl.game import (CardDefinition, Effect, EffectType, EnemyDefinition,
+                           PlayCard, PowerDefinition, Resource,
+                           Target, new_game, step)
+from spire_rl.game.definitions import ScriptedEnemyMove
 
 
 MINION = PowerDefinition("test-minion", (), is_minion=True)
@@ -52,3 +54,23 @@ def test_damage_kill_and_minion_conditions_are_encoded():
     with pytest.raises(ValueError, match="damage kill reward"):
         Effect(EffectType.GAIN_BLOCK, 1, Target.SELF,
                requires_previous_damage_kill=True)
+
+
+def test_lethal_phase_only_counts_as_kill_when_enemy_says_so():
+    lethal_move = ScriptedEnemyMove("next-phase", (
+        Effect(EffectType.DEFEAT_SELF, 0, Target.ENEMY),
+    ))
+    for counts_as_kill in (False, True):
+        enemy = EnemyDefinition("phase-enemy", hp=5, attack=0,
+                                on_lethal_move=lethal_move,
+                                lethal_phase_counts_as_kill=counts_as_kill)
+        state = new_game(deck=(), cards={ATTACK.key: ATTACK}, enemy=enemy)
+        state.hand = [ATTACK.key]
+        played = step(state, PlayCard(0))
+        assert played.enemy_pending_lethal_move
+        assert played.player_strength == (2 if counts_as_kill else 0)
+        assert any(token.kind == 304 and token.resource == Resource.ENEMY_HP
+                   for token in mechanic_tokens(enemy)) == counts_as_kill
+    with pytest.raises(ValueError, match="kill-qualified lethal phase"):
+        EnemyDefinition("invalid-phase", hp=5, attack=0,
+                        lethal_phase_counts_as_kill=True)

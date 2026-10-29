@@ -868,7 +868,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 state.enemy_power_stacks.pop(state.enemy_curl_up_power_key, None)
                 state.enemy_curl_up_power_key = None
         _recover_enemy_from_first_defeat(state)
-        return enemy_hp_before > 0 and state.enemy_hp == 0
+        return (enemy_hp_before > 0 and state.enemy_hp == 0
+                and (not state.enemy_pending_lethal_move
+                     or (state.enemy_definition is not None
+                         and state.enemy_definition.lethal_phase_counts_as_kill)))
     elif effect.type == EffectType.DEAL_DAMAGE and effect.target == Target.PLAYER:
         if card_effect and _active_power_has(state, "zero_non_hp_loss_damage"):
             return False

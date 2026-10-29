@@ -1862,12 +1862,15 @@ class EnemyDefinition:
     on_ally_defeat_move: ScriptedEnemyMove | None = None
     on_lethal_move: ScriptedEnemyMove | None = None
     on_lethal_effects: tuple[Effect, ...] = ()
+    lethal_phase_counts_as_kill: bool = False
     on_block_broken_required_power: PowerDefinition | None = None
     on_block_broken_effects: tuple[Effect, ...] = ()
     on_block_broken_next_move_index: int | None = None
     facing_effects_by_move: tuple[tuple[Effect, ...], ...] = ()
 
     def __post_init__(self) -> None:
+        if self.lethal_phase_counts_as_kill and self.on_lethal_move is None:
+            raise ValueError("kill-qualified lethal phase requires a lethal move")
         if self.on_lethal_effects and self.on_lethal_move is None:
             raise ValueError("lethal effects require a queued lethal move")
         if self.facing_effects_by_move and (
