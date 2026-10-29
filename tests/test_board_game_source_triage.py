@@ -214,6 +214,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "cards/BGRed/BGJuggernaut.java",
         "powers/BGJuggernautPower.java",
         "relics/BGStrikeDummy.java",
+        "relics/BGGoldenEye.java",
         "powers/BGCombustPower.java",
         "cards/BGRed/BGRupture.java",
         "cards/BGRed/BGLimitBreak.java",

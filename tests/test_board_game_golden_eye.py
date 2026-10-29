@@ -3,7 +3,7 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (ChooseScryDiscards, EffectType, Resource, UseRelic,
+from spire_rl.game import (CardDefinition, ChooseScryDiscards, EffectType, Resource, UseRelic,
                            legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, STRIKE_WATCHER
 from spire_rl.game.content.board_game.relics import GOLDEN_EYE, RELICS
@@ -28,3 +28,16 @@ def test_golden_eye_encoder_exposes_scry_amount_and_use_limit():
                and token.amount == pytest.approx(math.log1p(3)) for token in tokens)
     assert any(token.kind == 29 and token.amount == pytest.approx(math.log1p(1))
                for token in tokens)
+
+
+def test_golden_eye_scry_keeps_unselected_cards_in_draw_order():
+    cards = tuple(CardDefinition(f"eye-card-{index}", 0, ()) for index in range(4))
+    state = new_game(deck=(), cards={card.key: card for card in cards},
+                     relics=(GOLDEN_EYE,), enemy_attack=0)
+    state.draw_pile = [card.key for card in cards]
+    pending = step(state, UseRelic(0))
+    assert pending.pending_scry_cards == (cards[3].key, cards[2].key, cards[1].key)
+    kept = step(pending, ChooseScryDiscards((1,)))
+    assert kept.draw_pile == [cards[0].key, cards[1].key, cards[3].key]
+    assert kept.discard_pile == [cards[2].key]
+    assert UseRelic(0) not in legal_actions(kept)
