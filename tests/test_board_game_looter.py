@@ -3,7 +3,8 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, Target, new_game, step
+from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
+                           Target, new_game, step)
 from spire_rl.game.content.board_game.enemies import ENEMIES, LOOTER_VARIANTS
 from spire_rl.game.content.board_game.enemies.looter import make_looter
 from spire_rl.game.content.board_game.powers import THIEVERY
@@ -38,3 +39,25 @@ def test_looter_variants_encode_escape_and_gold_power():
 def test_looter_rejects_invalid_ascension():
     with pytest.raises(ValueError, match="ascension"):
         make_looter(-1)
+
+
+def test_looter_defeated_before_escape_does_not_steal_gold():
+    kill = CardDefinition("defeat-looter", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 10, Target.ENEMY),
+    ))
+    state = new_game(deck=(kill.key,), cards={kill.key: kill},
+                     enemy=LOOTER_VARIANTS[0], player_gold=3, hand_size=1)
+    defeated = step(state, PlayCard(0))
+    assert defeated.enemy_hp == 0
+    assert defeated.player_gold == 3
+    assert defeated.winner == "player"
+
+
+def test_looter_escape_cannot_steal_more_gold_than_player_has():
+    state = new_game(deck=(), enemy=LOOTER_VARIANTS[0],
+                     player_hp=20, player_gold=1)
+    after_mug = step(state, EndTurn())
+    after_lunge = step(after_mug, EndTurn())
+    escaped = step(after_lunge, EndTurn())
+    assert escaped.winner == "escaped"
+    assert escaped.player_gold == 0

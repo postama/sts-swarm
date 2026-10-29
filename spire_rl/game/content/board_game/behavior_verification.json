@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgexordium/BGLooter.java": [
+      "tests/test_board_game_looter.py::test_looter_attacks_blocks_then_escapes_with_two_gold",
+      "tests/test_board_game_looter.py::test_looter_variants_encode_escape_and_gold_power",
+      "tests/test_board_game_looter.py::test_looter_defeated_before_escape_does_not_steal_gold",
+      "tests/test_board_game_looter.py::test_looter_escape_cannot_steal_more_gold_than_player_has"
+    ],
     "monsters/bgexordium/BGRedSlaver.java": [
       "tests/test_board_game_red_slaver.py::test_red_slaver_die_faces_and_entangle_damage_through_block",
       "tests/test_board_game_red_slaver.py::test_red_slaver_scrape_and_stab",
