@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGEquilibrium.java": [
+      "tests/test_board_game_equilibrium.py::test_equilibrium_grants_block_and_one_turn_retain_choice",
+      "tests/test_board_game_equilibrium.py::test_equilibrium_stacks_and_encodes_distinct_block_and_retain",
+      "tests/test_board_game_equilibrium.py::test_equilibrium_retain_power_expires_without_a_card_to_choose"
+    ],
     "cards/BGBlue/BGCoreSurge.java": [
       "tests/test_board_game_core_surge.py::test_core_surge_clears_debuffs_before_damage_and_retains",
       "tests/test_board_game_core_surge.py::test_upgraded_core_surge_deals_four_after_clearing_weak",

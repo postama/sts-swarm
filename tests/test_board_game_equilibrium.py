@@ -55,3 +55,18 @@ def test_equilibrium_stacks_and_encodes_distinct_block_and_retain():
                    and token.resource == Resource.HAND_CARDS for token in tokens)
         assert any(token.kind == 54 and token.trigger == Trigger.END_TURN
                    for token in tokens)
+
+
+def test_equilibrium_retain_power_expires_without_a_card_to_choose():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [EQUILIBRIUM.key]
+    powered = step(state, PlayCard(0))
+    assert powered.power_stacks[TEMPORARY_RETAIN_CARDS.key] == 1
+    finished = step(powered, EndTurn())
+    assert not finished.pending_retain_choice
+    assert finished.temporary_chosen_retain_capacity == 0
+    assert TEMPORARY_RETAIN_CARDS.key not in finished.power_stacks
+    assert [token.effect_type for token in mechanic_tokens(EQUILIBRIUM)
+            if token.effect_type][:2] == [
+                EffectType.GAIN_BLOCK, EffectType.APPLY_POWER,
+            ]

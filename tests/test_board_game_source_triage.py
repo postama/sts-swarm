@@ -120,6 +120,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGSporeCloudPower.java"}
     assert set(coverage["reviewed_behavior_paths"]) == {
         "cards/BGBlue/BGCoreSurge.java",
+        "cards/BGBlue/BGEquilibrium.java",
         "cards/BGBlue/BGBeamCell.java",
         "cards/BGBlue/BGBuffer.java",
         "cards/BGBlue/BGChargeBattery.java",
