@@ -1,3 +1,5 @@
+import math
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect, EffectType,
                            PlayCard, Target, Trigger, new_game, step)
@@ -26,9 +28,11 @@ def test_juggernaut_card_and_upgrade_apply_source_stack_values():
 
 
 def test_juggernaut_card_encodes_power_and_block_trigger():
-    tokens = mechanic_tokens(JUGGERNAUT)
-    assert any(t.effect_type == EffectType.APPLY_POWER for t in tokens)
-    assert any(t.trigger == Trigger.PLAYER_BLOCK_GAINED for t in tokens)
+    for card, stacks in ((JUGGERNAUT, 1), (JUGGERNAUT.upgrade, 2)):
+        tokens = mechanic_tokens(card)
+        assert any(t.effect_type == EffectType.APPLY_POWER
+                   and t.amount == math.log1p(stacks) for t in tokens)
+        assert any(t.trigger == Trigger.PLAYER_BLOCK_GAINED for t in tokens)
 
 
 def test_juggernaut_reacts_to_bird_faced_urn_on_its_own_play():

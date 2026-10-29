@@ -35,6 +35,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "neow/BGNeowQuickStart.java"]["remaining"]
     assert coverage["source_files"]["neow"] == 5
     assert set(coverage["known_gameplay_gaps"]) == {
+        "cards/BGRed/BGJuggernaut.java",
         "powers/BGCombustPower.java",
         "cards/BGRed/BGPerfectedStrike.java",
         "cards/BGRed/BGFeed.java",
@@ -210,6 +211,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "cards/BGRed/BGPerfectedStrike.java",
         "cards/BGRed/BGCombust.java",
         "cards/BGRed/BGMetallicize.java",
+        "cards/BGRed/BGJuggernaut.java",
         "powers/BGCombustPower.java",
         "cards/BGRed/BGRupture.java",
         "cards/BGRed/BGLimitBreak.java",

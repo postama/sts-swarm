@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGJuggernaut.java": [
+      "tests/test_board_game_juggernaut.py::test_juggernaut_card_and_upgrade_apply_source_stack_values",
+      "tests/test_board_game_juggernaut.py::test_juggernaut_card_encodes_power_and_block_trigger",
+      "tests/test_board_game_juggernaut.py::test_juggernaut_reacts_to_bird_faced_urn_on_its_own_play"
+    ],
     "cards/BGRed/BGMetallicize.java": [
       "tests/test_board_game_metallicize.py::test_metallicize_grants_one_block_each_turn",
       "tests/test_board_game_metallicize.py::test_upgraded_metallicize_costs_zero",
