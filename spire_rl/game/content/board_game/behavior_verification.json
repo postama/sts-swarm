@@ -1,6 +1,9 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGElectroPower.java": [
+      "tests/test_board_game_electro_power.py::test_electro_power_makes_lightning_passive_choose_a_row"
+    ],
     "cards/BGBlue/BGEquilibrium.java": [
       "tests/test_board_game_equilibrium.py::test_equilibrium_grants_block_and_one_turn_retain_choice",
       "tests/test_board_game_equilibrium.py::test_equilibrium_stacks_and_encodes_distinct_block_and_retain",

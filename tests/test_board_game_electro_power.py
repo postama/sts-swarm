@@ -1,12 +1,12 @@
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn,
-                           PlayCard, Target, new_game, step)
+from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect, EffectType,
+                           EndTurn, PlayCard, Target, new_game, step)
 from spire_rl.game import engine
 from spire_rl.game.content.board_game.orbs import LIGHTNING
 from spire_rl.game.content.board_game.powers import ELECTRO, POWERS
 
 
-def test_electro_power_makes_lightning_passive_area_damage(monkeypatch):
+def test_electro_power_makes_lightning_passive_choose_a_row(monkeypatch):
     assert POWERS[ELECTRO.key] is ELECTRO
     grant = CardDefinition("grant_electro_fixture", 0, (
         Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=ELECTRO),
@@ -25,8 +25,10 @@ def test_electro_power_makes_lightning_passive_area_damage(monkeypatch):
         return original(state, effect, **kwargs)
 
     monkeypatch.setattr(engine, "_resolve", capture)
-    result = step(active, EndTurn())
+    pending = step(active, EndTurn())
+    result = step(pending, ChooseEnemyTarget(0))
     assert result.enemy_hp == 9
-    assert Target.ALL_ENEMIES in targets
-    assert any(token.kind == 124 for token in mechanic_tokens(ELECTRO))
+    assert Target.CHOSEN_ENEMY_ROW in targets
+    assert any(token.kind == 124 and token.target == Target.CHOSEN_ENEMY_ROW
+               for token in mechanic_tokens(ELECTRO))
     assert SemanticEntityEncoder()(ELECTRO).shape == (64,)
