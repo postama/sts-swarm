@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGMetallicize.java": [
+      "tests/test_board_game_metallicize.py::test_metallicize_grants_one_block_each_turn",
+      "tests/test_board_game_metallicize.py::test_upgraded_metallicize_costs_zero",
+      "tests/test_board_game_metallicize.py::test_metallicize_stacks_block_before_enemy_attack",
+      "tests/test_board_game_metallicize.py::test_metallicize_variants_encode_delayed_block"
+    ],
     "powers/BGCombustPower.java": [
       "tests/test_board_game_combust.py::test_combust_grants_scaled_active_power",
       "tests/test_board_game_combust.py::test_combust_stacks_and_auto_activates_at_end_turn",
