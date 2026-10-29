@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "cards/BGBlue/BGStreamline.java": "The printed Streamline costs 1 less per Power currently in play. The playable definition counts active Power cards, while pinned AbstractBGCard.java recalculates its discount from BGTheDieRelic.powersPlayedThisCombat.",
     "cards/BGBlue/BGForceField.java": "The printed Force Field costs 1 less per Power currently in play. The playable definition uses active Power cards, so its cost rises when one leaves play. Pinned AbstractBGCard.java instead reads BGTheDieRelic.powersPlayedThisCombat when recalculating Force Field's cost.",
     "cards/BGBlue/BGElectrodynamics.java": "The printed Electrodynamics makes each Lightning hit damage any one chosen row. The playable power pauses each passive or evoke hit for an independent row choice, affecting only that row. Pinned BGLightningOrbEvokeAction.java instead uses DamageAllEnemiesAction while the power is active, hitting every enemy row.",
     "cards/BGBlue/BGCoreSurge.java": "The printed base card cleanses any chosen player; its upgrade cleanses all players. The definitions encode those scopes and solo combat cleanses the only player before damage. GameState has one player, so multiplayer recipient choice and cleansing across all players are not implemented. The pinned mod also only cleanses the acting player.",

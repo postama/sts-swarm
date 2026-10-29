@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGStreamline.java": [
+      "tests/test_board_game_streamline.py::test_streamline_discounts_attack_for_powers_in_play",
+      "tests/test_board_game_streamline.py::test_streamline_does_not_discount_for_expired_power",
+      "tests/test_board_game_streamline.py::test_streamline_encoder_has_separate_damage_and_cost_rule"
+    ],
     "cards/BGBlue/BGForceField.java": [
       "tests/test_board_game_force_field.py::test_force_field_cost_tracks_powers_in_play_and_gains_block",
       "tests/test_board_game_force_field.py::test_force_field_loses_discount_when_powers_leave_play",
