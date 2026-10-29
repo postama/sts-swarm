@@ -196,7 +196,6 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.APPLY_TIMED_POWER
                                    else int(Resource.ENEMY_HP)
                                    if (effect.requires_enemy_dead or
-                                       effect.requires_previous_damage_kill or
                                        effect.type == EffectType.DEFEAT_ENEMY_IF_HP_AT_MOST)
                                    else int(Resource.PLAYER_MAX_HP)
                                    if effect.type == EffectType.SET_MAX_HP

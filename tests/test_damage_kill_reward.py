@@ -44,9 +44,9 @@ def test_reward_does_not_follow_some_other_effects_kill():
 def test_damage_kill_and_minion_conditions_are_encoded():
     tokens = mechanic_tokens(ATTACK)
     assert any(t.effect_type == EffectType.GAIN_STRENGTH and
-               t.resource == Resource.ENEMY_HP and t.enemy_defeat_condition
+               t.resource == Resource.PLAYER_STRENGTH and t.enemy_defeat_condition
                for t in tokens)
-    assert any(t.kind == 64 for t in tokens)
+    assert any(t.kind == 64 and t.resource == Resource.ENEMY_HP for t in tokens)
     assert any(t.kind == 65 for t in tokens)
     assert any(t.kind == 66 for t in mechanic_tokens(MINION))
     with pytest.raises(ValueError, match="damage kill reward"):

@@ -44,7 +44,7 @@ def test_feed_card_is_registered_and_encodes_reward_condition():
     assert (FEED.cost, FEED.upgrade.cost) == (1, 1)
     tokens = mechanic_tokens(FEED)
     assert any(t.effect_type == EffectType.GAIN_STRENGTH and
-               t.resource == Resource.ENEMY_HP and t.enemy_defeat_condition
+               t.resource == Resource.PLAYER_STRENGTH and t.enemy_defeat_condition
                for t in tokens)
-    assert any(t.kind == 64 for t in tokens)
+    assert any(t.kind == 64 and t.resource == Resource.ENEMY_HP for t in tokens)
     assert any(t.kind == 65 for t in tokens)
