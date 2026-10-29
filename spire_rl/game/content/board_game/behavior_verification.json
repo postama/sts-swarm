@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGSunder.java": [
+      "tests/test_board_game_sunder.py::test_sunder_refunds_energy_only_on_kill",
+      "tests/test_board_game_sunder.py::test_sunder_encoder_links_damage_then_defeat_reward",
+      "tests/test_board_game_sunder.py::test_sunder_does_not_refund_energy_on_pending_slime_boss_split"
+    ],
     "cards/BGRed/BGFeed.java": [
       "tests/test_board_game_feed.py::test_feed_kill_awards_source_strength_and_exhausts",
       "tests/test_board_game_feed.py::test_feed_requires_unblocked_lethal_damage",

@@ -1,6 +1,7 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EffectType, PlayCard, Resource, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS, SUNDER
+from spire_rl.game.content.board_game.enemies import SLIME_BOSS_VARIANTS
 
 
 def test_sunder_refunds_energy_only_on_kill():
@@ -25,3 +26,14 @@ def test_sunder_encoder_links_damage_then_defeat_reward():
         assert effects[1].resource == Resource.ENERGY
         assert any(t.kind == 64 and t.resource == Resource.ENEMY_HP
                    for t in mechanic_tokens(card))
+
+
+def test_sunder_does_not_refund_energy_on_pending_slime_boss_split():
+    for card, damage in ((SUNDER, 5), (SUNDER.upgraded(), 7)):
+        state = new_game(deck=(), cards={card.key: card},
+                         enemy=SLIME_BOSS_VARIANTS[0])
+        state.enemy_hp = damage
+        state.hand = [card.key]
+        splitting = step(state, PlayCard(0))
+        assert splitting.enemy_pending_lethal_move
+        assert splitting.energy == 0
