@@ -45,3 +45,15 @@ def test_pen_nib_encoder_marks_die_five_and_vulnerable():
     assert all(t.target == Target.CHOSEN_ENEMY for t in status)
     assert any(t.enemy_roll_condition and t.min_enemy_roll == t.max_enemy_roll
                for t in status)
+
+
+def test_pen_nib_vulnerable_boost_is_absorbed_by_block_then_consumed():
+    state = new_game(seed=6, deck=(), cards=CARDS, relics=(PEN_NIB,),
+                     enemy_hp=10, enemy_attack=0)
+    vulnerable = step(state, ChooseEnemyTarget(0))
+    vulnerable.enemy_block = 2
+    vulnerable.hand = ["BGStrike_R"]
+    attacked = step(vulnerable, PlayCard(0))
+    assert attacked.enemy_hp == 10
+    assert attacked.enemy_block == 0
+    assert attacked.enemy_vulnerable == 0

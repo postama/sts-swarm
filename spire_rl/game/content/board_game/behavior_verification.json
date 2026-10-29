@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGPenNib.java": [
+      "tests/test_board_game_pen_nib.py::test_pen_nib_applies_one_vulnerable_on_five_only",
+      "tests/test_board_game_pen_nib.py::test_pen_nib_vulnerable_doubles_next_attack_and_copy_can_reapply",
+      "tests/test_board_game_pen_nib.py::test_pen_nib_chooses_which_enemy_receives_vulnerable",
+      "tests/test_board_game_pen_nib.py::test_pen_nib_encoder_marks_die_five_and_vulnerable",
+      "tests/test_board_game_pen_nib.py::test_pen_nib_vulnerable_boost_is_absorbed_by_block_then_consumed"
+    ],
     "relics/BGToolbox.java": [
       "tests/test_board_game_toolbox.py::test_toolbox_wraps_one_to_six_and_spends_on_lock",
       "tests/test_board_game_toolbox.py::test_toolbox_overrides_abacus_tentative_selection",
