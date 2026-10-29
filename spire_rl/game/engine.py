@@ -310,6 +310,7 @@ def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
                 for effect in triggered.effects:
                     if triggered.defer_to_action_end:
                         state.deferred_effects.append((effect, triggered.requires_living_enemy,
+                                                       triggered.requires_combat_continuing,
                                                        None, state.active_enemy_index))
                     else:
                         _resolve(state, effect)
@@ -1852,6 +1853,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
                                 if triggered.scale_with_trigger_amount else effect)
                     if triggered.defer_to_action_end:
                         state.deferred_effects.append((resolved, triggered.requires_living_enemy,
+                                                       triggered.requires_combat_continuing,
                                                        None, state.active_enemy_index))
                     else:
                         _resolve(state, resolved)
@@ -1904,6 +1906,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
                     resolved = replace(effect, amount=amount)
                     if triggered.defer_to_action_end:
                         state.deferred_effects.append((resolved, triggered.requires_living_enemy,
+                                                       triggered.requires_combat_continuing,
                                                        None, state.active_enemy_index))
                     else:
                         _resolve(state, resolved)
@@ -2017,8 +2020,9 @@ def _trigger(state: GameState, trigger: Trigger, *,
                                       else f"enemy_power:{state.active_enemy_index}:"
                                            f"{key}:{trigger_index}")
                         pending = (resolved, triggered.requires_living_enemy,
+                                   triggered.requires_combat_continuing,
                                    source, state.active_enemy_index)
-                        previous = next((index for index, (_, _, queued_source, _)
+                        previous = next((index for index, (_, _, _, queued_source, _)
                                          in enumerate(state.deferred_effects)
                                          if source is not None and queued_source == source), None)
                         if previous is None:
@@ -2053,9 +2057,11 @@ def _trigger(state: GameState, trigger: Trigger, *,
 
 def _flush_deferred_effects(state: GameState) -> None:
     while state.deferred_effects and not state.pending_enemy_target_effects:
-        effect, requires_living_enemy, _, enemy_index = state.deferred_effects.pop(0)
-        if (not requires_living_enemy
-                or enemy_index in state.living_enemy_indices()):
+        effect, requires_living_enemy, requires_combat_continuing, _, enemy_index = (
+            state.deferred_effects.pop(0))
+        living = state.living_enemy_indices()
+        if ((not requires_living_enemy or enemy_index in living)
+                and (not requires_combat_continuing or bool(living))):
             _resolve(state, effect)
 
 

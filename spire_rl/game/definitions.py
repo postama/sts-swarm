@@ -1376,6 +1376,7 @@ class TriggeredEffect:
     effects: tuple[Effect, ...]
     scale_with_power_stacks: bool = False
     requires_living_enemy: bool = False
+    requires_combat_continuing: bool = False
     requires_attack: bool = False
     defer_to_action_end: bool = False
     replace_deferred_from_same_source: bool = False
@@ -1392,6 +1393,8 @@ class TriggeredEffect:
     requires_die_rolls: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
+        if self.requires_combat_continuing and not self.defer_to_action_end:
+            raise ValueError("combat-continuing condition requires deferred resolution")
         if self.requires_die_rolls and (
                 self.trigger != Trigger.DIE_LOCK
                 or len(set(self.requires_die_rolls)) != len(self.requires_die_rolls)

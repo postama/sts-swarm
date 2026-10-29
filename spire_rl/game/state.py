@@ -205,7 +205,7 @@ class GameState:
     shivs: int = 0
     shiv_damage_bonus: int = 0
     last_hand_discard_count: int = 0
-    deferred_effects: list[tuple[Effect, bool, str | None, int]] = field(default_factory=list)
+    deferred_effects: list[tuple[Effect, bool, bool, str | None, int]] = field(default_factory=list)
     retained_hand_indices: set[int] = field(default_factory=set)
     pending_skill_was_retained_last_turn: bool = False
     player_lost_hp_this_combat: bool = False
