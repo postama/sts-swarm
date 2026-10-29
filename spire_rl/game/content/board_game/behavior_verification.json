@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGDuVuDoll.java": [
+      "tests/test_board_game_du_vu_doll.py::test_du_vu_doll_gains_temporary_strength_per_curse_draw",
+      "tests/test_board_game_du_vu_doll.py::test_du_vu_doll_respects_strength_cap_and_non_curses",
+      "tests/test_board_game_du_vu_doll.py::test_du_vu_doll_ignores_status_draws",
+      "tests/test_board_game_du_vu_doll.py::test_du_vu_doll_is_registered_with_curse_draw_trigger"
+    ],
     "relics/BGGoldenEye.java": [
       "tests/test_board_game_golden_eye.py::test_golden_eye_scries_three_once_per_combat",
       "tests/test_board_game_golden_eye.py::test_golden_eye_encoder_exposes_scry_amount_and_use_limit",
