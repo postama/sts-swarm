@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGPerfectedStrike.java": [
+      "tests/test_board_game_perfected_strike.py::test_perfected_strike_counts_other_strikes_in_hand",
+      "tests/test_board_game_perfected_strike.py::test_upgraded_perfected_strike_gains_two_per_strike",
+      "tests/test_board_game_perfected_strike.py::test_perfected_strike_counts_strikes_from_every_character",
+      "tests/test_board_game_perfected_strike.py::test_perfected_strike_encodes_hand_scaling_and_strike_tag"
+    ],
     "cards/BGBlue/BGSunder.java": [
       "tests/test_board_game_sunder.py::test_sunder_refunds_energy_only_on_kill",
       "tests/test_board_game_sunder.py::test_sunder_encoder_links_damage_then_defeat_reward",
