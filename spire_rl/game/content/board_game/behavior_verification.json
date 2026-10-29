@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGCurse/BGClumsy.java": [
+      "tests/test_board_game_clumsy.py::test_clumsy_cannot_be_played_and_exhausts_at_turn_end",
+      "tests/test_board_game_clumsy.py::test_clumsy_encoder_marks_unplayable_and_ethereal",
+      "tests/test_board_game_clumsy.py::test_clumsy_end_turn_exhaust_triggers_feel_no_pain_before_attack"
+    ],
     "cards/BGCurse/BGPain.java": [
       "tests/test_board_game_pain.py::test_pain_loses_hp_only_with_at_most_two_cards_in_hand",
       "tests/test_board_game_pain.py::test_two_pain_copies_are_separate_hp_losses_for_buffer",
