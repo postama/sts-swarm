@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGStrikeDummy.java": [
+      "tests/test_board_game_strike_dummy.py::test_strike_dummy_adds_one_damage_to_starter_strike_and_upgrade",
+      "tests/test_board_game_strike_dummy.py::test_strike_dummy_does_not_boost_perfected_strike",
+      "tests/test_board_game_strike_dummy.py::test_strike_dummy_boosts_starter_strikes_from_every_character",
+      "tests/test_board_game_strike_dummy.py::test_strike_dummy_bonus_is_available_to_semantic_encoder"
+    ],
     "powers/BGJuggernautPower.java": [
       "tests/test_board_game_juggernaut.py::test_juggernaut_card_and_upgrade_apply_source_stack_values",
       "tests/test_board_game_juggernaut.py::test_juggernaut_power_stops_triggering_at_twenty_block",
