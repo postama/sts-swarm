@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGCurse/BGShame.java": [
+      "tests/test_board_game_shame.py::test_shame_removes_one_block_before_enemy_attack",
+      "tests/test_board_game_shame.py::test_shame_can_resolve_before_or_after_metallicize",
+      "tests/test_board_game_shame.py::test_each_shame_copy_removes_one_block_before_enemy_attack",
+      "tests/test_board_game_shame.py::test_shame_encoder_exposes_timed_block_loss"
+    ],
     "cards/BGCurse/BGDoubt.java": [
       "tests/test_board_game_doubt.py::test_doubt_applies_weak_at_end_of_turn_without_being_playable",
       "tests/test_board_game_doubt.py::test_doubt_weak_reduces_and_is_consumed_by_next_attack",

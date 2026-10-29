@@ -31,3 +31,12 @@ def test_shame_can_resolve_before_or_after_metallicize():
     shame_first = step(state, EndTurn(cards_before_metallicize=True))
     assert metallicize_first.player_hp == state.player_hp - 1
     assert shame_first.player_hp == state.player_hp
+
+
+def test_each_shame_copy_removes_one_block_before_enemy_attack():
+    state = new_game(deck=(SHAME.key, SHAME.key),
+                     cards={SHAME.key: SHAME}, hand_size=2, enemy_attack=2)
+    state.block = 2
+    after = step(state, EndTurn())
+    assert after.player_hp == 28
+    assert state.block == 2
