@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGBufferPower.java": [
+      "tests/test_board_game_buffer_power.py::test_buffer_power_prevents_one_hp_loss_without_a_source_card",
+      "tests/test_board_game_buffer_power.py::test_buffer_blocked_hit_preserves_charges_and_sources_expire_separately",
+      "tests/test_board_game_buffer_power.py::test_buffer_power_registered_and_encodes_hp_prevention_and_source_exhaust"
+    ],
     "powers/BGAccuracyPower.java": [
       "tests/test_board_game_accuracy_power.py::test_accuracy_stacks_and_boosts_shivs",
       "tests/test_board_game_accuracy_power.py::test_accuracy_bonus_to_shiv_damage_is_absorbed_by_block_first",
