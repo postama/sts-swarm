@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGCurse/BGDecay.java": [
+      "tests/test_board_game_decay.py::test_decay_is_unplayable_and_deals_blockable_end_turn_damage",
+      "tests/test_board_game_decay.py::test_two_decay_copies_each_deal_one_damage_before_end_turn_discard",
+      "tests/test_board_game_decay.py::test_decay_encoder_exposes_thorn_damage_and_end_turn_timing"
+    ],
     "powers/BGSlowPower.java": [
       "tests/test_board_game_slow_power.py::test_slow_applies_on_normal_attack_and_stays_at_one_stack",
       "tests/test_board_game_slow_power.py::test_slow_printed_rule_does_not_boost_damage_from_skill",
