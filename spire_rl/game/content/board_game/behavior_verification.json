@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGMummifiedHand.java": [
+      "tests/test_board_game_mummified_hand.py::test_mummified_hand_gains_two_energy_once_after_power_play",
+      "tests/test_board_game_mummified_hand.py::test_mummified_hand_requires_a_power_in_the_current_turn",
+      "tests/test_board_game_mummified_hand.py::test_mummified_hand_encodes_power_play_condition"
+    ],
     "cards/BGBlue/BGMeteorStrike.java": [
       "tests/test_board_game_meteor_strike.py::test_meteor_strike_discount_and_damage",
       "tests/test_board_game_meteor_strike.py::test_meteor_strike_discount_can_reach_zero",
