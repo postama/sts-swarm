@@ -1,5 +1,7 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import CopyDieAbility, EffectType, EndTurn, Trigger, new_game, step
+from spire_rl.game import (CopyDieAbility, EffectType, EndTurn, PlayCard,
+                           Resource, Target, Trigger, new_game, step)
+from spire_rl.game.content.board_game.cards import STRIKE_RED
 from spire_rl.game.content.board_game.relics import NILRYS_CODEX, RELICS, VAJRA
 
 
@@ -28,9 +30,24 @@ def test_vajra_copy_respects_strength_cap():
     assert copied.die_copy_two == 0
 
 
+def test_vajra_die_two_strength_increases_attack_damage_this_turn():
+    state = new_game(seed=20, deck=(STRIKE_RED.key,),
+                     cards={STRIKE_RED.key: STRIKE_RED},
+                     hand_size=1, relics=(VAJRA,), enemy_hp=10,
+                     enemy_attack=0)
+    assert (state.enemy_roll, state.player_strength) == (2, 1)
+    played = step(state, PlayCard(0))
+    assert played.enemy_hp == 8
+
+
 def test_vajra_encoder_marks_temporary_strength_and_two_eligibility():
     assert RELICS[VAJRA.key] is VAJRA
     tokens = mechanic_tokens(VAJRA)
     assert any(t.trigger == Trigger.DIE_LOCK for t in tokens)
     assert any(t.kind == 30 for t in tokens)
     assert sum(t.effect_type == EffectType.GAIN_TEMP_STRENGTH for t in tokens) == 2
+    assert any(t.effect_type == EffectType.GAIN_TEMP_STRENGTH
+               and t.target == Target.SELF
+               and t.resource == Resource.PLAYER_STRENGTH
+               and t.min_enemy_roll == t.max_enemy_roll
+               for t in tokens)

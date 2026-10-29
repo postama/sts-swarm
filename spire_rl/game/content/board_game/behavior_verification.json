@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGVajra.java": [
+      "tests/test_board_game_vajra.py::test_vajra_strength_on_die_two_expires_at_end_of_turn",
+      "tests/test_board_game_vajra.py::test_vajra_copy_respects_strength_cap",
+      "tests/test_board_game_vajra.py::test_vajra_die_two_strength_increases_attack_damage_this_turn",
+      "tests/test_board_game_vajra.py::test_vajra_encoder_marks_temporary_strength_and_two_eligibility"
+    ],
     "relics/BGDuality.java": [
       "tests/test_board_game_duality_relic.py::test_duality_rolled_effects_are_distinct",
       "tests/test_board_game_duality_relic.py::test_duality_wildcard_copy_offers_block_or_damage",
