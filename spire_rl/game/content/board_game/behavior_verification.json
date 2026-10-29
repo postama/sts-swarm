@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGElectrodynamics.java": [
+      "tests/test_board_game_electrodynamics.py::test_electrodynamics_channels_lightning_and_changes_its_target",
+      "tests/test_board_game_electrodynamics.py::test_electrodynamics_lightning_chooses_each_row_independently",
+      "tests/test_board_game_electrodynamics.py::test_electrodynamics_power_applies_before_full_slot_lightning_evokes"
+    ],
     "powers/BGElectroPower.java": [
       "tests/test_board_game_electro_power.py::test_electro_power_makes_lightning_passive_choose_a_row"
     ],
