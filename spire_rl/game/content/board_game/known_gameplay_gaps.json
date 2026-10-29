@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "powers/BGCombustPower.java": "The printed Combust power deals damage to any one row once per turn. The playable power lets the player choose that row, scales damage with stacks, and auto-activates at turn end if unused. Pinned BGCombustPower.java instead uses DamageAllEnemiesAction, hitting every row. Its HP-loss action is commented out, matching the printed power's lack of an HP cost.",
     "cards/BGRed/BGPerfectedStrike.java": "The printed Perfected Strike counts each other card in hand whose name contains Strike, including non-red cards. Playable board-game Strike cards have a shared strike tag and the effect counts that tag across characters. Pinned BGPerfectedStrike.java counts only the video-game STRIKE tag and notes that non-red cards have not yet been tagged.",
     "cards/BGRed/BGFeed.java": "The printed Feed grants Strength only when its damage kills the enemy. The playable kill condition excludes Slime Boss's pending split but counts Awakened One's first lethal phase, as pinned BGFeedAction.java explicitly does for Awakened One. The pinned action notes a TODO that Slime Boss should use half-dead state; until then its mod behavior may incorrectly award Strength on the split.",
     "cards/BGRed/BGRupture.java": "The printed Rupture gains 1 Strength before losing 1 HP; the playable definition keeps that order and HP loss bypasses Block. Pinned BGRupture.java queues LoseHPAction before ApplyPowerAction for Strength, reversing the printed order.",

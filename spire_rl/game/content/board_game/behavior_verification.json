@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGCombustPower.java": [
+      "tests/test_board_game_combust.py::test_combust_grants_scaled_active_power",
+      "tests/test_board_game_combust.py::test_combust_stacks_and_auto_activates_at_end_turn",
+      "tests/test_board_game_combust.py::test_combust_manual_and_auto_activation_choose_one_row",
+      "tests/test_board_game_combust.py::test_combust_power_encodes_once_per_turn_row_damage_without_hp_loss"
+    ],
     "cards/BGRed/BGCombust.java": [
       "tests/test_board_game_combust.py::test_combust_grants_scaled_active_power",
       "tests/test_board_game_combust.py::test_combust_card_variants_encode_power_stack_amount",

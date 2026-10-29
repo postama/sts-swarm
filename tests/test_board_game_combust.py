@@ -6,6 +6,7 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardKind, ChooseEnemyTarget, EffectType, EndTurn,
                            EnemyDefinition, PlayCard, Target, Trigger, UsePower,
                            legal_actions, new_game, step)
+from spire_rl.game.definitions import DamageKind
 from spire_rl.game.content.board_game.cards import CARDS, COMBUST
 from spire_rl.game.content.board_game.powers import COMBUST as COMBUST_POWER
 
@@ -73,3 +74,19 @@ def test_combust_manual_and_auto_activation_choose_one_row():
     assert legal_actions(auto) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
     after_auto = step(auto, ChooseEnemyTarget(1))
     assert [member.hp for member in after_auto.enemy_members] == [5, 4, 4]
+
+
+def test_combust_power_encodes_once_per_turn_row_damage_without_hp_loss():
+    assert COMBUST_POWER.active_uses_per_turn == 1
+    assert COMBUST_POWER.auto_activate_at_end_turn
+    assert COMBUST_POWER.active_scales_with_stacks
+    assert len(COMBUST_POWER.active_effects) == 1
+    effect = COMBUST_POWER.active_effects[0]
+    assert (effect.type, effect.target, effect.damage_kind) == (
+        EffectType.DEAL_DAMAGE, Target.CHOSEN_ENEMY_ROW, DamageKind.THORNS)
+    tokens = mechanic_tokens(COMBUST_POWER)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.CHOSEN_ENEMY_ROW
+               and token.damage_kind == DamageKind.THORNS
+               for token in tokens)
+    assert not any(token.effect_type == EffectType.LOSE_HP for token in tokens)
