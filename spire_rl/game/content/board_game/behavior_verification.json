@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGCurse/BGRegret.java": [
+      "tests/test_board_game_regret.py::test_regret_is_unplayable_and_retained_at_turn_end",
+      "tests/test_board_game_regret.py::test_regret_remains_retained_across_turns_and_encodes_retain"
+    ],
     "cards/BGCurse/BGDecay.java": [
       "tests/test_board_game_decay.py::test_decay_is_unplayable_and_deals_blockable_end_turn_damage",
       "tests/test_board_game_decay.py::test_two_decay_copies_each_deal_one_damage_before_end_turn_discard",
