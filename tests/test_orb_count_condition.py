@@ -1,7 +1,8 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import CardDefinition, Effect, EffectType, PlayCard, Target, new_game, step
+from spire_rl.game import (CardDefinition, Effect, EffectType, PlayCard,
+                           Resource, Target, new_game, step)
 from spire_rl.game.content.board_game.orbs import LIGHTNING
 
 
@@ -22,7 +23,14 @@ def test_orb_threshold_is_a_numeric_encoder_input():
         Effect(EffectType.GAIN_ENERGY, 1, Target.SELF, min_orbs=3),))
     two = CardDefinition("two", 0, (
         Effect(EffectType.GAIN_ENERGY, 1, Target.SELF, min_orbs=2),))
-    assert mechanic_tokens(three)[-1].min_orbs > mechanic_tokens(two)[-1].min_orbs
+    three_tokens = mechanic_tokens(three)
+    two_tokens = mechanic_tokens(two)
+    assert next(token.min_orbs for token in three_tokens
+                if token.effect_type == EffectType.GAIN_ENERGY) > next(
+                    token.min_orbs for token in two_tokens
+                    if token.effect_type == EffectType.GAIN_ENERGY)
+    assert any(token.kind == 307 and token.resource == Resource.ORBS_IN_PLAY
+               and token.amount > 0 for token in three_tokens)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(three).shape == (16,)
     with pytest.raises(ValueError):
         Effect(EffectType.GAIN_ENERGY, 1, Target.SELF, min_orbs=-1)
