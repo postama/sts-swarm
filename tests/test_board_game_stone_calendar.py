@@ -44,3 +44,13 @@ def test_stone_calendar_encoder_marks_roll_and_thorns_damage():
                for t in damage)
     assert any(t.enemy_roll_condition == 1 and t.min_enemy_roll == t.max_enemy_roll
                for t in damage)
+
+
+def test_stone_calendar_damage_uses_block_but_ignores_player_strength():
+    state = new_game(seed=1, deck=(), relics=(STONE_CALENDAR,),
+                     enemy_hp=10, enemy_attack=0)
+    state.enemy_block = 2
+    state.player_strength = 3
+    resolved = step(state, ChooseEnemyTarget(0))
+    assert resolved.enemy_block == 0
+    assert resolved.enemy_hp == 8

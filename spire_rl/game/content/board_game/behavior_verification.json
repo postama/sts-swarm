@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGStoneCalendar.java": [
+      "tests/test_board_game_stone_calendar.py::test_stone_calendar_deals_four_on_die_four_only",
+      "tests/test_board_game_stone_calendar.py::test_stone_calendar_ability_can_be_copied",
+      "tests/test_board_game_stone_calendar.py::test_stone_calendar_chooses_between_living_enemies",
+      "tests/test_board_game_stone_calendar.py::test_stone_calendar_encoder_marks_roll_and_thorns_damage",
+      "tests/test_board_game_stone_calendar.py::test_stone_calendar_damage_uses_block_but_ignores_player_strength"
+    ],
     "relics/BGMummifiedHand.java": [
       "tests/test_board_game_mummified_hand.py::test_mummified_hand_gains_two_energy_once_after_power_play",
       "tests/test_board_game_mummified_hand.py::test_mummified_hand_requires_a_power_in_the_current_turn",
