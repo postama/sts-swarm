@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGBarrage.java": [
+      "tests/test_board_game_barrage.py::test_barrage_hits_once_per_orb_and_upgrade_adds_one_hit",
+      "tests/test_board_game_barrage.py::test_barrage_zero_orbs_has_no_base_hits_but_upgrade_has_one",
+      "tests/test_board_game_barrage.py::test_barrage_upgrade_extra_hit_consumes_curl_up_block",
+      "tests/test_board_game_barrage.py::test_barrage_encoder_marks_orb_count_and_extra_hit"
+    ],
     "cards/BGBlue/BGBlizzard.java": [
       "tests/test_board_game_blizzard.py::test_blizzard_hits_for_each_frost_not_other_orbs",
       "tests/test_board_game_blizzard.py::test_blizzard_without_frost_deals_no_damage",

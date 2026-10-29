@@ -1,7 +1,9 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, new_game, step
+from spire_rl.game import (Effect, EffectType, EnemyDefinition, PlayCard, Resource,
+                           Target, new_game, step)
 from spire_rl.game.content.board_game.cards import BARRAGE, CARDS
 from spire_rl.game.content.board_game.orbs import FROST, LIGHTNING
+from spire_rl.game.content.board_game.powers import CURL_UP
 
 
 def test_barrage_hits_once_per_orb_and_upgrade_adds_one_hit():
@@ -20,6 +22,19 @@ def test_barrage_zero_orbs_has_no_base_hits_but_upgrade_has_one():
         state.hand = [card.key]
         result = step(state, PlayCard(0))
         assert result.enemy_hp == state.enemy_hp - hit_count
+
+
+def test_barrage_upgrade_extra_hit_consumes_curl_up_block():
+    enemy = EnemyDefinition("barrage-curl-up-enemy", 3, 0,
+                            prebattle_effects=(Effect(EffectType.APPLY_POWER, 1,
+                                                      Target.ENEMY, power=CURL_UP),))
+    for card, expected_block in ((BARRAGE, 1), (BARRAGE.upgrade, 0)):
+        state = new_game(deck=(), cards={card.key: card}, enemy=enemy,
+                         orb_slots=2)
+        state.hand = [card.key]
+        state.orbs = [FROST, LIGHTNING]
+        result = step(state, PlayCard(0))
+        assert (result.enemy_hp, result.enemy_block) == (2, expected_block)
 
 
 def test_barrage_encoder_marks_orb_count_and_extra_hit():
