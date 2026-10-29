@@ -1480,6 +1480,7 @@ class PowerDefinition:
     consume_on_card_play: bool = False
     zero_non_hp_loss_damage: bool = False
     orb_damage_all_enemies: OrbDefinition | None = None
+    orb_damage_chosen_row: OrbDefinition | None = None
     status_effect: EffectType | None = None
     tracks_player_dexterity: bool = False
     enemy_hp_loss_budget: bool = False
@@ -1555,6 +1556,7 @@ class PowerDefinition:
                 or self.defeat_enemy_when_stacks_expire
                 or self.is_minion or self.wrath_normal_damage_bonus_per_stack
                 or self.zero_non_hp_loss_damage or self.orb_damage_all_enemies
+                or self.orb_damage_chosen_row
                 or self.status_effect is not None or self.tracks_player_dexterity
                 or self.enemy_hp_loss_budget or self.card_play_budget
                 or self.prevents_weak or self.escape_gold_loss_per_stack
@@ -1568,12 +1570,14 @@ class PowerDefinition:
                 or self.expires_on_manual_card_play
                 or self.enemy_attack_bonus_per_player_power_in_play):
             raise ValueError("power must define stack behavior or triggers")
-        if self.orb_damage_all_enemies is not None and not any(
-                effect.type == EffectType.DEAL_DAMAGE
-                and effect.target in (Target.ENEMY, Target.CHOSEN_ENEMY)
-                for effect in (self.orb_damage_all_enemies.passive_effects
-                               + self.orb_damage_all_enemies.evoke_effects)):
-            raise ValueError("area orb modifier requires single-enemy orb damage")
+        if self.orb_damage_all_enemies and self.orb_damage_chosen_row:
+            raise ValueError("orb damage cannot target all enemies and a chosen row")
+        for orb in (self.orb_damage_all_enemies, self.orb_damage_chosen_row):
+            if orb is not None and not any(
+                    effect.type == EffectType.DEAL_DAMAGE
+                    and effect.target in (Target.ENEMY, Target.CHOSEN_ENEMY)
+                    for effect in orb.passive_effects + orb.evoke_effects):
+                raise ValueError("area orb modifier requires single-enemy orb damage")
         if bool(self.active_effects) != bool(self.active_uses_per_turn):
             raise ValueError("active effects require a per-turn use limit")
         if self.active_uses_per_turn < 0:

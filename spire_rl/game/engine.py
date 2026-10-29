@@ -393,8 +393,17 @@ def _resolve_orb_effects(state: GameState, orb: OrbDefinition, *, evoke: bool) -
         and power.orb_damage_all_enemies.key == orb.key
         for key, power in state.player_power_definitions.items()
     )
+    row_damage = any(
+        state.power_stacks.get(key, 0) > 0
+        and power.orb_damage_chosen_row is not None
+        and power.orb_damage_chosen_row.key == orb.key
+        for key, power in state.player_power_definitions.items()
+    )
     for effect in effects:
-        target = (Target.ALL_ENEMIES
+        target = (Target.CHOSEN_ENEMY_ROW
+                  if row_damage and effect.type == EffectType.DEAL_DAMAGE
+                  and effect.target in (Target.ENEMY, Target.CHOSEN_ENEMY)
+                  else Target.ALL_ENEMIES
                   if area_damage and effect.type == EffectType.DEAL_DAMAGE
                   and effect.target in (Target.ENEMY, Target.CHOSEN_ENEMY)
                   else Target.ENEMY

@@ -571,6 +571,10 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
         tokens.append(MechanicToken(124, target=int(Target.ALL_ENEMIES),
                                     resource=int(Resource.ORBS_IN_PLAY)))
         tokens.extend(_orb_tokens(power.orb_damage_all_enemies))
+    if power.orb_damage_chosen_row is not None:
+        tokens.append(MechanicToken(124, target=int(Target.CHOSEN_ENEMY_ROW),
+                                    resource=int(Resource.ORBS_IN_PLAY)))
+        tokens.extend(_orb_tokens(power.orb_damage_chosen_row))
     if power.status_effect == EffectType.APPLY_WEAK:
         tokens.append(MechanicToken(126, effect_type=int(EffectType.APPLY_WEAK),
                                     target=int(Target.SELF)))
