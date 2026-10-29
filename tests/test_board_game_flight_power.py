@@ -24,6 +24,14 @@ def test_flight_caps_each_hit_after_attack_modifiers():
     assert state.enemy_hp == 5
 
 
+def test_flight_caps_before_block_is_consumed_for_each_hit():
+    state = new_game(deck=(), cards={ATTACK.key: ATTACK}, enemy=ENEMY)
+    state.enemy_block = 1
+    state.hand = [ATTACK.key]
+    result = step(state, PlayCard(0))
+    assert (result.enemy_block, result.enemy_hp) == (0, 4)
+
+
 def test_flight_is_registered_with_one_damage_cap():
     assert POWERS[FLIGHT.key] is FLIGHT
     assert FLIGHT.incoming_normal_damage_cap == 1

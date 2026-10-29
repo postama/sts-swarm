@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGFlightPower.java": [
+      "tests/test_board_game_flight_power.py::test_flight_caps_each_hit_after_attack_modifiers",
+      "tests/test_board_game_flight_power.py::test_flight_caps_before_block_is_consumed_for_each_hit",
+      "tests/test_board_game_flight_power.py::test_flight_is_registered_with_one_damage_cap",
+      "tests/test_board_game_fire_potion.py::test_fire_potion_targets_one_enemy_and_bypasses_flight_normal_damage_cap"
+    ],
     "powers/BGBufferPower.java": [
       "tests/test_board_game_buffer_power.py::test_buffer_power_prevents_one_hp_loss_without_a_source_card",
       "tests/test_board_game_buffer_power.py::test_buffer_blocked_hit_preserves_charges_and_sources_expire_separately",
