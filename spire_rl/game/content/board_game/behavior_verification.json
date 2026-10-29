@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGCompileDriver.java": [
+      "tests/test_board_game_compile_driver.py::test_compile_driver_damages_then_draws_per_distinct_orb_type",
+      "tests/test_board_game_compile_driver.py::test_compile_driver_without_orbs_does_not_draw",
+      "tests/test_board_game_compile_driver.py::test_compile_driver_draws_for_orb_types_when_attack_is_blocked",
+      "tests/test_board_game_compile_driver.py::test_compile_driver_encoder_keeps_damage_before_orb_type_draw"
+    ],
     "cards/BGBlue/BGClaw2.java": [
       "tests/test_board_game_claw_2.py::test_claw_2_buffs_all_copies_after_each_attack",
       "tests/test_board_game_claw_2.py::test_claw_2_upgrade_shares_combat_bonus_with_base_card",

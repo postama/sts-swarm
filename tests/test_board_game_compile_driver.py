@@ -29,6 +29,18 @@ def test_compile_driver_without_orbs_does_not_draw():
     assert result.draw_pile == ["BGInjury"]
 
 
+def test_compile_driver_draws_for_orb_types_when_attack_is_blocked():
+    state = new_game(deck=(COMPILE_DRIVER.key, "BGInjury"), cards=CARDS,
+                     hand_size=2, orb_slots=3)
+    state.hand = [COMPILE_DRIVER.key]
+    state.draw_pile = ["BGInjury"] * 3
+    state.orbs = [FROST, LIGHTNING, FROST]
+    state.enemy_block = 2
+    result = step(state, PlayCard(0))
+    assert (result.enemy_hp, result.enemy_block) == (state.enemy_hp, 1)
+    assert result.hand == ["BGInjury", "BGInjury"]
+
+
 def test_compile_driver_encoder_keeps_damage_before_orb_type_draw():
     for card in (COMPILE_DRIVER, COMPILE_DRIVER.upgraded()):
         effects = [t for t in mechanic_tokens(card) if t.effect_type]
