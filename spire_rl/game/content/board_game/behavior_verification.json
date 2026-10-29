@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgexordium/BGGreenLouse.java": [
+      "tests/test_board_game_green_louse.py::test_green_louse_summon_variants_have_source_die_mappings",
+      "tests/test_board_game_green_louse.py::test_green_louse_weakens_player_and_starts_with_curl_up",
+      "tests/test_board_game_green_louse.py::test_green_louse_bites_respect_block"
+    ],
     "monsters/bgexordium/BGRedLouse.java": [
       "tests/test_board_game_red_louse.py::test_red_louse_encounter_variants_and_die_tables",
       "tests/test_board_game_red_louse.py::test_red_louse_curl_up_and_strength_move",

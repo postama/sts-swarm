@@ -1,3 +1,5 @@
+import pytest
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EndTurn, new_game, step
 from spire_rl.game.content.board_game.enemies import ENEMIES, GREEN_LOUSE_VARIANTS
@@ -23,3 +25,17 @@ def test_green_louse_weakens_player_and_starts_with_curl_up():
     assert (after.player_weak, after.player_hp) == (1, 30)
     assert GREEN_LOUSE_VARIANTS[0].moves[1].effects == (
         Effect(EffectType.APPLY_WEAK, 1, Target.PLAYER),)
+
+
+@pytest.mark.parametrize("variant,move_index,expected_hp", (
+    (0, 0, 10),
+    (0, 2, 9),
+    (1, 0, 9),
+    (1, 1, 10),
+))
+def test_green_louse_bites_respect_block(variant, move_index, expected_hp):
+    state = new_game(enemy=GREEN_LOUSE_VARIANTS[variant], player_hp=10)
+    state.enemy_move_index = move_index
+    state.block = 1
+    attacked = step(state, EndTurn())
+    assert (attacked.player_hp, attacked.block) == (expected_hp, 0)
