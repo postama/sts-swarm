@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGChargeBattery.java": [
+      "tests/test_board_game_charge_battery.py::test_charge_battery_block_and_energy_depend_on_filled_orbs",
+      "tests/test_board_game_charge_battery.py::test_charge_battery_encodes_energy_threshold",
+      "tests/test_board_game_charge_battery.py::test_charge_battery_dexterity_changes_block_not_orb_threshold"
+    ],
     "cards/BGBlue/BGCompileDriver.java": [
       "tests/test_board_game_compile_driver.py::test_compile_driver_damages_then_draws_per_distinct_orb_type",
       "tests/test_board_game_compile_driver.py::test_compile_driver_without_orbs_does_not_draw",
