@@ -12,6 +12,11 @@
       "tests/test_board_game_charge_battery.py::test_charge_battery_encodes_energy_threshold",
       "tests/test_board_game_charge_battery.py::test_charge_battery_dexterity_changes_block_not_orb_threshold"
     ],
+    "cards/BGBlue/BGColdSnap.java": [
+      "tests/test_board_game_cold_snap.py::test_cold_snap_damage_then_frost_channel_and_upgrade",
+      "tests/test_board_game_cold_snap.py::test_cold_snap_encoder_contains_both_attack_and_frost",
+      "tests/test_board_game_cold_snap.py::test_cold_snap_channels_frost_after_attack_when_orb_slot_is_full"
+    ],
     "cards/BGBlue/BGCompileDriver.java": [
       "tests/test_board_game_compile_driver.py::test_compile_driver_damages_then_draws_per_distinct_orb_type",
       "tests/test_board_game_compile_driver.py::test_compile_driver_without_orbs_does_not_draw",
