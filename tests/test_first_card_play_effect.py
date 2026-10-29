@@ -1,6 +1,7 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EndTurn, PlayCard, new_game, step
-from spire_rl.game.definitions import CardDefinition, Effect, EffectType, Target
+from spire_rl.game.definitions import (CardDefinition, Effect, EffectType,
+                                        Resource, Target)
 
 
 def test_draws_only_when_card_is_first_play_of_turn():
@@ -20,8 +21,12 @@ def test_draws_only_when_card_is_first_play_of_turn():
     later = step(after_filler, PlayCard(after_filler.hand.index(draw.key)))
     assert later.hand == []
     assert later.draw_pile == [filler.key]
+    tokens = mechanic_tokens(draw)
     assert any(token.effect_type == EffectType.DRAW_CARDS_IF_FIRST_PLAY
-               for token in mechanic_tokens(draw))
+               and token.resource == Resource.DRAW_PILE_CARDS for token in tokens)
+    assert any(token.kind == 308
+               and token.resource == Resource.CARDS_PLAYED_THIS_TURN
+               for token in tokens)
 
 
 def test_first_card_condition_resets_next_turn():
