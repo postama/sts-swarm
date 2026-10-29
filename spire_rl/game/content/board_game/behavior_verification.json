@@ -7,6 +7,11 @@
       "tests/test_board_game_beam_cell.py::test_beam_cell_encoder_keeps_damage_before_roll_condition",
       "tests/test_board_game_beam_cell.py::test_beam_cell_applies_vulnerable_after_a_blocked_attack"
     ],
+    "cards/BGBlue/BGBuffer.java": [
+      "tests/test_board_game_buffer.py::test_buffer_prevents_enemy_hits_then_exhausts_source_card",
+      "tests/test_board_game_buffer.py::test_buffer_registered_and_encodes_prevention_and_exhaustion",
+      "tests/test_board_game_buffer.py::test_buffer_card_ignores_blocked_hit_then_prevents_direct_hp_loss"
+    ],
     "cards/BGBlue/BGChargeBattery.java": [
       "tests/test_board_game_charge_battery.py::test_charge_battery_block_and_energy_depend_on_filled_orbs",
       "tests/test_board_game_charge_battery.py::test_charge_battery_encodes_energy_threshold",
