@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGWristBlade.java": [
+      "tests/test_board_game_wrist_blade.py::test_wrist_blade_boosts_zero_cost_slice_and_shiv_separately",
+      "tests/test_board_game_wrist_blade.py::test_wrist_blade_stacks_when_equipped_twice",
+      "tests/test_board_game_wrist_blade.py::test_wrist_blade_registered_and_encodes_attack_cost_condition",
+      "tests/test_board_game_wrist_blade.py::test_wrist_blade_boosts_streamline_discounted_to_zero_cost"
+    ],
     "relics/BGTheBoot.java": [
       "tests/test_board_game_the_boot.py::test_the_boot_damages_on_four_through_six",
       "tests/test_board_game_the_boot.py::test_the_boot_damage_respects_block_and_can_be_copied",

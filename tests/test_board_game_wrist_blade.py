@@ -2,7 +2,7 @@ import math
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import CardKind, EffectType, PlayCard, Resource, UseShiv, new_game, step
-from spire_rl.game.content.board_game.cards import CARDS, SLICE
+from spire_rl.game.content.board_game.cards import CARDS, SLICE, STREAMLINE
 from spire_rl.game.content.board_game.relics import RELICS, WRIST_BLADE
 
 
@@ -32,3 +32,14 @@ def test_wrist_blade_registered_and_encodes_attack_cost_condition():
     assert token.resource == Resource.CARD_COST
     assert token.card_kind == CardKind.ATTACK
     assert token.amount == math.log1p(1)
+
+
+def test_wrist_blade_boosts_streamline_discounted_to_zero_cost():
+    state = new_game(deck=(), cards=CARDS, relics=(WRIST_BLADE,),
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = [STREAMLINE.key]
+    state.energy = 0
+    state.active_powers = ["active-a", "active-b"]
+    played = step(state, PlayCard(0))
+    assert played.energy == 0
+    assert played.enemy_hp == 16  # Streamline's 3 damage plus Wrist Blade's 1.

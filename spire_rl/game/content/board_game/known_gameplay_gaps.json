@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "relics/BGWristBlade.java": "The printed Wrist Blade boosts zero-cost Attacks and Shivs. The playable rule includes Attacks discounted to zero and excludes X-cost cards even when played for zero, matching pinned BGWristBlade.java's c.cost != -1 check. That source explicitly leaves the board-game X-cost case unresolved, so the correct behavior for a zero-Energy X attack remains unverified.",
     "relics/BGTungstenRod.java": "The printed Tungsten Rod grants 1 Block to every player on die face 5, or 3 Block to the only player in solo combat. The playable definition and pinned Java relic implement the solo 3 Block effect. GameState has one player, so the multiplayer grant to all players is not modeled; the pinned source marks it TODO.",
     "cards/BGBlue/BGMeteorStrike.java": "The printed Meteor Strike costs 1 less per Power currently in play. The playable definition counts active Power cards, while pinned AbstractBGCard.java recalculates its discount from BGTheDieRelic.powersPlayedThisCombat.",
     "cards/BGBlue/BGStreamline.java": "The printed Streamline costs 1 less per Power currently in play. The playable definition counts active Power cards, while pinned AbstractBGCard.java recalculates its discount from BGTheDieRelic.powersPlayedThisCombat.",
