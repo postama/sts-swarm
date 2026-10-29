@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGCurse/BGParasite.java": [
+      "tests/test_board_game_parasite.py::test_parasite_removal_loses_two_hp_for_each_copy",
+      "tests/test_board_game_parasite.py::test_parasite_hp_loss_is_clamped_and_encoded",
+      "tests/test_run_curse_cleanse.py::test_cleanse_removes_every_eligible_copy_and_resolves_parasite_loss"
+    ],
     "cards/BGCurse/BGClumsy.java": [
       "tests/test_board_game_clumsy.py::test_clumsy_cannot_be_played_and_exhausts_at_turn_end",
       "tests/test_board_game_clumsy.py::test_clumsy_encoder_marks_unplayable_and_ethereal",

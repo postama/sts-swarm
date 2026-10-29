@@ -14,6 +14,7 @@ def test_parasite_removal_loses_two_hp_for_each_copy():
     first = remove_deck_card(state, 0)
     second = remove_deck_card(first, 0)
     assert (state.player_hp, first.player_hp, second.player_hp) == (5, 3, 1)
+    assert (state.player_max_hp, first.player_max_hp, second.player_max_hp) == (5, 5, 5)
     assert second.deck == ()
 
 
