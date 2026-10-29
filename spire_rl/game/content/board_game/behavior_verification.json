@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGClaw.java": [
+      "tests/test_board_game_claw.py::test_claw_checks_top_discard_card_at_play_time",
+      "tests/test_board_game_claw.py::test_upgraded_claw_has_larger_bonus_only_with_zero_cost_discard",
+      "tests/test_board_game_claw.py::test_claw_ignores_effective_discount_on_printed_one_cost_discard"
+    ],
     "cards/BGBlue/BGBarrage.java": [
       "tests/test_board_game_barrage.py::test_barrage_hits_once_per_orb_and_upgrade_adds_one_hit",
       "tests/test_board_game_barrage.py::test_barrage_zero_orbs_has_no_base_hits_but_upgrade_has_one",
