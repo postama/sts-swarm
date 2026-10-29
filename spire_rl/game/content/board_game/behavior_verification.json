@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGForceField.java": [
+      "tests/test_board_game_force_field.py::test_force_field_cost_tracks_powers_in_play_and_gains_block",
+      "tests/test_board_game_force_field.py::test_force_field_loses_discount_when_powers_leave_play",
+      "tests/test_board_game_force_field.py::test_force_field_encoder_keeps_block_and_cost_discount_distinct"
+    ],
     "cards/BGBlue/BGFTL.java": [
       "tests/test_board_game_ftl.py::test_ftl_draws_when_first_card_played_and_damages_enemy",
       "tests/test_board_game_ftl.py::test_ftl_does_not_draw_after_another_card_and_upgrade_damages_twice_as_much",
