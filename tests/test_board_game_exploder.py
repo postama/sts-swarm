@@ -28,6 +28,15 @@ def test_exploder_blast_respects_block_and_lethal_blast_loses():
     assert (state.player_hp, state.enemy_hp, state.winner) == (0, 0, "enemy")
 
 
+def test_exploder_self_destructs_when_blast_is_fully_blocked():
+    state = new_game(deck=(), enemy=EXPLODER)
+    state = step(step(state, EndTurn()), EndTurn())
+    state.block = 10
+    finished = step(state, EndTurn())
+    assert (finished.player_hp, finished.enemy_hp, finished.winner) == (
+        27, 0, "player")
+
+
 def test_exploder_encodes_full_sequence_and_self_defeat():
     assert ENEMIES[EXPLODER.key] is EXPLODER
     tokens = mechanic_tokens(EXPLODER)
