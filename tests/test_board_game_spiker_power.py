@@ -130,7 +130,7 @@ def test_each_living_spiker_reflects_an_area_attack():
     assert played.player_hp == 8
 
 
-def test_killed_spiker_does_not_suppress_another_spikers_reflection():
+def test_killed_spiker_and_surviving_spiker_both_reflect_area_attack():
     enemies = tuple(EnemyDefinition(f"test-spiker-{index}", hp, 0,
                                     prebattle_effects=(Effect(
                                         EffectType.APPLY_POWER, 1, Target.ENEMY,
@@ -141,7 +141,7 @@ def test_killed_spiker_does_not_suppress_another_spikers_reflection():
     state.hand = [AREA_ATTACK.key]
     played = step(state, PlayCard(0))
     assert [member.hp for member in played.enemy_members] == [0, 9]
-    assert played.player_hp == 9
+    assert played.player_hp == 8
 
 
 def test_spiker_delayed_reflection_skips_fight_ending_hit():
