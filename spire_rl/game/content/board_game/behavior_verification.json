@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGTungstenRod.java": [
+      "tests/test_board_game_tungsten_rod.py::test_tungsten_rod_gives_three_block_only_on_die_five",
+      "tests/test_board_game_tungsten_rod.py::test_tungsten_rod_encoder_marks_die_five_and_block",
+      "tests/test_board_game_tungsten_rod.py::test_tungsten_rod_ability_can_be_copied_on_die_six",
+      "tests/test_board_game_tungsten_rod.py::test_tungsten_rod_solo_block_absorbs_enemy_attack_before_hp"
+    ],
     "relics/BGStoneCalendar.java": [
       "tests/test_board_game_stone_calendar.py::test_stone_calendar_deals_four_on_die_four_only",
       "tests/test_board_game_stone_calendar.py::test_stone_calendar_ability_can_be_copied",

@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "relics/BGTungstenRod.java": "The printed Tungsten Rod grants 1 Block to every player on die face 5, or 3 Block to the only player in solo combat. The playable definition and pinned Java relic implement the solo 3 Block effect. GameState has one player, so the multiplayer grant to all players is not modeled; the pinned source marks it TODO.",
     "cards/BGBlue/BGMeteorStrike.java": "The printed Meteor Strike costs 1 less per Power currently in play. The playable definition counts active Power cards, while pinned AbstractBGCard.java recalculates its discount from BGTheDieRelic.powersPlayedThisCombat.",
     "cards/BGBlue/BGStreamline.java": "The printed Streamline costs 1 less per Power currently in play. The playable definition counts active Power cards, while pinned AbstractBGCard.java recalculates its discount from BGTheDieRelic.powersPlayedThisCombat.",
     "cards/BGBlue/BGForceField.java": "The printed Force Field costs 1 less per Power currently in play. The playable definition uses active Power cards, so its cost rises when one leaves play. Pinned AbstractBGCard.java instead reads BGTheDieRelic.powersPlayedThisCombat when recalculating Force Field's cost.",
