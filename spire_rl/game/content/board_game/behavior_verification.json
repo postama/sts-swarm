@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGFTL.java": [
+      "tests/test_board_game_ftl.py::test_ftl_draws_when_first_card_played_and_damages_enemy",
+      "tests/test_board_game_ftl.py::test_ftl_does_not_draw_after_another_card_and_upgrade_damages_twice_as_much",
+      "tests/test_board_game_ftl.py::test_ftl_first_play_draws_even_when_attack_is_fully_blocked"
+    ],
     "cards/BGBlue/BGElectrodynamics.java": [
       "tests/test_board_game_electrodynamics.py::test_electrodynamics_channels_lightning_and_changes_its_target",
       "tests/test_board_game_electrodynamics.py::test_electrodynamics_lightning_chooses_each_row_independently",
