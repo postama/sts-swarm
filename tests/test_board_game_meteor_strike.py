@@ -15,7 +15,7 @@ def test_meteor_strike_discount_and_damage(upgraded, damage):
     state.hand = [card.key]
     state.energy = 2
     assert PlayCard(0) not in legal_actions(state)
-    state.powers_played_this_combat = 3
+    state.active_powers = ["active-a", "active-b", "active-c"]
     assert PlayCard(0) in legal_actions(state)
     played = step(state, PlayCard(0))
     assert (played.energy, played.enemy_hp) == (0, state.enemy_hp - damage)
@@ -26,10 +26,18 @@ def test_meteor_strike_discount_can_reach_zero():
     state = new_game(deck=(), cards=CARDS, enemy_attack=0, enemy_hp=40)
     state.hand = [METEOR_STRIKE.key]
     state.energy = 0
-    state.powers_played_this_combat = 5
+    state.active_powers = [f"active-{index}" for index in range(5)]
     assert PlayCard(0) in legal_actions(state)
     played = step(state, PlayCard(0))
     assert (played.energy, played.enemy_hp) == (0, state.enemy_hp - 10)
+
+
+def test_meteor_strike_does_not_count_powers_no_longer_in_play():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0, enemy_hp=40)
+    state.hand = [METEOR_STRIKE.key]
+    state.energy = 2
+    state.powers_played_this_combat = 3
+    assert PlayCard(0) not in legal_actions(state)
 
 
 def test_meteor_strike_encoder_keeps_strike_damage_and_discount():
@@ -37,5 +45,5 @@ def test_meteor_strike_encoder_keeps_strike_damage_and_discount():
     assert any(token.effect_type == EffectType.DEAL_DAMAGE and
                token.amount == math.log1p(10) for token in tokens)
     assert any(token.kind == 55 and
-               token.resource == Resource.POWERS_PLAYED_THIS_COMBAT for token in tokens)
+               token.resource == Resource.PLAYER_POWERS_IN_PLAY for token in tokens)
     assert any(token.kind == 15 for token in tokens)

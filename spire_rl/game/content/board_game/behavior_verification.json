@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGMeteorStrike.java": [
+      "tests/test_board_game_meteor_strike.py::test_meteor_strike_discount_and_damage",
+      "tests/test_board_game_meteor_strike.py::test_meteor_strike_discount_can_reach_zero",
+      "tests/test_board_game_meteor_strike.py::test_meteor_strike_does_not_count_powers_no_longer_in_play",
+      "tests/test_board_game_meteor_strike.py::test_meteor_strike_encoder_keeps_strike_damage_and_discount"
+    ],
     "cards/BGBlue/BGStreamline.java": [
       "tests/test_board_game_streamline.py::test_streamline_discounts_attack_for_powers_in_play",
       "tests/test_board_game_streamline.py::test_streamline_does_not_discount_for_expired_power",
