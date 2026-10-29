@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGAccuracyPower.java": [
+      "tests/test_board_game_accuracy_power.py::test_accuracy_stacks_and_boosts_shivs",
+      "tests/test_board_game_accuracy_power.py::test_accuracy_bonus_to_shiv_damage_is_absorbed_by_block_first",
+      "tests/test_board_game_accuracy_power.py::test_accuracy_power_registered_and_encodes_shiv_bonus"
+    ],
     "powers/BGAfterImagePower.java": [
       "tests/test_board_game_after_image_power.py::test_after_image_gains_block_once_for_two_card_discard",
       "tests/test_board_game_after_image_power.py::test_after_image_ignores_automatic_end_turn_discard",
