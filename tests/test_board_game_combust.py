@@ -1,8 +1,10 @@
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardKind, ChooseEnemyTarget, EffectType, EndTurn,
-                           EnemyDefinition, PlayCard, Trigger, UsePower,
+                           EnemyDefinition, PlayCard, Target, Trigger, UsePower,
                            legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, COMBUST
 from spire_rl.game.content.board_game.powers import COMBUST as COMBUST_POWER
@@ -27,6 +29,15 @@ def test_combust_grants_scaled_active_power(card, damage):
     assert used.player_hp == state.player_hp
     assert UsePower(COMBUST_POWER.key) not in legal_actions(used)
     assert step(used, EndTurn()).enemy_hp == used.enemy_hp
+
+
+def test_combust_card_variants_encode_power_stack_amount():
+    for card, stacks in ((COMBUST, 1), (COMBUST.upgrade, 2)):
+        assert card.cost == 1 and card.power
+        token = next(token for token in mechanic_tokens(card)
+                     if token.effect_type == EffectType.APPLY_POWER)
+        assert token.target == Target.SELF
+        assert token.amount == math.log1p(stacks)
 
 
 def test_combust_stacks_and_auto_activates_at_end_turn():

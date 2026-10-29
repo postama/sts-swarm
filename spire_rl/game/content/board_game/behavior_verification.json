@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGCombust.java": [
+      "tests/test_board_game_combust.py::test_combust_grants_scaled_active_power",
+      "tests/test_board_game_combust.py::test_combust_card_variants_encode_power_stack_amount",
+      "tests/test_board_game_combust.py::test_combust_stacks_and_auto_activates_at_end_turn"
+    ],
     "cards/BGRed/BGPerfectedStrike.java": [
       "tests/test_board_game_perfected_strike.py::test_perfected_strike_counts_other_strikes_in_hand",
       "tests/test_board_game_perfected_strike.py::test_upgraded_perfected_strike_gains_two_per_strike",
