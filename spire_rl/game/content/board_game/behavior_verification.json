@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGExplosivePower.java": [
+      "tests/test_board_game_exploder.py::test_exploder_attacks_pauses_then_explodes_and_dies",
+      "tests/test_board_game_exploder.py::test_explosive_power_counts_down_without_own_blast_effect"
+    ],
     "monsters/bgbeyond/BGExploder.java": [
       "tests/test_board_game_exploder.py::test_exploder_attacks_pauses_then_explodes_and_dies",
       "tests/test_board_game_exploder.py::test_exploder_blast_respects_block_and_lethal_blast_loses",

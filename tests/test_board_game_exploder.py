@@ -1,5 +1,5 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, Target, new_game, step
+from spire_rl.game import EffectType, EndTurn, Resource, Target, Trigger, new_game, step
 from spire_rl.game.content.board_game.enemies import ENEMIES, EXPLODER
 from spire_rl.game.content.board_game.powers import EXPLOSIVE
 
@@ -49,3 +49,16 @@ def test_exploder_encodes_full_sequence_and_self_defeat():
     assert EXPLODER.scripted_moves[2].effects[0].target == Target.ALL_PLAYERS
     assert any(token.effect_type == EffectType.DEAL_DAMAGE
                and token.target == Target.ALL_PLAYERS for token in tokens)
+
+
+def test_explosive_power_counts_down_without_own_blast_effect():
+    assert EXPLOSIVE.max_stacks == 3
+    assert EXPLOSIVE.decrement_stacks_on_enemy_turn_end
+    assert not EXPLOSIVE.stack_effects
+    assert not EXPLOSIVE.triggered_effects
+    assert not EXPLOSIVE.active_effects
+    tokens = mechanic_tokens(EXPLOSIVE)
+    assert any(token.kind == 144
+               and token.trigger == Trigger.ENEMY_TURN_END
+               and token.resource == Resource.TURN_NUMBER
+               for token in tokens)
