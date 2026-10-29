@@ -3,7 +3,7 @@ from spire_rl.game import (Effect, EffectType, EnemyDefinition, PlayCard,
                            Resource, Target, new_game, step)
 from spire_rl.game.content.board_game.cards import BLIZZARD, CARDS
 from spire_rl.game.content.board_game.orbs import FROST, LIGHTNING
-from spire_rl.game.content.board_game.powers import SPIKER
+from spire_rl.game.content.board_game.powers import CURL_UP, SPIKER
 
 
 def test_blizzard_hits_for_each_frost_not_other_orbs():
@@ -35,6 +35,18 @@ def test_blizzard_zero_frost_reaches_spiker_without_dealing_damage():
     result = step(state, PlayCard(0))
     assert (result.enemy_hp, result.player_hp) == (10, 19)
     assert any(token.kind == 184 for token in mechanic_tokens(BLIZZARD))
+
+
+def test_blizzard_separate_frost_hits_let_curl_up_block_second_hit():
+    enemy = EnemyDefinition("blizzard_curl_up_enemy", 3, 0,
+                            prebattle_effects=(Effect(EffectType.APPLY_POWER, 1,
+                                                      Target.ENEMY, power=CURL_UP),))
+    state = new_game(deck=(), cards={BLIZZARD.key: BLIZZARD}, enemy=enemy,
+                     orb_slots=2)
+    state.hand = [BLIZZARD.key]
+    state.orbs = [FROST, FROST]
+    result = step(state, PlayCard(0))
+    assert (result.enemy_hp, result.enemy_block, result.enemy_curl_up) == (1, 0, 0)
 
 
 def test_blizzard_encoder_preserves_area_target_and_frost_filter():

@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGBlizzard.java": [
+      "tests/test_board_game_blizzard.py::test_blizzard_hits_for_each_frost_not_other_orbs",
+      "tests/test_board_game_blizzard.py::test_blizzard_without_frost_deals_no_damage",
+      "tests/test_board_game_blizzard.py::test_blizzard_zero_frost_reaches_spiker_without_dealing_damage",
+      "tests/test_board_game_blizzard.py::test_blizzard_separate_frost_hits_let_curl_up_block_second_hit",
+      "tests/test_board_game_blizzard.py::test_blizzard_encoder_preserves_area_target_and_frost_filter"
+    ],
     "cards/BGBlue/BGBallLightning.java": [
       "tests/test_board_game_ball_lightning.py::test_ball_lightning_deals_attack_damage_then_channels_lightning",
       "tests/test_board_game_ball_lightning.py::test_ball_lightning_encodes_ordered_damage_and_channel",
