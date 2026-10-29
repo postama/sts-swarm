@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgexordium/BGBlueSlaver.java": [
+      "tests/test_board_game_blue_slaver.py::test_blue_slaver_encounter_patterns",
+      "tests/test_board_game_blue_slaver.py::test_blue_slaver_rake_and_stab_effect_order",
+      "tests/test_board_game_blue_slaver.py::test_blue_slaver_stab_variants_add_dazed_after_damage",
+      "tests/test_board_game_blue_slaver.py::test_blue_slaver_rake_applies_weak_even_when_block_absorbs_hit"
+    ],
     "relics/BGWristBlade.java": [
       "tests/test_board_game_wrist_blade.py::test_wrist_blade_boosts_zero_cost_slice_and_shiv_separately",
       "tests/test_board_game_wrist_blade.py::test_wrist_blade_stacks_when_equipped_twice",
