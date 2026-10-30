@@ -59,3 +59,26 @@ def test_bronze_orb_model_inputs_distinguish_parent_block_and_damage():
                and token.amount == math.log1p(2) for token in tokens)
     assert any(token.effect_type == EffectType.ADD_TO_DRAW_TOP
                and token.target == Target.PLAYER for token in tokens)
+
+
+@pytest.mark.parametrize("orb,protect_roll", tuple(zip(
+    BRONZE_ORB_VARIANTS, (5, 3, 3, 1))))
+def test_bronze_orb_protect_face_blocks_summoner_in_every_pattern(
+        orb, protect_roll):
+    state = new_game(deck=(), enemy=EnemyDefinition("orb-parent", 30, 0))
+    _resolve(state, Effect(EffectType.SUMMON_ENEMY, 1, Target.SELF, enemy=orb))
+    state.switch_enemy(1)
+    _set_enemy_move_for_roll(state, protect_roll)
+    state.switch_enemy(0)
+    protected = step(state, EndTurn())
+    assert protected.enemy_members[0].block == 3
+    assert protected.enemy_members[1].block == 0
+
+
+def test_bronze_orb_blocked_dazed_beam_still_adds_status():
+    state = new_game(deck=(), enemy=BRONZE_ORB_VARIANTS[0], player_hp=20)
+    _set_enemy_move_for_roll(state, 3)
+    state.block = 2
+    after = step(state, EndTurn())
+    assert (after.player_hp, after.block) == (20, 0)
+    assert "BGDazed" in (after.hand + after.draw_pile + after.discard_pile)

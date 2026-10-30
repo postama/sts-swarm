@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGBronzeOrb.java": [
+      "tests/test_board_game_bronze_orb.py::test_bronze_orb_source_patterns_are_registered",
+      "tests/test_board_game_bronze_orb.py::test_bronze_orb_attacks_dazes_and_blocks_its_parent",
+      "tests/test_board_game_bronze_orb.py::test_bronze_orb_model_inputs_distinguish_parent_block_and_damage",
+      "tests/test_board_game_bronze_orb.py::test_bronze_orb_protect_face_blocks_summoner_in_every_pattern",
+      "tests/test_board_game_bronze_orb.py::test_bronze_orb_blocked_dazed_beam_still_adds_status"
+    ],
     "monsters/bgcity/BGTorchHead.java": [
       "tests/test_board_game_torch_head.py::test_torch_head_has_nine_hp_and_attacks_for_one_each_turn",
       "tests/test_board_game_torch_head.py::test_torch_head_has_semantic_embedding",
