@@ -1,24 +1,62 @@
+"""Pinned source: powers/BGConfusionPower.java."""
+
+import math
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType, EnemyDefinition,
-                           PlayCard, Resource, Target, legal_actions, new_game,
-                           step)
+                           PlayCard, Resource, Target, Trigger, legal_actions,
+                           new_game, step)
 from spire_rl.game.content.board_game.cards import REINFORCED_BODY
 from spire_rl.game.content.board_game.powers import POWERS
 from spire_rl.game.content.board_game.powers.confusion import POWER
+from spire_rl.game.definitions import EnemyMove
 
 
-def test_confusion_power_changes_next_card_cost_then_clears():
-    card = CardDefinition("cost_zero_fixture", 0, (
-        Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),
-    ))
-    enemy = EnemyDefinition("confusion_source", 10, 0, prebattle_effects=(
-        Effect(EffectType.APPLY_POWER, 3, Target.PLAYER, power=POWER),
-    ))
-    state = new_game(deck=(), cards={card.key: card}, enemy=enemy)
-    state.hand = [card.key]
-    state = step(state, PlayCard(0))
-    assert (state.energy, state.block) == (0, 1)
-    assert POWER.key not in state.power_stacks
+FREE = CardDefinition("confusion-power-free", 0, ())
+PAID = CardDefinition("confusion-power-paid", 1, ())
+
+
+def test_confusion_inactive_sentinel_does_not_change_card_cost():
+    enemy = EnemyDefinition("confusion-power-prebattle", 10, 0,
+                            prebattle_effects=(Effect(
+                                EffectType.APPLY_POWER, -1, Target.PLAYER,
+                                power=POWER),))
+    state = new_game(deck=(), cards={PAID.key: PAID}, enemy=enemy)
+    assert state.power_stacks[POWER.key] == -1
+    state.hand = [PAID.key]
+    played = step(state, PlayCard(0))
+    assert (played.energy, played.power_stacks[POWER.key]) == (2, -1)
+
+
+def test_confusion_replaces_energy_cost_then_resets_without_expiring():
+    enemy = EnemyDefinition("confusion-power-reapply", 10, 0, moves=(EnemyMove(
+        "confuse", (1, 2, 3, 4, 5, 6), (),
+        intent_effects=(Effect(EffectType.APPLY_POWER, 2, Target.PLAYER,
+                               power=POWER),),
+    ),), prebattle_effects=(Effect(EffectType.APPLY_POWER, -1,
+                                  Target.PLAYER, power=POWER),))
+    state = new_game(deck=(), cards={FREE.key: FREE, PAID.key: PAID},
+                     enemy=enemy)
+    assert state.power_stacks[POWER.key] == 2
+    state.hand = [FREE.key, PAID.key]
+    state.energy = 1
+    assert not any(isinstance(action, PlayCard) for action in legal_actions(state))
+    state.energy = 3
+    after_free = step(state, PlayCard(0))
+    assert (after_free.energy, after_free.power_stacks[POWER.key]) == (1, -1)
+    after_paid = step(after_free, PlayCard(0))
+    assert (after_paid.energy, after_paid.power_stacks[POWER.key]) == (0, -1)
+
+
+def test_confusion_encodes_signed_inactive_reset_and_energy_requirement():
+    assert POWERS[POWER.key] is POWER
+    tokens = mechanic_tokens(POWER)
+    assert any(token.kind == 113 and token.resource == Resource.ENERGY
+               and token.amount == math.log1p(1) for token in tokens)
+    assert any(token.kind == 309 and token.trigger == Trigger.CARD_PLAYED
+               and token.amount == -math.log1p(1) for token in tokens)
+    assert any(token.kind == 302 and token.amount == -math.log1p(1)
+               for token in tokens)
 
 
 def test_confusion_sets_both_payment_and_x_value_for_next_x_card():
@@ -30,7 +68,7 @@ def test_confusion_sets_both_payment_and_x_value_for_next_x_card():
     assert PlayCard(0, x_energy=2) in legal_actions(state)
     played = step(state, PlayCard(0, x_energy=2))
     assert (played.energy, played.block) == (1, 3)
-    assert POWER.key not in played.power_stacks
+    assert played.power_stacks[POWER.key] == -1
 
 
 def test_confusion_replaces_higher_printed_cost_for_one_card():
@@ -46,12 +84,4 @@ def test_confusion_replaces_higher_printed_cost_for_one_card():
     assert PlayCard(0) in legal_actions(state)
     played = step(state, PlayCard(0))
     assert (played.energy, played.block) == (0, 1)
-    assert POWER.key not in played.power_stacks
-
-
-def test_confusion_power_is_registered_with_energy_override_tokens():
-    assert POWERS[POWER.key] is POWER
-    tokens = mechanic_tokens(POWER)
-    assert any(token.kind == 113 and token.resource == Resource.ENERGY
-               for token in tokens)
-    assert any(token.kind == 114 for token in tokens)
+    assert played.power_stacks[POWER.key] == -1

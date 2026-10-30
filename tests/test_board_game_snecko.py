@@ -33,7 +33,7 @@ def test_snecko_die_sets_next_card_cost_before_attacking(roll, confused_cost, da
     assert state.enemy_attack == damage
     state = step(state, PlayCard(0))
     assert state.energy == 3 - confused_cost
-    assert CONFUSION.key not in state.power_stacks
+    assert state.power_stacks[CONFUSION.key] == -1
     state = step(state, EndTurn())
     assert state.player_hp == 30 - damage
     if not state.die_roll_locked:

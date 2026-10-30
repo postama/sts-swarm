@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGConfusionPower.java": [
+      "tests/test_board_game_confusion_power.py::test_confusion_inactive_sentinel_does_not_change_card_cost",
+      "tests/test_board_game_confusion_power.py::test_confusion_replaces_energy_cost_then_resets_without_expiring",
+      "tests/test_board_game_confusion_power.py::test_confusion_encodes_signed_inactive_reset_and_energy_requirement",
+      "tests/test_board_game_confusion_power.py::test_confusion_sets_both_payment_and_x_value_for_next_x_card",
+      "tests/test_board_game_confusion_power.py::test_confusion_replaces_higher_printed_cost_for_one_card"
+    ],
     "monsters/bgcity/BGMugger.java": [
       "tests/test_board_game_mugger.py::test_mugger_attacks_three_times_then_escapes_with_gold",
       "tests/test_board_game_mugger.py::test_mugger_encodes_attacks_block_and_escape",
