@@ -20,6 +20,15 @@ def test_snake_plant_chomps_twice_or_applies_weak():
     assert (weakened.player_hp, weakened.player_weak) == (30, 2)
 
 
+def test_snake_plant_strength_scales_each_hit_after_first_consumes_block():
+    state = new_game(deck=(), enemy=SNAKE_PLANT)
+    state.enemy_move_index = 0
+    state.enemy_strength = 1
+    state.block = 4
+    after = step(state, EndTurn())
+    assert (after.player_hp, after.block) == (27, 0)
+
+
 def test_snake_plant_die_faces_and_hit_order_are_encoded():
     assert ENEMIES[SNAKE_PLANT.key] is SNAKE_PLANT
     assert [move.rolls for move in SNAKE_PLANT.moves] == [

@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGSnakePlant.java": [
+      "tests/test_board_game_snake_plant.py::test_snake_plant_chomps_twice_or_applies_weak",
+      "tests/test_board_game_snake_plant.py::test_snake_plant_strength_scales_each_hit_after_first_consumes_block",
+      "tests/test_board_game_snake_plant.py::test_snake_plant_die_faces_and_hit_order_are_encoded",
+      "tests/test_board_game_snake_plant.py::test_ascension_seven_snake_plant_changes_only_second_hit_to_area_damage"
+    ],
     "monsters/bgcity/BGChosen.java": [
       "tests/test_board_game_chosen.py::test_chosen_opens_with_dazed_then_alternates_debuff_and_strength",
       "tests/test_board_game_chosen.py::test_chosen_encoder_preserves_damage_dazed_strength_and_loop",
