@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGPocketwatch.java": [
+      "tests/test_board_game_pocketwatch.py::test_pocketwatch_draws_three_on_locked_three",
+      "tests/test_board_game_pocketwatch.py::test_pocketwatch_and_captains_wheel_share_one_roll",
+      "tests/test_board_game_pocketwatch.py::test_pocketwatch_encoder_marks_die_three_and_draw",
+      "tests/test_board_game_pocketwatch.py::test_pocketwatch_ability_can_be_copied_on_die_six"
+    ],
     "relics/BGNinjaScroll.java": [
       "tests/test_board_game_ninja_scroll.py::test_ninja_scroll_throws_two_free_shivs_once_per_combat",
       "tests/test_board_game_ninja_scroll.py::test_ninja_scroll_chooses_each_shiv_target_separately",
