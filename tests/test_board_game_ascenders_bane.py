@@ -1,7 +1,7 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (ChooseEnemyTarget, EndTurn, PlayCard, Resource,
+from spire_rl.game import (CardKind, ChooseEnemyTarget, EndTurn, PlayCard, Resource,
                            legal_actions, new_game, new_run, remove_deck_card,
                            step)
 from spire_rl.game.content.board_game.cards import ASCENDERS_BANE, BERSERK, CARDS
@@ -9,6 +9,10 @@ from spire_rl.game.content.board_game.cards import ASCENDERS_BANE, BERSERK, CARD
 
 def test_ascenders_bane_ends_in_exhaust_and_triggers_berserk():
     assert CARDS[ASCENDERS_BANE.key] is ASCENDERS_BANE
+    tokens = mechanic_tokens(ASCENDERS_BANE)
+    assert any(token.card_kind == CardKind.CURSE for token in tokens)
+    assert any(token.kind == 9 for token in tokens)  # Ethereal.
+    assert any(token.kind == 10 for token in tokens)  # Unplayable.
     cards = {card.key: card for card in (ASCENDERS_BANE, BERSERK)}
     state = new_game(deck=tuple(cards), cards=cards, hand_size=2,
                      enemy_attack=0, enemy_hp=10)
