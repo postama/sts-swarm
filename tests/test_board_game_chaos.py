@@ -37,3 +37,19 @@ def test_chaos_encoding_exposes_orb_die_ranges():
         (math.log1p(low), math.log1p(high))
         for low, high in ((1, 2), (3, 4), (5, 6))
     ]
+
+
+def test_chaos_respects_dark_cap_without_blocking_other_orb_types():
+    state = new_game(deck=(CHAOS.key,), cards=CARDS, hand_size=1,
+                     orb_slots=4, enemy_attack=0)
+    state.orbs = [DARK, DARK, DARK]
+    state.enemy_roll = 5
+    state.die_roll_locked = True
+    dark_result = step(state, PlayCard(0))
+    assert dark_result.orbs == [DARK, DARK, DARK]
+    assert dark_result.energy == state.energy - 1
+
+    lightning_state = state.clone()
+    lightning_state.enemy_roll = 1
+    lightning_result = step(lightning_state, PlayCard(0))
+    assert lightning_result.orbs == [DARK, DARK, DARK, LIGHTNING]

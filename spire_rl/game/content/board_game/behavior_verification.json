@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGChaos.java": [
+      "tests/test_board_game_chaos.py::test_chaos_channels_orb_matching_locked_die",
+      "tests/test_board_game_chaos.py::test_upgraded_chaos_costs_zero_with_same_die_choices",
+      "tests/test_board_game_chaos.py::test_chaos_encoding_exposes_orb_die_ranges",
+      "tests/test_board_game_chaos.py::test_chaos_respects_dark_cap_without_blocking_other_orb_types"
+    ],
     "cards/BGBlue/BGCapacitor.java": [
       "tests/test_board_game_capacitor.py::test_capacitor_adds_persistent_slots_and_is_a_power",
       "tests/test_board_game_capacitor.py::test_capacitor_encodes_power_and_slot_increase",
