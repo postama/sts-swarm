@@ -44,3 +44,18 @@ def test_seek_takes_available_cards_when_pile_is_short(card, count):
     assert effects[0].resource == Resource.DRAW_PILE_CARDS
     assert any(token.kind == 49 and token.resource == Resource.HAND_CARDS
                for token in tokens)
+
+
+def test_upgraded_seek_takes_two_independent_nonadjacent_choices():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [SEEK.upgrade.key]
+    state.draw_pile = ["BGStrike_B", "BGDefend_B", "BGZap", "BGClaw"]
+
+    pending = step(state, PlayCard(0))
+    action = ChooseDrawPileCards((0, 2))
+    assert action in legal_actions(pending)
+    result = step(pending, action)
+
+    assert result.hand == ["BGStrike_B", "BGZap"]
+    assert sorted(result.draw_pile) == ["BGClaw", "BGDefend_B"]
+    assert result.exhaust_pile == [SEEK.upgrade.key]

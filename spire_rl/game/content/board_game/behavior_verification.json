@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGSeek.java": [
+      "tests/test_board_game_seek.py::test_seek_selects_from_draw_pile_then_shuffles",
+      "tests/test_board_game_seek.py::test_seek_takes_available_cards_when_pile_is_short",
+      "tests/test_board_game_seek.py::test_upgraded_seek_takes_two_independent_nonadjacent_choices"
+    ],
     "cards/BGBlue/BGReinforcedBody.java": [
       "tests/test_board_game_reinforced_body.py::test_reinforced_body_requires_one_energy_and_gains_x_plus_one_block",
       "tests/test_board_game_reinforced_body.py::test_upgraded_reinforced_body_gains_block_twice_with_dexterity",
