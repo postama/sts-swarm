@@ -1,7 +1,7 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, new_game, step
+from spire_rl.game import EnemyDefinition, EffectType, PlayCard, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS, GO_FOR_THE_EYES
 
 
@@ -35,3 +35,18 @@ def test_go_for_the_eyes_encoder_records_high_roll_condition():
             EffectType.DEAL_DAMAGE, EffectType.APPLY_WEAK]
         assert bool(effects[1].enemy_roll_condition) is conditional
         assert (effects[1].min_enemy_roll > 0) is conditional
+
+
+def test_go_for_the_eyes_weakens_target_even_when_block_absorbs_attack():
+    enemies = (EnemyDefinition("eyes-first", 5, 0),
+               EnemyDefinition("eyes-second", 5, 0))
+    state = new_game(deck=(), cards=CARDS, enemies=enemies, enemy_attack=0)
+    state.hand = [GO_FOR_THE_EYES.key]
+    state.enemy_members[1].roll = 4
+    state.die_roll_locked = True
+    state.enemy_members[1].block = 1
+
+    result = step(state, PlayCard(0, enemy_index=1))
+
+    assert [(enemy.hp, enemy.block, enemy.weak) for enemy in result.enemy_members] == [
+        (5, 0, 0), (5, 0, 1)]
