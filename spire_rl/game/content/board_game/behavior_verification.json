@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGDoubleEnergy.java": [
+      "tests/test_board_game_double_energy.py::test_double_energy_doubles_energy_after_its_cost_and_exhausts",
+      "tests/test_board_game_double_energy.py::test_upgraded_double_energy_costs_zero",
+      "tests/test_board_game_double_energy.py::test_double_energy_uses_energy_remaining_after_cost_and_zero_stays_zero",
+      "tests/test_board_game_double_energy.py::test_double_energy_encoder_exposes_energy_multiplier_and_exhaust"
+    ],
     "cards/BGBlue/BGDoomAndGloom.java": [
       "tests/test_board_game_doom_and_gloom.py::test_doom_and_gloom_deals_area_attack_damage_before_dark_channel",
       "tests/test_board_game_doom_and_gloom.py::test_doom_and_gloom_encodes_area_damage_then_dark_channel",
