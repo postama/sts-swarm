@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGCapacitor.java": [
+      "tests/test_board_game_capacitor.py::test_capacitor_adds_persistent_slots_and_is_a_power",
+      "tests/test_board_game_capacitor.py::test_capacitor_encodes_power_and_slot_increase",
+      "tests/test_board_game_capacitor.py::test_capacitor_expands_full_orb_row_without_evoking_existing_orbs"
+    ],
     "powers/BGAmplifyPower.java": [
       "tests/test_board_game_amplify_power.py::test_amplify_power_stacks_and_only_changes_dark_evoke",
       "tests/test_board_game_amplify_power.py::test_amplify_power_encodes_dark_target",
