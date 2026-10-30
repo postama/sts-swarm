@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGTorchHead.java": [
+      "tests/test_board_game_torch_head.py::test_torch_head_has_nine_hp_and_attacks_for_one_each_turn",
+      "tests/test_board_game_torch_head.py::test_torch_head_has_semantic_embedding",
+      "tests/test_board_game_torch_head.py::test_torch_head_repeats_attack_after_block_absorbs_first_hit"
+    ],
     "monsters/bgcity/BGShelledParasite.java": [
       "tests/test_board_game_shelled_parasite.py::test_parasite_source_hp_and_move_sequence",
       "tests/test_board_game_shelled_parasite.py::test_parasite_attack_block_and_vulnerable_cycle",
