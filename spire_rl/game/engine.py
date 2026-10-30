@@ -3432,7 +3432,8 @@ def _resolve_played_card(state: GameState, card: CardDefinition,
             break
         if replay_index < repeat_count - 1 and not state.pending_enemy_target_effects:
             _flush_deferred_effects(state)
-    if state.pending_scry_cards or state.pending_draw_count:
+    if (state.pending_scry_cards or state.pending_draw_count
+            or state.pending_enemy_target_effects):
         return
     if skill_replay and not state.terminal:
         state.pending_skill_replay = card.key
@@ -3747,7 +3748,8 @@ def step(state: GameState, action: Action) -> GameState:
         _consume_free_powers(result, _free_power_keys(result, card))
         remaining, card_play_id = _play_card_effects(
             result, card, action, was_retained_last_turn=was_retained_last_turn)
-        if result.pending_scry_cards or result.pending_draw_count:
+        if (result.pending_scry_cards or result.pending_draw_count
+                or result.pending_enemy_target_effects):
             result.pending_card_effect_continuation = CardEffectContinuation(
                 key, action, remaining, 0, was_retained_last_turn, None,
                 exhaust_due_to_power, False, card_play_id)
