@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGGamblingChip.java": [
+      "tests/test_board_game_gambling_chip.py::test_gambling_chip_reroll_changes_which_die_relic_fires",
+      "tests/test_board_game_gambling_chip.py::test_gambling_chip_encoder_marks_one_reroll_of_die",
+      "tests/test_event_dead_adventurer.py::test_chip_reroll_used_in_event_stays_spent_for_its_elite_combat"
+    ],
     "relics/BGCallingBell.java": [
       "tests/test_board_game_calling_bell.py::test_calling_bell_claims_three_relics_then_gains_one_curse",
       "tests/test_board_game_calling_bell.py::test_calling_bell_skipped_rewards_still_give_curse_and_omamori_prevents_it",
