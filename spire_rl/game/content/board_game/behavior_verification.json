@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGHeatsinks.java": [
+      "tests/test_board_game_heatsinks.py::test_heatsinks_does_not_draw_itself_and_stacks_on_later_powers",
+      "tests/test_board_game_heatsinks.py::test_heatsinks_draw_occurs_after_played_power_effects",
+      "tests/test_board_game_heatsinks.py::test_heatsinks_encoder_keeps_draw_amount_and_power_trigger"
+    ],
     "cards/BGBlue/BGGoForTheEyes.java": [
       "tests/test_board_game_go_for_the_eyes.py::test_go_for_the_eyes_weakens_only_on_high_roll",
       "tests/test_board_game_go_for_the_eyes.py::test_upgraded_go_for_the_eyes_always_weakens",
