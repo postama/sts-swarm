@@ -1,6 +1,9 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGCurse/BGInjury.java": [
+      "tests/test_board_game_injury.py::test_injury_is_blank_unplayable_curse"
+    ],
     "powers/BGPainfulStabsPower.java": [
       "tests/test_board_game_painful_stabs.py::test_painful_stabs_adds_dazed_only_for_unblocked_enemy_hit",
       "tests/test_board_game_painful_stabs.py::test_painful_stabs_reacts_to_each_hit_that_reaches_hp",
