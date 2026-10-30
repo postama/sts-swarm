@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGRecursion.java": [
+      "tests/test_board_game_recursion.py::test_recursion_and_upgrade_evoke_then_rechannel_selected_orb",
+      "tests/test_board_game_recursion.py::test_recursion_encoder_distinguishes_rechannel_from_plain_evoke",
+      "tests/test_board_game_recursion.py::test_recursion_evokes_dark_then_rechannels_after_removal"
+    ],
     "cards/BGBlue/BGRainbow.java": [
       "tests/test_board_game_rainbow.py::test_rainbow_channels_three_orbs_in_order_and_exhausts",
       "tests/test_board_game_rainbow.py::test_upgraded_rainbow_keeps_card_for_reuse",
