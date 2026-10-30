@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGSteamBarrier.java": [
+      "tests/test_board_game_steam_barrier.py::test_steam_barrier_bonus_uses_top_discard_card_cost",
+      "tests/test_board_game_steam_barrier.py::test_upgraded_steam_barrier_base_block_is_two",
+      "tests/test_board_game_steam_barrier.py::test_steam_barrier_ignores_top_discard_discounted_to_zero"
+    ],
     "cards/BGBlue/BGScrape.java": [
       "tests/test_board_game_scrape.py::test_scrape_returns_only_zero_cost_top_discard_after_damage",
       "tests/test_board_game_scrape.py::test_scrape_does_not_return_deeper_zero_cost_card",
