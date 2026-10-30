@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGStorm.java": [
+      "tests/test_board_game_storm.py::test_storm_card_applies_stacks_and_channels_next_turn",
+      "tests/test_board_game_storm.py::test_storm_encoder_links_power_and_post_draw_timing",
+      "tests/test_board_game_storm.py::test_storm_draws_before_full_row_evoke_target_choice"
+    ],
     "cards/BGBlue/BGSteamBarrier.java": [
       "tests/test_board_game_steam_barrier.py::test_steam_barrier_bonus_uses_top_discard_card_cost",
       "tests/test_board_game_steam_barrier.py::test_upgraded_steam_barrier_base_block_is_two",

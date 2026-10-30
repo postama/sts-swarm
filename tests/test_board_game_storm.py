@@ -1,5 +1,7 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, PlayCard, Trigger, new_game, step
+from spire_rl.game import (ChooseEnemyTarget, EffectType, EndTurn,
+                           EnemyDefinition, PlayCard, Trigger, legal_actions,
+                           new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, STORM
 from spire_rl.game.content.board_game.orbs import LIGHTNING
 from spire_rl.game.content.board_game.powers import STORM as STORM_POWER
@@ -25,3 +27,25 @@ def test_storm_encoder_links_power_and_post_draw_timing():
         assert any(t.effect_type == EffectType.APPLY_POWER for t in tokens)
         assert any(t.trigger == Trigger.TURN_START_AFTER_DRAW for t in tokens)
         assert any(t.effect_type == EffectType.CHANNEL_ORB for t in tokens)
+
+
+def test_storm_draws_before_full_row_evoke_target_choice():
+    enemies = (EnemyDefinition("storm-first", 5, 0),
+               EnemyDefinition("storm-second", 5, 0))
+    state = new_game(deck=(), cards=CARDS, enemies=enemies,
+                     orb_slots=1, enemy_attack=0)
+    state.hand = [STORM.key]
+    state.draw_pile = ["BGStrike_B"]
+    state.orbs = [LIGHTNING]
+
+    powered = step(state, PlayCard(0))
+    end_turn_passive = step(powered, EndTurn())
+    assert legal_actions(end_turn_passive) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+
+    pending = step(end_turn_passive, ChooseEnemyTarget(0))
+    assert pending.hand == ["BGStrike_B"]
+    assert legal_actions(pending) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+
+    resolved = step(pending, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in resolved.enemy_members] == [4, 3]
+    assert resolved.orbs == [LIGHTNING]
