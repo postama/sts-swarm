@@ -37,6 +37,19 @@ def test_barrage_upgrade_extra_hit_consumes_curl_up_block():
         assert (result.enemy_hp, result.enemy_block) == (2, expected_block)
 
 
+def test_barrage_strength_applies_to_each_separate_hit_after_block():
+    state = new_game(deck=(BARRAGE.key,), cards=CARDS, hand_size=1,
+                     orb_slots=2, enemy_attack=0)
+    state.orbs = [FROST, LIGHTNING]
+    state.player_strength = 1
+    state.enemy_block = 3
+
+    result = step(state, PlayCard(0))
+
+    assert result.enemy_block == 0
+    assert result.enemy_hp == state.enemy_hp - 1
+
+
 def test_barrage_encoder_marks_orb_count_and_extra_hit():
     base = next(t for t in mechanic_tokens(BARRAGE) if t.effect_type)
     upgraded = next(t for t in mechanic_tokens(BARRAGE.upgraded()) if t.effect_type)
