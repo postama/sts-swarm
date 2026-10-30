@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGEchoFormPower.java": [
+      "tests/test_board_game_echo_form_power.py::test_echo_form_power_stacks_set_next_turn_copy_limit",
+      "tests/test_board_game_echo_form_power.py::test_echo_form_power_encoder_marks_stack_and_turn_start",
+      "tests/test_board_game_echo_form_power.py::test_echo_form_power_saves_use_after_uncopyable_attack"
+    ],
     "cards/BGBlue/BGEchoForm.java": [
       "tests/test_board_game_echo_form.py::test_echo_form_card_applies_power_from_next_turn",
       "tests/test_board_game_echo_form.py::test_echo_form_upgrade_removes_ethereal",
