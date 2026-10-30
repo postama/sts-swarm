@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGTURBO.java": [
+      "tests/test_board_game_turbo.py::test_turbo_gains_two_energy_adds_dazed_and_exhausts",
+      "tests/test_board_game_turbo.py::test_upgraded_turbo_gains_three_energy",
+      "tests/test_board_game_turbo.py::test_turbo_encoder_orders_energy_before_dazed_discard"
+    ],
     "cards/BGBlue/BGTempest.java": [
       "tests/test_board_game_tempest.py::test_tempest_spends_chosen_energy_and_channels_lightning",
       "tests/test_board_game_tempest.py::test_upgraded_tempest_channels_one_extra_even_at_zero_energy",
