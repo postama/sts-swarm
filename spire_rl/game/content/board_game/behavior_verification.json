@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGCenturion.java": [
+      "tests/test_board_game_centurion.py::test_centurion_patterns_and_fury_are_registered",
+      "tests/test_board_game_centurion.py::test_centurion_protects_healer_and_slashes_on_other_rolls",
+      "tests/test_board_game_centurion.py::test_healer_death_turns_centurion_to_persistent_fury",
+      "tests/test_board_game_centurion.py::test_centurion_model_input_has_partner_block_and_fury_reaction",
+      "tests/test_board_game_centurion.py::test_centurion_both_patterns_protect_healer_before_hp_loss"
+    ],
     "monsters/bgcity/BGHealer.java": [
       "tests/test_board_game_healer.py::test_healer_source_patterns_are_registered",
       "tests/test_board_game_healer.py::test_healer_attacks_and_weakens_player",

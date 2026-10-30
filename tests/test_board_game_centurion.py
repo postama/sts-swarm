@@ -50,9 +50,10 @@ def test_centurion_protects_healer_and_slashes_on_other_rolls():
     assert slashed.player_hp == 17
 
 
-def test_healer_death_turns_centurion_to_persistent_fury():
+@pytest.mark.parametrize("centurion", CENTURION_VARIANTS)
+def test_healer_death_turns_centurion_to_persistent_fury(centurion):
     state = new_game(deck=(), cards={STRIKE.key: STRIKE},
-                     enemies=(CENTURION_VARIANTS[0], HEALER_VARIANTS[0]),
+                     enemies=(centurion, HEALER_VARIANTS[0]),
                      player_hp=20)
     state.hand = [STRIKE.key]
     _set_enemy_move_for_roll(state, 1)
@@ -65,6 +66,27 @@ def test_healer_death_turns_centurion_to_persistent_fury():
     assert first.enemy_attack == 4
     second = step(first, EndTurn())
     assert second.player_hp == 12
+
+
+@pytest.mark.parametrize("centurion,protect_roll", (
+    (CENTURION_VARIANTS[0], 1), (CENTURION_VARIANTS[1], 4),
+))
+def test_centurion_both_patterns_protect_healer_before_hp_loss(
+        centurion, protect_roll):
+    state = new_game(deck=(), cards={STRIKE.key: STRIKE},
+                     enemies=(centurion, HEALER_VARIANTS[0]))
+    _set_enemy_move_for_roll(state, protect_roll)
+    state.switch_enemy(1)
+    _set_enemy_move_for_roll(state, 1)
+    state.switch_enemy(0)
+    protected = step(state, EndTurn())
+    assert protected.enemy_members[0].block == 0
+    assert protected.enemy_members[1].block == 3
+    protected.hand = [STRIKE.key]
+    damaged = step(protected, PlayCard(0, enemy_index=1))
+    assert damaged.enemy_members[1].block == 0
+    assert damaged.enemy_members[1].hp == 3
+    assert damaged.enemy_members[0].hp == 15
 
 
 def test_centurion_model_input_has_partner_block_and_fury_reaction():
