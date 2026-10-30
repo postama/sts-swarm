@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGDoomAndGloom.java": [
+      "tests/test_board_game_doom_and_gloom.py::test_doom_and_gloom_deals_area_attack_damage_before_dark_channel",
+      "tests/test_board_game_doom_and_gloom.py::test_doom_and_gloom_encodes_area_damage_then_dark_channel",
+      "tests/test_board_game_doom_and_gloom.py::test_doom_and_gloom_hits_each_enemy_then_evokes_full_orb_row"
+    ],
     "cards/BGBlue/BGDarkness.java": [
       "tests/test_board_game_darkness.py::test_darkness_and_upgrade_channel_dark_at_source_cost",
       "tests/test_board_game_darkness.py::test_darkness_respects_three_dark_orb_empty_slot_cap",
