@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGDualcast.java": [
+      "tests/test_board_game_dualcast.py::test_dualcast_choices_evoke_selected_orb_twice_and_remove_it",
+      "tests/test_board_game_dualcast.py::test_dualcast_encoder_identifies_count_and_chosen_orb_target",
+      "tests/test_board_game_dualcast.py::test_dualcast_dark_evoke_repeats_power_history_damage_on_same_orb"
+    ],
     "cards/BGBlue/BGDoubleEnergy.java": [
       "tests/test_board_game_double_energy.py::test_double_energy_doubles_energy_after_its_cost_and_exhausts",
       "tests/test_board_game_double_energy.py::test_upgraded_double_energy_costs_zero",
