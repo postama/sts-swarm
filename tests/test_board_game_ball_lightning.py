@@ -34,3 +34,18 @@ def test_ball_lightning_attack_precedes_independently_targeted_lightning_evoke()
     resolved = step(pending, ChooseEnemyTarget(1))
     assert [enemy.hp for enemy in resolved.enemy_members] == [4, 3]
     assert resolved.orbs == [LIGHTNING]
+
+
+def test_ball_lightning_strength_scales_attack_but_not_full_slot_evoke():
+    state = new_game(deck=(BALL_LIGHTNING.key,), cards=CARDS, hand_size=1,
+                     orb_slots=1, enemy_attack=0)
+    state.orbs = [LIGHTNING]
+    state.player_strength = 2
+    state.enemy_block = 2
+
+    result = step(state, PlayCard(0))
+
+    # The 3-damage Attack consumes 2 Block; the Orb then deals 2 Thorns damage.
+    assert result.enemy_block == 0
+    assert result.enemy_hp == state.enemy_hp - 3
+    assert result.orbs == [LIGHTNING]
