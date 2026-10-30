@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGMultiCast.java": [
+      "tests/test_board_game_multi_cast.py::test_multi_cast_selects_orb_then_evokes_it_x_times",
+      "tests/test_board_game_multi_cast.py::test_upgraded_multi_cast_evokes_once_for_zero_energy",
+      "tests/test_board_game_multi_cast.py::test_multi_cast_encoder_exposes_chosen_orb_and_x_amount",
+      "tests/test_board_game_multi_cast.py::test_multi_cast_lightning_evokes_can_choose_different_targets"
+    ],
     "cards/BGBlue/BGHyperbeam.java": [
       "tests/test_board_game_hyperbeam.py::test_hyperbeam_damages_then_removes_orbs_without_evoking",
       "tests/test_board_game_hyperbeam.py::test_hyperbeam_encoder_preserves_area_damage_and_remove_order",

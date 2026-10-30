@@ -1,6 +1,7 @@
 from spire_rl.encoding import SemanticEntityEncoder
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import PlayCard, legal_actions, new_game, step
+from spire_rl.game import (ChooseEnemyTarget, EnemyDefinition, PlayCard,
+                           legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, MULTI_CAST
 from spire_rl.game.content.board_game.orbs import FROST, LIGHTNING
 from spire_rl.game.definitions import EffectType, Target
@@ -40,3 +41,21 @@ def test_multi_cast_encoder_exposes_chosen_orb_and_x_amount():
                and token.amount > 0 and token.x_amount_per_energy > 0
                for token in tokens)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(upgraded).shape == (16,)
+
+
+def test_multi_cast_lightning_evokes_can_choose_different_targets():
+    enemies = (EnemyDefinition("multicast-first", 5, 0),
+               EnemyDefinition("multicast-second", 5, 0))
+    state = new_game(deck=(), cards=CARDS, enemies=enemies, enemy_attack=0)
+    state.hand = [MULTI_CAST.key]
+    state.orbs = [LIGHTNING]
+
+    first_choice = step(state, PlayCard(0, orb_index=0, x_energy=2))
+    assert legal_actions(first_choice) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    second_choice = step(first_choice, ChooseEnemyTarget(0))
+    assert legal_actions(second_choice) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    result = step(second_choice, ChooseEnemyTarget(1))
+
+    assert [enemy.hp for enemy in result.enemy_members] == [3, 3]
+    assert result.orbs == []
+    assert result.energy == state.energy - 2
