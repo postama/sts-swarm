@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGAmplifyPower.java": [
+      "tests/test_board_game_amplify_power.py::test_amplify_power_stacks_and_only_changes_dark_evoke",
+      "tests/test_board_game_amplify_power.py::test_amplify_power_encodes_dark_target",
+      "tests/test_board_game_amplify_power.py::test_amplify_power_stacks_and_scales_each_dark_evoke",
+      "tests/test_board_game_amplify_power.py::test_amplify_power_encodes_dark_specific_evoke_bonus"
+    ],
     "cards/BGBlue/BGAmplify.java": [
       "tests/test_board_game_amplify.py::test_amplify_and_upgrade_stack_dark_evoke_bonus",
       "tests/test_board_game_amplify.py::test_amplify_encoder_includes_power_effect_and_exhaust",
