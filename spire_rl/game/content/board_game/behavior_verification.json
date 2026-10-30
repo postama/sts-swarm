@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGIncenseBurner.java": [
+      "tests/test_board_game_incense_burner.py::test_incense_burner_caps_hp_loss_only_on_die_six",
+      "tests/test_board_game_incense_burner.py::test_incense_burner_encoder_links_die_six_to_invincible",
+      "tests/test_board_game_incense_burner.py::test_incense_burner_ability_can_be_copied_on_another_roll",
+      "tests/test_board_game_incense_burner.py::test_incense_burner_invincible_expires_before_next_turn_damage"
+    ],
     "relics/BGMeatOnTheBone.java": [
       "tests/test_board_game_meat_on_the_bone.py::test_meat_on_the_bone_heals_to_four_before_victory",
       "tests/test_board_game_meat_on_the_bone.py::test_meat_on_the_bone_precedes_burning_blood_in_either_inventory_order",

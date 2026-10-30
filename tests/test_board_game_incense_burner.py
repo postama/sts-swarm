@@ -46,3 +46,13 @@ def test_incense_burner_ability_can_be_copied_on_another_roll():
     copied = step(pending, CopyDieAbility(0))
     assert copied.player_hp_loss_cap_remaining == 1
     assert copied.power_stacks[INVINCIBLE_PLAYER.key] == 1
+
+
+def test_incense_burner_invincible_expires_before_next_turn_damage():
+    state = new_game(seed=0, deck=(), relics=(INCENSE_BURNER,),
+                     player_hp=10, enemy_attack=4)
+    protected = step(state, EndTurn())
+    assert (protected.turn, protected.player_hp_loss_cap_remaining) == (2, None)
+
+    next_turn = step(protected, EndTurn())
+    assert next_turn.player_hp == 5
