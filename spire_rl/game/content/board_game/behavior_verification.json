@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGHyperbeam.java": [
+      "tests/test_board_game_hyperbeam.py::test_hyperbeam_damages_then_removes_orbs_without_evoking",
+      "tests/test_board_game_hyperbeam.py::test_hyperbeam_encoder_preserves_area_damage_and_remove_order",
+      "tests/test_board_game_hyperbeam.py::test_hyperbeam_attack_hits_each_enemy_block_before_discarding_orbs"
+    ],
     "cards/BGBlue/BGHologram.java": [
       "tests/test_board_game_hologram.py::test_hologram_blocks_and_returns_chosen_discard",
       "tests/test_board_game_hologram.py::test_hologram_with_empty_discard_still_blocks",
