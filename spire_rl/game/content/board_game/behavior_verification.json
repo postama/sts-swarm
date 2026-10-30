@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGChosen.java": [
+      "tests/test_board_game_chosen.py::test_chosen_opens_with_dazed_then_alternates_debuff_and_strength",
+      "tests/test_board_game_chosen.py::test_chosen_encoder_preserves_damage_dazed_strength_and_loop",
+      "tests/test_board_game_chosen.py::test_chosen_opening_dazed_is_added_even_when_damage_is_blocked"
+    ],
     "monsters/bgcity/BGSphericGuardian.java": [
       "tests/test_board_game_spheric_guardian.py::test_spheric_guardian_keeps_starting_block_and_alternates_attacks",
       "tests/test_board_game_spheric_guardian.py::test_spheric_guardian_starting_block_absorbs_damage_and_persists",

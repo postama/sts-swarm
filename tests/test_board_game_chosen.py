@@ -1,7 +1,9 @@
+import pytest
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EffectType, EndTurn, Target, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS
-from spire_rl.game.content.board_game.enemies import CHOSEN, ENEMIES
+from spire_rl.game.content.board_game.enemies import CHOSEN, CHOSEN_VARIANTS, ENEMIES
 
 
 def test_chosen_opens_with_dazed_then_alternates_debuff_and_strength():
@@ -35,3 +37,15 @@ def test_chosen_encoder_preserves_damage_dazed_strength_and_loop():
     assert CHOSEN.scripted_moves[1].effects[1].target == Target.PLAYER
     assert any(t.effect_type == EffectType.GAIN_STRENGTH
                and t.target == Target.ENEMY for t in tokens)
+
+
+@pytest.mark.parametrize("chosen,hp", tuple(zip(CHOSEN_VARIANTS, (14, 16))))
+def test_chosen_opening_dazed_is_added_even_when_damage_is_blocked(chosen, hp):
+    state = new_game(deck=(), cards=CARDS, enemy=chosen)
+    assert state.enemy_hp == hp
+    state.block = 1
+    after_opening = step(state, EndTurn())
+    assert after_opening.player_hp == 30
+    assert after_opening.block == 0
+    assert after_opening.hand.count("BGDazed") == 1
+    assert after_opening.enemy_attack == 3
