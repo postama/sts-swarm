@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGTempest.java": [
+      "tests/test_board_game_tempest.py::test_tempest_spends_chosen_energy_and_channels_lightning",
+      "tests/test_board_game_tempest.py::test_upgraded_tempest_channels_one_extra_even_at_zero_energy",
+      "tests/test_board_game_tempest.py::test_tempest_encoder_exposes_x_energy_and_upgrade_bonus",
+      "tests/test_board_game_tempest.py::test_upgraded_tempest_full_row_evokes_once_per_channel_with_target_choices"
+    ],
     "cards/BGBlue/BGThunderStrike.java": [
       "tests/test_board_game_thunder_strike.py::test_thunder_strike_hits_per_lightning_orb",
       "tests/test_board_game_thunder_strike.py::test_thunder_strike_without_lightning_has_no_hits",

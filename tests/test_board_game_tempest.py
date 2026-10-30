@@ -1,6 +1,7 @@
 from spire_rl.encoding import SemanticEntityEncoder
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import PlayCard, legal_actions, new_game, step
+from spire_rl.game import (ChooseEnemyTarget, EnemyDefinition, PlayCard,
+                           legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, TEMPEST
 from spire_rl.game.content.board_game.orbs import LIGHTNING
 from spire_rl.game.definitions import EffectType
@@ -35,3 +36,22 @@ def test_tempest_encoder_exposes_x_energy_and_upgrade_bonus():
                and token.x_repeat_per_energy > 0 and token.x_bonus_repeats > 0
                for token in tokens)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(upgraded).shape == (16,)
+
+
+def test_upgraded_tempest_full_row_evokes_once_per_channel_with_target_choices():
+    upgraded = TEMPEST.upgraded()
+    enemies = (EnemyDefinition("first", 10, 0),
+               EnemyDefinition("second", 10, 0))
+    state = new_game(deck=(), cards=CARDS, enemies=enemies, orb_slots=1)
+    state.hand = [upgraded.key]
+    state.orbs = [LIGHTNING]
+
+    first = step(state, PlayCard(0, x_energy=1))
+    assert legal_actions(first) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    second = step(first, ChooseEnemyTarget(0))
+    assert legal_actions(second) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    result = step(second, ChooseEnemyTarget(1))
+
+    assert [enemy.hp for enemy in result.enemy_members] == [8, 8]
+    assert result.orbs == [LIGHTNING]
+    assert (result.energy, result.exhaust_pile) == (2, [upgraded.key])
