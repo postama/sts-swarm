@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGRunicPyramid.java": [
+      "tests/test_board_game_runic_pyramid.py::test_runic_pyramid_retains_any_subset_once_per_combat",
+      "tests/test_board_game_runic_pyramid.py::test_runic_pyramid_activation_and_temporary_power_are_encoded"
+    ],
     "relics/BGPocketwatch.java": [
       "tests/test_board_game_pocketwatch.py::test_pocketwatch_draws_three_on_locked_three",
       "tests/test_board_game_pocketwatch.py::test_pocketwatch_and_captains_wheel_share_one_roll",
