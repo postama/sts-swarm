@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGFission.java": [
+      "tests/test_board_game_fission.py::test_fission_removes_or_evokes_all_then_grants_resource_per_orb",
+      "tests/test_board_game_fission.py::test_fission_with_no_orbs_exhausts_without_resource_gain",
+      "tests/test_board_game_fission.py::test_fission_encoding_distinguishes_remove_and_evoke_with_per_orb_draw_energy",
+      "tests/test_board_game_fission.py::test_upgraded_fission_resolves_evoke_target_before_per_orb_resources"
+    ],
     "powers/BGEchoFormPower.java": [
       "tests/test_board_game_echo_form_power.py::test_echo_form_power_stacks_set_next_turn_copy_limit",
       "tests/test_board_game_echo_form_power.py::test_echo_form_power_encoder_marks_stack_and_turn_start",
