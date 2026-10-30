@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGZap.java": [
+      "tests/test_board_game_zap.py::test_zap_and_upgrade_channel_one_lightning_with_correct_cost",
+      "tests/test_board_game_zap.py::test_zap_encoder_includes_nested_orb_passive_and_evoke",
+      "tests/test_board_game_zap.py::test_zap_full_row_evokes_existing_lightning_before_replacing_it"
+    ],
     "cards/BGBlue/BGTURBO.java": [
       "tests/test_board_game_turbo.py::test_turbo_gains_two_energy_adds_dazed_and_exhausts",
       "tests/test_board_game_turbo.py::test_upgraded_turbo_gains_three_energy",
