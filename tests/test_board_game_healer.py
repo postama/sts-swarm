@@ -74,3 +74,20 @@ def test_healer_model_inputs_distinguish_damage_weak_heal_and_strength():
     assert all(sum(move.acts_last for move in enemy.moves) == 1
                for enemy in HEALER_VARIANTS)
     assert any(token.kind == 296 for token in tokens)
+
+
+@pytest.mark.parametrize("healer,heal_roll", (
+    (HEALER_VARIANTS[0], 1), (HEALER_VARIANTS[1], 5),
+))
+def test_healer_both_patterns_heal_each_living_enemy_to_own_maximum(
+        healer, heal_roll):
+    ally = EnemyDefinition("healer-cap-ally", 14, 0)
+    state = new_game(deck=(), enemies=(healer, ally))
+    state.enemy_hp = 11
+    state.switch_enemy(1)
+    state.enemy_hp = 8
+    state.switch_enemy(0)
+    _set_enemy_move_for_roll(state, heal_roll)
+    healed = step(state, EndTurn())
+    assert healed.enemy_hp == 12
+    assert healed.enemy_members[1].hp == 11

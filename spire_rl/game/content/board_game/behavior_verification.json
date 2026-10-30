@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGHealer.java": [
+      "tests/test_board_game_healer.py::test_healer_source_patterns_are_registered",
+      "tests/test_board_game_healer.py::test_healer_attacks_and_weakens_player",
+      "tests/test_board_game_healer.py::test_healer_heals_and_strengthens_living_allies",
+      "tests/test_board_game_healer.py::test_healer_strength_move_acts_after_ally_attack",
+      "tests/test_board_game_healer.py::test_healer_model_inputs_distinguish_damage_weak_heal_and_strength",
+      "tests/test_board_game_healer.py::test_healer_both_patterns_heal_each_living_enemy_to_own_maximum"
+    ],
     "monsters/bgcity/BGByrd.java": [
       "tests/test_board_game_byrd.py::test_byrd_patterns_and_prebattle_flight",
       "tests/test_board_game_byrd.py::test_byrd_peck_has_two_separate_hits_after_strength_gain",
