@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGRedSkull.java": [
+      "tests/test_board_game_red_skull.py::test_red_skull_grants_strength_on_first_real_reshuffle_only",
+      "tests/test_board_game_red_skull.py::test_red_skull_does_not_fire_when_drawing_without_shuffle",
+      "tests/test_board_game_red_skull.py::test_red_skull_is_registered_with_combat_limit_and_strength"
+    ],
     "cards/BGBlue/BGZap.java": [
       "tests/test_board_game_zap.py::test_zap_and_upgrade_channel_one_lightning_with_correct_cost",
       "tests/test_board_game_zap.py::test_zap_encoder_includes_nested_orb_passive_and_evoke",
