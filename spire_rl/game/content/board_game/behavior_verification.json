@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGCallingBell.java": [
+      "tests/test_board_game_calling_bell.py::test_calling_bell_claims_three_relics_then_gains_one_curse",
+      "tests/test_board_game_calling_bell.py::test_calling_bell_skipped_rewards_still_give_curse_and_omamori_prevents_it",
+      "tests/test_board_game_calling_bell.py::test_calling_bell_representation_records_ordered_reward_and_curse_effects"
+    ],
     "relics/BGMarkOfPain.java": [
       "tests/test_board_game_mark_of_pain.py::test_mark_of_pain_clamps_high_hp_and_grants_energy_each_turn",
       "tests/test_board_game_mark_of_pain.py::test_mark_of_pain_does_not_heal_when_setting_higher_maximum",
