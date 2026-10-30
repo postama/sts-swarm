@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGNinjaScroll.java": [
+      "tests/test_board_game_ninja_scroll.py::test_ninja_scroll_throws_two_free_shivs_once_per_combat",
+      "tests/test_board_game_ninja_scroll.py::test_ninja_scroll_chooses_each_shiv_target_separately",
+      "tests/test_board_game_ninja_scroll.py::test_ninja_scroll_registered_and_encodes_virtual_attacks"
+    ],
     "relics/BGGamblingChip.java": [
       "tests/test_board_game_gambling_chip.py::test_gambling_chip_reroll_changes_which_die_relic_fires",
       "tests/test_board_game_gambling_chip.py::test_gambling_chip_encoder_marks_one_reroll_of_die",
