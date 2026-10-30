@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGGoldenIdol.java": [
+      "tests/test_board_game_golden_idol.py::test_golden_idol_grants_one_gold_on_victory_only",
+      "tests/test_board_game_golden_idol.py::test_golden_idol_is_registered_and_encodes_victory_gold_gain"
+    ],
     "relics/BGRedSkull.java": [
       "tests/test_board_game_red_skull.py::test_red_skull_grants_strength_on_first_real_reshuffle_only",
       "tests/test_board_game_red_skull.py::test_red_skull_does_not_fire_when_drawing_without_shuffle",
