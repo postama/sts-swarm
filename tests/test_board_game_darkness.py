@@ -24,6 +24,19 @@ def test_darkness_respects_three_dark_orb_empty_slot_cap():
     assert result.enemy_hp == state.enemy_hp
 
 
+def test_darkness_at_dark_cap_evokes_when_all_slots_are_full():
+    state = new_game(deck=(DARKNESS.key,), cards=CARDS, hand_size=1,
+                     orb_slots=3, enemy_attack=0)
+    state.orbs = [DARK, DARK, DARK]
+    state.powers_played_this_combat = 2
+
+    result = step(state, PlayCard(0))
+
+    assert result.orbs == [DARK, DARK, DARK]
+    assert result.enemy_hp == state.enemy_hp - 5
+    assert result.energy == state.energy - DARKNESS.cost
+
+
 def test_darkness_encoder_contains_dark_orb_cap_and_history_bonus():
     tokens = mechanic_tokens(DARKNESS)
     assert any(token.effect_type == EffectType.CHANNEL_ORB for token in tokens)

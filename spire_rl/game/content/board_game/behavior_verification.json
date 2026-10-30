@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGDarkness.java": [
+      "tests/test_board_game_darkness.py::test_darkness_and_upgrade_channel_dark_at_source_cost",
+      "tests/test_board_game_darkness.py::test_darkness_respects_three_dark_orb_empty_slot_cap",
+      "tests/test_board_game_darkness.py::test_darkness_at_dark_cap_evokes_when_all_slots_are_full",
+      "tests/test_board_game_darkness.py::test_darkness_encoder_contains_dark_orb_cap_and_history_bonus"
+    ],
     "cards/BGBlue/BGCoolheaded.java": [
       "tests/test_board_game_coolheaded.py::test_coolheaded_upgrade_draws_after_channeling_frost",
       "tests/test_board_game_coolheaded.py::test_coolheaded_upgrade_encodes_draw_after_channel",
