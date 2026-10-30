@@ -32,6 +32,23 @@ def test_top_discard_transfer_is_typed_for_encoder():
     token = next(t for t in mechanic_tokens(MOVE) if t.effect_type)
     assert token.effect_type == EffectType.MOVE_TOP_DISCARD_IF_COST_TO_HAND
     assert token.resource == Resource.DISCARD_PILE_CARDS
+    assert any(t.kind == 56 and t.resource == Resource.PRINTED_CARD_COST
+               for t in mechanic_tokens(MOVE))
     assert SemanticEntityEncoder(embedding_dim=16, heads=2, layers=1)(MOVE).shape == (16,)
     with pytest.raises(ValueError, match="top-discard transfer"):
         Effect(EffectType.MOVE_TOP_DISCARD_IF_COST_TO_HAND, 0, Target.ENEMY)
+
+
+def test_top_discard_uses_printed_cost_even_when_discounted_to_zero():
+    discounted = CardDefinition("discounted", 1, (),
+                                cost_reduction_per_power_in_play=1)
+    cards = {**CARDS, discounted.key: discounted}
+    state = new_game(deck=(), cards=cards, enemy_attack=0)
+    state.hand = [MOVE.key]
+    state.discard_pile = [discounted.key]
+    state.active_powers = ["active-power"]
+
+    result = step(state, PlayCard(0))
+
+    assert result.hand == []
+    assert result.discard_pile == [discounted.key, MOVE.key]
