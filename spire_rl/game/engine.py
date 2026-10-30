@@ -2356,6 +2356,7 @@ def new_game(
     enemies: tuple[EnemyDefinition, ...] | None = None,
     enemy_rows: tuple[int, ...] | None = None,
     post_start_effects: tuple[Effect, ...] = (),
+    initial_relic_uses: tuple[int, ...] | None = None,
 ) -> GameState:
     from .potion_deck import shuffled_potion_deck
     from .relic_deck import shuffled_relic_deck
@@ -2375,6 +2376,12 @@ def new_game(
         enemy_hp, enemy_attack = enemy.hp, enemy.attack
     if player_max_hp is None:
         player_max_hp = player_hp
+    if initial_relic_uses is None:
+        initial_relic_uses = (0,) * len(relics)
+    if (len(initial_relic_uses) != len(relics)
+            or any(type(uses) is not int or uses < 0
+                   for uses in initial_relic_uses)):
+        raise ValueError("initial relic uses must match owned relics")
     definitions = dict(CARDS if cards is None else cards)
     if any(key not in definitions for key in deck):
         raise ValueError("deck contains undefined card")
@@ -2400,7 +2407,7 @@ def new_game(
                       max_energy, max_energy, 0, 0, [], list(deck), [],
                       definitions, relics, enemy, RNG(seed), hand_size,
                       potions=list(potions), orb_slots=orb_slots,
-                      relic_uses=[0] * len(relics),
+                      relic_uses=list(initial_relic_uses),
                       relic_uses_this_turn=[0] * len(relics), player_gold=player_gold,
                       potion_capacity=potion_capacity, potion_deck=tuple(potion_deck),
                       potion_catalog=potion_catalog.copy(),
