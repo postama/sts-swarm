@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGMugger.java": [
+      "tests/test_board_game_mugger.py::test_mugger_attacks_three_times_then_escapes_with_gold",
+      "tests/test_board_game_mugger.py::test_mugger_encodes_attacks_block_and_escape",
+      "tests/test_board_game_mugger.py::test_mugger_defeated_through_block_before_escape_keeps_player_gold",
+      "tests/test_board_game_mugger.py::test_mugger_escape_gold_loss_is_capped_at_player_gold"
+    ],
     "monsters/bgcity/BGCenturion.java": [
       "tests/test_board_game_centurion.py::test_centurion_patterns_and_fury_are_registered",
       "tests/test_board_game_centurion.py::test_centurion_protects_healer_and_slashes_on_other_rolls",
