@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGCurse/BGWrithe.java": [
+      "tests/test_board_game_writhe.py::test_writhe_costs_one_energy_and_exhausts_when_played",
+      "tests/test_board_game_writhe.py::test_writhe_remains_in_draw_cycle_until_energy_is_paid"
+    ],
     "cards/BGCurse/BGAscendersBane.java": [
       "tests/test_board_game_ascenders_bane.py::test_ascenders_bane_ends_in_exhaust_and_triggers_berserk",
       "tests/test_board_game_ascenders_bane.py::test_berserk_exhaust_choice_can_defeat_enemy_before_its_turn",
