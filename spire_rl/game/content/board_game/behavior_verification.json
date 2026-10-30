@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGGremlinLeader.java": [
+      "tests/test_board_game_gremlin_leader.py::test_gremlin_leader_source_values_and_moves",
+      "tests/test_board_game_gremlin_leader.py::test_leader_opening_pair_encouragement_stab_and_slot_refill",
+      "tests/test_board_game_gremlin_leader.py::test_leader_encourages_living_gremlins_before_they_attack",
+      "tests/test_board_game_gremlin_leader.py::test_ascension_twelve_rally_buffs_newly_refilled_gremlins",
+      "tests/test_board_game_gremlin_leader.py::test_leader_model_inputs_include_slots_group_block_and_strength"
+    ],
     "monsters/bgcity/BGBronzeOrb.java": [
       "tests/test_board_game_bronze_orb.py::test_bronze_orb_source_patterns_are_registered",
       "tests/test_board_game_bronze_orb.py::test_bronze_orb_attacks_dazes_and_blocks_its_parent",

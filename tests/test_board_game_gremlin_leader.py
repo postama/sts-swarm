@@ -49,6 +49,17 @@ def test_leader_opening_pair_encouragement_stab_and_slot_refill():
     assert len(rallied.living_enemy_indices()) == 3
 
 
+def test_leader_encourages_living_gremlins_before_they_attack():
+    state = new_game(seed=4, deck=(), enemy=GREMLIN_LEADER_VARIANTS[0],
+                     player_hp=50)
+    assert state.enemy_members[1].definition.key == "BGGremlinSneaky"
+    assert state.enemy_members[1].attack == 2
+    after = step(state, EndTurn())
+    assert after.player_hp == 45  # Leader 2, then strengthened Sneaky 3.
+    assert all(member.strength == 1 and member.block == 1
+               for member in after.enemy_members)
+
+
 def test_ascension_twelve_rally_buffs_newly_refilled_gremlins():
     state = new_game(seed=3, deck=(), enemy=GREMLIN_LEADER_VARIANTS[2],
                      player_hp=50)
