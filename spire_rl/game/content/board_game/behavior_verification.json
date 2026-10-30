@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGRecycle.java": [
+      "tests/test_board_game_recycle.py::test_recycle_exhausts_chosen_card_and_gains_current_cost_energy",
+      "tests/test_board_game_recycle.py::test_upgraded_recycle_doubles_energy_for_x_cost_card",
+      "tests/test_board_game_recycle.py::test_recycle_uses_shared_cost_energy_semantics",
+      "tests/test_board_game_recycle.py::test_recycle_uses_discounted_current_cost_of_exhausted_card"
+    ],
     "cards/BGBlue/BGRecursion.java": [
       "tests/test_board_game_recursion.py::test_recursion_and_upgrade_evoke_then_rechannel_selected_orb",
       "tests/test_board_game_recursion.py::test_recursion_encoder_distinguishes_rechannel_from_plain_evoke",
