@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGMarkOfPain.java": [
+      "tests/test_board_game_mark_of_pain.py::test_mark_of_pain_clamps_high_hp_and_grants_energy_each_turn",
+      "tests/test_board_game_mark_of_pain.py::test_mark_of_pain_does_not_heal_when_setting_higher_maximum",
+      "tests/test_board_game_mark_of_pain.py::test_mark_of_pain_is_registered_and_encodes_both_resources",
+      "tests/test_board_game_mark_of_pain.py::test_mark_of_pain_cannot_be_given_as_event_payment"
+    ],
     "relics/BGIncenseBurner.java": [
       "tests/test_board_game_incense_burner.py::test_incense_burner_caps_hp_loss_only_on_die_six",
       "tests/test_board_game_incense_burner.py::test_incense_burner_encoder_links_die_six_to_invincible",
