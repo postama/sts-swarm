@@ -1204,7 +1204,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _gain_player_block(state, amount)
     elif effect.type == EffectType.GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO and effect.target == Target.SELF:
         if (state.discard_pile and
-                _effective_card_cost(state, state.cards[state.discard_pile[-1]]) == 0):
+                state.cards[state.discard_pile[-1]].cost == 0):
             _gain_player_block(state, max(0, effect.amount + (state.player_dexterity if card_effect else 0)))
     elif effect.type == EffectType.GAIN_BLOCK_IF_NO_BLOCK and effect.target == Target.SELF:
         if state.block == 0:

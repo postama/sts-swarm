@@ -975,6 +975,9 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
         tokens.append(MechanicToken(56,
                                     resource=int(Resource.PRINTED_CARD_COST),
                                     amount=math.log1p(effect.amount)))
+    if effect.type == EffectType.GAIN_BLOCK_IF_LAST_DISCARD_COST_ZERO:
+        tokens.append(MechanicToken(56,
+                                    resource=int(Resource.PRINTED_CARD_COST)))
     if effect.type == EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP:
         tokens.append(MechanicToken(47, resource=int(Resource.DRAW_PILE_CARDS)))
     if effect.requires_nonempty_hand_before_effects:
