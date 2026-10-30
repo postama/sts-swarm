@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGShelledParasite.java": [
+      "tests/test_board_game_shelled_parasite.py::test_parasite_source_hp_and_move_sequence",
+      "tests/test_board_game_shelled_parasite.py::test_parasite_attack_block_and_vulnerable_cycle",
+      "tests/test_board_game_shelled_parasite.py::test_parasite_blocked_second_hit_still_makes_next_hit_vulnerable",
+      "tests/test_board_game_shelled_parasite.py::test_parasite_watcher_removes_vulnerable_before_fungi_attack",
+      "tests/test_board_game_shelled_parasite.py::test_parasite_does_not_watch_idle_fungi",
+      "tests/test_board_game_shelled_parasite.py::test_parasite_model_input_contains_status_block_and_ally_watcher"
+    ],
     "monsters/bgcity/BGSnakePlant.java": [
       "tests/test_board_game_snake_plant.py::test_snake_plant_chomps_twice_or_applies_weak",
       "tests/test_board_game_snake_plant.py::test_snake_plant_strength_scales_each_hit_after_first_consumes_block",

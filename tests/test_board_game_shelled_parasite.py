@@ -40,6 +40,17 @@ def test_parasite_attack_block_and_vulnerable_cycle():
     assert suck.enemy_move_index == 1
 
 
+def test_parasite_blocked_second_hit_still_makes_next_hit_vulnerable():
+    state = new_game(deck=(), enemy=SHELLED_PARASITE_VARIANTS[0], player_hp=30)
+    fell = step(state, EndTurn())
+    fell.block = 3
+    blocked = step(fell, EndTurn())
+    assert (blocked.player_hp, blocked.block, blocked.player_vulnerable) == (
+        26, 0, 1)
+    next_hit = step(blocked, EndTurn())
+    assert (next_hit.player_hp, next_hit.player_vulnerable) == (22, 0)
+
+
 def test_parasite_watcher_removes_vulnerable_before_fungi_attack():
     state = new_game(deck=(), enemies=(SHELLED_PARASITE_VARIANTS[1],
                                        FUNGI_BEAST_VARIANTS[2]), player_hp=20)
