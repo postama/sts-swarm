@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGCoolheaded.java": [
+      "tests/test_board_game_coolheaded.py::test_coolheaded_upgrade_draws_after_channeling_frost",
+      "tests/test_board_game_coolheaded.py::test_coolheaded_upgrade_encodes_draw_after_channel",
+      "tests/test_board_game_coolheaded.py::test_upgraded_coolheaded_evokes_oldest_orb_before_drawing_when_full"
+    ],
     "cards/BGBlue/BGChaos.java": [
       "tests/test_board_game_chaos.py::test_chaos_channels_orb_matching_locked_die",
       "tests/test_board_game_chaos.py::test_upgraded_chaos_costs_zero_with_same_die_choices",
