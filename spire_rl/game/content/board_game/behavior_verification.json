@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGPainfulStabsPower.java": [
+      "tests/test_board_game_painful_stabs.py::test_painful_stabs_adds_dazed_only_for_unblocked_enemy_hit",
+      "tests/test_board_game_painful_stabs.py::test_painful_stabs_reacts_to_each_hit_that_reaches_hp",
+      "tests/test_board_game_painful_stabs.py::test_painful_stabs_is_registered_and_encodes_hit_trigger",
+      "tests/test_board_game_book_of_stabbing.py::test_book_double_stab_dazes_only_on_second_unblocked_hit"
+    ],
     "monsters/bgcity/BGBookOfStabbing.java": [
       "tests/test_board_game_book_of_stabbing.py::test_book_alternates_stabs_and_grows_stronger",
       "tests/test_board_game_book_of_stabbing.py::test_book_double_stab_dazes_only_on_second_unblocked_hit",
