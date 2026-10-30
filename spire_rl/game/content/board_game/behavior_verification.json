@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGAllForOne.java": [
+      "tests/test_board_game_all_for_one.py::test_all_for_one_damages_then_returns_zero_cost_discard_cards",
+      "tests/test_board_game_all_for_one.py::test_all_for_one_with_empty_discard_still_deals_damage",
+      "tests/test_board_game_all_for_one.py::test_all_for_one_recovers_card_discounted_to_zero_cost",
+      "tests/test_board_game_all_for_one.py::test_all_for_one_encoder_links_discard_resource_after_damage"
+    ],
     "cards/BGCurse/BGWrithe.java": [
       "tests/test_board_game_writhe.py::test_writhe_costs_one_energy_and_exhausts_when_played",
       "tests/test_board_game_writhe.py::test_writhe_remains_in_draw_cycle_until_energy_is_paid"
