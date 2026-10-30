@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGEchoForm.java": [
+      "tests/test_board_game_echo_form.py::test_echo_form_card_applies_power_from_next_turn",
+      "tests/test_board_game_echo_form.py::test_echo_form_upgrade_removes_ethereal",
+      "tests/test_board_game_echo_form.py::test_echo_form_encoder_includes_power_and_ethereal_upgrade_change",
+      "tests/test_board_game_echo_form.py::test_echo_form_ignores_power_card_and_saves_copy_for_next_attack"
+    ],
     "cards/BGBlue/BGDualcast.java": [
       "tests/test_board_game_dualcast.py::test_dualcast_choices_evoke_selected_orb_twice_and_remove_it",
       "tests/test_board_game_dualcast.py::test_dualcast_encoder_identifies_count_and_chosen_orb_target",
