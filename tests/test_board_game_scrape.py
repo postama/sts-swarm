@@ -31,3 +31,17 @@ def test_scrape_encoder_records_damage_before_top_discard_check():
         assert [t.effect_type for t in effects] == [
             EffectType.DEAL_DAMAGE, EffectType.MOVE_TOP_DISCARD_IF_COST_TO_HAND]
         assert effects[1].resource == Resource.DISCARD_PILE_CARDS
+        assert any(t.resource == Resource.PRINTED_CARD_COST for t in mechanic_tokens(card))
+
+
+def test_scrape_ignores_top_discard_discounted_to_zero():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [SCRAPE.key]
+    state.discard_pile = ["BGStreamline"]
+    state.active_powers = ["first-power", "second-power"]
+
+    result = step(state, PlayCard(0))
+
+    assert result.hand == []
+    assert result.discard_pile == ["BGStreamline", SCRAPE.key]
+    assert result.enemy_hp == state.enemy_hp - 2

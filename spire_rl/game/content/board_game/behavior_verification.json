@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGScrape.java": [
+      "tests/test_board_game_scrape.py::test_scrape_returns_only_zero_cost_top_discard_after_damage",
+      "tests/test_board_game_scrape.py::test_scrape_does_not_return_deeper_zero_cost_card",
+      "tests/test_board_game_scrape.py::test_scrape_encoder_records_damage_before_top_discard_check",
+      "tests/test_board_game_scrape.py::test_scrape_ignores_top_discard_discounted_to_zero"
+    ],
     "cards/BGBlue/BGSeek.java": [
       "tests/test_board_game_seek.py::test_seek_selects_from_draw_pile_then_shuffles",
       "tests/test_board_game_seek.py::test_seek_takes_available_cards_when_pile_is_short",
