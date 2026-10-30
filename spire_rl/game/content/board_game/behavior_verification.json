@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGOverclock.java": [
+      "tests/test_board_game_overclock.py::test_overclock_draws_two_and_adds_dazed_to_discard",
+      "tests/test_board_game_overclock.py::test_upgraded_overclock_draws_three",
+      "tests/test_board_game_overclock.py::test_overclock_draw_shuffle_precedes_new_dazed_in_discard",
+      "tests/test_board_game_overclock.py::test_overclock_encoder_orders_draw_before_dazed_discard"
+    ],
     "cards/BGBlue/BGMultiCast.java": [
       "tests/test_board_game_multi_cast.py::test_multi_cast_selects_orb_then_evokes_it_x_times",
       "tests/test_board_game_multi_cast.py::test_upgraded_multi_cast_evokes_once_for_zero_energy",
