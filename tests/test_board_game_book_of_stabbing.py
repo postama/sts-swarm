@@ -42,6 +42,19 @@ def test_book_double_stab_dazes_only_on_second_unblocked_hit():
     assert (after_full_block.player_hp, after_full_block.hand.count("BGDazed")) == (30, 0)
 
 
+@pytest.mark.parametrize("block,expected_hp,expected_dazed", (
+    (2, 29, 1), (3, 30, 0),
+))
+def test_book_big_stab_painful_stabs_requires_hp_damage(
+        block, expected_hp, expected_dazed):
+    state = new_game(deck=(), cards=CARDS, enemy=make_book_of_stabbing(1))
+    state.block = block
+    after = step(state, EndTurn())
+    assert (after.player_hp, after.hand.count("BGDazed")) == (
+        expected_hp, expected_dazed)
+    assert after.enemy_power_stacks[PAINFUL_STABS.key] == 1
+
+
 def test_book_variants_are_registered_and_encode_power_toggle():
     assert {enemy.key for enemy in BOOK_OF_STABBING_VARIANTS} == {
         "BGBookOfStabbing", "BGBookOfStabbing_a1", "BGBookOfStabbing_a12"}

@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGBookOfStabbing.java": [
+      "tests/test_board_game_book_of_stabbing.py::test_book_alternates_stabs_and_grows_stronger",
+      "tests/test_board_game_book_of_stabbing.py::test_book_double_stab_dazes_only_on_second_unblocked_hit",
+      "tests/test_board_game_book_of_stabbing.py::test_book_big_stab_painful_stabs_requires_hp_damage",
+      "tests/test_board_game_book_of_stabbing.py::test_book_variants_are_registered_and_encode_power_toggle",
+      "tests/test_board_game_book_of_stabbing.py::test_book_rejects_invalid_ascension"
+    ],
     "monsters/bgcity/BGGremlinLeader.java": [
       "tests/test_board_game_gremlin_leader.py::test_gremlin_leader_source_values_and_moves",
       "tests/test_board_game_gremlin_leader.py::test_leader_opening_pair_encouragement_stab_and_slot_refill",
