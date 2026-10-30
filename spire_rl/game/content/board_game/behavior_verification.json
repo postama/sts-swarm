@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGRainbow.java": [
+      "tests/test_board_game_rainbow.py::test_rainbow_channels_three_orbs_in_order_and_exhausts",
+      "tests/test_board_game_rainbow.py::test_upgraded_rainbow_keeps_card_for_reuse",
+      "tests/test_board_game_rainbow.py::test_rainbow_encoding_preserves_three_sequential_channels",
+      "tests/test_board_game_rainbow.py::test_rainbow_full_row_evokes_each_old_orb_in_order"
+    ],
     "cards/BGBlue/BGOverclock.java": [
       "tests/test_board_game_overclock.py::test_overclock_draws_two_and_adds_dazed_to_discard",
       "tests/test_board_game_overclock.py::test_upgraded_overclock_draws_three",

@@ -28,3 +28,15 @@ def test_rainbow_encoding_preserves_three_sequential_channels():
         assert [effect.orb for effect in card.effects] == [LIGHTNING, FROST, DARK]
         assert sum(token.effect_type == EffectType.CHANNEL_ORB
                    for token in mechanic_tokens(card)) == 3
+
+
+def test_rainbow_full_row_evokes_each_old_orb_in_order():
+    state = new_game(deck=(RAINBOW.key,), cards=CARDS, hand_size=1,
+                     orb_slots=3, enemy_attack=0)
+    state.orbs = [LIGHTNING, FROST, DARK]
+
+    result = step(state, PlayCard(0))
+
+    assert result.orbs == [LIGHTNING, FROST, DARK]
+    assert result.enemy_hp == state.enemy_hp - 5
+    assert result.block == state.block + 1
