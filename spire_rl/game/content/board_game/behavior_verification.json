@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGByrd.java": [
+      "tests/test_board_game_byrd.py::test_byrd_patterns_and_prebattle_flight",
+      "tests/test_board_game_byrd.py::test_byrd_peck_has_two_separate_hits_after_strength_gain",
+      "tests/test_board_game_byrd.py::test_byrd_swoop_and_encoder",
+      "tests/test_board_game_byrd.py::test_byrd_strengthened_peck_consumes_block_across_two_hits",
+      "tests/test_board_game_byrd.py::test_byrd_flight_caps_large_attack_before_hp_loss"
+    ],
     "monsters/bgexordium/BGLooter.java": [
       "tests/test_board_game_looter.py::test_looter_attacks_blocks_then_escapes_with_two_gold",
       "tests/test_board_game_looter.py::test_looter_variants_encode_escape_and_gold_power",
