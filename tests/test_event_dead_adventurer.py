@@ -5,12 +5,13 @@ from dataclasses import replace
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (RoomKind, available_event_options, begin_combat,
+from spire_rl.game import (RoomKind, UseRelic, available_event_options, begin_combat,
                            choose_event_option, enter_room, finish_combat,
-                           new_run, start_event)
+                           legal_actions, new_run, start_event)
 from spire_rl.game.content.board_game.events import DEAD_ADVENTURER, EVENTS
 from spire_rl.game.content.board_game.potions import GAMBLERS_BREW
-from spire_rl.game.content.board_game.relics import (ANCHOR, SSSERPENT_HEAD,
+from spire_rl.game.content.board_game.relics import (ANCHOR, GAMBLING_CHIP,
+                                                       SSSERPENT_HEAD,
                                                        THE_ABACUS, TOOLBOX)
 
 
@@ -61,6 +62,32 @@ def test_die_relics_and_brew_change_the_reward_category():
     assert len(brew.potions) == 0
     assert available_event_options(brew) == ("brew_fight", "brew_gold", "brew_relic")
     assert choose_event_option(brew, "brew_relic").pending_event_relic_key == ANCHOR.key
+
+
+def test_chip_reroll_used_in_event_stays_spent_for_its_elite_combat():
+    rolled = _rolled(1, relics=(GAMBLING_CHIP,))
+    rerolled = choose_event_option(rolled, "reroll_chip")
+    fought = choose_event_option(replace(rerolled, event_die_face=1), "fight")
+    combat = begin_combat(fought, fought.pending_event_encounter, seed=4)
+    assert combat.relic_uses == [1]
+    assert combat.die_roll_locked
+    assert UseRelic(0) not in legal_actions(combat)
+
+    direct_fight = choose_event_option(_rolled(1, relics=(GAMBLING_CHIP,)), "fight")
+    fresh = begin_combat(direct_fight, direct_fight.pending_event_encounter, seed=4)
+    assert fresh.relic_uses == [0]
+    assert UseRelic(0) in legal_actions(fresh)
+
+
+@pytest.mark.parametrize("relic", (GAMBLING_CHIP, THE_ABACUS, TOOLBOX))
+def test_event_die_relic_uses_carry_into_combat_by_effect_type(relic):
+    rolled = _rolled(1, relics=(relic,))
+    used = replace(rolled, used_event_die_relic_effects=frozenset({
+        relic.active_effects[0].type}))
+    fought = choose_event_option(used, "fight")
+    combat = begin_combat(fought, fought.pending_event_encounter, seed=4)
+    assert combat.relic_uses == [1]
+    assert UseRelic(0) not in legal_actions(combat)
 
 
 def test_first_exordium_event_is_skipped_without_drawing_an_elite():
