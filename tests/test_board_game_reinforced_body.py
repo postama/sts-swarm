@@ -1,7 +1,7 @@
 from spire_rl.encoding import SemanticEntityEncoder
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import PlayCard, legal_actions, new_game, step
-from spire_rl.game.content.board_game.cards import CARDS, REINFORCED_BODY
+from spire_rl.game import ChooseEnemyTarget, PlayCard, legal_actions, new_game, step
+from spire_rl.game.content.board_game.cards import CARDS, JUGGERNAUT, REINFORCED_BODY
 from spire_rl.game.definitions import EffectType
 
 
@@ -36,3 +36,20 @@ def test_reinforced_body_encoding_retains_x_minimum_and_double_gain():
         EffectType.GAIN_BLOCK) == 2
     assert any(token.x_amount_per_energy > 0 for token in upgrade)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(REINFORCED_BODY).shape == (16,)
+
+
+def test_upgraded_reinforced_body_two_block_grants_trigger_juggernaut_twice():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
+    state.hand = [JUGGERNAUT.key, REINFORCED_BODY.upgrade.key]
+    powered = step(state, PlayCard(0))
+
+    first_target = step(powered, PlayCard(0, x_energy=1))
+    assert first_target.block == 1
+    assert first_target.pending_enemy_target_effects
+    second_target = step(first_target, ChooseEnemyTarget(0))
+    assert second_target.block == 2
+    assert second_target.pending_enemy_target_effects
+    result = step(second_target, ChooseEnemyTarget(0))
+
+    assert result.enemy_hp == state.enemy_hp - 2
+    assert result.energy == 0

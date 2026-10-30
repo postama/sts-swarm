@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGReinforcedBody.java": [
+      "tests/test_board_game_reinforced_body.py::test_reinforced_body_requires_one_energy_and_gains_x_plus_one_block",
+      "tests/test_board_game_reinforced_body.py::test_upgraded_reinforced_body_gains_block_twice_with_dexterity",
+      "tests/test_board_game_reinforced_body.py::test_reinforced_body_encoding_retains_x_minimum_and_double_gain",
+      "tests/test_board_game_reinforced_body.py::test_upgraded_reinforced_body_two_block_grants_trigger_juggernaut_twice"
+    ],
     "cards/BGBlue/BGRecycle.java": [
       "tests/test_board_game_recycle.py::test_recycle_exhausts_chosen_card_and_gains_current_cost_energy",
       "tests/test_board_game_recycle.py::test_upgraded_recycle_doubles_energy_for_x_cost_card",
