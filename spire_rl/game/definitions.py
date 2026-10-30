@@ -1478,6 +1478,7 @@ class PowerDefinition:
     replace_stacks_on_apply: bool = False
     next_card_energy_cost_per_stack: int = 0
     consume_on_card_play: bool = False
+    reset_stacks_after_card_play: int | None = None
     zero_non_hp_loss_damage: bool = False
     orb_damage_all_enemies: OrbDefinition | None = None
     orb_damage_chosen_row: OrbDefinition | None = None
@@ -1504,8 +1505,8 @@ class PowerDefinition:
         if self.min_stacks is not None:
             if self.min_stacks >= 0:
                 raise ValueError("minimum signed power stacks must be negative")
-            if self.replace_stacks_on_apply or self.defer_stacks_until_end_turn:
-                raise ValueError("signed power stacks cannot replace or defer stacks")
+            if self.defer_stacks_until_end_turn:
+                raise ValueError("signed power stacks cannot defer stacks")
         if self.revive_if_group_survives_hp < 0:
             raise ValueError("group revival HP must be nonnegative")
         if self.enemy_attack_bonus_per_player_power_in_play < 0:
@@ -1527,6 +1528,13 @@ class PowerDefinition:
             raise ValueError("next-card Energy requirement must be nonnegative")
         if self.consume_on_card_play and not self.next_card_energy_cost_per_stack:
             raise ValueError("card-play consumption requires a next-card Energy rule")
+        if self.reset_stacks_after_card_play is not None:
+            if (not self.next_card_energy_cost_per_stack
+                    or self.consume_on_card_play
+                    or self.min_stacks is None
+                    or self.reset_stacks_after_card_play < self.min_stacks
+                    or self.reset_stacks_after_card_play > 0):
+                raise ValueError("card-play reset requires a signed next-card Energy rule")
         if self.replace_stacks_on_apply and self.stack_effects:
             raise ValueError("replacing power stacks cannot replay stack effects")
         if self.reapply_stacks is not None and self.reapply_stacks < 0:

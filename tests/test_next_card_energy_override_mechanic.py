@@ -11,6 +11,10 @@ CONFUSION = PowerDefinition("confusion_fixture", (), max_stacks=3,
                             replace_stacks_on_apply=True,
                             next_card_energy_cost_per_stack=1,
                             consume_on_card_play=True)
+LATCHED_COST = PowerDefinition("latched_cost_fixture", (), min_stacks=-1,
+                               max_stacks=3, replace_stacks_on_apply=True,
+                               next_card_energy_cost_per_stack=1,
+                               reset_stacks_after_card_play=-1)
 ENEMY = EnemyDefinition("confuser", 10, 0, moves=(EnemyMove(
     "confuse", (1, 2, 3, 4, 5, 6), (),
     intent_effects=(Effect(EffectType.APPLY_POWER, 2, Target.PLAYER,
@@ -21,6 +25,29 @@ CHEAP = CardDefinition("cheap_fixture", 1, (Effect(EffectType.GAIN_BLOCK, 1, Tar
 X_CARD = CardDefinition("x_fixture", -1, (
     Effect(EffectType.GAIN_BLOCK, 0, Target.SELF, x_amount_per_energy=1),
 ))
+
+
+def test_signed_energy_override_stays_present_and_replaces_inactive_stacks():
+    enemy = EnemyDefinition("latched_confuser", 10, 0, moves=(EnemyMove(
+        "confuse", (1, 2, 3, 4, 5, 6), (),
+        intent_effects=(Effect(EffectType.APPLY_POWER, 2, Target.PLAYER,
+                               power=LATCHED_COST),),
+    ),), prebattle_effects=(Effect(EffectType.APPLY_POWER, -1, Target.PLAYER,
+                                  power=LATCHED_COST),))
+    state = new_game(deck=(), cards={FREE.key: FREE, CHEAP.key: CHEAP},
+                     enemy=enemy)
+    assert state.power_stacks[LATCHED_COST.key] == 2
+    state.hand = [FREE.key, CHEAP.key]
+    state = step(state, PlayCard(0))
+    assert (state.energy, state.power_stacks[LATCHED_COST.key]) == (1, -1)
+    assert LATCHED_COST.key in state.player_power_definitions
+    state = step(state, PlayCard(0))
+    assert (state.energy, state.power_stacks[LATCHED_COST.key]) == (0, -1)
+    state = step(state, EndTurn())
+    assert state.power_stacks[LATCHED_COST.key] == 2
+    tokens = mechanic_tokens(LATCHED_COST)
+    assert any(token.kind == 309 and token.trigger == Trigger.CARD_PLAYED
+               and token.amount == -math.log1p(1) for token in tokens)
 
 
 def test_enemy_confusion_replaces_stacks_and_changes_only_next_card_payment():

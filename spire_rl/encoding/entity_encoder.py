@@ -550,6 +550,11 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
                                     amount=math.log1p(power.next_card_energy_cost_per_stack)))
     if power.consume_on_card_play:
         tokens.append(MechanicToken(114, trigger=int(Trigger.CARD_PLAYED)))
+    if power.reset_stacks_after_card_play is not None:
+        reset = power.reset_stacks_after_card_play
+        tokens.append(MechanicToken(309, trigger=int(Trigger.CARD_PLAYED),
+                                    resource=int(Resource.ENERGY),
+                                    amount=math.copysign(math.log1p(abs(reset)), reset)))
     if power.timed_trigger_on_expiry_only:
         tokens.append(MechanicToken(111,
                                     trigger=int(power.triggered_effects[0].trigger),
@@ -1905,7 +1910,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(309, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(310, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

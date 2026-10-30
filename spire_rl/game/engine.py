@@ -91,14 +91,17 @@ def _next_card_energy_requirement(state: GameState) -> int | None:
     requirements = (
         state.power_stacks.get(key, 0) * power.next_card_energy_cost_per_stack
         for key, power in state.player_power_definitions.items()
-        if power.next_card_energy_cost_per_stack
+        if power.next_card_energy_cost_per_stack and state.power_stacks.get(key, 0) > 0
     )
     return max(requirements, default=None)
 
 
 def _consume_card_play_powers(state: GameState) -> None:
     for key, power in tuple(state.player_power_definitions.items()):
-        if power.consume_on_card_play and state.power_stacks.get(key, 0):
+        if (power.reset_stacks_after_card_play is not None
+                and state.power_stacks.get(key, 0) > 0):
+            state.power_stacks[key] = power.reset_stacks_after_card_play
+        elif power.consume_on_card_play and state.power_stacks.get(key, 0):
             state.power_stacks.pop(key, None)
             state.player_power_definitions.pop(key, None)
 
@@ -1081,7 +1084,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                        if player_target and effect.power.defer_stacks_until_end_turn
                        else 0)
             if effect.power.min_stacks is not None:
-                total = max(effect.power.min_stacks, existing + effect.amount)
+                total = max(effect.power.min_stacks,
+                            effect.amount if effect.power.replace_stacks_on_apply
+                            else existing + effect.amount)
                 if effect.power.max_stacks is not None:
                     total = min(effect.power.max_stacks, total)
                 applied = total - existing
@@ -1096,7 +1101,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if player_target and effect.power.defer_stacks_until_end_turn:
                 state.pending_power_stacks[effect.power.key] = pending + applied
             else:
-                stacks[effect.power.key] = (applied if effect.power.replace_stacks_on_apply
+                stacks[effect.power.key] = (total if effect.power.replace_stacks_on_apply
+                                            and effect.power.min_stacks is not None else
+                                            applied if effect.power.replace_stacks_on_apply
                                             else existing + applied)
             if player_target:
                 if effect.power.min_stacks is not None and not stacks[effect.power.key]:
