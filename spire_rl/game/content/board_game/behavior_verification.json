@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGSphericGuardian.java": [
+      "tests/test_board_game_spheric_guardian.py::test_spheric_guardian_keeps_starting_block_and_alternates_attacks",
+      "tests/test_board_game_spheric_guardian.py::test_spheric_guardian_starting_block_absorbs_damage_and_persists",
+      "tests/test_board_game_spheric_guardian.py::test_spheric_guardian_retained_block_absorbs_damage_before_hp",
+      "tests/test_board_game_spheric_guardian.py::test_spheric_guardian_encoder_contains_barricade_block_and_loop"
+    ],
     "monsters/bgcity/BGSnecko.java": [
       "tests/test_board_game_snecko.py::test_snecko_die_sets_next_card_cost_before_attacking",
       "tests/test_board_game_snecko.py::test_snecko_model_input_contains_die_faces_confusion_and_attacks",

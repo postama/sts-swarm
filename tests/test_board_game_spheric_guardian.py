@@ -27,6 +27,26 @@ def test_spheric_guardian_starting_block_absorbs_damage_and_persists():
     assert (state.enemy_hp, state.enemy_block) == (5, 9)
 
 
+def test_spheric_guardian_retained_block_absorbs_damage_before_hp():
+    first_hit = CardDefinition("spheric_first_hit", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 12, Target.ENEMY),
+    ))
+    second_hit = CardDefinition("spheric_second_hit", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 6, Target.ENEMY),
+    ))
+    state = new_game(deck=(), cards={first_hit.key: first_hit,
+                                     second_hit.key: second_hit},
+                     enemy=SPHERIC_GUARDIAN)
+    state.hand = [first_hit.key]
+    damaged = step(state, PlayCard(0))
+    assert (damaged.enemy_block, damaged.enemy_hp) == (0, 3)
+    guarded = step(damaged, EndTurn())
+    assert (guarded.enemy_block, guarded.enemy_hp) == (5, 3)
+    guarded.hand = [second_hit.key]
+    damaged_again = step(guarded, PlayCard(0))
+    assert (damaged_again.enemy_block, damaged_again.enemy_hp) == (0, 2)
+
+
 def test_spheric_guardian_encoder_contains_barricade_block_and_loop():
     assert ENEMIES[SPHERIC_GUARDIAN.key] is SPHERIC_GUARDIAN
     tokens = mechanic_tokens(SPHERIC_GUARDIAN)
