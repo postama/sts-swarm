@@ -25,9 +25,9 @@ def test_snecko_die_sets_next_card_cost_before_attacking(roll, confused_cost, da
                      potions=(SELECT_DIE,))
     state.hand = [ZERO_COST.key]
     assert state.enemy_hp == 23
-    assert CONFUSION.key not in state.power_stacks
+    assert state.power_stacks[CONFUSION.key] == -1
     state = step(state, SelectDieRoll(roll))
-    assert CONFUSION.key not in state.power_stacks
+    assert state.power_stacks[CONFUSION.key] == -1
     state = step(state, LockDieRoll())
     assert state.power_stacks[CONFUSION.key] == confused_cost
     assert state.enemy_attack == damage
@@ -49,5 +49,6 @@ def test_snecko_model_input_contains_die_faces_confusion_and_attacks():
                for token in tokens) == 3
     assert sorted(token.amount for token in tokens
                   if token.effect_type == EffectType.APPLY_POWER
-                  and token.target == Target.PLAYER) == [math.log1p(x) for x in (1, 2, 3)]
+                  and token.target == Target.PLAYER) == [
+                      -math.log1p(1), *(math.log1p(x) for x in (1, 2, 3))]
     assert SemanticEntityEncoder()(ENEMY).shape == (64,)

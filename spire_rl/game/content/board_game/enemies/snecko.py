@@ -10,7 +10,9 @@ from ....definitions import (Effect, EffectType, EnemyDefinition, EnemyMove,
 from ..powers.confusion import POWER as CONFUSION
 
 
-ENEMY = EnemyDefinition("BGSnecko", hp=23, attack=0, moves=(
+ENEMY = EnemyDefinition("BGSnecko", hp=23, attack=0,
+    prebattle_effects=(Effect(EffectType.APPLY_POWER, -1, Target.PLAYER,
+                              power=CONFUSION),), moves=(
     EnemyMove("glare", (1, 2), (
         Effect(EffectType.DEAL_DAMAGE, 3, Target.PLAYER),
     ), intent_effects=(

@@ -16,6 +16,6 @@ def test_snecko_encounter_confusion_inputs_and_reward():
     assert sum(token.trigger == Trigger.DIE_LOCK and token.kind == 4
                for token in tokens) == 3
     assert sum(token.effect_type == EffectType.APPLY_POWER
-               for token in tokens) == 3
+               for token in tokens) == 4
     combat.enemy_hp = 0
     assert finish_combat(run, combat).pending_gold_rewards == (1,)
