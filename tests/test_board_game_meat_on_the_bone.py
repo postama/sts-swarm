@@ -25,6 +25,15 @@ def test_meat_on_the_bone_precedes_burning_blood_in_either_inventory_order():
         assert step(state, PlayCard(0)).player_hp == 5
 
 
+def test_meat_on_the_bone_heal_respects_maximum_hp():
+    state = new_game(deck=(STRIKE_RED.key,), cards=CARDS,
+                     relics=(MEAT_ON_THE_BONE,), enemy_hp=1,
+                     player_hp=1, player_max_hp=3, hand_size=1)
+    result = step(state, PlayCard(0))
+    assert (result.winner, result.player_hp, result.player_max_hp) == (
+        "player", 3, 3)
+
+
 def test_meat_on_the_bone_is_registered_and_encodes_hp_condition():
     assert RELICS[MEAT_ON_THE_BONE.key] is MEAT_ON_THE_BONE
     tokens = mechanic_tokens(MEAT_ON_THE_BONE)

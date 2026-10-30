@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGMeatOnTheBone.java": [
+      "tests/test_board_game_meat_on_the_bone.py::test_meat_on_the_bone_heals_to_four_before_victory",
+      "tests/test_board_game_meat_on_the_bone.py::test_meat_on_the_bone_precedes_burning_blood_in_either_inventory_order",
+      "tests/test_board_game_meat_on_the_bone.py::test_meat_on_the_bone_heal_respects_maximum_hp",
+      "tests/test_board_game_meat_on_the_bone.py::test_meat_on_the_bone_is_registered_and_encodes_hp_condition"
+    ],
     "relics/BGGoldenIdol.java": [
       "tests/test_board_game_golden_idol.py::test_golden_idol_grants_one_gold_on_victory_only",
       "tests/test_board_game_golden_idol.py::test_golden_idol_is_registered_and_encodes_victory_gold_gain"
