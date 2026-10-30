@@ -1,19 +1,6 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
-    "cards/BGBlue/BGBarrage.java": [
-      "tests/test_board_game_barrage.py::test_barrage_hits_once_per_orb_and_upgrade_adds_one_hit",
-      "tests/test_board_game_barrage.py::test_barrage_zero_orbs_has_no_base_hits_but_upgrade_has_one",
-      "tests/test_board_game_barrage.py::test_barrage_upgrade_extra_hit_consumes_curl_up_block",
-      "tests/test_board_game_barrage.py::test_barrage_strength_applies_to_each_separate_hit_after_block",
-      "tests/test_board_game_barrage.py::test_barrage_encoder_marks_orb_count_and_extra_hit"
-    ],
-    "cards/BGBlue/BGBallLightning.java": [
-      "tests/test_board_game_ball_lightning.py::test_ball_lightning_deals_attack_damage_then_channels_lightning",
-      "tests/test_board_game_ball_lightning.py::test_ball_lightning_encodes_ordered_damage_and_channel",
-      "tests/test_board_game_ball_lightning.py::test_ball_lightning_attack_precedes_independently_targeted_lightning_evoke",
-      "tests/test_board_game_ball_lightning.py::test_ball_lightning_strength_scales_attack_but_not_full_slot_evoke"
-    ],
     "cards/BGBlue/BGDarkness.java": [
       "tests/test_board_game_darkness.py::test_darkness_and_upgrade_channel_dark_at_source_cost",
       "tests/test_board_game_darkness.py::test_darkness_respects_three_dark_orb_empty_slot_cap",
@@ -312,6 +299,7 @@
       "tests/test_board_game_barrage.py::test_barrage_hits_once_per_orb_and_upgrade_adds_one_hit",
       "tests/test_board_game_barrage.py::test_barrage_zero_orbs_has_no_base_hits_but_upgrade_has_one",
       "tests/test_board_game_barrage.py::test_barrage_upgrade_extra_hit_consumes_curl_up_block",
+      "tests/test_board_game_barrage.py::test_barrage_strength_applies_to_each_separate_hit_after_block",
       "tests/test_board_game_barrage.py::test_barrage_encoder_marks_orb_count_and_extra_hit"
     ],
     "cards/BGBlue/BGBlizzard.java": [
@@ -324,7 +312,8 @@
     "cards/BGBlue/BGBallLightning.java": [
       "tests/test_board_game_ball_lightning.py::test_ball_lightning_deals_attack_damage_then_channels_lightning",
       "tests/test_board_game_ball_lightning.py::test_ball_lightning_encodes_ordered_damage_and_channel",
-      "tests/test_board_game_ball_lightning.py::test_ball_lightning_attack_precedes_independently_targeted_lightning_evoke"
+      "tests/test_board_game_ball_lightning.py::test_ball_lightning_attack_precedes_independently_targeted_lightning_evoke",
+      "tests/test_board_game_ball_lightning.py::test_ball_lightning_strength_scales_attack_but_not_full_slot_evoke"
     ],
     "monsters/bgexordium/BGGreenLouse.java": [
       "tests/test_board_game_green_louse.py::test_green_louse_summon_variants_have_source_die_mappings",

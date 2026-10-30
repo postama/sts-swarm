@@ -1,11 +1,26 @@
 """Pinned source accounting keeps gameplay gaps distinct from support files."""
 
+import json
 from pathlib import Path
 from runpy import run_path
 
 
 report = run_path(str(Path(__file__).resolve().parents[1] /
                       "scripts/catalog_coverage.py"))["report"]
+
+
+def test_behavior_verification_manifest_has_unique_json_keys():
+    manifest = (Path(__file__).resolve().parents[1] /
+                "spire_rl/game/content/board_game/behavior_verification.json")
+
+    def reject_duplicates(pairs):
+        result = {}
+        for key, value in pairs:
+            assert key not in result, f"duplicate behavior verification key: {key}"
+            result[key] = value
+        return result
+
+    json.loads(manifest.read_text(), object_pairs_hook=reject_duplicates)
 
 
 def test_every_unmapped_source_file_is_pending_or_explicitly_triaged():
@@ -127,8 +142,6 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGInvinciblePlayerPower.java",
         "powers/BGSporeCloudPower.java"}
     assert set(coverage["reviewed_behavior_paths"]) == {
-        "cards/BGBlue/BGBarrage.java",
-        "cards/BGBlue/BGBallLightning.java",
         "cards/BGBlue/BGDarkness.java",
         "cards/BGBlue/BGCoolheaded.java",
         "cards/BGBlue/BGChaos.java",
