@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGFusion.java": [
+      "tests/test_board_game_fusion.py::test_fusion_and_upgrade_add_future_energy_at_source_cost",
+      "tests/test_board_game_fusion.py::test_fusion_encoder_contains_linked_recharge_power",
+      "tests/test_board_game_fusion.py::test_fusion_base_and_upgrade_stack_same_future_recharge"
+    ],
     "powers/BGEnergyUpPower.java": [
       "tests/test_board_game_energy_up_power.py::test_energy_up_power_stacks_on_future_recharge",
       "tests/test_board_game_energy_up_power.py::test_energy_up_power_encodes_recharge_effect",

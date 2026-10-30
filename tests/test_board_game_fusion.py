@@ -22,3 +22,17 @@ def test_fusion_encoder_contains_linked_recharge_power():
     tokens = mechanic_tokens(FUSION)
     assert any(token.effect_type == EffectType.GAIN_ENERGY_PER_TURN for token in tokens)
     assert any(token.entity_type == 6 for token in tokens)
+
+
+def test_fusion_base_and_upgrade_stack_same_future_recharge():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [FUSION.key, FUSION.upgrade.key]
+
+    after_base = step(state, PlayCard(0))
+    after_upgrade = step(after_base, PlayCard(0))
+    next_turn = step(after_upgrade, EndTurn())
+
+    assert after_upgrade.energy == 0
+    assert after_upgrade.power_stacks[ENERGY_UP.key] == 2
+    assert after_upgrade.active_powers == [FUSION.key, FUSION.upgrade.key]
+    assert next_turn.energy == state.max_energy + 2
