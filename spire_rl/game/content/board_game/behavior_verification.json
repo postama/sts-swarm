@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGAmplify.java": [
+      "tests/test_board_game_amplify.py::test_amplify_and_upgrade_stack_dark_evoke_bonus",
+      "tests/test_board_game_amplify.py::test_amplify_encoder_includes_power_effect_and_exhaust",
+      "tests/test_board_game_amplify.py::test_amplify_does_not_raise_lightning_evoke_damage"
+    ],
     "cards/BGBlue/BGAllForOne.java": [
       "tests/test_board_game_all_for_one.py::test_all_for_one_damages_then_returns_zero_cost_discard_cards",
       "tests/test_board_game_all_for_one.py::test_all_for_one_with_empty_discard_still_deals_damage",
