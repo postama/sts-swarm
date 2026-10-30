@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGHologram.java": [
+      "tests/test_board_game_hologram.py::test_hologram_blocks_and_returns_chosen_discard",
+      "tests/test_board_game_hologram.py::test_hologram_with_empty_discard_still_blocks",
+      "tests/test_board_game_hologram.py::test_hologram_encoder_marks_discard_choice_and_exhaust_upgrade"
+    ],
     "cards/BGBlue/BGHeatsinks.java": [
       "tests/test_board_game_heatsinks.py::test_heatsinks_does_not_draw_itself_and_stacks_on_later_powers",
       "tests/test_board_game_heatsinks.py::test_heatsinks_draw_occurs_after_played_power_effects",
