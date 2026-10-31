@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGEmptyCage.java": [
+      "tests/test_board_game_empty_cage.py::test_empty_cage_removes_two_cards_and_resolves_parasite_loss",
+      "tests/test_board_game_empty_cage.py::test_empty_cage_auto_removes_fewer_than_two_cards",
+      "tests/test_board_game_empty_cage.py::test_empty_cage_with_no_purgeable_cards_is_consumed",
+      "tests/test_board_game_empty_cage.py::test_empty_cage_model_input_has_removal_and_consumption"
+    ],
     "relics/BGAstrolabe.java": [
       "tests/test_board_game_astrolabe.py::test_astrolabe_upgrades_three_chosen_cards_then_is_discarded",
       "tests/test_board_game_astrolabe.py::test_astrolabe_auto_upgrades_all_when_fewer_than_three_eligible",

@@ -21,6 +21,14 @@ def test_empty_cage_auto_removes_fewer_than_two_cards():
     assert equip_relic(state, EMPTY_CAGE).deck == ()
 
 
+def test_empty_cage_with_no_purgeable_cards_is_consumed():
+    state = new_run((), CARDS, player_hp=10)
+    result = equip_relic(state, EMPTY_CAGE)
+    assert result.deck == ()
+    assert result.relics == ()
+    assert result.player_hp == 10
+
+
 def test_empty_cage_model_input_has_removal_and_consumption():
     assert RELICS[EMPTY_CAGE.key] is EMPTY_CAGE
     tokens = mechanic_tokens(EMPTY_CAGE)
