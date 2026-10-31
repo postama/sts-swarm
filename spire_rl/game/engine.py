@@ -2488,6 +2488,36 @@ def _living_row_representatives(state: GameState) -> tuple[int, ...]:
     return tuple(representatives)
 
 
+def _active_relic_actions(state: GameState) -> tuple[UseRelic, ...]:
+    actions = []
+    for index, relic in enumerate(state.relics):
+        if ((not relic.active_effects)
+                or (relic.active_uses_per_combat and
+                    state.relic_uses[index] >= relic.active_uses_per_combat)
+                or (relic.active_uses_per_turn and
+                    state.relic_uses_this_turn[index] >= relic.active_uses_per_turn)
+                or (relic.active_die_rolls and
+                    (not state.die_roll_locked or
+                     state.enemy_roll not in relic.active_die_rolls or
+                     not state.hand))
+                or (relic.active_requires_player_hp_loss
+                    and not state.player_lost_hp_this_combat)
+                or (relic.active_requires_power_played_this_turn
+                    and not state.power_cards_played_this_turn)
+                or (relic.active_window_power is not None
+                    and not state.power_stacks.get(relic.active_window_power.key, 0))
+                or any(effect.type in _DIE_MODIFIERS
+                       for effect in relic.active_effects)):
+            continue
+        actions.extend(UseRelic(index, indices, discard_index, discard_indices)
+                       for indices in _hand_choices(relic.active_effects, len(state.hand))
+                       for discard_index in _discard_choices(relic.active_effects,
+                                                             len(state.discard_pile))
+                       for discard_indices in _multi_discard_choices(relic.active_effects,
+                                                                     len(state.discard_pile)))
+    return tuple(actions)
+
+
 def legal_actions(state: GameState) -> tuple[Action, ...]:
     if state.terminal:
         return ()
@@ -2528,7 +2558,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                      for discard_indices in _multi_discard_choices(potion.effects,
                                                                    len(state.discard_pile))
                      for enemy_index in _potion_enemy_choices(state, potion))
-        return claims + pending_discards + discards + uses
+        return claims + pending_discards + discards + uses + _active_relic_actions(state)
     if state.pending_card_options:
         return tuple(ChooseCardOption(index)
                      for index in range(len(state.pending_card_options)))
@@ -2792,39 +2822,14 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                            for discard_indices in _multi_discard_choices(potion.effects,
                                                                          len(state.discard_pile))
                            for enemy_index in _potion_enemy_choices(state, potion))
-    relic_actions = []
-    for index, relic in enumerate(state.relics):
-        if ((not relic.active_effects)
-                or (relic.active_uses_per_combat and
-                    state.relic_uses[index] >= relic.active_uses_per_combat)
-                or (relic.active_uses_per_turn and
-                    state.relic_uses_this_turn[index] >= relic.active_uses_per_turn)
-                or (relic.active_die_rolls and
-                    (not state.die_roll_locked or
-                     state.enemy_roll not in relic.active_die_rolls or
-                     not state.hand))
-                or (relic.active_requires_player_hp_loss
-                    and not state.player_lost_hp_this_combat)
-                or (relic.active_requires_power_played_this_turn
-                    and not state.power_cards_played_this_turn)
-                or (relic.active_window_power is not None
-                    and not state.power_stacks.get(relic.active_window_power.key, 0))
-                or any(effect.type in _DIE_MODIFIERS
-                       for effect in relic.active_effects)):
-            continue
-        relic_actions.extend(UseRelic(index, indices, discard_index, discard_indices)
-                             for indices in _hand_choices(relic.active_effects, len(state.hand))
-                             for discard_index in _discard_choices(relic.active_effects,
-                                                                   len(state.discard_pile))
-                             for discard_indices in _multi_discard_choices(relic.active_effects,
-                                                                           len(state.discard_pile)))
+    relic_actions = _active_relic_actions(state)
     power_actions = tuple(UsePower(key) for key, power in state.player_power_definitions.items()
                           if state.power_stacks.get(key, 0) > 0 and power.active_effects
                           and state.power_uses_this_turn.get(key, 0) < power.active_uses_per_turn)
     shiv_actions = (tuple(UseShiv(index) for index in state.living_enemy_indices())
                     if state.shivs else ())
     miracle_actions = (UseMiracle(),) if state.miracles else ()
-    return tuple(playable) + potion_actions + tuple(relic_actions) + power_actions + shiv_actions + miracle_actions + end_turns
+    return tuple(playable) + potion_actions + relic_actions + power_actions + shiv_actions + miracle_actions + end_turns
 
 
 def _hand_choices(effects: tuple[Effect, ...], hand_count: int) -> tuple[tuple[int, ...], ...]:
