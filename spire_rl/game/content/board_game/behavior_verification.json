@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGWhiteBeast.java": [
+      "tests/test_board_game_white_beast.py::test_white_beast_offers_potion_after_combat_and_draws_from_deck",
+      "tests/test_board_game_white_beast.py::test_white_beast_definition_encodes_reward_timing_and_resource",
+      "tests/test_board_game_encounter_rewards.py::test_easy_jaw_worm_reward_and_white_beast_extra_potion"
+    ],
     "relics/BGRunicPyramid.java": [
       "tests/test_board_game_runic_pyramid.py::test_runic_pyramid_retains_any_subset_once_per_combat",
       "tests/test_board_game_runic_pyramid.py::test_runic_pyramid_activation_and_temporary_power_are_encoded"
