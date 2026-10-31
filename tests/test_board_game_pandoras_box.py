@@ -31,6 +31,16 @@ def test_pandoras_box_with_no_transformable_cards_consumes_without_drawing():
     assert transformed.relics == ()
 
 
+def test_pandoras_box_auto_transforms_all_when_three_or_fewer_are_eligible():
+    run = new_run((STRIKE_RED.key, PARASITE.key, DEFEND_RED.key),
+                  CARDS, player_hp=10, character=BoardGameClass.IRONCLAD,
+                  normal_reward_deck=("BGCleave", "BGAnger"))
+    transformed = equip_relic(run, PANDORAS_BOX)
+    assert transformed.deck == (PARASITE.key, "BGCleave", "BGAnger")
+    assert transformed.normal_reward_deck == ()
+    assert PANDORAS_BOX not in transformed.relics
+
+
 def test_pandoras_box_registered_and_encodes_both_decks():
     assert RELICS[PANDORAS_BOX.key] is PANDORAS_BOX
     assert PANDORAS_BOX.triggered_effects[0].trigger == Trigger.EQUIP

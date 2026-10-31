@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGPandorasBox.java": [
+      "tests/test_board_game_pandoras_box.py::test_pandoras_box_transforms_three_chosen_physical_cards_and_is_discarded",
+      "tests/test_board_game_pandoras_box.py::test_pandoras_box_with_no_transformable_cards_consumes_without_drawing",
+      "tests/test_board_game_pandoras_box.py::test_pandoras_box_auto_transforms_all_when_three_or_fewer_are_eligible",
+      "tests/test_board_game_pandoras_box.py::test_pandoras_box_registered_and_encodes_both_decks"
+    ],
     "relics/BGOrrery.java": [
       "tests/test_board_game_orrery.py::test_orrery_uses_immediately_then_offers_four_card_packs",
       "tests/test_board_game_orrery.py::test_orrery_registered_with_pack_count_and_acquisition_resource"
