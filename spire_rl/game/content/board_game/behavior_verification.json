@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGNilrysCodex.java": [
+      "tests/test_board_game_nilrys_codex.py::test_nilrys_codex_draws_one_card_on_die_two",
+      "tests/test_board_game_nilrys_codex.py::test_nilrys_codex_die_four_copies_a_compatible_two_ability",
+      "tests/test_board_game_nilrys_codex.py::test_nilrys_codex_can_copy_its_own_draw_ability",
+      "tests/test_board_game_nilrys_codex.py::test_nilrys_copy_stacks_with_loaded_die_block_on_four",
+      "tests/test_board_game_nilrys_codex.py::test_nilrys_codex_encoder_marks_both_rolls_and_two_eligibility"
+    ],
     "relics/BGEnchiridion.java": [
       "tests/test_board_game_enchiridion.py::test_enchiridion_previews_five_then_discards_and_grants_one_card",
       "tests/test_board_game_enchiridion.py::test_enchiridion_keeps_unique_preview_when_five_draws_repeat",
