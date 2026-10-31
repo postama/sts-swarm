@@ -18,6 +18,14 @@ def test_snecko_eye_resolves_each_die_range():
         assert state.draw_pile.count("BGDazed") == dazed
 
 
+def test_snecko_eye_dazed_roll_places_status_on_top_of_draw_pile():
+    state = new_game(seed=13, deck=("BGStrike_R",) * 5, cards=CARDS,
+                     hand_size=1, relics=(SNECKO_EYE,), enemy_attack=0)
+    assert state.enemy_roll == 5
+    assert state.draw_pile[-1] == "BGDazed"
+    assert len(state.hand) == 1
+
+
 def test_snecko_eye_wildcard_offers_all_three_outcomes():
     state = new_game(seed=0, deck=(), cards=CARDS,
                      relics=(LOADED_DIE, SNECKO_EYE), enemy_attack=0)

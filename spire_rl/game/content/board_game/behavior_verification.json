@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGSneckoEye.java": [
+      "tests/test_board_game_snecko_eye.py::test_snecko_eye_resolves_each_die_range",
+      "tests/test_board_game_snecko_eye.py::test_snecko_eye_dazed_roll_places_status_on_top_of_draw_pile",
+      "tests/test_board_game_snecko_eye.py::test_snecko_eye_wildcard_offers_all_three_outcomes",
+      "tests/test_board_game_snecko_eye.py::test_snecko_eye_two_copy_draws_two",
+      "tests/test_board_game_snecko_eye.py::test_snecko_eye_encoder_preserves_ranges_choices_and_two_copy"
+    ],
     "relics/BGTinyHouse.java": [
       "tests/test_board_game_tiny_house.py::test_tiny_house_offers_card_potion_gold_and_upgrade_then_discards",
       "tests/test_board_game_tiny_house.py::test_tiny_house_can_skip_each_reward",
