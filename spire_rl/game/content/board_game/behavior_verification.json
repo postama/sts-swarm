@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGTinyHouse.java": [
+      "tests/test_board_game_tiny_house.py::test_tiny_house_offers_card_potion_gold_and_upgrade_then_discards",
+      "tests/test_board_game_tiny_house.py::test_tiny_house_can_skip_each_reward",
+      "tests/test_board_game_tiny_house.py::test_skipped_tiny_house_potion_does_not_reappear_in_next_act",
+      "tests/test_board_game_tiny_house.py::test_tiny_house_registered_with_source_order_and_resources"
+    ],
     "relics/BGEmptyCage.java": [
       "tests/test_board_game_empty_cage.py::test_empty_cage_removes_two_cards_and_resolves_parasite_loss",
       "tests/test_board_game_empty_cage.py::test_empty_cage_auto_removes_fewer_than_two_cards",

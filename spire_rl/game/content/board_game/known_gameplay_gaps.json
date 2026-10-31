@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "relics/BGTinyHouse.java": "The printed relic is discarded after its immediate four rewards, and the playable definition consumes it on equip, but pinned BGTinyHouse.java leaves the relic equipped. The source also flags a Neow quick-start reward-screen interaction that is not verified by the playable run tests.",
     "relics/BGEmptyCage.java": "The printed relic says to discard Empty Cage after removing up to two purgeable cards. The playable definition consumes it on equip, but pinned BGEmptyCage.java leaves the relic instance equipped; this printed-rule/source discrepancy remains in the mod.",
     "relics/BGAstrolabe.java": "The printed relic says to discard Astrolabe after upgrading three eligible cards. The playable definition consumes it on equip, but pinned BGAstrolabe.java leaves the relic instance equipped; this printed-rule/source discrepancy remains in the mod.",
     "relics/BGPandorasBox.java": "The printed relic says to discard Pandora's Box after its immediate transform. The playable definition consumes it on equip, but pinned BGPandorasBox.java leaves the relic instance equipped; this printed-rule/source discrepancy remains in the mod.",
