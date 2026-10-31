@@ -1,8 +1,12 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (ChooseEnemyTarget, EffectType, EnemyDefinition,
-                           Target, UseRelic, legal_actions, new_game, step)
+from spire_rl.game import (ChooseEnemyTarget, ClaimPendingPotion, EffectType,
+                           EnemyDefinition, Target, UsePotion, UseRelic,
+                           legal_actions, new_game, step)
+from spire_rl.game.content.board_game.potions import (BLOCK_POTION,
+                                                      ENERGY_POTION,
+                                                      ENTROPIC_BREW)
 from spire_rl.game.content.board_game.relics import NINJA_SCROLL, RELICS
 from spire_rl.game.engine import IllegalAction
 
@@ -40,3 +44,27 @@ def test_ninja_scroll_registered_and_encodes_virtual_attacks():
     assert any(token.effect_type == EffectType.PLAY_VIRTUAL_ATTACK
                and token.target == Target.CHOSEN_ENEMY for token in tokens)
     assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
+
+
+def test_ninja_scroll_interrupts_entropic_brew_potion_choices():
+    enemies = (EnemyDefinition("first", 10, 0),
+               EnemyDefinition("second", 10, 0))
+    state = new_game(deck=(), relics=(NINJA_SCROLL,), enemies=enemies,
+                     potions=(ENTROPIC_BREW, BLOCK_POTION),
+                     potion_capacity=2,
+                     potion_deck=(BLOCK_POTION.key, ENERGY_POTION.key))
+    state.shivs = 1
+    pending = step(state, UsePotion(0))
+    assert UseRelic(0) in legal_actions(pending)
+
+    first = step(pending, UseRelic(0))
+    assert legal_actions(first) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    second = step(first, ChooseEnemyTarget(0))
+    assert legal_actions(second) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    completed = step(second, ChooseEnemyTarget(1))
+
+    assert [enemy.hp for enemy in completed.enemy_members] == [9, 9]
+    assert completed.shivs == 1
+    assert completed.relic_uses == [1]
+    assert completed.pending_potions == pending.pending_potions
+    assert ClaimPendingPotion(0) in legal_actions(completed)

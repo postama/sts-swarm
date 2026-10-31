@@ -1,7 +1,6 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
-    "relics/BGNinjaScroll.java": "Pinned BGNinjaScroll.java explicitly marks activation during the Entropic Brew potion menu as a TODO. The simulator requires pending potion choices to resolve before relic activation, so this interrupt timing is not represented.",
     "monsters/bgcity/BGBronzeOrb.java": "The pinned source gives 3 Block to the Bronze Automaton on the Orb's protect move, but explicitly leaves the behavior after Automaton dies as a TODO. The playable target is the living summoner, so an Orb with a dead summoner gains no Block; the intended board-game fallback remains unverified.",
     "powers/BGConfusionPower.java": "The pinned source resets Confusion to an inactive -1 after a card play, which the playable power now preserves. Its useCard patch explicitly warns that X-cost card actions may still spend all available Energy unless each card is adjusted. The simulator uses the die-selected Energy for X cards, verified with Reinforced Body, but equivalence for every pinned X-cost card remains unresolved.",
     "relics/BGWristBlade.java": "The printed Wrist Blade boosts zero-cost Attacks and Shivs. The playable rule includes Attacks discounted to zero and excludes X-cost cards even when played for zero, matching pinned BGWristBlade.java's c.cost != -1 check. That source explicitly leaves the board-game X-cost case unresolved, so the correct behavior for a zero-Energy X attack remains unverified.",

@@ -19,7 +19,8 @@
     "relics/BGNinjaScroll.java": [
       "tests/test_board_game_ninja_scroll.py::test_ninja_scroll_throws_two_free_shivs_once_per_combat",
       "tests/test_board_game_ninja_scroll.py::test_ninja_scroll_chooses_each_shiv_target_separately",
-      "tests/test_board_game_ninja_scroll.py::test_ninja_scroll_registered_and_encodes_virtual_attacks"
+      "tests/test_board_game_ninja_scroll.py::test_ninja_scroll_registered_and_encodes_virtual_attacks",
+      "tests/test_board_game_ninja_scroll.py::test_ninja_scroll_interrupts_entropic_brew_potion_choices"
     ],
     "relics/BGGamblingChip.java": [
       "tests/test_board_game_gambling_chip.py::test_gambling_chip_reroll_changes_which_die_relic_fires",
