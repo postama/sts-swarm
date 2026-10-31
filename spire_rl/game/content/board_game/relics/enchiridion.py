@@ -10,6 +10,7 @@ from ....definitions import (Effect, EffectType, RelicDefinition, Target,
 
 RELIC = RelicDefinition("BGEnchiridion", (
     TriggeredEffect(Trigger.EQUIP, 1.0, (
-        Effect(EffectType.OFFER_RARE_CARD_CHOICE, 5, Target.SELF),
+        Effect(EffectType.OFFER_RARE_CARD_CHOICE, 5, Target.SELF,
+               must_choose=True),
     )),
 ), consumed_on_equip=True, usable_as_payment=False)

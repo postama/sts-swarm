@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGEnchiridion.java": [
+      "tests/test_board_game_enchiridion.py::test_enchiridion_previews_five_then_discards_and_grants_one_card",
+      "tests/test_board_game_enchiridion.py::test_enchiridion_keeps_unique_preview_when_five_draws_repeat",
+      "tests/test_board_game_enchiridion.py::test_enchiridion_requires_one_of_its_rare_cards",
+      "tests/test_board_game_enchiridion.py::test_enchiridion_encoder_exposes_offer_size_and_deck_effect"
+    ],
     "relics/BGWhiteBeast.java": [
       "tests/test_board_game_white_beast.py::test_white_beast_offers_potion_after_combat_and_draws_from_deck",
       "tests/test_board_game_white_beast.py::test_white_beast_definition_encodes_reward_timing_and_resource",
