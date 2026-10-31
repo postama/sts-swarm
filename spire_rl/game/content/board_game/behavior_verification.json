@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGOrrery.java": [
+      "tests/test_board_game_orrery.py::test_orrery_uses_immediately_then_offers_four_card_packs",
+      "tests/test_board_game_orrery.py::test_orrery_registered_with_pack_count_and_acquisition_resource"
+    ],
     "relics/BGNilrysCodex.java": [
       "tests/test_board_game_nilrys_codex.py::test_nilrys_codex_draws_one_card_on_die_two",
       "tests/test_board_game_nilrys_codex.py::test_nilrys_codex_die_four_copies_a_compatible_two_ability",
