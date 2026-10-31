@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "relics/BGAstrolabe.java": "The printed relic says to discard Astrolabe after upgrading three eligible cards. The playable definition consumes it on equip, but pinned BGAstrolabe.java leaves the relic instance equipped; this printed-rule/source discrepancy remains in the mod.",
     "relics/BGPandorasBox.java": "The printed relic says to discard Pandora's Box after its immediate transform. The playable definition consumes it on equip, but pinned BGPandorasBox.java leaves the relic instance equipped; this printed-rule/source discrepancy remains in the mod.",
     "relics/BGOrrery.java": "The pinned English relic text grants four card packs and the playable definition offers four. Pinned BGOrrery.java instead creates three card rewards in its onEquip loop; this source and printed-rule discrepancy remains unresolved in the mod.",
     "relics/BGEnchiridion.java": "The five-card Enchiridion offer is playable and requires one claim in an ordinary run. Daily Prismatic Shard requires distinct character decks for rare previews, but only four such decks exist; its interaction with Enchiridion's five previews is unresolved and the run resolver rejects that combination.",

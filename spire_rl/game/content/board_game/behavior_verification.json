@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGAstrolabe.java": [
+      "tests/test_board_game_astrolabe.py::test_astrolabe_upgrades_three_chosen_cards_then_is_discarded",
+      "tests/test_board_game_astrolabe.py::test_astrolabe_auto_upgrades_all_when_fewer_than_three_eligible",
+      "tests/test_board_game_astrolabe.py::test_astrolabe_encoder_carries_upgrade_count_and_resource"
+    ],
     "relics/BGPandorasBox.java": [
       "tests/test_board_game_pandoras_box.py::test_pandoras_box_transforms_three_chosen_physical_cards_and_is_discarded",
       "tests/test_board_game_pandoras_box.py::test_pandoras_box_with_no_transformable_cards_consumes_without_drawing",
