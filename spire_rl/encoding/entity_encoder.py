@@ -861,6 +861,9 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
         tokens.append(MechanicToken(5, effect_type=int(effect.type),
                                     target=int(effect.target),
                                     resource=int(Resource.MASTER_DECK_CARDS)))
+    if effect.must_choose:
+        tokens.append(MechanicToken(310, effect_type=int(effect.type),
+                                    resource=int(Resource.MASTER_DECK_CARDS)))
     if effect.type in (EffectType.TRANSFORM_MASTER_DECK_CARDS,
                        EffectType.TRANSFORM_RANDOM_MASTER_DECK_CARDS):
         tokens.append(MechanicToken(5, effect_type=int(effect.type),
@@ -1917,7 +1920,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(310, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(311, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

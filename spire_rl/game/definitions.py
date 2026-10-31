@@ -567,6 +567,7 @@ class Effect:
     relic: RelicDefinition | None = None
     reward_character: BoardGameClass | None = None
     act_key: ActKey | None = None
+    must_choose: bool = False
 
     def __post_init__(self) -> None:
         if self.amount < 0 and not (
@@ -780,6 +781,8 @@ class Effect:
         if (self.type == EffectType.OFFER_RARE_CARD_CHOICE
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("rare card offer needs a positive self-targeted count")
+        if self.must_choose and self.type != EffectType.OFFER_RARE_CARD_CHOICE:
+            raise ValueError("mandatory choice requires a rare card offer")
         if (self.type == EffectType.OFFER_NORMAL_CARD_PACKS
                 and (self.amount < 1 or self.target != Target.SELF)):
             raise ValueError("normal card packs need a positive self-targeted count")
