@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGEctoplasm.java": [
+      "tests/test_board_game_ectoplasm.py::test_ectoplasm_adds_one_energy_at_each_turn_start",
+      "tests/test_board_game_ectoplasm.py::test_ectoplasm_blocks_golden_idol_gold_in_either_relic_order",
+      "tests/test_board_game_ectoplasm.py::test_ectoplasm_blocks_claimable_gold_reward",
+      "tests/test_board_game_ectoplasm.py::test_ectoplasm_is_registered_and_encodes_both_effects"
+    ],
     "relics/BGSozu.java": [
       "tests/test_board_game_sozu.py::test_sozu_grants_one_energy_each_turn_and_allows_existing_potion_use",
       "tests/test_board_game_sozu.py::test_sozu_prevents_run_potion_gain_and_encodes_both_rules",
