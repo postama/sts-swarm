@@ -422,6 +422,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                     else int(CardKind.ATTACK)
                                     if effect.type in (EffectType.GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS,
                                                        EffectType.GRANT_NEXT_ATTACK_FREE)
+                                    else int(effect.card.kind or 0)
+                                    if effect.card is not None
                                     else 0),
                          amount=(math.log1p(1 / effect.amount)
                                  if effect.type == EffectType.TAKE_NORMAL_DAMAGE_PER_MAX_HP
