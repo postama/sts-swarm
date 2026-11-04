@@ -27,6 +27,18 @@ def test_iron_wave_spear_option_scales_damage_and_block():
     assert (result.enemy_hp, result.block) == (6, 3)
 
 
+def test_iron_wave_spear_option_encodes_damage_then_block():
+    assert not IRON_WAVE_SPEAR.playable
+    assert [(effect.type, effect.amount, effect.target)
+            for effect in IRON_WAVE_SPEAR.effects] == [
+                (EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+                (EffectType.GAIN_BLOCK, 1, Target.SELF),
+            ]
+    tokens = mechanic_tokens(IRON_WAVE_SPEAR)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
+    assert any(token.effect_type == EffectType.GAIN_BLOCK for token in tokens)
+
+
 def test_iron_wave_shield_option_scales_damage_and_block():
     assert CARDS[IRON_WAVE_SHIELD.key] is IRON_WAVE_SHIELD
     choice = CardDefinition("iron_wave_shield_fixture", 0, (

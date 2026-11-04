@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGIronWaveSpear.java": [
+      "tests/test_board_game_iron_wave.py::test_iron_wave_spear_option_scales_damage_and_block",
+      "tests/test_board_game_iron_wave.py::test_iron_wave_spear_option_encodes_damage_then_block",
+      "tests/test_board_game_iron_wave.py::test_upgraded_iron_wave_offers_spear_and_shield"
+    ],
     "cards/BGRed/BGIronWaveShield.java": [
       "tests/test_board_game_iron_wave.py::test_iron_wave_shield_option_scales_damage_and_block",
       "tests/test_board_game_iron_wave.py::test_iron_wave_shield_option_encodes_damage_then_block",
