@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGMelter.java": [
+      "tests/test_board_game_melter.py::test_melter_removes_block_before_attacking",
+      "tests/test_board_game_melter.py::test_upgraded_melter_deals_three_damage",
+      "tests/test_board_game_melter.py::test_melter_breaks_guardian_block_before_damage_and_changes_intent"
+    ],
     "cards/BGBlue/BGMachineLearning.java": [
       "tests/test_board_game_machine_learning.py::test_machine_learning_draws_extra_card_on_next_turn",
       "tests/test_board_game_machine_learning.py::test_upgraded_machine_learning_costs_zero",
