@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGDollysMirror.java": [
+      "tests/test_board_game_dollys_mirror.py::test_dollys_mirror_grants_wildcard_and_copies_other_die_relic",
+      "tests/test_board_game_dollys_mirror.py::test_dollys_mirror_declined_copy_falls_back_to_one_block",
+      "tests/test_board_game_dollys_mirror.py::test_dollys_mirror_encodes_die_trigger_and_copy_power"
+    ],
     "relics/BGCursedKey.java": [
       "tests/test_board_game_cursed_key.py::test_cursed_key_adds_two_curses_and_one_energy_each_turn",
       "tests/test_board_game_cursed_key.py::test_omamori_prevents_curses_but_not_cursed_key_energy",

@@ -1,7 +1,8 @@
 """Dolly's Mirror grants a die-ability copy on roll one."""
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import CopyDieAbility, EffectType, Trigger, new_game, step
+from spire_rl.game import (CopyDieAbility, DeclineDieCopy, EffectType, Trigger,
+                           new_game, step)
 from spire_rl.game.content.board_game.powers import TRIGGER_ANY_DIE_ABILITY
 from spire_rl.game.content.board_game.relics import DOLLYS_MIRROR, HORN_CLEAT, RELICS
 
@@ -30,3 +31,14 @@ def test_dollys_mirror_encodes_die_trigger_and_copy_power():
                and token.enemy_roll_condition
                and token.min_enemy_roll > 0 for token in tokens)
     assert any(token.trigger == Trigger.DIE_ABILITY for token in tokens)
+
+
+def test_dollys_mirror_declined_copy_falls_back_to_one_block():
+    state = new_game(seed=3, deck=(), relics=(DOLLYS_MIRROR,),
+                     enemy_attack=0)
+    assert state.enemy_roll == 1
+    assert state.die_copy_any == 1
+    declined = step(state, DeclineDieCopy())
+    assert declined.block == state.block + 1
+    assert declined.die_copy_any == 0
+    assert TRIGGER_ANY_DIE_ABILITY.key not in declined.power_stacks
