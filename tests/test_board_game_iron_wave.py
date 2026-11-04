@@ -41,6 +41,18 @@ def test_iron_wave_shield_option_scales_damage_and_block():
     assert (result.enemy_hp, result.block) == (7, 4)
 
 
+def test_iron_wave_shield_option_encodes_damage_then_block():
+    assert not IRON_WAVE_SHIELD.playable
+    assert [(effect.type, effect.amount, effect.target)
+            for effect in IRON_WAVE_SHIELD.effects] == [
+                (EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
+                (EffectType.GAIN_BLOCK, 2, Target.SELF),
+            ]
+    tokens = mechanic_tokens(IRON_WAVE_SHIELD)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
+    assert any(token.effect_type == EffectType.GAIN_BLOCK for token in tokens)
+
+
 def test_upgraded_iron_wave_offers_spear_and_shield():
     upgraded = IRON_WAVE.upgraded()
     assert CARDS[upgraded.key] is upgraded
