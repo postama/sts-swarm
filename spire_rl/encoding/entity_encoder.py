@@ -282,6 +282,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.DRAW_PILE_CARDS)
                                    if effect.type in (EffectType.DRAW_CARDS,
                                                       EffectType.DRAW_CARDS_IF_FIRST_PLAY,
+                                                      EffectType.GAIN_DRAW_PER_TURN,
                                                       EffectType.EXHAUST_DRAW_PILE,
                                                       EffectType.ADD_TO_DRAW_TOP,
                                                       EffectType.ADD_TO_DRAW_RANDOM,

@@ -53,3 +53,16 @@ def test_area_player_damage_targets_player_hp():
                and token.resource == Resource.PLAYER_HP
                and token.amount == math.log1p(2)
                for token in mechanic_tokens(enemy))
+
+
+def test_recurring_and_immediate_draw_share_draw_pile_resource():
+    card = CardDefinition("draw-and-repeat", 1, (
+        Effect(EffectType.DRAW_CARDS, 1, Target.SELF),
+        Effect(EffectType.GAIN_DRAW_PER_TURN, 1, Target.SELF),
+    ))
+    tokens = mechanic_tokens(card)
+    for effect_type in (EffectType.DRAW_CARDS, EffectType.GAIN_DRAW_PER_TURN):
+        assert any(token.effect_type == effect_type
+                   and token.resource == Resource.DRAW_PILE_CARDS
+                   and token.amount == math.log1p(1)
+                   for token in tokens)
