@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGMalaise.java": [
+      "tests/test_board_game_malaise.py::test_malaise_x_energy_applies_both_tokens_and_exhausts",
+      "tests/test_board_game_malaise.py::test_malaise_upgrade_grants_one_extra_token_at_zero_energy",
+      "tests/test_board_game_malaise.py::test_malaise_respects_weak_cap_but_still_adds_poison",
+      "tests/test_board_game_malaise.py::test_malaise_weak_and_poison_change_next_enemy_turn",
+      "tests/test_board_game_malaise.py::test_malaise_encoder_distinguishes_statuses_x_and_upgrade"
+    ],
     "cards/BGPurple/BGWish.java": [
       "tests/test_board_game_wish.py::test_wish_offers_three_upgraded_or_base_effects",
       "tests/test_board_game_wish.py::test_wish_encoder_contains_all_three_options_and_upgrade_magnitudes"

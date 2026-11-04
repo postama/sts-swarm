@@ -4,7 +4,8 @@ import math
 
 from spire_rl.encoding import SemanticEntityEncoder
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Target, legal_actions, new_game, step
+from spire_rl.game import (EffectType, EndTurn, PlayCard, Target,
+                           legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, MALAISE
 
 
@@ -36,6 +37,16 @@ def test_malaise_respects_weak_cap_but_still_adds_poison():
     state.enemy_weak = 2
     result = step(state, PlayCard(0, x_energy=3))
     assert (result.enemy_weak, result.enemy_poison) == (3, 3)
+
+
+def test_malaise_weak_and_poison_change_next_enemy_turn():
+    state = new_game(deck=(MALAISE.key,), cards=CARDS, hand_size=1,
+                     enemy_hp=20, enemy_attack=4, player_hp=10)
+    applied = step(state, PlayCard(0, x_energy=2))
+    after_turn = step(applied, EndTurn())
+    assert after_turn.enemy_hp == 18
+    assert after_turn.player_hp == 7
+    assert after_turn.enemy_weak == 1
 
 
 def test_malaise_encoder_distinguishes_statuses_x_and_upgrade():
