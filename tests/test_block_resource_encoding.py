@@ -45,3 +45,15 @@ def test_block_retention_effects_link_to_existing_player_block():
                    and token.effect_type == effect_type
                    and token.resource == Resource.PLAYER_BLOCK
                    for token in mechanic_tokens(card))
+
+
+def test_enemy_block_removal_and_clear_share_enemy_block_resource():
+    card = CardDefinition("remove-enemy-block", 0, (
+        Effect(EffectType.REMOVE_BLOCK, 0, Target.ENEMY),
+        Effect(EffectType.CLEAR_BLOCK, 0, Target.ENEMY),
+    ))
+    tokens = mechanic_tokens(card)
+    for effect_type in (EffectType.REMOVE_BLOCK, EffectType.CLEAR_BLOCK):
+        assert any(token.effect_type == effect_type
+                   and token.resource == Resource.ENEMY_BLOCK
+                   for token in tokens)

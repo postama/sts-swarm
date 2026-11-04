@@ -117,7 +117,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.CLEAR_ALL_ENEMY_POWERS
                                    else int(Resource.ENEMY_BLOCK if effect.target == Target.ENEMY
                                        else Resource.PLAYER_BLOCK)
-                                   if effect.type == EffectType.CLEAR_BLOCK
+                                   if effect.type in (EffectType.CLEAR_BLOCK,
+                                                      EffectType.REMOVE_BLOCK)
                                    else int(Resource.ENEMY_WEAK
                                             if effect.target in (Target.ENEMY,
                                                                  Target.ALL_ENEMIES)
