@@ -1,8 +1,11 @@
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, ChooseCardOption, Effect, EffectType,
-                           PlayCard, PlayQueuedCard, Target, new_game, step)
+                           PlayCard, PlayQueuedCard, Resource, Target,
+                           new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.cards.fame_and_fortune import CARD, UPGRADED
 
@@ -21,6 +24,8 @@ def test_fame_and_fortune_gains_miracles_with_manual_overflow(option, count):
     assert not option.playable
     assert CARDS[option.key] is option
     assert any(token.effect_type == EffectType.GAIN_MIRACLES
+               and token.resource == Resource.MIRACLES
+               and token.amount == math.log1p(count)
                for token in mechanic_tokens(option))
 
 
