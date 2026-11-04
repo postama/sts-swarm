@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGSneckoEyeDrawTwoCards.java": [
+      "tests/test_board_game_snecko_eye_draw_two_cards.py::test_snecko_eye_draw_option_draws_two_and_is_shared_with_die_two",
+      "tests/test_board_game_snecko_eye.py::test_snecko_eye_wildcard_offers_all_three_outcomes",
+      "tests/test_board_game_snecko_eye.py::test_snecko_eye_two_copy_draws_two"
+    ],
     "cards/BGColorless/BGDuality2Damage.java": [
       "tests/test_board_game_duality_relic.py::test_duality_rolled_effects_are_distinct",
       "tests/test_board_game_duality_relic.py::test_duality_wildcard_copy_offers_block_or_damage",

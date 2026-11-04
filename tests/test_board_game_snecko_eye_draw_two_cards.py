@@ -1,3 +1,5 @@
+import math
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, ChooseCardOption, Effect, EffectType,
                            PlayCard, Target, new_game, step)
@@ -21,4 +23,5 @@ def test_snecko_eye_draw_option_draws_two_and_is_shared_with_die_two():
     state = step(step(state, PlayCard(0)), ChooseCardOption(0))
     assert state.hand == [filler.key, filler.key]
     assert any(token.effect_type == EffectType.DRAW_CARDS
+               and token.amount == math.log1p(2)
                for token in mechanic_tokens(CARD))
