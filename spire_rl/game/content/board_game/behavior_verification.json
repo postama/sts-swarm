@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGWish.java": [
+      "tests/test_board_game_wish.py::test_wish_offers_three_upgraded_or_base_effects",
+      "tests/test_board_game_wish.py::test_wish_encoder_contains_all_three_options_and_upgrade_magnitudes"
+    ],
     "cards/BGColorless/BGLiveForever.java": [
       "tests/test_board_game_live_forever.py::test_live_forever_choice_receives_dexterity",
       "tests/test_board_game_wish.py::test_wish_offers_three_upgraded_or_base_effects"

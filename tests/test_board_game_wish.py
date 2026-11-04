@@ -32,6 +32,10 @@ def test_wish_offers_three_upgraded_or_base_effects(card, strength, block, mirac
 
 def test_wish_encoder_contains_all_three_options_and_upgrade_magnitudes():
     assert CARD.upgrade is UPGRADED
+    assert tuple(option.key for option in CARD.effects[0].options) == (
+        "BGBecomeAlmighty", "BGLiveForever", "BGFameAndFortune")
+    assert tuple(option.key for option in UPGRADED.effects[0].options) == (
+        "BGBecomeAlmighty+", "BGLiveForever+", "BGFameAndFortune+")
     base = mechanic_tokens(CARD)
     upgraded = mechanic_tokens(UPGRADED)
     for tokens in (base, upgraded):
