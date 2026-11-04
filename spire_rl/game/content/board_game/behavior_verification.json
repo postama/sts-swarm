@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGBecomeAlmighty.java": [
+      "tests/test_board_game_become_almighty.py::test_become_almighty_is_an_unplayable_wish_option",
+      "tests/test_board_game_wish.py::test_wish_offers_three_upgraded_or_base_effects"
+    ],
     "cards/BGColorless/BGApotheosis.java": [
       "tests/test_board_game_apotheosis.py::test_apotheosis_and_upgrade_apply_same_power_at_different_cost",
       "tests/test_board_game_apotheosis.py::test_apotheosis_bonuses_apply_to_upgraded_starter_cards",
