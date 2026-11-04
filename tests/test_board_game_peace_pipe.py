@@ -18,6 +18,16 @@ def test_peace_pipe_offers_optional_rest_removal():
     assert (state.player_hp, state.deck) == (1, (PARASITE.key,))
 
 
+def test_peace_pipe_rest_works_with_no_card_to_remove():
+    state = enter_room(new_run((), CARDS, player_hp=5,
+                               player_max_hp=10, relics=(PEACE_PIPE,)),
+                       RoomKind.CAMPFIRE)
+    rested = rest_at_campfire(state)
+    assert rested.player_hp == 8
+    assert rested.deck == ()
+    assert rested.campfire_action_used
+
+
 def test_peace_pipe_model_input_exposes_rest_and_optional_removal():
     assert RELICS[PEACE_PIPE.key] is PEACE_PIPE
     tokens = mechanic_tokens(PEACE_PIPE)

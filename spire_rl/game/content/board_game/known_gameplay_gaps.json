@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "relics/BGPeacePipe.java": "The printed Peace Pipe permits skipping the post-Rest card removal, and the playable Rest action supports this choice. Pinned BGPeacePipe.java notes that its mod UI likely still needs a skip button; whether its actual campfire screen allows a clean skip remains unverified.",
     "relics/BGEctoplasm.java": "Pinned BGEctoplasm.canSpawn rejects Acts after the first, but the mod's custom AbstractBGRelic.drawFromBossRelicDeck rotates physical boss relics without consulting canSpawn. The playable physical deck can also offer Ectoplasm in later Acts; the intended Act restriction remains unresolved.",
     "relics/BGTinyHouse.java": "The printed relic is discarded after its immediate four rewards, and the playable definition consumes it on equip, but pinned BGTinyHouse.java leaves the relic equipped. The source also flags a Neow quick-start reward-screen interaction that is not verified by the playable run tests.",
     "relics/BGEmptyCage.java": "The printed relic says to discard Empty Cage after removing up to two purgeable cards. The playable definition consumes it on equip, but pinned BGEmptyCage.java leaves the relic instance equipped; this printed-rule/source discrepancy remains in the mod.",

@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGPeacePipe.java": [
+      "tests/test_board_game_peace_pipe.py::test_peace_pipe_offers_optional_rest_removal",
+      "tests/test_board_game_peace_pipe.py::test_peace_pipe_rest_works_with_no_card_to_remove",
+      "tests/test_board_game_peace_pipe.py::test_peace_pipe_model_input_exposes_rest_and_optional_removal"
+    ],
     "relics/BGFusionHammer.java": [
       "tests/test_board_game_fusion_hammer.py::test_fusion_hammer_grants_one_energy_at_each_turn_start",
       "tests/test_board_game_fusion_hammer.py::test_fusion_hammer_disables_smith_and_encodes_both_rules",
