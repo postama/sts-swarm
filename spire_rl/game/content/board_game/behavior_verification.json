@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGApotheosis.java": [
+      "tests/test_board_game_apotheosis.py::test_apotheosis_and_upgrade_apply_same_power_at_different_cost",
+      "tests/test_board_game_apotheosis.py::test_apotheosis_bonuses_apply_to_upgraded_starter_cards",
+      "tests/test_board_game_apotheosis.py::test_apotheosis_encoder_exposes_starter_damage_and_block"
+    ],
     "relics/BGPeacePipe.java": [
       "tests/test_board_game_peace_pipe.py::test_peace_pipe_offers_optional_rest_removal",
       "tests/test_board_game_peace_pipe.py::test_peace_pipe_rest_works_with_no_card_to_remove",

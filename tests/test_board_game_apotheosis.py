@@ -22,6 +22,17 @@ def test_apotheosis_and_upgrade_apply_same_power_at_different_cost():
         assert struck.enemy_hp == 18
 
 
+def test_apotheosis_bonuses_apply_to_upgraded_starter_cards():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20, max_energy=4)
+    state.hand = [APOTHEOSIS.key, STRIKE_RED.upgrade.key,
+                  DEFEND_RED.upgrade.key]
+    powered = step(state, PlayCard(0))
+    defended = step(powered, PlayCard(1))
+    struck = step(defended, PlayCard(0))
+    assert defended.block == 3
+    assert struck.enemy_hp == 17
+
+
 def test_apotheosis_encoder_exposes_starter_damage_and_block():
     tokens = mechanic_tokens(APOTHEOSIS)
     assert any(token.effect_type == EffectType.APPLY_POWER
