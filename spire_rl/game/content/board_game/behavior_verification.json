@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGSneckoEyeGainDazed.java": [
+      "tests/test_board_game_snecko_eye_gain_dazed.py::test_snecko_eye_dazed_option_adds_status_to_draw_top",
+      "tests/test_board_game_snecko_eye.py::test_snecko_eye_dazed_roll_places_status_on_top_of_draw_pile",
+      "tests/test_board_game_snecko_eye.py::test_snecko_eye_wildcard_offers_all_three_outcomes"
+    ],
     "cards/BGColorless/BGSneckoEyeDrawTwoCards.java": [
       "tests/test_board_game_snecko_eye_draw_two_cards.py::test_snecko_eye_draw_option_draws_two_and_is_shared_with_die_two",
       "tests/test_board_game_snecko_eye.py::test_snecko_eye_wildcard_offers_all_three_outcomes",
