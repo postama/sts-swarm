@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGRagnarok.java": [
+      "tests/test_board_game_ragnarok.py::test_ragnarok_keeps_strength_for_each_chosen_hit",
+      "tests/test_board_game_ragnarok.py::test_upgraded_ragnarok_adds_one_chosen_hit_and_encodes_targets",
+      "tests/test_board_game_ragnarok.py::test_ragnarok_chooses_each_followup_target_independently",
+      "tests/test_board_game_ragnarok.py::test_ragnarok_consumes_weak_and_next_attack_strength_after_last_hit",
+      "tests/test_board_game_ragnarok.py::test_ragnarok_uses_and_consumes_vulnerable_once_per_target",
+      "tests/test_board_game_ragnarok.py::test_ragnarok_recalculates_vulnerable_when_switching_away_and_back"
+    ],
     "cards/BGPurple/BGConjureBlade.java": [
       "tests/test_board_game_conjure_blade.py::test_conjure_blade_x_energy_scales_starter_strikes_and_spends_only_x",
       "tests/test_board_game_conjure_blade.py::test_upgraded_conjure_blade_at_zero_energy_and_relic_x_bonus",
