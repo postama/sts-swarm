@@ -58,6 +58,14 @@ def test_overflow_break_loses_hp_and_exposes_semantic_trigger():
     assert SemanticEntityEncoder()(ENEMY).shape == (64,)
 
 
+def test_remove_all_block_fires_the_same_break_reaction_before_damage():
+    state = step(new_game(deck=(), enemy=ENEMY), EndTurn())
+    _resolve(state, Effect(EffectType.REMOVE_BLOCK, 0, Target.ENEMY))
+    assert (state.enemy_block, state.enemy_hp, state.enemy_move_index) == (0, 10, 2)
+    assert MODE.key not in state.enemy_power_stacks
+    assert state.enemy_forced_move_index == 2
+
+
 def test_block_break_reaction_validates_move_and_condition():
     with pytest.raises(ValueError, match="Block-break move"):
         EnemyDefinition("invalid", 10, 0, on_block_broken_next_move_index=0)

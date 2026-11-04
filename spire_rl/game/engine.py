@@ -1196,7 +1196,12 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.enemy_hp = 0
             _recover_enemy_from_first_defeat(state)
     elif effect.type == EffectType.REMOVE_BLOCK and effect.target == Target.ENEMY:
+        block_before = state.enemy_block
         state.enemy_block = 0
+        if block_before > 0:
+            _trigger(state, Trigger.ENEMY_BLOCK_BROKEN,
+                     trigger_amount=block_before)
+            _react_to_enemy_block_broken(state)
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACK_IN_HAND and effect.target == Target.SELF:
         amount = max(0, effect.amount + (state.player_dexterity if card_effect else 0))
         attack_count = sum(state.cards[key].is_attack for key in state.hand)
