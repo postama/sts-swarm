@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGLiveForever.java": [
+      "tests/test_board_game_live_forever.py::test_live_forever_choice_receives_dexterity",
+      "tests/test_board_game_wish.py::test_wish_offers_three_upgraded_or_base_effects"
+    ],
     "cards/BGColorless/BGFameAndFortune.java": [
       "tests/test_board_game_fame_and_fortune.py::test_fame_and_fortune_gains_miracles_with_manual_overflow",
       "tests/test_board_game_fame_and_fortune.py::test_fame_and_fortune_autoplay_does_not_convert_excess_to_energy",
