@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGSozu.java": [
+      "tests/test_board_game_sozu.py::test_sozu_grants_one_energy_each_turn_and_allows_existing_potion_use",
+      "tests/test_board_game_sozu.py::test_sozu_prevents_run_potion_gain_and_encodes_both_rules",
+      "tests/test_board_game_sozu.py::test_sozu_prevents_shop_potion_purchase_without_spending_gold",
+      "tests/test_run_potion_rewards.py::test_sozu_blocks_reward_claim_but_source_draw_occurs"
+    ],
     "relics/BGDollysMirror.java": [
       "tests/test_board_game_dollys_mirror.py::test_dollys_mirror_grants_wildcard_and_copies_other_die_relic",
       "tests/test_board_game_dollys_mirror.py::test_dollys_mirror_declined_copy_falls_back_to_one_block",

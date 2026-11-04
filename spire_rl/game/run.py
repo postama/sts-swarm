@@ -981,6 +981,8 @@ def purchase_shop_potion(state: RunState, offer_index: int) -> RunState:
         raise ValueError("shop is not open")
     if not 0 <= offer_index < len(state.shop_potions):
         raise IndexError("shop potion offer index out of range")
+    if any(relic.prevents_potion_obtain for relic in state.relics):
+        raise ValueError("owned relic prevents potion purchase")
     offer = state.shop_potions[offer_index]
     if state.gold < offer.price:
         raise ValueError("shop potion requires more gold")
