@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGConjureBlade.java": [
+      "tests/test_board_game_conjure_blade.py::test_conjure_blade_x_energy_scales_starter_strikes_and_spends_only_x",
+      "tests/test_board_game_conjure_blade.py::test_upgraded_conjure_blade_at_zero_energy_and_relic_x_bonus",
+      "tests/test_board_game_conjure_blade.py::test_conjure_blade_zero_x_bonus_stacks_with_apotheosis",
+      "tests/test_board_game_conjure_blade.py::test_conjure_blade_encoder_exposes_x_damage_bonus_and_source_tag"
+    ],
     "cards/BGGreen/BGMalaise.java": [
       "tests/test_board_game_malaise.py::test_malaise_x_energy_applies_both_tokens_and_exhausts",
       "tests/test_board_game_malaise.py::test_malaise_upgrade_grants_one_extra_token_at_zero_energy",

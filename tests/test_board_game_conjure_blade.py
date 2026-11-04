@@ -5,7 +5,8 @@ import math
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardTag, EffectType, PlayCard, RelicDefinition,
                            Resource, Target, new_game, step)
-from spire_rl.game.content.board_game.cards import CARDS, CONJURE_BLADE, STRIKE_RED
+from spire_rl.game.content.board_game.cards import (APOTHEOSIS, CARDS,
+                                                    CONJURE_BLADE, STRIKE_RED)
 from spire_rl.game.content.board_game.powers import CONJURE_BLADE as CONJURE_POWER
 
 
@@ -29,6 +30,16 @@ def test_upgraded_conjure_blade_at_zero_energy_and_relic_x_bonus():
     assert (powered.energy, powered.power_stacks[CONJURE_POWER.key]) == (3, 4)
     result = step(powered, PlayCard(0))
     assert result.enemy_hp == 15
+
+
+def test_conjure_blade_zero_x_bonus_stacks_with_apotheosis():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20)
+    state.hand = [CONJURE_BLADE.key, APOTHEOSIS.key, STRIKE_RED.key]
+    conjured = step(state, PlayCard(0, x_energy=0))
+    powered = step(conjured, PlayCard(0))
+    attacked = step(powered, PlayCard(0))
+    assert conjured.power_stacks[CONJURE_POWER.key] == 1
+    assert attacked.enemy_hp == 17
 
 
 def test_conjure_blade_encoder_exposes_x_damage_bonus_and_source_tag():
