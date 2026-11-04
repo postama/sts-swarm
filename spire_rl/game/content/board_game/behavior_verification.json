@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGFusionHammer.java": [
+      "tests/test_board_game_fusion_hammer.py::test_fusion_hammer_grants_one_energy_at_each_turn_start",
+      "tests/test_board_game_fusion_hammer.py::test_fusion_hammer_disables_smith_and_encodes_both_rules",
+      "tests/test_board_game_fusion_hammer.py::test_fusion_hammer_failed_smith_preserves_rest_action"
+    ],
     "relics/BGEctoplasm.java": [
       "tests/test_board_game_ectoplasm.py::test_ectoplasm_adds_one_energy_at_each_turn_start",
       "tests/test_board_game_ectoplasm.py::test_ectoplasm_blocks_golden_idol_gold_in_either_relic_order",
