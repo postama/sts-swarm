@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGCursedKey.java": [
+      "tests/test_board_game_cursed_key.py::test_cursed_key_adds_two_curses_and_one_energy_each_turn",
+      "tests/test_board_game_cursed_key.py::test_omamori_prevents_curses_but_not_cursed_key_energy",
+      "tests/test_board_game_cursed_key.py::test_cursed_key_model_input_carries_curse_and_energy_resources"
+    ],
     "relics/BGSneckoEye.java": [
       "tests/test_board_game_snecko_eye.py::test_snecko_eye_resolves_each_die_range",
       "tests/test_board_game_snecko_eye.py::test_snecko_eye_dazed_roll_places_status_on_top_of_draw_pile",

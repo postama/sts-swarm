@@ -1,5 +1,7 @@
 """Cursed Key draws two physical Curses and grants Energy each combat turn."""
 
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -42,6 +44,8 @@ def test_cursed_key_model_input_carries_curse_and_energy_resources() -> None:
     assert any(token.trigger == Trigger.EQUIP for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_RANDOM_CURSES
                and token.resource == Resource.MASTER_DECK_CARDS
-               and token.card_kind == CardKind.CURSE for token in tokens)
+               and token.card_kind == CardKind.CURSE
+               and token.amount == math.log1p(2) for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_ENERGY_PER_TURN
-               and token.resource == Resource.ENERGY for token in tokens)
+               and token.resource == Resource.ENERGY
+               and token.amount == math.log1p(1) for token in tokens)
