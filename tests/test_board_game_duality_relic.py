@@ -3,6 +3,7 @@ from spire_rl.game import (CardDefinition, ChooseCardOption, ChooseEnemyTarget,
                            CopyDieAbility, Effect, EffectType, EnemyDefinition,
                            PlayCard, Target, Trigger, legal_actions, new_game,
                            step)
+from spire_rl.game.definitions import DamageKind
 from spire_rl.game.content.board_game.cards import (CARDS, DUALITY_2_BLOCK,
                                                     DUALITY_2_DAMAGE)
 from spire_rl.game.content.board_game.relics import (DUALITY, LOADED_DIE,
@@ -71,6 +72,10 @@ def test_duality_block_option_is_fixed_with_dexterity():
 def test_duality_damage_option_is_thorns_and_ignores_strength():
     assert CARDS[DUALITY_2_DAMAGE.key] is DUALITY_2_DAMAGE
     assert DUALITY.die_ability_options[1] == DUALITY_2_DAMAGE.effects
+    assert DUALITY_2_DAMAGE.effects[0].damage_kind == DamageKind.THORNS
+    assert any(t.effect_type == EffectType.DEAL_DAMAGE
+               and t.damage_kind == DamageKind.THORNS
+               for t in mechanic_tokens(DUALITY_2_DAMAGE))
     choice = CardDefinition("duality_damage_choice_fixture", 0, (
         Effect(EffectType.CHOOSE_CARD_OPTION, 0, Target.SELF,
                options=(DUALITY_2_DAMAGE,)),

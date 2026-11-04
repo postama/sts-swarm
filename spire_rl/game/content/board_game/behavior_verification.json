@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGDuality2Damage.java": [
+      "tests/test_board_game_duality_relic.py::test_duality_rolled_effects_are_distinct",
+      "tests/test_board_game_duality_relic.py::test_duality_wildcard_copy_offers_block_or_damage",
+      "tests/test_board_game_duality_relic.py::test_duality_damage_option_is_thorns_and_ignores_strength",
+      "tests/test_board_game_duality_relic.py::test_duality_damage_option_chooses_among_living_enemies"
+    ],
     "cards/BGColorless/BGDuality2Block.java": [
       "tests/test_board_game_duality_relic.py::test_duality_rolled_effects_are_distinct",
       "tests/test_board_game_duality_relic.py::test_duality_wildcard_copy_offers_block_or_damage",
