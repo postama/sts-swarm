@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGDuality2Block.java": [
+      "tests/test_board_game_duality_relic.py::test_duality_rolled_effects_are_distinct",
+      "tests/test_board_game_duality_relic.py::test_duality_wildcard_copy_offers_block_or_damage",
+      "tests/test_board_game_duality_relic.py::test_duality_two_copy_is_fixed_block",
+      "tests/test_board_game_duality_relic.py::test_duality_block_option_is_fixed_with_dexterity"
+    ],
     "cards/BGRed/BGIronWaveSpear.java": [
       "tests/test_board_game_iron_wave.py::test_iron_wave_spear_option_scales_damage_and_block",
       "tests/test_board_game_iron_wave.py::test_iron_wave_spear_option_encodes_damage_then_block",
