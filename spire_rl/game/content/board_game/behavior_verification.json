@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGEnvenomPower.java": [
+      "tests/test_board_game_envenom_power.py::test_envenom_stacks_poison_per_normal_attack_even_when_blocked",
+      "tests/test_board_game_envenom_power.py::test_envenom_applies_to_virtual_normal_shiv_attacks",
+      "tests/test_board_game_envenom_power.py::test_envenom_applies_once_to_each_cunning_potion_attack",
+      "tests/test_board_game_envenom_power.py::test_envenom_registered_and_encodes_trigger_poison_resource",
+      "tests/test_board_game_envenom_power.py::test_envenom_poison_follows_each_area_hit_to_its_enemy"
+    ],
     "cards/BGGreen/BGEnvenom.java": [
       "tests/test_board_game_envenom.py::test_envenom_card_grants_poison_on_later_normal_attacks",
       "tests/test_board_game_envenom.py::test_envenom_card_registered_and_encodes_poison_trigger",
