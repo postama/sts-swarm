@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGCripplingCloud.java": [
+      "tests/test_board_game_crippling_cloud.py::test_crippling_cloud_poison_weak_and_exhaust",
+      "tests/test_board_game_crippling_cloud.py::test_upgraded_crippling_cloud_applies_two_poison",
+      "tests/test_board_game_crippling_cloud.py::test_crippling_cloud_applies_poison_then_weak_to_each_enemy"
+    ],
     "cards/BGGreen/BGCorpseExplosion.java": [
       "tests/test_board_game_corpse_explosion.py::test_corpse_explosion_attaches_then_damages_its_row_and_discards",
       "tests/test_board_game_corpse_explosion.py::test_corpse_explosion_upgrade_and_existing_attachment",

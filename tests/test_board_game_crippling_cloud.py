@@ -1,4 +1,8 @@
-from spire_rl.game import PlayCard, new_game, step
+from math import log1p
+
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import (EffectType, EnemyDefinition, PlayCard, Resource,
+                           new_game, step)
 from spire_rl.game.content.board_game.cards import CRIPPLING_CLOUD
 from spire_rl.game.content.board_game.cards.crippling_cloud import UPGRADED
 from spire_rl.game.definitions import Target
@@ -19,3 +23,23 @@ def test_upgraded_crippling_cloud_applies_two_poison():
     state = new_game(deck=(UPGRADED.key,), cards={UPGRADED.key: UPGRADED}, hand_size=1)
     result = step(state, PlayCard(0))
     assert (result.enemy_poison, result.enemy_weak) == (2, 1)
+
+
+def test_crippling_cloud_applies_poison_then_weak_to_each_enemy():
+    for card, poison in ((CRIPPLING_CLOUD, 1), (UPGRADED, 2)):
+        state = new_game(deck=(), cards={card.key: card}, enemies=(
+            EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0)))
+        state.hand = [card.key]
+        state.enemy_members[1].poison = 2
+        result = step(state, PlayCard(0))
+        assert [(enemy.poison, enemy.weak) for enemy in result.enemy_members] == [
+            (poison, 1), (2 + poison, 1)]
+        assert result.energy == state.energy - 2
+        assert result.exhaust_pile == [card.key]
+
+        effects = [token for token in mechanic_tokens(card) if token.kind == 5]
+        assert [token.effect_type for token in effects] == [
+            EffectType.APPLY_POISON, EffectType.APPLY_WEAK]
+        assert [token.resource for token in effects] == [
+            Resource.ENEMY_POISON, Resource.ENEMY_WEAK]
+        assert [token.amount for token in effects] == [log1p(poison), log1p(1)]
