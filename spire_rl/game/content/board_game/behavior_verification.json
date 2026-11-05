@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGFootwork.java": [
+      "tests/test_board_game_footwork.py::test_footwork_grants_persistent_dexterity_and_enters_power_zone",
+      "tests/test_board_game_footwork.py::test_upgraded_footwork_is_retained_until_played",
+      "tests/test_board_game_footwork.py::test_footwork_dexterity_increases_later_card_block_and_is_encoded"
+    ],
     "cards/BGGreen/BGFlechettes.java": [
       "tests/test_board_game_flechettes.py::test_flechettes_hits_for_skills_left_in_hand_plus_upgrade",
       "tests/test_board_game_flechettes.py::test_flechettes_hits_resolve_separately_through_block",
