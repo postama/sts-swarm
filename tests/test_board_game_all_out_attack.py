@@ -1,7 +1,10 @@
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import DiscardCard, EffectType, PlayCard, Target, legal_actions, new_game, step
+from spire_rl.game import (DiscardCard, EffectType, EnemyDefinition, PlayCard,
+                           Resource, Target, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import ALL_OUT_ATTACK, CARDS
 
 
@@ -25,3 +28,21 @@ def test_all_out_attack_is_registered_and_encodes_area_damage():
             EffectType.DEAL_DAMAGE, EffectType.DISCARD_CHOSEN_HAND]
         assert any(token.effect_type == EffectType.DEAL_DAMAGE and
                    token.target == Target.ALL_ENEMIES for token in tokens)
+
+
+def test_all_out_attack_damages_each_enemy_before_chosen_discard():
+    for card, damage in ((ALL_OUT_ATTACK, 2),
+                         (ALL_OUT_ATTACK.upgrade, 3)):
+        state = new_game(deck=(), cards=CARDS,
+                         enemies=(EnemyDefinition("first", 8, 0),
+                                  EnemyDefinition("second", 8, 0)))
+        state.hand = [card.key, "BGDefend_G"]
+        pending = step(state, PlayCard(0))
+        assert [enemy.hp for enemy in pending.enemy_members] == [8 - damage] * 2
+        assert legal_actions(pending) == (DiscardCard(0),)
+        effects = [t for t in mechanic_tokens(card) if t.kind == 5]
+        assert [t.effect_type for t in effects] == [
+            EffectType.DEAL_DAMAGE, EffectType.DISCARD_CHOSEN_HAND]
+        assert effects[0].target == Target.ALL_ENEMIES
+        assert effects[0].amount == log1p(damage)
+        assert effects[1].resource == Resource.HAND_CARDS

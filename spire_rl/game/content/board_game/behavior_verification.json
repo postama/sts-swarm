@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGAllOutAttack.java": [
+      "tests/test_board_game_all_out_attack.py::test_all_out_attack_damages_then_discards",
+      "tests/test_board_game_all_out_attack.py::test_all_out_attack_is_registered_and_encodes_area_damage",
+      "tests/test_board_game_all_out_attack.py::test_all_out_attack_damages_each_enemy_before_chosen_discard"
+    ],
     "cards/BGGreen/BGAfterImage.java": [
       "tests/test_board_game_after_image.py::test_after_image_card_grants_block_on_subsequent_discard",
       "tests/test_board_game_after_image.py::test_after_image_card_is_registered_and_encodes_power_trigger",
