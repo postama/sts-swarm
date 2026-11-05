@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGWraithForm.java": [
+      "tests/test_board_game_wraith_form_card.py::test_wraith_form_and_upgrade_cap_each_round_then_exhaust",
+      "tests/test_board_game_wraith_form_card.py::test_wraith_form_uses_block_before_the_one_hp_cap",
+      "tests/test_board_game_wraith_form_card.py::test_wraith_form_encoder_carries_duration_cap_and_expiry",
+      "tests/test_board_game_wraith_form_card.py::test_wraith_form_caps_total_hp_loss_across_multiple_events_in_round"
+    ],
     "cards/BGGreen/BGToolsOfTheTrade.java": [
       "tests/test_board_game_tools_of_the_trade.py::test_tools_of_the_trade_draws_then_chooses_discard_next_turn",
       "tests/test_board_game_tools_of_the_trade.py::test_tools_of_the_trade_registered_and_encodes_power_sequence",

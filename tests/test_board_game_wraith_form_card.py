@@ -5,7 +5,8 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, PlayCard, Resource, new_game, step
+from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
+                           Resource, Target, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, WRAITH_FORM
 from spire_rl.game.content.board_game.powers import INVINCIBLE_PLAYER
 
@@ -63,3 +64,21 @@ def test_wraith_form_encoder_carries_duration_cap_and_expiry():
         assert any(token.kind == 105 for token in tokens)
         assert any(token.kind == 96 and token.resource == Resource.EXHAUST_PILE_CARDS
                    for token in tokens)
+
+
+def test_wraith_form_caps_total_hp_loss_across_multiple_events_in_round():
+    self_loss = CardDefinition("wraith_test_self_loss", 0, (
+        Effect(EffectType.LOSE_HP, 3, Target.SELF),))
+    cards = {**CARDS, self_loss.key: self_loss}
+    state = new_game(deck=(), cards=cards, player_hp=10,
+                     enemy_hp=20, enemy_attack=5)
+    state.hand = [WRAITH_FORM.key, self_loss.key, self_loss.key]
+    powered = step(state, PlayCard(0))
+    first_loss = step(powered, PlayCard(0))
+    second_loss = step(first_loss, PlayCard(0))
+    assert (first_loss.player_hp, second_loss.player_hp) == (9, 9)
+    assert second_loss.player_hp_loss_cap_remaining == 0
+
+    next_round = step(second_loss, EndTurn())
+    assert next_round.player_hp == 9
+    assert next_round.player_hp_loss_cap_remaining == 1
