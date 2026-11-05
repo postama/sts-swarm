@@ -27,3 +27,14 @@ def test_infinite_blades_card_registered_and_encodes_shiv_turn_trigger():
         assert any(token.trigger == Trigger.TURN_START for token in tokens)
         assert any(token.effect_type == EffectType.GAIN_SHIV and
                    token.resource == Resource.SHIVS for token in tokens)
+
+
+def test_two_infinite_blades_cards_stack_the_same_power():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [INFINITE_BLADES.key, INFINITE_BLADES.upgrade.key]
+    first = step(state, PlayCard(0))
+    both = step(first, PlayCard(0))
+    assert both.power_stacks[INFINITE_BLADES_POWER.key] == 3
+    assert both.active_powers == [INFINITE_BLADES.key,
+                                  INFINITE_BLADES.upgrade.key]
+    assert step(both, EndTurn()).shivs == 3
