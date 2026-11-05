@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGTrip.java": [
+      "tests/test_board_game_trip.py::test_trip_applies_two_vulnerable_and_exhausts",
+      "tests/test_board_game_trip.py::test_upgraded_trip_applies_three_vulnerable",
+      "tests/test_board_game_trip.py::test_trip_upgrade_still_targets_one_enemy_and_encodes_token_count"
+    ],
     "powers/BGSadisticPower.java": [
       "tests/test_board_game_sadistic_power.py::test_sadistic_power_deals_per_new_token_through_enemy_block",
       "tests/test_board_game_sadistic_power.py::test_sadistic_power_is_registered_and_encodes_token_scaling",
