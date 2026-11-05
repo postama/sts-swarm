@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGFinisher.java": [
+      "tests/test_board_game_finisher.py::test_finisher_hits_once_per_previous_attack",
+      "tests/test_board_game_finisher.py::test_upgraded_finisher_doubles_each_hit_and_zero_prior_attacks_still_play",
+      "tests/test_board_game_finisher.py::test_finisher_counts_real_and_virtual_shivs_as_previous_attacks",
+      "tests/test_board_game_finisher.py::test_finisher_zero_hits_still_counts_as_an_attack_against_spiker",
+      "tests/test_board_game_finisher.py::test_finisher_encoder_links_each_hit_to_prior_attack_count",
+      "tests/test_attack_play_history.py::test_repeated_damage_uses_prior_attacks_and_resolves_each_hit_against_block"
+    ],
     "cards/BGGreen/BGExpertise.java": [
       "tests/test_board_game_expertise.py::test_expertise_draws_up_to_six_or_seven_cards_after_play",
       "tests/test_board_game_expertise.py::test_expertise_encoder_preserves_hand_size_target",
