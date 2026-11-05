@@ -1,3 +1,5 @@
+from math import log1p
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EndTurn, EffectType, Resource, Trigger, UseRelic, legal_actions, new_game, step
 from spire_rl.game.content.board_game.relics import HOLY_WATER, RELICS
@@ -36,5 +38,7 @@ def test_holy_water_is_registered_and_encodes_energy_and_uses():
     tokens = mechanic_tokens(HOLY_WATER)
     assert any(token.trigger == Trigger.RELIC_ACTIVATE for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_ENERGY
-               and token.resource == Resource.ENERGY for token in tokens)
-    assert any(token.kind == 29 and token.amount > 0 for token in tokens)
+               and token.resource == Resource.ENERGY and
+               token.amount == log1p(1) for token in tokens)
+    assert any(token.kind == 29 and token.amount == log1p(2)
+               for token in tokens)

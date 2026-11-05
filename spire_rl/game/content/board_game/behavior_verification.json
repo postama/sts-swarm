@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGHolyWater.java": [
+      "tests/test_board_game_holy_water.py::test_holy_water_gains_one_energy_twice_per_combat",
+      "tests/test_board_game_holy_water.py::test_holy_water_respects_shared_energy_cap",
+      "tests/test_board_game_holy_water.py::test_holy_water_use_limit_persists_across_turns",
+      "tests/test_board_game_holy_water.py::test_holy_water_is_registered_and_encodes_energy_and_uses"
+    ],
     "cards/BGGreen/BGSlice.java": [
       "tests/test_board_game_slice.py::test_slice_adds_damage_for_held_shiv_before_attack_modifiers",
       "tests/test_board_game_slice.py::test_slice_registered_and_encodes_shiv_damage_bonus",
