@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGWellLaidPlans.java": [
+      "tests/test_board_game_well_laid_plans.py::test_well_laid_plans_retains_chosen_cards_at_turn_end",
+      "tests/test_board_game_well_laid_plans.py::test_well_laid_plans_registered_and_encodes_retention_capacity",
+      "tests/test_board_game_well_laid_plans.py::test_well_laid_plans_copies_stack_optional_retain_beside_innate_retain"
+    ],
     "cards/BGGreen/BGUnload.java": [
       "tests/test_board_game_unload.py::test_unload_hits_then_spends_shivs_with_bonus_damage",
       "tests/test_board_game_unload.py::test_unload_without_shivs_only_deals_base_attack",
