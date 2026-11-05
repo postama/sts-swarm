@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGApparition.java": [
+      "tests/test_board_game_apparition.py::test_apparition_caps_total_hp_loss_and_exhausts",
+      "tests/test_board_game_apparition.py::test_apparition_upgrade_keeps_card_in_hand_at_turn_end",
+      "tests/test_board_game_apparition.py::test_apparition_encoder_links_card_to_power",
+      "tests/test_board_game_invincible_power.py::test_invincible_power_cannot_restore_spent_hp_allowance_by_stacking"
+    ],
     "cards/BGBlue/BGSweepingBeam.java": [
       "tests/test_board_game_sweeping_beam.py::test_sweeping_beam_deals_area_damage_and_draws_one",
       "tests/test_board_game_sweeping_beam.py::test_upgraded_sweeping_beam_deals_two_and_draws_one",
