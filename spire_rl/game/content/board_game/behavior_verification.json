@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGSadisticNature.java": [
+      "tests/test_board_game_sadistic_nature.py::test_sadistic_nature_card_powers_token_damage",
+      "tests/test_board_game_sadistic_nature.py::test_sadistic_nature_card_stacks_base_and_upgrade",
+      "tests/test_board_game_sadistic_nature.py::test_sadistic_nature_registered_and_encodes_trigger",
+      "tests/test_board_game_sadistic_nature.py::test_sadistic_nature_damages_the_enemy_receiving_debuff_tokens"
+    ],
     "cards/BGColorless/BGMasterOfStrategy.java": [
       "tests/test_board_game_master_of_strategy.py::test_master_of_strategy_draws_three_then_exhausts",
       "tests/test_board_game_master_of_strategy.py::test_upgraded_master_of_strategy_draws_four_then_exhausts",
