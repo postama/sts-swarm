@@ -25,3 +25,14 @@ def test_calculated_gamble_encoder_links_hand_discard_and_draw():
         token = next(t for t in mechanic_tokens(card)
                      if t.effect_type == EffectType.DISCARD_HAND_AND_DRAW)
         assert token.resource == Resource.HAND_CARDS
+
+
+def test_calculated_gamble_resolves_discard_triggers_before_redrawing():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [CALCULATED_GAMBLE.key, "BGTactician", "BGStrike_G"]
+    state.draw_pile = ["BGDefend_G", "BGStrike_G"]
+    result = step(state, PlayCard(0))
+    assert result.energy == state.energy + 2
+    assert result.exhaust_pile == ["BGTactician", CALCULATED_GAMBLE.key]
+    assert result.discard_pile == ["BGStrike_G"]
+    assert result.hand == ["BGStrike_G", "BGDefend_G"]

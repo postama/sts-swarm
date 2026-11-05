@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGCalculatedGamble.java": [
+      "tests/test_board_game_calculated_gamble.py::test_calculated_gamble_discards_hand_redraws_and_upgrades_exhaust",
+      "tests/test_board_game_calculated_gamble.py::test_calculated_gamble_encoder_links_hand_discard_and_draw",
+      "tests/test_board_game_calculated_gamble.py::test_calculated_gamble_resolves_discard_triggers_before_redrawing"
+    ],
     "cards/BGGreen/BGBladeDance.java": [
       "tests/test_board_game_blade_dance.py::test_blade_dance_grants_usable_shivs",
       "tests/test_board_game_blade_dance.py::test_blade_dance_registered_and_encodes_shiv_resource",
