@@ -1,5 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, new_game, step
+from spire_rl.game import (EffectType, EnemyDefinition, PlayCard, Resource,
+                           Target, new_game, step)
 from spire_rl.game.content.board_game.cards import BANE, CARDS
 
 
@@ -21,3 +22,16 @@ def test_bane_encoder_preserves_poison_relation_and_upgrade_damage():
     assert base.resource == upgraded.resource == Resource.ENEMY_POISON
     assert base.bonus_if_enemy_poisoned == upgraded.bonus_if_enemy_poisoned
     assert upgraded.amount > base.amount
+
+
+def test_bane_checks_poison_on_the_chosen_enemy():
+    for card, base in ((BANE, 2), (BANE.upgraded(), 3)):
+        state = new_game(deck=(), cards=CARDS, enemies=(
+            EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0)))
+        state.hand = [card.key]
+        state.enemy_members[1].poison = 1
+        result = step(state, PlayCard(0, enemy_index=1))
+        assert [enemy.hp for enemy in result.enemy_members] == [10, 10 - base - 2]
+
+        token = next(t for t in mechanic_tokens(card) if t.effect_type)
+        assert token.target == Target.ENEMY

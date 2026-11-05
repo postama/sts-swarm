@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGBane.java": [
+      "tests/test_board_game_bane.py::test_bane_bonus_depends_on_poison_presence",
+      "tests/test_board_game_bane.py::test_bane_encoder_preserves_poison_relation_and_upgrade_damage",
+      "tests/test_board_game_bane.py::test_bane_checks_poison_on_the_chosen_enemy"
+    ],
     "cards/BGGreen/BGBackstab.java": [
       "tests/test_board_game_backstab.py::test_backstab_bonus_against_full_hp_enemy_then_exhausts",
       "tests/test_board_game_backstab.py::test_upgraded_backstab_base_damage_four",
