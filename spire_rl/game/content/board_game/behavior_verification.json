@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGPredator.java": [
+      "tests/test_board_game_predator.py::test_predator_deals_three_and_draws_two",
+      "tests/test_board_game_predator.py::test_upgraded_predator_deals_four",
+      "tests/test_board_game_predator.py::test_predator_targets_one_enemy_then_draws_two_and_encodes_both_effects"
+    ],
     "cards/BGGreen/BGPiercingWail.java": [
       "tests/test_board_game_piercing_wail.py::test_piercing_wail_blocks_weakens_all_enemies_and_exhausts",
       "tests/test_board_game_piercing_wail.py::test_upgraded_piercing_wail_grants_three_block",
