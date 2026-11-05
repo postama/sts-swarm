@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGSkim.java": [
+      "tests/test_board_game_skim.py::test_skim_draws_three_cards_for_one_energy",
+      "tests/test_board_game_skim.py::test_upgraded_skim_draws_four_cards",
+      "tests/test_board_game_skim.py::test_skim_draws_from_pile_and_encodes_upgraded_quantity"
+    ],
     "cards/BGBlue/BGMelter.java": [
       "tests/test_board_game_melter.py::test_melter_removes_block_before_attacking",
       "tests/test_board_game_melter.py::test_upgraded_melter_deals_three_damage",
