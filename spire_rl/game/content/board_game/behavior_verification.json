@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGFlashOfSteel.java": [
+      "tests/test_board_game_flash_of_steel.py::test_flash_of_steel_deals_damage_draws_and_exhausts",
+      "tests/test_board_game_flash_of_steel.py::test_upgraded_flash_of_steel_does_not_exhaust",
+      "tests/test_board_game_flash_of_steel.py::test_flash_of_steel_targets_one_enemy_then_draws_and_encodes_order"
+    ],
     "cards/BGColorless/BGFinesse.java": [
       "tests/test_board_game_finesse.py::test_finesse_grants_block_draws_and_exhausts",
       "tests/test_board_game_finesse.py::test_upgraded_finesse_returns_to_discard_pile",
