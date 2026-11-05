@@ -747,6 +747,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
                 replace(effect, amount=1), card_play_id=state.current_card_play_id))
         return
+    if effect.type == EffectType.THROW_ALL_SHIVS and effect.target == Target.CHOSEN_ENEMY:
+        for _ in range(state.shivs):
+            state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
+                effect, card_play_id=state.current_card_play_id))
+        return
     if effect.target in (Target.CHOSEN_ENEMY, Target.CHOSEN_ENEMY_ROW):
         state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
             effect, attack=attack, card=card, card_effect=card_effect,
@@ -3512,16 +3517,22 @@ def step(state: GameState, action: Action) -> GameState:
         if pending.played_cost is not None:
             result.current_play_cost = pending.played_cost
         with _target_enemy(result, action.enemy_index):
-            if (pending.attack and pending.effect.type == EffectType.DEAL_DAMAGE
-                    and result.enemy_vulnerable > 0):
-                result.pending_attack_vulnerable_targets.add(action.enemy_index)
-            target = (Target.ENEMY_ROW
-                      if pending.effect.target == Target.CHOSEN_ENEMY_ROW
-                      else Target.ENEMY)
-            _resolve(result, replace(pending.effect, target=target),
-                     attack=pending.attack, card=pending.card,
-                     card_effect=pending.card_effect,
-                     was_retained_last_turn=pending.was_retained_last_turn)
+            if pending.effect.type == EffectType.THROW_ALL_SHIVS:
+                assert pending.effect.card is not None
+                if result.shivs:
+                    _use_shiv(result, pending.effect.card,
+                              bonus_damage=pending.effect.amount)
+            else:
+                if (pending.attack and pending.effect.type == EffectType.DEAL_DAMAGE
+                        and result.enemy_vulnerable > 0):
+                    result.pending_attack_vulnerable_targets.add(action.enemy_index)
+                target = (Target.ENEMY_ROW
+                          if pending.effect.target == Target.CHOSEN_ENEMY_ROW
+                          else Target.ENEMY)
+                _resolve(result, replace(pending.effect, target=target),
+                         attack=pending.attack, card=pending.card,
+                         card_effect=pending.card_effect,
+                         was_retained_last_turn=pending.was_retained_last_turn)
         result.current_play_cost = previous_play_cost
         result.current_card_play_id = previous_card_play_id
         if (not result.pending_enemy_target_effects

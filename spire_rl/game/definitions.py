@@ -689,7 +689,8 @@ class Effect:
                                       EffectType.APPLY_WEAK,
                                       EffectType.APPLY_VULNERABLE,
                                       EffectType.DEAL_DAMAGE,
-                                      EffectType.PLAY_VIRTUAL_ATTACK)):
+                                      EffectType.PLAY_VIRTUAL_ATTACK,
+                                      EffectType.THROW_ALL_SHIVS)):
             raise ValueError("chosen-enemy target requires an enemy effect")
         if (self.type == EffectType.ENSURE_MIN_ORB_SLOTS
                 and (self.amount < 1 or self.target != Target.SELF)):
@@ -1114,7 +1115,8 @@ class Effect:
                 self.target != Target.ENEMY or self.amount < 0):
             raise ValueError("Scry autoplay requires an enemy target and nonnegative bonus")
         if self.type == EffectType.THROW_ALL_SHIVS and (
-                self.target not in (Target.ENEMY, Target.ALL_ENEMIES)
+                self.target not in (Target.ENEMY, Target.ALL_ENEMIES,
+                                    Target.CHOSEN_ENEMY)
                 or not self.card.is_attack):
             raise ValueError("Shiv barrage requires an attack card and enemy target")
         if (self.type == EffectType.ADD_TO_DRAW_TOP
