@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGDaggerSpray.java": [
+      "tests/test_board_game_dagger_spray.py::test_dagger_spray_hits_all_enemies_twice",
+      "tests/test_board_game_dagger_spray.py::test_upgraded_dagger_spray_hits_three_times_and_consumes_vulnerable_once",
+      "tests/test_board_game_dagger_spray.py::test_dagger_spray_repeats_area_hits_through_each_enemys_block"
+    ],
     "cards/BGGreen/BGCripplingCloud.java": [
       "tests/test_board_game_crippling_cloud.py::test_crippling_cloud_poison_weak_and_exhaust",
       "tests/test_board_game_crippling_cloud.py::test_upgraded_crippling_cloud_applies_two_poison",
