@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGEscapePlan.java": [
+      "tests/test_board_game_escape_plan.py::test_escape_plan_base_and_upgrade",
+      "tests/test_board_game_escape_plan.py::test_escape_plan_is_registered_and_encodes_both_effect_orders",
+      "tests/test_board_game_escape_plan.py::test_escape_plan_conditional_block_scales_with_dexterity"
+    ],
     "powers/BGEnvenomPower.java": [
       "tests/test_board_game_envenom_power.py::test_envenom_stacks_poison_per_normal_attack_even_when_blocked",
       "tests/test_board_game_envenom_power.py::test_envenom_applies_to_virtual_normal_shiv_attacks",
