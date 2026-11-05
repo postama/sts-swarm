@@ -1,8 +1,10 @@
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardKind, ChooseEnemyTarget, EffectType, EndTurn,
-                           EnemyDefinition, PlayCard, Trigger, legal_actions,
+                           EnemyDefinition, PlayCard, Target, Trigger, legal_actions,
                            new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, PANACHE
 from spire_rl.game.content.board_game.powers import PANACHE as PANACHE_POWER
@@ -45,10 +47,12 @@ def test_panache_chooses_one_row_when_hand_is_empty():
 def test_panache_card_registered_and_exposes_end_turn_empty_hand_rule():
     assert CARDS[PANACHE.key] is PANACHE
     assert CARDS[PANACHE.upgrade.key] is PANACHE.upgrade
-    for card in (PANACHE, PANACHE.upgrade):
+    for card, damage in ((PANACHE, 3), (PANACHE.upgrade, 5)):
         assert card.kind == CardKind.POWER
         tokens = mechanic_tokens(card)
-        assert any(token.effect_type == EffectType.APPLY_POWER for token in tokens)
+        assert any(token.effect_type == EffectType.APPLY_POWER
+                   and token.amount == log1p(damage) for token in tokens)
         assert any(token.trigger == Trigger.END_TURN_BEFORE_CARDS for token in tokens)
         assert any(token.effect_type == EffectType.DEAL_DAMAGE
-                   and token.hand_size_condition == 1 for token in tokens)
+                   and token.hand_size_condition == 1
+                   and token.target == Target.CHOSEN_ENEMY_ROW for token in tokens)

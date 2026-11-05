@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGPanache.java": [
+      "tests/test_board_game_panache.py::test_panache_card_grants_power_and_fires_on_empty_hand",
+      "tests/test_board_game_panache.py::test_panache_card_stacks_base_and_upgrade_damage",
+      "tests/test_board_game_panache.py::test_panache_chooses_one_row_when_hand_is_empty",
+      "tests/test_board_game_panache.py::test_panache_card_registered_and_exposes_end_turn_empty_hand_rule"
+    ],
     "cards/BGColorless/BGImpatience.java": [
       "tests/test_board_game_impatience.py::test_impatience_draws_without_attacks_in_remaining_hand",
       "tests/test_board_game_impatience.py::test_impatience_does_not_draw_while_attack_remains",
