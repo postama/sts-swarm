@@ -47,3 +47,14 @@ def test_thinking_ahead_alone_skips_queued_return(card, draw):
     assert effects[1].resource == Resource.HAND_CARDS
     assert any(token.kind == 48 and token.resource == Resource.HAND_CARDS
                for token in tokens)
+
+
+def test_thinking_ahead_can_return_a_newly_drawn_card_to_top():
+    state = new_game(deck=(), cards=CARDS)
+    state.hand = [THINKING_AHEAD.key, "BGStrike_R"]
+    state.draw_pile = ["BGDefend_R", "BGInjury"]
+    pending = step(state, PlayCard(0))
+    assert pending.hand == ["BGStrike_R", "BGInjury", "BGDefend_R"]
+    returned = step(pending, PutHandCardOnDrawTop(1))
+    assert returned.hand == ["BGStrike_R", "BGDefend_R"]
+    assert returned.draw_pile == ["BGInjury"]

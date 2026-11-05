@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGThinkingAhead.java": [
+      "tests/test_board_game_thinking_ahead.py::test_thinking_ahead_with_prior_hand_draws_then_selects_return",
+      "tests/test_board_game_thinking_ahead.py::test_thinking_ahead_alone_skips_queued_return",
+      "tests/test_board_game_thinking_ahead.py::test_thinking_ahead_can_return_a_newly_drawn_card_to_top"
+    ],
     "cards/BGColorless/BGSwiftStrike.java": [
       "tests/test_board_game_swift_strike.py::test_swift_strike_deals_one_damage_at_zero_cost",
       "tests/test_board_game_swift_strike.py::test_swift_strike_upgrade_scales_normal_damage_and_keeps_strike_tag"
