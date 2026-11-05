@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGImpatience.java": [
+      "tests/test_board_game_impatience.py::test_impatience_draws_without_attacks_in_remaining_hand",
+      "tests/test_board_game_impatience.py::test_impatience_does_not_draw_while_attack_remains",
+      "tests/test_board_game_impatience.py::test_impatience_encoder_records_conditional_draw_amount"
+    ],
     "cards/BGColorless/BGPanacea.java": [
       "tests/test_board_game_panacea.py::test_panacea_retains_then_clears_debuffs_and_exhausts",
       "tests/test_board_game_panacea.py::test_upgraded_panacea_has_same_combat_effects",

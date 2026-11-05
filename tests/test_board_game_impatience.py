@@ -1,5 +1,5 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, new_game, step
+from spire_rl.game import EffectType, PlayCard, Resource, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS, IMPATIENCE
 
 
@@ -29,5 +29,6 @@ def test_impatience_encoder_records_conditional_draw_amount():
     base = next(t for t in mechanic_tokens(IMPATIENCE) if t.effect_type)
     upgraded = next(t for t in mechanic_tokens(IMPATIENCE.upgraded()) if t.effect_type)
     assert base.effect_type == upgraded.effect_type == EffectType.DRAW_CARDS
+    assert base.resource == upgraded.resource == Resource.DRAW_PILE_CARDS
     assert base.attacks_in_hand_condition == upgraded.attacks_in_hand_condition == 1
     assert upgraded.amount > base.amount
