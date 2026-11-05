@@ -37,3 +37,14 @@ def test_sadistic_power_is_registered_and_encodes_token_scaling():
     assert any(token.resource == Resource.ENEMY_DEBUFF_TOKENS for token in tokens)
     assert any(token.effect_type == EffectType.DEAL_DAMAGE
                and token.damage_kind == DamageKind.THORNS for token in tokens)
+
+
+def test_sadistic_power_counts_only_tokens_added_before_weak_cap():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
+    state.hand = [GRANT.key, WEAK.key, WEAK.key]
+    powered = step(state, PlayCard(0))
+    powered.enemy_weak = 2
+    first = step(powered, PlayCard(0))
+    assert (first.enemy_weak, first.enemy_hp) == (3, 18)
+    second = step(first, PlayCard(0))
+    assert (second.enemy_weak, second.enemy_hp) == (3, 18)

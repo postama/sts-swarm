@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGSadisticPower.java": [
+      "tests/test_board_game_sadistic_power.py::test_sadistic_power_deals_per_new_token_through_enemy_block",
+      "tests/test_board_game_sadistic_power.py::test_sadistic_power_is_registered_and_encodes_token_scaling",
+      "tests/test_board_game_sadistic_power.py::test_sadistic_power_counts_only_tokens_added_before_weak_cap"
+    ],
     "cards/BGColorless/BGSadisticNature.java": [
       "tests/test_board_game_sadistic_nature.py::test_sadistic_nature_card_powers_token_damage",
       "tests/test_board_game_sadistic_nature.py::test_sadistic_nature_card_stacks_base_and_upgrade",
