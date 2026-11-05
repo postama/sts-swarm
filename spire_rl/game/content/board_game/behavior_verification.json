@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGNeutralize.java": [
+      "tests/test_board_game_neutralize.py::test_neutralize_reduces_next_enemy_attack",
+      "tests/test_board_game_neutralize.py::test_upgraded_neutralize_deals_two_and_applies_weak",
+      "tests/test_board_game_neutralize.py::test_neutralize_targets_one_enemy_and_encodes_damage_then_weak"
+    ],
     "cards/BGGreen/BGLegSweep.java": [
       "tests/test_board_game_leg_sweep.py::test_leg_sweep_blocks_and_weakens_enemy",
       "tests/test_board_game_leg_sweep.py::test_upgraded_leg_sweep_grants_four_block",
