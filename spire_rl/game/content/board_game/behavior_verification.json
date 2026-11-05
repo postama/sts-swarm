@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGAThousandCutsPower.java": [
+      "tests/test_board_game_a_thousand_cuts_power.py::test_a_thousand_cuts_damages_on_reshuffle_using_power_stacks",
+      "tests/test_board_game_a_thousand_cuts_power.py::test_a_thousand_cuts_registered_and_encodes_chosen_row_thorns_damage",
+      "tests/test_board_game_a_thousand_cuts_power.py::test_a_thousand_cuts_does_not_trigger_on_draw_without_shuffle",
+      "tests/test_board_game_a_thousand_cuts.py::test_a_thousand_cuts_damages_only_the_selected_row"
+    ],
     "cards/BGGreen/BGAThousandCuts.java": [
       "tests/test_board_game_a_thousand_cuts.py::test_a_thousand_cuts_damages_on_later_reshuffle",
       "tests/test_board_game_a_thousand_cuts.py::test_a_thousand_cuts_damages_only_the_selected_row",

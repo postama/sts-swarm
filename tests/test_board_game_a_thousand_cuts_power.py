@@ -33,3 +33,15 @@ def test_a_thousand_cuts_registered_and_encodes_chosen_row_thorns_damage():
     assert any(token.effect_type == EffectType.DEAL_DAMAGE and
                token.target == Target.CHOSEN_ENEMY_ROW and
                token.damage_kind == DamageKind.THORNS for token in tokens)
+
+
+def test_a_thousand_cuts_does_not_trigger_on_draw_without_shuffle():
+    state = new_game(deck=(), cards={CARD.key: CARD}, potions=(DRAW,),
+                     enemy_hp=15)
+    state.draw_pile = [CARD.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 5, Target.SELF,
+                           power=A_THOUSAND_CUTS))
+    result = step(state, UsePotion(0))
+    assert result.hand == [CARD.key]
+    assert result.enemy_hp == 15
+    assert not result.pending_enemy_target_effects
