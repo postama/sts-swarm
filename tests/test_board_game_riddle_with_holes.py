@@ -1,3 +1,5 @@
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -29,6 +31,19 @@ def test_riddle_with_holes_overflow_uses_shared_cap_choice():
 def test_riddle_with_holes_registered_and_encodes_shivs():
     assert CARDS[RIDDLE_WITH_HOLES.key] is RIDDLE_WITH_HOLES
     assert CARDS[RIDDLE_WITH_HOLES.upgrade.key] is RIDDLE_WITH_HOLES.upgrade
-    for card in (RIDDLE_WITH_HOLES, RIDDLE_WITH_HOLES.upgrade):
+    for card, count in ((RIDDLE_WITH_HOLES, 4),
+                        (RIDDLE_WITH_HOLES.upgrade, 5)):
         assert any(token.effect_type == EffectType.GAIN_SHIV and
-                   token.resource == Resource.SHIVS for token in mechanic_tokens(card))
+                   token.resource == Resource.SHIVS and
+                   token.amount == log1p(count) for token in mechanic_tokens(card))
+
+
+def test_upgraded_riddle_with_holes_overflow_grants_all_five_before_choice():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=30, enemy_attack=0)
+    state.shivs = 1
+    state.hand = [RIDDLE_WITH_HOLES.upgrade.key]
+    after = step(state, PlayCard(0))
+    assert after.shivs == 6
+    assert legal_actions(after) == (UseShiv(), DiscardExcessShiv())
+    discarded = step(after, DiscardExcessShiv())
+    assert discarded.shivs == 5
