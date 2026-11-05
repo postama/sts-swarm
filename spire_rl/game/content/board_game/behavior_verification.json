@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGDieDieDie.java": [
+      "tests/test_board_game_die_die_die.py::test_die_die_die_damages_all_enemies_and_exhausts",
+      "tests/test_board_game_die_die_die.py::test_upgraded_die_die_die_deals_four",
+      "tests/test_board_game_die_die_die.py::test_die_die_die_hits_each_enemy_once_with_normal_attack_scaling"
+    ],
     "cards/BGGreen/BGDeflect.java": [
       "tests/test_board_game_deflect.py::test_deflect_gains_extra_block_only_while_holding_shiv",
       "tests/test_board_game_deflect.py::test_deflect_registered_and_encodes_shiv_condition",
