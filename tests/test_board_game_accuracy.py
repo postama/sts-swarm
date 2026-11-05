@@ -1,3 +1,5 @@
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -21,8 +23,11 @@ def test_accuracy_card_grants_power_and_boosts_shivs(key, cost):
 def test_accuracy_card_registered_and_encodes_power_bonus():
     assert CARDS[ACCURACY.key] is ACCURACY
     assert CARDS[ACCURACY.upgrade.key] is ACCURACY.upgrade
-    for card in (ACCURACY, ACCURACY.upgrade):
+    for card, cost in ((ACCURACY, 1), (ACCURACY.upgrade, 0)):
         tokens = mechanic_tokens(card)
-        assert any(token.effect_type == EffectType.APPLY_POWER for token in tokens)
+        assert any(token.effect_type == EffectType.APPLY_POWER
+                   and token.amount == log1p(1) for token in tokens)
         assert any(token.effect_type == EffectType.GAIN_SHIV_DAMAGE_BONUS
                    and token.resource == Resource.SHIVS for token in tokens)
+        assert any(token.kind == 3 and token.resource == Resource.ENERGY
+                   and token.amount == log1p(cost) for token in tokens)
