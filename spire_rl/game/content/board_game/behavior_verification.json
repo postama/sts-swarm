@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGBlue/BGSweepingBeam.java": [
+      "tests/test_board_game_sweeping_beam.py::test_sweeping_beam_deals_area_damage_and_draws_one",
+      "tests/test_board_game_sweeping_beam.py::test_upgraded_sweeping_beam_deals_two_and_draws_one",
+      "tests/test_board_game_sweeping_beam.py::test_sweeping_beam_hits_each_enemy_then_draws_and_encodes_both_effects"
+    ],
     "cards/BGBlue/BGSkim.java": [
       "tests/test_board_game_skim.py::test_skim_draws_three_cards_for_one_energy",
       "tests/test_board_game_skim.py::test_upgraded_skim_draws_four_cards",
