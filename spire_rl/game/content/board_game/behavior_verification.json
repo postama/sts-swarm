@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGDistractionPower.java": [
+      "tests/test_board_game_distraction_power.py::test_distraction_grants_block_once_per_turn_not_per_token",
+      "tests/test_board_game_distraction_power.py::test_distraction_source_keeps_base_block_when_power_stacks",
+      "tests/test_board_game_distraction_power.py::test_distraction_power_is_registered_and_encodes_limit",
+      "tests/test_board_game_distraction_power.py::test_distraction_requires_a_token_added_before_using_turn_trigger"
+    ],
     "cards/BGGreen/BGDistraction.java": [
       "tests/test_board_game_distraction.py::test_distraction_card_blocks_once_for_multiple_debuffs",
       "tests/test_board_game_distraction.py::test_distraction_card_registered_and_encodes_power_rule",

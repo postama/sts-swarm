@@ -1,3 +1,5 @@
+from math import log1p
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn,
                            PlayCard, Resource, Target, Trigger, new_game, step)
@@ -42,3 +44,19 @@ def test_distraction_power_is_registered_and_encodes_limit():
     assert any(token.trigger == Trigger.ENEMY_DEBUFF_TOKENS_APPLIED for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_BLOCK for token in tokens)
     assert any(token.resource == Resource.TRIGGER_USES_THIS_TURN for token in tokens)
+
+
+def test_distraction_requires_a_token_added_before_using_turn_trigger():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
+    state.hand = [GRANT.key, WEAK.key, POISON.key]
+    state.enemy_weak = 3
+    powered = step(state, PlayCard(0))
+    capped = step(powered, PlayCard(0))
+    assert capped.block == 0
+    added = step(capped, PlayCard(0))
+    assert (added.enemy_poison, added.block) == (1, 2)
+
+    effects = [token for token in mechanic_tokens(DISTRACTION)
+               if token.kind == 5 and token.effect_type == EffectType.GAIN_BLOCK]
+    assert len(effects) == 1
+    assert effects[0].amount == log1p(2)
