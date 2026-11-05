@@ -1,7 +1,10 @@
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, new_game, step
+from spire_rl.game import (EffectType, EnemyDefinition, PlayCard, Resource,
+                           Target, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, SLICE
 
 
@@ -29,3 +32,23 @@ def test_slice_registered_and_encodes_shiv_damage_bonus():
         assert tokens[0].effect_type == EffectType.DEAL_DAMAGE
         assert tokens[0].resource == Resource.SHIVS
         assert tokens[0].bonus_if_shivs > 0
+
+
+def test_slice_three_shivs_grant_only_one_bonus_on_chosen_enemy():
+    for card, base in ((SLICE, 1), (SLICE.upgrade, 2)):
+        state = new_game(deck=(), cards=CARDS, enemies=(
+            EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0)))
+        state.hand = [card.key]
+        state.shivs = 3
+        state.enemy_members[1].block = 1
+        after = step(state, PlayCard(0, enemy_index=1))
+        assert [enemy.hp for enemy in after.enemy_members] == [
+            10, 10 - base]
+        assert after.shivs == 3
+
+        token = next(token for token in mechanic_tokens(card)
+                     if token.effect_type == EffectType.DEAL_DAMAGE)
+        assert token.target == Target.ENEMY
+        assert token.resource == Resource.SHIVS
+        assert token.amount == log1p(base)
+        assert token.bonus_if_shivs == log1p(1)

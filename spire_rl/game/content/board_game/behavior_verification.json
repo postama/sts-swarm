@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGSlice.java": [
+      "tests/test_board_game_slice.py::test_slice_adds_damage_for_held_shiv_before_attack_modifiers",
+      "tests/test_board_game_slice.py::test_slice_registered_and_encodes_shiv_damage_bonus",
+      "tests/test_board_game_slice.py::test_slice_three_shivs_grant_only_one_bonus_on_chosen_enemy"
+    ],
     "cards/BGGreen/BGSurvivor.java": [
       "tests/test_board_game_survivor.py::test_survivor_gains_block_then_discards_chosen_hand_card",
       "tests/test_board_game_survivor.py::test_survivor_with_no_other_hand_card_keeps_block",
