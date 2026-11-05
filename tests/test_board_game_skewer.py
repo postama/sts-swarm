@@ -1,7 +1,9 @@
+from math import log1p
+
 from spire_rl.encoding import SemanticEntityEncoder
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (Effect, EnemyDefinition, PlayCard, legal_actions,
-                           new_game, step)
+from spire_rl.game import (Effect, EnemyDefinition, PlayCard, Resource,
+                           legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, SKEWER
 from spire_rl.game.content.board_game.powers import SPIKER
 from spire_rl.game.definitions import EffectType, Target
@@ -54,3 +56,24 @@ def test_upgraded_skewer_zero_hit_reaches_spiker_without_dealing_damage():
     result = step(state, PlayCard(0, x_energy=0))
     assert (result.enemy_hp, result.player_hp) == (10, 19)
     assert any(token.kind == 184 for token in mechanic_tokens(upgraded))
+
+
+def test_skewer_hits_chosen_enemy_repeatedly_with_strength_and_block():
+    for card, damage, hits in ((SKEWER, 1, 3), (SKEWER.upgrade, 2, 2)):
+        state = new_game(deck=(), cards=CARDS, enemies=(
+            EnemyDefinition("first", 20, 0), EnemyDefinition("second", 20, 0)))
+        state.hand = [card.key]
+        state.player_strength = 1
+        state.enemy_members[1].block = 2
+        result = step(state, PlayCard(0, x_energy=2, enemy_index=1))
+        assert [enemy.hp for enemy in result.enemy_members] == [
+            20, 20 - (hits * (damage + 1) - 2)]
+        assert result.enemy_members[1].block == 0
+        assert result.energy == state.energy - 2
+
+        token = next(token for token in mechanic_tokens(card)
+                     if token.effect_type == EffectType.DEAL_DAMAGE)
+        assert token.resource == Resource.ENEMY_HP
+        assert token.amount == log1p(damage)
+        assert token.x_repeat_per_energy == log1p(1)
+        assert token.x_bonus_repeats == log1p(hits - 2)
