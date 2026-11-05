@@ -913,7 +913,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                                       + (state.player_dexterity if card_effect and not effect.ignore_card_dexterity else 0)
                                       + tagged_bonus))
     elif effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY and effect.target == Target.SELF:
-        if _enemy_intended_hit_count(state) > 0:
+        for _ in range(_attacking_enemy_count(state)):
             _gain_player_block(state, max(0, effect.amount + (state.player_dexterity if card_effect else 0)))
     elif effect.type == EffectType.GAIN_BLOCK_PER_CARD_IN_HAND and effect.target == Target.SELF:
         for _ in tuple(state.hand):
@@ -2204,6 +2204,14 @@ def _enemy_intended_hit_count(state: GameState) -> int:
     if move is None:
         return int(state.enemy_attack > 0)
     return sum(_is_enemy_player_attack(effect) for effect in move.effects)
+
+
+def _attacking_enemy_count(state: GameState) -> int:
+    count = 0
+    for index in state.combat_enemy_indices():
+        with _target_enemy(state, index):
+            count += int(_enemy_intended_hit_count(state) > 0)
+    return count
 
 
 def _set_enemy_move_for_roll(state: GameState, roll: int) -> None:
