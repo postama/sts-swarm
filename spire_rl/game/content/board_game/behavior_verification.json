@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGBackflip.java": [
+      "tests/test_board_game_backflip.py::test_backflip_grants_one_block_and_draws_two",
+      "tests/test_board_game_backflip.py::test_upgraded_backflip_grants_two_block_and_draws_two",
+      "tests/test_board_game_backflip.py::test_backflip_scales_block_with_dexterity_and_encodes_draw_order"
+    ],
     "cards/BGGreen/BGAllOutAttack.java": [
       "tests/test_board_game_all_out_attack.py::test_all_out_attack_damages_then_discards",
       "tests/test_board_game_all_out_attack.py::test_all_out_attack_is_registered_and_encodes_area_damage",
