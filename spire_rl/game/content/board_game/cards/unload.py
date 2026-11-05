@@ -7,7 +7,8 @@ from .shiv_surrogate import CARD as SHIV
 def _effects(shiv_bonus: int) -> tuple[Effect, ...]:
     return (
         Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
-        Effect(EffectType.THROW_ALL_SHIVS, shiv_bonus, Target.ENEMY, card=SHIV),
+        Effect(EffectType.THROW_ALL_SHIVS, shiv_bonus,
+               Target.CHOSEN_ENEMY, card=SHIV),
     )
 
 
