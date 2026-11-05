@@ -38,3 +38,23 @@ def test_tools_of_the_trade_registered_and_encodes_power_sequence():
                    for token in tokens)
         assert any(token.effect_type == EffectType.DRAW_CARDS for token in tokens)
         assert any(token.effect_type == EffectType.DISCARD_CHOSEN_HAND for token in tokens)
+
+
+def test_two_tools_of_the_trade_copies_resolve_draw_discard_sequentially():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand_size = 0
+    state.hand = [TOOLS_OF_THE_TRADE.key, TOOLS_OF_THE_TRADE.key]
+    state.draw_pile = ["BGStrike_G", "BGDefend_G"]
+    first = step(state, PlayCard(0))
+    both = step(first, PlayCard(0))
+    assert both.power_stacks[POWER.key] == 2
+
+    pending_first = step(both, EndTurn())
+    assert pending_first.hand == ["BGDefend_G"]
+    assert pending_first.pending_discard_count == 1
+    pending_second = step(pending_first, DiscardCard(0))
+    assert pending_second.hand == ["BGStrike_G"]
+    assert pending_second.pending_discard_count == 1
+    done = step(pending_second, DiscardCard(0))
+    assert done.hand == []
+    assert done.discard_pile == ["BGDefend_G", "BGStrike_G"]

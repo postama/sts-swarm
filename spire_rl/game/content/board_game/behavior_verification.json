@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGToolsOfTheTrade.java": [
+      "tests/test_board_game_tools_of_the_trade.py::test_tools_of_the_trade_draws_then_chooses_discard_next_turn",
+      "tests/test_board_game_tools_of_the_trade.py::test_tools_of_the_trade_registered_and_encodes_power_sequence",
+      "tests/test_board_game_tools_of_the_trade.py::test_two_tools_of_the_trade_copies_resolve_draw_discard_sequentially"
+    ],
     "cards/BGGreen/BGStormOfSteel.java": [
       "tests/test_board_game_storm_of_steel.py::test_storm_of_steel_discards_choice_and_gains_shivs",
       "tests/test_board_game_storm_of_steel.py::test_upgraded_storm_of_steel_gains_shiv_with_no_discard",
