@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGMadness.java": [
+      "tests/test_board_game_madness.py::test_madness_waives_next_attack_cost_and_exhausts",
+      "tests/test_board_game_madness.py::test_upgraded_madness_retains_until_played",
+      "tests/test_board_game_madness.py::test_madness_registered_and_encodes_temporary_free_play",
+      "tests/test_board_game_madness.py::test_madness_waives_next_skill_cost_and_power_expires"
+    ],
     "cards/BGColorless/BGMindBlast.java": [
       "tests/test_board_game_mind_blast.py::test_mind_blast_uses_other_cards_in_hand_at_play_time",
       "tests/test_board_game_mind_blast.py::test_mind_blast_applies_strength_and_vulnerable_to_hand_damage",
