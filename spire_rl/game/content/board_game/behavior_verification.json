@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGCorpseExplosion.java": [
+      "tests/test_board_game_corpse_explosion.py::test_corpse_explosion_attaches_then_damages_its_row_and_discards",
+      "tests/test_board_game_corpse_explosion.py::test_corpse_explosion_upgrade_and_existing_attachment",
+      "tests/test_board_game_corpse_explosion.py::test_corpse_explosion_model_inputs_include_poison_and_death_row_damage",
+      "tests/test_board_game_corpse_explosion.py::test_poison_kill_resolves_attached_explosion",
+      "tests/test_board_game_corpse_explosion.py::test_upgraded_explosion_uses_ten_damage_on_marked_row",
+      "tests/test_board_game_corpse_explosion.py::test_last_enemy_death_discards_attachment_without_extra_damage"
+    ],
     "cards/BGGreen/BGConcentrate.java": [
       "tests/test_board_game_concentrate.py::test_concentrate_discards_choice_for_energy_and_exhausts",
       "tests/test_board_game_concentrate.py::test_upgraded_concentrate_gains_energy_without_discard",

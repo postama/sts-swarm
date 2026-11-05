@@ -82,3 +82,24 @@ def test_poison_kill_resolves_attached_explosion():
     assert result.enemy_attached_cards == []
     assert (result.hand + result.draw_pile + result.discard_pile).count(
         CORPSE_EXPLOSION.key) == 1
+
+
+def test_upgraded_explosion_uses_ten_damage_on_marked_row():
+    upgraded = CORPSE_EXPLOSION.upgrade
+    attached = step(_state(upgraded.key), PlayCard(0))
+    assert (attached.enemy_poison, attached.enemy_power_stacks[POWER.key]) == (3, 10)
+    attached.hand = [STRIKE.key]
+    exploded = step(attached, PlayCard(0))
+    assert [enemy.hp for enemy in exploded.enemy_members] == [0, 0, 10]
+    assert exploded.discard_pile.count(upgraded.key) == 1
+
+
+def test_last_enemy_death_discards_attachment_without_extra_damage():
+    state = new_game(deck=(), cards=CARDS,
+                     enemies=(EnemyDefinition("last", 2, 0),))
+    state.hand = [CORPSE_EXPLOSION.key]
+    attached = step(state, PlayCard(0))
+    won = step(attached, EndTurn())
+    assert won.winner == "player"
+    assert won.enemy_attached_cards == []
+    assert won.discard_pile.count(CORPSE_EXPLOSION.key) == 1
