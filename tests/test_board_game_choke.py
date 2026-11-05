@@ -1,7 +1,8 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, new_game, step
+from spire_rl.game import (EffectType, EnemyDefinition, PlayCard, Resource,
+                           Target, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, CHOKE
 
 
@@ -26,3 +27,21 @@ def test_choke_registered_and_encodes_both_status_resources():
         assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
         assert {token.resource for token in tokens if token.kind == 39} == {
             Resource.ENEMY_WEAK, Resource.ENEMY_POISON}
+
+
+def test_choke_uses_only_chosen_enemys_weak_and_poison():
+    for card, base in ((CHOKE, 3), (CHOKE.upgrade, 4)):
+        state = new_game(deck=(), cards=CARDS, enemies=(
+            EnemyDefinition("first", 20, 0), EnemyDefinition("second", 20, 0)))
+        state.hand = [card.key]
+        state.enemy_weak = 3
+        state.enemy_poison = 4
+        state.enemy_members[1].weak = 1
+        state.enemy_members[1].poison = 2
+        result = step(state, PlayCard(0, enemy_index=1))
+        assert [enemy.hp for enemy in result.enemy_members] == [20, 20 - base - 3]
+        assert result.enemy_members[1].weak == 1
+        assert result.enemy_members[1].poison == 2
+        damage = next(token for token in mechanic_tokens(card)
+                      if token.kind == 5 and token.effect_type == EffectType.DEAL_DAMAGE)
+        assert damage.target == Target.ENEMY

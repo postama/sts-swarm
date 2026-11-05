@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGChoke.java": [
+      "tests/test_board_game_choke.py::test_choke_damage_scales_with_enemy_weak_and_poison",
+      "tests/test_board_game_choke.py::test_choke_registered_and_encodes_both_status_resources",
+      "tests/test_board_game_choke.py::test_choke_uses_only_chosen_enemys_weak_and_poison"
+    ],
     "cards/BGGreen/BGCatalyst.java": [
       "tests/test_board_game_catalyst.py::test_catalyst_doubles_poison_then_exhausts",
       "tests/test_board_game_catalyst.py::test_upgraded_catalyst_triples_poison",
