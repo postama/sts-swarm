@@ -1,3 +1,5 @@
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -24,9 +26,11 @@ def test_acrobatics_draws_then_chooses_one_card_to_discard(key, draw_count):
 def test_acrobatics_is_registered_and_encodes_draw_discard_order():
     assert CARDS[ACROBATICS.key] is ACROBATICS
     assert CARDS[ACROBATICS.upgrade.key] is ACROBATICS.upgrade
-    for card in (ACROBATICS, ACROBATICS.upgrade):
+    for card, draw_count in ((ACROBATICS, 3), (ACROBATICS.upgrade, 4)):
         tokens = mechanic_tokens(card)
-        assert [token.effect_type for token in tokens if token.effect_type] == [
+        effects = [token for token in tokens if token.effect_type]
+        assert [token.effect_type for token in effects] == [
             EffectType.DRAW_CARDS, EffectType.DISCARD_CHOSEN_HAND]
-        assert any(token.effect_type == EffectType.DISCARD_CHOSEN_HAND and
-                   token.resource == Resource.HAND_CARDS for token in tokens)
+        assert [token.resource for token in effects] == [
+            Resource.DRAW_PILE_CARDS, Resource.HAND_CARDS]
+        assert [token.amount for token in effects] == [log1p(draw_count), log1p(1)]

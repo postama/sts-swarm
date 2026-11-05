@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGAcrobatics.java": [
+      "tests/test_board_game_acrobatics.py::test_acrobatics_draws_then_chooses_one_card_to_discard",
+      "tests/test_board_game_acrobatics.py::test_acrobatics_is_registered_and_encodes_draw_discard_order"
+    ],
     "cards/BGGreen/BGAccuracy.java": [
       "tests/test_board_game_accuracy.py::test_accuracy_card_grants_power_and_boosts_shivs",
       "tests/test_board_game_accuracy.py::test_accuracy_card_registered_and_encodes_power_bonus",
