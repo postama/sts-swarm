@@ -1,4 +1,5 @@
 import pytest
+from math import log1p
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EffectType, PlayCard, Resource, legal_actions, new_game, step
@@ -32,3 +33,19 @@ def test_concentrate_registered_and_encodes_discard_energy():
         assert any(token.effect_type == EffectType.DISCARD_ANY_HAND for token in tokens)
         assert any(token.effect_type == EffectType.GAIN_ENERGY for token in tokens)
         assert any(token.resource == Resource.HAND_CARDS_DISCARDED for token in tokens)
+
+
+def test_concentrate_discards_by_cost_then_gains_energy_per_card():
+    for card, bonus in ((CONCENTRATE, 0), (CONCENTRATE.upgrade, 1)):
+        state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+        state.hand = [card.key, "BGBackstab", "BGBash"]
+        result = step(state, PlayCard(0, hand_indices=(0, 1)))
+        assert result.discard_pile == ["BGBash", "BGBackstab"]
+        assert result.energy == state.energy + 2 + bonus
+        assert result.exhaust_pile == [card.key]
+
+        effects = [token for token in mechanic_tokens(card) if token.kind == 5]
+        assert [token.effect_type for token in effects] == [
+            EffectType.DISCARD_ANY_HAND, EffectType.GAIN_ENERGY]
+        assert effects[1].amount == log1p(bonus)
+        assert effects[1].per_hand_discard == log1p(1)

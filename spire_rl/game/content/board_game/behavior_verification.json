@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGConcentrate.java": [
+      "tests/test_board_game_concentrate.py::test_concentrate_discards_choice_for_energy_and_exhausts",
+      "tests/test_board_game_concentrate.py::test_upgraded_concentrate_gains_energy_without_discard",
+      "tests/test_board_game_concentrate.py::test_concentrate_registered_and_encodes_discard_energy",
+      "tests/test_board_game_concentrate.py::test_concentrate_discards_by_cost_then_gains_energy_per_card"
+    ],
     "cards/BGGreen/BGCloakAndDagger.java": [
       "tests/test_board_game_cloak_and_dagger.py::test_cloak_and_dagger_grants_shivs_and_block",
       "tests/test_board_game_cloak_and_dagger.py::test_cloak_and_dagger_registered_and_encodes_both_effects",
