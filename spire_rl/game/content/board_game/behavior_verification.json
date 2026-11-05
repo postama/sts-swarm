@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGDash.java": [
+      "tests/test_board_game_dash.py::test_dash_deals_two_damage_then_grants_two_block",
+      "tests/test_board_game_dash.py::test_dash_block_absorbs_delayed_spiker_thorns"
+    ],
     "cards/BGGreen/BGDaggerThrow.java": [
       "tests/test_board_game_dagger_throw.py::test_dagger_throw_damages_draws_then_chooses_discard",
       "tests/test_board_game_dagger_throw.py::test_dagger_throw_is_registered_and_encodes_order",
