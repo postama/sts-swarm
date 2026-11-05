@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGShieldSpear_Spear.java": [
+      "tests/test_board_game_shield_spear_spear_option.py::test_spear_option_faces_first_enemy_without_playing_card",
+      "tests/test_board_game_shield_spear_spear_option.py::test_spear_option_in_source_encounter_targets_front_spear"
+    ],
     "cards/BGColorless/BGShieldSpear_Shield.java": [
       "tests/test_board_game_shield_spear_shield_option.py::test_shield_option_faces_second_enemy_without_playing_card",
       "tests/test_board_game_shield_spear_shield_option.py::test_shield_option_in_source_encounter_targets_rear_shield"
