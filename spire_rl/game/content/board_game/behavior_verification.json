@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGSurvivor.java": [
+      "tests/test_board_game_survivor.py::test_survivor_gains_block_then_discards_chosen_hand_card",
+      "tests/test_board_game_survivor.py::test_survivor_with_no_other_hand_card_keeps_block",
+      "tests/test_board_game_survivor.py::test_survivor_is_registered_and_encodes_order",
+      "tests/test_board_game_survivor.py::test_survivor_block_scales_before_tactician_discard_trigger"
+    ],
     "cards/BGGreen/BGTerror.java": [
       "tests/test_board_game_terror.py::test_terror_applies_vulnerable_and_exhausts",
       "tests/test_board_game_terror.py::test_upgraded_terror_returns_to_discard",
