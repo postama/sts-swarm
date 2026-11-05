@@ -39,3 +39,23 @@ def test_doppelganger_registered_and_encodes_history_and_energy():
     resources = {token.resource for token in mechanic_tokens(DOPPELGANGER)
                  if token.effect_type == EffectType.PLAY_COPY_LAST_CARD_AT_X_COST}
     assert resources == {Resource.CARDS_PLAYED_THIS_TURN, Resource.ENERGY}
+
+
+def test_doppelganger_uses_latest_card_matching_chosen_cost():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=30, enemy_attack=0)
+    state.energy = 10
+    state.hand = ["BGStrike_G", "BGDeflect", "BGBash", DOPPELGANGER.key]
+    played = step(step(step(state, PlayCard(0)), PlayCard(0)), PlayCard(0))
+    assert PlayCard(0, x_energy=0) in legal_actions(played)
+    assert PlayCard(0, x_energy=1) in legal_actions(played)
+    assert PlayCard(0, x_energy=2) in legal_actions(played)
+
+    copied_zero = step(played, PlayCard(0, x_energy=0))
+    copied_one = step(played, PlayCard(0, x_energy=1))
+    copied_two = step(played, PlayCard(0, x_energy=2))
+    assert copied_zero.block == played.block + 1
+    assert copied_zero.enemy_hp == played.enemy_hp
+    assert copied_one.enemy_hp == played.enemy_hp - 2
+    assert copied_two.enemy_hp == played.enemy_hp - 4
+    assert [copy.energy for copy in (copied_zero, copied_one, copied_two)] == [
+        played.energy, played.energy - 1, played.energy - 2]

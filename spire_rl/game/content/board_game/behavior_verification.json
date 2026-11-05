@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGDoppelganger.java": [
+      "tests/test_board_game_doppelganger.py::test_doppelganger_copies_last_attack_at_chosen_cost_and_exhausts",
+      "tests/test_board_game_doppelganger.py::test_upgraded_doppelganger_copies_skill_and_goes_to_discard",
+      "tests/test_board_game_doppelganger.py::test_doppelganger_registered_and_encodes_history_and_energy",
+      "tests/test_board_game_doppelganger.py::test_doppelganger_uses_latest_card_matching_chosen_cost"
+    ],
     "powers/BGDistractionPower.java": [
       "tests/test_board_game_distraction_power.py::test_distraction_grants_block_once_per_turn_not_per_token",
       "tests/test_board_game_distraction_power.py::test_distraction_source_keeps_base_block_when_power_stacks",
