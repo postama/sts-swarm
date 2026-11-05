@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGShivSurrogate.java": [
+      "tests/test_board_game_shiv_surrogate.py::test_shiv_surrogate_deals_one_damage_and_exhausts",
+      "tests/test_board_game_shiv_surrogate.py::test_shiv_surrogate_cannot_consume_attack_replay",
+      "tests/test_board_game_shiv_surrogate.py::test_shiv_surrogate_upgrades_damage_with_normal_attack_scaling",
+      "tests/test_board_game_shiv_surrogate_upgrade.py::test_upgraded_shiv_surrogate_plays_source_verified_effects"
+    ],
     "cards/BGColorless/BGThinkingAhead.java": [
       "tests/test_board_game_thinking_ahead.py::test_thinking_ahead_with_prior_hand_draws_then_selects_return",
       "tests/test_board_game_thinking_ahead.py::test_thinking_ahead_alone_skips_queued_return",
