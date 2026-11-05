@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGExpertise.java": [
+      "tests/test_board_game_expertise.py::test_expertise_draws_up_to_six_or_seven_cards_after_play",
+      "tests/test_board_game_expertise.py::test_expertise_encoder_preserves_hand_size_target",
+      "tests/test_board_game_expertise.py::test_expertise_only_draws_the_missing_cards_up_to_its_target"
+    ],
     "cards/BGGreen/BGEscapePlan.java": [
       "tests/test_board_game_escape_plan.py::test_escape_plan_base_and_upgrade",
       "tests/test_board_game_escape_plan.py::test_escape_plan_is_registered_and_encodes_both_effect_orders",
