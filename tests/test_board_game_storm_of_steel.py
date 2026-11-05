@@ -1,9 +1,11 @@
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, PlayCard, Resource, UseShiv, legal_actions,
                            new_game, step)
-from spire_rl.game.content.board_game.cards import CARDS, STORM_OF_STEEL
+from spire_rl.game.content.board_game.cards import CARDS, REFLEX, STORM_OF_STEEL
 from spire_rl.game.content.board_game.relics import SHIVS
 
 
@@ -37,3 +39,20 @@ def test_storm_of_steel_registered_and_encodes_discard_scaling():
         assert any(token.effect_type == EffectType.DISCARD_ANY_HAND for token in tokens)
         assert any(token.effect_type == EffectType.GAIN_SHIV for token in tokens)
         assert any(token.resource == Resource.HAND_CARDS_DISCARDED for token in tokens)
+
+
+def test_storm_of_steel_discard_triggers_reflex_before_shiv_choice():
+    for card, bonus in ((STORM_OF_STEEL, 0), (STORM_OF_STEEL.upgrade, 1)):
+        state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+        state.hand = [card.key, REFLEX.key]
+        state.draw_pile = ["BGStrike_G", "BGDefend_G"]
+        result = step(state, PlayCard(0, hand_indices=(0,)))
+        assert result.hand == ["BGDefend_G", "BGStrike_G"]
+        assert result.discard_pile == [REFLEX.key, card.key]
+        assert result.shivs == 1 + bonus
+
+        tokens = mechanic_tokens(card)
+        assert any(token.effect_type == EffectType.GAIN_SHIV and
+                   token.resource == Resource.SHIVS and
+                   token.amount == log1p(bonus) and
+                   token.per_hand_discard == log1p(1) for token in tokens)

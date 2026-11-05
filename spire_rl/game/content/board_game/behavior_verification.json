@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGStormOfSteel.java": [
+      "tests/test_board_game_storm_of_steel.py::test_storm_of_steel_discards_choice_and_gains_shivs",
+      "tests/test_board_game_storm_of_steel.py::test_upgraded_storm_of_steel_gains_shiv_with_no_discard",
+      "tests/test_board_game_storm_of_steel.py::test_storm_of_steel_registered_and_encodes_discard_scaling",
+      "tests/test_board_game_storm_of_steel.py::test_storm_of_steel_discard_triggers_reflex_before_shiv_choice"
+    ],
     "cards/BGGreen/BGSneakyStrike.java": [
       "tests/test_board_game_sneaky_strike.py::test_sneaky_strike_refunds_energy_only_after_discard",
       "tests/test_board_game_sneaky_strike.py::test_sneaky_strike_is_registered_and_encodes_condition",
