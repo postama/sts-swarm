@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGDaggerThrow.java": [
+      "tests/test_board_game_dagger_throw.py::test_dagger_throw_damages_draws_then_chooses_discard",
+      "tests/test_board_game_dagger_throw.py::test_dagger_throw_is_registered_and_encodes_order",
+      "tests/test_board_game_dagger_throw.py::test_dagger_throw_targets_one_enemy_then_can_discard_drawn_card"
+    ],
     "cards/BGGreen/BGDaggerSpray.java": [
       "tests/test_board_game_dagger_spray.py::test_dagger_spray_hits_all_enemies_twice",
       "tests/test_board_game_dagger_spray.py::test_upgraded_dagger_spray_hits_three_times_and_consumes_vulnerable_once",
