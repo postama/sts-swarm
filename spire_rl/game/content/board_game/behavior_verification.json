@@ -1,6 +1,15 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGAThousandCuts.java": [
+      "tests/test_board_game_a_thousand_cuts.py::test_a_thousand_cuts_damages_on_later_reshuffle",
+      "tests/test_board_game_a_thousand_cuts.py::test_a_thousand_cuts_damages_only_the_selected_row",
+      "tests/test_board_game_a_thousand_cuts.py::test_a_thousand_cuts_resolves_before_a_drawing_cards_later_effect",
+      "tests/test_board_game_a_thousand_cuts.py::test_a_thousand_cuts_after_seek_explicit_shuffle_chooses_row",
+      "tests/test_board_game_a_thousand_cuts.py::test_a_thousand_cuts_draw_then_discard_waits_for_damage_row",
+      "tests/test_board_game_a_thousand_cuts.py::test_a_thousand_cuts_resolves_before_void_on_draw_exhaust",
+      "tests/test_board_game_a_thousand_cuts.py::test_a_thousand_cuts_registered_and_encodes_shuffle_power"
+    ],
     "cards/BGColorless/BGShieldSpear_Spear.java": [
       "tests/test_board_game_shield_spear_spear_option.py::test_spear_option_faces_first_enemy_without_playing_card",
       "tests/test_board_game_shield_spear_spear_option.py::test_spear_option_in_source_encounter_targets_front_spear"

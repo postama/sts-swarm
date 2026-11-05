@@ -1,3 +1,5 @@
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -115,5 +117,6 @@ def test_a_thousand_cuts_registered_and_encodes_shuffle_power():
         assert card.kind == CardKind.POWER
         assert card.effects[0].amount == stacks
         tokens = mechanic_tokens(card)
-        assert any(token.effect_type == EffectType.APPLY_POWER for token in tokens)
+        assert any(token.effect_type == EffectType.APPLY_POWER
+                   and token.amount == log1p(stacks) for token in tokens)
         assert any(token.trigger == Trigger.DRAW_PILE_SHUFFLED for token in tokens)
