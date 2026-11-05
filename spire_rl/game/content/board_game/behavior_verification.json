@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGTactician.java": [
+      "tests/test_board_game_tactician.py::test_tactician_exhausts_and_gains_energy_on_manual_discard",
+      "tests/test_board_game_tactician.py::test_tactician_end_turn_discard_does_not_grant_energy_or_exhaust",
+      "tests/test_board_game_tactician.py::test_tactician_is_registered_and_encodes_manual_discard_order",
+      "tests/test_board_game_tactician.py::test_two_tacticians_discarded_together_exhaust_and_gain_capped_energy"
+    ],
     "cards/BGGreen/BGWellLaidPlans.java": [
       "tests/test_board_game_well_laid_plans.py::test_well_laid_plans_retains_chosen_cards_at_turn_end",
       "tests/test_board_game_well_laid_plans.py::test_well_laid_plans_registered_and_encodes_retention_capacity",

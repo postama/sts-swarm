@@ -1,8 +1,12 @@
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import DiscardCard, EffectType, EndTurn, PlayCard, Trigger, legal_actions, new_game, step
-from spire_rl.game.content.board_game.cards import CARDS, PREPARED, TACTICIAN
+from spire_rl.game import (DiscardCard, EffectType, EndTurn, PlayCard,
+                           Resource, Trigger, legal_actions, new_game, step)
+from spire_rl.game.content.board_game.cards import (CARDS, PREPARED,
+                                                    STORM_OF_STEEL, TACTICIAN)
 
 
 @pytest.mark.parametrize("key,energy_gain", (("BGTactician", 2), ("BGTactician+", 3)))
@@ -33,3 +37,18 @@ def test_tactician_is_registered_and_encodes_manual_discard_order():
         assert any(token.trigger == Trigger.MANUAL_DISCARD for token in tokens)
         assert [token.effect_type for token in tokens if token.effect_type] == [
             EffectType.EXHAUST_SELF_FROM_DISCARD, EffectType.GAIN_ENERGY]
+
+
+def test_two_tacticians_discarded_together_exhaust_and_gain_capped_energy():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [STORM_OF_STEEL.key, TACTICIAN.key, TACTICIAN.upgrade.key]
+    result = step(state, PlayCard(0, hand_indices=(0, 1)))
+    assert result.exhaust_pile == [TACTICIAN.key, TACTICIAN.upgrade.key]
+    assert result.discard_pile == [STORM_OF_STEEL.key]
+    assert (result.energy, result.shivs) == (6, 2)
+
+    for card, gain in ((TACTICIAN, 2), (TACTICIAN.upgrade, 3)):
+        tokens = mechanic_tokens(card)
+        assert any(token.effect_type == EffectType.GAIN_ENERGY and
+                   token.resource == Resource.ENERGY and
+                   token.amount == log1p(gain) for token in tokens)
