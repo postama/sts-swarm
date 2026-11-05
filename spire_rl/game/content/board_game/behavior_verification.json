@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGDeflect.java": [
+      "tests/test_board_game_deflect.py::test_deflect_gains_extra_block_only_while_holding_shiv",
+      "tests/test_board_game_deflect.py::test_deflect_registered_and_encodes_shiv_condition",
+      "tests/test_board_game_deflect.py::test_deflect_shiv_bonus_checks_presence_without_scaling_count"
+    ],
     "cards/BGGreen/BGDeadlyPoison.java": [
       "tests/test_board_game_deadly_poison.py::test_deadly_poison_adds_one_poison",
       "tests/test_board_game_deadly_poison.py::test_upgraded_deadly_poison_costs_zero",

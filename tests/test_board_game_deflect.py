@@ -1,4 +1,5 @@
 import pytest
+from math import log1p
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import CardKind, EffectType, PlayCard, Resource, new_game, step
@@ -27,3 +28,18 @@ def test_deflect_registered_and_encodes_shiv_condition():
             EffectType.GAIN_BLOCK, EffectType.GAIN_BLOCK]
         assert tokens[1].resource == Resource.SHIVS
         assert tokens[1].min_shivs > 0
+
+
+def test_deflect_shiv_bonus_checks_presence_without_scaling_count():
+    for card, base in ((DEFLECT, 1), (DEFLECT.upgrade, 2)):
+        for shivs in (1, 5):
+            state = new_game(deck=(), cards=CARDS)
+            state.hand = [card.key]
+            state.shivs = shivs
+            result = step(state, PlayCard(0))
+            assert result.block == base + 1
+            assert result.shivs == shivs
+
+        effects = [token for token in mechanic_tokens(card) if token.kind == 5]
+        assert [token.amount for token in effects] == [log1p(base), log1p(1)]
+        assert effects[1].min_shivs == log1p(1)
