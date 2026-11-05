@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGFinesse.java": [
+      "tests/test_board_game_finesse.py::test_finesse_grants_block_draws_and_exhausts",
+      "tests/test_board_game_finesse.py::test_upgraded_finesse_returns_to_discard_pile",
+      "tests/test_board_game_finesse.py::test_finesse_block_scales_with_dexterity_and_draws_after_block"
+    ],
     "cards/BGColorless/BGDramaticEntrance.java": [
       "tests/test_board_game_dramatic_entrance.py::test_dramatic_entrance_first_turn_bonus_and_exhaust",
       "tests/test_board_game_dramatic_entrance.py::test_dramatic_entrance_encoder_marks_area_and_turn_bonus",
