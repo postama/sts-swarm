@@ -1,7 +1,9 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, PlayCard, Resource, Trigger, new_game, step
+from spire_rl.game import (DiscardExcessShiv, EffectType, EndTurn, PlayCard,
+                           Resource, Trigger, UseShiv, legal_actions, new_game,
+                           step)
 from spire_rl.game.content.board_game.cards import CARDS, INFINITE_BLADES
 from spire_rl.game.content.board_game.powers import INFINITE_BLADES as INFINITE_BLADES_POWER
 
@@ -38,3 +40,25 @@ def test_two_infinite_blades_cards_stack_the_same_power():
     assert both.active_powers == [INFINITE_BLADES.key,
                                   INFINITE_BLADES.upgrade.key]
     assert step(both, EndTurn()).shivs == 3
+
+
+def test_infinite_blades_power_grants_shivs_at_each_later_turn_start():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [INFINITE_BLADES.key]
+    powered = step(state, PlayCard(0))
+    first_turn = step(powered, EndTurn())
+    second_turn = step(first_turn, EndTurn())
+    assert (first_turn.shivs, second_turn.shivs) == (1, 2)
+    assert second_turn.power_stacks[INFINITE_BLADES_POWER.key] == 1
+
+
+def test_infinite_blades_power_prompts_for_excess_shiv_tokens():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [INFINITE_BLADES.upgrade.key] * 3
+    for _ in range(3):
+        state = step(state, PlayCard(0))
+    next_turn = step(state, EndTurn())
+    assert next_turn.shivs == 6
+    assert DiscardExcessShiv() in legal_actions(next_turn)
+    assert UseShiv(0) in legal_actions(next_turn)
+    assert step(next_turn, DiscardExcessShiv()).shivs == 5

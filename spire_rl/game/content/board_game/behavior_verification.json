@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGInfiniteBladesPower.java": [
+      "tests/test_board_game_infinite_blades.py::test_infinite_blades_card_grants_power_and_delays_shivs_until_next_turn",
+      "tests/test_board_game_infinite_blades.py::test_infinite_blades_card_registered_and_encodes_shiv_turn_trigger",
+      "tests/test_board_game_infinite_blades.py::test_two_infinite_blades_cards_stack_the_same_power",
+      "tests/test_board_game_infinite_blades.py::test_infinite_blades_power_grants_shivs_at_each_later_turn_start",
+      "tests/test_board_game_infinite_blades.py::test_infinite_blades_power_prompts_for_excess_shiv_tokens"
+    ],
     "cards/BGGreen/BGInfiniteBlades.java": [
       "tests/test_board_game_infinite_blades.py::test_infinite_blades_card_grants_power_and_delays_shivs_until_next_turn",
       "tests/test_board_game_infinite_blades.py::test_infinite_blades_card_registered_and_encodes_shiv_turn_trigger",
