@@ -2700,13 +2700,18 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             orb_choices = (0,)
         else:
             orb_choices = range(len(state.orbs))
-        return tuple(PlayQueuedCard(orb, indices, discard_index, discard_indices)
+        enemy_choices = (state.living_enemy_indices()
+                         if any(effect.target == Target.ENEMY
+                                for effect in card.effects) else (0,))
+        return tuple(PlayQueuedCard(orb, indices, discard_index,
+                                    discard_indices, enemy_index)
                      for orb in orb_choices
                      for indices in _hand_choices(card.effects, hand_count)
                      for discard_index in _discard_choices(card.effects,
                                                           len(state.discard_pile))
                      for discard_indices in _multi_discard_choices(card.effects,
-                                                                   len(state.discard_pile)))
+                                                                   len(state.discard_pile))
+                     for enemy_index in enemy_choices)
     if state.autoplay_chain_remaining:
         return (ContinueAutoplay(),)
     if state.pending_end_turn_after_autoplay:
@@ -3811,9 +3816,11 @@ def step(state: GameState, action: Action) -> GameState:
                                      _active_power_has(result, "exhaust_skills_on_play")))
             _consume_free_powers(result, _free_power_keys(result, card))
             queued_action = PlayCard(0, action.orb_index, 0, action.hand_indices,
-                                     action.discard_index, action.discard_indices)
-            _resolve_played_card(result, card, queued_action, cost=0,
-                                 exhaust_due_to_power=exhaust_due_to_power)
+                                     action.discard_index, action.discard_indices,
+                                     action.enemy_index)
+            with _target_enemy(result, action.enemy_index):
+                _resolve_played_card(result, card, queued_action, cost=0,
+                                     exhaust_due_to_power=exhaust_due_to_power)
             if result.pending_card_options:
                 result.pending_card_options_autoplay = True
         elif key in result.purged_queued_cards:

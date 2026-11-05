@@ -4,7 +4,7 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, ChooseAutoplayOrder, ChooseScryDiscards,
-                           Effect, EffectType, PlayQueuedCard, PotionDefinition,
+                           Effect, EffectType, EnemyDefinition, PlayQueuedCard, PotionDefinition,
                            Resource, Target, UsePotion, legal_actions, new_game, step)
 
 
@@ -26,6 +26,19 @@ POWER = CardDefinition("queued_power", 0, (Effect(EffectType.GAIN_BLOCK, 2, Targ
 DRAW = CardDefinition("queued_draw", 0, (Effect(EffectType.DRAW_CARDS, 1, Target.SELF),))
 CARDS = {card.key: card for card in (FIRST, SECOND, BLOCK, UNPLAYABLE, SCRY,
                                       X_CARD, EXHAUST_DRAW, POWER, DRAW)}
+
+
+def test_queued_targeted_card_can_choose_any_living_enemy():
+    state = new_game(deck=(), cards=CARDS, potions=(POTION,),
+                     enemies=(EnemyDefinition("first", 8, 0),
+                              EnemyDefinition("second", 8, 0)))
+    state.draw_pile = [FIRST.key]
+    pending = step(state, UsePotion(0))
+    chosen = step(pending, ChooseAutoplayOrder((0,)))
+    assert set(legal_actions(chosen)) == {
+        PlayQueuedCard(enemy_index=0), PlayQueuedCard(enemy_index=1)}
+    result = step(chosen, PlayQueuedCard(enemy_index=1))
+    assert [enemy.hp for enemy in result.enemy_members] == [8, 6]
 
 
 def test_drawn_cards_play_in_selected_order_without_energy_cost():
