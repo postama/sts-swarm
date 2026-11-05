@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGMindBlast.java": [
+      "tests/test_board_game_mind_blast.py::test_mind_blast_uses_other_cards_in_hand_at_play_time",
+      "tests/test_board_game_mind_blast.py::test_mind_blast_applies_strength_and_vulnerable_to_hand_damage",
+      "tests/test_board_game_mind_blast.py::test_mind_blast_encoder_exposes_hand_count_and_upgrade_bonus",
+      "tests/test_board_game_mind_blast.py::test_mind_blast_counts_no_other_cards_and_respects_block"
+    ],
     "cards/BGColorless/BGHandOfGreed.java": [
       "tests/test_board_game_hand_of_greed.py::test_hand_of_greed_damage_uses_gold_without_spending_it",
       "tests/test_board_game_hand_of_greed.py::test_hand_of_greed_encoder_exposes_gold_threshold_and_bonus",

@@ -33,3 +33,14 @@ def test_mind_blast_encoder_exposes_hand_count_and_upgrade_bonus():
         assert any(token.effect_type == EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE and
                    token.resource == Resource.HAND_CARDS and
                    token.amount == math.log1p(bonus) for token in tokens)
+
+
+def test_mind_blast_counts_no_other_cards_and_respects_block():
+    for card, remaining_block in ((MIND_BLAST, 1),
+                                  (MIND_BLAST.upgraded(), 0)):
+        state = new_game(deck=(), cards=CARDS)
+        state.hand = [card.key]
+        state.enemy_block = 1
+        result = step(state, PlayCard(0))
+        assert result.enemy_hp == state.enemy_hp
+        assert result.enemy_block == remaining_block
