@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGBladeDance.java": [
+      "tests/test_board_game_blade_dance.py::test_blade_dance_grants_usable_shivs",
+      "tests/test_board_game_blade_dance.py::test_blade_dance_registered_and_encodes_shiv_resource",
+      "tests/test_board_game_blade_dance.py::test_blade_dance_overflow_requires_shiv_use_or_discard",
+      "tests/test_shiv_mechanic.py::test_shiv_overflow_requires_use_or_discard_until_five"
+    ],
     "cards/BGGreen/BGBouncingFlask.java": [
       "tests/test_board_game_bouncing_flask.py::test_bouncing_flask_hits_only_enemy_twice",
       "tests/test_board_game_bouncing_flask.py::test_upgraded_bouncing_flask_hits_three_times",
