@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGBlur.java": [
+      "tests/test_board_game_blur.py::test_blur_gains_extra_block_after_discard_this_turn",
+      "tests/test_board_game_blur.py::test_blur_is_registered_and_encodes_discard_bonus",
+      "tests/test_board_game_blur.py::test_blur_checks_discard_count_when_played_and_encodes_both_block_amounts"
+    ],
     "cards/BGGreen/BGBane.java": [
       "tests/test_board_game_bane.py::test_bane_bonus_depends_on_poison_presence",
       "tests/test_board_game_bane.py::test_bane_encoder_preserves_poison_relation_and_upgrade_damage",
