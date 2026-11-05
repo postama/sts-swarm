@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGDistraction.java": [
+      "tests/test_board_game_distraction.py::test_distraction_card_blocks_once_for_multiple_debuffs",
+      "tests/test_board_game_distraction.py::test_distraction_card_registered_and_encodes_power_rule",
+      "tests/test_board_game_distraction.py::test_distraction_upgrade_changes_cost_but_keeps_two_block_power"
+    ],
     "cards/BGGreen/BGDieDieDie.java": [
       "tests/test_board_game_die_die_die.py::test_die_die_die_damages_all_enemies_and_exhausts",
       "tests/test_board_game_die_die_die.py::test_upgraded_die_die_die_deals_four",
