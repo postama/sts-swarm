@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGBouncingFlask.java": [
+      "tests/test_board_game_bouncing_flask.py::test_bouncing_flask_hits_only_enemy_twice",
+      "tests/test_board_game_bouncing_flask.py::test_upgraded_bouncing_flask_hits_three_times",
+      "tests/test_board_game_bouncing_flask.py::test_each_bounce_can_choose_a_different_living_enemy",
+      "tests/test_board_game_bouncing_flask.py::test_bounces_encode_independent_chosen_poison_targets",
+      "tests/test_board_game_bouncing_flask.py::test_bounces_keep_poison_quantity_and_separate_target_choices"
+    ],
     "cards/BGGreen/BGBlur.java": [
       "tests/test_board_game_blur.py::test_blur_gains_extra_block_after_discard_this_turn",
       "tests/test_board_game_blur.py::test_blur_is_registered_and_encodes_discard_bonus",
