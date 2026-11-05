@@ -2,11 +2,11 @@
 
 from ....definitions import CardDefinition, Effect, EffectType, Target
 
-_EFFECTS = (
-    Effect(EffectType.CLEAR_WEAK, 0, Target.PLAYER),
-    Effect(EffectType.CLEAR_VULNERABLE, 0, Target.PLAYER),
-)
+def _effects(target: Target) -> tuple[Effect, ...]:
+    return (Effect(EffectType.CLEAR_WEAK, 0, target),
+            Effect(EffectType.CLEAR_VULNERABLE, 0, target))
 
-UPGRADED = CardDefinition("BGPanacea+", 0, _EFFECTS, exhaust=True, retain=True)
-CARD = CardDefinition("BGPanacea", 0, _EFFECTS, exhaust=True, retain=True,
+UPGRADED = CardDefinition("BGPanacea+", 0, _effects(Target.ALL_PLAYERS),
+                          exhaust=True, retain=True)
+CARD = CardDefinition("BGPanacea", 0, _effects(Target.ANY_PLAYER), exhaust=True, retain=True,
                       upgrade=UPGRADED)

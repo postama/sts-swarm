@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGPanacea.java": [
+      "tests/test_board_game_panacea.py::test_panacea_retains_then_clears_debuffs_and_exhausts",
+      "tests/test_board_game_panacea.py::test_upgraded_panacea_has_same_combat_effects",
+      "tests/test_board_game_panacea.py::test_panacea_targets_any_player_and_upgrade_all_players"
+    ],
     "cards/BGColorless/BGMayhem.java": [
       "tests/test_board_game_mayhem_card.py::test_mayhem_card_and_upgrade_install_power_at_their_source_cost",
       "tests/test_board_game_mayhem_card.py::test_mayhem_card_encoder_contains_power_and_autoplay_rules",

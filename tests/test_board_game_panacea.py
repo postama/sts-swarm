@@ -1,4 +1,5 @@
-from spire_rl.game import EndTurn, PlayCard, new_game, step
+from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game import EffectType, EndTurn, PlayCard, Target, new_game, step
 from spire_rl.game.content.board_game.cards import PANACEA
 from spire_rl.game.content.board_game.cards.panacea import UPGRADED
 
@@ -25,3 +26,13 @@ def test_upgraded_panacea_has_same_combat_effects():
     assert (played.player_weak, played.player_vulnerable, played.exhaust_pile) == (
         0, 0, [UPGRADED.key]
     )
+
+
+def test_panacea_targets_any_player_and_upgrade_all_players():
+    for card, target in ((PANACEA, Target.ANY_PLAYER),
+                         (UPGRADED, Target.ALL_PLAYERS)):
+        assert [effect.target for effect in card.effects] == [target, target]
+        tokens = [token for token in mechanic_tokens(card)
+                  if token.effect_type in (EffectType.CLEAR_WEAK,
+                                           EffectType.CLEAR_VULNERABLE)]
+        assert [token.target for token in tokens] == [target, target]
