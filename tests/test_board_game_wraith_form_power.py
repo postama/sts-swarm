@@ -5,6 +5,7 @@ from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard
                            Resource, Target, Trigger, new_game, step)
 from spire_rl.game.content.board_game.powers import (INVINCIBLE_PLAYER, POWERS,
                                                      WRAITH_FORM)
+from spire_rl.game.content.board_game.cards import CARDS, WRAITH_FORM as WRAITH_CARD
 
 
 SOURCE = CardDefinition("test_wraith_source", 0, (
@@ -41,3 +42,29 @@ def test_wraith_form_power_registry_and_expiry_encoding():
                and token.resource == Resource.TURN_NUMBER for token in tokens)
     assert any(token.kind == 96 and token.resource == Resource.EXHAUST_PILE_CARDS
                for token in tokens)
+
+
+def test_overlapping_wraith_form_instances_expire_independently():
+    state = new_game(deck=(), cards=CARDS, player_hp=20,
+                     enemy_hp=30, enemy_attack=3)
+    state.hand = [WRAITH_CARD.key]
+    first = step(state, PlayCard(0))
+    second_round = step(first, EndTurn())
+    second_round.hand = [WRAITH_CARD.upgrade.key]
+    both = step(second_round, PlayCard(0))
+    assert len(both.timed_power_instances) == 2
+    assert both.powers_played_this_combat == 2
+
+    first_expired = step(both, EndTurn())
+    assert first_expired.active_powers == [WRAITH_CARD.upgrade.key]
+    assert first_expired.exhaust_pile == [WRAITH_CARD.key]
+    assert first_expired.powers_played_this_combat == 1
+    assert first_expired.player_hp_loss_cap_remaining == 1
+
+    still_active = step(first_expired, EndTurn())
+    assert still_active.active_powers == [WRAITH_CARD.upgrade.key]
+    last_expired = step(still_active, EndTurn())
+    assert last_expired.active_powers == []
+    assert last_expired.exhaust_pile == [WRAITH_CARD.key,
+                                         WRAITH_CARD.upgrade.key]
+    assert last_expired.powers_played_this_combat == 0

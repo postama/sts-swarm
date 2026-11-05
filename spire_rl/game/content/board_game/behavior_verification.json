@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGWraithFormPower.java": [
+      "tests/test_board_game_wraith_form_power.py::test_wraith_form_power_caps_two_rounds_then_expires",
+      "tests/test_board_game_wraith_form_power.py::test_wraith_form_power_registry_and_expiry_encoding",
+      "tests/test_board_game_wraith_form_power.py::test_overlapping_wraith_form_instances_expire_independently"
+    ],
     "cards/BGGreen/BGWraithForm.java": [
       "tests/test_board_game_wraith_form_card.py::test_wraith_form_and_upgrade_cap_each_round_then_exhaust",
       "tests/test_board_game_wraith_form_card.py::test_wraith_form_uses_block_before_the_one_hp_cap",
