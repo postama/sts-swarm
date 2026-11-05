@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGHandOfGreed.java": [
+      "tests/test_board_game_hand_of_greed.py::test_hand_of_greed_damage_uses_gold_without_spending_it",
+      "tests/test_board_game_hand_of_greed.py::test_hand_of_greed_encoder_exposes_gold_threshold_and_bonus",
+      "tests/test_board_game_hand_of_greed.py::test_hand_of_greed_bonus_is_normal_attack_damage_against_block"
+    ],
     "cards/BGColorless/BGFlashOfSteel.java": [
       "tests/test_board_game_flash_of_steel.py::test_flash_of_steel_deals_damage_draws_and_exhausts",
       "tests/test_board_game_flash_of_steel.py::test_upgraded_flash_of_steel_does_not_exhaust",

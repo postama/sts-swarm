@@ -28,3 +28,15 @@ def test_hand_of_greed_encoder_exposes_gold_threshold_and_bonus():
                    token.min_player_gold == math.log1p(10) and
                    token.bonus_if_player_gold == math.log1p(bonus)
                    for token in tokens)
+
+
+def test_hand_of_greed_bonus_is_normal_attack_damage_against_block():
+    for gold, expected_hp_loss in ((9, 0), (10, 3)):
+        state = new_game(deck=(), cards=CARDS, player_gold=gold)
+        state.hand = [HAND_OF_GREED.key]
+        state.player_strength = 1
+        state.enemy_block = 5
+        result = step(state, PlayCard(0))
+        assert result.enemy_block == 0
+        assert result.enemy_hp == state.enemy_hp - expected_hp_loss
+        assert result.player_gold == gold
