@@ -1,7 +1,11 @@
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import DiscardCard, EffectType, EndTurn, PlayCard, Trigger, legal_actions, new_game, step
+from spire_rl.game import (DiscardCard, DiscardCards, EffectType, EndTurn,
+                           PlayCard, Resource, Trigger, legal_actions,
+                           new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, PREPARED, REFLEX
 
 
@@ -38,3 +42,23 @@ def test_reflex_is_registered_and_encodes_manual_discard_draw():
         tokens = mechanic_tokens(card)
         assert any(token.trigger == Trigger.MANUAL_DISCARD for token in tokens)
         assert any(token.effect_type == EffectType.DRAW_CARDS for token in tokens)
+
+
+def test_discarding_two_reflex_cards_triggers_both_draws():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [PREPARED.upgrade.key, REFLEX.key, REFLEX.key]
+    state.draw_pile = ["BGStrike_G"] * 4 + ["BGDefend_G"] * 2
+    pending = step(state, PlayCard(0))
+    assert pending.hand == [REFLEX.key, REFLEX.key,
+                            "BGDefend_G", "BGDefend_G"]
+    result = step(pending, DiscardCards((0, 1)))
+    assert result.hand == ["BGDefend_G"] * 2 + ["BGStrike_G"] * 4
+    assert result.discard_pile == [PREPARED.upgrade.key, REFLEX.key, REFLEX.key]
+
+    for card, amount in ((REFLEX, 2), (REFLEX.upgrade, 3)):
+        tokens = mechanic_tokens(card)
+        assert any(token.trigger == Trigger.MANUAL_DISCARD for token in tokens)
+        assert any(token.effect_type == EffectType.DRAW_CARDS and
+                   token.resource == Resource.DRAW_PILE_CARDS and
+                   token.amount == log1p(amount)
+                   for token in tokens)

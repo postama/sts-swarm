@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGReflex.java": [
+      "tests/test_board_game_reflex.py::test_reflex_draws_when_manually_discarded",
+      "tests/test_board_game_reflex.py::test_reflex_does_not_draw_when_discarded_at_end_of_turn",
+      "tests/test_board_game_reflex.py::test_reflex_is_registered_and_encodes_manual_discard_draw",
+      "tests/test_board_game_reflex.py::test_discarding_two_reflex_cards_triggers_both_draws"
+    ],
     "cards/BGGreen/BGPrepared.java": [
       "tests/test_board_game_prepared.py::test_prepared_draws_and_discards_equal_number",
       "tests/test_board_game_prepared.py::test_prepared_is_registered_and_encodes_both_counts",
