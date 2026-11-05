@@ -1,6 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EndTurn, PlayCard, new_game, step
-from spire_rl.game.definitions import CardDefinition, Effect, EffectType, Target
+from spire_rl.game.definitions import CardDefinition, Effect, EffectType, Resource, Target
 
 
 def test_repeated_damage_uses_prior_attacks_and_resolves_each_hit_against_block():
@@ -45,4 +45,5 @@ def test_play_history_resets_on_new_turn_and_effect_is_encoded():
     next_turn = step(played, EndTurn())
     assert (next_turn.cards_played_this_turn, next_turn.attacks_played_this_turn) == (0, 0)
     assert any(token.effect_type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
+               and token.resource == Resource.ATTACKS_PLAYED_THIS_TURN
                for token in mechanic_tokens(finisher))

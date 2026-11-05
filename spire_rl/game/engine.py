@@ -126,6 +126,7 @@ def _resource_amount(state: GameState, resource: Resource, *, pre_payment: bool 
         Resource.POWERS_PLAYED_THIS_COMBAT: state.powers_played_this_combat,
         Resource.PLAYER_POWERS_IN_PLAY: len(state.active_powers),
         Resource.PLAYERS_IN_COMBAT: 1,
+        Resource.ATTACKS_PLAYED_THIS_TURN: state.attacks_played_this_turn,
     }[resource]
 
 
@@ -813,7 +814,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             _use_shiv(state, effect.card, bonus_damage=effect.amount)
     elif (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
-        for _ in range(state.attacks_played_this_turn):
+        for _ in range(_resource_amount(state, Resource.ATTACKS_PLAYED_THIS_TURN)):
             if state.enemy_hp <= 0:
                 break
             _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,

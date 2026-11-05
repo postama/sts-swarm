@@ -410,6 +410,7 @@ class Resource(IntEnum):
     PLAYER_HP_LOST_THIS_COMBAT = 77
     HAND_ATTACK_CARDS = 78
     PRINTED_CARD_COST = 79
+    ATTACKS_PLAYED_THIS_TURN = 80
 
 
 class BoardGameClass(IntEnum):

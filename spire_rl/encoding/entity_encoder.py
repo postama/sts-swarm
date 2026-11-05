@@ -177,6 +177,8 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    if effect.type == EffectType.DRAW_ROTATING_CURSE
                                    else int(Resource.CARDS_PLAYED_THIS_TURN)
                                    if effect.type == EffectType.PLAY_COPY_LAST_CARD_AT_X_COST
+                                   else int(Resource.ATTACKS_PLAYED_THIS_TURN)
+                                   if effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
                                    else int(Resource.ENEMIES_ATTACKING)
                                    if effect.type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY
                                    else int(Resource.LIVING_ENEMIES)
