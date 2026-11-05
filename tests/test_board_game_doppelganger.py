@@ -1,8 +1,11 @@
 """Doppelganger base and upgrade against the pinned board-game source."""
 
-from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, legal_actions, new_game, step
-from spire_rl.game.content.board_game.cards import CARDS, DOPPELGANGER
+from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
+from spire_rl.game import (ChooseEnemyTarget, EffectType, PlayCard, Resource,
+                           UsePotion, UseShiv, legal_actions, new_game, step)
+from spire_rl.game.content.board_game.cards import (CARDS, DOPPELGANGER,
+                                                     SHIV_SURROGATE)
+from spire_rl.game.content.board_game.potions import CUNNING_POTION
 
 
 def test_doppelganger_copies_last_attack_at_chosen_cost_and_exhausts():
@@ -59,3 +62,30 @@ def test_doppelganger_uses_latest_card_matching_chosen_cost():
     assert copied_two.enemy_hp == played.enemy_hp - 4
     assert [copy.energy for copy in (copied_zero, copied_one, copied_two)] == [
         played.energy, played.energy - 1, played.energy - 2]
+
+
+def test_doppelganger_can_copy_a_played_shiv_without_spending_a_token():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
+    state.hand = [DOPPELGANGER.key]
+    state.shivs = 1
+    thrown = step(state, UseShiv())
+    assert PlayCard(0, x_energy=0) in legal_actions(thrown)
+    copied = step(thrown, PlayCard(0, x_energy=0))
+    assert (copied.enemy_hp, copied.shivs, copied.energy) == (18, 0, 3)
+    assert not any("#doppelganger-copy" in key for key in copied.cards)
+    assert any(token.kind == 311 for token in mechanic_tokens(SHIV_SURROGATE))
+    assert any(token.kind == 32 for token in mechanic_tokens(SHIV_SURROGATE))
+    assert SemanticEntityEncoder()(SHIV_SURROGATE).shape == (64,)
+
+
+def test_doppelganger_can_copy_the_last_cunning_potion_shiv():
+    state = new_game(deck=(), cards=CARDS, potions=(CUNNING_POTION,),
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = [DOPPELGANGER.key]
+    after = step(state, UsePotion(0))
+    for _ in range(3):
+        after = step(after, ChooseEnemyTarget(0))
+    assert after.enemy_hp == 17
+    assert PlayCard(0, x_energy=0) in legal_actions(after)
+    copied = step(after, PlayCard(0, x_energy=0))
+    assert (copied.enemy_hp, copied.shivs) == (16, 0)

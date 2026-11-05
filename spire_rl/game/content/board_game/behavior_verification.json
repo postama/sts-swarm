@@ -5,7 +5,9 @@
       "tests/test_board_game_doppelganger.py::test_doppelganger_copies_last_attack_at_chosen_cost_and_exhausts",
       "tests/test_board_game_doppelganger.py::test_upgraded_doppelganger_copies_skill_and_goes_to_discard",
       "tests/test_board_game_doppelganger.py::test_doppelganger_registered_and_encodes_history_and_energy",
-      "tests/test_board_game_doppelganger.py::test_doppelganger_uses_latest_card_matching_chosen_cost"
+      "tests/test_board_game_doppelganger.py::test_doppelganger_uses_latest_card_matching_chosen_cost",
+      "tests/test_board_game_doppelganger.py::test_doppelganger_can_copy_a_played_shiv_without_spending_a_token",
+      "tests/test_board_game_doppelganger.py::test_doppelganger_can_copy_the_last_cunning_potion_shiv"
     ],
     "powers/BGDistractionPower.java": [
       "tests/test_board_game_distraction_power.py::test_distraction_grants_block_once_per_turn_not_per_token",

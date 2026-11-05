@@ -1640,6 +1640,7 @@ class CardDefinition:
     purgeable: bool = True
     rarity: CardRarity | None = None
     replayable: bool = True
+    copyable_by_history: bool = False
 
     def __post_init__(self) -> None:
         if self.rarity is None:

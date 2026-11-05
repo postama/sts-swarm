@@ -1739,7 +1739,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             key = f"{source.key}#doppelganger-copy"
             while key in state.cards:
                 key += "#"
-            copied = replace(source, key=key, copyable=False)
+            copied = replace(source, key=key, copyable=False,
+                             copyable_by_history=False)
             state.cards[key] = copied
             state.purged_queued_cards.add(key)
             copied_action = PlayCard(0, orb_index, None,
@@ -2893,7 +2894,8 @@ def _committed_die_adjustment_index(state: GameState) -> int | None:
 def _last_copyable_card_at_cost(state: GameState, cost: int) -> CardDefinition | None:
     return next((played for played in reversed(state.played_cards_this_turn)
                  if (played.is_attack or played.is_skill)
-                 and played.copyable and played.cost == cost), None)
+                 and (played.copyable or played.copyable_by_history)
+                 and played.cost == cost), None)
 
 
 def _can_play_twice(card: CardDefinition) -> bool:
