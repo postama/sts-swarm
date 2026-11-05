@@ -1,4 +1,5 @@
 import pytest
+from math import log1p
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (ChooseEnemyTarget, EffectType, PlayCard, Resource,
@@ -49,3 +50,17 @@ def test_envenom_poison_applies_to_each_cunning_potion_shiv():
     for _ in range(3):
         after_potion = step(after_potion, ChooseEnemyTarget(0))
     assert (after_potion.enemy_hp, after_potion.enemy_poison) == (17, 3)
+
+
+def test_envenom_upgrade_changes_cost_not_power_strength():
+    for card, cost in ((ENVENOM, 3), (ENVENOM.upgrade, 2)):
+        state = new_game(deck=(), cards=CARDS)
+        state.hand = [card.key]
+        result = step(state, PlayCard(0))
+        assert (result.energy, result.power_stacks[ENVENOM_POWER.key]) == (
+            state.energy - cost, 1)
+        assert card.key in result.active_powers
+
+        effect = next(token for token in mechanic_tokens(card)
+                      if token.kind == 5 and token.effect_type == EffectType.APPLY_POWER)
+        assert effect.amount == log1p(1)

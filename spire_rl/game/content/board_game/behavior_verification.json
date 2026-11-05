@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGEnvenom.java": [
+      "tests/test_board_game_envenom.py::test_envenom_card_grants_poison_on_later_normal_attacks",
+      "tests/test_board_game_envenom.py::test_envenom_card_registered_and_encodes_poison_trigger",
+      "tests/test_board_game_envenom.py::test_envenom_poison_applies_per_dagger_spray_hit",
+      "tests/test_board_game_envenom.py::test_envenom_poison_applies_to_each_cunning_potion_shiv",
+      "tests/test_board_game_envenom.py::test_envenom_upgrade_changes_cost_not_power_strength"
+    ],
     "cards/BGGreen/BGDoppelganger.java": [
       "tests/test_board_game_doppelganger.py::test_doppelganger_copies_last_attack_at_chosen_cost_and_exhausts",
       "tests/test_board_game_doppelganger.py::test_upgraded_doppelganger_copies_skill_and_goes_to_discard",
