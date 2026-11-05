@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGPurity.java": [
+      "tests/test_board_game_purity.py::test_purity_can_exhaust_zero_through_limit_then_itself",
+      "tests/test_board_game_purity.py::test_purity_exhausted_sentinel_triggers_its_energy_effect",
+      "tests/test_board_game_purity.py::test_purity_encoder_records_maximum_choice_and_self_exhaust",
+      "tests/test_board_game_purity.py::test_base_purity_cannot_exhaust_more_than_three_other_cards"
+    ],
     "cards/BGColorless/BGPanache.java": [
       "tests/test_board_game_panache.py::test_panache_card_grants_power_and_fires_on_empty_hand",
       "tests/test_board_game_panache.py::test_panache_card_stacks_base_and_upgrade_damage",

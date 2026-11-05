@@ -37,3 +37,12 @@ def test_purity_encoder_records_maximum_choice_and_self_exhaust():
     assert base_effect.min_chosen_cards == upgrade_effect.min_chosen_cards == 0
     assert any(t.kind == 7 for t in base)
     assert any(t.kind == 7 for t in upgraded)
+
+
+def test_base_purity_cannot_exhaust_more_than_three_other_cards():
+    state = new_game(deck=(), cards=CARDS)
+    state.hand = [PURITY.key] + ["BGInjury"] * 4
+    assert PlayCard(0, hand_indices=(0, 1, 2, 3)) not in legal_actions(state)
+    result = step(state, PlayCard(0, hand_indices=(0, 1, 2)))
+    assert result.hand == ["BGInjury"]
+    assert result.exhaust_pile == ["BGInjury"] * 3 + [PURITY.key]
