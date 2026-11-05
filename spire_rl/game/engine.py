@@ -2087,7 +2087,8 @@ def _flush_deferred_effects(state: GameState) -> None:
         living = state.living_enemy_indices()
         if ((not requires_living_enemy or enemy_index in living)
                 and (not requires_combat_continuing or bool(living))):
-            _resolve(state, effect)
+            with _target_enemy(state, enemy_index):
+                _resolve(state, effect)
 
 
 def _exhaust_card(state: GameState, key: str) -> None:

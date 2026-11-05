@@ -1,5 +1,7 @@
+from math import log1p
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (ChooseEnemyTarget, Effect, EffectType, PlayCard,
+from spire_rl.game import (ChooseEnemyTarget, Effect, EffectType, EnemyDefinition, PlayCard,
                            Resource, Target, Trigger, UsePotion, UseShiv,
                            new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS
@@ -43,3 +45,20 @@ def test_envenom_registered_and_encodes_trigger_poison_resource():
     assert any(token.kind == 40 for token in tokens)
     assert any(token.effect_type == EffectType.APPLY_POISON and
                token.resource == Resource.ENEMY_POISON for token in tokens)
+
+
+def test_envenom_poison_follows_each_area_hit_to_its_enemy():
+    state = new_game(deck=(), cards=CARDS, enemies=(
+        EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0)))
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=ENVENOM))
+    state.hand = ["BGDaggerSpray"]
+    result = step(state, PlayCard(0))
+    assert [enemy.hp for enemy in result.enemy_members] == [8, 8]
+    assert [enemy.poison for enemy in result.enemy_members] == [2, 2]
+
+    tokens = mechanic_tokens(ENVENOM)
+    poison = next(token for token in tokens
+                  if token.kind == 5 and token.effect_type == EffectType.APPLY_POISON)
+    assert poison.target == Target.ENEMY
+    assert poison.resource == Resource.ENEMY_POISON
+    assert poison.amount == log1p(1)
