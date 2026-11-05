@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGSneakyStrike.java": [
+      "tests/test_board_game_sneaky_strike.py::test_sneaky_strike_refunds_energy_only_after_discard",
+      "tests/test_board_game_sneaky_strike.py::test_sneaky_strike_is_registered_and_encodes_condition",
+      "tests/test_board_game_sneaky_strike.py::test_sneaky_strike_refund_is_per_turn_and_targeted_damage_remains_separate"
+    ],
     "cards/BGGreen/BGSkewer.java": [
       "tests/test_board_game_skewer.py::test_skewer_base_uses_x_plus_one_separate_hits_against_block",
       "tests/test_board_game_skewer.py::test_skewer_vulnerable_applies_to_each_hit_but_spends_one_stack",
