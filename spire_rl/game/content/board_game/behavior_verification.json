@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGCloakAndDagger.java": [
+      "tests/test_board_game_cloak_and_dagger.py::test_cloak_and_dagger_grants_shivs_and_block",
+      "tests/test_board_game_cloak_and_dagger.py::test_cloak_and_dagger_registered_and_encodes_both_effects",
+      "tests/test_board_game_cloak_and_dagger.py::test_cloak_and_dagger_finishes_block_before_shiv_overflow_choice"
+    ],
     "cards/BGGreen/BGChoke.java": [
       "tests/test_board_game_choke.py::test_choke_damage_scales_with_enemy_weak_and_poison",
       "tests/test_board_game_choke.py::test_choke_registered_and_encodes_both_status_resources",
