@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGMasterOfStrategy.java": [
+      "tests/test_board_game_master_of_strategy.py::test_master_of_strategy_draws_three_then_exhausts",
+      "tests/test_board_game_master_of_strategy.py::test_upgraded_master_of_strategy_draws_four_then_exhausts",
+      "tests/test_board_game_master_of_strategy.py::test_master_of_strategy_draws_source_count_and_encodes_resource"
+    ],
     "cards/BGColorless/BGPurity.java": [
       "tests/test_board_game_purity.py::test_purity_can_exhaust_zero_through_limit_then_itself",
       "tests/test_board_game_purity.py::test_purity_exhausted_sentinel_triggers_its_energy_effect",
