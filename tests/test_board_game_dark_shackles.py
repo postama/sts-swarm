@@ -35,3 +35,17 @@ def test_dark_shackles_registered_and_encodes_attacking_enemy_count():
         assert token.effect_type == EffectType.GAIN_BLOCK_PER_ATTACKING_ENEMY
         assert token.resource == Resource.ENEMIES_ATTACKING
         assert token.amount == math.log1p(amount)
+
+
+def test_dark_shackles_counts_each_living_attacker_once():
+    attacker = EnemyDefinition("attacker", 10, 0, scripted_moves=(
+        ScriptedEnemyMove("attack", (Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER),)),
+    ))
+    defender = EnemyDefinition("defender", 10, 0, scripted_moves=(
+        ScriptedEnemyMove("defend", (Effect(EffectType.GAIN_BLOCK, 1, Target.ENEMY),)),
+    ))
+    state = new_game(deck=(), cards=CARDS,
+                     enemies=(attacker, defender, attacker))
+    state.hand = [DARK_SHACKLES.key]
+    result = step(state, PlayCard(0))
+    assert result.block == 4

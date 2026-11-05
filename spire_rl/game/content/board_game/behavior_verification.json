@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGColorless/BGDarkShackles.java": [
+      "tests/test_board_game_dark_shackles.py::test_dark_shackles_grants_block_only_for_attacking_enemy",
+      "tests/test_board_game_dark_shackles.py::test_dark_shackles_registered_and_encodes_attacking_enemy_count",
+      "tests/test_board_game_dark_shackles.py::test_dark_shackles_counts_each_living_attacker_once"
+    ],
     "cards/BGColorless/BGBlind.java": [
       "tests/test_board_game_blind.py::test_blind_weakens_next_enemy_attack_and_exhausts",
       "tests/test_board_game_blind.py::test_upgraded_blind_applies_two_weak",
