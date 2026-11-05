@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGFlechettes.java": [
+      "tests/test_board_game_flechettes.py::test_flechettes_hits_for_skills_left_in_hand_plus_upgrade",
+      "tests/test_board_game_flechettes.py::test_flechettes_hits_resolve_separately_through_block",
+      "tests/test_board_game_flechettes.py::test_flechettes_is_registered_and_encodes_skill_count_and_bonus",
+      "tests/test_board_game_flechettes.py::test_flechettes_repeats_strength_scaled_hits_on_chosen_enemy"
+    ],
     "cards/BGGreen/BGFinisher.java": [
       "tests/test_board_game_finisher.py::test_finisher_hits_once_per_previous_attack",
       "tests/test_board_game_finisher.py::test_upgraded_finisher_doubles_each_hit_and_zero_prior_attacks_still_play",

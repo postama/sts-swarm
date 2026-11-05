@@ -1,7 +1,9 @@
 import pytest
+from math import log1p
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, new_game, step
+from spire_rl.game import (EffectType, EnemyDefinition, PlayCard, Resource,
+                           Target, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, FLECHETTES
 
 
@@ -35,3 +37,21 @@ def test_flechettes_is_registered_and_encodes_skill_count_and_bonus():
         assert token.resource == Resource.HAND_SKILL_CARDS
         assert token.snapshot_before_effects
         assert card.effects[0].extra_skill_hits == extra
+
+
+def test_flechettes_repeats_strength_scaled_hits_on_chosen_enemy():
+    for card, hits in ((FLECHETTES, 2), (FLECHETTES.upgrade, 3)):
+        state = new_game(deck=(), cards=CARDS, enemies=(
+            EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0)))
+        state.hand = [card.key, "BGDefend_G", "BGDefend_G", "BGStrike_G"]
+        state.player_strength = 1
+        state.enemy_members[1].block = 1
+        result = step(state, PlayCard(0, enemy_index=1))
+        assert [enemy.hp for enemy in result.enemy_members] == [10, 11 - 2 * hits]
+        assert result.enemy_members[1].block == 0
+
+        token = next(t for t in mechanic_tokens(card) if t.kind == 5)
+        assert token.target == Target.ENEMY
+        assert token.resource == Resource.HAND_SKILL_CARDS
+        assert token.amount == log1p(1)
+        assert token.extra_skill_hits == log1p(hits - 2)
