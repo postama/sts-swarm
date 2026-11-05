@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGBackstab.java": [
+      "tests/test_board_game_backstab.py::test_backstab_bonus_against_full_hp_enemy_then_exhausts",
+      "tests/test_board_game_backstab.py::test_upgraded_backstab_base_damage_four",
+      "tests/test_board_game_backstab.py::test_backstab_full_hp_bonus_and_upgrade_are_encoded"
+    ],
     "cards/BGGreen/BGBackflip.java": [
       "tests/test_board_game_backflip.py::test_backflip_grants_one_block_and_draws_two",
       "tests/test_board_game_backflip.py::test_upgraded_backflip_grants_two_block_and_draws_two",
