@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGToxicEgg2.java": [
+      "tests/test_board_game_toxic_egg.py::test_toxic_egg_upgrades_skills_for_three_uses_only",
+      "tests/test_board_game_toxic_egg.py::test_toxic_egg_later_elite_upgrade_is_free",
+      "tests/test_board_game_toxic_egg.py::test_toxic_egg_does_not_spend_charge_on_already_upgraded_skill",
+      "tests/test_board_game_toxic_egg.py::test_toxic_egg_model_input_has_kind_charges_and_exception",
+      "tests/test_run_shop_cards.py::test_egg_relics_upgrade_visible_shop_previews_without_changing_physical_copies"
+    ],
     "relics/BGMoltenEgg2.java": [
       "tests/test_board_game_molten_egg.py::test_molten_egg_upgrades_attacks_for_three_uses_only",
       "tests/test_board_game_molten_egg.py::test_molten_egg_later_elite_upgrade_is_free",
