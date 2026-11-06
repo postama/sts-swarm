@@ -1,5 +1,8 @@
+from math import log1p
+
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (Effect, EffectType, PlayCard, Resource, Target, UseShiv,
+from spire_rl.game import (Effect, EffectType, EnemyDefinition, PlayCard, Resource,
+                           Target, UseShiv,
                            legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.relics import RELICS, SHIVS
@@ -30,6 +33,25 @@ def test_shiv_relic_can_be_equipped_before_tokens_arrive():
 def test_shiv_relic_registered_and_encodes_resource_attack():
     assert RELICS[SHIVS.key] is SHIVS
     tokens = mechanic_tokens(SHIVS)
-    assert any(token.resource == Resource.SHIVS and token.amount for token in tokens)
-    assert any(token.effect_type == EffectType.DEAL_DAMAGE and token.amount for token in tokens)
+    assert any(token.kind == 37 and token.resource == Resource.SHIVS
+               and token.amount == log1p(5) for token in tokens)
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE
+               and token.target == Target.ENEMY
+               and token.resource == Resource.ENEMY_HP
+               and token.amount == log1p(1) for token in tokens)
     assert SemanticEntityEncoder()(SHIVS).shape == (64,)
+
+
+def test_spent_shiv_hits_chosen_enemy_and_block_before_hp():
+    state = new_game(deck=(), cards=CARDS, relics=(SHIVS,),
+                     enemies=(EnemyDefinition("first", 8, 0),
+                              EnemyDefinition("second", 8, 0)))
+    state.shivs = 1
+    state.shiv_damage_bonus = 1
+    state.enemy_members[1].block = 1
+    assert UseShiv(1) in legal_actions(state)
+    used = step(state, UseShiv(1))
+    assert used.shivs == 0
+    assert used.enemy_hp == 8
+    assert used.enemy_members[1].hp == 7
+    assert used.enemy_members[1].block == 0

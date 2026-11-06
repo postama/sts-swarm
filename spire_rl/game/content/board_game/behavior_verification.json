@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGShivs.java": [
+      "tests/test_board_game_shivs_relic.py::test_gaining_shivs_obtains_relic_once_and_uses_its_tokens",
+      "tests/test_board_game_shivs_relic.py::test_shiv_relic_can_be_equipped_before_tokens_arrive",
+      "tests/test_board_game_shivs_relic.py::test_shiv_relic_registered_and_encodes_resource_attack",
+      "tests/test_board_game_shivs_relic.py::test_spent_shiv_hits_chosen_enemy_and_block_before_hp"
+    ],
     "relics/BGSecretPortalRelic.java": [
       "tests/test_board_game_secret_portal.py::test_secret_portal_jumps_to_any_higher_room_then_disappears",
       "tests/test_board_game_secret_portal.py::test_secret_portal_registry_and_model_input",
