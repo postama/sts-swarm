@@ -1,7 +1,7 @@
 """Prismatic Shard establishes a persistent two-slot Orb capacity."""
 
-from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (EffectType, EnemyDefinition, PlayCard, Resource,
+from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
+from spire_rl.game import (BoardGameClass, EffectType, EnemyDefinition, PlayCard, Resource,
                            Target, Trigger, begin_combat, equip_relic,
                            new_game, new_run, step)
 from spire_rl.game.content.board_game.cards import ZAP
@@ -28,6 +28,18 @@ def test_prismatic_shard_allows_channeling_when_base_has_no_slots() -> None:
     assert with_shard.orb_slots == 2
 
 
+def test_prismatic_shard_excludes_defect_even_below_two_slots() -> None:
+    defect = new_run((), {}, player_hp=10, orb_slots=0,
+                     character=BoardGameClass.DEFECT)
+    equipped = equip_relic(defect, PRISMATIC_SHARD)
+    assert equipped.orb_slots == 0
+    assert begin_combat(equipped, EnemyDefinition("dummy", 5, 0)).orb_slots == 0
+    assert new_game(deck=(), cards={}, relics=(PRISMATIC_SHARD,), orb_slots=0,
+                    character=BoardGameClass.DEFECT).orb_slots == 0
+    assert new_game(deck=(), cards={}, relics=(PRISMATIC_SHARD,), orb_slots=0,
+                    character=BoardGameClass.SILENT).orb_slots == 2
+
+
 def test_prismatic_shard_encodes_orb_slot_resource_and_equip() -> None:
     assert RELICS[PRISMATIC_SHARD.key] is PRISMATIC_SHARD
     tokens = mechanic_tokens(PRISMATIC_SHARD)
@@ -35,3 +47,7 @@ def test_prismatic_shard_encodes_orb_slot_resource_and_equip() -> None:
     assert any(token.effect_type == EffectType.ENSURE_MIN_ORB_SLOTS
                and token.target == Target.SELF
                and token.resource == Resource.ORB_SLOTS for token in tokens)
+    assert any(token.kind == 313
+               and token.excluded_character == BoardGameClass.DEFECT
+               for token in tokens)
+    assert SemanticEntityEncoder(embedding_dim=16, layers=1)(PRISMATIC_SHARD).shape == (16,)

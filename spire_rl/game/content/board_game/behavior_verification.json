@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGPrismaticShard.java": [
+      "tests/test_board_game_prismatic_shard.py::test_prismatic_shard_capacity_persists_across_run_and_combat",
+      "tests/test_board_game_prismatic_shard.py::test_prismatic_shard_allows_channeling_when_base_has_no_slots",
+      "tests/test_board_game_prismatic_shard.py::test_prismatic_shard_excludes_defect_even_below_two_slots",
+      "tests/test_board_game_prismatic_shard.py::test_prismatic_shard_encodes_orb_slot_resource_and_equip"
+    ],
     "relics/BGSundial.java": [
       "tests/test_board_game_sundial.py::test_sundial_gives_two_energy_on_die_two",
       "tests/test_board_game_sundial.py::test_sundial_can_be_copied_by_nilrys_on_die_four",
