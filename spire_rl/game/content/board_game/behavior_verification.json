@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGOutmaneuver.java": [
+      "tests/test_board_game_outmaneuver.py::test_outmaneuver_only_grants_energy_after_being_retained",
+      "tests/test_board_game_outmaneuver.py::test_outmaneuver_registered_and_encodes_retain_condition",
+      "tests/test_board_game_outmaneuver.py::test_outmaneuver_rechecks_retained_condition_when_burst_replays_it"
+    ],
     "cards/BGPurple/BGPerseverance.java": [
       "tests/test_board_game_perseverance.py::test_perseverance_grants_extra_block_only_when_retained",
       "tests/test_board_game_perseverance.py::test_perseverance_variants_encode_separate_retained_block_grant",
