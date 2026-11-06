@@ -1398,8 +1398,12 @@ class TriggeredEffect:
     requires_non_ending_region: bool = False
     requires_other_living_enemy: bool = False
     requires_die_rolls: tuple[int, ...] = ()
+    requires_character: BoardGameClass | None = None
 
     def __post_init__(self) -> None:
+        if (self.requires_character is not None
+                and not isinstance(self.requires_character, BoardGameClass)):
+            raise ValueError("character condition requires a board-game character")
         if self.requires_combat_continuing and not self.defer_to_action_end:
             raise ValueError("combat-continuing condition requires deferred resolution")
         if self.requires_die_rolls and (

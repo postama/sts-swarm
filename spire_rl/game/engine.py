@@ -10,7 +10,7 @@ from .actions import (Action, BuyPurchaseOffer, ClaimPendingPotion, ChooseAutopl
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import ENERGY_CAP, STANCE_RULES, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger, TriggeredEffect
+from .definitions import ENERGY_CAP, STANCE_RULES, BoardGameClass, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger, TriggeredEffect
 from .rng import RNG
 from .state import (CardEffectContinuation, DrawResultContinuation,
                     EffectSequenceContinuation, EndTurnOrbContinuation,
@@ -307,6 +307,8 @@ def _trigger_automatic_potion(state: GameState, trigger: Trigger) -> None:
                          or bool(state.living_enemy_indices()))
                     and (triggered.requires_stance is None or
                          state.stance == triggered.requires_stance)
+                    and (triggered.requires_character is None or
+                         state.character == triggered.requires_character)
                     and (not triggered.requires_living_enemy or state.enemy_hp > 0)
                     and (triggered.probability == 1.0 or
                          (triggered.probability > 0.0 and
@@ -1858,6 +1860,8 @@ def _trigger(state: GameState, trigger: Trigger, *,
                          or bool(state.living_enemy_indices()))
                     and (triggered.requires_stance is None or
                          state.stance == triggered.requires_stance)
+                    and (triggered.requires_character is None or
+                         state.character == triggered.requires_character)
                     and (triggered.max_triggers_per_turn is None or
                          state.trigger_uses_this_turn.get(usage_key, 0)
                          < triggered.max_triggers_per_turn)
@@ -2378,11 +2382,15 @@ def new_game(
     enemy_rows: tuple[int, ...] | None = None,
     post_start_effects: tuple[Effect, ...] = (),
     initial_relic_uses: tuple[int, ...] | None = None,
+    character: BoardGameClass | None = None,
 ) -> GameState:
     from .potion_deck import shuffled_potion_deck
     from .relic_deck import shuffled_relic_deck
     from .content.board_game.potions import POTIONS
     from .content.board_game.relics import RELICS
+
+    if character is not None and not isinstance(character, BoardGameClass):
+        raise ValueError("invalid board-game character")
 
     if enemies is not None:
         if enemy is not None or not enemies or any(
@@ -2433,6 +2441,7 @@ def new_game(
                       potion_capacity=potion_capacity, potion_deck=tuple(potion_deck),
                       potion_catalog=potion_catalog.copy(),
                       relic_deck=tuple(relic_deck), relic_catalog=relic_catalog.copy())
+    state.character = character
     if enemies is not None:
         state.enemy_members = [state.enemy_snapshot()] + [
             EnemyMember(member.hp, member.hp, member.attack, member)

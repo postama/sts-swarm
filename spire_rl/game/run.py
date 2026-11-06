@@ -3343,6 +3343,7 @@ def begin_combat(state: RunState,
                     orb_slots=state.orb_slots, enemies=enemy_members,
                     enemy_rows=enemy_rows,
                     initial_relic_uses=initial_relic_uses,
+                    character=state.character,
                     post_start_effects=(BURNING_ELITE_EFFECT,) if burning_elite else ())
     combat.encounter_reward_key = (reward_key
                                    if reward_key in ENCOUNTER_REWARDS

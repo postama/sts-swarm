@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 
 from .actions import PlayCard, ReplayCard
-from .definitions import CardDefinition, CardTag, Effect, EncounterRewardDefinition, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, ScriptedEnemyMove, Stance, Trigger
+from .definitions import BoardGameClass, CardDefinition, CardTag, Effect, EncounterRewardDefinition, EnemyDefinition, OrbDefinition, PotionDefinition, PowerDefinition, RelicDefinition, ScriptedEnemyMove, Stance, Trigger
 from .rng import RNG
 
 
@@ -314,6 +314,7 @@ class GameState:
     pending_draw_discard_after_draw: bool = False
     pending_end_turn_orb_continuation: EndTurnOrbContinuation | None = None
     player_hp_lost_this_turn: int = 0
+    character: BoardGameClass | None = None
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -592,4 +593,5 @@ class GameState:
             self.pending_draw_discard_after_draw,
             self.pending_end_turn_orb_continuation,
             self.player_hp_lost_this_turn,
+            self.character,
         )

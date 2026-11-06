@@ -66,6 +66,7 @@ class MechanicToken:
     card_kind: int = 0
     card_rarity: int = 0
     reward_character: int = 0
+    required_character: int = 0
     act_key: int = 0
     damage_kind: int = 0
     max_hand_size: float = 0.0
@@ -688,6 +689,8 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
     for triggered in power.triggered_effects:
         tokens.append(MechanicToken(4, trigger=int(triggered.trigger),
                                     probability=triggered.probability))
+        if triggered.requires_character is not None:
+            tokens.append(MechanicToken(312, required_character=int(triggered.requires_character)))
         for roll in triggered.requires_die_rolls:
             tokens.append(MechanicToken(187, trigger=int(Trigger.DIE_LOCK),
                                         resource=int(Resource.DIE_ROLL),
@@ -1324,6 +1327,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         for triggered in entity.triggered_effects:
             tokens.append(MechanicToken(4, trigger=int(triggered.trigger),
                                         probability=triggered.probability))
+            if triggered.requires_character is not None:
+                tokens.append(MechanicToken(312, required_character=int(triggered.requires_character)))
             for effect in triggered.effects:
                 tokens.extend(_nested_effect_tokens(effect))
         return tuple(tokens)
@@ -1709,6 +1714,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
         for triggered in entity.triggered_effects:
             tokens.append(MechanicToken(4, trigger=int(triggered.trigger),
                                         probability=triggered.probability))
+            if triggered.requires_character is not None:
+                tokens.append(MechanicToken(312, required_character=int(triggered.requires_character)))
             for roll in triggered.requires_die_rolls:
                 tokens.append(MechanicToken(187, trigger=int(Trigger.DIE_LOCK),
                                             resource=int(Resource.DIE_ROLL),
@@ -1898,6 +1905,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
                 *(token for triggered in entity.triggered_effects
                   for token in (MechanicToken(4, trigger=int(triggered.trigger),
                                              probability=triggered.probability),
+                                *((MechanicToken(312, required_character=int(triggered.requires_character)),)
+                                  if triggered.requires_character is not None else ()),
                                 *((MechanicToken(80, resource=int(Resource.PLAYER_STANCE),
                                                  stance=int(triggered.requires_stance)),)
                                   if triggered.requires_stance is not None else ()),
@@ -1928,7 +1937,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(312, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(313, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)
@@ -1938,6 +1947,7 @@ class SemanticEntityEncoder(nn.Module):
         self.card_kind_embedding = nn.Embedding(max(CardKind) + 1, embedding_dim, padding_idx=0)
         self.card_rarity_embedding = nn.Embedding(max(CardRarity) + 1, embedding_dim, padding_idx=0)
         self.reward_character_embedding = nn.Embedding(max(BoardGameClass) + 1, embedding_dim, padding_idx=0)
+        self.required_character_embedding = nn.Embedding(max(BoardGameClass) + 1, embedding_dim, padding_idx=0)
         self.act_key_embedding = nn.Embedding(max(ActKey) + 1, embedding_dim, padding_idx=0)
         self.damage_kind_embedding = nn.Embedding(max(DamageKind) + 1, embedding_dim, padding_idx=0)
         self.stance_embedding = nn.Embedding(max(Stance) + 1, embedding_dim, padding_idx=0)
@@ -1993,7 +2003,7 @@ class SemanticEntityEncoder(nn.Module):
         if width > self.max_tokens:
             raise ValueError(f"entity exceeds max_tokens={self.max_tokens}")
         device = self.kind_embedding.weight.device
-        categories = torch.zeros((len(batch), width, 22), dtype=torch.long, device=device)
+        categories = torch.zeros((len(batch), width, 23), dtype=torch.long, device=device)
         numbers = torch.zeros((len(batch), width, 27), dtype=torch.float32, device=device)
         padding = torch.ones((len(batch), width), dtype=torch.bool, device=device)
         for row, sequence in enumerate(sequences):
@@ -2009,7 +2019,7 @@ class SemanticEntityEncoder(nn.Module):
                      token.moved_card_cost_zero, token.stance,
                      token.room_kind, token.pool_group,
                      token.card_rarity, token.reward_character,
-                     token.act_key], device=device)
+                     token.act_key, token.required_character], device=device)
                 numbers[row, col] = torch.tensor(
                     [token.amount, token.probability, token.strength_multiplier,
                      token.bonus_if_enemy_full_hp, token.bonus_per_strike_in_hand,
@@ -2039,6 +2049,7 @@ class SemanticEntityEncoder(nn.Module):
              self.card_kind_embedding(categories[..., 13]) +
              self.card_rarity_embedding(categories[..., 19]) +
              self.reward_character_embedding(categories[..., 20]) +
+             self.required_character_embedding(categories[..., 22]) +
              self.act_key_embedding(categories[..., 21]) +
              self.damage_kind_embedding(categories[..., 7]) +
              self.hand_condition_embedding(categories[..., 8]) +
