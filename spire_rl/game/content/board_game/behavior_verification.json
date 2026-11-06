@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGReachHeaven.java": [
+      "tests/test_board_game_reach_heaven.py::test_reach_heaven_scales_damage_from_stored_miracles",
+      "tests/test_board_game_reach_heaven.py::test_reach_heaven_uses_pre_payment_miracle_count",
+      "tests/test_board_game_reach_heaven.py::test_reach_heaven_encoder_exposes_miracle_coefficient"
+    ],
     "cards/BGPurple/BGJudgment.java": [
       "tests/test_board_game_judgment.py::test_judgment_checks_base_and_upgraded_hp_threshold",
       "tests/test_board_game_judgment.py::test_judgment_base_is_ethereal_and_upgrade_retains",
