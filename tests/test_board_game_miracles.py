@@ -3,21 +3,50 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard, Resource,
-                           Target, Trigger, UseMiracle, legal_actions, new_game, step)
+from spire_rl.game import (BoardGameClass, CardDefinition, Effect, EffectType, EndTurn,
+                           EnemyDefinition, PlayCard, Resource, Target, Trigger,
+                           UseMiracle, begin_combat, legal_actions, new_game, new_run,
+                           step)
 from spire_rl.game.content.board_game.relics import MIRACLES
 from spire_rl.game.content.board_game.cards import CARDS, DEVA_FORM, PRAY, PROSTRATE
 from spire_rl.game.content.board_game.powers import DEVA_FORM as DEVA_FORM_POWER, POWERS
 
 
 def test_miracle_relic_starts_with_one_and_converts_it_to_energy():
-    state = new_game(deck=(), relics=(MIRACLES,), enemy_attack=0)
+    state = new_game(deck=(), relics=(MIRACLES,), enemy_attack=0,
+                     character=BoardGameClass.WATCHER)
     assert state.miracles == 1
     assert UseMiracle() in legal_actions(state)
     state.energy = 0
     converted = step(state, UseMiracle())
     assert (converted.energy, converted.miracles) == (1, 0)
     assert (state.energy, state.miracles) == (0, 1)
+
+
+def test_miracle_relic_does_not_start_with_charge_for_other_characters():
+    for character in (BoardGameClass.IRONCLAD, BoardGameClass.SILENT,
+                      BoardGameClass.DEFECT):
+        state = new_game(deck=(), relics=(MIRACLES,), enemy_attack=0,
+                         character=character)
+        assert state.miracles == 0
+        assert UseMiracle() not in legal_actions(state)
+    run = new_run((), {}, player_hp=10, relics=(MIRACLES,),
+                  character=BoardGameClass.SILENT)
+    combat = begin_combat(run, EnemyDefinition("dummy", 10, 0))
+    assert combat.miracles == 0
+
+
+def test_non_watcher_can_still_gain_and_spend_miracles_from_cards():
+    card = CardDefinition("gift_miracle_test", 0, (
+        Effect(EffectType.GAIN_MIRACLES, 1, Target.SELF),
+    ))
+    state = new_game(deck=(), cards={card.key: card}, relics=(MIRACLES,),
+                     enemy_attack=0, character=BoardGameClass.SILENT)
+    state.hand = [card.key]
+    gained = step(state, PlayCard(0))
+    assert gained.miracles == 1
+    assert UseMiracle() in legal_actions(gained)
+    assert step(gained, UseMiracle()).miracles == 0
 
 
 def test_miracles_pay_only_card_cost_shortfall_including_x():
@@ -54,6 +83,9 @@ def test_miracle_gain_caps_at_five_and_card_surplus_becomes_energy():
 
 def test_miracles_encode_resource_capacity_conversion_and_cost_payment():
     tokens = mechanic_tokens(MIRACLES)
+    assert any(token.kind == 312
+               and token.required_character == BoardGameClass.WATCHER
+               for token in tokens)
     assert any(token.kind == 37 and token.resource == Resource.MIRACLES
                and token.amount == pytest.approx(math.log1p(5)) for token in tokens)
     assert any(token.kind == 83 and token.resource == Resource.CARD_COST

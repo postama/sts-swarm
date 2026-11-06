@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGMiracles.java": [
+      "tests/test_board_game_miracles.py::test_miracle_relic_starts_with_one_and_converts_it_to_energy",
+      "tests/test_board_game_miracles.py::test_miracle_relic_does_not_start_with_charge_for_other_characters",
+      "tests/test_board_game_miracles.py::test_non_watcher_can_still_gain_and_spend_miracles_from_cards",
+      "tests/test_board_game_miracles.py::test_miracles_pay_only_card_cost_shortfall_including_x",
+      "tests/test_board_game_miracles.py::test_miracle_gain_caps_at_five_and_card_surplus_becomes_energy",
+      "tests/test_board_game_miracles.py::test_miracles_encode_resource_capacity_conversion_and_cost_payment"
+    ],
     "relics/BGSnakeRing.java": [
       "tests/test_board_game_snake_ring.py::test_ring_of_the_snake_draws_two_extra_at_combat_start",
       "tests/test_board_game_snake_ring.py::test_ring_of_the_snake_encodes_two_combat_start_draws"
