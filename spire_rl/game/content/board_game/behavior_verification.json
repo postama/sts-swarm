@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGSpiritShield.java": [
+      "tests/test_board_game_spirit_shield.py::test_spirit_shield_gains_block_for_other_cards_and_upgrade_changes_exhaust",
+      "tests/test_board_game_spirit_shield.py::test_spirit_shield_does_not_count_itself",
+      "tests/test_board_game_spirit_shield.py::test_spirit_shield_applies_dexterity_to_each_block_grant",
+      "tests/test_board_game_spirit_shield.py::test_spirit_shield_variants_are_registered"
+    ],
     "cards/BGPurple/BGReachHeaven.java": [
       "tests/test_board_game_reach_heaven.py::test_reach_heaven_scales_damage_from_stored_miracles",
       "tests/test_board_game_reach_heaven.py::test_reach_heaven_uses_pre_payment_miracle_count",

@@ -29,6 +29,14 @@ def test_spirit_shield_does_not_count_itself():
     assert played.block == 0
 
 
+def test_spirit_shield_applies_dexterity_to_each_block_grant():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [SPIRIT_SHIELD.key, STRIKE_RED.key, STRIKE_RED.key]
+    state.player_dexterity = 1
+    played = step(state, PlayCard(0))
+    assert played.block == 4
+
+
 def test_spirit_shield_variants_are_registered():
     assert CARDS[SPIRIT_SHIELD.key] is SPIRIT_SHIELD
     assert CARDS[SPIRIT_SHIELD.upgraded().key] is SPIRIT_SHIELD.upgraded()
