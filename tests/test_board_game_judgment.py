@@ -3,8 +3,10 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, PlayCard, Resource, new_game, step
+from spire_rl.game import (Effect, EffectType, EndTurn, EnemyDefinition,
+                           PlayCard, Resource, Target, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, JUDGMENT
+from spire_rl.game.content.board_game.powers import INTANGIBLE_ENEMY
 
 
 @pytest.mark.parametrize(("card", "hp", "expected_hp"), (
@@ -35,6 +37,18 @@ def test_judgment_base_is_ethereal_and_upgrade_retains():
     after_plus = step(plus, EndTurn())
     assert after_plus.hand == [upgraded.key]
     assert upgraded.key not in after_plus.exhaust_pile
+
+
+def test_judgment_defeats_intangible_enemy_at_threshold():
+    enemy = EnemyDefinition("intangible-judgment-target", 7, 0,
+                            prebattle_effects=(Effect(EffectType.APPLY_POWER, 1,
+                                                       Target.ENEMY,
+                                                       power=INTANGIBLE_ENEMY),))
+    state = new_game(deck=(JUDGMENT.key,), cards=CARDS,
+                     enemy=enemy, hand_size=1)
+    assert state.enemy_power_stacks[INTANGIBLE_ENEMY.key] == 1
+    played = step(state, PlayCard(0))
+    assert played.enemy_hp == 0
 
 
 def test_judgment_variants_and_thresholds_are_encoded():

@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGJudgment.java": [
+      "tests/test_board_game_judgment.py::test_judgment_checks_base_and_upgraded_hp_threshold",
+      "tests/test_board_game_judgment.py::test_judgment_base_is_ethereal_and_upgrade_retains",
+      "tests/test_board_game_judgment.py::test_judgment_defeats_intangible_enemy_at_threshold",
+      "tests/test_board_game_judgment.py::test_judgment_variants_and_thresholds_are_encoded"
+    ],
     "cards/BGPurple/BGFearNoEvil.java": [
       "tests/test_board_game_fear_no_evil.py::test_fear_no_evil_damage_and_conditional_stance",
       "tests/test_board_game_fear_no_evil.py::test_fear_no_evil_variants_encode_damage_before_wrath_conditional_calm"
