@@ -1,5 +1,7 @@
 """Molten Egg upgrades three obtained Attacks, except free later elite upgrades."""
 
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -36,10 +38,18 @@ def test_molten_egg_later_elite_upgrade_is_free():
         STRIKE_RED.upgrade.key, (3,))
 
 
+def test_molten_egg_does_not_spend_charge_on_already_upgraded_attack():
+    state = new_run((), CARDS, player_hp=10, relics=(MOLTEN_EGG,))
+    result = obtain_card(state, STRIKE_RED.upgraded())
+    assert result.deck[-1] == STRIKE_RED.upgrade.key
+    assert result.relic_charges == (3,)
+
+
 def test_molten_egg_model_input_has_kind_charges_and_exception():
     assert RELICS[MOLTEN_EGG.key] is MOLTEN_EGG
     tokens = mechanic_tokens(MOLTEN_EGG)
     assert any(token.kind == 154 and token.resource == Resource.RELIC_CHARGES
+               and token.amount == log1p(3)
                for token in tokens)
     assert any(token.kind == 155 and token.card_kind == CardKind.ATTACK
                and token.trigger == Trigger.CARD_OBTAIN_ATTEMPT for token in tokens)

@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGMoltenEgg2.java": [
+      "tests/test_board_game_molten_egg.py::test_molten_egg_upgrades_attacks_for_three_uses_only",
+      "tests/test_board_game_molten_egg.py::test_molten_egg_later_elite_upgrade_is_free",
+      "tests/test_board_game_molten_egg.py::test_molten_egg_does_not_spend_charge_on_already_upgraded_attack",
+      "tests/test_board_game_molten_egg.py::test_molten_egg_model_input_has_kind_charges_and_exception",
+      "tests/test_run_rare_card_choice.py::test_rare_attack_preview_uses_egg_upgrade_without_spending_until_claim"
+    ],
     "relics/BGWhetstone.java": [
       "tests/test_board_game_whetstone.py::test_whetstone_upgrades_first_strike_then_chosen_attack",
       "tests/test_board_game_whetstone.py::test_whetstone_without_starter_auto_upgrades_only_attack",
