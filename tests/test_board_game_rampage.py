@@ -12,6 +12,15 @@ def test_rampage_damage_counts_exhaust_pile_at_resolution():
     assert result.exhaust_pile == state.exhaust_pile
 
 
+def test_rampage_uses_exhaust_count_as_base_attack_damage_before_strength():
+    state = new_game(deck=(RAMPAGE.key,), cards=CARDS,
+                     enemy_hp=10, enemy_attack=0, hand_size=1)
+    state.exhaust_pile = ["BGInjury", "BGInjury"]
+    state.player_strength = 1
+    result = step(state, PlayCard(0))
+    assert result.enemy_hp == 7
+
+
 def test_upgraded_rampage_exhausts_before_counting_damage():
     card = RAMPAGE.upgraded()
     state = new_game(deck=(card.key, "BGSentinel", "BGInjury"), cards=CARDS, hand_size=3)

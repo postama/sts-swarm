@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGRampage.java": [
+      "tests/test_board_game_rampage.py::test_rampage_damage_counts_exhaust_pile_at_resolution",
+      "tests/test_board_game_rampage.py::test_rampage_uses_exhaust_count_as_base_attack_damage_before_strength",
+      "tests/test_board_game_rampage.py::test_upgraded_rampage_exhausts_before_counting_damage",
+      "tests/test_board_game_rampage.py::test_rampage_encoder_preserves_exhaust_then_damage_order"
+    ],
     "cards/BGRed/BGClash.java": [
       "tests/test_board_game_clash.py::test_clash_and_upgrade_require_only_attacks_in_hand",
       "tests/test_board_game_clash.py::test_clash_constraint_is_encoded_for_both_versions"
