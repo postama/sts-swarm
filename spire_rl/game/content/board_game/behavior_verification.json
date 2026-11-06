@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGFearNoEvil.java": [
+      "tests/test_board_game_fear_no_evil.py::test_fear_no_evil_damage_and_conditional_stance",
+      "tests/test_board_game_fear_no_evil.py::test_fear_no_evil_variants_encode_damage_before_wrath_conditional_calm"
+    ],
     "cards/BGPurple/BGCollect.java": [
       "tests/test_board_game_collect.py::test_collect_gains_miracles_and_exhausts",
       "tests/test_board_game_collect.py::test_collect_surplus_miracles_become_energy"
