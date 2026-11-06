@@ -1,5 +1,7 @@
 """Whetstone upgrades one starter Strike and a chosen Attack, then is discarded."""
 
+from math import log1p
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardKind, CardTag, EffectType, Resource, Trigger,
                            activate_run_relic, new_run)
@@ -26,6 +28,14 @@ def test_whetstone_without_starter_auto_upgrades_only_attack() -> None:
     assert result.deck == (DEFEND_RED.key, BASH.upgrade.key)
 
 
+def test_whetstone_does_not_upgrade_the_same_starter_strike_twice() -> None:
+    state = new_run((STRIKE_RED.key,), CARDS, player_hp=10,
+                    relics=(WHETSTONE,))
+    result = activate_run_relic(state, 0)
+    assert result.deck == (STRIKE_RED.upgrade.key,)
+    assert result.relics == ()
+
+
 def test_whetstone_model_input_identifies_filters_and_one_use() -> None:
     assert RELICS[WHETSTONE.key] is WHETSTONE
     tokens = mechanic_tokens(WHETSTONE)
@@ -33,8 +43,10 @@ def test_whetstone_model_input_identifies_filters_and_one_use() -> None:
     assert any(token.effect_type == EffectType.UPGRADE_FIRST_MASTER_DECK_CARD
                and token.card_tag == CardTag.STARTER_STRIKE
                and token.resource == Resource.MASTER_DECK_CARDS
+               and token.amount == log1p(1)
                for token in tokens)
     assert any(token.effect_type == EffectType.UPGRADE_MASTER_DECK_CARDS
-               and token.card_kind == CardKind.ATTACK for token in tokens)
+               and token.card_kind == CardKind.ATTACK
+               and token.amount == log1p(1) for token in tokens)
     assert any(token.kind == 160 and token.resource == Resource.OWNED_RELICS
                for token in tokens)

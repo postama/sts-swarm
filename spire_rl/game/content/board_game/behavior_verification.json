@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGWhetstone.java": [
+      "tests/test_board_game_whetstone.py::test_whetstone_upgrades_first_strike_then_chosen_attack",
+      "tests/test_board_game_whetstone.py::test_whetstone_without_starter_auto_upgrades_only_attack",
+      "tests/test_board_game_whetstone.py::test_whetstone_does_not_upgrade_the_same_starter_strike_twice",
+      "tests/test_board_game_whetstone.py::test_whetstone_model_input_identifies_filters_and_one_use"
+    ],
     "relics/BGWarPaint.java": [
       "tests/test_board_game_war_paint.py::test_war_paint_upgrades_first_defend_then_chosen_skill",
       "tests/test_board_game_war_paint.py::test_war_paint_without_starter_auto_upgrades_only_skill",
