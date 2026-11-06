@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGSsserpentHead.java": [
+      "tests/test_board_game_ssserpent_head.py::test_ssserpent_head_event_room_gold_and_ending_exclusion",
+      "tests/test_board_game_ssserpent_head.py::test_ssserpent_head_encodes_trigger_condition_and_gold_amount",
+      "tests/test_board_game_ssserpent_head.py::test_ssserpent_head_stops_paying_after_it_is_given_away"
+    ],
     "relics/BGMiracles.java": [
       "tests/test_board_game_miracles.py::test_miracle_relic_starts_with_one_and_converts_it_to_energy",
       "tests/test_board_game_miracles.py::test_miracle_relic_does_not_start_with_charge_for_other_characters",
