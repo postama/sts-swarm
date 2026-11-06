@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGSecretPortalRelic.java": [
+      "tests/test_board_game_secret_portal.py::test_secret_portal_jumps_to_any_higher_room_then_disappears",
+      "tests/test_board_game_secret_portal.py::test_secret_portal_registry_and_model_input",
+      "tests/test_board_game_secret_portal.py::test_secret_portal_is_spent_on_connected_move_without_using_wing_boots",
+      "tests/test_board_game_secret_portal_event.py::test_secret_portal_event_grants_marker_then_map_move_consumes_it"
+    ],
     "relics/BGWingBoots.java": [
       "tests/test_board_game_wing_boots.py::test_wing_boots_uses_three_charges_only_on_unconnected_moves",
       "tests/test_board_game_wing_boots.py::test_wing_boots_can_be_paid_while_charged_and_encodes_map_rule",
