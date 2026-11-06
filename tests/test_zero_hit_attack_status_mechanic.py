@@ -52,3 +52,21 @@ def test_zero_hit_area_attack_reaches_single_enemy():
     state.hand = [area.key]
     result = step(state, PlayCard(0))
     assert (result.enemy_hp, result.player_hp) == (10, 19)
+
+
+def test_zero_resource_hit_attack_still_triggers_status_and_spiker():
+    card = CardDefinition("zero_resource_hit_fixture", 0, (
+        Effect(EffectType.DEAL_DAMAGE_PER_RESOURCE, 2, Target.ENEMY,
+               repeat_resource=Resource.MIRACLES, zero_hit_attack_status=True),
+    ), card_kind=CardKind.ATTACK)
+    state = new_game(deck=(), cards={card.key: card},
+                     enemy=SPIKER_ENEMY, player_hp=20)
+    state.hand = [card.key]
+    state.player_weak = 1
+    state.enemy_vulnerable = 1
+    result = step(state, PlayCard(0))
+    assert (result.enemy_hp, result.player_hp) == (10, 19)
+    assert (result.player_weak, result.enemy_vulnerable) == (0, 0)
+    assert {token.resource for token in mechanic_tokens(card)
+            if token.kind == 184} == {
+                Resource.PLAYER_WEAK, Resource.ENEMY_VULNERABLE}

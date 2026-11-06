@@ -611,10 +611,12 @@ class Effect:
             raise ValueError("Curse inclusion requires a master-deck transform")
         if (self.zero_hit_attack_status
                 and not (self.type in (EffectType.DEAL_DAMAGE,
-                                       EffectType.DEAL_DAMAGE_PER_ORB)
+                                       EffectType.DEAL_DAMAGE_PER_ORB,
+                                       EffectType.DEAL_DAMAGE_PER_RESOURCE)
                          and self.target in (Target.ENEMY, Target.ALL_ENEMIES)
                          and (self.x_repeat_per_energy
-                              or self.type == EffectType.DEAL_DAMAGE_PER_ORB))):
+                              or self.type in (EffectType.DEAL_DAMAGE_PER_ORB,
+                                               EffectType.DEAL_DAMAGE_PER_RESOURCE)))):
             raise ValueError("zero-hit attack status requires variable damage hits")
         if self.damage_kind == DamageKind.ZERO_HIT_STATUS_ONLY:
             raise ValueError("zero-hit status is a synthetic damage event")

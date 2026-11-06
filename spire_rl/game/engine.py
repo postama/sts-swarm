@@ -767,9 +767,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                        EffectType.GAIN_BLOCK_PER_RESOURCE):
         assert effect.repeat_resource is not None
         hits = _resource_amount(state, effect.repeat_resource)
+        if (hits == 0 and effect.zero_hit_attack_status
+                and effect.type == EffectType.DEAL_DAMAGE_PER_RESOURCE):
+            _trigger_zero_hit_attack_status(state, effect.target, attack=attack)
         repeated = replace(effect, type=(EffectType.DEAL_DAMAGE
                                          if effect.type == EffectType.DEAL_DAMAGE_PER_RESOURCE
-                                         else EffectType.GAIN_BLOCK), repeat_resource=None)
+                                         else EffectType.GAIN_BLOCK), repeat_resource=None,
+                           zero_hit_attack_status=False)
         for _ in range(hits):
             if state.enemy_hp <= 0 and effect.type == EffectType.DEAL_DAMAGE_PER_RESOURCE:
                 break
