@@ -5,6 +5,7 @@ import pytest
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EffectType, EndTurn, PlayCard, Stance, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS, WINDMILL_STRIKE
+from spire_rl.game.content.board_game.relics import NECRONOMICON
 
 
 @pytest.mark.parametrize(("card", "retained", "damage"), (
@@ -32,6 +33,17 @@ def test_windmill_strike_retained_bonus_precedes_wrath_and_block():
     state.enemy_block = 4
     played = step(state, PlayCard(0))
     assert (played.enemy_hp, played.enemy_block) == (10, 0)
+
+
+@pytest.mark.parametrize(("retained", "damage"), ((False, 4), (True, 10)))
+def test_windmill_strike_replay_preserves_retained_bonus(retained, damage):
+    state = new_game(seed=3, deck=(), cards=CARDS,
+                     relics=(NECRONOMICON,), enemy_hp=20, enemy_attack=0)
+    assert state.attack_replays == 1
+    state.hand = [WINDMILL_STRIKE.key]
+    state.retained_hand_indices = {0} if retained else set()
+    played = step(state, PlayCard(0))
+    assert (played.enemy_hp, played.attack_replays) == (20 - damage, 0)
 
 
 def test_windmill_strike_variants_encode_retention_bonus_and_strike_tag():

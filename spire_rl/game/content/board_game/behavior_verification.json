@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGWindmillStrike.java": [
+      "tests/test_board_game_windmill_strike.py::test_windmill_strike_retention_increases_one_attack",
+      "tests/test_board_game_windmill_strike.py::test_windmill_strike_retained_bonus_precedes_wrath_and_block",
+      "tests/test_board_game_windmill_strike.py::test_windmill_strike_replay_preserves_retained_bonus",
+      "tests/test_board_game_windmill_strike.py::test_windmill_strike_variants_encode_retention_bonus_and_strike_tag"
+    ],
     "cards/BGGreen/BGOutmaneuver.java": [
       "tests/test_board_game_outmaneuver.py::test_outmaneuver_only_grants_energy_after_being_retained",
       "tests/test_board_game_outmaneuver.py::test_outmaneuver_registered_and_encodes_retain_condition",

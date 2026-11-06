@@ -1,4 +1,8 @@
-"""Windmill Strike; source: cards/BGPurple/BGWindmillStrike.java."""
+"""Windmill Strike; source: cards/BGPurple/BGWindmillStrike.java.
+
+The source leaves Play Twice's retained condition unresolved. The printed
+"when played" bonus is applied to each play of the retained physical card.
+"""
 
 from ....definitions import CardDefinition, Effect, EffectType, Target
 
