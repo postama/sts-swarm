@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGNecronomicon.java": [
+      "tests/test_board_game_necronomicon.py::test_necronomicon_grants_attack_replay_on_one_only",
+      "tests/test_board_game_necronomicon.py::test_necronomicon_replays_next_attack_once",
+      "tests/test_board_game_necronomicon.py::test_necronomicon_waits_through_skill_and_expires_if_unused",
+      "tests/test_board_game_necronomicon.py::test_necronomicon_ability_can_be_copied_on_six",
+      "tests/test_board_game_necronomicon.py::test_necronomicon_encoder_links_die_to_double_attack"
+    ],
     "relics/BGPrismaticShard.java": [
       "tests/test_board_game_prismatic_shard.py::test_prismatic_shard_capacity_persists_across_run_and_combat",
       "tests/test_board_game_prismatic_shard.py::test_prismatic_shard_allows_channeling_when_base_has_no_slots",

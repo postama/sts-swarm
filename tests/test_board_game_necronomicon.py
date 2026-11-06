@@ -1,5 +1,5 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CopyDieAbility, EffectType, PlayCard, Trigger,
+from spire_rl.game import (CopyDieAbility, EffectType, EndTurn, PlayCard, Trigger,
                            new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.powers import DOUBLE_ATTACK
@@ -23,6 +23,19 @@ def test_necronomicon_replays_next_attack_once():
     assert (first.enemy_hp, first.attack_replays) == (8, 0)
     assert (second.enemy_hp, second.attack_replays) == (7, 0)
     assert first.energy == state.energy - 1
+
+
+def test_necronomicon_waits_through_skill_and_expires_if_unused() -> None:
+    state = new_game(seed=3, deck=(), cards=CARDS, relics=(NECRONOMICON,),
+                     enemy_hp=10, enemy_attack=0)
+    state.hand = ["BGDefend_R", "BGStrike_R"]
+    after_skill = step(state, PlayCard(0))
+    assert after_skill.attack_replays == 1
+    assert after_skill.enemy_hp == 10
+    after_attack = step(after_skill, PlayCard(0))
+    assert after_attack.enemy_hp == 8
+    assert after_attack.attack_replays == 0
+    assert step(after_skill, EndTurn()).attack_replays == 0
 
 
 def test_necronomicon_ability_can_be_copied_on_six():
