@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGBrilliance.java": [
+      "tests/test_board_game_brilliance.py::test_brilliance_hits_once_per_stored_miracle",
+      "tests/test_board_game_brilliance.py::test_brilliance_counts_miracles_after_cost_payment",
+      "tests/test_board_game_brilliance.py::test_brilliance_zero_miracles_still_spends_attack_status_and_triggers_spiker",
+      "tests/test_board_game_brilliance.py::test_brilliance_encoder_exposes_resource_hit_count_and_damage"
+    ],
     "powers/BGBattleHymnPower.java": [
       "tests/test_board_game_battle_hymn_power.py::test_battle_hymn_click_deals_thorns_damage_once_per_turn",
       "tests/test_board_game_battle_hymn_power.py::test_battle_hymn_activates_at_turn_end_if_unused",
