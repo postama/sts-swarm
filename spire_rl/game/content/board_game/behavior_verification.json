@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGRegalPillow.java": [
+      "tests/test_board_game_regal_pillow.py::test_regal_pillow_adds_three_to_base_rest_and_caps_at_max_hp",
+      "tests/test_board_game_regal_pillow.py::test_regal_pillow_model_input_carries_rest_trigger_and_heal_amount",
+      "tests/test_board_game_regal_pillow.py::test_regal_pillow_bonus_requires_ownership_when_resting"
+    ],
     "relics/BGOmamori.java": [
       "tests/test_board_game_omamori.py::test_omamori_blocks_repeated_curses_but_allows_non_curse_cards",
       "tests/test_board_game_omamori.py::test_omamori_is_a_typed_acquisition_rule",
