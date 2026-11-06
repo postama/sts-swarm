@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGCollect.java": [
+      "tests/test_board_game_collect.py::test_collect_gains_miracles_and_exhausts",
+      "tests/test_board_game_collect.py::test_collect_surplus_miracles_become_energy"
+    ],
     "powers/BGDevotionPower.java": [
       "tests/test_board_game_devotion_power.py::test_devotion_power_grants_miracle_and_extra_draw_then_exhausts_source",
       "tests/test_board_game_devotion_power.py::test_devotion_power_encodes_turn_start_miracle_draw_and_expiry"
