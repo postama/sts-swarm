@@ -1,6 +1,9 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGBattleHymn.java": [
+      "tests/test_board_game_battle_hymn.py::test_battle_hymn_card_applies_clickable_power"
+    ],
     "cards/BGRed/BGRampage.java": [
       "tests/test_board_game_rampage.py::test_rampage_damage_counts_exhaust_pile_at_resolution",
       "tests/test_board_game_rampage.py::test_rampage_uses_exhaust_count_as_base_attack_damage_before_strength",
