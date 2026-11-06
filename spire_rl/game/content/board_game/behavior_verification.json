@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGWreathOfFlame.java": [
+      "tests/test_board_game_wreath_of_flame.py::test_wreath_of_flame_spends_x_for_temporary_strength",
+      "tests/test_board_game_wreath_of_flame.py::test_wreath_of_flame_respects_strength_cap_and_zero_x",
+      "tests/test_board_game_wreath_of_flame.py::test_wreath_of_flame_temp_strength_applies_to_attack_then_expires",
+      "tests/test_board_game_wreath_of_flame.py::test_wreath_of_flame_encoder_exposes_x_temporary_strength"
+    ],
     "cards/BGPurple/BGBrilliance.java": [
       "tests/test_board_game_brilliance.py::test_brilliance_hits_once_per_stored_miracle",
       "tests/test_board_game_brilliance.py::test_brilliance_counts_miracles_after_cost_payment",

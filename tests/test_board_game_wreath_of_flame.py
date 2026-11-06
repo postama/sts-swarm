@@ -3,7 +3,8 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, PlayCard, Resource, legal_actions, new_game, step
+from spire_rl.game import (EffectType, EndTurn, PlayCard, RelicDefinition,
+                           Resource, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, WREATH_OF_FLAME
 
 
@@ -34,6 +35,19 @@ def test_wreath_of_flame_respects_strength_cap_and_zero_x():
     state.energy = 0
     zero = step(state, PlayCard(0, x_energy=0))
     assert (zero.player_strength, zero.temporary_strength) == (7, 0)
+
+
+def test_wreath_of_flame_temp_strength_applies_to_attack_then_expires():
+    bonus = RelicDefinition("x-effect-bonus-fixture", (), x_effect_bonus=2)
+    state = new_game(deck=(), cards=CARDS, relics=(bonus,),
+                     enemy_hp=10, enemy_attack=0)
+    state.hand = [WREATH_OF_FLAME.key, "BGStrike_W"]
+    boosted = step(state, PlayCard(0, x_energy=0))
+    assert (boosted.energy, boosted.player_strength, boosted.temporary_strength) == (3, 2, 2)
+    attacked = step(boosted, PlayCard(0))
+    assert attacked.enemy_hp == 7
+    expired = step(attacked, EndTurn())
+    assert (expired.player_strength, expired.temporary_strength) == (0, 0)
 
 
 def test_wreath_of_flame_encoder_exposes_x_temporary_strength():
