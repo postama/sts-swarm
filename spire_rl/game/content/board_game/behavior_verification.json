@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGDevotionPower.java": [
+      "tests/test_board_game_devotion_power.py::test_devotion_power_grants_miracle_and_extra_draw_then_exhausts_source",
+      "tests/test_board_game_devotion_power.py::test_devotion_power_encodes_turn_start_miracle_draw_and_expiry"
+    ],
     "cards/BGPurple/BGDevotion.java": [
       "tests/test_board_game_devotion.py::test_devotion_triggers_each_turn_then_exhausts_exact_card",
       "tests/test_board_game_devotion.py::test_two_devotions_keep_separate_expiration_and_miracle_cap",
