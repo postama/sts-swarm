@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGOldCoin.java": [
+      "tests/test_board_game_old_coin.py::test_old_coin_grants_gold_once_and_is_not_payable",
+      "tests/test_board_game_old_coin.py::test_old_coin_model_input_includes_acquisition_and_payment_rules",
+      "tests/test_board_game_old_coin.py::test_separate_old_coin_copies_each_grant_gold_and_leave_no_owned_relic",
+      "tests/test_event_merchant_encounter.py::test_merchant_event_discards_old_coin_and_redraws_before_pricing",
+      "tests/test_combat_courier_purchase.py::test_old_coin_draw_grants_marker_redraws_then_purchase_persists"
+    ],
     "relics/BGRegalPillow.java": [
       "tests/test_board_game_regal_pillow.py::test_regal_pillow_adds_three_to_base_rest_and_caps_at_max_hp",
       "tests/test_board_game_regal_pillow.py::test_regal_pillow_model_input_carries_rest_trigger_and_heal_amount",
