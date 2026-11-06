@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGBattleHymnPower.java": [
+      "tests/test_board_game_battle_hymn_power.py::test_battle_hymn_click_deals_thorns_damage_once_per_turn",
+      "tests/test_board_game_battle_hymn_power.py::test_battle_hymn_activates_at_turn_end_if_unused",
+      "tests/test_board_game_battle_hymn_power.py::test_battle_hymn_encoder_exposes_activation_stance_and_damage",
+      "tests/test_board_game_battle_hymn_power.py::test_battle_hymn_targets_either_enemy_before_end_turn_resolves"
+    ],
     "cards/BGPurple/BGBattleHymn.java": [
       "tests/test_board_game_battle_hymn.py::test_battle_hymn_card_applies_clickable_power"
     ],
