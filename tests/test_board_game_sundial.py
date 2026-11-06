@@ -6,10 +6,13 @@ from spire_rl.game.content.board_game.relics import NILRYS_CODEX, RELICS, SUNDIA
 
 
 def test_sundial_gives_two_energy_on_die_two():
-    on_two = new_game(seed=11, deck=(), relics=(SUNDIAL,), enemy_attack=0)
-    off_two = new_game(seed=4, deck=(), relics=(SUNDIAL,), enemy_attack=0)
-    assert (on_two.enemy_roll, on_two.energy) == (2, on_two.max_energy + 2)
-    assert (off_two.enemy_roll, off_two.energy) == (3, off_two.max_energy)
+    for seed, roll in ((3, 1), (11, 2), (4, 3), (1, 4), (6, 5), (0, 6)):
+        state = new_game(seed=seed, deck=(), relics=(SUNDIAL,), enemy_attack=0)
+        assert state.enemy_roll == roll
+        assert state.energy == state.max_energy + (2 if roll == 2 else 0)
+    capped = new_game(seed=11, deck=(), relics=(SUNDIAL,),
+                      enemy_attack=0, max_energy=5)
+    assert capped.energy == 6
 
 
 def test_sundial_can_be_copied_by_nilrys_on_die_four():
@@ -29,3 +32,7 @@ def test_sundial_encoder_marks_die_two_and_energy():
     energy = [t for t in tokens if t.effect_type == EffectType.GAIN_ENERGY]
     assert len(energy) == 2
     assert all(t.amount == math.log1p(2) for t in energy)
+    conditioned = [t for t in energy if t.enemy_roll_condition]
+    assert len(conditioned) == 1
+    assert conditioned[0].min_enemy_roll == math.log1p(2)
+    assert conditioned[0].max_enemy_roll == math.log1p(2)

@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGSundial.java": [
+      "tests/test_board_game_sundial.py::test_sundial_gives_two_energy_on_die_two",
+      "tests/test_board_game_sundial.py::test_sundial_can_be_copied_by_nilrys_on_die_four",
+      "tests/test_board_game_sundial.py::test_sundial_encoder_marks_die_two_and_energy"
+    ],
     "relics/BGShivs.java": [
       "tests/test_board_game_shivs_relic.py::test_gaining_shivs_obtains_relic_once_and_uses_its_tokens",
       "tests/test_board_game_shivs_relic.py::test_shiv_relic_can_be_equipped_before_tokens_arrive",
