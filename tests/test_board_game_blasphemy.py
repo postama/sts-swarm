@@ -1,5 +1,5 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, new_game, step
+from spire_rl.game import EffectType, EndTurn, PlayCard, Resource, new_game, step
 from spire_rl.game.content.board_game.cards import BLASPHEMY, CARDS
 from spire_rl.game.content.board_game.powers import TRIPLE_ATTACK
 
@@ -25,6 +25,14 @@ def test_blasphemy_upgrade_retains_without_changing_effects():
     assert BLASPHEMY.exhaust and BLASPHEMY.upgrade.exhaust
     assert not BLASPHEMY.retain and BLASPHEMY.upgrade.retain
     assert BLASPHEMY.effects == BLASPHEMY.upgrade.effects
+
+
+def test_blasphemy_upgrade_stays_in_hand_at_turn_end():
+    state = new_game(deck=(BLASPHEMY.upgrade.key,), cards=CARDS,
+                     hand_size=1, enemy_attack=0)
+    next_turn = step(state, EndTurn())
+    assert next_turn.hand == [BLASPHEMY.upgrade.key]
+    assert next_turn.retained_hand_indices == {0}
 
 
 def test_blasphemy_encoder_links_draw_exhaust_and_triple_power():

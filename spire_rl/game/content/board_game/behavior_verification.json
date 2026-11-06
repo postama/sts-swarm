@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGBlasphemy.java": [
+      "tests/test_board_game_blasphemy.py::test_blasphemy_exhausts_draw_pile_and_triples_next_attack",
+      "tests/test_board_game_blasphemy.py::test_blasphemy_upgrade_retains_without_changing_effects",
+      "tests/test_board_game_blasphemy.py::test_blasphemy_upgrade_stays_in_hand_at_turn_end",
+      "tests/test_board_game_blasphemy.py::test_blasphemy_encoder_links_draw_exhaust_and_triple_power"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction"
