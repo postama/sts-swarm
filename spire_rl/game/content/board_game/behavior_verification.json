@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGTheCourier.java": [
+      "tests/test_board_game_the_courier.py::test_courier_buys_relic_from_shared_deck_once_per_combat",
+      "tests/test_board_game_the_courier.py::test_courier_model_input_exposes_purchase_resources",
+      "tests/test_combat_courier_purchase.py::test_courier_locks_loaded_die_before_opening_deck_choice",
+      "tests/test_combat_courier_purchase.py::test_purchase_choice_respects_sozu_insufficient_gold_and_full_inventory",
+      "tests/test_combat_courier_purchase.py::test_old_coin_draw_grants_marker_redraws_then_purchase_persists"
+    ],
     "relics/BGSsserpentHead.java": [
       "tests/test_board_game_ssserpent_head.py::test_ssserpent_head_event_room_gold_and_ending_exclusion",
       "tests/test_board_game_ssserpent_head.py::test_ssserpent_head_encodes_trigger_condition_and_gold_amount",
