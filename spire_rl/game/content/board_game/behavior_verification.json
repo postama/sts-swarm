@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGSnakeRing.java": [
+      "tests/test_board_game_snake_ring.py::test_ring_of_the_snake_draws_two_extra_at_combat_start",
+      "tests/test_board_game_snake_ring.py::test_ring_of_the_snake_encodes_two_combat_start_draws"
+    ],
     "relics/BGRingOfTheSerpent.java": [
       "tests/test_board_game_ring_of_the_serpent.py::test_ring_of_the_serpent_increases_each_turn_hand_size",
       "tests/test_board_game_ring_of_the_serpent.py::test_ring_of_the_serpent_encodes_one_extra_card_in_opening_and_later_hands"
