@@ -1,3 +1,5 @@
+import math
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (ChooseEnemyTarget, CopyDieAbility, EffectType,
                            EndTurn, EnemyDefinition, Resource, Target, Trigger,
@@ -10,13 +12,13 @@ def test_red_mask_source_trade_price_is_seven_gold():
 
 
 def test_red_mask_applies_weak_on_five_or_six():
-    for seed, roll, weak in ((6, 5, 1), (0, 6, 1), (1, 4, 0)):
+    for seed, roll in ((3, 1), (11, 2), (4, 3), (1, 4), (6, 5), (0, 6)):
         state = new_game(seed=seed, deck=(), relics=(RED_MASK,), enemy_attack=3)
         assert state.enemy_roll == roll
-        if weak:
+        if roll >= 5:
             assert state.enemy_weak == 0
             state = step(state, ChooseEnemyTarget(0))
-        assert state.enemy_weak == weak
+        assert state.enemy_weak == int(roll >= 5)
 
 
 def test_red_mask_weak_reduces_next_attack_and_copy_stacks():
@@ -48,8 +50,11 @@ def test_red_mask_encoder_marks_die_range_and_weak():
     status = [t for t in tokens if t.effect_type == EffectType.APPLY_WEAK]
     assert len(status) == 2
     assert all(t.target == Target.CHOSEN_ENEMY for t in status)
-    assert any(t.enemy_roll_condition and t.min_enemy_roll < t.max_enemy_roll
-               for t in status)
+    conditioned = [t for t in status if t.enemy_roll_condition]
+    assert len(conditioned) == 1
+    assert conditioned[0].min_enemy_roll == math.log1p(5)
+    assert conditioned[0].max_enemy_roll == math.log1p(6)
+    assert conditioned[0].amount == math.log1p(1)
 
 
 def test_red_mask_can_be_given_as_event_payment():

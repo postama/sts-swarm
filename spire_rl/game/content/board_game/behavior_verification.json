@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGRedMask.java": [
+      "tests/test_board_game_red_mask.py::test_red_mask_applies_weak_on_five_or_six",
+      "tests/test_board_game_red_mask.py::test_red_mask_weak_reduces_next_attack_and_copy_stacks",
+      "tests/test_board_game_red_mask.py::test_red_mask_chooses_which_enemy_receives_weak",
+      "tests/test_board_game_red_mask.py::test_red_mask_encoder_marks_die_range_and_weak"
+    ],
     "relics/BGHolyWater.java": [
       "tests/test_board_game_holy_water.py::test_holy_water_gains_one_energy_twice_per_combat",
       "tests/test_board_game_holy_water.py::test_holy_water_respects_shared_energy_cap",
