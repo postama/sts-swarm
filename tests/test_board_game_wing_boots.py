@@ -1,5 +1,7 @@
 """Wing Boots crosses three absent paths and then is discarded."""
 
+from math import log1p
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -25,6 +27,9 @@ def test_wing_boots_uses_three_charges_only_on_unconnected_moves():
     state = new_run((), {}, player_hp=10, relics=(WING_BOOTS,),
                     run_map=_branching_map())
     assert state.relic_charges == (3,)
+    connected = move_to_map_room(state, "a1")
+    assert connected.relic_charges == (3,)
+    assert move_to_map_room(connected, "a2").relic_charges == (3,)
     after_first = move_to_map_room(state, "b1")
     assert after_first.relic_charges == (2,)
     after_second = move_to_map_room(after_first, "b2")
@@ -47,4 +52,5 @@ def test_wing_boots_can_be_paid_while_charged_and_encodes_map_rule():
     tokens = mechanic_tokens(WING_BOOTS)
     assert any(token.effect_type == EffectType.IGNORE_MAP_PATHS
                and token.resource == Resource.MAP_PATHS for token in tokens)
-    assert any(token.resource == Resource.RELIC_CHARGES for token in tokens)
+    assert any(token.resource == Resource.RELIC_CHARGES
+               and token.amount == log1p(3) for token in tokens)
