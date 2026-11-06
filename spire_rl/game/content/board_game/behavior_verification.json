@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGConclude.java": [
+      "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
+      "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction"
+    ],
     "cards/BGPurple/BGWallop.java": [
       "tests/test_board_game_wallop.py::test_wallop_damage_converts_unblocked_hp_loss_to_block",
       "tests/test_board_game_wallop.py::test_wallop_overkill_only_gains_block_for_hp_actually_lost",
