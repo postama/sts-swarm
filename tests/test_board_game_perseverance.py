@@ -1,8 +1,8 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, PlayCard, new_game, step
-from spire_rl.game.content.board_game.cards import CARDS, PERSEVERANCE
+from spire_rl.game import EffectType, EndTurn, PlayCard, ReplayCard, new_game, step
+from spire_rl.game.content.board_game.cards import BURST, CARDS, PERSEVERANCE
 
 
 @pytest.mark.parametrize(("card", "retained", "dexterity", "block"), (
@@ -36,3 +36,15 @@ def test_perseverance_variants_encode_separate_retained_block_grant():
         assert len(block_tokens) == 2
         assert block_tokens[0].retained_last_turn_condition == 0
         assert block_tokens[1].retained_last_turn_condition == 1
+
+
+@pytest.mark.parametrize(("retained", "expected"), ((False, 2), (True, 6)))
+def test_perseverance_replay_rechecks_retained_condition(retained, expected):
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [BURST.upgrade.key, PERSEVERANCE.key]
+    state.retained_hand_indices = {1} if retained else set()
+    burst = step(state, PlayCard(0))
+    first = step(burst, PlayCard(0))
+    assert first.pending_skill_replay == PERSEVERANCE.key
+    replayed = step(first, ReplayCard())
+    assert replayed.block == expected

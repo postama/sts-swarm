@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGPerseverance.java": [
+      "tests/test_board_game_perseverance.py::test_perseverance_grants_extra_block_only_when_retained",
+      "tests/test_board_game_perseverance.py::test_perseverance_variants_encode_separate_retained_block_grant",
+      "tests/test_board_game_perseverance.py::test_perseverance_replay_rechecks_retained_condition"
+    ],
     "cards/BGPurple/BGSpiritShield.java": [
       "tests/test_board_game_spirit_shield.py::test_spirit_shield_gains_block_for_other_cards_and_upgrade_changes_exhaust",
       "tests/test_board_game_spirit_shield.py::test_spirit_shield_does_not_count_itself",

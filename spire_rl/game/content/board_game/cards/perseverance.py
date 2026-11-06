@@ -1,4 +1,8 @@
-"""Perseverance and upgrade; source: cards/BGPurple/BGPerseverance.java."""
+"""Perseverance and upgrade; source: cards/BGPurple/BGPerseverance.java.
+
+The source flags Play Twice timing as unresolved. The printed retained-last-turn
+condition is evaluated for each play of the physical card, including its replay.
+"""
 
 from ....definitions import CardDefinition, CardKind, Effect, EffectType, Target
 
