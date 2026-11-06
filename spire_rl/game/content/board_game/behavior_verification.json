@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGWallop.java": [
+      "tests/test_board_game_wallop.py::test_wallop_damage_converts_unblocked_hp_loss_to_block",
+      "tests/test_board_game_wallop.py::test_wallop_overkill_only_gains_block_for_hp_actually_lost",
+      "tests/test_board_game_wallop.py::test_wallop_gains_no_block_when_enemy_block_absorbs_all_damage",
+      "tests/test_board_game_wallop.py::test_wallop_variants_encode_damage_to_block_relation"
+    ],
     "relics/BGNecronomicon.java": [
       "tests/test_board_game_necronomicon.py::test_necronomicon_grants_attack_replay_on_one_only",
       "tests/test_board_game_necronomicon.py::test_necronomicon_replays_next_attack_once",

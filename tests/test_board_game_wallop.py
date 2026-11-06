@@ -27,6 +27,14 @@ def test_wallop_overkill_only_gains_block_for_hp_actually_lost():
     assert (played.enemy_hp, played.block) == (0, 1)
 
 
+def test_wallop_gains_no_block_when_enemy_block_absorbs_all_damage():
+    state = new_game(deck=(WALLOP.key,), cards=CARDS,
+                     enemy_hp=5, enemy_attack=0, hand_size=1)
+    state.enemy_block = 2
+    played = step(state, PlayCard(0))
+    assert (played.enemy_hp, played.enemy_block, played.block) == (5, 0, 0)
+
+
 def test_wallop_variants_encode_damage_to_block_relation():
     assert CARDS[WALLOP.key] is WALLOP
     assert CARDS[WALLOP.upgraded().key] is WALLOP.upgraded()
