@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGDevotion.java": [
+      "tests/test_board_game_devotion.py::test_devotion_triggers_each_turn_then_exhausts_exact_card",
+      "tests/test_board_game_devotion.py::test_two_devotions_keep_separate_expiration_and_miracle_cap",
+      "tests/test_board_game_devotion.py::test_devotion_encoder_exposes_duration_and_nested_turn_start_effects"
+    ],
     "cards/BGPurple/BGWreathOfFlame.java": [
       "tests/test_board_game_wreath_of_flame.py::test_wreath_of_flame_spends_x_for_temporary_strength",
       "tests/test_board_game_wreath_of_flame.py::test_wreath_of_flame_respects_strength_cap_and_zero_x",
