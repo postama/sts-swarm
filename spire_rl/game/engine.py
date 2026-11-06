@@ -619,6 +619,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              hand_was_nonempty_before_effects: bool | None = None,
              previous_effect_killed_enemy: bool = False,
              potion_draw_pending: bool = False) -> bool | None:
+    if effect.excludes_character is not None and state.character == effect.excludes_character:
+        return None
     if effect.target == Target.ALL_PLAYERS:
         effect = replace(effect, target=Target.PLAYER)
     if (effect.target == Target.ANY_PLAYER

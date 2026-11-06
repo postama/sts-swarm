@@ -461,6 +461,8 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
                         reward_source: RelicDefinition | str | None = None,
                         chance_card_key: str | None = None,
                         rare_reward_sources: tuple[BoardGameClass, ...] | None = None) -> RunState:
+    if effect.excludes_character is not None and state.character == effect.excludes_character:
+        return state
     if effect.required_selected_card_rarity is not None:
         raise ValueError("selected-card rarity requires an event choice")
     if effect.required_event_die_success is not None:

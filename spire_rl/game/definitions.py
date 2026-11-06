@@ -567,10 +567,14 @@ class Effect:
     zero_hit_attack_status: bool = False
     relic: RelicDefinition | None = None
     reward_character: BoardGameClass | None = None
+    excludes_character: BoardGameClass | None = None
     act_key: ActKey | None = None
     must_choose: bool = False
 
     def __post_init__(self) -> None:
+        if (self.excludes_character is not None
+                and not isinstance(self.excludes_character, BoardGameClass)):
+            raise ValueError("excluded character must be a BoardGameClass")
         if self.amount < 0 and not (
                 self.type in (EffectType.GAIN_ORB_PASSIVE_BONUS,
                               EffectType.GAIN_ORB_EVOKE_BONUS)
