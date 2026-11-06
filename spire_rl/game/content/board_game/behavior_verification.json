@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGClash.java": [
+      "tests/test_board_game_clash.py::test_clash_and_upgrade_require_only_attacks_in_hand",
+      "tests/test_board_game_clash.py::test_clash_constraint_is_encoded_for_both_versions"
+    ],
     "cards/BGPurple/BGBlasphemy.java": [
       "tests/test_board_game_blasphemy.py::test_blasphemy_exhausts_draw_pile_and_triples_next_attack",
       "tests/test_board_game_blasphemy.py::test_blasphemy_upgrade_retains_without_changing_effects",
