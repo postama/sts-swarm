@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "relics/BGOmamori.java": [
+      "tests/test_board_game_omamori.py::test_omamori_blocks_repeated_curses_but_allows_non_curse_cards",
+      "tests/test_board_game_omamori.py::test_omamori_is_a_typed_acquisition_rule",
+      "tests/test_board_game_omamori.py::test_omamori_prevention_ends_when_relic_is_paid_away",
+      "tests/test_run_rotating_curse_gain.py::test_rotating_curse_still_rotates_if_omamori_blocks_obtain"
+    ],
     "relics/BGRedMask.java": [
       "tests/test_board_game_red_mask.py::test_red_mask_applies_weak_on_five_or_six",
       "tests/test_board_game_red_mask.py::test_red_mask_weak_reduces_next_attack_and_copy_stacks",
