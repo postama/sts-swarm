@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGPommelStrike.java": [
+      "tests/test_board_game_pommel_strike.py::test_pommel_strike_deals_two_damage_and_draws_one",
+      "tests/test_board_game_pommel_strike.py::test_upgraded_pommel_strike_draws_two_cards",
+      "tests/test_board_game_pommel_strike.py::test_pommel_strike_encoder_keeps_strike_tag_and_draw_after_damage"
+    ],
     "cards/BGRed/BGUppercut.java": [
       "tests/test_board_game_uppercut.py::test_uppercut_deals_damage_then_applies_both_debuffs",
       "tests/test_board_game_uppercut.py::test_upgraded_uppercut_applies_two_vulnerable_and_one_weak",
