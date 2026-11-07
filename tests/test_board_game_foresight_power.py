@@ -7,6 +7,7 @@ from spire_rl.game import (CardDefinition, ChooseScryDiscards, Effect,
                            EffectType, EndTurn, PlayCard, Resource, Target,
                            Trigger, new_game, step)
 from spire_rl.game.content.board_game.powers import FORESIGHT, POWERS
+from spire_rl.game.content.board_game.relics import NECRONOMICON
 
 
 _GRANT = CardDefinition("foresight_power_grant_test", 0, (
@@ -38,3 +39,19 @@ def test_foresight_encoder_exposes_turn_start_scry_scaling():
                and token.amount == pytest.approx(math.log1p(1))
                for token in tokens)
     assert any(token.kind == 25 for token in tokens)
+
+
+def test_foresight_scry_resolves_before_next_die_roll():
+    state = new_game(seed=3, deck=(), cards=_CARDS, hand_size=1,
+                     enemy_attack=0, relics=(NECRONOMICON,))
+    state.hand = [_GRANT.key]
+    state.draw_pile = [card.key for card in _FILLERS]
+    powered = step(state, PlayCard(0))
+    pending = step(powered, EndTurn())
+    assert pending.pending_scry_cards
+    assert pending.pending_turn_start_after_scry
+    assert pending.rng.state == powered.rng.state
+    assert pending.enemy_roll == powered.enemy_roll
+    resolved = step(pending, ChooseScryDiscards())
+    assert resolved.rng.state != powered.rng.state
+    assert resolved.turn == powered.turn + 1
