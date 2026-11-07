@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGDeusExMachina.java": [
+      "tests/test_board_game_deus_ex_machina.py::test_deus_ex_machina_gains_miracles_and_exhausts",
+      "tests/test_board_game_deus_ex_machina.py::test_deus_ex_machina_surplus_miracles_become_energy"
+    ],
     "cards/BGPurple/BGThirdEye.java": [
       "tests/test_board_game_third_eye.py::test_third_eye_gains_block_then_scries",
       "tests/test_board_game_nirvana.py::test_nirvana_gains_block_once_when_third_eye_scries"
