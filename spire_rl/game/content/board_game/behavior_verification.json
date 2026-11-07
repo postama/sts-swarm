@@ -1,6 +1,9 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGNirvana.java": [
+      "tests/test_board_game_nirvana.py::test_nirvana_gains_block_once_when_third_eye_scries"
+    ],
     "powers/BGForesightPower.java": [
       "tests/test_board_game_foresight_power.py::test_foresight_scries_per_stack_before_turn_draw",
       "tests/test_board_game_foresight_power.py::test_foresight_encoder_exposes_turn_start_scry_scaling",
