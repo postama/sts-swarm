@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "cards/BGColorless/BGDramaticEntrance.java": "The printed Dramatic Entrance uses the area symbol, so it hits one chosen row and always includes the Boss. The playable definition follows that board-game rule and retains the first-turn damage bonus. Pinned BGDramaticEntrance.java uses DamageAllEnemiesAction, which instead hits every row.",
     "cards/BGRed/BGImmolate.java": "The printed Immolate uses the area symbol, so its damage reaches one chosen row and always includes the Boss before two Dazed cards are added. The playable definition follows that rule. Pinned BGImmolate.java instead uses DamageAllEnemiesAction, which hits every row.",
     "cards/BGPurple/BGConsecrate.java": "The printed Consecrate uses the area symbol, which targets one chosen row and always includes the Boss. The playable definition follows that board-game rule. Pinned BGConsecrate.java uses DamageAllEnemiesAction, which instead hits every row.",
     "cards/BGRed/BGCleave.java": "The printed Cleave damages any one chosen row. The playable definition now offers a row choice and damages only that row. Pinned BGCleave.java still uses DamageAllEnemiesAction and flags its all-enemy wording as a TODO.",

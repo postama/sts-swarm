@@ -754,7 +754,7 @@
     "cards/BGColorless/BGDramaticEntrance.java": [
       "tests/test_board_game_dramatic_entrance.py::test_dramatic_entrance_first_turn_bonus_and_exhaust",
       "tests/test_board_game_dramatic_entrance.py::test_dramatic_entrance_encoder_marks_area_and_turn_bonus",
-      "tests/test_board_game_dramatic_entrance.py::test_upgraded_dramatic_entrance_first_turn_bonus_hits_each_enemy"
+      "tests/test_board_game_dramatic_entrance.py::test_upgraded_dramatic_entrance_hits_chosen_row_and_boss"
     ],
     "cards/BGColorless/BGDarkShackles.java": [
       "tests/test_board_game_dark_shackles.py::test_dark_shackles_grants_block_only_for_attacking_enemy",
