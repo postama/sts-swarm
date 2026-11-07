@@ -5,7 +5,7 @@ from ....definitions import CardDefinition, Effect, EffectType, Target
 
 def _effects(damage: int) -> tuple[Effect, ...]:
     return (
-        Effect(EffectType.DEAL_DAMAGE, damage, Target.ALL_ENEMIES),
+        Effect(EffectType.DEAL_DAMAGE, damage, Target.CHOSEN_ENEMY_ROW),
         Effect(EffectType.REMOVE_ALL_ORBS, 0, Target.SELF),
     )
 
