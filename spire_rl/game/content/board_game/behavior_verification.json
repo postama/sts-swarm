@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGJustLucky.java": [
+      "tests/test_board_game_just_lucky.py::test_just_lucky_low_roll_deals_damage_and_scries",
+      "tests/test_board_game_just_lucky.py::test_just_lucky_high_roll_deals_damage_and_gains_block",
+      "tests/test_board_game_just_lucky.py::test_just_lucky_encoder_exposes_roll_condition_and_scry_quantity"
+    ],
     "cards/BGPurple/BGDeusExMachina.java": [
       "tests/test_board_game_deus_ex_machina.py::test_deus_ex_machina_gains_miracles_and_exhausts",
       "tests/test_board_game_deus_ex_machina.py::test_deus_ex_machina_surplus_miracles_become_energy"

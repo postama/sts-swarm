@@ -10,11 +10,12 @@ from spire_rl.game.content.board_game.cards import CARDS, JUST_LUCKY, STRIKE_WAT
 @pytest.mark.parametrize(("card", "damage", "scry_count"), (
     (JUST_LUCKY, 1, 1), (JUST_LUCKY.upgraded(), 2, 2),
 ))
-def test_just_lucky_low_roll_deals_damage_and_scries(card, damage, scry_count):
+@pytest.mark.parametrize("roll", (1, 2, 3))
+def test_just_lucky_low_roll_deals_damage_and_scries(card, damage, scry_count, roll):
     state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
     state.hand = [card.key]
     state.draw_pile = [STRIKE_WATCHER.key] * 2
-    state.enemy_roll = 2
+    state.enemy_roll = roll
     pending = step(state, PlayCard(0))
     assert (pending.enemy_hp, pending.block, len(pending.pending_scry_cards)) == (
         20 - damage, 0, scry_count)
@@ -25,10 +26,11 @@ def test_just_lucky_low_roll_deals_damage_and_scries(card, damage, scry_count):
 @pytest.mark.parametrize(("card", "damage"), (
     (JUST_LUCKY, 1), (JUST_LUCKY.upgraded(), 2),
 ))
-def test_just_lucky_high_roll_deals_damage_and_gains_block(card, damage):
+@pytest.mark.parametrize("roll", (4, 5, 6))
+def test_just_lucky_high_roll_deals_damage_and_gains_block(card, damage, roll):
     state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
     state.hand = [card.key]
-    state.enemy_roll = 5
+    state.enemy_roll = roll
     played = step(state, PlayCard(0))
     assert (played.enemy_hp, played.block, played.pending_scry_cards) == (
         20 - damage, 1, ())
