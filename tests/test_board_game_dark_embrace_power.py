@@ -1,5 +1,5 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Trigger, new_game, step
+from spire_rl.game import EffectType, EndTurn, PlayCard, Trigger, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.powers import DARK_EMBRACE, POWERS
 
@@ -23,3 +23,14 @@ def test_dark_embrace_timing_scaling_and_condition_are_encoded():
     assert any(token.kind == 25 for token in tokens)
     assert any(token.kind == 28 for token in tokens)
     assert any(token.effect_type == EffectType.DRAW_CARDS for token in tokens)
+
+
+def test_dark_embrace_turn_end_exhaust_draw_survives_hand_discard():
+    state = new_game(deck=(), cards=CARDS, hand_size=1, enemy_attack=0)
+    state.hand = ["BGDazed"]
+    state.draw_pile = ["BGStrike_R"]
+    state.player_power_definitions[DARK_EMBRACE.key] = DARK_EMBRACE
+    state.power_stacks[DARK_EMBRACE.key] = 1
+    next_turn = step(state, EndTurn())
+    assert next_turn.hand == ["BGStrike_R"]
+    assert "BGStrike_R" not in next_turn.discard_pile

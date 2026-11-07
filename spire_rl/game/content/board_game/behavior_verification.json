@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGDarkEmbracePower.java": [
+      "tests/test_board_game_dark_embrace_power.py::test_dark_embrace_stacks_draw_per_exhausted_card",
+      "tests/test_board_game_dark_embrace_power.py::test_dark_embrace_timing_scaling_and_condition_are_encoded",
+      "tests/test_board_game_dark_embrace_power.py::test_dark_embrace_turn_end_exhaust_draw_survives_hand_discard"
+    ],
     "cards/BGRed/BGDarkEmbrace.java": [
       "tests/test_board_game_dark_embrace.py::test_dark_embrace_card_and_upgrade_activate_exhaust_draw",
       "tests/test_board_game_dark_embrace.py::test_dark_embrace_card_encodes_power_and_cost"
