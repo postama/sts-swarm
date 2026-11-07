@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "cards/BGGreen/BGAllOutAttack.java": "The printed All-Out Attack uses the area symbol, so it damages one chosen row and always includes the Boss before the player discards one chosen card. The playable definition follows that rule. Pinned BGAllOutAttack.java uses DamageAllEnemiesAction, which instead hits every row.",
     "cards/BGBlue/BGHyperbeam.java": "The printed Hyperbeam uses the area symbol, so it damages one chosen row and always includes the Boss before removing all Orbs. The playable definition follows that rule. Pinned BGHyperbeam.java uses DamageAllEnemiesAction, which instead hits every row.",
     "cards/BGGreen/BGDieDieDie.java": "The printed Die Die Die uses the area symbol, so its damage reaches one chosen row and always includes the Boss. The playable definition follows that rule. Pinned BGDieDieDie.java uses DamageAllEnemiesAction, which instead hits every row.",
     "cards/BGColorless/BGDramaticEntrance.java": "The printed Dramatic Entrance uses the area symbol, so it hits one chosen row and always includes the Boss. The playable definition follows that board-game rule and retains the first-turn damage bonus. Pinned BGDramaticEntrance.java uses DamageAllEnemiesAction, which instead hits every row.",
