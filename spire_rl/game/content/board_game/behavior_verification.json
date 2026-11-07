@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGCorruptionPower.java": [
+      "tests/test_board_game_corruption_power.py::test_corruption_power_makes_skills_free_and_exhausts_them",
+      "tests/test_board_game_corruption_power.py::test_corruption_power_is_registered_and_semantically_encoded",
+      "tests/test_board_game_corruption_power.py::test_corruption_keeps_attack_energy_cost"
+    ],
     "cards/BGRed/BGCorruption.java": [
       "tests/test_board_game_corruption.py::test_corruption_cost_and_upgrade_match_source",
       "tests/test_board_game_corruption.py::test_corruption_card_applies_persistent_skill_rule",
