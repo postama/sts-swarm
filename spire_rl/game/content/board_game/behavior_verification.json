@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGConsecrate.java": [
+      "tests/test_board_game_consecrate.py::test_consecrate_is_free_area_attack",
+      "tests/test_board_game_consecrate.py::test_upgraded_consecrate_deals_two",
+      "tests/test_board_game_consecrate.py::test_consecrate_hits_chosen_row_and_boss_elsewhere",
+      "tests/test_board_game_consecrate.py::test_consecrate_encoder_keeps_row_target_and_damage_magnitude"
+    ],
     "cards/BGRed/BGCleave.java": [
       "tests/test_board_game_cleave.py::test_cleave_deals_two_to_chosen_row",
       "tests/test_board_game_cleave.py::test_upgraded_cleave_deals_three",
