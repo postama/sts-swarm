@@ -3264,6 +3264,7 @@ def begin_combat(state: RunState,
         raise ValueError("resolve Neow Curse before starting combat")
     from .content.board_game.encounter_rewards import ENCOUNTER_REWARDS
     from .content.board_game.encounters import ASCENSION_FACTORIES, ENCOUNTERS
+    from .content.board_game.boss_encounters import BOSS_FACTORIES
 
     selected_enemy = enemy
     if isinstance(enemy, EncounterDefinition) and ENCOUNTERS.get(enemy.key) is enemy:
@@ -3344,6 +3345,8 @@ def begin_combat(state: RunState,
                     relic_catalog=state.relic_catalog,
                     orb_slots=state.orb_slots, enemies=enemy_members,
                     enemy_rows=enemy_rows,
+                    boss_enemy_index=(0 if state.current_room == RoomKind.BOSS
+                                      or encounter_key in BOSS_FACTORIES else None),
                     initial_relic_uses=initial_relic_uses,
                     character=state.character,
                     post_start_effects=(BURNING_ELITE_EFFECT,) if burning_elite else ())

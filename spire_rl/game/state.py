@@ -315,6 +315,7 @@ class GameState:
     pending_end_turn_orb_continuation: EndTurnOrbContinuation | None = None
     player_hp_lost_this_turn: int = 0
     character: BoardGameClass | None = None
+    boss_enemy_index: int | None = None
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -594,4 +595,5 @@ class GameState:
             self.pending_end_turn_orb_continuation,
             self.player_hp_lost_this_turn,
             self.character,
+            self.boss_enemy_index,
         )

@@ -665,7 +665,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         source_index = state.active_enemy_index
         for index in state.living_enemy_indices():
             with _target_enemy(state, index):
-                if effect.target == Target.ENEMY_ROW and state.enemy_row != source_row:
+                if (effect.target == Target.ENEMY_ROW
+                        and state.enemy_row != source_row
+                        and index != state.boss_enemy_index):
                     continue
                 if effect.target in (Target.OTHER_ENEMIES,
                                      Target.OTHER_ATTACKING_ENEMIES) and index == source_index:
@@ -2389,6 +2391,7 @@ def new_game(
     post_start_effects: tuple[Effect, ...] = (),
     initial_relic_uses: tuple[int, ...] | None = None,
     character: BoardGameClass | None = None,
+    boss_enemy_index: int | None = None,
 ) -> GameState:
     from .potion_deck import shuffled_potion_deck
     from .relic_deck import shuffled_relic_deck
@@ -2407,6 +2410,11 @@ def new_game(
         if (len(enemy_rows) != (len(enemies) if enemies is not None else 1)
                 or any(type(row) is not int or row < 0 for row in enemy_rows)):
             raise ValueError("enemy rows must match encounter members")
+    if (boss_enemy_index is not None
+            and (type(boss_enemy_index) is not int or boss_enemy_index < 0
+                 or boss_enemy_index >= (len(enemies) if enemies is not None else 1)
+                 or (enemies is None and enemy is None))):
+        raise ValueError("Boss index must identify an encounter member")
     if enemy is not None:
         enemy_hp, enemy_attack = enemy.hp, enemy.attack
     if player_max_hp is None:
@@ -2448,6 +2456,7 @@ def new_game(
                       potion_catalog=potion_catalog.copy(),
                       relic_deck=tuple(relic_deck), relic_catalog=relic_catalog.copy())
     state.character = character
+    state.boss_enemy_index = boss_enemy_index
     if enemies is not None:
         state.enemy_members = [state.enemy_snapshot()] + [
             EnemyMember(member.hp, member.hp, member.attack, member)

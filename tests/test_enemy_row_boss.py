@@ -1,0 +1,49 @@
+"""The board-game area symbol includes the Boss outside the chosen row."""
+
+import pytest
+
+from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect,
+                           EffectType, EnemyDefinition, PlayCard, RoomKind,
+                           Target, begin_combat, draw_next_encounter,
+                           enter_room, legal_actions, new_game, new_run, step)
+
+
+ROW_HIT = CardDefinition("row-hit", 1, (
+    Effect(EffectType.DEAL_DAMAGE, 2, Target.CHOSEN_ENEMY_ROW),
+))
+ENEMIES = tuple(EnemyDefinition(f"enemy-{index}", 6, 0) for index in range(4))
+
+
+def test_chosen_row_hits_its_enemies_and_boss_in_another_row_once():
+    state = new_game(deck=(), cards={ROW_HIT.key: ROW_HIT},
+                     enemies=ENEMIES, enemy_rows=(0, 1, 1, 2),
+                     boss_enemy_index=3)
+    state.hand = [ROW_HIT.key]
+    pending = step(state, PlayCard(0))
+    assert legal_actions(pending) == (
+        ChooseEnemyTarget(0), ChooseEnemyTarget(1), ChooseEnemyTarget(3))
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert chosen.boss_enemy_index == 3
+    assert [member.hp for member in chosen.enemy_members] == [6, 4, 4, 4]
+    assert [member.hp for member in state.enemy_members] == [6, 6, 6, 6]
+
+
+def test_boss_in_chosen_row_is_hit_once():
+    state = new_game(deck=(), cards={ROW_HIT.key: ROW_HIT},
+                     enemies=ENEMIES, enemy_rows=(0, 1, 1, 1),
+                     boss_enemy_index=3)
+    state.hand = [ROW_HIT.key]
+    chosen = step(step(state, PlayCard(0)), ChooseEnemyTarget(1))
+    assert [member.hp for member in chosen.enemy_members] == [6, 4, 4, 4]
+
+
+def test_boss_marker_must_name_an_enemy():
+    with pytest.raises(ValueError, match="Boss index"):
+        new_game(enemies=ENEMIES, boss_enemy_index=4)
+
+
+def test_boss_room_marks_primary_enemy_for_row_effects():
+    run = enter_room(new_run((), {}, player_hp=20), RoomKind.BOSS)
+    drawn, encounter = draw_next_encounter(run, RoomKind.BOSS)
+    combat = begin_combat(drawn, encounter)
+    assert combat.boss_enemy_index == 0
