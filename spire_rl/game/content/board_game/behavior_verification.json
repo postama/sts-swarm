@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGAnger.java": [
+      "tests/test_board_game_anger.py::test_anger_deals_damage_and_rebounds_to_draw_top",
+      "tests/test_board_game_anger.py::test_anger_encoder_has_attack_magnitude_and_rebound",
+      "tests/test_board_game_anger.py::test_anger_rebounds_even_when_enemy_block_absorbs_damage"
+    ],
     "cards/BGRed/BGShrugItOff.java": [
       "tests/test_board_game_shrug_it_off.py::test_shrug_it_off_grants_block_and_draws_one",
       "tests/test_board_game_shrug_it_off.py::test_upgraded_shrug_it_off_grants_three_block_and_draws_one",
