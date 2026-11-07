@@ -3,9 +3,9 @@
 from ....definitions import CardDefinition, Effect, EffectType, Target
 
 UPGRADED = CardDefinition(
-    "BGDieDieDie+", 1, (Effect(EffectType.DEAL_DAMAGE, 4, Target.ALL_ENEMIES),), exhaust=True
+    "BGDieDieDie+", 1, (Effect(EffectType.DEAL_DAMAGE, 4, Target.CHOSEN_ENEMY_ROW),), exhaust=True
 )
 CARD = CardDefinition(
-    "BGDieDieDie", 1, (Effect(EffectType.DEAL_DAMAGE, 3, Target.ALL_ENEMIES),),
+    "BGDieDieDie", 1, (Effect(EffectType.DEAL_DAMAGE, 3, Target.CHOSEN_ENEMY_ROW),),
     exhaust=True, upgrade=UPGRADED,
 )

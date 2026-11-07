@@ -512,9 +512,9 @@
       "tests/test_board_game_distraction.py::test_distraction_upgrade_changes_cost_but_keeps_two_block_power"
     ],
     "cards/BGGreen/BGDieDieDie.java": [
-      "tests/test_board_game_die_die_die.py::test_die_die_die_damages_all_enemies_and_exhausts",
+      "tests/test_board_game_die_die_die.py::test_die_die_die_damages_chosen_row_and_exhausts",
       "tests/test_board_game_die_die_die.py::test_upgraded_die_die_die_deals_four",
-      "tests/test_board_game_die_die_die.py::test_die_die_die_hits_each_enemy_once_with_normal_attack_scaling"
+      "tests/test_board_game_die_die_die.py::test_die_die_die_hits_chosen_row_and_boss_with_normal_attack_scaling"
     ],
     "cards/BGGreen/BGDeflect.java": [
       "tests/test_board_game_deflect.py::test_deflect_gains_extra_block_only_while_holding_shiv",
