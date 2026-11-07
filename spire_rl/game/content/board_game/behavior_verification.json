@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGWildStrike.java": [
+      "tests/test_board_game_wild_strike.py::test_wild_strike_and_upgrade_damage_then_dazed_on_draw_top",
+      "tests/test_board_game_wild_strike.py::test_wild_strike_encoding_includes_damage_and_generated_status",
+      "tests/test_board_game_wild_strike.py::test_wild_strike_dazed_on_draw_top_triggers_evolve_when_drawn"
+    ],
     "cards/BGRed/BGAnger.java": [
       "tests/test_board_game_anger.py::test_anger_deals_damage_and_rebounds_to_draw_top",
       "tests/test_board_game_anger.py::test_anger_encoder_has_attack_magnitude_and_rebound",
