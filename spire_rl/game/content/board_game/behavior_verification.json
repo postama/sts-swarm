@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGShrugItOff.java": [
+      "tests/test_board_game_shrug_it_off.py::test_shrug_it_off_grants_block_and_draws_one",
+      "tests/test_board_game_shrug_it_off.py::test_upgraded_shrug_it_off_grants_three_block_and_draws_one",
+      "tests/test_board_game_shrug_it_off.py::test_shrug_it_off_encoder_keeps_block_before_draw_and_upgrade_magnitude"
+    ],
     "cards/BGRed/BGPommelStrike.java": [
       "tests/test_board_game_pommel_strike.py::test_pommel_strike_deals_two_damage_and_draws_one",
       "tests/test_board_game_pommel_strike.py::test_upgraded_pommel_strike_draws_two_cards",
