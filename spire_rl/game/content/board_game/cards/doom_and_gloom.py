@@ -6,8 +6,8 @@ from ..orbs import DARK
 _CHANNEL = Effect(EffectType.CHANNEL_ORB, 1, Target.SELF, orb=DARK)
 
 UPGRADED = CardDefinition("BGDoomAndGloom+", 2, (
-    Effect(EffectType.DEAL_DAMAGE, 3, Target.ALL_ENEMIES), _CHANNEL,
+    Effect(EffectType.DEAL_DAMAGE, 3, Target.CHOSEN_ENEMY_ROW), _CHANNEL,
 ))
 CARD = CardDefinition("BGDoomAndGloom", 2, (
-    Effect(EffectType.DEAL_DAMAGE, 2, Target.ALL_ENEMIES), _CHANNEL,
+    Effect(EffectType.DEAL_DAMAGE, 2, Target.CHOSEN_ENEMY_ROW), _CHANNEL,
 ), upgrade=UPGRADED)

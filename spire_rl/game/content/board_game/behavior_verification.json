@@ -1146,7 +1146,7 @@
     "cards/BGBlue/BGDoomAndGloom.java": [
       "tests/test_board_game_doom_and_gloom.py::test_doom_and_gloom_deals_area_attack_damage_before_dark_channel",
       "tests/test_board_game_doom_and_gloom.py::test_doom_and_gloom_encodes_area_damage_then_dark_channel",
-      "tests/test_board_game_doom_and_gloom.py::test_doom_and_gloom_hits_each_enemy_then_evokes_full_orb_row"
+      "tests/test_board_game_doom_and_gloom.py::test_doom_and_gloom_hits_chosen_row_and_boss_then_evokes_full_orb_row"
     ],
     "cards/BGBlue/BGDarkness.java": [
       "tests/test_board_game_darkness.py::test_darkness_and_upgrade_channel_dark_at_source_cost",
