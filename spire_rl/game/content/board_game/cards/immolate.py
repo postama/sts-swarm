@@ -6,7 +6,7 @@ from .dazed import CARD as DAZED
 
 def _effects(damage: int) -> tuple[Effect, ...]:
     return (
-        Effect(EffectType.DEAL_DAMAGE, damage, Target.ALL_ENEMIES),
+        Effect(EffectType.DEAL_DAMAGE, damage, Target.CHOSEN_ENEMY_ROW),
         Effect(EffectType.ADD_TO_DRAW_TOP, 2, Target.SELF, card=DAZED),
     )
 
