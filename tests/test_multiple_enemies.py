@@ -21,6 +21,9 @@ TWO_TARGETS = CardDefinition("multi_enemy_test_two_targets", 1, (
     Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
     Effect(EffectType.DEAL_DAMAGE, 2, Target.OTHER_ENEMY),
 ))
+AREA = CardDefinition("multi_enemy_test_area", 1, (
+    Effect(EffectType.DEAL_DAMAGE, 2, Target.ALL_ENEMIES),
+))
 ENEMIES = (EnemyDefinition("first", 3, 2), EnemyDefinition("second", 6, 4))
 
 
@@ -121,11 +124,9 @@ def test_poison_trigger_reaches_nonprimary_enemy():
 
 
 def test_area_damage_hits_each_enemy_and_preserves_per_enemy_block():
-    from spire_rl.game.content.board_game.cards.cleave import CARD as CLEAVE
-
-    state = new_game(deck=(), cards={CLEAVE.key: CLEAVE}, enemies=ENEMIES,
+    state = new_game(deck=(), cards={AREA.key: AREA}, enemies=ENEMIES,
                      player_hp=20)
-    state.hand = [CLEAVE.key]
+    state.hand = [AREA.key]
     state.switch_enemy(1)
     state.enemy_block = 1
     state.switch_enemy(0)

@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGCleave.java": [
+      "tests/test_board_game_cleave.py::test_cleave_deals_two_to_chosen_row",
+      "tests/test_board_game_cleave.py::test_upgraded_cleave_deals_three",
+      "tests/test_board_game_cleave.py::test_cleave_damages_only_the_chosen_enemy_row",
+      "tests/test_board_game_cleave.py::test_cleave_encoder_preserves_chosen_row_damage_and_upgrade_magnitude"
+    ],
     "cards/BGRed/BGTwinStrike.java": [
       "tests/test_board_game_twin_strike.py::test_twin_strike_hits_twice_and_strength_applies_per_hit",
       "tests/test_board_game_twin_strike.py::test_upgraded_twin_strike_hits_twice_for_two",
