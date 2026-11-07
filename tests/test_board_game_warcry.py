@@ -4,9 +4,11 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardKind, EffectType, PlayCard,
-                           PutHandCardOnDrawTop, Resource, legal_actions,
+                           PotionDefinition, PutHandCardOnDrawTop, Resource,
+                           Target, UsePotion, legal_actions,
                            new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, WARCRY
+from spire_rl.game.definitions import Effect
 
 
 @pytest.mark.parametrize("card,draw_count", ((WARCRY, 2), (WARCRY.upgrade, 3)))
@@ -31,11 +33,31 @@ def test_warcry_draws_then_moves_selected_card_to_draw_top_and_exhausts(card, dr
 
 def test_warcry_encodes_draw_then_hand_to_draw_transfer():
     for card, draw_count in ((WARCRY, 2), (WARCRY.upgrade, 3)):
+        assert CARDS[card.key] is card
+        assert card.cost == 0
+        assert card.exhaust
         tokens = mechanic_tokens(card)
         effects = [token for token in tokens if token.effect_type]
         assert [effect.effect_type for effect in effects] == [
             EffectType.DRAW_CARDS, EffectType.MOVE_CHOSEN_HAND_TO_DRAW_TOP]
         assert effects[0].amount == math.log1p(draw_count)
+        assert effects[0].resource == Resource.DRAW_PILE_CARDS
         assert effects[1].resource == Resource.HAND_CARDS
+        assert effects[1].amount == math.log1p(1)
         assert any(token.kind == 47 and token.resource == Resource.DRAW_PILE_CARDS
                    for token in tokens)
+
+
+def test_warcry_still_chooses_existing_hand_card_when_draw_pile_is_empty():
+    draw = PotionDefinition("draw-one", (Effect(EffectType.DRAW_CARDS, 1, Target.SELF),))
+    state = new_game(deck=(), cards=CARDS, potions=(draw,), enemy_attack=0)
+    state.hand = [WARCRY.key, "BGStrike_R"]
+    pending = step(state, PlayCard(0))
+    assert pending.hand == ["BGStrike_R"]
+    assert pending.exhaust_pile == [WARCRY.key]
+    assert legal_actions(pending) == (PutHandCardOnDrawTop(0),)
+    chosen = step(pending, PutHandCardOnDrawTop(0))
+    assert chosen.draw_pile == ["BGStrike_R"]
+    assert chosen.hand == []
+    drawn = step(chosen, UsePotion(0))
+    assert drawn.hand == ["BGStrike_R"]
