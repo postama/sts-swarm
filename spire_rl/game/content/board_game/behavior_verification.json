@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGScrawl.java": [
+      "tests/test_board_game_scrawl.py::test_scrawl_draws_five_exhausts_and_upgrade_costs_zero",
+      "tests/test_board_game_scrawl.py::test_scrawl_encoder_preserves_draw_amount_and_exhaust"
+    ],
     "cards/BGPurple/BGCutThroughFate.java": [
       "tests/test_board_game_cut_through_fate.py::test_cut_through_fate_draws_after_scry_decision",
       "tests/test_board_game_cut_through_fate.py::test_cut_through_fate_encoder_preserves_damage_scry_draw_order"
