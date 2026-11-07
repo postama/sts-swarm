@@ -37,9 +37,9 @@ def test_chosen_row_target_has_typed_model_inputs():
     assert SemanticEntityEncoder()(POWER).shape == (64,)
 
 
-def test_chosen_row_requires_a_damage_effect():
+def test_chosen_row_rejects_player_block_effect():
     with pytest.raises(ValueError, match="chosen enemy-row"):
-        Effect(EffectType.APPLY_WEAK, 1, Target.CHOSEN_ENEMY_ROW)
+        Effect(EffectType.GAIN_BLOCK, 1, Target.CHOSEN_ENEMY_ROW)
 
 
 def test_chosen_row_poison_applies_to_every_living_enemy_in_selected_row():
