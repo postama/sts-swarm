@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGCorruption.java": [
+      "tests/test_board_game_corruption.py::test_corruption_cost_and_upgrade_match_source",
+      "tests/test_board_game_corruption.py::test_corruption_card_applies_persistent_skill_rule",
+      "tests/test_board_game_corruption.py::test_corruption_card_encodes_power_rules"
+    ],
     "cards/BGPurple/BGJustLucky.java": [
       "tests/test_board_game_just_lucky.py::test_just_lucky_low_roll_deals_damage_and_scries",
       "tests/test_board_game_just_lucky.py::test_just_lucky_high_roll_deals_damage_and_gains_block",
