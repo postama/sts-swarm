@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGTwinStrike.java": [
+      "tests/test_board_game_twin_strike.py::test_twin_strike_hits_twice_and_strength_applies_per_hit",
+      "tests/test_board_game_twin_strike.py::test_upgraded_twin_strike_hits_twice_for_two",
+      "tests/test_board_game_twin_strike.py::test_twin_strike_resolves_block_against_each_hit",
+      "tests/test_board_game_twin_strike.py::test_twin_strike_encoder_preserves_two_hits_and_upgrade_magnitude"
+    ],
     "cards/BGRed/BGWarcry.java": [
       "tests/test_board_game_warcry.py::test_warcry_draws_then_moves_selected_card_to_draw_top_and_exhausts",
       "tests/test_board_game_warcry.py::test_warcry_encodes_draw_then_hand_to_draw_transfer",
