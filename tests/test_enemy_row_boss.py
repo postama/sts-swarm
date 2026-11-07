@@ -37,6 +37,21 @@ def test_boss_in_chosen_row_is_hit_once():
     assert [member.hp for member in chosen.enemy_members] == [6, 4, 4, 4]
 
 
+def test_chosen_row_damage_is_an_attack_with_strength_and_enemy_block():
+    assert ROW_HIT.is_attack
+    state = new_game(deck=(), cards={ROW_HIT.key: ROW_HIT},
+                     enemies=ENEMIES, enemy_rows=(0, 1, 1, 2),
+                     boss_enemy_index=3)
+    state.hand = [ROW_HIT.key]
+    state.player_strength = 1
+    state.switch_enemy(1)
+    state.enemy_block = 1
+    state.switch_enemy(0)
+    chosen = step(step(state, PlayCard(0)), ChooseEnemyTarget(1))
+    assert [member.hp for member in chosen.enemy_members] == [6, 4, 3, 3]
+    assert chosen.enemy_members[1].block == 0
+
+
 def test_boss_marker_must_name_an_enemy():
     with pytest.raises(ValueError, match="Boss index"):
         new_game(enemies=ENEMIES, boss_enemy_index=4)

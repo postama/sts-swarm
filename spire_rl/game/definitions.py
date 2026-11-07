@@ -1708,7 +1708,12 @@ class CardDefinition:
                                    EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
                                    EffectType.DEAL_DAMAGE_PER_ORB,
                                    EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND)
-                   and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
+                   and effect.target in (Target.ENEMY, Target.ALL_ENEMIES,
+                                         Target.OTHER_ENEMY, Target.CHOSEN_ENEMY,
+                                         Target.ENEMY_ROW, Target.OTHER_ENEMIES,
+                                         Target.SUMMONER,
+                                         Target.OTHER_ATTACKING_ENEMIES,
+                                         Target.CHOSEN_ENEMY_ROW)
                    for effect in self.effects)
 
     @property
