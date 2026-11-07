@@ -1042,7 +1042,9 @@ class Effect:
         if (self.bonus_on_first_turn < 0 or
                 (self.bonus_on_first_turn and
                  (self.type != EffectType.DEAL_DAMAGE or
-                  self.target not in (Target.ENEMY, Target.ALL_ENEMIES)))):
+                  self.target not in (Target.ENEMY, Target.ALL_ENEMIES,
+                                      Target.CHOSEN_ENEMY_ROW,
+                                      Target.ENEMY_ROW)))):
             raise ValueError("first-turn bonus requires damage to enemies")
         if self.bonus_per_orb < 0 or (self.bonus_per_orb and
                                       (self.type != EffectType.GAIN_BLOCK or
