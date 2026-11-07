@@ -447,7 +447,7 @@
     "cards/BGGreen/BGGrandFinale.java": [
       "tests/test_board_game_grand_finale.py::test_grand_finale_requires_empty_draw_pile_and_deals_damage",
       "tests/test_board_game_grand_finale.py::test_grand_finale_is_registered_and_encodes_restriction",
-      "tests/test_board_game_grand_finale.py::test_grand_finale_hits_every_enemy_with_strength_and_individual_block"
+      "tests/test_board_game_grand_finale.py::test_grand_finale_hits_chosen_row_and_boss_with_strength_and_individual_block"
     ],
     "cards/BGGreen/BGFootwork.java": [
       "tests/test_board_game_footwork.py::test_footwork_grants_persistent_dexterity_and_enters_power_zone",
