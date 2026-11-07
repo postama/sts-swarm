@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGImmolate.java": [
+      "tests/test_board_game_immolate.py::test_immolate_and_upgrade_damage_then_generate_two_dazed",
+      "tests/test_board_game_immolate.py::test_immolate_area_damage_and_status_are_encoded",
+      "tests/test_board_game_immolate.py::test_immolate_hits_each_enemy_but_adds_two_dazed_once"
+    ],
     "cards/BGRed/BGFiendFire.java": [
       "tests/test_board_game_fiend_fire.py::test_fiend_fire_exhausts_other_cards_and_hits_once_per_card",
       "tests/test_board_game_fiend_fire.py::test_fiend_fire_without_other_cards_deals_no_damage",
