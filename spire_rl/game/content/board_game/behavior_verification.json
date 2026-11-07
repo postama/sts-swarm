@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGFiendFire.java": [
+      "tests/test_board_game_fiend_fire.py::test_fiend_fire_exhausts_other_cards_and_hits_once_per_card",
+      "tests/test_board_game_fiend_fire.py::test_fiend_fire_without_other_cards_deals_no_damage",
+      "tests/test_board_game_fiend_fire.py::test_fiend_fire_snapshot_excludes_dark_embrace_replacement_draws",
+      "tests/test_board_game_fiend_fire.py::test_fiend_fire_encoder_links_hand_exhaust_to_repeated_damage"
+    ],
     "powers/BGDarkEmbracePower.java": [
       "tests/test_board_game_dark_embrace_power.py::test_dark_embrace_stacks_draw_per_exhausted_card",
       "tests/test_board_game_dark_embrace_power.py::test_dark_embrace_timing_scaling_and_condition_are_encoded",
