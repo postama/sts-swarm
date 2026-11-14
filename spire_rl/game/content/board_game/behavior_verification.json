@@ -366,6 +366,13 @@
       "tests/test_board_game_awakened_one.py::test_awakened_one_model_inputs_include_rebirth_and_power_count",
       "tests/test_board_game_awakened_one_encounter.py::test_awakened_one_encounter_cultists_rebirth_and_reward"
     ],
+    "monsters/bgbeyond/BGDarkling.java": [
+      "tests/test_board_game_darkling.py::test_darkling_patterns_and_prebattle_regrow_match_source",
+      "tests/test_board_game_darkling.py::test_darkling_die_faces_select_each_pattern_move",
+      "tests/test_board_game_darkling.py::test_darkling_moves_have_distinct_hit_order_and_block_without_nip_healing",
+      "tests/test_board_game_darkling.py::test_darkling_group_revival_then_simultaneous_defeat",
+      "tests/test_board_game_darkling.py::test_darkling_model_inputs_include_regrow_hp_and_multihit"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",

@@ -45,6 +45,22 @@ def test_darkling_moves_have_distinct_hit_order_and_block_without_nip_healing():
     assert (nipped.enemy_hp, nipped.player_hp) == (5, 12)
 
 
+@pytest.mark.parametrize("pattern,expected", (
+    ("2S3", ("chomp", "harden", "nip")),
+    ("32S", ("nip", "chomp", "harden")),
+    ("S32", ("harden", "nip", "chomp")),
+))
+def test_darkling_die_faces_select_each_pattern_move(pattern, expected):
+    enemy = make_darkling(pattern)
+    for group, key in enumerate(expected):
+        for roll in (group * 2 + 1, group * 2 + 2):
+            state = new_game(deck=(), enemy=enemy)
+            _set_enemy_move_for_roll(state, roll)
+            assert enemy.moves[state.enemy_move_index].key == key
+            assert state.enemy_attack == {
+                "harden": 0, "chomp": 4, "nip": 3}[key]
+
+
 def test_darkling_group_revival_then_simultaneous_defeat():
     state = new_game(deck=(), cards={STRIKE.key: STRIKE},
                      enemies=DARKLING_VARIANTS[:2], player_hp=30)
