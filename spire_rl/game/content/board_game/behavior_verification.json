@@ -302,6 +302,10 @@
       "tests/test_board_game_discarded_hallway_event.py::test_discarded_hallway_event_marker_cannot_spawn_or_pay",
       "tests/test_event_hallway_encounter.py::test_first_exordium_hallway_is_skipped_and_marked"
     ],
+    "relics/BGDiscardedMerchantEvent.java": [
+      "tests/test_board_game_discarded_merchant_event.py::test_discarded_merchant_event_marker_cannot_spawn_or_pay",
+      "tests/test_event_merchant_encounter.py::test_first_exordium_merchant_skips_shop_and_refunds_head_gold"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
