@@ -306,6 +306,12 @@
       "tests/test_board_game_discarded_merchant_event.py::test_discarded_merchant_event_marker_cannot_spawn_or_pay",
       "tests/test_event_merchant_encounter.py::test_first_exordium_merchant_skips_shop_and_refunds_head_gold"
     ],
+    "relics/BGTheDieRelic.java": [
+      "tests/test_board_game_loaded_die.py::test_loaded_die_blocks_on_four_and_five_and_grants_wildcard_on_six",
+      "tests/test_board_game_loaded_die.py::test_loaded_die_encoder_preserves_rolls_and_copyable_ability",
+      "tests/test_board_game_loaded_die.py::test_loaded_die_copy_does_not_stack_incense_burner_on_six",
+      "tests/test_board_game_horn_cleat.py::test_horn_cleat_ability_can_be_copied_on_die_six"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
