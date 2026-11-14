@@ -260,6 +260,10 @@
       "tests/test_board_game_storm.py::test_storm_draws_before_full_row_evoke_target_choice",
       "tests/test_board_game_storm.py::test_storm_power_channels_on_each_later_turn"
     ],
+    "powers/BGStudyPower.java": [
+      "tests/test_board_game_study.py::test_study_card_applies_calm_draw_power",
+      "tests/test_board_game_study.py::test_study_power_draws_fixed_two_only_at_calm_turn_start"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
