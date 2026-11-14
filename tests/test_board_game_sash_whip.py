@@ -1,7 +1,8 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, Stance, new_game, step
+from spire_rl.game import (EffectType, EnemyDefinition, PlayCard, Resource,
+                           Stance, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, SASH_WHIP
 
 
@@ -28,3 +29,15 @@ def test_sash_whip_variants_encode_damage_and_calm_condition():
             EffectType.DEAL_DAMAGE, EffectType.APPLY_WEAK]
         assert any(token.kind == 72 and token.resource == Resource.PLAYER_STANCE
                    and token.stance == Stance.CALM for token in tokens)
+
+
+def test_sash_whip_weakens_only_the_enemy_it_damages():
+    state = new_game(deck=(), cards=CARDS, enemies=(
+        EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0)))
+    state.stance = Stance.CALM
+    state.hand = [SASH_WHIP.upgraded().key]
+
+    played = step(state, PlayCard(0, enemy_index=1))
+
+    assert [(enemy.hp, enemy.weak) for enemy in played.enemy_members] == [
+        (10, 0), (8, 2)]

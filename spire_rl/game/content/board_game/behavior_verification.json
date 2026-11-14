@@ -243,6 +243,11 @@
       "tests/test_board_game_crush_joints.py::test_crush_joints_variants_encode_wrath_condition",
       "tests/test_board_game_crush_joints.py::test_crush_joints_applies_vulnerable_to_its_damaged_enemy_only"
     ],
+    "cards/BGPurple/BGSashWhip.java": [
+      "tests/test_board_game_sash_whip.py::test_sash_whip_applies_weak_only_in_calm",
+      "tests/test_board_game_sash_whip.py::test_sash_whip_variants_encode_damage_and_calm_condition",
+      "tests/test_board_game_sash_whip.py::test_sash_whip_weakens_only_the_enemy_it_damages"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
