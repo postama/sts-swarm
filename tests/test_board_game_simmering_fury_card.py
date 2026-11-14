@@ -3,6 +3,7 @@ import pytest
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EffectType, PlayCard, Stance, new_game, step
 from spire_rl.game.content.board_game.cards import (CARDS, CRESCENDO,
+                                                     FLURRY_OF_BLOWS,
                                                      SIMMERING_FURY,
                                                      STRIKE_WATCHER)
 from spire_rl.game.content.board_game.powers import SIMMERING_FURY as POWER
@@ -37,3 +38,17 @@ def test_simmering_fury_variants_encode_wrath_damage_power():
                    for token in tokens)
         assert any(token.kind == 81 and token.effect_type == EffectType.DEAL_DAMAGE
                    and token.stance == Stance.WRATH for token in tokens)
+
+
+@pytest.mark.parametrize(("card", "damage"), (
+    (SIMMERING_FURY, 6), (SIMMERING_FURY.upgraded(), 8),
+))
+def test_simmering_fury_boosts_each_separate_wrath_hit(card, damage):
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
+    state.hand = [card.key, CRESCENDO.key, FLURRY_OF_BLOWS.key]
+
+    powered = step(state, PlayCard(0))
+    entered = step(powered, PlayCard(0))
+    played = step(entered, PlayCard(0))
+
+    assert played.enemy_hp == 20 - damage

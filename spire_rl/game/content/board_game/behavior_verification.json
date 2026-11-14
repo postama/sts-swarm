@@ -284,6 +284,12 @@
       "tests/test_board_game_simmering_fury_power.py::test_simmering_fury_power_encodes_wrath_damage_scaling",
       "tests/test_board_game_simmering_fury_power.py::test_simmering_fury_does_not_boost_thorns_damage_in_wrath"
     ],
+    "cards/BGPurple/BGSimmeringFury.java": [
+      "tests/test_board_game_simmering_fury_card.py::test_simmering_fury_card_increases_attack_damage_in_wrath",
+      "tests/test_board_game_simmering_fury_card.py::test_simmering_fury_has_no_damage_bonus_outside_wrath",
+      "tests/test_board_game_simmering_fury_card.py::test_simmering_fury_variants_encode_wrath_damage_power",
+      "tests/test_board_game_simmering_fury_card.py::test_simmering_fury_boosts_each_separate_wrath_hit"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
