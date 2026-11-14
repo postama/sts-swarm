@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "cards/BGRed/BGShockwave.java": "The printed Shockwave uses one area symbol for Vulnerable followed by Weak, so both tokens affect one chosen row and always include the Boss. The playable definition reuses that row for both effects. Pinned BGShockwave.java applies both tokens to every enemy across all rows.",
     "cards/BGGreen/BGCripplingCloud.java": "The printed Crippling Cloud uses one area symbol for Poison followed by Weak, so both tokens affect one chosen row and always include the Boss. The playable definition reuses that row for both effects. Pinned BGCripplingCloud.java applies both tokens to every living enemy across all rows.",
     "cards/BGRed/BGWhirlwind.java": "The printed Whirlwind uses the area symbol, so its X or X+1 separate hits use one chosen row and always include the Boss. The playable definition follows that rule. Pinned BGWhirlwindAction.java uses DamageAllEnemiesAction for each hit, which instead reaches every row.",
     "cards/BGBlue/BGThunderStrike.java": "The printed Thunder Strike uses the area symbol, so each Lightning Orb causes a separate hit against one chosen row and always includes the Boss. The playable definition follows that rule. Pinned BGThunderStrikeAction.java uses DamageAllEnemiesAction for each hit, which instead reaches every row.",

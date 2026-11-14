@@ -24,6 +24,11 @@
       "tests/test_board_game_warcry.py::test_warcry_encodes_draw_then_hand_to_draw_transfer",
       "tests/test_board_game_warcry.py::test_warcry_still_chooses_existing_hand_card_when_draw_pile_is_empty"
     ],
+    "cards/BGRed/BGShockwave.java": [
+      "tests/test_board_game_shockwave.py::test_shockwave_applies_weak_and_vulnerable_then_exhausts",
+      "tests/test_board_game_shockwave.py::test_upgraded_shockwave_applies_two_weak",
+      "tests/test_board_game_shockwave.py::test_shockwave_applies_vulnerable_then_weak_to_one_row_and_boss"
+    ],
     "cards/BGRed/BGWhirlwind.java": [
       "tests/test_board_game_whirlwind.py::test_whirlwind_x_and_upgrade_add_one_separate_area_hit",
       "tests/test_board_game_whirlwind.py::test_whirlwind_zero_hit_consumes_attack_statuses",
