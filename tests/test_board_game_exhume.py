@@ -34,6 +34,18 @@ def test_exhume_with_no_other_eligible_exhaust_card_has_no_choice():
     assert not after.pending_exhaust_choice
 
 
+def test_exhume_returns_sentinel_without_retriggering_its_exhaust_energy():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [EXHUME.key]
+    state.exhaust_pile = ["BGSentinel"]
+
+    recovered = step(state, PlayCard(0))
+    assert recovered.hand == ["BGSentinel"]
+    assert recovered.energy == state.energy - 1
+    assert recovered.exhaust_pile == [EXHUME.key]
+    assert not recovered.pending_exhaust_choice
+
+
 def test_exhume_encoder_shares_exhaust_to_hand_transfer_and_exclusion():
     for card in (EXHUME, EXHUME.upgrade):
         tokens = mechanic_tokens(card)

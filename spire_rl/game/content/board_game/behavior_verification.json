@@ -415,6 +415,12 @@
       "tests/test_board_game_burning_pact.py::test_burning_pact_triggers_exhausted_sentinel_before_draw",
       "tests/test_board_game_burning_pact.py::test_burning_pact_encoder_preserves_order_and_minimum_choice"
     ],
+    "cards/BGRed/BGExhume.java": [
+      "tests/test_board_game_exhume.py::test_exhume_recovers_one_exhausted_card_and_exhausts_itself",
+      "tests/test_board_game_exhume.py::test_exhume_with_no_other_eligible_exhaust_card_has_no_choice",
+      "tests/test_board_game_exhume.py::test_exhume_returns_sentinel_without_retriggering_its_exhaust_energy",
+      "tests/test_board_game_exhume.py::test_exhume_encoder_shares_exhaust_to_hand_transfer_and_exclusion"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
