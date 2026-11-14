@@ -39,3 +39,18 @@ def test_spire_growth_encoder_preserves_opening_die_faces_and_hit_order():
             ]
     assert sum(token.effect_type == EffectType.DEAL_DAMAGE
                and token.target == Target.ALL_PLAYERS for token in tokens) == 2
+
+
+def test_spire_growth_die_roll_selects_both_hits_with_vulnerable_and_block():
+    for seed, roll, move_index, expected_hp in ((0, 3, 0, 25),
+                                                (1, 5, 1, 22)):
+        state = new_game(seed=seed, deck=(), enemy=SPIRE_GROWTH)
+        after_opening = step(state, EndTurn())
+        assert (after_opening.enemy_roll, after_opening.enemy_move_index) == (
+            roll, move_index)
+        after_opening.player_vulnerable = 1
+        after_opening.block = 2
+
+        after_attack = step(after_opening, EndTurn())
+        assert (after_attack.player_hp, after_attack.block) == (expected_hp, 0)
+        assert after_attack.player_vulnerable == 0

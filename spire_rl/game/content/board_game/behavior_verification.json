@@ -351,6 +351,12 @@
       "tests/test_board_game_time_eater.py::test_time_eater_variants_encode_moves_phase_and_power",
       "tests/test_board_game_time_eater_encounter.py::test_time_eater_encounter_rebirth_then_boss_reward"
     ],
+    "monsters/bgbeyond/BGSpireGrowth.java": [
+      "tests/test_board_game_spire_growth.py::test_spire_growth_opens_idle_then_uses_die_controlled_multihit_moves",
+      "tests/test_board_game_spire_growth.py::test_spire_growth_die_roll_selects_both_hits_with_vulnerable_and_block",
+      "tests/test_board_game_spire_growth.py::test_spire_growth_encoder_preserves_opening_die_faces_and_hit_order",
+      "tests/test_board_game_spire_growth_encounter.py::test_spire_growth_encounter_opening_and_reward"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
