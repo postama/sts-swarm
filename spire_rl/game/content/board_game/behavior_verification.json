@@ -312,6 +312,14 @@
       "tests/test_board_game_loaded_die.py::test_loaded_die_copy_does_not_stack_incense_burner_on_six",
       "tests/test_board_game_horn_cleat.py::test_horn_cleat_ability_can_be_copied_on_die_six"
     ],
+    "monsters/bgcity/BGTaskmaster.java": [
+      "tests/test_board_game_taskmaster.py::test_base_taskmaster_attacks_and_gains_strength_every_turn",
+      "tests/test_board_game_taskmaster.py::test_ascended_taskmaster_adds_dazed_after_opening_turn",
+      "tests/test_board_game_taskmaster.py::test_ascension_twelve_starts_with_dazed_and_strength",
+      "tests/test_board_game_taskmaster.py::test_taskmaster_variants_are_semantically_encoded",
+      "tests/test_board_game_taskmaster.py::test_ascension_one_taskmaster_uses_printed_non_damage_later_move",
+      "tests/test_board_game_taskmaster_encounter.py::test_taskmaster_encounter_members_and_elite_reward"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",

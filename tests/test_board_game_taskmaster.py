@@ -27,6 +27,19 @@ def test_ascended_taskmaster_adds_dazed_after_opening_turn():
             state.hand.count("BGDazed")) == (29, 0, 2, 2)
 
 
+def test_ascension_one_taskmaster_uses_printed_non_damage_later_move():
+    state = new_game(deck=(), cards=CARDS, enemy=make_taskmaster(1))
+    opened = step(state, EndTurn())
+    later = step(opened, EndTurn())
+
+    assert (opened.player_hp, opened.enemy_attack) == (29, 0)
+    assert (later.player_hp, later.enemy_strength,
+            later.hand.count("BGDazed")) == (29, 1, 2)
+    later_effects = make_taskmaster(1).scripted_moves[1].effects
+    assert [effect.type for effect in later_effects] == [
+        EffectType.ADD_TO_DRAW_TOP, EffectType.GAIN_STRENGTH]
+
+
 def test_ascension_twelve_starts_with_dazed_and_strength():
     state = new_game(deck=(), cards=CARDS, enemy=make_taskmaster(12))
     assert (state.enemy_hp, state.enemy_attack) == (16, 0)
