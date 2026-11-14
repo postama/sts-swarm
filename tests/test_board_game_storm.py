@@ -49,3 +49,16 @@ def test_storm_draws_before_full_row_evoke_target_choice():
     resolved = step(pending, ChooseEnemyTarget(1))
     assert [enemy.hp for enemy in resolved.enemy_members] == [4, 3]
     assert resolved.orbs == [LIGHTNING]
+
+
+def test_storm_power_channels_on_each_later_turn():
+    state = new_game(deck=(), cards=CARDS, orb_slots=3, enemy_attack=0)
+    state.hand = [STORM.key]
+    powered = step(state, PlayCard(0))
+
+    second_turn = step(powered, EndTurn())
+    third_turn = step(second_turn, EndTurn())
+
+    assert second_turn.orbs == [LIGHTNING]
+    assert third_turn.orbs == [LIGHTNING, LIGHTNING]
+    assert third_turn.power_stacks[STORM_POWER.key] == 1
