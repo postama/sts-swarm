@@ -373,6 +373,14 @@
       "tests/test_board_game_darkling.py::test_darkling_group_revival_then_simultaneous_defeat",
       "tests/test_board_game_darkling.py::test_darkling_model_inputs_include_regrow_hp_and_multihit"
     ],
+    "monsters/bgbeyond/BGDeca.java": [
+      "tests/test_board_game_deca.py::test_deca_source_hp_status_counts_and_move_order",
+      "tests/test_board_game_deca.py::test_deca_attacks_twice_then_adds_status_cards",
+      "tests/test_board_game_deca.py::test_ascended_deca_beam_consumes_vulnerable_then_adds_two_slimed",
+      "tests/test_board_game_deca.py::test_deca_and_donu_act_in_source_encounter_order",
+      "tests/test_board_game_deca.py::test_deca_model_input_has_distinct_hit_and_status_quantities",
+      "tests/test_board_game_donu_and_deca_encounter.py::test_donu_and_deca_ascension_variant_and_group_encoding"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",

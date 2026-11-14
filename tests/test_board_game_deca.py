@@ -37,6 +37,19 @@ def test_deca_attacks_twice_then_adds_status_cards():
     assert zones.count("BGDazed") == 1
 
 
+def test_ascended_deca_beam_consumes_vulnerable_then_adds_two_slimed():
+    state = new_game(deck=(), enemy=DECA_VARIANTS[1], player_hp=30)
+    state.player_vulnerable = 1
+    state.block = 4
+    beamed = step(state, EndTurn())
+    assert (beamed.player_hp, beamed.player_vulnerable, beamed.block) == (
+        25, 0, 0)
+
+    disrupted = step(beamed, EndTurn())
+    zones = disrupted.draw_pile + disrupted.hand + disrupted.discard_pile
+    assert (zones.count("BGDazed"), zones.count("BGSlimed")) == (1, 2)
+
+
 def test_deca_and_donu_act_in_source_encounter_order():
     state = new_game(deck=(), enemies=(DECA_VARIANTS[0], DONU), player_hp=30)
     first = step(state, EndTurn())
