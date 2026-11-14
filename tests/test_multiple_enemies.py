@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn,
+from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect, EffectType, EndTurn,
                            EnemyDefinition, PlayCard, Target, legal_actions,
                            new_game, step)
 from spire_rl.game.definitions import EnemyMove
@@ -136,17 +136,20 @@ def test_area_damage_hits_each_enemy_and_preserves_per_enemy_block():
     assert (result.enemy_hp, result.enemy_block) == (5, 0)
 
 
-def test_area_debuff_applies_to_each_enemy():
+def test_area_debuff_applies_to_chosen_row():
     from spire_rl.game.content.board_game.cards.crippling_cloud import CARD as CLOUD
 
     state = new_game(deck=(), cards={CLOUD.key: CLOUD}, enemies=ENEMIES,
+                     enemy_rows=(0, 1),
                      player_hp=20)
     state.hand = [CLOUD.key]
-    result = step(state, PlayCard(0))
+    pending = step(state, PlayCard(0))
+    assert legal_actions(pending) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    result = step(pending, ChooseEnemyTarget(1))
     first = (result.enemy_poison, result.enemy_weak)
     result.switch_enemy(1)
-    assert (result.enemy_poison, result.enemy_weak) == first
-    assert first[0] > 0 and first[1] > 0
+    assert first == (0, 0)
+    assert (result.enemy_poison, result.enemy_weak) == (1, 1)
 
 
 def test_optional_other_enemy_uses_same_damage_and_has_distinct_model_target():
