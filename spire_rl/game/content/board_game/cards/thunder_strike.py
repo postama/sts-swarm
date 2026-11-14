@@ -6,7 +6,7 @@ from ..orbs import LIGHTNING
 
 def _effects(damage: int) -> tuple[Effect, ...]:
     return (
-        Effect(EffectType.DEAL_DAMAGE_PER_ORB, damage, Target.ALL_ENEMIES,
+        Effect(EffectType.DEAL_DAMAGE_PER_ORB, damage, Target.CHOSEN_ENEMY_ROW,
                orb=LIGHTNING, snapshot_before_effects=True,
                zero_hit_attack_status=True),
     )

@@ -1024,7 +1024,7 @@
       "tests/test_board_game_thunder_strike.py::test_thunder_strike_hits_per_lightning_orb",
       "tests/test_board_game_thunder_strike.py::test_thunder_strike_without_lightning_has_no_hits",
       "tests/test_board_game_thunder_strike.py::test_thunder_strike_zero_lightning_still_triggers_attack_status_and_spiker",
-      "tests/test_board_game_thunder_strike.py::test_thunder_strike_repeats_area_attack_for_each_lightning",
+      "tests/test_board_game_thunder_strike.py::test_thunder_strike_repeats_chosen_row_attack_and_boss_for_each_lightning",
       "tests/test_board_game_thunder_strike.py::test_thunder_strike_encodes_area_lightning_hits_and_strike_tag"
     ],
     "cards/BGBlue/BGStorm.java": [
