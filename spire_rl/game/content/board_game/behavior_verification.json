@@ -325,6 +325,12 @@
       "tests/test_board_game_transient.py::test_transient_shift_block_absorbs_part_of_next_attack",
       "tests/test_board_game_transient.py::test_transient_encodes_script_duration_shift_and_fading"
     ],
+    "monsters/bgbeyond/BGGiantHead.java": [
+      "tests/test_board_game_giant_head.py::test_giant_head_countdown_and_repeated_strength_attacks",
+      "tests/test_board_game_giant_head.py::test_giant_head_slow_adds_one_damage_before_enemy_block",
+      "tests/test_board_game_giant_head.py::test_giant_head_variants_encode_countdown_slow_and_strength",
+      "tests/test_board_game_giant_head_encounter.py::test_giant_head_encounter_ascension_elite_reward_and_model_inputs"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
