@@ -388,6 +388,13 @@
       "tests/test_board_game_donu.py::test_donu_model_input_preserves_strength_target_and_two_hits",
       "tests/test_board_game_donu_and_deca_encounter.py::test_donu_and_deca_group_attacks_and_uses_source_reward_alias"
     ],
+    "monsters/bgbeyond/BGOrbWalker.java": [
+      "tests/test_board_game_orb_walker.py::test_orb_walker_claw_and_laser_moves_with_end_round_strength",
+      "tests/test_board_game_orb_walker.py::test_orb_walker_die_faces_select_encounter_pattern",
+      "tests/test_board_game_orb_walker.py::test_orb_walker_variants_encode_die_moves_and_power_trigger",
+      "tests/test_board_game_orb_walker_v23_encounter.py::test_orb_walker_v23_fixed_pattern_and_gold_reward",
+      "tests/test_board_game_orb_walker_v32_encounter.py::test_orb_walker_v32_fixed_pattern_and_gold_reward"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
