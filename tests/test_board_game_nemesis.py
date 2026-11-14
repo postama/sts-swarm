@@ -66,6 +66,29 @@ def test_nemesis_turns_apply_alternating_intangible_and_burns():
     assert state.enemy_move_index == 2
 
 
+def test_nemesis_ascension_twelve_fire_hits_three_times_and_adds_two_burns():
+    state = new_game(deck=(), enemy=make_nemesis(12), player_hp=100)
+    state = step(state, EndTurn())
+    assert sum(pile.count("BGBurn") for pile in
+               (state.hand, state.draw_pile, state.discard_pile)) == 5
+    state.hand.clear()
+    state.draw_pile.clear()
+    state.discard_pile.clear()
+    state = step(state, EndTurn())
+    assert state.player_hp == 94
+    state.hand.clear()
+    state.draw_pile.clear()
+    state.discard_pile.clear()
+
+    after_fire = step(state, EndTurn())
+    assert after_fire.player_hp == 88
+    assert sum(pile.count("BGBurn") for pile in
+               (after_fire.hand, after_fire.draw_pile,
+                after_fire.discard_pile)) == 2
+    assert after_fire.enemy_power_turn_ends_remaining == {
+        INTANGIBLE_ENEMY.key: 1}
+
+
 def test_nemesis_registry_and_encoder_include_timed_power():
     assert all(ENEMIES[enemy.key] is enemy for enemy in NEMESIS_VARIANTS)
     tokens = mechanic_tokens(NEMESIS_VARIANTS[0])

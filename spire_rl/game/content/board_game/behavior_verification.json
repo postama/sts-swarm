@@ -338,6 +338,13 @@
       "tests/test_board_game_maw.py::test_maw_roar_acts_after_ally_attack",
       "tests/test_board_game_maw_encounter.py::test_maw_encounter_ascension_and_gold"
     ],
+    "monsters/bgbeyond/BGNemesis.java": [
+      "tests/test_board_game_nemesis.py::test_nemesis_source_values_and_move_cycle",
+      "tests/test_board_game_nemesis.py::test_nemesis_turns_apply_alternating_intangible_and_burns",
+      "tests/test_board_game_nemesis.py::test_nemesis_ascension_twelve_fire_hits_three_times_and_adds_two_burns",
+      "tests/test_board_game_nemesis.py::test_nemesis_registry_and_encoder_include_timed_power",
+      "tests/test_board_game_nemesis_encounter.py::test_nemesis_encounter_ascension_burns_and_elite_reward"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
