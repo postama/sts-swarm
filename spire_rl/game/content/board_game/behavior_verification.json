@@ -211,7 +211,8 @@
     ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
-      "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction"
+      "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
+      "tests/test_board_game_conclude.py::test_conclude_reuses_one_row_for_hits_then_prevents_more_cards"
     ],
     "cards/BGPurple/BGWallop.java": [
       "tests/test_board_game_wallop.py::test_wallop_damage_converts_unblocked_hp_loss_to_block",
