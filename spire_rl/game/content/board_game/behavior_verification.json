@@ -221,6 +221,11 @@
       "tests/test_board_game_flurry_of_blows.py::test_flurry_bonus_requires_a_real_stance_change",
       "tests/test_board_game_flurry_of_blows.py::test_flurry_bonus_expires_at_turn_end"
     ],
+    "cards/BGPurple/BGHalt.java": [
+      "tests/test_board_game_halt.py::test_halt_block_depends_on_wrath",
+      "tests/test_board_game_halt.py::test_halt_dexterity_modifies_both_block_grants",
+      "tests/test_board_game_halt.py::test_halt_variants_encode_wrath_conditional_block"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
