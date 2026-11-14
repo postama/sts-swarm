@@ -190,5 +190,6 @@ def test_wrath_power_bonus_applies_to_normal_damage_before_block_and_weak():
     tokens = mechanic_tokens(power)
     assert any(token.kind == 81 and token.resource == Resource.PLAYER_STANCE
                and token.stance == Stance.WRATH and
+               token.damage_kind == DamageKind.NORMAL and
                token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
     assert SemanticEntityEncoder()(power).shape == (64,)

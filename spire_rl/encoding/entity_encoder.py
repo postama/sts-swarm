@@ -539,6 +539,7 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
     if power.wrath_normal_damage_bonus_per_stack:
         tokens.append(MechanicToken(81, effect_type=int(EffectType.DEAL_DAMAGE),
                                     target=int(Target.ENEMY),
+                                    damage_kind=int(DamageKind.NORMAL),
                                     resource=int(Resource.PLAYER_STANCE),
                                     stance=int(Stance.WRATH),
                                     amount=math.log1p(
