@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "cards/BGPurple/BGForeignInfluence.java": "Printed Foreign Influence offers a choice between its damage and playing a copy of the last Attack played by another player this turn. The playable definition only implements the damage branch because GameState has one player and no other-player card history. Pinned BGForeignInfluence.java also implements only its damage branch, despite the printed alternate text.",
     "cards/BGPurple/BGConclude.java": "The printed Conclude uses one area symbol followed by two or three separate hits, so all hits affect one chosen row and always include the Boss before its card-play lock applies. The playable definition reuses that row. Pinned BGConclude.java uses DamageAllEnemiesAction for every hit and reaches all rows.",
     "cards/BGGreen/BGDaggerSpray.java": "The printed Dagger Spray uses one area symbol followed by two or three separate hits, so all hits affect one chosen row and always include the Boss. The playable definition reuses that row for each hit. Pinned BGDaggerSpray.java uses DamageAllEnemiesAction for every hit and reaches all rows.",
     "cards/BGRed/BGShockwave.java": "The printed Shockwave uses one area symbol for Vulnerable followed by Weak, so both tokens affect one chosen row and always include the Boss. The playable definition reuses that row for both effects. Pinned BGShockwave.java applies both tokens to every enemy across all rows.",
