@@ -273,6 +273,12 @@
       "tests/test_board_game_vault.py::test_vault_encoder_preserves_discard_draw_energy_order_and_upgrade_cost",
       "tests/test_board_game_vault.py::test_vault_discards_non_retained_cards_in_descending_cost_order"
     ],
+    "cards/BGPurple/BGTantrum.java": [
+      "tests/test_board_game_tantrum.py::test_tantrum_hits_before_entering_wrath_then_rebounds",
+      "tests/test_board_game_tantrum.py::test_tantrum_damages_with_existing_wrath_before_reentering_it",
+      "tests/test_board_game_tantrum.py::test_tantrum_variants_encode_separate_hits_before_stance_and_rebound",
+      "tests/test_board_game_tantrum.py::test_upgraded_tantrum_hits_one_chosen_enemy_twice_before_wrath"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",

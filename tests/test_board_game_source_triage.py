@@ -187,6 +187,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGStudyPower.java",
         "cards/BGPurple/BGStudy.java",
         "cards/BGPurple/BGVault.java",
+        "cards/BGPurple/BGTantrum.java",
         "cards/BGRed/BGShockwave.java",
         "cards/BGRed/BGWhirlwind.java",
         "cards/BGPurple/BGIndignation.java",

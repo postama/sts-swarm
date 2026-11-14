@@ -1,7 +1,7 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Stance, new_game, step
+from spire_rl.game import EffectType, EnemyDefinition, PlayCard, Stance, new_game, step
 from spire_rl.game.content.board_game.cards import CARDS, TANTRUM
 
 
@@ -37,3 +37,17 @@ def test_tantrum_variants_encode_separate_hits_before_stance_and_rebound():
         assert any(token.kind == 5 and token.effect_type == EffectType.CHANGE_STANCE
                    and token.stance == Stance.WRATH for token in tokens)
         assert any(token.kind == 26 for token in tokens)
+
+
+def test_upgraded_tantrum_hits_one_chosen_enemy_twice_before_wrath():
+    state = new_game(deck=(), cards=CARDS, enemies=(
+        EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0)))
+    state.hand = [TANTRUM.upgraded().key]
+    state.enemy_members[1].block = 1
+
+    played = step(state, PlayCard(0, enemy_index=1))
+
+    assert [(enemy.hp, enemy.block) for enemy in played.enemy_members] == [
+        (10, 0), (9, 0)]
+    assert played.stance == Stance.WRATH
+    assert played.draw_pile == [TANTRUM.upgraded().key]
