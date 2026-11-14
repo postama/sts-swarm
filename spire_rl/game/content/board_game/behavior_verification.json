@@ -395,6 +395,14 @@
       "tests/test_board_game_orb_walker_v23_encounter.py::test_orb_walker_v23_fixed_pattern_and_gold_reward",
       "tests/test_board_game_orb_walker_v32_encounter.py::test_orb_walker_v32_fixed_pattern_and_gold_reward"
     ],
+    "monsters/bgbeyond/BGReptomancer.java": [
+      "tests/test_board_game_reptomancer.py::test_reptomancer_source_variants",
+      "tests/test_board_game_reptomancer.py::test_reptomancer_summons_two_fixed_dagger_slots_and_cycles",
+      "tests/test_board_game_reptomancer.py::test_reptomancer_skips_second_attack_if_daggers_dead_before_first",
+      "tests/test_board_game_reptomancer.py::test_ascended_reptomancer_bite_adds_dazed_even_without_daggers",
+      "tests/test_board_game_reptomancer.py::test_high_ascension_bite_adds_dazed_and_buff_strike_gains_strength",
+      "tests/test_board_game_reptomancer.py::test_reptomancer_branch_and_damage_are_model_inputs"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",

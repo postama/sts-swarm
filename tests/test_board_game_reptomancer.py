@@ -70,6 +70,24 @@ def test_reptomancer_skips_second_attack_if_daggers_dead_before_first():
     assert len(state.living_enemy_indices()) == 3
 
 
+def test_ascended_reptomancer_bite_adds_dazed_even_without_daggers():
+    state = new_game(deck=(), enemy=REPTOMANCER_VARIANTS[2], player_hp=100)
+    state = step(state, EndTurn())
+    for index in (1, 2):
+        state.switch_enemy(index)
+        _resolve(state, Effect(EffectType.DEAL_DAMAGE, 5, Target.ENEMY))
+    state.switch_enemy(0)
+
+    after_bite = step(state, EndTurn())
+    assert (after_bite.player_hp, after_bite.enemy_move_index,
+            after_bite.enemy_attack) == (93, 0, 0)
+    assert sum(pile.count("BGDazed") for pile in
+               (after_bite.hand, after_bite.draw_pile,
+                after_bite.discard_pile)) == 2
+    after_summon = step(after_bite, EndTurn())
+    assert len(after_summon.living_enemy_indices()) == 3
+
+
 def test_high_ascension_bite_adds_dazed_and_buff_strike_gains_strength():
     state = new_game(deck=(), enemy=REPTOMANCER_VARIANTS[2], player_hp=100)
     state = step(step(state, EndTurn()), EndTurn())
