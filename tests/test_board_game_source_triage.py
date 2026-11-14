@@ -199,6 +199,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgcity/BGTaskmaster.java",
         "monsters/bgbeyond/BGTransient.java",
         "monsters/bgbeyond/BGGiantHead.java",
+        "monsters/bgbeyond/BGMaw.java",
         "cards/BGRed/BGShockwave.java",
         "cards/BGRed/BGWhirlwind.java",
         "cards/BGPurple/BGIndignation.java",

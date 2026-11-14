@@ -331,6 +331,13 @@
       "tests/test_board_game_giant_head.py::test_giant_head_variants_encode_countdown_slow_and_strength",
       "tests/test_board_game_giant_head_encounter.py::test_giant_head_encounter_ascension_elite_reward_and_model_inputs"
     ],
+    "monsters/bgbeyond/BGMaw.java": [
+      "tests/test_board_game_maw.py::test_maw_roar_bite_strengthen_slam_and_bite_loop",
+      "tests/test_board_game_maw.py::test_maw_bites_are_separate_hits_against_vulnerable_and_block",
+      "tests/test_board_game_maw.py::test_maw_variants_encode_vulnerable_multihit_strength_and_loop",
+      "tests/test_board_game_maw.py::test_maw_roar_acts_after_ally_attack",
+      "tests/test_board_game_maw_encounter.py::test_maw_encounter_ascension_and_gold"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",

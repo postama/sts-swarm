@@ -43,6 +43,17 @@ def test_maw_variants_encode_vulnerable_multihit_strength_and_loop():
     assert MAW_VARIANTS[1].scripted_moves[0].effects[0].target == Target.ALL_PLAYERS
 
 
+def test_maw_bites_are_separate_hits_against_vulnerable_and_block():
+    state = new_game(deck=(), enemy=make_maw(), player_hp=30)
+    after_roar = step(state, EndTurn())
+    assert after_roar.player_vulnerable == 1
+    after_roar.block = 3
+
+    after_bites = step(after_roar, EndTurn())
+    assert after_bites.player_hp == 27
+    assert after_bites.block == 0
+
+
 @pytest.mark.parametrize("ascension,expected_hp", ((0, 28), (7, 26)))
 def test_maw_roar_acts_after_ally_attack(ascension, expected_hp):
     state = new_game(deck=(), enemies=(make_maw(ascension),
