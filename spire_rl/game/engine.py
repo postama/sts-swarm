@@ -3084,7 +3084,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             break
     deferred_attack_target = any(
         pending.attack and pending.card is card
-        and pending.effect.type == EffectType.DEAL_DAMAGE
+        and pending.effect.type in (EffectType.DEAL_DAMAGE,
+                                    EffectType.DEAL_DAMAGE_PER_ORB)
         for pending in state.pending_enemy_target_effects)
     if vulnerable_used:
         if deferred_attack_target:
@@ -3549,9 +3550,19 @@ def step(state: GameState, action: Action) -> GameState:
                     _use_shiv(result, pending.effect.card,
                               bonus_damage=pending.effect.amount)
             else:
-                if (pending.attack and pending.effect.type == EffectType.DEAL_DAMAGE
-                        and result.enemy_vulnerable > 0):
-                    result.pending_attack_vulnerable_targets.add(action.enemy_index)
+                if (pending.attack and pending.effect.type in
+                        (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_PER_ORB)):
+                    target_indices = (
+                        tuple(index for index in result.living_enemy_indices()
+                              if index == result.boss_enemy_index
+                              or (result.enemy_row if index == result.active_enemy_index
+                                  else result.enemy_members[index].row) == result.enemy_row)
+                        if pending.effect.target == Target.CHOSEN_ENEMY_ROW
+                        else (action.enemy_index,))
+                    for index in target_indices:
+                        with _target_enemy(result, index):
+                            if result.enemy_vulnerable > 0:
+                                result.pending_attack_vulnerable_targets.add(index)
                 target = (Target.ENEMY_ROW
                           if pending.effect.target == Target.CHOSEN_ENEMY_ROW
                           else Target.ENEMY)

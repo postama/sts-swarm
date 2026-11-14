@@ -613,7 +613,10 @@ class Effect:
                 and not (self.type in (EffectType.DEAL_DAMAGE,
                                        EffectType.DEAL_DAMAGE_PER_ORB,
                                        EffectType.DEAL_DAMAGE_PER_RESOURCE)
-                         and self.target in (Target.ENEMY, Target.ALL_ENEMIES)
+                         and (self.target in (Target.ENEMY, Target.ALL_ENEMIES)
+                              or (self.type == EffectType.DEAL_DAMAGE_PER_ORB
+                                  and self.target in (Target.ENEMY_ROW,
+                                                      Target.CHOSEN_ENEMY_ROW)))
                          and (self.x_repeat_per_energy
                               or self.type in (EffectType.DEAL_DAMAGE_PER_ORB,
                                                EffectType.DEAL_DAMAGE_PER_RESOURCE)))):
@@ -678,11 +681,15 @@ class Effect:
                      or self.power is None)):
             raise ValueError("card attachment requires damage, enemy target, and power")
         if (self.target == Target.ENEMY_ROW
-                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.APPLY_POISON,
+                and self.type not in (EffectType.DEAL_DAMAGE,
+                                      EffectType.DEAL_DAMAGE_PER_ORB,
+                                      EffectType.APPLY_POISON,
                                       EffectType.APPLY_WEAK, EffectType.APPLY_VULNERABLE)):
             raise ValueError("enemy-row target requires damage or an enemy token")
         if (self.target == Target.CHOSEN_ENEMY_ROW
-                and self.type not in (EffectType.DEAL_DAMAGE, EffectType.APPLY_POISON,
+                and self.type not in (EffectType.DEAL_DAMAGE,
+                                      EffectType.DEAL_DAMAGE_PER_ORB,
+                                      EffectType.APPLY_POISON,
                                       EffectType.APPLY_WEAK, EffectType.APPLY_VULNERABLE)):
             raise ValueError("chosen enemy-row target requires damage or an enemy token")
         if (self.target == Target.OTHER_ENEMY
@@ -1300,7 +1307,9 @@ class Effect:
                 and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
             raise ValueError("Exhaust-pile damage must target enemies")
         if (self.type == EffectType.DEAL_DAMAGE_PER_ORB
-                and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):
+                and self.target not in (Target.ENEMY, Target.ALL_ENEMIES,
+                                        Target.ENEMY_ROW,
+                                        Target.CHOSEN_ENEMY_ROW)):
             raise ValueError("Orb-scaled damage must target enemies")
         if (self.type == EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND
                 and self.target not in (Target.ENEMY, Target.ALL_ENEMIES)):

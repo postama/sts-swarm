@@ -3,7 +3,7 @@
 import pytest
 
 from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect,
-                           EffectType, EnemyDefinition, PlayCard, RoomKind,
+                           EffectType, EnemyDefinition, OrbDefinition, PlayCard, RoomKind,
                            Target, begin_combat, draw_next_encounter,
                            enter_room, legal_actions, new_game, new_run, step)
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -12,6 +12,12 @@ from spire_rl.game.definitions import Resource
 
 ROW_HIT = CardDefinition("row-hit", 1, (
     Effect(EffectType.DEAL_DAMAGE, 2, Target.CHOSEN_ENEMY_ROW),
+))
+TEST_ORB = OrbDefinition("row-test-orb", (), ())
+ROW_ORB_HITS = CardDefinition("row-orb-hits", 1, (
+    Effect(EffectType.DEAL_DAMAGE_PER_ORB, 2, Target.CHOSEN_ENEMY_ROW,
+           orb=TEST_ORB, snapshot_before_effects=True,
+           zero_hit_attack_status=True),
 ))
 ENEMIES = tuple(EnemyDefinition(f"enemy-{index}", 6, 0) for index in range(4))
 
@@ -52,6 +58,41 @@ def test_chosen_row_damage_is_an_attack_with_strength_and_enemy_block():
     chosen = step(step(state, PlayCard(0)), ChooseEnemyTarget(1))
     assert [member.hp for member in chosen.enemy_members] == [6, 4, 3, 3]
     assert chosen.enemy_members[1].block == 0
+
+
+def test_orb_scaled_row_attack_chooses_once_and_preserves_separate_hits():
+    state = new_game(deck=(), cards={ROW_ORB_HITS.key: ROW_ORB_HITS},
+                     enemies=ENEMIES, enemy_rows=(0, 1, 1, 2),
+                     boss_enemy_index=3, orb_slots=2)
+    state.hand = [ROW_ORB_HITS.key]
+    state.orbs = [TEST_ORB, TEST_ORB]
+    state.enemy_members[1].block = 1
+    state.enemy_members[1].vulnerable = 1
+    state.enemy_members[3].vulnerable = 1
+    pending = step(state, PlayCard(0))
+    assert legal_actions(pending) == (
+        ChooseEnemyTarget(0), ChooseEnemyTarget(1), ChooseEnemyTarget(3))
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in chosen.enemy_members] == [6, 0, 2, 0]
+    assert [enemy.block for enemy in chosen.enemy_members] == [0, 0, 0, 0]
+    assert [enemy.vulnerable for enemy in chosen.enemy_members] == [0, 0, 0, 0]
+    assert any(token.effect_type == EffectType.DEAL_DAMAGE_PER_ORB
+               and token.target == Target.CHOSEN_ENEMY_ROW
+               and token.resource == Resource.ORBS_IN_PLAY
+               for token in mechanic_tokens(ROW_ORB_HITS))
+
+
+def test_orb_scaled_row_attack_keeps_weak_until_after_choice():
+    state = new_game(deck=(), cards={ROW_ORB_HITS.key: ROW_ORB_HITS},
+                     enemy_hp=10, orb_slots=2)
+    state.hand = [ROW_ORB_HITS.key]
+    state.orbs = [TEST_ORB, TEST_ORB]
+    state.player_weak = 1
+    pending = step(state, PlayCard(0))
+    assert pending.player_weak == 1
+    chosen = step(pending, ChooseEnemyTarget(0))
+    assert chosen.enemy_hp == 8
+    assert chosen.player_weak == 0
 
 
 def test_boss_marker_must_name_an_enemy():
