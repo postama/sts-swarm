@@ -19,6 +19,10 @@ ROW_ORB_HITS = CardDefinition("row-orb-hits", 1, (
            orb=TEST_ORB, snapshot_before_effects=True,
            zero_hit_attack_status=True),
 ))
+X_ROW_HIT = CardDefinition("x-row-hit", -1, (
+    Effect(EffectType.DEAL_DAMAGE, 1, Target.CHOSEN_ENEMY_ROW,
+           x_repeat_per_energy=1),
+))
 ENEMIES = tuple(EnemyDefinition(f"enemy-{index}", 6, 0) for index in range(4))
 
 
@@ -92,6 +96,37 @@ def test_orb_scaled_row_attack_keeps_weak_until_after_choice():
     assert pending.player_weak == 1
     chosen = step(pending, ChooseEnemyTarget(0))
     assert chosen.enemy_hp == 8
+    assert chosen.player_weak == 0
+
+
+def test_chosen_row_attack_retains_x_energy_across_target_choice():
+    state = new_game(deck=(), cards={X_ROW_HIT.key: X_ROW_HIT},
+                     enemies=ENEMIES, enemy_rows=(0, 1, 1, 2),
+                     boss_enemy_index=3)
+    state.hand = [X_ROW_HIT.key]
+    state.enemy_members[1].block = 1
+    pending = step(state, PlayCard(0, x_energy=2))
+    assert len(pending.pending_enemy_target_effects) == 1
+    assert pending.pending_enemy_target_effects[0].x_energy == 2
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in chosen.enemy_members] == [6, 5, 4, 4]
+    assert chosen.energy == 1
+
+
+def test_zero_x_chosen_row_attack_consumes_status_after_choice():
+    state = new_game(deck=(), cards={X_ROW_HIT.key: X_ROW_HIT},
+                     enemies=ENEMIES, enemy_rows=(0, 1, 1, 2),
+                     boss_enemy_index=3)
+    state.hand = [X_ROW_HIT.key]
+    state.player_weak = 1
+    state.enemy_members[1].vulnerable = 1
+    state.enemy_members[3].vulnerable = 1
+    pending = step(state, PlayCard(0, x_energy=0))
+    assert pending.player_weak == 1
+    assert len(pending.pending_enemy_target_effects) == 1
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in chosen.enemy_members] == [6] * 4
+    assert [enemy.vulnerable for enemy in chosen.enemy_members] == [0] * 4
     assert chosen.player_weak == 0
 
 

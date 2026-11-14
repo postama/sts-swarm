@@ -64,6 +64,7 @@ class PendingEnemyTargetEffect:
     was_retained_last_turn: bool = False
     played_cost: int | None = None
     card_play_id: int | None = None
+    x_energy: int | None = None
 
 
 @dataclass(slots=True)

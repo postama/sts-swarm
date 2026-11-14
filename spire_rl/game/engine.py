@@ -726,6 +726,13 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES,
                                   Target.ENEMY_ROW)):
         _trigger(state, Trigger.ATTACK_EFFECT_TARGETED_ENEMY)
+    if effect.target == Target.CHOSEN_ENEMY_ROW and effect.x_repeat_per_energy:
+        state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
+            effect, attack=attack, card=card, card_effect=card_effect,
+            was_retained_last_turn=was_retained_last_turn,
+            played_cost=state.current_play_cost if card_effect else None,
+            card_play_id=state.current_card_play_id, x_energy=x_energy))
+        return
     if effect.x_repeat_per_energy:
         if x_energy is None:
             raise ValueError("X repetition requires chosen Energy")
@@ -765,7 +772,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             effect, attack=attack, card=card, card_effect=card_effect,
             was_retained_last_turn=was_retained_last_turn,
             played_cost=state.current_play_cost if card_effect else None,
-            card_play_id=state.current_card_play_id))
+            card_play_id=state.current_card_play_id,
+            x_energy=x_energy))
         return
     if effect.type in (EffectType.DEAL_DAMAGE_PER_RESOURCE,
                        EffectType.GAIN_BLOCK_PER_RESOURCE):
@@ -3569,7 +3577,8 @@ def step(state: GameState, action: Action) -> GameState:
                 _resolve(result, replace(pending.effect, target=target),
                          attack=pending.attack, card=pending.card,
                          card_effect=pending.card_effect,
-                         was_retained_last_turn=pending.was_retained_last_turn)
+                         was_retained_last_turn=pending.was_retained_last_turn,
+                         x_energy=pending.x_energy)
         result.current_play_cost = previous_play_cost
         result.current_card_play_id = previous_card_play_id
         if (not result.pending_enemy_target_effects
