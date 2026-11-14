@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "cards/BGGreen/BGPiercingWail.java": "The printed Piercing Wail applies Weak to one chosen row and always includes the Boss after gaining Block. The playable definition follows that rule. Pinned BGPiercingWail.java loops over every living enemy and applies Weak to every row.",
     "cards/BGBlue/BGSweepingBeam.java": "The printed Sweeping Beam uses the area symbol, so it damages one chosen row and always includes the Boss before drawing a card. The playable definition follows that rule. Pinned BGSweepingBeam.java uses DamageAllEnemiesAction, which instead hits every row.",
     "cards/BGGreen/BGGrandFinale.java": "The printed Grand Finale uses the area symbol, so it damages one chosen row and always includes the Boss after its empty-draw-pile play restriction. The playable definition follows that rule. Pinned BGGrandFinale.java uses DamageAllEnemiesAction, which instead hits every row.",
     "cards/BGBlue/BGDoomAndGloom.java": "The printed Doom and Gloom uses the area symbol, so it damages one chosen row and always includes the Boss before channeling Dark. The playable definition follows that rule. Pinned BGDoomAndGloom.java uses DamageAllEnemiesAction, which instead hits every row.",

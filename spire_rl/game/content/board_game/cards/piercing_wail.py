@@ -6,7 +6,7 @@ from ....definitions import CardDefinition, Effect, EffectType, Target
 def _effects(block: int) -> tuple[Effect, ...]:
     return (
         Effect(EffectType.GAIN_BLOCK, block, Target.SELF),
-        Effect(EffectType.APPLY_WEAK, 1, Target.ALL_ENEMIES),
+        Effect(EffectType.APPLY_WEAK, 1, Target.CHOSEN_ENEMY_ROW),
     )
 
 
