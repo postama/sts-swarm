@@ -547,9 +547,9 @@
       "tests/test_board_game_dagger_throw.py::test_dagger_throw_targets_one_enemy_then_can_discard_drawn_card"
     ],
     "cards/BGGreen/BGDaggerSpray.java": [
-      "tests/test_board_game_dagger_spray.py::test_dagger_spray_hits_all_enemies_twice",
+      "tests/test_board_game_dagger_spray.py::test_dagger_spray_hits_chosen_row_twice",
       "tests/test_board_game_dagger_spray.py::test_upgraded_dagger_spray_hits_three_times_and_consumes_vulnerable_once",
-      "tests/test_board_game_dagger_spray.py::test_dagger_spray_repeats_area_hits_through_each_enemys_block"
+      "tests/test_board_game_dagger_spray.py::test_dagger_spray_repeats_hits_on_one_row_and_boss_through_block"
     ],
     "cards/BGGreen/BGCripplingCloud.java": [
       "tests/test_board_game_crippling_cloud.py::test_crippling_cloud_poison_weak_and_exhaust",

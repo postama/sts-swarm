@@ -37,7 +37,7 @@ def test_envenom_poison_applies_per_dagger_spray_hit(key, hits):
     state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
     state.hand = ["BGEnvenom+", key]
     after_power = step(state, PlayCard(0))
-    after_attack = step(after_power, PlayCard(0))
+    after_attack = step(step(after_power, PlayCard(0)), ChooseEnemyTarget(0))
     assert (after_attack.enemy_hp, after_attack.enemy_poison) == (20 - hits, hits)
 
 

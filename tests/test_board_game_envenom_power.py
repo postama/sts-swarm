@@ -48,13 +48,14 @@ def test_envenom_registered_and_encodes_trigger_poison_resource():
 
 
 def test_envenom_poison_follows_each_area_hit_to_its_enemy():
-    state = new_game(deck=(), cards=CARDS, enemies=(
-        EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0)))
+    state = new_game(deck=(), cards=CARDS, enemies=tuple(
+        EnemyDefinition(f"envenom-{index}", 10, 0) for index in range(4)),
+        enemy_rows=(0, 1, 1, 2), boss_enemy_index=3)
     _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=ENVENOM))
     state.hand = ["BGDaggerSpray"]
-    result = step(state, PlayCard(0))
-    assert [enemy.hp for enemy in result.enemy_members] == [8, 8]
-    assert [enemy.poison for enemy in result.enemy_members] == [2, 2]
+    result = step(step(state, PlayCard(0)), ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in result.enemy_members] == [10, 8, 8, 8]
+    assert [enemy.poison for enemy in result.enemy_members] == [0, 2, 2, 2]
 
     tokens = mechanic_tokens(ENVENOM)
     poison = next(token for token in tokens
