@@ -7,6 +7,7 @@ from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect,
                            Target, begin_combat, draw_next_encounter,
                            enter_room, legal_actions, new_game, new_run, step)
 from spire_rl.encoding.entity_encoder import mechanic_tokens
+from spire_rl.game.definitions import Resource
 
 
 ROW_HIT = CardDefinition("row-hit", 1, (
@@ -77,7 +78,23 @@ def test_chosen_row_enemy_token_reaches_row_and_boss(effect_type, attribute):
     assert [getattr(enemy, attribute) for enemy in state.enemy_members] == [0] * 4
     assert any(token.effect_type == effect_type
                and token.target == Target.CHOSEN_ENEMY_ROW
+               and token.resource == (Resource.ENEMY_WEAK
+                                      if effect_type == EffectType.APPLY_WEAK
+                                      else Resource.ENEMY_VULNERABLE)
                for token in mechanic_tokens(card))
+
+
+@pytest.mark.parametrize("effect_type,attribute", (
+    (EffectType.APPLY_WEAK, "weak"),
+    (EffectType.APPLY_VULNERABLE, "vulnerable"),
+))
+def test_chosen_row_enemy_token_resolves_in_solo_combat(effect_type, attribute):
+    card = CardDefinition(f"solo-row-{attribute}", 1, (
+        Effect(effect_type, 1, Target.CHOSEN_ENEMY_ROW),))
+    state = new_game(deck=(), cards={card.key: card})
+    state.hand = [card.key]
+    chosen = step(step(state, PlayCard(0)), ChooseEnemyTarget(0))
+    assert getattr(chosen, f"enemy_{attribute}") == 1
 
 
 def test_boss_room_marks_primary_enemy_for_row_effects():

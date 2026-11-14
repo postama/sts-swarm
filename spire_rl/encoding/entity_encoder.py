@@ -123,13 +123,17 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                                       EffectType.REMOVE_BLOCK)
                                    else int(Resource.ENEMY_WEAK
                                             if effect.target in (Target.ENEMY,
-                                                                 Target.ALL_ENEMIES)
+                                                                 Target.ALL_ENEMIES,
+                                                                 Target.ENEMY_ROW,
+                                                                 Target.CHOSEN_ENEMY_ROW)
                                             else Resource.PLAYER_WEAK)
                                    if effect.type in (EffectType.APPLY_WEAK,
                                                       EffectType.CLEAR_WEAK)
                                    else int(Resource.ENEMY_VULNERABLE
                                             if effect.target in (Target.ENEMY,
-                                                                 Target.ALL_ENEMIES)
+                                                                 Target.ALL_ENEMIES,
+                                                                 Target.ENEMY_ROW,
+                                                                 Target.CHOSEN_ENEMY_ROW)
                                             else Resource.PLAYER_VULNERABLE)
                                    if effect.type in (EffectType.APPLY_VULNERABLE,
                                                       EffectType.CLEAR_VULNERABLE)

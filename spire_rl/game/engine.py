@@ -626,6 +626,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     if (effect.target == Target.ANY_PLAYER
             and effect.type in (EffectType.CLEAR_WEAK, EffectType.CLEAR_VULNERABLE)):
         effect = replace(effect, target=Target.PLAYER)
+    if effect.target == Target.ENEMY_ROW and len(state.enemy_members) <= 1:
+        effect = replace(effect, target=Target.ENEMY)
     if effect.target == Target.SUMMONER:
         index = state.enemy_summoner_index
         if index is None or index not in state.living_enemy_indices():
