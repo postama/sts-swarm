@@ -50,6 +50,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "neow/BGNeowQuickStart.java"]["remaining"]
     assert coverage["source_files"]["neow"] == 5
     assert set(coverage["known_gameplay_gaps"]) == {
+        "cards/BGRed/BGWhirlwind.java",
         "cards/BGBlue/BGThunderStrike.java",
         "cards/BGBlue/BGBlizzard.java",
         "cards/BGPurple/BGIndignation.java",
@@ -169,6 +170,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGInvinciblePlayerPower.java",
         "powers/BGSporeCloudPower.java"}
     assert set(coverage["reviewed_behavior_paths"]) == {
+        "cards/BGRed/BGWhirlwind.java",
         "cards/BGPurple/BGIndignation.java",
         "cards/BGPurple/BGConsecrate.java",
         "cards/BGRed/BGCleave.java",
