@@ -268,6 +268,11 @@
       "tests/test_board_game_study.py::test_study_card_applies_calm_draw_power",
       "tests/test_board_game_study.py::test_study_power_draws_fixed_two_only_at_calm_turn_start"
     ],
+    "cards/BGPurple/BGVault.java": [
+      "tests/test_board_game_vault.py::test_vault_discards_non_retained_then_draws_and_gains_energy",
+      "tests/test_board_game_vault.py::test_vault_encoder_preserves_discard_draw_energy_order_and_upgrade_cost",
+      "tests/test_board_game_vault.py::test_vault_discards_non_retained_cards_in_descending_cost_order"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",

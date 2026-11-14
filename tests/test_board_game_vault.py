@@ -4,8 +4,8 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import EffectType, PlayCard, Resource, Target, new_game, step
-from spire_rl.game.content.board_game.cards import (CARDS, DEFEND_WATCHER,
-                                                    PROTECT, STRIKE_WATCHER,
+from spire_rl.game.content.board_game.cards import (BASH, CARDS, DEFEND_WATCHER,
+                                                    HALT, INJURY, PROTECT, STRIKE_WATCHER,
                                                     TACTICIAN, VAULT)
 
 
@@ -37,3 +37,16 @@ def test_vault_encoder_preserves_discard_draw_energy_order_and_upgrade_cost():
                    for token in tokens)
         assert any(token.effect_type == EffectType.GAIN_ENERGY
                    and token.target == Target.SELF for token in tokens)
+
+
+def test_vault_discards_non_retained_cards_in_descending_cost_order():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [VAULT.key, HALT.key, STRIKE_WATCHER.key,
+                  PROTECT.key, BASH.key]
+    state.draw_pile = [INJURY.key] * 5
+
+    played = step(state, PlayCard(0))
+
+    assert played.hand == [PROTECT.key] + [INJURY.key] * 5
+    assert played.discard_pile == [BASH.key, STRIKE_WATCHER.key, HALT.key]
+    assert played.exhaust_pile == [VAULT.key]
