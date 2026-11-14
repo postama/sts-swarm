@@ -1454,7 +1454,8 @@
       "tests/test_board_game_blizzard.py::test_blizzard_without_frost_deals_no_damage",
       "tests/test_board_game_blizzard.py::test_blizzard_zero_frost_reaches_spiker_without_dealing_damage",
       "tests/test_board_game_blizzard.py::test_blizzard_separate_frost_hits_let_curl_up_block_second_hit",
-      "tests/test_board_game_blizzard.py::test_blizzard_encoder_preserves_area_target_and_frost_filter"
+      "tests/test_board_game_blizzard.py::test_blizzard_encoder_preserves_area_target_and_frost_filter",
+      "tests/test_board_game_blizzard.py::test_blizzard_hits_chosen_row_and_boss_once_per_frost"
     ],
     "cards/BGBlue/BGBallLightning.java": [
       "tests/test_board_game_ball_lightning.py::test_ball_lightning_deals_attack_damage_then_channels_lightning",

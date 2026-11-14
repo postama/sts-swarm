@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "cards/BGBlue/BGBlizzard.java": "The printed Blizzard uses the area symbol, so each Frost Orb causes a separate hit against one chosen row and always includes the Boss. The playable definition follows that rule. Pinned BGBlizzardAction.java uses DamageAllEnemiesAction for each hit, which instead reaches every row.",
     "cards/BGPurple/BGIndignation.java": "The printed upgraded Indignation uses the area symbol in Wrath, so it applies Vulnerable to one chosen row and always includes the Boss. The playable definition follows that rule and lets base Indignation choose an enemy. Pinned BGIndignationAction.java applies upgraded Vulnerable to every row.",
     "cards/BGGreen/BGPiercingWail.java": "The printed Piercing Wail applies Weak to one chosen row and always includes the Boss after gaining Block. The playable definition follows that rule. Pinned BGPiercingWail.java loops over every living enemy and applies Weak to every row.",
     "cards/BGBlue/BGSweepingBeam.java": "The printed Sweeping Beam uses the area symbol, so it damages one chosen row and always includes the Boss before drawing a card. The playable definition follows that rule. Pinned BGSweepingBeam.java uses DamageAllEnemiesAction, which instead hits every row.",
