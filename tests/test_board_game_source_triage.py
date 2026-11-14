@@ -182,6 +182,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "cards/BGPurple/BGCrescendo.java",
         "cards/BGPurple/BGCrushJoints.java",
         "cards/BGPurple/BGSashWhip.java",
+        "cards/BGPurple/BGOmniscience.java",
         "cards/BGRed/BGShockwave.java",
         "cards/BGRed/BGWhirlwind.java",
         "cards/BGPurple/BGIndignation.java",

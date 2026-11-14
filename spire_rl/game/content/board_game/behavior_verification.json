@@ -248,6 +248,12 @@
       "tests/test_board_game_sash_whip.py::test_sash_whip_variants_encode_damage_and_calm_condition",
       "tests/test_board_game_sash_whip.py::test_sash_whip_weakens_only_the_enemy_it_damages"
     ],
+    "cards/BGPurple/BGOmniscience.java": [
+      "tests/test_board_game_omniscience.py::test_omniscience_plays_a_chosen_attack_twice_and_exhausts_both_cards",
+      "tests/test_board_game_omniscience.py::test_omniscience_empty_draw_pile_does_not_queue_a_card",
+      "tests/test_board_game_omniscience.py::test_omniscience_cost_upgrade_and_semantic_effects",
+      "tests/test_board_game_omniscience.py::test_omniscience_offers_skill_but_excludes_power_and_status"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",

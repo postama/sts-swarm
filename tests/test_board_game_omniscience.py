@@ -6,7 +6,9 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardKind, ChooseDrawPileCardToPlayTwice,
                            EffectType, PlayCard, PlayQueuedCard, Resource,
                            legal_actions, new_game, step)
-from spire_rl.game.content.board_game.cards import CARDS, OMNISCIENCE, STRIKE_RED
+from spire_rl.game.content.board_game.cards import (CARDS, DEFEND_RED, INFLAME,
+                                                    INJURY, OMNISCIENCE,
+                                                    STRIKE_RED)
 
 
 @pytest.mark.parametrize("card,cost", ((OMNISCIENCE, 3), (OMNISCIENCE.upgrade, 2)))
@@ -46,3 +48,19 @@ def test_omniscience_cost_upgrade_and_semantic_effects():
             EffectType.SEARCH_DRAW_TO_PLAY_TWICE, EffectType.SHUFFLE_DRAW_PILE]
         assert any(token.kind == 141 and token.resource == Resource.EXHAUST_PILE_CARDS
                    for token in tokens)
+
+
+def test_omniscience_offers_skill_but_excludes_power_and_status():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [OMNISCIENCE.key]
+    state.draw_pile = [INFLAME.key, DEFEND_RED.key, INJURY.key]
+
+    pending = step(state, PlayCard(0))
+    assert legal_actions(pending) == (ChooseDrawPileCardToPlayTwice(1),)
+
+    chosen = step(pending, ChooseDrawPileCardToPlayTwice(1))
+    assert set(chosen.draw_pile) == {INFLAME.key, INJURY.key}
+    first = step(chosen, PlayQueuedCard())
+    played = step(first, PlayQueuedCard())
+    assert (played.block, played.energy) == (2, 0)
+    assert played.exhaust_pile == [OMNISCIENCE.key, DEFEND_RED.key]
