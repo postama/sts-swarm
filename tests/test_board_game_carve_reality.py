@@ -40,3 +40,22 @@ def test_carve_reality_upgrade_and_model_inputs():
                 (Target.ENEMY, math.log1p(3)),
                 (Target.OTHER_ENEMY, math.log1p(3)),
             ]
+
+
+def test_carve_reality_second_enemy_resolves_after_first_defeat_with_own_defenses():
+    enemies = (EnemyDefinition("first", 3, 0),
+               EnemyDefinition("blocked", 6, 0),
+               EnemyDefinition("vulnerable", 6, 0))
+    state = new_game(deck=(), cards=CARDS, enemies=enemies)
+    state.hand = ["BGCarveReality"]
+    state.enemy_members[1].block = 1
+    state.enemy_members[2].vulnerable = 1
+    assert PlayCard(0, enemy_index=0, other_enemy_index=1) in legal_actions(state)
+    blocked = step(state, PlayCard(0, enemy_index=0, other_enemy_index=1))
+    assert [enemy.hp for enemy in blocked.enemy_members] == [0, 4, 6]
+    assert [enemy.block for enemy in blocked.enemy_members] == [0, 0, 0]
+
+    vulnerable = step(state, PlayCard(0, enemy_index=0, other_enemy_index=2))
+    assert [enemy.hp for enemy in vulnerable.enemy_members] == [0, 6, 0]
+    assert vulnerable.enemy_members[2].vulnerable == 0
+    assert [enemy.hp for enemy in state.enemy_members] == [3, 6, 6]

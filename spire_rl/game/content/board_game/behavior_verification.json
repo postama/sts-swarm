@@ -209,6 +209,11 @@
       "tests/test_board_game_blasphemy.py::test_blasphemy_upgrade_stays_in_hand_at_turn_end",
       "tests/test_board_game_blasphemy.py::test_blasphemy_encoder_links_draw_exhaust_and_triple_power"
     ],
+    "cards/BGPurple/BGCarveReality.java": [
+      "tests/test_board_game_carve_reality.py::test_carve_reality_optional_second_different_enemy",
+      "tests/test_board_game_carve_reality.py::test_carve_reality_upgrade_and_model_inputs",
+      "tests/test_board_game_carve_reality.py::test_carve_reality_second_enemy_resolves_after_first_defeat_with_own_defenses"
+    ],
     "cards/BGPurple/BGFlurryOfBlows.java": [
       "tests/test_board_game_flurry_of_blows.py::test_flurry_uses_separate_hits_after_a_stance_change",
       "tests/test_board_game_flurry_of_blows.py::test_flurry_counts_a_prior_real_stance_change_and_wrath_bonus_per_hit",
