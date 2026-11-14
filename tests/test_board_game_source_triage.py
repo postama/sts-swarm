@@ -197,6 +197,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "relics/BGDiscardedMerchantEvent.java",
         "relics/BGTheDieRelic.java",
         "monsters/bgcity/BGTaskmaster.java",
+        "monsters/bgbeyond/BGTransient.java",
         "cards/BGRed/BGShockwave.java",
         "cards/BGRed/BGWhirlwind.java",
         "cards/BGPurple/BGIndignation.java",

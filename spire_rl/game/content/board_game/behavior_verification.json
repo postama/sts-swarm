@@ -320,6 +320,11 @@
       "tests/test_board_game_taskmaster.py::test_ascension_one_taskmaster_uses_printed_non_damage_later_move",
       "tests/test_board_game_taskmaster_encounter.py::test_taskmaster_encounter_members_and_elite_reward"
     ],
+    "monsters/bgbeyond/BGTransient.java": [
+      "tests/test_board_game_transient.py::test_transient_attacks_then_fades_after_fourth_turn",
+      "tests/test_board_game_transient.py::test_transient_shift_block_absorbs_part_of_next_attack",
+      "tests/test_board_game_transient.py::test_transient_encodes_script_duration_shift_and_fading"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
