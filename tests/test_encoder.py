@@ -4,7 +4,7 @@ import torch
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (
     CARDS, LUCKY_SHIELD, CardDefinition, Effect, EffectType, EnemyDefinition, RelicDefinition,
-    Target, Trigger, TriggeredEffect,
+    Resource, Target, Trigger, TriggeredEffect,
 )
 
 
@@ -52,6 +52,19 @@ def test_numeric_magnitudes_and_probability_remain_scalar_inputs():
     assert mechanic_tokens(six)[-1].effect_type == mechanic_tokens(twelve)[-1].effect_type
     assert mechanic_tokens(six)[-1].amount < mechanic_tokens(twelve)[-1].amount
     assert mechanic_tokens(LUCKY_SHIELD)[2].probability == pytest.approx(1 / 6)
+
+
+@pytest.mark.parametrize("effect_type,resource", (
+    (EffectType.APPLY_WEAK, Resource.ENEMY_WEAK),
+    (EffectType.APPLY_VULNERABLE, Resource.ENEMY_VULNERABLE),
+))
+def test_chosen_enemy_tokens_keep_enemy_resource_type(effect_type, resource):
+    card = CardDefinition("chosen-token", 1, (
+        Effect(effect_type, 1, Target.CHOSEN_ENEMY),))
+    assert any(token.effect_type == effect_type
+               and token.target == Target.CHOSEN_ENEMY
+               and token.resource == resource
+               for token in mechanic_tokens(card))
 
 
 def test_gradients_reach_semantic_and_numeric_parameters():

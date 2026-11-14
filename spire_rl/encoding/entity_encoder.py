@@ -124,6 +124,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.ENEMY_WEAK
                                             if effect.target in (Target.ENEMY,
                                                                  Target.ALL_ENEMIES,
+                                                                 Target.CHOSEN_ENEMY,
                                                                  Target.ENEMY_ROW,
                                                                  Target.CHOSEN_ENEMY_ROW)
                                             else Resource.PLAYER_WEAK)
@@ -132,6 +133,7 @@ def _effect_token(effect: Effect) -> MechanicToken:
                                    else int(Resource.ENEMY_VULNERABLE
                                             if effect.target in (Target.ENEMY,
                                                                  Target.ALL_ENEMIES,
+                                                                 Target.CHOSEN_ENEMY,
                                                                  Target.ENEMY_ROW,
                                                                  Target.CHOSEN_ENEMY_ROW)
                                             else Resource.PLAYER_VULNERABLE)
