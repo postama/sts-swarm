@@ -298,6 +298,10 @@
     "relics/BGDiscardedOldCoin.java": [
       "tests/test_board_game_discarded_old_coin.py::test_discarded_old_coin_is_inert_and_cannot_be_paid"
     ],
+    "relics/BGDiscardedHallwayEvent.java": [
+      "tests/test_board_game_discarded_hallway_event.py::test_discarded_hallway_event_marker_cannot_spawn_or_pay",
+      "tests/test_event_hallway_encounter.py::test_first_exordium_hallway_is_skipped_and_marked"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
