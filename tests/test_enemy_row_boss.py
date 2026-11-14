@@ -23,6 +23,11 @@ X_ROW_HIT = CardDefinition("x-row-hit", -1, (
     Effect(EffectType.DEAL_DAMAGE, 1, Target.CHOSEN_ENEMY_ROW,
            x_repeat_per_energy=1),
 ))
+ROW_POISON_WEAK = CardDefinition("row-poison-weak", 1, (
+    Effect(EffectType.APPLY_POISON, 2, Target.CHOSEN_ENEMY_ROW),
+    Effect(EffectType.APPLY_WEAK, 1, Target.CHOSEN_ENEMY_ROW,
+           reuse_previous_row_target=True),
+))
 ENEMIES = tuple(EnemyDefinition(f"enemy-{index}", 6, 0) for index in range(4))
 
 
@@ -128,6 +133,31 @@ def test_zero_x_chosen_row_attack_consumes_status_after_choice():
     assert [enemy.hp for enemy in chosen.enemy_members] == [6] * 4
     assert [enemy.vulnerable for enemy in chosen.enemy_members] == [0] * 4
     assert chosen.player_weak == 0
+
+
+def test_card_effects_reuse_one_chosen_row_for_poison_then_weak():
+    state = new_game(deck=(), cards={ROW_POISON_WEAK.key: ROW_POISON_WEAK},
+                     enemies=ENEMIES, enemy_rows=(0, 1, 1, 2),
+                     boss_enemy_index=3)
+    state.hand = [ROW_POISON_WEAK.key]
+    pending = step(state, PlayCard(0))
+    assert legal_actions(pending) == (
+        ChooseEnemyTarget(0), ChooseEnemyTarget(1), ChooseEnemyTarget(3))
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert not chosen.pending_enemy_target_effects
+    assert [(enemy.poison, enemy.weak) for enemy in chosen.enemy_members] == [
+        (0, 0), (2, 1), (2, 1), (2, 1)]
+    assert [(enemy.poison, enemy.weak) for enemy in state.enemy_members] == [(0, 0)] * 4
+    assert any(token.kind == 314 and token.target == Target.CHOSEN_ENEMY_ROW
+               and token.resource == Resource.ENEMY_ROW
+               for token in mechanic_tokens(ROW_POISON_WEAK))
+
+
+def test_reused_row_target_requires_a_preceding_chosen_row_effect():
+    with pytest.raises(ValueError, match="preceding row"):
+        CardDefinition("invalid-reused-row", 1, (
+            Effect(EffectType.APPLY_WEAK, 1, Target.CHOSEN_ENEMY_ROW,
+                   reuse_previous_row_target=True),))
 
 
 def test_boss_marker_must_name_an_enemy():

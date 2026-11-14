@@ -565,6 +565,7 @@ class Effect:
     requires_enemy_attacking: bool = False
     required_living_enemy_index: int | None = None
     zero_hit_attack_status: bool = False
+    reuse_previous_row_target: bool = False
     relic: RelicDefinition | None = None
     reward_character: BoardGameClass | None = None
     excludes_character: BoardGameClass | None = None
@@ -621,6 +622,8 @@ class Effect:
                               or self.type in (EffectType.DEAL_DAMAGE_PER_ORB,
                                                EffectType.DEAL_DAMAGE_PER_RESOURCE)))):
             raise ValueError("zero-hit attack status requires variable damage hits")
+        if self.reuse_previous_row_target and self.target != Target.CHOSEN_ENEMY_ROW:
+            raise ValueError("reused row target requires a chosen enemy row")
         if self.damage_kind == DamageKind.ZERO_HIT_STATUS_ONLY:
             raise ValueError("zero-hit status is a synthetic damage event")
         if (self.required_living_enemy_index is not None
@@ -1684,6 +1687,11 @@ class CardDefinition:
             raise ValueError("option attack modifiers require an unplayable normal-damage option")
         if self.cost < -1:
             raise ValueError("card cost must be fixed or X")
+        if any(effect.reuse_previous_row_target
+               and (index == 0
+                    or self.effects[index - 1].target != Target.CHOSEN_ENEMY_ROW)
+               for index, effect in enumerate(self.effects)):
+            raise ValueError("reused row target requires a preceding row effect")
         if self.requires_no_other_attacks and not self.is_attack:
             raise ValueError("no-other-Attacks condition requires an Attack")
         if self.cost_if_player_lost_hp is not None and self.cost_if_player_lost_hp < 0:

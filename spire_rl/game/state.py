@@ -29,6 +29,7 @@ class CardEffectContinuation:
     exhaust_due_to_power: bool
     skill_replay: bool
     card_play_id: int
+    chosen_row_index: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

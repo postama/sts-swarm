@@ -1,6 +1,6 @@
 """Pure step API: actions return a new state and never alter their input."""
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from itertools import combinations, permutations, product
 
@@ -3139,13 +3139,22 @@ def _resume_card_effect_continuation(state: GameState) -> None:
     previous_card_play_id = state.current_card_play_id
     state.current_card_play_id = continuation.card_play_id
     for index, effect in enumerate(continuation.remaining_effects):
-        _resolve(state, effect, attack=card.is_attack, card_effect=True, card=card,
-                 was_retained_last_turn=continuation.was_retained_last_turn,
-                 orb_index=continuation.action.orb_index,
-                 x_energy=continuation.action.x_energy,
-                 chosen_hand_indices=continuation.action.hand_indices,
-                 chosen_discard_index=continuation.action.discard_index,
-                 chosen_discard_indices=continuation.action.discard_indices)
+        target_index = (continuation.chosen_row_index
+                        if effect.reuse_previous_row_target else None)
+        if effect.reuse_previous_row_target and target_index is None:
+            raise ValueError("reused row target has no previous choice")
+        with (_target_enemy(state, target_index)
+              if target_index is not None else nullcontext()):
+            _resolve(state, (replace(effect, target=Target.ENEMY_ROW,
+                                     reuse_previous_row_target=False)
+                             if target_index is not None else effect),
+                     attack=card.is_attack, card_effect=True, card=card,
+                     was_retained_last_turn=continuation.was_retained_last_turn,
+                     orb_index=continuation.action.orb_index,
+                     x_energy=continuation.action.x_energy,
+                     chosen_hand_indices=continuation.action.hand_indices,
+                     chosen_discard_index=continuation.action.discard_index,
+                     chosen_discard_indices=continuation.action.discard_indices)
         if (state.pending_scry_cards or state.pending_draw_count
                 or state.pending_enemy_target_effects):
             state.pending_card_effect_continuation = replace(
@@ -3579,6 +3588,12 @@ def step(state: GameState, action: Action) -> GameState:
                          card_effect=pending.card_effect,
                          was_retained_last_turn=pending.was_retained_last_turn,
                          x_energy=pending.x_energy)
+        continuation = result.pending_card_effect_continuation
+        if (pending.card_effect and pending.effect.target == Target.CHOSEN_ENEMY_ROW
+                and continuation is not None
+                and continuation.card_play_id == pending.card_play_id):
+            result.pending_card_effect_continuation = replace(
+                continuation, chosen_row_index=action.enemy_index)
         result.current_play_cost = previous_play_cost
         result.current_card_play_id = previous_card_play_id
         if (not result.pending_enemy_target_effects
