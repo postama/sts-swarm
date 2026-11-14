@@ -176,6 +176,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
     assert set(coverage["reviewed_behavior_paths"]) == {
         "cards/BGPurple/BGCarveReality.java",
         "cards/BGPurple/BGFlurryOfBlows.java",
+        "cards/BGPurple/BGFlyingSleeves.java",
         "cards/BGPurple/BGHalt.java",
         "cards/BGPurple/BGCrescendo.java",
         "cards/BGPurple/BGCrushJoints.java",

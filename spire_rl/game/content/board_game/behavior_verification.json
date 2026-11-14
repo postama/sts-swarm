@@ -221,6 +221,12 @@
       "tests/test_board_game_flurry_of_blows.py::test_flurry_bonus_requires_a_real_stance_change",
       "tests/test_board_game_flurry_of_blows.py::test_flurry_bonus_expires_at_turn_end"
     ],
+    "cards/BGPurple/BGFlyingSleeves.java": [
+      "tests/test_board_game_flying_sleeves.py::test_flying_sleeves_separate_hits_share_strength_and_consume_block",
+      "tests/test_board_game_flying_sleeves.py::test_flying_sleeves_and_upgrade_retain_at_turn_end",
+      "tests/test_board_game_flying_sleeves.py::test_flying_sleeves_variants_are_registered",
+      "tests/test_board_game_flying_sleeves.py::test_flying_sleeves_keeps_all_hits_on_the_chosen_enemy"
+    ],
     "cards/BGPurple/BGHalt.java": [
       "tests/test_board_game_halt.py::test_halt_block_depends_on_wrath",
       "tests/test_board_game_halt.py::test_halt_dexterity_modifies_both_block_grants",
