@@ -290,6 +290,11 @@
       "tests/test_board_game_simmering_fury_card.py::test_simmering_fury_variants_encode_wrath_damage_power",
       "tests/test_board_game_simmering_fury_card.py::test_simmering_fury_boosts_each_separate_wrath_hit"
     ],
+    "powers/BGFreeAttackPower.java": [
+      "tests/test_board_game_swivel.py::test_swivel_grants_block_and_makes_next_attack_free",
+      "tests/test_board_game_swivel.py::test_swivel_registered_and_encodes_free_attack_power",
+      "tests/test_board_game_swivel.py::test_swivel_free_attack_power_expires_if_unused_at_turn_end"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
