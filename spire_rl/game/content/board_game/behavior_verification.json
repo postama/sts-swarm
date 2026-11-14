@@ -357,6 +357,15 @@
       "tests/test_board_game_spire_growth.py::test_spire_growth_encoder_preserves_opening_die_faces_and_hit_order",
       "tests/test_board_game_spire_growth_encounter.py::test_spire_growth_encounter_opening_and_reward"
     ],
+    "monsters/bgbeyond/BGAwakenedOne.java": [
+      "tests/test_board_game_awakened_one.py::test_awakened_one_source_values_and_phase_moves",
+      "tests/test_board_game_awakened_one.py::test_awakened_one_first_phase_cycle_and_curiosity",
+      "tests/test_board_game_awakened_one.py::test_awakened_one_first_lethal_phase_counts_for_feed",
+      "tests/test_board_game_awakened_one.py::test_high_ascension_rebirth_clears_powers_then_uses_power_count",
+      "tests/test_board_game_awakened_one.py::test_high_ascension_rebirth_counts_powers_in_play_not_played_total",
+      "tests/test_board_game_awakened_one.py::test_awakened_one_model_inputs_include_rebirth_and_power_count",
+      "tests/test_board_game_awakened_one_encounter.py::test_awakened_one_encounter_cultists_rebirth_and_reward"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",

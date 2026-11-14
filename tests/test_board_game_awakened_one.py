@@ -104,6 +104,17 @@ def test_base_ascension_rebirth_does_not_gain_power_count_strength():
     assert (state.enemy_members[1].hp, state.enemy_members[1].strength) == (50, 0)
 
 
+def test_high_ascension_rebirth_counts_powers_in_play_not_played_total():
+    state = new_game(deck=(), enemy=AWAKENED_ONE_VARIANTS[1])
+    state.powers_played_this_combat = 3
+    assert state.active_powers == []
+    _resolve(state, Effect(EffectType.DEAL_DAMAGE, 50, Target.ENEMY))
+
+    after_rebirth = step(state, EndTurn())
+    assert after_rebirth.enemy_members[1].definition.key == "BGAwakenedOne2_a10"
+    assert after_rebirth.enemy_members[1].strength == 0
+
+
 def test_awakened_one_model_inputs_include_rebirth_and_power_count():
     tokens = mechanic_tokens(AWAKENED_ONE_VARIANTS[1])
     assert any(token.kind == 169 and token.trigger == Trigger.LETHAL_HP_LOSS
