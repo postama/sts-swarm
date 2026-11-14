@@ -40,6 +40,19 @@ def test_donu_strengthens_both_enemies_then_hits_twice():
     assert step(solo, EndTurn()).player_hp == 22
 
 
+def test_donu_strengthened_beam_resolves_two_hits_against_vulnerable_and_block():
+    state = new_game(deck=(), enemy=DONU_VARIANTS[1], player_hp=30)
+    buffed = step(state, EndTurn())
+    assert buffed.enemy_strength == 1
+    buffed.player_vulnerable = 1
+    buffed.block = 3
+
+    beamed = step(buffed, EndTurn())
+    assert (beamed.player_hp, beamed.player_vulnerable, beamed.block) == (
+        21, 0, 0)
+    assert beamed.enemy_move_index == 0
+
+
 def test_donu_model_input_preserves_strength_target_and_two_hits():
     tokens = mechanic_tokens(DONU_VARIANTS[0])
     assert any(token.effect_type == EffectType.GAIN_STRENGTH
