@@ -62,6 +62,17 @@ def test_time_eater_variants_encode_moves_phase_and_power():
         assert SemanticEntityEncoder()(enemy).shape == (64,)
 
 
+def test_time_eater_reverberate_applies_vulnerable_to_each_hit_before_block():
+    state = new_game(deck=(), enemy=make_time_eater(), player_hp=30)
+    state.player_vulnerable = 1
+    state.block = 3
+
+    after = step(state, EndTurn())
+    assert after.player_hp == 27
+    assert after.block == 0
+    assert after.power_stacks[TIME_WARP.key] == 4
+
+
 def test_time_eater_phase_warning_marks_first_defeat_revival():
     assert TIME_EATER_PHASE2_WARNING.marks_first_defeat_revival
     assert mechanic_tokens(TIME_EATER_PHASE2_WARNING) != mechanic_tokens(TIME_WARP)

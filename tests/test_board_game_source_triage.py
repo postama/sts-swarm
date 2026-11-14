@@ -201,6 +201,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgbeyond/BGGiantHead.java",
         "monsters/bgbeyond/BGMaw.java",
         "monsters/bgbeyond/BGNemesis.java",
+        "monsters/bgbeyond/BGTimeEater.java",
         "cards/BGRed/BGShockwave.java",
         "cards/BGRed/BGWhirlwind.java",
         "cards/BGPurple/BGIndignation.java",
