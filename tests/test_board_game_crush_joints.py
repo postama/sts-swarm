@@ -1,7 +1,8 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, Stance, new_game, step
+from spire_rl.game import (EffectType, EnemyDefinition, PlayCard, Resource,
+                           Stance, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, CRUSH_JOINTS, STRIKE_WATCHER
 
 
@@ -39,3 +40,15 @@ def test_crush_joints_variants_encode_wrath_condition():
         assert any(token.effect_type == EffectType.APPLY_VULNERABLE for token in tokens)
         assert any(token.kind == 72 and token.resource == Resource.PLAYER_STANCE
                    and token.stance == Stance.WRATH for token in tokens)
+
+
+def test_crush_joints_applies_vulnerable_to_its_damaged_enemy_only():
+    state = new_game(deck=(), cards=CARDS, enemies=(
+        EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0)))
+    state.stance = Stance.WRATH
+    state.hand = [CRUSH_JOINTS.key]
+
+    played = step(state, PlayCard(0, enemy_index=1))
+
+    assert [(enemy.hp, enemy.vulnerable) for enemy in played.enemy_members] == [
+        (10, 0), (8, 1)]

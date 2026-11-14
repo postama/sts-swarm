@@ -231,6 +231,12 @@
       "tests/test_board_game_crescendo.py::test_upgraded_crescendo_draws_after_entering_wrath_and_fires_draw_trigger",
       "tests/test_board_game_crescendo.py::test_crescendo_variants_retain_and_encode_stance_before_draw"
     ],
+    "cards/BGPurple/BGCrushJoints.java": [
+      "tests/test_board_game_crush_joints.py::test_crush_joints_applies_vulnerable_only_in_wrath",
+      "tests/test_board_game_crush_joints.py::test_crush_joints_vulnerable_applies_after_its_own_damage",
+      "tests/test_board_game_crush_joints.py::test_crush_joints_variants_encode_wrath_condition",
+      "tests/test_board_game_crush_joints.py::test_crush_joints_applies_vulnerable_to_its_damaged_enemy_only"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
