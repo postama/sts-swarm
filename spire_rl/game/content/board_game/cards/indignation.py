@@ -12,7 +12,7 @@ def _effects(target: Target) -> tuple[Effect, ...]:
     )
 
 
-UPGRADED = CardDefinition("BGIndignation+", 1, _effects(Target.ALL_ENEMIES),
+UPGRADED = CardDefinition("BGIndignation+", 1, _effects(Target.CHOSEN_ENEMY_ROW),
                           card_kind=CardKind.SKILL)
-CARD = CardDefinition("BGIndignation", 1, _effects(Target.ENEMY),
+CARD = CardDefinition("BGIndignation", 1, _effects(Target.CHOSEN_ENEMY),
                       upgrade=UPGRADED, card_kind=CardKind.SKILL)

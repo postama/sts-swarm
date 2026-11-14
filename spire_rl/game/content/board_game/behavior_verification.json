@@ -1728,6 +1728,13 @@
       "tests/test_board_game_glacier.py::test_glacier_encodes_block_and_orb_separately",
       "tests/test_board_game_glacier.py::test_source_glacier_upgrade_changes_only_block_recipient"
     ],
+    "cards/BGPurple/BGIndignation.java": [
+      "tests/test_board_game_indignation.py::test_indignation_enters_wrath_if_not_already_there",
+      "tests/test_board_game_indignation.py::test_indignation_applies_vulnerable_in_existing_wrath",
+      "tests/test_board_game_indignation.py::test_indignation_upgrade_encodes_area_target_and_opposite_conditions",
+      "tests/test_board_game_indignation.py::test_indignation_in_wrath_chooses_enemy_or_upgraded_row_and_boss",
+      "tests/test_board_game_indignation.py::test_indignation_outside_wrath_enters_it_without_target_choice"
+    ],
     "cards/BGPurple/BGProtect.java": [
       "tests/test_board_game_protect.py::test_protect_is_retained_and_grants_three_block_when_played",
       "tests/test_board_game_protect.py::test_source_protect_upgrade_retains_and_encodes_any_player_block"
