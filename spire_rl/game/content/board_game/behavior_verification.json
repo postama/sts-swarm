@@ -403,6 +403,12 @@
       "tests/test_board_game_reptomancer.py::test_high_ascension_bite_adds_dazed_and_buff_strike_gains_strength",
       "tests/test_board_game_reptomancer.py::test_reptomancer_branch_and_damage_are_model_inputs"
     ],
+    "monsters/bgbeyond/BGSnakeDagger.java": [
+      "tests/test_board_game_snake_dagger.py::test_snake_dagger_attacks_then_suicides_after_second_attack",
+      "tests/test_board_game_snake_dagger.py::test_snake_dagger_second_hit_respects_block_before_self_defeat",
+      "tests/test_board_game_snake_dagger.py::test_snake_dagger_suicide_keeps_living_ally_in_combat",
+      "tests/test_board_game_snake_dagger.py::test_snake_dagger_encodes_both_hits_and_self_defeat"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
