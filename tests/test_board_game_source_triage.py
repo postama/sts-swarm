@@ -177,6 +177,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "cards/BGPurple/BGCarveReality.java",
         "cards/BGPurple/BGFlurryOfBlows.java",
         "cards/BGPurple/BGHalt.java",
+        "cards/BGPurple/BGCrescendo.java",
         "cards/BGRed/BGShockwave.java",
         "cards/BGRed/BGWhirlwind.java",
         "cards/BGPurple/BGIndignation.java",

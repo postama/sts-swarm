@@ -226,6 +226,11 @@
       "tests/test_board_game_halt.py::test_halt_dexterity_modifies_both_block_grants",
       "tests/test_board_game_halt.py::test_halt_variants_encode_wrath_conditional_block"
     ],
+    "cards/BGPurple/BGCrescendo.java": [
+      "tests/test_board_game_crescendo.py::test_crescendo_enters_wrath_and_exhausts_without_spending_energy",
+      "tests/test_board_game_crescendo.py::test_upgraded_crescendo_draws_after_entering_wrath_and_fires_draw_trigger",
+      "tests/test_board_game_crescendo.py::test_crescendo_variants_retain_and_encode_stance_before_draw"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
