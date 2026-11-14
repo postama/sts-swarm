@@ -30,6 +30,17 @@ def test_burning_pact_can_draw_when_no_other_card_remains():
     assert result.hand == ["BGStrike_R", "BGDefend_R"]
 
 
+def test_burning_pact_triggers_exhausted_sentinel_before_draw():
+    state = new_game(deck=(), cards=CARDS)
+    state.hand = [BURNING_PACT.key, "BGSentinel"]
+    state.draw_pile = ["BGStrike_R", "BGDefend_R"]
+
+    result = step(state, PlayCard(0, hand_indices=(0,)))
+    assert result.exhaust_pile == ["BGSentinel"]
+    assert result.hand == ["BGDefend_R", "BGStrike_R"]
+    assert result.energy == state.energy - 1 + 2
+
+
 def test_burning_pact_encoder_preserves_order_and_minimum_choice():
     for card, expected_draw in ((BURNING_PACT, 2), (BURNING_PACT.upgraded(), 3)):
         tokens = mechanic_tokens(card)

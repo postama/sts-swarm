@@ -210,6 +210,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "monsters/bgbeyond/BGOrbWalker.java",
         "monsters/bgbeyond/BGReptomancer.java",
         "monsters/bgbeyond/BGSnakeDagger.java",
+        "cards/BGRed/BGBurningPact.java",
         "cards/BGRed/BGShockwave.java",
         "cards/BGRed/BGWhirlwind.java",
         "cards/BGPurple/BGIndignation.java",

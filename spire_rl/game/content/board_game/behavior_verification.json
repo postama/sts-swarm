@@ -409,6 +409,12 @@
       "tests/test_board_game_snake_dagger.py::test_snake_dagger_suicide_keeps_living_ally_in_combat",
       "tests/test_board_game_snake_dagger.py::test_snake_dagger_encodes_both_hits_and_self_defeat"
     ],
+    "cards/BGRed/BGBurningPact.java": [
+      "tests/test_board_game_burning_pact.py::test_burning_pact_exhausts_before_drawing_two_or_three",
+      "tests/test_board_game_burning_pact.py::test_burning_pact_can_draw_when_no_other_card_remains",
+      "tests/test_board_game_burning_pact.py::test_burning_pact_triggers_exhausted_sentinel_before_draw",
+      "tests/test_board_game_burning_pact.py::test_burning_pact_encoder_preserves_order_and_minimum_choice"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
