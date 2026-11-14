@@ -279,6 +279,11 @@
       "tests/test_board_game_tantrum.py::test_tantrum_variants_encode_separate_hits_before_stance_and_rebound",
       "tests/test_board_game_tantrum.py::test_upgraded_tantrum_hits_one_chosen_enemy_twice_before_wrath"
     ],
+    "powers/BGSimmeringFuryPower.java": [
+      "tests/test_board_game_simmering_fury_power.py::test_simmering_fury_stacks_increase_normal_damage_only_in_wrath",
+      "tests/test_board_game_simmering_fury_power.py::test_simmering_fury_power_encodes_wrath_damage_scaling",
+      "tests/test_board_game_simmering_fury_power.py::test_simmering_fury_does_not_boost_thorns_damage_in_wrath"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
