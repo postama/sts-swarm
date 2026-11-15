@@ -328,6 +328,7 @@ class Trigger(IntEnum):
     RELIC_OFFER_FOR_PURCHASE = 66
     COMBAT_END = 67
     EVENT_COMPLETED = 68
+    ENEMY_DAMAGE_HP_LOST = 69
 
 
 class Resource(IntEnum):
@@ -1457,7 +1458,8 @@ class TriggeredEffect:
             raise ValueError("drawn-card tags must be unique")
         if (self.scale_with_trigger_amount
                 and self.trigger not in (Trigger.ENEMY_DEBUFF_TOKENS_APPLIED,
-                                         Trigger.ENEMY_HP_LOST)):
+                                         Trigger.ENEMY_HP_LOST,
+                                         Trigger.ENEMY_DAMAGE_HP_LOST)):
             raise ValueError("trigger amount scaling requires a quantitative trigger")
         if self.max_triggers_per_turn is not None and self.max_triggers_per_turn <= 0:
             raise ValueError("per-turn trigger limit must be positive")

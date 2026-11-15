@@ -728,7 +728,8 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
         if triggered.scale_with_power_stacks:
             tokens.append(MechanicToken(25))
         if triggered.scale_with_trigger_amount:
-            resource = (Resource.ENEMY_HP if triggered.trigger == Trigger.ENEMY_HP_LOST
+            resource = (Resource.ENEMY_HP if triggered.trigger in (
+                        Trigger.ENEMY_HP_LOST, Trigger.ENEMY_DAMAGE_HP_LOST)
                         else Resource.ENEMY_DEBUFF_TOKENS)
             tokens.append(MechanicToken(59, resource=int(resource)))
         if triggered.max_triggers_per_turn is not None:
@@ -1760,7 +1761,8 @@ def mechanic_tokens(entity: Entity) -> tuple[MechanicToken, ...]:
             if triggered.defer_to_action_end:
                 tokens.append(MechanicToken(40))
             if triggered.scale_with_trigger_amount:
-                resource = (Resource.ENEMY_HP if triggered.trigger == Trigger.ENEMY_HP_LOST
+                resource = (Resource.ENEMY_HP if triggered.trigger in (
+                            Trigger.ENEMY_HP_LOST, Trigger.ENEMY_DAMAGE_HP_LOST)
                             else Resource.ENEMY_DEBUFF_TOKENS)
                 tokens.append(MechanicToken(59, resource=int(resource)))
             if triggered.max_triggers_per_turn is not None:

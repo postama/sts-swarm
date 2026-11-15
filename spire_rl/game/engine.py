@@ -886,6 +886,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         if actual_hp_lost:
             _react_to_first_enemy_hp_loss(state)
             _trigger(state, Trigger.ENEMY_HP_LOST, trigger_amount=actual_hp_lost)
+            _trigger(state, Trigger.ENEMY_DAMAGE_HP_LOST,
+                     trigger_amount=actual_hp_lost)
             if attack and effect.damage_kind == DamageKind.NORMAL:
                 _trigger(state, Trigger.ENEMY_ATTACK_HP_LOST,
                          trigger_amount=actual_hp_lost)
@@ -2029,6 +2031,7 @@ def _trigger(state: GameState, trigger: Trigger, *,
 
     if state.enemy_hp <= 0 and trigger not in (Trigger.PLAYER_NORMAL_ATTACK,
                                                Trigger.ENEMY_HP_LOST,
+                                               Trigger.ENEMY_DAMAGE_HP_LOST,
                                                Trigger.ENEMY_ATTACK_HP_LOST,
                                                Trigger.ENEMY_DEFEATED,
                                                Trigger.ENEMY_NORMAL_DAMAGE_RECEIVED,
