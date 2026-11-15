@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGSandsOfTime.java": [
+      "tests/test_board_game_sands_of_time.py::test_sands_of_time_scales_with_other_retain_cards",
+      "tests/test_board_game_sands_of_time.py::test_sands_of_time_bonus_combines_with_wrath_before_block",
+      "tests/test_board_game_sands_of_time.py::test_sands_of_time_variants_encode_retain_scaling"
+    ],
     "cards/BGPurple/BGEstablishment.java": [
       "tests/test_board_game_establishment.py::test_establishment_discount_starts_next_turn_for_retained_protect",
       "tests/test_board_game_establishment.py::test_establishment_card_encodes_power_timing_and_discount_amount"
