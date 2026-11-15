@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGZeroDamagePower.java": [
+      "tests/test_board_game_zero_damage_power.py::test_zero_damage_power_stops_damage_but_not_hp_loss",
+      "tests/test_board_game_spire_shield.py::test_spire_shield_and_spear_cycle_with_shield_facing_penalties"
+    ],
     "powers/BGTemporaryRetainCardsPower.java": [
       "tests/test_board_game_temporary_retain_power.py::test_temporary_retain_power_matches_end_turn_source_behavior",
       "tests/test_board_game_equilibrium.py::test_equilibrium_grants_block_and_one_turn_retain_choice",
