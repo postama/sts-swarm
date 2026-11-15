@@ -79,6 +79,22 @@ def test_chip_reroll_used_in_event_stays_spent_for_its_elite_combat():
     assert UseRelic(0) in legal_actions(fresh)
 
 
+def test_seeded_chip_reroll_changes_fight_result_to_relic_result():
+    run = new_run((), {}, player_hp=10, floor_number=3, event_seed=3,
+                  relics=(GAMBLING_CHIP,), relic_deck=(ANCHOR.key,),
+                  relic_catalog={ANCHOR.key: ANCHOR})
+    started = start_event(enter_room(run, RoomKind.EVENT), DEAD_ADVENTURER)
+    rolled = choose_event_option(started, "search")
+    assert rolled.event_die_face == 1
+    assert "fight" in available_event_options(rolled)
+    rerolled = choose_event_option(rolled, "reroll_chip")
+    assert rerolled.event_die_rolls == (1, 5)
+    assert "take_relic" in available_event_options(rerolled)
+    assert "fight" not in available_event_options(rerolled)
+    reward = choose_event_option(rerolled, "take_relic")
+    assert reward.pending_event_relic_key == ANCHOR.key
+
+
 @pytest.mark.parametrize("relic", (GAMBLING_CHIP, THE_ABACUS, TOOLBOX))
 def test_event_die_relic_uses_carry_into_combat_by_effect_type(relic):
     rolled = _rolled(1, relics=(relic,))

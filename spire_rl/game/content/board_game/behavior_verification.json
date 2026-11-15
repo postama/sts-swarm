@@ -1,6 +1,15 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGDeadAdventurer.java": [
+      "tests/test_event_dead_adventurer.py::test_each_die_face_resolves_source_outcome",
+      "tests/test_event_dead_adventurer.py::test_die_relics_and_brew_change_the_reward_category",
+      "tests/test_event_dead_adventurer.py::test_chip_reroll_used_in_event_stays_spent_for_its_elite_combat",
+      "tests/test_event_dead_adventurer.py::test_seeded_chip_reroll_changes_fight_result_to_relic_result",
+      "tests/test_event_dead_adventurer.py::test_event_die_relic_uses_carry_into_combat_by_effect_type",
+      "tests/test_event_dead_adventurer.py::test_first_exordium_event_is_skipped_without_drawing_an_elite",
+      "tests/test_event_dead_adventurer.py::test_dead_adventurer_registered_with_die_and_elite_tokens"
+    ],
     "events/BGCleric.java": [
       "tests/test_board_game_cleric.py::test_cleric_heals_three_up_to_max_hp_for_one_gold",
       "tests/test_board_game_cleric.py::test_cleric_upgrades_one_chosen_card_for_two_gold",
