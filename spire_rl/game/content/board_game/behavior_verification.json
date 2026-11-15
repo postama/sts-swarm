@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGBerserkPower.java": [
+      "tests/test_board_game_berserk_power.py::test_berserk_power_is_registered_with_exact_exhaust_trigger",
+      "tests/test_board_game_berserk_power.py::test_berserk_power_encoder_preserves_damage_and_timing",
+      "tests/test_board_game_berserk.py::test_berserk_and_upgrade_damage_per_exhaust_after_block",
+      "tests/test_board_game_berserk.py::test_berserk_exhaust_damage_chooses_one_row",
+      "tests/test_board_game_ascenders_bane.py::test_ascenders_bane_ends_in_exhaust_and_triggers_berserk"
+    ],
     "powers/BGApotheosisPower.java": [
       "tests/test_board_game_apotheosis_power.py::test_apotheosis_power_buffs_starter_damage_and_block_only",
       "tests/test_board_game_apotheosis_power.py::test_apotheosis_power_encodes_both_starter_tags",
