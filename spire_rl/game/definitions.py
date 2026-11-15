@@ -1523,6 +1523,7 @@ class PowerDefinition:
     prevents_weak: bool = False
     escape_gold_loss_per_stack: int = 0
     negate_incoming_damage: bool = False
+    negate_incoming_hp_loss: bool = False
     enemy_turn_ends_to_expire: int | None = None
     decrement_stacks_on_enemy_turn_end: bool = False
     revive_if_group_survives_hp: int = 0
@@ -1602,6 +1603,7 @@ class PowerDefinition:
                 or self.enemy_hp_loss_budget or self.card_play_budget
                 or self.prevents_weak or self.escape_gold_loss_per_stack
                 or self.negate_incoming_damage
+                or self.negate_incoming_hp_loss
                 or self.enemy_turn_ends_to_expire is not None
                 or self.decrement_stacks_on_enemy_turn_end
                 or self.revive_if_group_survives_hp

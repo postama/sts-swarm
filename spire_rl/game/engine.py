@@ -1653,7 +1653,10 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
     elif (effect.type == EffectType.PROC_POISON
           and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         hp_before_poison = state.enemy_hp
-        state.enemy_hp = max(0, state.enemy_hp - state.enemy_poison)
+        if not any(power.negate_incoming_hp_loss
+                   and state.enemy_power_stacks.get(key, 0) > 0
+                   for key, power in state.enemy_power_definitions.items()):
+            state.enemy_hp = max(0, state.enemy_hp - state.enemy_poison)
         if hp_before_poison > state.enemy_hp:
             _react_to_first_enemy_hp_loss(state)
             _trigger(state, Trigger.ENEMY_HP_LOST,
