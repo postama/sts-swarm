@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGChampPhase2WarningPower.java": [
+      "tests/test_board_game_champ_phase2_warning.py::test_champ_warning_is_registered_as_phase_marker",
+      "tests/test_board_game_champ.py::test_champ_revives_on_first_defeat_then_executes_and_gloats"
+    ],
     "powers/BGModeShiftPower.java": [
       "tests/test_board_game_mode_shift_power.py::test_guardian_mode_shift_marker_is_registered_and_encoded",
       "tests/test_board_game_the_guardian.py::test_guardian_attacks_and_charges_until_block_breaks",
