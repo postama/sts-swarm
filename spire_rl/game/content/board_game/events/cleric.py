@@ -19,7 +19,8 @@ EVENT = EventDefinition("BGThe Cleric", (
         Effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 1, Target.SELF),
     ), min_gold=2),
     EventOptionDefinition("remove", (
-        Effect(EffectType.LOSE_GOLD, 3, Target.SELF),
+        Effect(EffectType.LOSE_GOLD, 3, Target.SELF,
+               requires_purgeable_master_deck_card=True),
         Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 1, Target.SELF),
     ), min_gold=3),
     EventOptionDefinition("leave"),

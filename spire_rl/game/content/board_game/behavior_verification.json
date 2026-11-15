@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGCleric.java": [
+      "tests/test_board_game_cleric.py::test_cleric_heals_three_up_to_max_hp_for_one_gold",
+      "tests/test_board_game_cleric.py::test_cleric_upgrades_one_chosen_card_for_two_gold",
+      "tests/test_board_game_cleric.py::test_cleric_removes_one_chosen_card_for_three_gold",
+      "tests/test_board_game_cleric.py::test_cleric_does_not_charge_when_removal_picker_is_empty",
+      "tests/test_board_game_cleric.py::test_cleric_disables_unaffordable_services_and_allows_leaving",
+      "tests/test_board_game_cleric.py::test_cleric_is_registered_and_encodes_costs_with_hp_and_deck_effects"
+    ],
     "events/BGBackToBasics.java": [
       "tests/test_board_game_back_to_basics.py::test_back_to_basics_removes_one_chosen_purgeable_card",
       "tests/test_board_game_back_to_basics.py::test_back_to_basics_upgrades_first_starter_strike_and_defend",

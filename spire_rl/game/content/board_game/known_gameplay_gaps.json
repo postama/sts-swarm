@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "events/BGCleric.java": "The pinned source excludes Bottled cards from its paid removal picker. RunState does not identify Bottled master-deck copies, so a Bottled copy can be removed when its card definition is otherwise purgeable. The playable upgrade option follows the printed two-Gold cost; the pinned mod omits that deduction.",
     "events/BGBackToBasics.java": "The pinned source excludes Bottled cards from the Elegance removal picker. RunState does not identify Bottled master-deck copies, so the playable removal effect currently permits those copies when their card definition is purgeable.",
     "events/BGBeggar.java": "The pinned source excludes Bottled cards from the paid removal picker. RunState does not represent which master-deck copies are Bottled, so this event currently allows one to be removed if its definition is otherwise purgeable.",
     "powers/BGTripleAttackPower.java": "The pinned source queues two purged Attack copies before the original and offers a target choice for each targeted play. The simulator currently resolves three identical plays under one PlayCard target, so copies cannot choose separate enemies and card-identity-sensitive ordering is not represented. Basic three-hit damage and Double Attack priority are tested, but this replay behavior remains incomplete.",
