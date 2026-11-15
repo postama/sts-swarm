@@ -5,6 +5,8 @@ from spire_rl.game.content.board_game.cards.noxious_fumes import UPGRADED
 from spire_rl.game.content.board_game.powers import (
     NOXIOUS_FUMES as NOXIOUS_FUMES_POWER, NOXIOUS_FUMES_AOE)
 from spire_rl.game.definitions import EffectType, Target
+from spire_rl.game import Effect, Trigger
+from spire_rl.game.engine import _resolve
 
 
 def test_noxious_fumes_poison_starts_on_next_turn():
@@ -51,6 +53,20 @@ def test_single_target_fumes_chooses_a_living_enemy_after_draw():
     assert (chosen.enemy_poison, chosen.turn) == (0, 2)
     chosen.switch_enemy(1)
     assert chosen.enemy_poison == 1
+
+
+def test_single_target_fumes_power_scales_poison_stacks():
+    state = new_game(deck=(), enemies=(EnemyDefinition("first", 5, 0),
+                                       EnemyDefinition("second", 5, 0)))
+    _resolve(state, Effect(EffectType.APPLY_POWER, 2, Target.SELF,
+                           power=NOXIOUS_FUMES_POWER))
+    pending = step(state, EndTurn())
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert [member.poison for member in chosen.enemy_members] == [0, 2]
+    tokens = mechanic_tokens(NOXIOUS_FUMES_POWER)
+    assert any(token.trigger == Trigger.TURN_START_AFTER_DRAW for token in tokens)
+    assert any(token.effect_type == EffectType.APPLY_POISON
+               and token.target == Target.CHOSEN_ENEMY for token in tokens)
 
 
 def test_upgraded_fumes_poison_reaches_only_the_chosen_row():
