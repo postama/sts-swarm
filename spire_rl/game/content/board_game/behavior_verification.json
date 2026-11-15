@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGFreeCardPower.java": [
+      "tests/test_board_game_free_card_power.py::test_free_card_power_waives_next_play_and_caps_at_one_use",
+      "tests/test_board_game_free_card_power.py::test_free_card_power_expires_when_unspent",
+      "tests/test_board_game_free_card_power.py::test_free_card_power_registered_and_encodes_cost_waiver",
+      "tests/test_next_card_free_power.py::test_purged_skill_replay_does_not_consume_next_card_waiver"
+    ],
     "powers/BGLikeWaterPower.java": [
       "tests/test_board_game_like_water_power.py::test_like_water_blocks_enemy_attack_at_end_of_turn",
       "tests/test_board_game_like_water_power.py::test_like_water_encodes_pre_card_timing_calm_condition_and_block",
