@@ -214,6 +214,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "cards/BGRed/BGExhume.java",
         "cards/BGRed/BGHeadbutt.java",
         "cards/BGRed/BGHavoc.java",
+        "cards/BGRed/BGSecondWind.java",
         "cards/BGRed/BGShockwave.java",
         "cards/BGRed/BGWhirlwind.java",
         "cards/BGPurple/BGIndignation.java",
