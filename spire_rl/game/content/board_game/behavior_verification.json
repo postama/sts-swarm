@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGBeatOfDeathPower.java": [
+      "tests/test_board_game_beat_of_death_power.py::test_beat_damage_occurs_before_attack_and_ignores_strength",
+      "tests/test_board_game_beat_of_death_power.py::test_standard_beat_stacks_cap_at_three",
+      "tests/test_board_game_beat_of_death_power.py::test_higher_difficulty_beat_stacks_cap_at_five",
+      "tests/test_board_game_beat_of_death_power.py::test_beat_is_registered_and_encodes_enemy_turn_thorns",
+      "tests/test_board_game_corrupt_heart.py::test_heart_printed_blood_shots_are_two_separate_hits"
+    ],
     "cards/BGPurple/BGConsecrate.java": [
       "tests/test_board_game_consecrate.py::test_consecrate_is_free_area_attack",
       "tests/test_board_game_consecrate.py::test_upgraded_consecrate_deals_two",
