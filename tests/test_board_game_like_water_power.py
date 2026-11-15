@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -49,3 +51,13 @@ def test_like_water_checks_calm_before_end_turn_card_changes_stance():
     ended = step(state, EndTurn())
     assert (ended.stance, ended.player_hp) == (Stance.NEUTRAL,
                                                state.player_hp - 1)
+
+
+def test_like_water_source_caps_stacks_at_999():
+    state = new_game(deck=(), enemy_attack=0)
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1200, Target.SELF,
+                           power=LIKE_WATER))
+    assert state.power_stacks[LIKE_WATER.key] == 999
+    tokens = mechanic_tokens(LIKE_WATER)
+    assert any(token.kind == 29 and token.amount == math.log1p(999)
+               for token in tokens)

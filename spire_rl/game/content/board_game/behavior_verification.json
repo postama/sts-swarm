@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGLikeWaterPower.java": [
+      "tests/test_board_game_like_water_power.py::test_like_water_blocks_enemy_attack_at_end_of_turn",
+      "tests/test_board_game_like_water_power.py::test_like_water_encodes_pre_card_timing_calm_condition_and_block",
+      "tests/test_board_game_like_water_power.py::test_like_water_checks_calm_before_end_turn_card_changes_stance",
+      "tests/test_board_game_like_water_power.py::test_like_water_source_caps_stacks_at_999"
+    ],
     "powers/BGEstablishmentPower.java": [
       "tests/test_board_game_establishment_power.py::test_establishment_stacks_become_active_after_turn_end",
       "tests/test_board_game_establishment_power.py::test_establishment_is_registered_and_encodes_discount_and_delay",
