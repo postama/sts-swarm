@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGInnerPeace.java": [
+      "tests/test_board_game_inner_peace.py::test_inner_peace_enters_calm_without_drawing",
+      "tests/test_board_game_inner_peace.py::test_inner_peace_draws_only_when_already_calm",
+      "tests/test_board_game_inner_peace.py::test_inner_peace_variants_encode_opposite_stance_conditions"
+    ],
     "cards/BGPurple/BGDevaForm.java": [
       "tests/test_board_game_miracles.py::test_deva_form_stacks_miracle_gain_on_turn_start_without_overflow_energy",
       "tests/test_board_game_miracles.py::test_deva_form_power_scales_stacks_and_respects_miracle_cap"

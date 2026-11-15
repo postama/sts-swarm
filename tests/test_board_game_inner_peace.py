@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -38,3 +40,7 @@ def test_inner_peace_variants_encode_opposite_stance_conditions():
                    and token.stance == Stance.CALM for token in tokens)
         assert [token.effect_type for token in tokens if token.kind == 5] == [
             EffectType.DRAW_CARDS, EffectType.CHANGE_STANCE]
+        assert any(token.kind == 5 and token.effect_type == EffectType.DRAW_CARDS
+                   and token.resource == Resource.DRAW_PILE_CARDS
+                   and token.amount == math.log1p(
+                       3 if card is INNER_PEACE else 4) for token in tokens)
