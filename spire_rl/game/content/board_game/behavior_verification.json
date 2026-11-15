@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGModeShiftPower.java": [
+      "tests/test_board_game_mode_shift_power.py::test_guardian_mode_shift_marker_is_registered_and_encoded",
+      "tests/test_board_game_the_guardian.py::test_guardian_attacks_and_charges_until_block_breaks",
+      "tests/test_board_game_the_guardian.py::test_guardian_defensive_cycle_reflects_then_restores_mode"
+    ],
     "powers/BGTriggerCharonsAshesPower.java": [
       "tests/test_board_game_trigger_charons_ashes_power.py::test_charons_ashes_window_is_removed_by_manual_card_play",
       "tests/test_board_game_trigger_charons_ashes_power.py::test_charons_ashes_window_expires_after_turn",
