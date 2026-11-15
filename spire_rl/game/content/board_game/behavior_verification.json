@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGSeverSoul.java": [
+      "tests/test_board_game_sever_soul.py::test_sever_soul_deals_damage_then_exhausts_chosen_cards",
+      "tests/test_board_game_sever_soul.py::test_upgraded_sever_soul_can_exhaust_only_one_card",
+      "tests/test_board_game_sever_soul.py::test_sever_soul_encoder_keeps_damage_then_exhaust_order"
+    ],
     "cards/BGRed/BGSeeingRed.java": [
       "tests/test_board_game_seeing_red.py::test_seeing_red_gains_two_energy_then_exhausts",
       "tests/test_board_game_seeing_red.py::test_upgraded_seeing_red_costs_zero_and_still_exhausts",
