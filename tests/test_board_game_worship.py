@@ -3,8 +3,10 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, PlayCard, Resource, new_game, legal_actions, step
-from spire_rl.game.content.board_game.cards import CARDS, WORSHIP
+from spire_rl.game import (ChooseAutoplayOrder, EffectType, PlayCard,
+                           PlayQueuedCard, Resource, new_game, legal_actions,
+                           step)
+from spire_rl.game.content.board_game.cards import CARDS, HAVOC, WORSHIP
 
 
 @pytest.mark.parametrize(("card", "retained"), (
@@ -36,6 +38,17 @@ def test_worship_card_overflow_converts_to_energy():
     state.miracles = 5
     played = step(state, PlayCard(0, x_energy=2))
     assert (played.energy, played.miracles) == (3, 5)
+
+
+def test_autoplayed_worship_does_not_convert_overflow_to_energy():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [HAVOC.key]
+    state.draw_pile = [WORSHIP.key]
+    state.miracles = 5
+    chosen = step(step(state, PlayCard(0)), ChooseAutoplayOrder((0,)))
+    played = step(chosen, PlayQueuedCard())
+    assert (played.energy, played.miracles) == (2, 5)
+    assert WORSHIP.key in played.exhaust_pile
 
 
 def test_worship_encoder_exposes_miracle_gain_and_x_scaling():
