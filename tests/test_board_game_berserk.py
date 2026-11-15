@@ -1,3 +1,5 @@
+import math
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, ChooseEnemyTarget, EnemyDefinition,
                            PlayCard, legal_actions, new_game, step)
@@ -26,10 +28,12 @@ def test_berserk_and_upgrade_damage_per_exhaust_after_block():
 
 
 def test_berserk_card_encodes_power_triggered_damage():
-    tokens = mechanic_tokens(BERSERK.upgrade)
-    assert any(token.effect_type == EffectType.APPLY_POWER for token in tokens)
-    assert any(token.trigger == Trigger.CARD_EXHAUST for token in tokens)
-    assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
+    for card, stacks in ((BERSERK, 1), (BERSERK.upgrade, 2)):
+        tokens = mechanic_tokens(card)
+        assert any(token.effect_type == EffectType.APPLY_POWER
+                   and token.amount == math.log1p(stacks) for token in tokens)
+        assert any(token.trigger == Trigger.CARD_EXHAUST for token in tokens)
+        assert any(token.effect_type == EffectType.DEAL_DAMAGE for token in tokens)
 
 
 def test_berserk_exhaust_damage_chooses_one_row():
