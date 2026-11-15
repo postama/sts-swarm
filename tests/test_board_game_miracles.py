@@ -153,6 +153,9 @@ def test_deva_form_stacks_miracle_gain_on_turn_start_without_overflow_energy(car
     capped = step(next_turn, EndTurn())
     assert (capped.miracles, capped.energy) == (5, 3)
     tokens = mechanic_tokens(card)
+    assert any(token.effect_type == EffectType.APPLY_POWER
+               and token.amount == math.log1p(per_turn)
+               for token in tokens)
     assert any(token.trigger == Trigger.TURN_START for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_MIRACLES
                and token.resource == Resource.MIRACLES for token in tokens)
