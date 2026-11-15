@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -26,12 +28,13 @@ def test_mental_fortress_grants_block_only_for_real_stance_changes(card, per_cha
 
 
 def test_mental_fortress_variants_encode_power_trigger_and_block():
-    for card in (MENTAL_FORTRESS, MENTAL_FORTRESS.upgraded()):
+    for card, stacks in ((MENTAL_FORTRESS, 1),
+                         (MENTAL_FORTRESS.upgraded(), 2)):
         assert CARDS[card.key] is card
         assert card.power
         tokens = mechanic_tokens(card)
         assert any(token.kind == 5 and token.effect_type == EffectType.APPLY_POWER
-                   for token in tokens)
+                   and token.amount == math.log1p(stacks) for token in tokens)
         assert any(token.trigger == Trigger.STANCE_CHANGED for token in tokens)
         assert any(token.kind == 5 and token.effect_type == EffectType.GAIN_BLOCK
                    for token in tokens)
