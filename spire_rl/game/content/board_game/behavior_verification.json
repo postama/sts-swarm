@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGSeeingRed.java": [
+      "tests/test_board_game_seeing_red.py::test_seeing_red_gains_two_energy_then_exhausts",
+      "tests/test_board_game_seeing_red.py::test_upgraded_seeing_red_costs_zero_and_still_exhausts",
+      "tests/test_board_game_seeing_red.py::test_seeing_red_variants_encode_two_energy_and_exhaust"
+    ],
     "cards/BGRed/BGIronWave.java": [
       "tests/test_board_game_iron_wave.py::test_base_iron_wave_deals_damage_and_grants_block",
       "tests/test_board_game_iron_wave.py::test_upgraded_iron_wave_offers_spear_and_shield",
