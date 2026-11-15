@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGCorpseExplosionPower.java": [
+      "tests/test_board_game_corpse_explosion_power.py::test_corpse_explosion_power_encodes_death_damage_and_row",
+      "tests/test_board_game_corpse_explosion.py::test_corpse_explosion_attaches_then_damages_its_row_and_discards",
+      "tests/test_board_game_corpse_explosion.py::test_poison_kill_resolves_attached_explosion",
+      "tests/test_board_game_corpse_explosion.py::test_upgraded_explosion_uses_ten_damage_on_marked_row",
+      "tests/test_board_game_corpse_explosion.py::test_last_enemy_death_discards_attachment_without_extra_damage"
+    ],
     "powers/BGIntangiblePower.java": [
       "tests/test_board_game_intangible_enemy_power.py::test_intangible_negates_damage_and_expires_after_next_enemy_turn",
       "tests/test_board_game_intangible_enemy_power.py::test_intangible_source_behavior_is_encoded",
