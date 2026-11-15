@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGConjureBladePower.java": [
+      "tests/test_board_game_conjure_blade_power.py::test_conjure_blade_stacks_bonus_only_for_starter_strikes",
+      "tests/test_board_game_conjure_blade_power.py::test_conjure_blade_power_encodes_starter_strike_damage_bonus",
+      "tests/test_board_game_conjure_blade.py::test_conjure_blade_zero_x_bonus_stacks_with_apotheosis",
+      "tests/test_board_game_conjure_blade.py::test_conjure_blade_encoder_exposes_x_damage_bonus_and_source_tag"
+    ],
     "powers/BGFreeCardPower.java": [
       "tests/test_board_game_free_card_power.py::test_free_card_power_waives_next_play_and_caps_at_one_use",
       "tests/test_board_game_free_card_power.py::test_free_card_power_expires_when_unspent",
