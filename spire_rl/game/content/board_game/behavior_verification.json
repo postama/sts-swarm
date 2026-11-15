@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGWomanInBlue.java": [
+      "tests/test_board_game_woman_in_blue_event.py::test_buy_one_and_two_offer_potions_after_payment",
+      "tests/test_board_game_woman_in_blue_event.py::test_purchase_options_require_gold_and_leave_loses_hp_through_block",
+      "tests/test_board_game_woman_in_blue_event.py::test_catalog_and_encoder_expose_gold_potion_and_hp_tradeoff"
+    ],
     "events/BGWorldOfGoop.java": [
       "tests/test_board_game_world_of_goop.py::test_gather_gold_takes_normal_damage_before_gaining_three_gold",
       "tests/test_board_game_world_of_goop.py::test_gain_relic_resolves_equip_before_curse",

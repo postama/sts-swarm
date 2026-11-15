@@ -1,5 +1,7 @@
 """Woman in Blue trades Gold for potion rewards or charges 1 HP."""
 
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -47,3 +49,11 @@ def test_catalog_and_encoder_expose_gold_potion_and_hp_tradeoff():
                            (EffectType.LOSE_HP, Resource.PLAYER_HP)):
         assert any(token.effect_type == kind and token.resource == resource
                    for token in tokens)
+    assert [token.amount for token in tokens
+            if token.effect_type == EffectType.LOSE_GOLD] == [
+                math.log1p(2), math.log1p(3)]
+    assert [token.amount for token in tokens
+            if token.effect_type == EffectType.GAIN_RANDOM_POTIONS] == [
+                math.log1p(1), math.log1p(2)]
+    assert any(token.effect_type == EffectType.LOSE_HP
+               and token.amount == math.log1p(1) for token in tokens)
