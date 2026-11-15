@@ -28,6 +28,18 @@ def test_headbutt_with_empty_discard_still_deals_damage():
     assert result.draw_pile == []
 
 
+def test_replayed_headbutt_cannot_put_itself_on_draw_pile():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=10)
+    state.hand = [HEADBUTT.key]
+    state.discard_pile = []
+    state.attack_replays = 1
+
+    result = step(state, PlayCard(0))
+    assert result.enemy_hp == 6
+    assert result.draw_pile == []
+    assert result.discard_pile == [HEADBUTT.key]
+
+
 def test_headbutt_encoder_preserves_effect_order_and_discard_source():
     for card in (HEADBUTT, HEADBUTT.upgraded()):
         effects = [token for token in mechanic_tokens(card) if token.effect_type]

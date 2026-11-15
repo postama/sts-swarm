@@ -421,6 +421,12 @@
       "tests/test_board_game_exhume.py::test_exhume_returns_sentinel_without_retriggering_its_exhaust_energy",
       "tests/test_board_game_exhume.py::test_exhume_encoder_shares_exhaust_to_hand_transfer_and_exclusion"
     ],
+    "cards/BGRed/BGHeadbutt.java": [
+      "tests/test_board_game_headbutt.py::test_headbutt_deals_damage_and_moves_chosen_discard_to_draw_top",
+      "tests/test_board_game_headbutt.py::test_headbutt_with_empty_discard_still_deals_damage",
+      "tests/test_board_game_headbutt.py::test_replayed_headbutt_cannot_put_itself_on_draw_pile",
+      "tests/test_board_game_headbutt.py::test_headbutt_encoder_preserves_effect_order_and_discard_source"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
