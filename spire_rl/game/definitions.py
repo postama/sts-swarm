@@ -506,6 +506,7 @@ class Effect:
     required_selected_card_rarity: CardRarity | None = None
     required_event_die_success: bool | None = None
     skip_if_potion_obtain_prevented: bool = False
+    requires_purgeable_master_deck_card: bool = False
     allowed_card_rarities: tuple[CardRarity, ...] = ()
     include_purgeable_curses: bool = False
     bonus_if_last_discard_cost_zero: int = 0
@@ -932,6 +933,9 @@ class Effect:
         if (self.type == EffectType.LOSE_GOLD
                 and (self.target != Target.SELF or self.amount <= 0)):
             raise ValueError("Gold payment requires positive self amount")
+        if (self.requires_purgeable_master_deck_card
+                and self.type != EffectType.LOSE_GOLD):
+            raise ValueError("purgeable-card payment condition requires Gold loss")
         if (self.type == EffectType.LOSE_GOLD_UP_TO
                 and (self.target != Target.SELF or self.amount <= 0)):
             raise ValueError("capped Gold loss requires positive self amount")

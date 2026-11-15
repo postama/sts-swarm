@@ -756,6 +756,10 @@ def _power_tokens(power: PowerDefinition) -> tuple[MechanicToken, ...]:
 
 def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
     tokens = [_effect_token(effect)]
+    if effect.requires_purgeable_master_deck_card:
+        tokens.append(MechanicToken(316,
+                                    resource=int(Resource.MASTER_DECK_CARDS),
+                                    amount=math.log1p(1)))
     if effect.excludes_character is not None:
         tokens.append(MechanicToken(313, excluded_character=int(effect.excludes_character)))
     if effect.type == EffectType.DRAW_CARDS_IF_FIRST_PLAY:
@@ -1954,7 +1958,7 @@ class SemanticEntityEncoder(nn.Module):
         if embedding_dim <= 0 or embedding_dim % heads or layers <= 0 or max_tokens < 2:
             raise ValueError("invalid Transformer dimensions")
         self.max_tokens = max_tokens
-        self.kind_embedding = nn.Embedding(316, embedding_dim, padding_idx=0)
+        self.kind_embedding = nn.Embedding(317, embedding_dim, padding_idx=0)
         self.entity_embedding = nn.Embedding(14, embedding_dim, padding_idx=0)
         self.effect_embedding = nn.Embedding(max(EffectType) + 1, embedding_dim, padding_idx=0)
         self.target_embedding = nn.Embedding(max(Target) + 1, embedding_dim, padding_idx=0)

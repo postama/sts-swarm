@@ -469,6 +469,9 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         raise ValueError("event die condition requires an event choice")
     if effect.target != Target.SELF:
         raise NotImplementedError("run effect must target the player")
+    if (effect.requires_purgeable_master_deck_card
+            and not _eligible_removal_indices(state)):
+        return state
     if effect.type == EffectType.ROLL_EVENT_DIE:
         rng = RNG(state.event_rng_state)
         abilities = {active.type for relic in state.relics
