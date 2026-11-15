@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGGoldShrine.java": [
+      "tests/test_board_game_golden_shrine.py::test_golden_shrine_pray_and_desecrate_are_distinct_choices",
+      "tests/test_board_game_golden_shrine.py::test_golden_shrine_is_registered_and_encodes_gold_curse_tradeoff",
+      "tests/test_board_game_golden_shrine.py::test_golden_shrine_respects_existing_gold_and_curse_prevention"
+    ],
     "events/BGFaceTrader.java": [
       "tests/test_board_game_face_trader_event.py::test_trade_requires_payment_after_reward_equip",
       "tests/test_board_game_face_trader_event.py::test_new_reward_can_be_paid_or_old_coin_consumed_when_none_payable",
