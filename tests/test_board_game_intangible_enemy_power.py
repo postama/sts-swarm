@@ -36,5 +36,21 @@ def test_intangible_source_behavior_is_encoded():
     tokens = mechanic_tokens(INTANGIBLE_ENEMY)
     assert any(token.kind == 142 and token.resource == Resource.ENEMY_HP
                for token in tokens)
+    assert any(token.kind == 315 and token.effect_type == EffectType.LOSE_HP
+               and token.resource == Resource.ENEMY_HP for token in tokens)
     assert any(token.kind == 143 and token.resource == Resource.TURN_NUMBER
                for token in tokens)
+
+
+def test_printed_intangible_prevents_poison_hp_loss_but_keeps_poison_tokens():
+    state = new_game(deck=(), enemy_hp=10, enemy_attack=0)
+    state.enemy_block = 2
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.ENEMY,
+                           power=INTANGIBLE_ENEMY))
+    _resolve(state, Effect(EffectType.APPLY_POISON, 3, Target.ENEMY))
+    _resolve(state, Effect(EffectType.PROC_POISON, 0, Target.ENEMY))
+    assert (state.enemy_hp, state.enemy_block, state.enemy_poison) == (10, 2, 3)
+    _resolve(state, Effect(EffectType.REMOVE_POWER, 0, Target.ENEMY,
+                           power=INTANGIBLE_ENEMY))
+    _resolve(state, Effect(EffectType.PROC_POISON, 0, Target.ENEMY))
+    assert (state.enemy_hp, state.enemy_block, state.enemy_poison) == (7, 2, 3)

@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGIntangiblePower.java": [
+      "tests/test_board_game_intangible_enemy_power.py::test_intangible_negates_damage_and_expires_after_next_enemy_turn",
+      "tests/test_board_game_intangible_enemy_power.py::test_intangible_source_behavior_is_encoded",
+      "tests/test_board_game_intangible_enemy_power.py::test_printed_intangible_prevents_poison_hp_loss_but_keeps_poison_tokens",
+      "tests/test_board_game_nemesis.py::test_nemesis_turns_apply_alternating_intangible_and_burns"
+    ],
     "powers/BGDevaFormPower.java": [
       "tests/test_board_game_miracles.py::test_deva_form_stacks_miracle_gain_on_turn_start_without_overflow_energy",
       "tests/test_board_game_miracles.py::test_deva_form_power_scales_stacks_and_respects_miracle_cap"
