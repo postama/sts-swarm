@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGForeignInfluence.java": [
+      "tests/test_board_game_foreign_influence.py::test_foreign_influence_damage_branch_and_model_input",
+      "tests/test_board_game_foreign_influence_upgrade.py::test_upgraded_foreign_influence_plays_source_verified_effects"
+    ],
     "cards/BGRed/BGBerserk.java": [
       "tests/test_board_game_berserk.py::test_berserk_and_upgrade_damage_per_exhaust_after_block",
       "tests/test_board_game_berserk.py::test_berserk_card_encodes_power_triggered_damage",
