@@ -25,3 +25,17 @@ def test_surrounded_choices_are_deferred_until_intents_are_declared():
     assert step(chosen, EndTurn()).pending_card_options == ()
     assert any(token.effect_type == EffectType.CHOOSE_CARD_OPTION
                for token in mechanic_tokens(SURROUNDED))
+
+
+def test_surrounded_still_offers_both_choices_after_shield_dies():
+    spear = EnemyDefinition("spear_fixture_survivor", 8, 0,
+                            prebattle_effects=(Effect(EffectType.APPLY_POWER, 1,
+                                                      Target.PLAYER, power=SURROUNDED),),
+                            scripted_moves=(ScriptedEnemyMove("wait", ()),))
+    shield = EnemyDefinition("shield_fixture_fallen", 8, 0,
+                             scripted_moves=(ScriptedEnemyMove("wait", ()),))
+    state = step(new_game(deck=(), enemies=(spear, shield)), ChooseCardOption(0))
+    state.enemy_members[1].hp = 0
+    after = step(state, EndTurn())
+    assert after.pending_card_options == (SHIELD_SPEAR_SHIELD, SHIELD_SPEAR_SPEAR)
+    assert legal_actions(after) == (ChooseCardOption(0), ChooseCardOption(1))

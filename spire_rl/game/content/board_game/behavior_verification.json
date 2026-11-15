@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGSurroundedPower.java": [
+      "tests/test_board_game_surrounded_power.py::test_surrounded_choices_are_deferred_until_intents_are_declared",
+      "tests/test_board_game_surrounded_power.py::test_surrounded_still_offers_both_choices_after_shield_dies"
+    ],
     "powers/BGShiftingPower.java": [
       "tests/test_board_game_shifting_power.py::test_shifting_uses_actual_hp_loss_and_works_on_killing_hit",
       "tests/test_board_game_shifting_power.py::test_shifting_does_not_gain_block_from_poison_hp_loss",
