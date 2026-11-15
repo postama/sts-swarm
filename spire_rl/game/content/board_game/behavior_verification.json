@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGThieveryPower.java": [
+      "tests/test_board_game_thievery_power.py::test_source_thievery_loses_two_gold_only_on_escape",
+      "tests/test_board_game_thievery_power.py::test_source_thievery_encodes_gold_loss_on_escape",
+      "tests/test_board_game_thievery_power.py::test_thievery_stacks_belong_to_the_escaping_enemy",
+      "tests/test_board_game_looter.py::test_looter_attacks_blocks_then_escapes_with_two_gold"
+    ],
     "powers/BGConjureBladePower.java": [
       "tests/test_board_game_conjure_blade_power.py::test_conjure_blade_stacks_bonus_only_for_starter_strikes",
       "tests/test_board_game_conjure_blade_power.py::test_conjure_blade_power_encodes_starter_strike_damage_bonus",
