@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGAkabekoPower.java": [
+      "tests/test_board_game_akabeko_power.py::test_akabeko_power_grants_one_strength_until_attack",
+      "tests/test_board_game_akabeko_power.py::test_akabeko_power_encoding_marks_next_attack_expiry",
+      "tests/test_board_game_akabeko_power.py::test_akabeko_bonus_is_not_doubled_by_limit_break",
+      "tests/test_board_game_akabeko_relic.py::test_akabeko_relic_at_strength_cap_consumes_without_reduction",
+      "tests/test_board_game_akabeko_relic.py::test_akabeko_strength_waits_for_attack_across_turns"
+    ],
     "powers/BGBeatOfDeathPower.java": [
       "tests/test_board_game_beat_of_death_power.py::test_beat_damage_occurs_before_attack_and_ignores_strength",
       "tests/test_board_game_beat_of_death_power.py::test_standard_beat_stacks_cap_at_three",

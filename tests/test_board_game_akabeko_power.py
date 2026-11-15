@@ -22,3 +22,16 @@ def test_akabeko_power_encoding_marks_next_attack_expiry():
     tokens = mechanic_tokens(AKABEKO)
     assert any(token.effect_type == EffectType.GAIN_NEXT_ATTACK_STRENGTH
                for token in tokens)
+
+
+def test_akabeko_bonus_is_not_doubled_by_limit_break():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = ["BGLimit Break", "BGStrike_R"]
+    state.player_strength = 3
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.SELF,
+                           power=AKABEKO))
+    limited = step(state, PlayCard(0))
+    assert (limited.player_strength, limited.next_attack_strength) == (7, 1)
+    attacked = step(limited, PlayCard(0))
+    assert attacked.enemy_hp == limited.enemy_hp - 8
+    assert (attacked.player_strength, attacked.next_attack_strength) == (6, 0)
