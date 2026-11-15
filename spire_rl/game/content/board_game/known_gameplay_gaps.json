@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "events/BGBeggar.java": "The pinned source excludes Bottled cards from the paid removal picker. RunState does not represent which master-deck copies are Bottled, so this event currently allows one to be removed if its definition is otherwise purgeable.",
     "powers/BGTripleAttackPower.java": "The pinned source queues two purged Attack copies before the original and offers a target choice for each targeted play. The simulator currently resolves three identical plays under one PlayCard target, so copies cannot choose separate enemies and card-identity-sensitive ordering is not represented. Basic three-hit damage and Double Attack priority are tested, but this replay behavior remains incomplete.",
     "cards/BGPurple/BGSwivel.java": "Printed Swivel+ grants Block to any player before making the next Attack free. Its definition preserves the ANY_PLAYER target for model input, but GameState has one player and resolves that Block only for the active player. Pinned BGSwivel.java also always grants Block to its local player, despite the printed upgrade text.",
     "cards/BGPurple/BGForeignInfluence.java": "Printed Foreign Influence offers a choice between its damage and playing a copy of the last Attack played by another player this turn. The playable definition only implements the damage branch because GameState has one player and no other-player card history. Pinned BGForeignInfluence.java also implements only its damage branch, despite the printed alternate text.",

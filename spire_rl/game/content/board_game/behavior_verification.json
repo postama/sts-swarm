@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGBeggar.java": [
+      "tests/test_board_game_beggar.py::test_beggar_pays_two_gold_and_removes_chosen_master_deck_card",
+      "tests/test_board_game_beggar.py::test_beggar_disables_payment_without_two_gold_but_allows_leaving",
+      "tests/test_board_game_beggar.py::test_beggar_picker_accepts_curses_but_rejects_unpurgeable_cards",
+      "tests/test_board_game_beggar.py::test_beggar_encoder_exposes_gold_cost_and_deck_removal"
+    ],
     "powers/BGTimeWarpPower.java": [
       "tests/test_board_game_time_warp_power.py::test_time_warp_allows_five_cards_then_blocks_the_sixth",
       "tests/test_board_game_time_warp_power.py::test_time_warp_reapplication_replaces_count_and_encodes_rule",
