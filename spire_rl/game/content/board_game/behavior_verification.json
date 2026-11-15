@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGApotheosisPower.java": [
+      "tests/test_board_game_apotheosis_power.py::test_apotheosis_power_buffs_starter_damage_and_block_only",
+      "tests/test_board_game_apotheosis_power.py::test_apotheosis_power_encodes_both_starter_tags",
+      "tests/test_board_game_apotheosis_power.py::test_apotheosis_preserves_blue_strike_upgrade_damage_base",
+      "tests/test_board_game_apotheosis.py::test_apotheosis_bonuses_apply_to_upgraded_starter_cards"
+    ],
     "powers/BGAkabekoPower.java": [
       "tests/test_board_game_akabeko_power.py::test_akabeko_power_grants_one_strength_until_attack",
       "tests/test_board_game_akabeko_power.py::test_akabeko_power_encoding_marks_next_attack_expiry",

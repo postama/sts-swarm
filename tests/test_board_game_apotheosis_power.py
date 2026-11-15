@@ -3,7 +3,7 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, CardTag, Effect, EffectType, PlayCard,
                            Target, new_game, step)
-from spire_rl.game.content.board_game.cards import DEFEND_RED, STRIKE_RED
+from spire_rl.game.content.board_game.cards import DEFEND_RED, STRIKE_BLUE, STRIKE_RED
 from spire_rl.game.content.board_game.powers import APOTHEOSIS, POWERS
 from spire_rl.game.engine import _resolve
 
@@ -39,3 +39,14 @@ def test_apotheosis_power_encodes_both_starter_tags():
                and token.card_tag == CardTag.STARTER_STRIKE for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_CARD_BLOCK_BONUS
                and token.card_tag == CardTag.STARTER_DEFEND for token in tokens)
+
+
+def test_apotheosis_preserves_blue_strike_upgrade_damage_base():
+    cards = {card.key: card for card in (STRIKE_BLUE.upgrade, STRIKE_RED.upgrade)}
+    state = new_game(deck=(), cards=cards, enemy_hp=20)
+    state.hand = [STRIKE_BLUE.upgrade.key, STRIKE_RED.upgrade.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.SELF,
+                           power=APOTHEOSIS))
+    blue = step(state, PlayCard(0))
+    red = step(blue, PlayCard(0))
+    assert (blue.enemy_hp, red.enemy_hp) == (18, 15)
