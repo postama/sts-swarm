@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGOneTurnRetainCardPower.java": [
+      "tests/test_board_game_one_turn_retain_power.py::test_runic_pyramid_power_retains_any_number_once_then_expires",
+      "tests/test_board_game_runic_pyramid.py::test_runic_pyramid_retains_any_subset_once_per_combat"
+    ],
     "powers/BGConclusionPower.java": [
       "tests/test_board_game_conclusion_power.py::test_conclusion_power_blocks_cards_until_turn_end",
       "tests/test_board_game_conclusion_power.py::test_conclusion_power_is_registered_and_encodes_play_restriction",
