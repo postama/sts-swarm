@@ -3761,7 +3761,11 @@ def step(state: GameState, action: Action) -> GameState:
                 if effect.type == EffectType.PLAY_SCRIED_CARD:
                     autoplay = True
                     boosted = replace(card, effects=tuple(
-                        replace(card_effect, amount=card_effect.amount + effect.amount)
+                        replace(card_effect, amount=card_effect.amount + effect.amount,
+                                target=(Target.CHOSEN_ENEMY
+                                        if card_effect.target == Target.ENEMY
+                                        and len(result.living_enemy_indices()) > 1
+                                        else card_effect.target))
                         if card_effect.type == EffectType.DEAL_DAMAGE else card_effect
                         for card_effect in card.effects))
                     _play_card_effects(result, boosted, PlayCard(0), played_cost=0)
@@ -3770,7 +3774,8 @@ def step(state: GameState, action: Action) -> GameState:
                     _resolve(result, effect, card=card)
             if not autoplay:
                 result.discard_pile.append(key)
-        _resume_card_effect_continuation(result)
+        if not result.pending_enemy_target_effects:
+            _resume_card_effect_continuation(result)
         if result.pending_turn_start_after_scry and not result.pending_scry_cards:
             result.pending_turn_start_after_scry = False
             _complete_start_turn(result)

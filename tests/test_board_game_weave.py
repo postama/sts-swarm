@@ -3,8 +3,11 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import ChooseScryDiscards, EffectType, PlayCard, Trigger, new_game, step
-from spire_rl.game.content.board_game.cards import CARDS, THIRD_EYE, WEAVE
+from spire_rl.game import (ChooseEnemyTarget, ChooseScryDiscards, EffectType,
+                           EnemyDefinition, PlayCard, Trigger, legal_actions,
+                           new_game, step)
+from spire_rl.game.content.board_game.cards import (CARDS, CUT_THROUGH_FATE,
+                                                     INJURY, THIRD_EYE, WEAVE)
 
 
 @pytest.mark.parametrize(("card", "normal_damage", "scry_damage"), (
@@ -33,3 +36,18 @@ def test_weave_scry_trigger_and_damage_bonus_are_model_inputs():
         assert any(token.effect_type == EffectType.PLAY_SCRIED_CARD
                    and token.amount == pytest.approx(math.log1p(bonus))
                    for token in tokens)
+
+
+def test_scry_autoplayed_weave_chooses_enemy_before_following_draw():
+    state = new_game(deck=(), cards=CARDS, enemies=(
+        EnemyDefinition("first", 12, 0), EnemyDefinition("second", 12, 0)))
+    state.hand = [CUT_THROUGH_FATE.key]
+    state.draw_pile = [INJURY.key, WEAVE.key]
+    pending = step(state, PlayCard(0, enemy_index=0))
+    choosing = step(pending, ChooseScryDiscards((0,)))
+    assert legal_actions(choosing) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    assert choosing.hand == []
+    targeted = step(choosing, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in targeted.enemy_members] == [11, 6]
+    assert targeted.hand == [INJURY.key]
+    assert targeted.discard_pile.count(WEAVE.key) == 1
