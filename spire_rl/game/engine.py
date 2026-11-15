@@ -970,6 +970,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         required = effect.required_living_enemy_index
         if required is None or required in state.living_enemy_indices():
             state.pending_card_options = effect.options
+            state.pending_card_options_enemy_index = state.active_enemy_index
     elif effect.type == EffectType.RESOLVE_FACING_EFFECTS and effect.target == Target.SELF:
         if effect.amount in state.living_enemy_indices():
             with _target_enemy(state, effect.amount):
@@ -2535,6 +2536,15 @@ def _potion_enemy_choices(state: GameState, potion: PotionDefinition) -> tuple[i
     return _living_row_representatives(state)
 
 
+def _card_effects_need_enemy_choice(effects: tuple[Effect, ...]) -> bool:
+    return any(effect.target == Target.ENEMY or
+               (effect.type == EffectType.CHOOSE_CARD_OPTION and
+                any(option_effect.target == Target.ENEMY
+                    for option in effect.options
+                    for option_effect in option.effects))
+               for effect in effects)
+
+
 def _living_row_representatives(state: GameState) -> tuple[int, ...]:
     rows: set[int] = set()
     representatives = []
@@ -2747,8 +2757,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         else:
             orb_choices = range(len(state.orbs))
         enemy_choices = (state.living_enemy_indices()
-                         if any(effect.target == Target.ENEMY
-                                for effect in card.effects) else (0,))
+                         if _card_effects_need_enemy_choice(card.effects) else (0,))
         return tuple(PlayQueuedCard(orb, indices, discard_index,
                                     discard_indices, enemy_index)
                      for orb in orb_choices
@@ -2847,8 +2856,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             else:
                 orb_choices = range(len(state.orbs))
             enemy_choices = (state.living_enemy_indices()
-                             if any(effect.target == Target.ENEMY
-                                    for effect in choice_effects) else (0,))
+                             if _card_effects_need_enemy_choice(choice_effects)
+                             else (0,))
             playable.extend(PlayCard(i, orb, energy, indices, discard_index,
                                      discard_indices, enemy_index, other_enemy_index)
                             for orb in orb_choices
@@ -3795,12 +3804,15 @@ def step(state: GameState, action: Action) -> GameState:
         result.pending_exhaust_choice = False
     elif isinstance(action, ChooseCardOption):
         option = result.pending_card_options[action.option_index]
+        target_index = result.pending_card_options_enemy_index
         result.pending_card_options = ()
-        for effect in option.effects:
-            _resolve(result, effect,
-                     attack=(option.option_damage_uses_attack_modifiers
-                             and effect.type == EffectType.DEAL_DAMAGE),
-                     card_effect=True, card=option)
+        result.pending_card_options_enemy_index = 0
+        with _target_enemy(result, target_index):
+            for effect in option.effects:
+                _resolve(result, effect,
+                         attack=(option.option_damage_uses_attack_modifiers
+                                 and effect.type == EffectType.DEAL_DAMAGE),
+                         card_effect=True, card=option)
         result.pending_card_options_autoplay = False
     elif isinstance(action, LockDieRoll):
         _lock_die_roll(result)

@@ -253,6 +253,7 @@ class GameState:
     relic_uses_this_turn: list[int] = field(default_factory=list)
     card_block_bonuses: dict[CardTag, int] = field(default_factory=dict)
     pending_card_options: tuple[CardDefinition, ...] = ()
+    pending_card_options_enemy_index: int = 0
     pending_card_options_autoplay: bool = False
     resolving_autoplay_card: bool = False
     enemy_first_defeat_used: bool = False
@@ -532,6 +533,7 @@ class GameState:
             self.relic_uses_this_turn.copy(),
             self.card_block_bonuses.copy(),
             self.pending_card_options,
+            self.pending_card_options_enemy_index,
             self.pending_card_options_autoplay,
             self.resolving_autoplay_card,
             self.enemy_first_defeat_used,

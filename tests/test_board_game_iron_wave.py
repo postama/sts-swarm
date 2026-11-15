@@ -1,6 +1,7 @@
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
 from spire_rl.game import (CardDefinition, ChooseCardOption, Effect, EffectType,
-                           PlayCard, Target, legal_actions, new_game, step)
+                           EnemyDefinition, PlayCard, Target, legal_actions,
+                           new_game, step)
 from spire_rl.game.content.board_game.cards import (CARDS, IRON_WAVE,
                                                     IRON_WAVE_SHIELD,
                                                     IRON_WAVE_SPEAR)
@@ -83,3 +84,16 @@ def test_upgraded_iron_wave_offers_spear_and_shield():
     assert sum(token.kind == 116 for token in mechanic_tokens(upgraded)) == 2
     assert sum(token.kind == 121 for token in mechanic_tokens(upgraded)) == 2
     assert SemanticEntityEncoder()(upgraded).shape == (64,)
+
+
+def test_upgraded_iron_wave_options_keep_the_original_enemy_target():
+    upgraded = IRON_WAVE.upgraded()
+    state = new_game(deck=(), cards=CARDS, enemies=(
+        EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0)))
+    state.hand = [upgraded.key]
+    pending = step(state, PlayCard(0, enemy_index=1))
+    spear = step(pending, ChooseCardOption(0))
+    shield = step(pending, ChooseCardOption(1))
+    assert [enemy.hp for enemy in spear.enemy_members] == [10, 8]
+    assert [enemy.hp for enemy in shield.enemy_members] == [10, 9]
+    assert (spear.block, shield.block) == (1, 2)
