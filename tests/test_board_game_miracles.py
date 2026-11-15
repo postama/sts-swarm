@@ -10,6 +10,7 @@ from spire_rl.game import (BoardGameClass, CardDefinition, Effect, EffectType, E
 from spire_rl.game.content.board_game.relics import MIRACLES
 from spire_rl.game.content.board_game.cards import CARDS, DEVA_FORM, PRAY, PROSTRATE
 from spire_rl.game.content.board_game.powers import DEVA_FORM as DEVA_FORM_POWER, POWERS
+from spire_rl.game.engine import _resolve
 
 
 def test_miracle_relic_starts_with_one_and_converts_it_to_energy():
@@ -140,3 +141,16 @@ def test_deva_form_stacks_miracle_gain_on_turn_start_without_overflow_energy(car
     assert any(token.trigger == Trigger.TURN_START for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_MIRACLES
                and token.resource == Resource.MIRACLES for token in tokens)
+
+
+def test_deva_form_power_scales_stacks_and_respects_miracle_cap():
+    state = new_game(deck=(), enemy_attack=0)
+    _resolve(state, Effect(EffectType.APPLY_POWER, 3, Target.SELF,
+                           power=DEVA_FORM_POWER))
+    first = step(state, EndTurn())
+    second = step(first, EndTurn())
+    assert (first.miracles, second.miracles) == (3, 5)
+    assert (first.energy, second.energy) == (3, 3)
+    trigger, = DEVA_FORM_POWER.triggered_effects
+    assert trigger.trigger == Trigger.TURN_START
+    assert trigger.scale_with_power_stacks

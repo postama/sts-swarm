@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGDevaFormPower.java": [
+      "tests/test_board_game_miracles.py::test_deva_form_stacks_miracle_gain_on_turn_start_without_overflow_energy",
+      "tests/test_board_game_miracles.py::test_deva_form_power_scales_stacks_and_respects_miracle_cap"
+    ],
     "powers/BGBerserkPower.java": [
       "tests/test_board_game_berserk_power.py::test_berserk_power_is_registered_with_exact_exhaust_trigger",
       "tests/test_board_game_berserk_power.py::test_berserk_power_encoder_preserves_damage_and_timing",
