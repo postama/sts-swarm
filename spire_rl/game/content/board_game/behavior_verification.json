@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGNoxiousFumes.java": [
+      "tests/test_board_game_noxious_fumes.py::test_noxious_fumes_poison_starts_on_next_turn",
+      "tests/test_board_game_noxious_fumes.py::test_upgraded_noxious_fumes_chooses_an_enemy_row",
+      "tests/test_board_game_noxious_fumes.py::test_fumes_card_encoding_exposes_power_timing_and_target",
+      "tests/test_board_game_noxious_fumes.py::test_upgraded_fumes_poison_reaches_only_the_chosen_row"
+    ],
     "cards/BGPurple/BGSwivel.java": [
       "tests/test_board_game_swivel.py::test_swivel_grants_block_and_makes_next_attack_free",
       "tests/test_board_game_swivel.py::test_swivel_registered_and_encodes_free_attack_power",
