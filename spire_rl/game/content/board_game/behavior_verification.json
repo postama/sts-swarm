@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGReactivePower.java": [
+      "tests/test_board_game_reactive_power.py::test_reactive_power_rerolls_on_nonlethal_hp_hit",
+      "tests/test_board_game_reactive_power.py::test_reactive_power_does_not_reroll_blocked_or_lethal_hit",
+      "tests/test_board_game_reactive_power.py::test_reactive_ignores_thorns_but_rerolls_after_normal_skill_damage",
+      "tests/test_board_game_reactive_power.py::test_reactive_power_encodes_trigger_and_reroll"
+    ],
     "powers/BGThieveryPower.java": [
       "tests/test_board_game_thievery_power.py::test_source_thievery_loses_two_gold_only_on_escape",
       "tests/test_board_game_thievery_power.py::test_source_thievery_encodes_gold_loss_on_escape",

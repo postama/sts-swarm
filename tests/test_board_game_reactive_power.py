@@ -5,12 +5,19 @@ from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType,
                            EnemyDefinition, PlayCard, Target, Trigger,
                            new_game, step)
 from spire_rl.game.content.board_game.powers import POWERS, REACTIVE
-from spire_rl.game.definitions import EnemyMove
+from spire_rl.game.definitions import DamageKind, EnemyMove
 
 
 ATTACK = CardDefinition("reactive-source-test-attack", 0, (
     Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
 ), card_kind=CardKind.ATTACK)
+THORNS = CardDefinition("reactive-source-test-thorns", 0, (
+    Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY,
+           damage_kind=DamageKind.THORNS),
+), card_kind=CardKind.ATTACK)
+SKILL_DAMAGE = CardDefinition("reactive-source-test-skill", 0, (
+    Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+), card_kind=CardKind.SKILL)
 ENEMY = EnemyDefinition("reactive-source-test-enemy", 5, 0,
                         moves=(
                             EnemyMove("hit", (1, 2, 3), (
@@ -48,3 +55,18 @@ def test_reactive_power_encodes_trigger_and_reroll():
     assert any(token.trigger == Trigger.ENEMY_NONLETHAL_NORMAL_HP_LOST
                for token in tokens)
     assert any(token.effect_type == EffectType.REROLL_ENEMY_DIE for token in tokens)
+
+
+def test_reactive_ignores_thorns_but_rerolls_after_normal_skill_damage():
+    cards = {card.key: card for card in (THORNS, SKILL_DAMAGE)}
+    thorns = new_game(seed=4, deck=(), cards=cards, enemy=ENEMY)
+    thorns.hand = [THORNS.key]
+    after_thorns = step(thorns, PlayCard(0))
+    assert after_thorns.enemy_hp == 3
+    assert after_thorns.rng.state == thorns.rng.state
+
+    skill = new_game(seed=4, deck=(), cards=cards, enemy=ENEMY)
+    skill.hand = [SKILL_DAMAGE.key]
+    after_skill = step(skill, PlayCard(0))
+    assert after_skill.enemy_hp == 3
+    assert after_skill.rng.state != skill.rng.state
