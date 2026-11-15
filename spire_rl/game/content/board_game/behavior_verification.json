@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGVulnerableWatchPlayerPower.java": [
+      "tests/test_board_game_vulnerable_watch_player.py::test_watcher_removes_one_vulnerable_before_attack_then_expires",
+      "tests/test_board_game_vulnerable_watch_player.py::test_watcher_does_not_remove_vulnerable_for_idle_intent",
+      "tests/test_board_game_vulnerable_watch_player.py::test_watcher_is_registered_and_encodes_timing_condition_and_quantity"
+    ],
     "powers/BGZeroDamagePower.java": [
       "tests/test_board_game_zero_damage_power.py::test_zero_damage_power_stops_damage_but_not_hp_loss",
       "tests/test_board_game_spire_shield.py::test_spire_shield_and_spear_cycle_with_shield_facing_penalties"
