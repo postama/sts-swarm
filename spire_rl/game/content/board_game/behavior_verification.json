@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGWeave.java": [
+      "tests/test_board_game_weave.py::test_weave_normal_play_and_scry_autoplay",
+      "tests/test_board_game_weave.py::test_scry_autoplayed_weave_chooses_enemy_before_following_draw",
+      "tests/test_board_game_weave.py::test_weave_scry_trigger_and_damage_bonus_are_model_inputs"
+    ],
     "cards/BGPurple/BGMeditate.java": [
       "tests/test_board_game_meditate.py::test_meditate_recovers_selected_cards_and_retain_them",
       "tests/test_board_game_meditate.py::test_meditate_encoder_shows_recovery_count_calm_and_play_restriction"
