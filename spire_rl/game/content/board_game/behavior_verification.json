@@ -445,6 +445,12 @@
       "tests/test_board_game_orb_walker_power.py::test_orb_walker_power_waits_until_round_action_finishes",
       "tests/test_board_game_orb_walker_power.py::test_orb_walker_power_encodes_enemy_turn_timing_and_strength"
     ],
+    "powers/BGRegrowPower.java": [
+      "tests/test_enemy_group_revival.py::test_half_dead_member_revives_after_surviving_ally_turn",
+      "tests/test_enemy_group_revival.py::test_group_stays_defeated_when_last_member_falls",
+      "tests/test_board_game_darkling.py::test_darkling_group_revival_then_simultaneous_defeat",
+      "tests/test_board_game_regrow_power.py::test_regrow_power_encodes_group_survival_and_four_hp_round_end"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
