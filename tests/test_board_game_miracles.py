@@ -109,6 +109,21 @@ def test_prostrate_gains_block_and_one_miracle(card, block):
                for token in mechanic_tokens(card))
 
 
+@pytest.mark.parametrize(("card", "block"), ((PROSTRATE, 1), (PROSTRATE.upgraded(), 2)))
+def test_prostrate_at_miracle_cap_converts_gain_to_energy(card, block):
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [card.key]
+    state.miracles = 5
+    played = step(state, PlayCard(0))
+    assert (played.block, played.miracles, played.energy) == (block, 5, 3)
+    effects = [token for token in mechanic_tokens(card) if token.kind == 5]
+    assert [(token.effect_type, token.resource, token.amount)
+            for token in effects] == [
+                (EffectType.GAIN_BLOCK, Resource.PLAYER_BLOCK, math.log1p(block)),
+                (EffectType.GAIN_MIRACLES, Resource.MIRACLES, math.log1p(1)),
+            ]
+
+
 @pytest.mark.parametrize(("card", "miracles"), ((PRAY, 1), (PRAY.upgraded(), 2)))
 def test_pray_gains_miracles_before_drawing_then_prevents_further_draw(card, miracles):
     state = new_game(deck=(PROSTRATE.key, PROSTRATE.upgraded().key), cards=CARDS,
