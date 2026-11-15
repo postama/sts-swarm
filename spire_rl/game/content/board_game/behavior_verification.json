@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGIronWave.java": [
+      "tests/test_board_game_iron_wave.py::test_base_iron_wave_deals_damage_and_grants_block",
+      "tests/test_board_game_iron_wave.py::test_upgraded_iron_wave_offers_spear_and_shield",
+      "tests/test_board_game_iron_wave.py::test_upgraded_iron_wave_options_keep_the_original_enemy_target"
+    ],
     "cards/BGRed/BGImpervious.java": [
       "tests/test_board_game_impervious.py::test_impervious_grants_block_with_dexterity_then_exhausts",
       "tests/test_board_game_impervious.py::test_impervious_variants_encode_block_magnitude_and_exhaust"
