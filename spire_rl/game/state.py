@@ -254,6 +254,7 @@ class GameState:
     card_block_bonuses: dict[CardTag, int] = field(default_factory=dict)
     pending_card_options: tuple[CardDefinition, ...] = ()
     pending_card_options_autoplay: bool = False
+    resolving_autoplay_card: bool = False
     enemy_first_defeat_used: bool = False
     enemy_escaped: bool = False
     pending_draw_double_play: bool = False
@@ -532,6 +533,7 @@ class GameState:
             self.card_block_bonuses.copy(),
             self.pending_card_options,
             self.pending_card_options_autoplay,
+            self.resolving_autoplay_card,
             self.enemy_first_defeat_used,
             self.enemy_escaped,
             self.pending_draw_double_play,

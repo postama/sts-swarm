@@ -3,12 +3,15 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (BoardGameClass, CardDefinition, Effect, EffectType, EndTurn,
-                           EnemyDefinition, PlayCard, Resource, Target, Trigger,
+from spire_rl.game import (BoardGameClass, CardDefinition, ChooseAutoplayOrder,
+                           ChooseScryDiscards, Effect, EffectType, EndTurn,
+                           EnemyDefinition,
+                           PlayCard, PlayQueuedCard, Resource, Target, Trigger,
                            UseMiracle, begin_combat, legal_actions, new_game, new_run,
                            step)
 from spire_rl.game.content.board_game.relics import MIRACLES
-from spire_rl.game.content.board_game.cards import CARDS, DEVA_FORM, PRAY, PROSTRATE
+from spire_rl.game.content.board_game.cards import (CARDS, DEVA_FORM, HAVOC,
+                                                     PRAY, PROSTRATE)
 from spire_rl.game.content.board_game.powers import DEVA_FORM as DEVA_FORM_POWER, POWERS
 from spire_rl.game.engine import _resolve
 
@@ -122,6 +125,43 @@ def test_prostrate_at_miracle_cap_converts_gain_to_energy(card, block):
                 (EffectType.GAIN_BLOCK, Resource.PLAYER_BLOCK, math.log1p(block)),
                 (EffectType.GAIN_MIRACLES, Resource.MIRACLES, math.log1p(1)),
             ]
+
+
+def test_autoplayed_prostrate_at_miracle_cap_does_not_gain_energy():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [HAVOC.key]
+    state.draw_pile = [PROSTRATE.key]
+    state.miracles = 5
+    chosen = step(step(state, PlayCard(0)), ChooseAutoplayOrder((0,)))
+    played = step(chosen, PlayQueuedCard())
+    assert (played.block, played.miracles, played.energy) == (1, 5, 2)
+    assert not played.resolving_autoplay_card
+    assert PROSTRATE.key in played.exhaust_pile
+
+    miracle_tokens = mechanic_tokens(MIRACLES)
+    assert any(token.kind == 317 and token.resource == Resource.ENERGY
+               and token.effect_type == EffectType.GAIN_ENERGY
+               and token.trigger == Trigger.CARD_PLAYED
+               and token.amount == math.log1p(1) for token in miracle_tokens)
+
+
+def test_autoplay_miracle_context_survives_scry_continuation():
+    queued_card = CardDefinition("scry-then-miracle", 0, (
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        Effect(EffectType.GAIN_MIRACLES, 1, Target.SELF),
+    ))
+    cards = {**CARDS, queued_card.key: queued_card}
+    state = new_game(deck=(), cards=cards, enemy_attack=0)
+    state.hand = [HAVOC.key]
+    state.draw_pile = [PROSTRATE.key, queued_card.key]
+    state.miracles = 5
+    chosen = step(step(state, PlayCard(0)), ChooseAutoplayOrder((0,)))
+    pending = step(chosen, PlayQueuedCard())
+    assert pending.pending_scry_cards == (PROSTRATE.key,)
+    assert pending.resolving_autoplay_card
+    resolved = step(pending, ChooseScryDiscards())
+    assert (resolved.energy, resolved.miracles) == (2, 5)
+    assert not resolved.resolving_autoplay_card
 
 
 @pytest.mark.parametrize(("card", "miracles"), ((PRAY, 1), (PRAY.upgraded(), 2)))

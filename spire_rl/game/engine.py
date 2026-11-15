@@ -963,7 +963,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             state.relic_uses.append(0)
         surplus = max(0, state.miracles + effect.amount - 5)
         state.miracles = min(5, state.miracles + effect.amount)
-        if card_effect and not state.pending_card_options_autoplay:
+        if (card_effect and not state.resolving_autoplay_card
+                and not state.pending_card_options_autoplay):
             _gain_energy(state, surplus)
     elif effect.type == EffectType.CHOOSE_CARD_OPTION and effect.target == Target.SELF:
         required = effect.required_living_enemy_index
@@ -3190,6 +3191,7 @@ def _resume_card_effect_continuation(state: GameState) -> None:
         _place_played_card(state, card,
                            exhaust_due_to_power=continuation.exhaust_due_to_power)
     state.current_play_miracles = None
+    state.resolving_autoplay_card = False
 
 
 def _play_virtual_attack(state: GameState, card: CardDefinition, *,
@@ -3896,11 +3898,14 @@ def step(state: GameState, action: Action) -> GameState:
             queued_action = PlayCard(0, action.orb_index, 0, action.hand_indices,
                                      action.discard_index, action.discard_indices,
                                      action.enemy_index)
+            result.resolving_autoplay_card = True
             with _target_enemy(result, action.enemy_index):
                 _resolve_played_card(result, card, queued_action, cost=0,
                                      exhaust_due_to_power=exhaust_due_to_power)
             if result.pending_card_options:
                 result.pending_card_options_autoplay = True
+            if result.pending_card_effect_continuation is None:
+                result.resolving_autoplay_card = False
         elif key in result.purged_queued_cards:
             result.purged_queued_cards.remove(key)
             result.cards.pop(key)
