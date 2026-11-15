@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGTimeWarpPower.java": [
+      "tests/test_board_game_time_warp_power.py::test_time_warp_allows_five_cards_then_blocks_the_sixth",
+      "tests/test_board_game_time_warp_power.py::test_time_warp_reapplication_replaces_count_and_encodes_rule",
+      "tests/test_board_game_time_warp_power.py::test_time_warp_ignores_virtual_shivs_but_counts_next_card"
+    ],
     "powers/BGUncappedStrengthPower.java": [
       "tests/test_board_game_uncapped_strength_power.py::test_uncapped_strength_power_stacks_beyond_normal_cap",
       "tests/test_uncapped_strength_mechanic.py::test_uncapped_strength_exceeds_normal_player_and_enemy_caps",
