@@ -1,7 +1,7 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
+from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard, ReplayCard,
                            PowerDefinition, Resource, Target, Trigger,
                            legal_actions, new_game, step)
 
@@ -19,6 +19,18 @@ X_COST = CardDefinition("x-attack", -1, (
     Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
 ))
 CARDS = {card.key: card for card in (GRANT, EXPENSIVE, X_COST)}
+
+
+def test_purged_skill_replay_does_not_consume_next_card_waiver():
+    copied_skill = CardDefinition("copied-skill", 1, (
+        Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),))
+    state = new_game(deck=(), cards={copied_skill.key: copied_skill},
+                     enemy_attack=0)
+    state.player_power_definitions[POWER.key] = POWER
+    state.power_stacks[POWER.key] = 1
+    state.pending_skill_replay = copied_skill.key
+    replayed = step(state, ReplayCard())
+    assert (replayed.block, replayed.power_stacks[POWER.key]) == (1, 1)
 
 
 def test_next_card_is_legal_and_free_at_zero_energy_then_waiver_is_consumed():

@@ -3854,7 +3854,6 @@ def step(state: GameState, action: Action) -> GameState:
         exhaust_due_to_power = (previously_exhausting or
                                 (card.is_skill and
                                  _active_power_has(result, "exhaust_skills_on_play")))
-        _consume_free_powers(result, _free_power_keys(result, card))
         remaining, card_play_id = _play_card_effects(
             result, card, action, was_retained_last_turn=was_retained_last_turn)
         if (result.pending_scry_cards or result.pending_draw_count
