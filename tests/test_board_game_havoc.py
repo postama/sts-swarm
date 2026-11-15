@@ -44,6 +44,20 @@ def test_havoc_leaves_drawn_power_active():
     assert played.energy == 2
 
 
+def test_havoc_plays_drawn_skill_free_then_exhausts_it():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [HAVOC.key]
+    state.draw_pile = ["BGDefend_R"]
+
+    pending = step(state, PlayCard(0))
+    chosen = step(pending, ChooseAutoplayOrder((0,)))
+    played = step(chosen, PlayQueuedCard())
+    assert played.block == 1
+    assert played.energy == state.energy - 1
+    assert played.exhaust_pile == ["BGDefend_R"]
+    assert played.discard_pile == [HAVOC.key]
+
+
 def test_havoc_with_empty_draw_pile_does_not_queue_a_play():
     state = new_game(deck=(), cards=CARDS, enemy_attack=0)
     state.hand = [HAVOC.key]

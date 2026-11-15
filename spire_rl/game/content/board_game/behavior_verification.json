@@ -427,6 +427,13 @@
       "tests/test_board_game_headbutt.py::test_replayed_headbutt_cannot_put_itself_on_draw_pile",
       "tests/test_board_game_headbutt.py::test_headbutt_encoder_preserves_effect_order_and_discard_source"
     ],
+    "cards/BGRed/BGHavoc.java": [
+      "tests/test_board_game_havoc.py::test_havoc_plays_drawn_attack_for_free_and_exhausts_it",
+      "tests/test_board_game_havoc.py::test_havoc_plays_drawn_skill_free_then_exhausts_it",
+      "tests/test_board_game_havoc.py::test_havoc_leaves_drawn_power_active",
+      "tests/test_board_game_havoc.py::test_havoc_with_empty_draw_pile_does_not_queue_a_play",
+      "tests/test_board_game_havoc.py::test_havoc_and_upgrade_are_registered_with_shared_mechanic_tokens"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
