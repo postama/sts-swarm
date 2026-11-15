@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGWorldOfGoop.java": [
+      "tests/test_board_game_world_of_goop.py::test_gather_gold_takes_normal_damage_before_gaining_three_gold",
+      "tests/test_board_game_world_of_goop.py::test_gain_relic_resolves_equip_before_curse",
+      "tests/test_board_game_world_of_goop.py::test_drawn_omamori_prevents_the_followup_curse",
+      "tests/test_board_game_world_of_goop.py::test_leave_loses_at_most_one_gold_even_at_zero",
+      "tests/test_board_game_world_of_goop.py::test_world_of_goop_registry_and_typed_effect_order"
+    ],
     "events/BGGoldShrine.java": [
       "tests/test_board_game_golden_shrine.py::test_golden_shrine_pray_and_desecrate_are_distinct_choices",
       "tests/test_board_game_golden_shrine.py::test_golden_shrine_is_registered_and_encodes_gold_curse_tradeoff",
