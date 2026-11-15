@@ -30,6 +30,15 @@ def test_talk_to_the_hand_counts_miracles_after_cost_payment():
     assert (played.enemy_hp, played.block, played.miracles) == (18, 2, 2)
 
 
+def test_talk_to_the_hand_applies_dexterity_to_each_miracle_block_gain():
+    state = new_game(deck=(), cards=CARDS, enemy_hp=20, enemy_attack=0)
+    state.hand = [TALK_TO_THE_HAND.key]
+    state.miracles = 2
+    state.player_dexterity = 1
+    played = step(state, PlayCard(0))
+    assert (played.enemy_hp, played.block) == (18, 4)
+
+
 def test_talk_to_the_hand_encoder_exposes_damage_then_block_repeats():
     for card, damage in ((TALK_TO_THE_HAND, 2), (TALK_TO_THE_HAND.upgraded(), 3)):
         assert CARDS[card.key] is card

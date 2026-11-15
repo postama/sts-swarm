@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGTalkToTheHand.java": [
+      "tests/test_board_game_talk_to_the_hand.py::test_talk_to_the_hand_gains_block_per_miracle_after_damage",
+      "tests/test_board_game_talk_to_the_hand.py::test_talk_to_the_hand_counts_miracles_after_cost_payment",
+      "tests/test_board_game_talk_to_the_hand.py::test_talk_to_the_hand_applies_dexterity_to_each_miracle_block_gain",
+      "tests/test_board_game_talk_to_the_hand.py::test_talk_to_the_hand_encoder_exposes_damage_then_block_repeats"
+    ],
     "cards/BGPurple/BGWeave.java": [
       "tests/test_board_game_weave.py::test_weave_normal_play_and_scry_autoplay",
       "tests/test_board_game_weave.py::test_scry_autoplayed_weave_chooses_enemy_before_following_draw",
