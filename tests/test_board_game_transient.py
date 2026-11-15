@@ -41,6 +41,6 @@ def test_transient_encodes_script_duration_shift_and_fading():
     assert sum(token.kind == 22 for token in tokens) == 4
     assert any(token.kind == 109 and token.trigger == Trigger.ENEMY_TURN_END
                for token in tokens)
-    assert any(token.trigger == Trigger.ENEMY_HP_LOST for token in tokens)
+    assert any(token.trigger == Trigger.ENEMY_DAMAGE_HP_LOST for token in tokens)
     assert any(token.effect_type == EffectType.GAIN_BLOCK
                and token.target == Target.PLAYER for token in tokens)

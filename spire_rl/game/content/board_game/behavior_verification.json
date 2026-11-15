@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGShiftingPower.java": [
+      "tests/test_board_game_shifting_power.py::test_shifting_uses_actual_hp_loss_and_works_on_killing_hit",
+      "tests/test_board_game_shifting_power.py::test_shifting_does_not_gain_block_from_poison_hp_loss",
+      "tests/test_board_game_shifting_power.py::test_shifting_encodes_hp_loss_to_player_block"
+    ],
     "powers/BGVulnerableWatchPlayerPower.java": [
       "tests/test_board_game_vulnerable_watch_player.py::test_watcher_removes_one_vulnerable_before_attack_then_expires",
       "tests/test_board_game_vulnerable_watch_player.py::test_watcher_does_not_remove_vulnerable_for_idle_intent",
