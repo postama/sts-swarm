@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGNoxiousFumesAOEPower.java": [
+      "tests/test_board_game_noxious_fumes.py::test_upgraded_noxious_fumes_chooses_an_enemy_row",
+      "tests/test_board_game_noxious_fumes.py::test_upgraded_fumes_poison_reaches_only_the_chosen_row",
+      "tests/test_board_game_noxious_fumes.py::test_upgraded_fumes_power_scales_poison_in_chosen_row"
+    ],
     "powers/BGNoxiousFumesPower.java": [
       "tests/test_board_game_noxious_fumes.py::test_noxious_fumes_poison_starts_on_next_turn",
       "tests/test_board_game_noxious_fumes.py::test_single_target_fumes_chooses_a_living_enemy_after_draw",

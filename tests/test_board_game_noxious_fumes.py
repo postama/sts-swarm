@@ -81,3 +81,19 @@ def test_upgraded_fumes_poison_reaches_only_the_chosen_row():
     chosen = step(pending, ChooseEnemyTarget(1))
     assert [member.poison for member in chosen.enemy_members] == [0, 1, 1]
     assert chosen.turn == 2
+
+
+def test_upgraded_fumes_power_scales_poison_in_chosen_row():
+    enemies = tuple(EnemyDefinition(f"stacked-fumes-{index}", 6, 0)
+                    for index in range(3))
+    state = new_game(deck=(), enemies=enemies, enemy_rows=(0, 1, 1))
+    _resolve(state, Effect(EffectType.APPLY_POWER, 2, Target.SELF,
+                           power=NOXIOUS_FUMES_AOE))
+    pending = step(state, EndTurn())
+    assert legal_actions(pending) == (ChooseEnemyTarget(0), ChooseEnemyTarget(1))
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert [member.poison for member in chosen.enemy_members] == [0, 2, 2]
+    tokens = mechanic_tokens(NOXIOUS_FUMES_AOE)
+    assert any(token.trigger == Trigger.TURN_START_AFTER_DRAW for token in tokens)
+    assert any(token.effect_type == EffectType.APPLY_POISON
+               and token.target == Target.CHOSEN_ENEMY_ROW for token in tokens)
