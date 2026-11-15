@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGTranquility.java": [
+      "tests/test_board_game_tranquility.py::test_tranquility_enters_calm_then_exhausts",
+      "tests/test_board_game_tranquility.py::test_tranquility_retains_until_played",
+      "tests/test_board_game_tranquility.py::test_tranquility_upgrade_only_changes_cost_and_encodes_stance"
+    ],
     "cards/BGPurple/BGEmptyMind.java": [
       "tests/test_board_game_empty_mind.py::test_empty_mind_draws_two_then_leaves_calm_and_refunds_energy",
       "tests/test_board_game_empty_mind.py::test_upgraded_empty_mind_draws_three_and_exits_wrath",
