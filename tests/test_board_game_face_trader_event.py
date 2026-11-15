@@ -4,11 +4,13 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, Resource, RoomKind,
+                           activate_run_relic,
                            available_event_options, claim_event_relic,
                            choose_event_option, enter_room, new_run,
                            start_event)
 from spire_rl.game.content.board_game.events import EVENTS, FACE_TRADER
-from spire_rl.game.content.board_game.relics import ANCHOR, OLD_COIN, RED_MASK
+from spire_rl.game.content.board_game.relics import (ANCHOR, OLD_COIN,
+                                                       RED_MASK, WAR_PAINT)
 
 
 def _started(reward, *, relics=()):
@@ -38,6 +40,19 @@ def test_new_reward_can_be_paid_or_old_coin_consumed_when_none_payable():
     assert paid.relics == ()
     coin = claim_event_relic(choose_event_option(_started(OLD_COIN), "trade"))
     assert coin.relics == () and coin.gold == 10
+
+
+def test_face_trader_locks_other_relic_activation_until_trade_finishes():
+    started = _started(ANCHOR, relics=(WAR_PAINT,))
+    with pytest.raises(ValueError, match="locks relic activation"):
+        activate_run_relic(started, 0)
+    revealed = choose_event_option(started, "trade")
+    with pytest.raises(ValueError, match="pending rewards"):
+        activate_run_relic(revealed, 0)
+    finished = claim_event_relic(revealed, pay_relic_index=1)
+    assert finished.active_event is None
+    assert finished.relics == (WAR_PAINT,)
+    assert activate_run_relic(finished, 0).relics == ()
 
 
 def test_catalog_and_encoder_only_expose_reachable_trade():

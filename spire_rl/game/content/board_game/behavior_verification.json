@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGFaceTrader.java": [
+      "tests/test_board_game_face_trader_event.py::test_trade_requires_payment_after_reward_equip",
+      "tests/test_board_game_face_trader_event.py::test_new_reward_can_be_paid_or_old_coin_consumed_when_none_payable",
+      "tests/test_board_game_face_trader_event.py::test_face_trader_locks_other_relic_activation_until_trade_finishes",
+      "tests/test_board_game_face_trader_event.py::test_catalog_and_encoder_only_expose_reachable_trade"
+    ],
     "events/BGDeadAdventurer.java": [
       "tests/test_event_dead_adventurer.py::test_each_die_face_resolves_source_outcome",
       "tests/test_event_dead_adventurer.py::test_die_relics_and_brew_change_the_reward_category",
