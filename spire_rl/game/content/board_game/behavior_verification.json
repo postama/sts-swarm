@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGLikeWater.java": [
+      "tests/test_board_game_like_water_card.py::test_like_water_card_blocks_after_entering_calm",
+      "tests/test_board_game_like_water_card.py::test_like_water_gains_no_block_outside_calm",
+      "tests/test_board_game_like_water_card.py::test_like_water_card_encodes_end_turn_calm_block"
+    ],
     "cards/BGPurple/BGSandsOfTime.java": [
       "tests/test_board_game_sands_of_time.py::test_sands_of_time_scales_with_other_retain_cards",
       "tests/test_board_game_sands_of_time.py::test_sands_of_time_bonus_combines_with_wrath_before_block",
