@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGTriggerCharonsAshesPower.java": [
+      "tests/test_board_game_trigger_charons_ashes_power.py::test_charons_ashes_window_is_removed_by_manual_card_play",
+      "tests/test_board_game_trigger_charons_ashes_power.py::test_charons_ashes_window_expires_after_turn",
+      "tests/test_board_game_charons_ashes.py::test_ashes_window_closes_when_card_played_before_using_relic"
+    ],
     "powers/BGDifferentRowsPower.java": [
       "tests/test_board_game_different_rows_power.py::test_different_rows_power_preserves_encounter_positions_and_encoding",
       "tests/test_board_game_spire_shield.py::test_spire_shield_and_spear_cycle_with_shield_facing_penalties"
