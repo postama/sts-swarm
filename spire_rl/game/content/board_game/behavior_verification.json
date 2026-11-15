@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGTimeEaterPhase2WarningPower.java": [
+      "tests/test_board_game_time_eater.py::test_time_eater_cycle_and_haste",
+      "tests/test_board_game_time_eater.py::test_time_eater_phase_warning_marks_first_defeat_revival"
+    ],
     "powers/BGChampPhase2WarningPower.java": [
       "tests/test_board_game_champ_phase2_warning.py::test_champ_warning_is_registered_as_phase_marker",
       "tests/test_board_game_champ.py::test_champ_revives_on_first_defeat_then_executes_and_gloats"
