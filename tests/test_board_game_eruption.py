@@ -21,6 +21,15 @@ def test_eruption_already_in_wrath_gets_attack_bonus_and_upgrade_costs_one():
     assert (played.enemy_hp, played.energy, played.stance) == (7, 2, Stance.WRATH)
 
 
+def test_eruption_damage_uses_enemy_block_before_entering_wrath():
+    state = new_game(deck=(ERUPTION.key,), cards=CARDS,
+                     enemy_hp=10, enemy_attack=0, hand_size=1)
+    state.enemy_block = 1
+    played = step(state, PlayCard(0))
+    assert (played.enemy_block, played.enemy_hp, played.stance) == (
+        0, 9, Stance.WRATH)
+
+
 def test_eruption_variants_encode_damage_then_stance_change():
     assert CARDS[ERUPTION.key] is ERUPTION
     assert CARDS[ERUPTION.upgraded().key] is ERUPTION.upgraded()

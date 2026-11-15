@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGEruption.java": [
+      "tests/test_board_game_eruption.py::test_eruption_deals_damage_before_entering_wrath",
+      "tests/test_board_game_eruption.py::test_eruption_already_in_wrath_gets_attack_bonus_and_upgrade_costs_one",
+      "tests/test_board_game_eruption.py::test_eruption_damage_uses_enemy_block_before_entering_wrath",
+      "tests/test_board_game_eruption.py::test_eruption_variants_encode_damage_then_stance_change"
+    ],
     "events/BGWomanInBlue.java": [
       "tests/test_board_game_woman_in_blue_event.py::test_buy_one_and_two_offer_potions_after_payment",
       "tests/test_board_game_woman_in_blue_event.py::test_purchase_options_require_gold_and_leave_loses_hp_through_block",
