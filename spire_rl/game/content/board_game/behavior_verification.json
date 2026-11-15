@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGBigFish.java": [
+      "tests/test_board_game_big_fish.py::test_banana_heals_two_and_donut_upgrades_first_base_strike",
+      "tests/test_board_game_big_fish.py::test_banana_caps_at_max_hp_and_donut_without_strike_changes_nothing",
+      "tests/test_board_game_big_fish.py::test_remove_strike_prefers_base_copy_then_first_upgrade",
+      "tests/test_board_game_big_fish.py::test_box_draws_curse_before_relic_and_obtains_it_after_equip",
+      "tests/test_board_game_big_fish.py::test_box_relic_can_prevent_the_pending_curse",
+      "tests/test_board_game_big_fish.py::test_big_fish_registry_and_encoder_preserve_four_distinct_choices"
+    ],
     "events/BGBeggar.java": [
       "tests/test_board_game_beggar.py::test_beggar_pays_two_gold_and_removes_chosen_master_deck_card",
       "tests/test_board_game_beggar.py::test_beggar_disables_payment_without_two_gold_but_allows_leaving",
