@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGDifferentRowsPower.java": [
+      "tests/test_board_game_different_rows_power.py::test_different_rows_power_preserves_encounter_positions_and_encoding",
+      "tests/test_board_game_spire_shield.py::test_spire_shield_and_spear_cycle_with_shield_facing_penalties"
+    ],
     "powers/BGSurroundedPower.java": [
       "tests/test_board_game_surrounded_power.py::test_surrounded_choices_are_deferred_until_intents_are_declared",
       "tests/test_board_game_surrounded_power.py::test_surrounded_still_offers_both_choices_after_shield_dies"
