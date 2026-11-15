@@ -1,7 +1,10 @@
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, PlayCard, Stance, new_game, step
+from spire_rl.game import (EffectType, EndTurn, PlayCard, Resource, Stance,
+                           new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, EMPTY_BODY
 
 
@@ -37,3 +40,6 @@ def test_empty_body_variants_encode_block_then_neutral():
                                if token.kind == 5 and token.effect_type == EffectType.CHANGE_STANCE)
         assert block_position < stance_position
         assert tokens[stance_position].stance == Stance.NEUTRAL
+        assert tokens[block_position].resource == Resource.PLAYER_BLOCK
+        assert tokens[block_position].amount == math.log1p(
+            2 if card is EMPTY_BODY else 3)
