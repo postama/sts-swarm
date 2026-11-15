@@ -181,6 +181,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGInvinciblePlayerPower.java",
         "powers/BGSporeCloudPower.java"}
     assert set(coverage["reviewed_behavior_paths"]) == {
+        "cards/BGPurple/BGSwivel.java",
         "cards/BGPurple/BGTalkToTheHand.java",
         "cards/BGPurple/BGWeave.java",
         "cards/BGPurple/BGMeditate.java",

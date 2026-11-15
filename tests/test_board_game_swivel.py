@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -28,6 +30,7 @@ def test_swivel_grants_block_and_makes_next_attack_free(card, block, target):
     assert attacked.energy == 0
     assert FREE_ATTACK.key not in attacked.power_stacks
     assert any(token.effect_type == EffectType.GAIN_BLOCK and token.target == target
+               and token.amount == math.log1p(block)
                for token in mechanic_tokens(card))
 
 

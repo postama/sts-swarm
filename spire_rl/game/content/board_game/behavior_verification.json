@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGSwivel.java": [
+      "tests/test_board_game_swivel.py::test_swivel_grants_block_and_makes_next_attack_free",
+      "tests/test_board_game_swivel.py::test_swivel_registered_and_encodes_free_attack_power",
+      "tests/test_board_game_swivel.py::test_swivel_free_attack_power_expires_if_unused_at_turn_end"
+    ],
     "cards/BGPurple/BGTalkToTheHand.java": [
       "tests/test_board_game_talk_to_the_hand.py::test_talk_to_the_hand_gains_block_per_miracle_after_damage",
       "tests/test_board_game_talk_to_the_hand.py::test_talk_to_the_hand_counts_miracles_after_cost_payment",
