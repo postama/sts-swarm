@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGEstablishment.java": [
+      "tests/test_board_game_establishment.py::test_establishment_discount_starts_next_turn_for_retained_protect",
+      "tests/test_board_game_establishment.py::test_establishment_card_encodes_power_timing_and_discount_amount"
+    ],
     "cards/BGPurple/BGTranquility.java": [
       "tests/test_board_game_tranquility.py::test_tranquility_enters_calm_then_exhausts",
       "tests/test_board_game_tranquility.py::test_tranquility_retains_until_played",
