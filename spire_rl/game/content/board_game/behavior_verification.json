@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGOmega.java": [
+      "tests/test_board_game_omega.py::test_omega_applies_power_and_damages_at_turn_end",
+      "tests/test_board_game_omega.py::test_omega_chooses_one_row_before_enemy_turn",
+      "tests/test_board_game_omega.py::test_omega_card_encodes_power_amount_and_end_turn_damage"
+    ],
     "cards/BGGreen/BGNoxiousFumes.java": [
       "tests/test_board_game_noxious_fumes.py::test_noxious_fumes_poison_starts_on_next_turn",
       "tests/test_board_game_noxious_fumes.py::test_upgraded_noxious_fumes_chooses_an_enemy_row",
