@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGBludgeon.java": [
+      "tests/test_board_game_bludgeon.py::test_bludgeon_spends_three_energy_and_deals_source_damage",
+      "tests/test_board_game_bludgeon.py::test_bludgeon_variants_encode_damage_magnitude"
+    ],
     "cards/BGPurple/BGOmega.java": [
       "tests/test_board_game_omega.py::test_omega_applies_power_and_damages_at_turn_end",
       "tests/test_board_game_omega.py::test_omega_chooses_one_row_before_enemy_turn",
