@@ -440,6 +440,11 @@
       "tests/test_board_game_second_wind.py::test_second_wind_counts_sentinel_exhaust_and_grants_its_energy",
       "tests/test_board_game_second_wind.py::test_second_wind_encoder_links_exhaust_count_to_block"
     ],
+    "powers/BGOrbWalkerPower.java": [
+      "tests/test_board_game_orb_walker_power.py::test_orb_walker_power_grants_strength_after_each_enemy_turn",
+      "tests/test_board_game_orb_walker_power.py::test_orb_walker_power_waits_until_round_action_finishes",
+      "tests/test_board_game_orb_walker_power.py::test_orb_walker_power_encodes_enemy_turn_timing_and_strength"
+    ],
     "cards/BGPurple/BGConclude.java": [
       "tests/test_board_game_conclude.py::test_conclude_hits_separately_then_blocks_card_play",
       "tests/test_board_game_conclude.py::test_conclude_encoder_shows_each_hit_and_play_restriction",
