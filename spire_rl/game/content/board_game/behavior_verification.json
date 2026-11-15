@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGMayhemPower.java": [
+      "tests/test_board_game_mayhem_power.py::test_mayhem_stacks_play_cards_sequentially_and_only_once_per_turn",
+      "tests/test_board_game_mayhem_power.py::test_unused_mayhem_auto_activates_at_end_turn",
+      "tests/test_board_game_mayhem_power.py::test_mayhem_power_registry_and_mechanic_inputs",
+      "tests/test_board_game_mayhem_card.py::test_mayhem_autoplay_attack_can_target_second_enemy"
+    ],
     "powers/BGNoxiousFumesAOEPower.java": [
       "tests/test_board_game_noxious_fumes.py::test_upgraded_noxious_fumes_chooses_an_enemy_row",
       "tests/test_board_game_noxious_fumes.py::test_upgraded_fumes_poison_reaches_only_the_chosen_row",
