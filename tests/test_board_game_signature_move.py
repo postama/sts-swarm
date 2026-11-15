@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
@@ -30,10 +32,12 @@ def test_signature_move_cannot_play_beside_any_other_attack():
 
 
 def test_signature_move_variants_encode_attack_hand_constraint():
-    for card in (SIGNATURE_MOVE, SIGNATURE_MOVE.upgraded()):
+    for card, damage in ((SIGNATURE_MOVE, 6),
+                         (SIGNATURE_MOVE.upgraded(), 8)):
         assert CARDS[card.key] is card
         tokens = mechanic_tokens(card)
         assert any(token.kind == 79 and token.resource == Resource.HAND_CARDS
                    and token.card_kind == CardKind.ATTACK for token in tokens)
         assert any(token.kind == 5 and token.effect_type == EffectType.DEAL_DAMAGE
+                   and token.amount == math.log1p(damage)
                    for token in tokens)

@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGSignatureMove.java": [
+      "tests/test_board_game_signature_move.py::test_signature_move_plays_beside_skill_and_deals_one_hit",
+      "tests/test_board_game_signature_move.py::test_signature_move_cannot_play_beside_any_other_attack",
+      "tests/test_board_game_signature_move.py::test_signature_move_variants_encode_attack_hand_constraint"
+    ],
     "cards/BGPurple/BGRushdown.java": [
       "tests/test_board_game_rushdown_card.py::test_rushdown_card_draws_when_subsequently_entering_wrath",
       "tests/test_board_game_rushdown_card.py::test_rushdown_stacked_after_trigger_waits_until_next_turn",
