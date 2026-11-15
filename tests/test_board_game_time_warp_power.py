@@ -1,9 +1,10 @@
 """Time Warp follows the source card-play countdown."""
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, PlayCard, Target,
-                           legal_actions, new_game, step)
+from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect, EffectType,
+                           PlayCard, Target, UsePotion, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.powers import POWERS, TIME_WARP
+from spire_rl.game.content.board_game.potions import CUNNING_POTION
 from spire_rl.game.engine import _resolve
 
 
@@ -35,3 +36,17 @@ def test_time_warp_reapplication_replaces_count_and_encodes_rule():
     assert state.power_stacks[TIME_WARP.key] == 3
     assert {133, 134}.issubset({token.kind for token in mechanic_tokens(TIME_WARP)})
     assert SemanticEntityEncoder()(TIME_WARP).shape == (64,)
+
+
+def test_time_warp_ignores_virtual_shivs_but_counts_next_card():
+    state = new_game(deck=(), cards={CARD.key: CARD},
+                     potions=(CUNNING_POTION,), enemy_hp=20, enemy_attack=0)
+    state.hand = [CARD.key]
+    _resolve(state, Effect(EffectType.APPLY_POWER, 1, Target.PLAYER,
+                           power=TIME_WARP))
+    after = step(state, UsePotion(0))
+    for _ in range(3):
+        after = step(after, ChooseEnemyTarget(0))
+        assert after.power_stacks[TIME_WARP.key] == 1
+    spent = step(after, PlayCard(0))
+    assert spent.power_stacks[TIME_WARP.key] == 0

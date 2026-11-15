@@ -1,7 +1,7 @@
 from math import log1p
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (Effect, EffectType, PlayCard, PotionDefinition,
+from spire_rl.game import (CardTag, Effect, EffectType, PlayCard, PotionDefinition,
                            Resource, Target, UsePotion, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, SHIV_SURROGATE
 from spire_rl.game.content.board_game.powers import DOUBLE_ATTACK
@@ -44,3 +44,5 @@ def test_shiv_surrogate_upgrades_damage_with_normal_attack_scaling():
         assert token.resource == Resource.ENEMY_HP
         assert token.amount == log1p(damage)
         assert any(t.kind == 32 for t in mechanic_tokens(card))
+        assert any(t.kind == 16 and t.card_tag == CardTag.SHIV
+                   for t in mechanic_tokens(card))

@@ -10,7 +10,7 @@ from .actions import (Action, BuyPurchaseOffer, ClaimPendingPotion, ChooseAutopl
                       UsePotion, UseRelic, UsePower, UseShiv, UseMiracle)
 from .content.cards import CARDS
 from .content.scenarios import STARTER_COMBAT
-from .definitions import ENERGY_CAP, STANCE_RULES, BoardGameClass, CardDefinition, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger, TriggeredEffect
+from .definitions import ENERGY_CAP, STANCE_RULES, BoardGameClass, CardDefinition, CardTag, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger, TriggeredEffect
 from .rng import RNG
 from .state import (CardEffectContinuation, DrawResultContinuation,
                     EffectSequenceContinuation, EndTurnOrbContinuation,
@@ -3123,7 +3123,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     else:
         _finish_card_play_triggers(state, card_play_trigger,
                                    power_stacks_at_play, relic_count_at_play)
-    if count_for_card_play_budget:
+    if count_for_card_play_budget and CardTag.SHIV not in card.tags:
         for key, power in state.player_power_definitions.items():
             if power.card_play_budget:
                 state.power_stacks[key] = max(0, state.power_stacks.get(key, 0) - 1)

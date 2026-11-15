@@ -425,6 +425,7 @@ class CardTag(IntEnum):
     CLAW_2 = 2
     STARTER_DEFEND = 3
     BOARD_GAME_STATUS = 4
+    SHIV = 5
 
 
 class CardKind(IntEnum):
