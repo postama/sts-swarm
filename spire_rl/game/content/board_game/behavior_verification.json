@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGGreen/BGBurst.java": [
+      "tests/test_board_game_burst.py::test_burst_grants_skill_replay_and_cannot_be_replayed_itself",
+      "tests/test_board_game_burst.py::test_upgraded_burst_costs_zero_and_keeps_copy_restriction",
+      "tests/test_board_game_burst.py::test_burst_encoder_marks_power_choice_restrictions"
+    ],
     "cards/BGPurple/BGForeignInfluence.java": [
       "tests/test_board_game_foreign_influence.py::test_foreign_influence_damage_branch_and_model_input",
       "tests/test_board_game_foreign_influence_upgrade.py::test_upgraded_foreign_influence_plays_source_verified_effects"
