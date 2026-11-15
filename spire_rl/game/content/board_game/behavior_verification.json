@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGRed/BGDoubleTap.java": [
+      "tests/test_board_game_double_tap.py::test_double_tap_grants_one_replay_for_next_attack",
+      "tests/test_board_game_double_tap.py::test_upgraded_double_tap_costs_zero",
+      "tests/test_board_game_double_tap.py::test_double_tap_cannot_be_played_twice_but_does_not_consume_burst",
+      "tests/test_board_game_double_tap.py::test_double_tap_remains_copyable_at_matching_energy_cost",
+      "tests/test_board_game_double_tap.py::test_double_tap_encoder_distinguishes_copy_and_replay"
+    ],
     "cards/BGRed/BGBludgeon.java": [
       "tests/test_board_game_bludgeon.py::test_bludgeon_spends_three_energy_and_deals_source_damage",
       "tests/test_board_game_bludgeon.py::test_bludgeon_variants_encode_damage_magnitude"

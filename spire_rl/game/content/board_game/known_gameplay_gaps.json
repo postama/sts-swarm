@@ -1,6 +1,7 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "gaps": {
+    "cards/BGRed/BGDoubleTap.java": "The pinned card source notes that board-game Double Tap resolves its copied Attack before the original, while the mod currently plays the copy afterward. The simulator also repeats the original target automatically and cannot choose a different enemy for the copy. Its one-replay grant, upgrade cost, and copyable-but-not-played-twice restriction are modeled; copy ordering and independent targeting remain incomplete.",
     "cards/BGPurple/BGWeave.java": "Scry-discarded Weave now offers the source's enemy target choice before the Scry card's remaining effects. Pinned BGWeave.java leaves Time Eater and other no-play interactions unresolved. The simulator force-resolves Weave's autoplay without checking temporary card-play restrictions, so that interaction still needs a board-game rule decision and behavioral coverage.",
     "events/BGCleric.java": "The pinned source excludes Bottled cards from its paid removal picker. RunState does not identify Bottled master-deck copies, so a Bottled copy can be removed when its card definition is otherwise purgeable. The playable upgrade option follows the printed two-Gold cost; the pinned mod omits that deduction.",
     "events/BGBackToBasics.java": "The pinned source excludes Bottled cards from the Elegance removal picker. RunState does not identify Bottled master-deck copies, so the playable removal effect currently permits those copies when their card definition is purgeable.",
