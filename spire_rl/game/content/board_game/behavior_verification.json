@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGBackToBasics.java": [
+      "tests/test_board_game_back_to_basics.py::test_back_to_basics_removes_one_chosen_purgeable_card",
+      "tests/test_board_game_back_to_basics.py::test_back_to_basics_upgrades_first_starter_strike_and_defend",
+      "tests/test_board_game_back_to_basics.py::test_back_to_basics_skips_already_upgraded_starters",
+      "tests/test_board_game_back_to_basics.py::test_back_to_basics_remove_is_noop_without_purgeable_cards",
+      "tests/test_board_game_back_to_basics.py::test_back_to_basics_is_registered_with_two_tagged_upgrade_effects"
+    ],
     "events/BGAccursedBlacksmith.java": [
       "tests/test_board_game_accursed_blacksmith_event.py::test_forge_loses_hp_through_block_and_upgrades_selected_card",
       "tests/test_board_game_accursed_blacksmith_event.py::test_rummage_rolls_after_relic_equip_and_curses_on_failure",
