@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGEmptyFist.java": [
+      "tests/test_board_game_empty_fist.py::test_empty_fist_uses_wrath_bonus_before_exiting",
+      "tests/test_board_game_empty_fist.py::test_empty_fist_exits_calm_after_damage_and_gains_energy",
+      "tests/test_board_game_empty_fist.py::test_empty_fist_variants_encode_damage_then_neutral"
+    ],
     "cards/BGPurple/BGEruption.java": [
       "tests/test_board_game_eruption.py::test_eruption_deals_damage_before_entering_wrath",
       "tests/test_board_game_eruption.py::test_eruption_already_in_wrath_gets_attack_bonus_and_upgrade_costs_one",
