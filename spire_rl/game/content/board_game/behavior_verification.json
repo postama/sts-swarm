@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGMeditate.java": [
+      "tests/test_board_game_meditate.py::test_meditate_recovers_selected_cards_and_retain_them",
+      "tests/test_board_game_meditate.py::test_meditate_encoder_shows_recovery_count_calm_and_play_restriction"
+    ],
     "cards/BGPurple/BGSignatureMove.java": [
       "tests/test_board_game_signature_move.py::test_signature_move_plays_beside_skill_and_deals_one_hit",
       "tests/test_board_game_signature_move.py::test_signature_move_cannot_play_beside_any_other_attack",
