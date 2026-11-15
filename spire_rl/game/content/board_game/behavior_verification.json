@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGCuriosityPower.java": [
+      "tests/test_board_game_curiosity_power.py::test_curiosity_counts_powers_in_play_without_granting_strength",
+      "tests/test_board_game_curiosity_power.py::test_curiosity_two_power_cards_scale_damage_beyond_strength_cap",
+      "tests/test_board_game_awakened_one.py::test_awakened_one_first_phase_cycle_and_curiosity"
+    ],
     "powers/BGReactivePower.java": [
       "tests/test_board_game_reactive_power.py::test_reactive_power_rerolls_on_nonlethal_hp_hit",
       "tests/test_board_game_reactive_power.py::test_reactive_power_does_not_reroll_blocked_or_lethal_hit",
