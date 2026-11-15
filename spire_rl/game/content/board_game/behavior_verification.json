@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "cards/BGPurple/BGEmptyMind.java": [
+      "tests/test_board_game_empty_mind.py::test_empty_mind_draws_two_then_leaves_calm_and_refunds_energy",
+      "tests/test_board_game_empty_mind.py::test_upgraded_empty_mind_draws_three_and_exits_wrath",
+      "tests/test_board_game_empty_mind.py::test_empty_mind_variants_are_registered_and_encode_draw_before_stance"
+    ],
     "cards/BGPurple/BGMentalFortress.java": [
       "tests/test_board_game_mental_fortress.py::test_mental_fortress_grants_block_only_for_real_stance_changes",
       "tests/test_board_game_mental_fortress.py::test_mental_fortress_variants_encode_power_trigger_and_block"
