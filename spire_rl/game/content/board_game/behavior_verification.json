@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGEstablishmentPower.java": [
+      "tests/test_board_game_establishment_power.py::test_establishment_stacks_become_active_after_turn_end",
+      "tests/test_board_game_establishment_power.py::test_establishment_is_registered_and_encodes_discount_and_delay",
+      "tests/test_board_game_establishment_power.py::test_stacking_establishment_preserves_active_discount_until_next_turn",
+      "tests/test_board_game_establishment.py::test_establishment_discount_starts_next_turn_for_retained_protect"
+    ],
     "powers/BGMayhemPower.java": [
       "tests/test_board_game_mayhem_power.py::test_mayhem_stacks_play_cards_sequentially_and_only_once_per_turn",
       "tests/test_board_game_mayhem_power.py::test_unused_mayhem_auto_activates_at_end_turn",
