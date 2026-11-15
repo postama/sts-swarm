@@ -8,7 +8,7 @@ from spire_rl.game import (EffectType, Resource, RoomKind,
 from spire_rl.game.content.board_game.cards import INJURY, STRIKE_RED
 from spire_rl.game.content.board_game.events import ACCURSED_BLACKSMITH, EVENTS
 from spire_rl.game.content.board_game.potions import GAMBLERS_BREW
-from spire_rl.game.content.board_game.relics import ANCHOR, TOOLBOX
+from spire_rl.game.content.board_game.relics import ANCHOR, GAMBLING_CHIP, TOOLBOX
 
 
 def _started(seed=0, *, deck=(STRIKE_RED.key,), reward=ANCHOR, potions=(), block=0):
@@ -54,6 +54,20 @@ def test_brew_can_avoid_failed_roll_curse():
     saved = choose_event_option(failed, "use_gamblers_brew")
     assert saved.deck == (STRIKE_RED.key,) and saved.potions == ()
     assert saved.relics == (ANCHOR,) and saved.event_resolved
+
+
+def test_newly_rummaged_gambling_chip_rerolls_before_curse_result():
+    won = _rolled(3, reward=GAMBLING_CHIP)
+    assert won.relics == (GAMBLING_CHIP,)
+    assert won.event_die_rolls == (1, 5)
+    assert won.event_die_success
+    assert choose_event_option(won, "claim").deck == (STRIKE_RED.key,)
+
+    lost = _rolled(11, reward=GAMBLING_CHIP)
+    assert lost.event_die_rolls == (2, 2)
+    assert not lost.event_die_success
+    assert choose_event_option(lost, "claim").deck == (
+        STRIKE_RED.key, INJURY.key)
 
 
 def test_catalog_and_encoder_expose_forge_and_die_tradeoff():
