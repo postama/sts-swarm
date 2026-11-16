@@ -51,6 +51,15 @@ def test_guardian_attacks_and_charges_until_block_breaks():
     assert clone.enemy_forced_move_index == 2
 
 
+def test_guardian_overkill_breaks_block_and_switches_intent():
+    state = step(new_game(deck=(), enemy=THE_GUARDIAN_VARIANTS[0],
+                          player_hp=100), EndTurn())
+    _resolve(state, Effect(EffectType.DEAL_DAMAGE, 7, Target.ENEMY), attack=True)
+    assert (state.enemy_hp, state.enemy_block) == (38, 0)
+    assert state.enemy_move_index == state.enemy_forced_move_index == 2
+    assert MODE_SHIFT.key not in state.enemy_power_stacks
+
+
 def test_guardian_unbroken_block_keeps_offensive_cycle():
     state = new_game(deck=(), enemy=THE_GUARDIAN_VARIANTS[0], player_hp=100)
     state = step(step(state, EndTurn()), EndTurn())

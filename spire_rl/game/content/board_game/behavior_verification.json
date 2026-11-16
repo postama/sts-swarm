@@ -1,6 +1,15 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgexordium/BGTheGuardian.java": [
+      "tests/test_board_game_the_guardian.py::test_guardian_source_values_and_moves",
+      "tests/test_board_game_the_guardian.py::test_guardian_attacks_and_charges_until_block_breaks",
+      "tests/test_board_game_the_guardian.py::test_guardian_overkill_breaks_block_and_switches_intent",
+      "tests/test_board_game_the_guardian.py::test_guardian_unbroken_block_keeps_offensive_cycle",
+      "tests/test_board_game_the_guardian.py::test_guardian_defensive_cycle_reflects_then_restores_mode",
+      "tests/test_board_game_the_guardian.py::test_guardian_twin_smash_clears_block_before_attack",
+      "tests/test_board_game_the_guardian.py::test_guardian_model_inputs_include_block_break_and_strength"
+    ],
     "monsters/bgexordium/BGSlimeBoss.java": [
       "tests/test_board_game_slime_boss.py::test_slime_boss_source_hp_move_order_and_status_amounts",
       "tests/test_board_game_slime_boss.py::test_slime_boss_cycles_status_tackle_and_slam",
