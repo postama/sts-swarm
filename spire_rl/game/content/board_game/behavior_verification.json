@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGPanachePower.java": [
+      "tests/test_board_game_panache_power.py::test_panache_triggers_for_empty_hand_and_scales_with_stacks",
+      "tests/test_board_game_panache_power.py::test_panache_damage_is_absorbed_by_enemy_block_before_hp",
+      "tests/test_board_game_panache_power.py::test_panache_empty_hand_damages_only_chosen_row",
+      "tests/test_board_game_panache_power.py::test_panache_power_is_registered_and_encodes_empty_hand_timing"
+    ],
     "powers/BGOmegaPower.java": [
       "tests/test_board_game_omega_power.py::test_omega_power_deals_stack_scaled_thorns_damage_before_end_turn_cards",
       "tests/test_board_game_omega_power.py::test_omega_power_damages_only_the_chosen_row",

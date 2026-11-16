@@ -1,7 +1,7 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, CardKind, ChooseEnemyTarget, Effect,
-                           EffectType, EndTurn, PlayCard, Target, Trigger,
-                           new_game, step)
+                           EffectType, EndTurn, EnemyDefinition, PlayCard,
+                           Target, Trigger, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.powers import PANACHE, POWERS
 from spire_rl.game.definitions import DamageKind
 
@@ -45,3 +45,17 @@ def test_panache_power_is_registered_and_encodes_empty_hand_timing():
                and token.hand_size_condition == 1
                and token.max_hand_size == 0 for token in tokens)
     assert any(token.kind == 300 for token in tokens)
+
+
+def test_panache_empty_hand_damages_only_chosen_row():
+    state = new_game(deck=(), cards={GRANT.key: GRANT},
+                     enemies=(EnemyDefinition("panache-front", 8, 0),
+                              EnemyDefinition("panache-back", 8, 0)),
+                     enemy_rows=(0, 1))
+    state.hand = [GRANT.key]
+    powered = step(state, PlayCard(0))
+    pending = step(powered, EndTurn())
+    assert set(legal_actions(pending)) == {ChooseEnemyTarget(0),
+                                           ChooseEnemyTarget(1)}
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert (chosen.enemy_hp, chosen.enemy_members[1].hp) == (8, 5)
