@@ -38,6 +38,20 @@ def test_empty_deck_or_lone_ascenders_bane_can_leave():
     assert available_event_options(one) == ("lose_first",)
 
 
+def test_ascenders_bane_preview_is_disabled_but_other_cards_can_be_lost():
+    started = _started((ASCENDERS_BANE.key, STRIKE_RED.key, DEFEND_RED.key))
+    options = ("lose_third", "lose_second", "lose_first")
+    expected = tuple(option for slot, option in enumerate(options)
+                     if started.deck[started.event_revealed_card_indices[2 - slot]]
+                     != ASCENDERS_BANE.key)
+    assert available_event_options(started) == expected
+    assert "leave" not in expected
+    for option in expected:
+        result = choose_event_option(started, option)
+        assert ASCENDERS_BANE.key in result.deck
+        assert len(result.deck) == 2
+
+
 def test_catalog_and_encoder_represent_reveal_and_card_loss():
     assert EVENTS[FALLING.key] is FALLING
     tokens = mechanic_tokens(FALLING)

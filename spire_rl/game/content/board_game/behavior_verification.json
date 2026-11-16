@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGFalling.java": [
+      "tests/test_board_game_falling_event.py::test_three_revealed_positions_remove_exact_chosen_card",
+      "tests/test_board_game_falling_event.py::test_empty_deck_or_lone_ascenders_bane_can_leave",
+      "tests/test_board_game_falling_event.py::test_ascenders_bane_preview_is_disabled_but_other_cards_can_be_lost",
+      "tests/test_board_game_falling_event.py::test_catalog_and_encoder_represent_reveal_and_card_loss"
+    ],
     "events/BGForgottenAltar.java": [
       "tests/test_board_game_forgotten_altar_event.py::test_offer_pays_the_revealed_relic_before_equipping_reward",
       "tests/test_board_game_forgotten_altar_event.py::test_no_payable_relic_disables_only_the_trade",
