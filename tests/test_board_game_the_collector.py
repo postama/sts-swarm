@@ -5,7 +5,8 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import Effect, EffectType, EndTurn, Target, new_game, step
+from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
+                           Target, new_game, step)
 from spire_rl.game.content.board_game.enemies import ENEMIES, THE_COLLECTOR_VARIANTS
 from spire_rl.game.content.board_game.enemies.the_collector import make_the_collector
 from spire_rl.game.engine import _resolve
@@ -41,7 +42,7 @@ def test_collector_summons_buffs_and_uses_debuff_once():
             for member in state.enemy_members[1:]] == [
                 ("BGTorchHead", 0), ("BGTorchHead", 1)]
     state = step(state, EndTurn())
-    assert state.player_hp == 193  # fireball 3, two Torch Heads for 1 each
+    assert state.player_hp == 193  # fireball 3, two buffed Torch Heads for 2 each
     assert state.enemy_strength == 1
     assert [member.strength for member in state.enemy_members[1:]] == [1, 1]
     state = step(state, EndTurn())
@@ -70,6 +71,21 @@ def test_collector_refills_only_defeated_torch_head_slot():
     assert state.enemy_move_index == 5
     assert [(member.summon_slot, member.hp)
             for member in state.enemy_members[1:]] == [(0, 0), (1, 9), (0, 9)]
+
+
+def test_collector_defeat_waits_for_both_torch_heads():
+    finisher = CardDefinition("collector_test_finisher", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 100, Target.ENEMY),
+    ))
+    state = step(new_game(deck=(), cards={finisher.key: finisher},
+                          enemy=THE_COLLECTOR_VARIANTS[0], player_hp=100),
+                 EndTurn())
+    assert state.player_hp == 100  # newly summoned Torch Heads wait until next turn
+    for target in (0, 1, 2):
+        state.hand = [finisher.key]
+        state = step(state, PlayCard(0, enemy_index=target))
+        assert state.terminal == (target == 2)
+    assert state.winner == "player"
 
 
 def test_collector_model_inputs_include_repeated_loop_and_statuses():

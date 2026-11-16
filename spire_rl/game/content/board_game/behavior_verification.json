@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGTheCollector.java": [
+      "tests/test_board_game_the_collector.py::test_collector_source_values_and_scripted_cycle",
+      "tests/test_board_game_the_collector.py::test_collector_summons_buffs_and_uses_debuff_once",
+      "tests/test_board_game_the_collector.py::test_collector_refills_only_defeated_torch_head_slot",
+      "tests/test_board_game_the_collector.py::test_collector_defeat_waits_for_both_torch_heads",
+      "tests/test_board_game_the_collector.py::test_collector_model_inputs_include_repeated_loop_and_statuses"
+    ],
     "monsters/bgcity/BGChamp.java": [
       "tests/test_board_game_champ.py::test_champ_source_values_and_phase_moves",
       "tests/test_board_game_champ.py::test_champ_first_phase_damage_weak_strength_and_block",
