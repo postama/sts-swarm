@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGTheMoaiHead.java": [
+      "tests/test_board_game_moai_head_event.py::test_relic_offer_uses_selected_source_price_not_displayed_333",
+      "tests/test_board_game_moai_head_event.py::test_trade_requires_payable_relic_and_respects_gold_prevention",
+      "tests/test_board_game_moai_head_event.py::test_heal_resolves_before_two_normal_damage_and_block_absorbs_it",
+      "tests/test_board_game_moai_head_event.py::test_catalog_and_encoder_expose_trade_price_hp_and_block"
+    ],
     "events/BGUpgradeShrine.java": [
       "tests/test_board_game_upgrade_shrine.py::test_upgrade_shrine_pray_upgrades_chosen_card_only",
       "tests/test_board_game_upgrade_shrine.py::test_upgrade_shrine_sacrifice_loses_hp_then_randomly_upgrades_two",
