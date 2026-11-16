@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgexordium/BGSlimeBoss.java": [
+      "tests/test_board_game_slime_boss.py::test_slime_boss_source_hp_move_order_and_status_amounts",
+      "tests/test_board_game_slime_boss.py::test_slime_boss_cycles_status_tackle_and_slam",
+      "tests/test_board_game_slime_boss.py::test_lethal_split_summons_three_children_without_early_victory",
+      "tests/test_board_game_slime_boss.py::test_slime_boss_model_input_includes_split_children_and_statuses",
+      "tests/test_board_game_slime_boss.py::test_ascension_ten_split_adds_strength_to_large_slime_only"
+    ],
     "monsters/bgexordium/BGHexaghost.java": [
       "tests/test_board_game_hexaghost.py::test_hexaghost_completes_cycle_and_restarts_with_strength",
       "tests/test_board_game_hexaghost.py::test_hexaghost_burn_and_two_vulnerable_hits_resolve_separately",
