@@ -30,6 +30,8 @@ class CardEffectContinuation:
     skill_replay: bool
     card_play_id: int
     chosen_row_index: int | None = None
+    current_enemy_index: int | None = None
+    next_replay_index: int = 0
 
 
 @dataclass(frozen=True, slots=True)

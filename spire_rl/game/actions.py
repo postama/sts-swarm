@@ -11,6 +11,7 @@ class PlayCard:
     discard_indices: tuple[int, ...] = ()
     enemy_index: int = 0
     other_enemy_index: int | None = None
+    replay_enemy_indices: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
