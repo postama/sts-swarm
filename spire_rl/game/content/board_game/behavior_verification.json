@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGLab.java": [
+      "tests/test_board_game_lab_event.py::test_winning_roll_grants_two_potion_rewards",
+      "tests/test_board_game_lab_event.py::test_failed_roll_grants_one_or_brew_can_buy_second",
+      "tests/test_board_game_lab_event.py::test_catalog_and_encoder_expose_conditional_reward"
+    ],
     "events/BGFalling.java": [
       "tests/test_board_game_falling_event.py::test_three_revealed_positions_remove_exact_chosen_card",
       "tests/test_board_game_falling_event.py::test_empty_deck_or_lone_ascenders_bane_can_leave",
