@@ -11,6 +11,7 @@ from spire_rl.game.content.board_game.events import EVENTS, UPGRADE_SHRINE
 def _room(deck=None, *, seed=0):
     originals = (STRIKE_RED, DEFEND_RED, BASH)
     cards = {card.key: card for card in originals}
+    cards.update({card.upgrade.key: card.upgrade for card in originals})
     if deck is None:
         deck = tuple(card.key for card in originals)
     return enter_room(new_run(deck, cards, player_hp=6, event_seed=seed),
@@ -42,6 +43,14 @@ def test_upgrade_shrine_pray_disabled_without_upgradable_cards():
     assert available_event_options(started) == ("sacrifice",)
     result = choose_event_option(started, "sacrifice")
     assert result.player_hp == 4 and result.deck == ()
+
+
+def test_upgrade_shrine_sacrifice_upgrades_only_available_card():
+    started = start_event(_room(deck=(STRIKE_RED.key, BASH.upgrade.key)),
+                          UPGRADE_SHRINE)
+    result = choose_event_option(started, "sacrifice")
+    assert result.player_hp == 4
+    assert result.deck == (STRIKE_RED.upgrade.key, BASH.upgrade.key)
 
 
 def test_upgrade_shrine_is_registered_with_distinct_random_effect():

@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGUpgradeShrine.java": [
+      "tests/test_board_game_upgrade_shrine.py::test_upgrade_shrine_pray_upgrades_chosen_card_only",
+      "tests/test_board_game_upgrade_shrine.py::test_upgrade_shrine_sacrifice_loses_hp_then_randomly_upgrades_two",
+      "tests/test_board_game_upgrade_shrine.py::test_upgrade_shrine_pray_disabled_without_upgradable_cards",
+      "tests/test_board_game_upgrade_shrine.py::test_upgrade_shrine_sacrifice_upgrades_only_available_card",
+      "tests/test_board_game_upgrade_shrine.py::test_upgrade_shrine_is_registered_with_distinct_random_effect"
+    ],
     "events/BGDesigner.java": [
       "tests/test_board_game_designer.py::test_designer_adjustments_upgrades_one_card_for_two_gold",
       "tests/test_board_game_designer.py::test_designer_cleanup_removes_one_card_for_three_gold",
