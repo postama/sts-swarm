@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGColosseum.java": [
+      "tests/test_event_colosseum.py::test_colosseum_consumes_selected_deck_and_uses_event_rewards",
+      "tests/test_event_colosseum.py::test_colosseum_is_registered_and_source_encounters_exist"
+    ],
     "events/BGDrugDealer.java": [
       "tests/test_board_game_augmenter.py::test_augmenter_drink_vial_loses_one_hp_and_upgrades_chosen_card",
       "tests/test_board_game_augmenter.py::test_augmenter_test_subject_loses_two_hp_and_transforms_two_cards",

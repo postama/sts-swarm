@@ -2,9 +2,10 @@
 
 import pytest
 
+from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (RoomKind, available_event_options, begin_combat,
-                           choose_event_option, enter_room, finish_combat,
-                           new_run, start_event)
+                           choose_event_option, EffectType, enter_room,
+                           finish_combat, new_run, Resource, start_event)
 from spire_rl.game.content.board_game.encounters import ENCOUNTERS
 from spire_rl.game.content.board_game.events import COLOSSEUM, EVENTS
 from spire_rl.game.content.board_game.relics import ANCHOR
@@ -44,3 +45,8 @@ def test_colosseum_is_registered_and_source_encounters_exist():
     assert EVENTS[COLOSSEUM.key] is COLOSSEUM
     assert all(key in ENCOUNTERS for key in
                new_run((), {}, player_hp=10).normal_encounter_deck)
+    tokens = mechanic_tokens(COLOSSEUM)
+    assert {token.room_kind for token in tokens if token.kind == 225} == {
+        RoomKind.COMBAT, RoomKind.ELITE}
+    assert any(token.effect_type == EffectType.GAIN_RANDOM_RELIC_REWARDS
+               and token.resource == Resource.OWNED_RELICS for token in tokens)
