@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGBronzeAutomaton.java": [
+      "tests/test_board_game_bronze_automaton.py::test_automaton_source_hp_and_move_order",
+      "tests/test_board_game_bronze_automaton.py::test_automaton_opens_with_one_orb_from_source_pool",
+      "tests/test_board_game_bronze_automaton.py::test_automaton_defeat_waits_for_summoned_orb",
+      "tests/test_board_game_bronze_automaton.py::test_automaton_cycle_uses_strength_multihit_and_cleanse",
+      "tests/test_board_game_bronze_automaton.py::test_ascension_ten_opening_also_cleanses_weak_and_vulnerable",
+      "tests/test_board_game_bronze_automaton.py::test_automaton_model_input_includes_spawn_cleanse_and_damage"
+    ],
     "monsters/bgexordium/BGTheGuardian.java": [
       "tests/test_board_game_the_guardian.py::test_guardian_source_values_and_moves",
       "tests/test_board_game_the_guardian.py::test_guardian_attacks_and_charges_until_block_breaks",

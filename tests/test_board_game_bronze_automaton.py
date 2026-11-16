@@ -5,7 +5,8 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import EffectType, EndTurn, Target, new_game, step
+from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
+                           Target, new_game, step)
 from spire_rl.game.content.board_game.enemies import (BRONZE_AUTOMATON_VARIANTS,
                                                       ENEMIES)
 from spire_rl.game.content.board_game.enemies.bronze_automaton import (
@@ -36,6 +37,22 @@ def test_automaton_opens_with_one_orb_from_source_pool():
     assert state.enemy_members[1].hp == 19
     assert state.enemy_members[1].summoner_index == 0
     assert len(state.summon_pools["bronze_orb"]) == 3
+
+
+def test_automaton_defeat_waits_for_summoned_orb():
+    finisher = CardDefinition("automaton_test_finisher", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 100, Target.ENEMY),
+    ))
+    state = new_game(seed=3, deck=(), cards={finisher.key: finisher},
+                     enemy=BRONZE_AUTOMATON_VARIANTS[0])
+    state.hand = [finisher.key]
+    parent_defeated = step(state, PlayCard(0, enemy_index=0))
+    assert parent_defeated.enemy_members[0].hp == 0
+    assert parent_defeated.living_enemy_indices() == (1,)
+    assert not parent_defeated.terminal
+    parent_defeated.hand = [finisher.key]
+    won = step(parent_defeated, PlayCard(0, enemy_index=1))
+    assert won.terminal and won.winner == "player"
 
 
 def test_automaton_cycle_uses_strength_multihit_and_cleanse():
