@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGMerchantEncounter.java": [
+      "tests/test_event_merchant_encounter.py::test_first_exordium_merchant_skips_shop_and_refunds_head_gold",
+      "tests/test_event_merchant_encounter.py::test_later_merchant_opens_stock_purchases_and_purge",
+      "tests/test_event_merchant_encounter.py::test_merchant_event_discards_old_coin_and_redraws_before_pricing"
+    ],
     "events/BGGremlinWheelGame.java": [
       "tests/test_board_game_gremlin_wheel_event.py::test_each_face_exposes_its_own_outcome",
       "tests/test_board_game_gremlin_wheel_event.py::test_gold_relic_heal_curse_remove_and_hp_loss",
