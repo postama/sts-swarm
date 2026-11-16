@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgbeyond/BGWrithingMass.java": [
+      "tests/test_board_game_writhing_mass.py::test_writhing_mass_die_table",
+      "tests/test_board_game_writhing_mass.py::test_writhing_mass_reacts_to_surviving_normal_hit",
+      "tests/test_board_game_writhing_mass.py::test_writhing_mass_rerolls_after_each_surviving_hit_in_one_attack",
+      "tests/test_board_game_writhing_mass.py::test_writhing_mass_die_one_acts_after_an_ally_attack",
+      "tests/test_board_game_writhing_mass.py::test_writhing_mass_semantics_include_moves_and_reaction",
+      "tests/test_board_game_writhing_mass_encounter.py::test_writhing_mass_encounter_die_table_and_potion_reward"
+    ],
     "events/BGWeMeetAgain.java": [
       "tests/test_board_game_we_meet_again_event.py::test_gold_trade_costs_four_before_random_relic_is_equipped",
       "tests/test_board_game_we_meet_again_event.py::test_relic_trade_requires_chosen_payable_relic_before_reward",

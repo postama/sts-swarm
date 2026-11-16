@@ -12,6 +12,10 @@ from spire_rl.game.content.board_game.powers import REACTIVE
 ATTACK = CardDefinition("writhing-mass-test-attack", 0, (
     Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
 ), card_kind=CardKind.ATTACK)
+DOUBLE_ATTACK = CardDefinition("writhing-mass-test-double-attack", 0, (
+    Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+    Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+), card_kind=CardKind.ATTACK)
 
 
 @pytest.mark.parametrize("roll,hp_lost,enemy_block,weak,vulnerable,dazed", (
@@ -45,6 +49,19 @@ def test_writhing_mass_reacts_to_surviving_normal_hit():
     assert after.enemy_hp == 25
     assert after.enemy_roll == expected_roll
     assert after.enemy_move_index == expected_roll - 1
+    assert after.rng.state == expected.rng.state
+
+
+def test_writhing_mass_rerolls_after_each_surviving_hit_in_one_attack():
+    state = new_game(seed=8, deck=(), cards={DOUBLE_ATTACK.key: DOUBLE_ATTACK},
+                     enemy=WRITHING_MASS)
+    state.hand = [DOUBLE_ATTACK.key]
+    expected = state.clone()
+    expected.rng.random()
+    final_roll = int(expected.rng.random() * 6) + 1
+    after = step(state, PlayCard(0))
+    assert after.enemy_hp == 23
+    assert after.enemy_roll == final_roll
     assert after.rng.state == expected.rng.state
 
 
