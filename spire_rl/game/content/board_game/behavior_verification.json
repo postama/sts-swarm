@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGTransmogrifier.java": [
+      "tests/test_board_game_transmogrifier.py::test_transmogrifier_one_card_choice_draws_one_reward",
+      "tests/test_board_game_transmogrifier.py::test_transmogrifier_double_choice_draws_two_rewards_and_curse",
+      "tests/test_board_game_transmogrifier.py::test_transmogrifier_curse_can_be_prevented_by_omamori",
+      "tests/test_board_game_transmogrifier.py::test_transmogrifier_is_registered_and_encodes_both_choices"
+    ],
     "events/BGTheMoaiHead.java": [
       "tests/test_board_game_moai_head_event.py::test_relic_offer_uses_selected_source_price_not_displayed_333",
       "tests/test_board_game_moai_head_event.py::test_trade_requires_payable_relic_and_respects_gold_prevention",
