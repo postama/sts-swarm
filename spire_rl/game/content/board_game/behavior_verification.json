@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGBonfire.java": [
+      "tests/test_board_game_bonfire_event.py::test_offer_removes_card_and_resolves_source_rarity_reward",
+      "tests/test_board_game_bonfire_event.py::test_special_card_has_no_reward_and_unpurgeable_pool_is_noop",
+      "tests/test_board_game_bonfire_event.py::test_multiple_purgeable_cards_require_a_specific_choice",
+      "tests/test_board_game_bonfire_event.py::test_catalog_and_encoder_show_all_rarity_outcomes_in_order"
+    ],
     "events/BGANoteForYourself.java": [
       "tests/test_event_note_for_yourself.py::test_only_other_character_colors_are_offered",
       "tests/test_event_note_for_yourself.py::test_defect_choice_grants_shard_and_uses_foreign_golden_ticket_pool",
