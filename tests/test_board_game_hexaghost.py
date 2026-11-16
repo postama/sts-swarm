@@ -27,6 +27,18 @@ def test_hexaghost_completes_cycle_and_restarts_with_strength(
             assert state.enemy_strength == 1
 
 
+def test_hexaghost_burn_and_two_vulnerable_hits_resolve_separately():
+    state = new_game(deck=(), enemy=make_hexaghost(), player_hp=30)
+    after_sear = step(state, EndTurn())
+    assert after_sear.player_hp == 29
+    assert after_sear.hand == ["BGBurn"]
+    after_sear.player_vulnerable = 1
+    after_flame_charge = step(after_sear, EndTurn())
+    # Burn loses 1 HP; Vulnerable adds 1 to each of the two 2-damage hits.
+    assert after_flame_charge.player_hp == 22
+    assert after_flame_charge.enemy_strength == 0
+
+
 def test_hexaghost_variants_are_registered_with_burn_block_strength_and_loop():
     assert {enemy.key for enemy in HEXAGHOST_VARIANTS} == {"BGHexaghost", "BGHexaghost_a10"}
     for enemy in HEXAGHOST_VARIANTS:

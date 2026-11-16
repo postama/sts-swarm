@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgexordium/BGHexaghost.java": [
+      "tests/test_board_game_hexaghost.py::test_hexaghost_completes_cycle_and_restarts_with_strength",
+      "tests/test_board_game_hexaghost.py::test_hexaghost_burn_and_two_vulnerable_hits_resolve_separately",
+      "tests/test_board_game_hexaghost.py::test_hexaghost_variants_are_registered_with_burn_block_strength_and_loop",
+      "tests/test_board_game_hexaghost_encounter.py::test_hexaghost_encounter_ascension_burns_and_gold"
+    ],
     "monsters/bgbeyond/BGWrithingMass.java": [
       "tests/test_board_game_writhing_mass.py::test_writhing_mass_die_table",
       "tests/test_board_game_writhing_mass.py::test_writhing_mass_reacts_to_surviving_normal_hit",
