@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGDrugDealer.java": [
+      "tests/test_board_game_augmenter.py::test_augmenter_drink_vial_loses_one_hp_and_upgrades_chosen_card",
+      "tests/test_board_game_augmenter.py::test_augmenter_test_subject_loses_two_hp_and_transforms_two_cards",
+      "tests/test_board_game_augmenter.py::test_augmenter_requires_two_transformable_cards_and_allows_leave",
+      "tests/test_board_game_augmenter.py::test_upgrade_choice_requires_an_upgradable_card",
+      "tests/test_board_game_augmenter.py::test_lethal_vial_cost_stops_before_card_upgrade",
+      "tests/test_board_game_augmenter.py::test_augmenter_is_registered_and_encodes_hp_and_deck_tradeoffs"
+    ],
     "events/BGBonfire.java": [
       "tests/test_board_game_bonfire_event.py::test_offer_removes_card_and_resolves_source_rarity_reward",
       "tests/test_board_game_bonfire_event.py::test_special_card_has_no_reward_and_unpurgeable_pool_is_noop",
