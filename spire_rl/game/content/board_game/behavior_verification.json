@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGTrigger2DieAbilityPower.java": [
+      "tests/test_board_game_trigger_two_die_ability_power.py::test_two_die_power_copies_only_compatible_relic_or_draws_one",
+      "tests/test_board_game_trigger_two_die_ability_power.py::test_two_die_decline_draws_before_manual_card_play",
+      "tests/test_board_game_trigger_two_die_ability_power.py::test_two_die_power_encoder_preserves_restriction_and_fallback",
+      "tests/test_board_game_nilrys_codex.py::test_nilrys_codex_die_four_copies_a_compatible_two_ability"
+    ],
     "powers/BGTriggerAnyDieAbilityPower.java": [
       "tests/test_board_game_trigger_any_die_ability_power.py::test_wildcard_power_copies_ability_or_falls_back_to_block",
       "tests/test_board_game_trigger_any_die_ability_power.py::test_wildcard_decline_applies_default_block_before_manual_card_play",

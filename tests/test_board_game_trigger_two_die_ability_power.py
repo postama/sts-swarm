@@ -1,6 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, CopyDieAbility, DeclineTwoDieCopy,
-                           Effect, EffectType, PotionDefinition,
+                           Effect, EffectType, PlayCard, PotionDefinition,
                            RelicDefinition, Resource, Target, Trigger,
                            UsePotion, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.powers import (POWERS,
@@ -45,3 +45,18 @@ def test_two_die_power_encoder_preserves_restriction_and_fallback():
                and t.resource == Resource.DIE_ABILITY for t in tokens)
     assert any(t.trigger == Trigger.DIE_COPY_TWO_DECLINED for t in tokens)
     assert any(t.effect_type == EffectType.DRAW_CARDS for t in tokens)
+
+
+def test_two_die_decline_draws_before_manual_card_play():
+    card = CardDefinition("two-window-followup", 0, ())
+    drawn = CardDefinition("two-window-drawn", 0, ())
+    state = new_game(deck=(), cards={c.key: c for c in (card, drawn)},
+                     potions=(APPLY,), enemy_attack=0)
+    state.hand = [card.key]
+    state.draw_pile = [drawn.key]
+    pending = step(state, UsePotion(0))
+    assert PlayCard(0) not in legal_actions(pending)
+    declined = step(pending, DeclineTwoDieCopy())
+    assert declined.hand == [card.key, drawn.key]
+    assert PlayCard(0) in legal_actions(declined)
+    assert step(declined, PlayCard(0)).hand == [drawn.key]
