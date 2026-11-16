@@ -1,6 +1,7 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (ChooseEnemyTarget, EffectType, EndTurn, Target,
-                           Trigger, new_game, step)
+from spire_rl.game import (ChooseEnemyTarget, EffectType, EndTurn,
+                           EnemyDefinition, Target, Trigger, legal_actions,
+                           new_game, step)
 from spire_rl.game.content.board_game.powers import OMEGA, POWERS
 from spire_rl.game.definitions import DamageKind
 
@@ -28,3 +29,17 @@ def test_omega_power_encodes_timing_target_damage_kind_and_stack_scaling():
                and token.damage_kind == DamageKind.THORNS for token in tokens)
     assert any(token.kind == 300 for token in tokens)
     assert any(token.kind == 25 for token in tokens)
+
+
+def test_omega_power_damages_only_the_chosen_row():
+    state = new_game(deck=(),
+                     enemies=(EnemyDefinition("omega-front", 8, 0),
+                              EnemyDefinition("omega-back", 8, 0)),
+                     enemy_rows=(0, 1))
+    state.player_power_definitions[OMEGA.key] = OMEGA
+    state.power_stacks[OMEGA.key] = 3
+    pending = step(state, EndTurn())
+    assert set(legal_actions(pending)) == {ChooseEnemyTarget(0),
+                                           ChooseEnemyTarget(1)}
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert (chosen.enemy_hp, chosen.enemy_members[1].hp) == (8, 5)
