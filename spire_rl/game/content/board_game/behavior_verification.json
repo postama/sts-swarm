@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGANoteForYourself.java": [
+      "tests/test_event_note_for_yourself.py::test_only_other_character_colors_are_offered",
+      "tests/test_event_note_for_yourself.py::test_defect_choice_grants_shard_and_uses_foreign_golden_ticket_pool",
+      "tests/test_event_note_for_yourself.py::test_foreign_card_reward_can_be_declined_without_spending_its_copies",
+      "tests/test_event_note_for_yourself.py::test_note_is_registered_and_color_mechanics_are_encoded"
+    ],
     "events/BGSecretPortal.java": [
       "tests/test_board_game_secret_portal_event.py::test_secret_portal_event_grants_marker_then_map_move_consumes_it",
       "tests/test_board_game_secret_portal_event.py::test_secret_portal_event_is_registered_and_encodes_granted_map_mechanic",
