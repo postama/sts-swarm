@@ -1,6 +1,7 @@
 """Shared run-event choices use ordered effects and one event-room action."""
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -35,6 +36,15 @@ def test_event_choice_resolves_effects_in_order_and_only_once():
         start_event(chosen, EVENT)
     with pytest.raises(ValueError, match="unknown event option"):
         choose_event_option(started, "missing")
+
+
+def test_defeated_run_has_no_event_choices():
+    started = start_event(enter_room(new_run((), {}, player_hp=1),
+                                     RoomKind.EVENT), EVENT)
+    defeated = replace(started, player_hp=0)
+    assert available_event_options(defeated) == ()
+    with pytest.raises(ValueError, match="defeated run"):
+        choose_event_option(defeated, "leave")
 
 
 def test_event_representation_preserves_options_and_shared_resources():

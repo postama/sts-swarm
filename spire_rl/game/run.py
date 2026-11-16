@@ -2857,7 +2857,8 @@ def _has_removable_revealed_card(state: RunState) -> bool:
 
 def available_event_options(state: RunState) -> tuple[str, ...]:
     """Visible event options currently affordable by the player."""
-    if state.active_event is None or state.current_room != RoomKind.EVENT:
+    if (state.active_event is None or state.current_room != RoomKind.EVENT
+            or state.player_hp <= 0):
         return ()
     if (state.pending_event_relic_key is not None
             or state.pending_event_card_options or state.pending_normal_card_options
@@ -2917,6 +2918,8 @@ def choose_event_option(state: RunState, option_key: str, *,
     """Resolve one visible option in effect order, consuming this event."""
     if state.active_event is None or state.current_room != RoomKind.EVENT:
         raise ValueError("no active event")
+    if state.player_hp <= 0:
+        raise ValueError("defeated run cannot choose an event option")
     if (state.pending_event_relic_key is not None
             or state.pending_event_card_options or state.pending_normal_card_options
             or state.pending_normal_card_packs
