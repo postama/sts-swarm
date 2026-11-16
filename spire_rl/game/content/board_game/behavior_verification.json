@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGDoubleAttackPower.java": [
+      "tests/test_board_game_double_attack_power.py::test_double_attack_power_stacks_and_spends_one_per_attack",
+      "tests/test_board_game_double_attack_power.py::test_double_attack_power_clears_when_turn_ends",
+      "tests/test_board_game_double_attack_power.py::test_double_attack_copy_and_original_can_choose_different_enemies",
+      "tests/test_board_game_double_attack_power.py::test_double_attack_copy_resolves_before_original",
+      "tests/test_board_game_double_attack_power.py::test_double_attack_keeps_copy_and_original_targets_across_scry_choices",
+      "tests/test_board_game_double_attack_power.py::test_double_attack_power_encoder_links_replay_to_turn_end"
+    ],
     "powers/BGTimeEaterPhase2WarningPower.java": [
       "tests/test_board_game_time_eater.py::test_time_eater_cycle_and_haste",
       "tests/test_board_game_time_eater.py::test_time_eater_phase_warning_marks_first_defeat_revival"
