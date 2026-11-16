@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGInvinciblePower.java": [
+      "tests/test_board_game_invincible_enemy_power.py::test_heart_budget_limits_cumulative_post_block_damage",
+      "tests/test_board_game_invincible_enemy_power.py::test_reapplication_sets_one_remaining_damage_and_power_encodes_rule",
+      "tests/test_board_game_invincible_enemy_power.py::test_invincible_rejects_weak_even_after_damage_budget_runs_out"
+    ],
     "powers/BGTripleAttackPower.java": [
       "tests/test_board_game_triple_attack_power.py::test_triple_attack_power_beats_double_attack_for_first_attack",
       "tests/test_board_game_triple_attack_power.py::test_triple_attack_copies_can_target_separate_enemies",
