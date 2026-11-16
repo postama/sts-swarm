@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGWeMeetAgain.java": [
+      "tests/test_board_game_we_meet_again_event.py::test_gold_trade_costs_four_before_random_relic_is_equipped",
+      "tests/test_board_game_we_meet_again_event.py::test_relic_trade_requires_chosen_payable_relic_before_reward",
+      "tests/test_board_game_we_meet_again_event.py::test_card_trade_accepts_only_purgeable_uncommon_or_rare",
+      "tests/test_board_game_we_meet_again_event.py::test_leave_and_encoder_expose_guarded_trade_mechanics"
+    ],
     "events/BGPurificationShrine.java": [
       "tests/test_board_game_purification_shrine.py::test_pray_removes_chosen_purgeable_card",
       "tests/test_board_game_purification_shrine.py::test_cleanse_removes_curse_and_preserves_protected_bane",
