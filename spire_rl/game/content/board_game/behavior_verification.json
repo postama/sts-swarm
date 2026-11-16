@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGBurstPower.java": [
+      "tests/test_board_game_burst_power.py::test_burst_power_replays_next_skill_once",
+      "tests/test_board_game_burst_power.py::test_burst_power_spends_one_stack_per_skill_and_clears_unused_at_turn_end",
+      "tests/test_board_game_burst_power.py::test_burst_power_encoder_marks_skill_replay_and_expiry",
+      "tests/test_board_game_burst.py::test_burst_grants_skill_replay_and_cannot_be_replayed_itself"
+    ],
     "powers/BGTrigger2DieAbilityPower.java": [
       "tests/test_board_game_trigger_two_die_ability_power.py::test_two_die_power_copies_only_compatible_relic_or_draws_one",
       "tests/test_board_game_trigger_two_die_ability_power.py::test_two_die_decline_draws_before_manual_card_play",
