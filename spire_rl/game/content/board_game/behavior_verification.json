@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGGoldenIdolEvent.java": [
+      "tests/test_board_game_golden_idol_event.py::test_take_reveals_relic_then_applies_damage_after_equip",
+      "tests/test_board_game_golden_idol_event.py::test_existing_block_absorbs_boulder_damage_and_leave_does_nothing",
+      "tests/test_board_game_golden_idol_event.py::test_catalog_and_encoder_show_relic_then_normal_damage"
+    ],
     "events/BGTheLibrary.java": [
       "tests/test_board_game_the_library.py::test_library_read_previews_five_draws_then_claims_one_card",
       "tests/test_board_game_the_library.py::test_library_sleep_heals_three_capped_by_max_hp",
