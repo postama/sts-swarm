@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGPurificationShrine.java": [
+      "tests/test_board_game_purification_shrine.py::test_pray_removes_chosen_purgeable_card",
+      "tests/test_board_game_purification_shrine.py::test_cleanse_removes_curse_and_preserves_protected_bane",
+      "tests/test_board_game_purification_shrine.py::test_cleanse_remains_available_without_curses_and_changes_nothing",
+      "tests/test_board_game_purification_shrine.py::test_leave_keeps_deck_and_event_encodes_both_deck_choices"
+    ],
     "events/BGMerchantEncounter.java": [
       "tests/test_event_merchant_encounter.py::test_first_exordium_merchant_skips_shop_and_refunds_head_gold",
       "tests/test_event_merchant_encounter.py::test_later_merchant_opens_stock_purchases_and_purge",

@@ -32,6 +32,16 @@ def test_cleanse_removes_curse_and_preserves_protected_bane():
     assert result.player_hp == 8 and result.event_resolved
 
 
+def test_cleanse_remains_available_without_curses_and_changes_nothing():
+    started = start_event(enter_room(new_run(
+        (STRIKE_RED.key,), {STRIKE_RED.key: STRIKE_RED}, player_hp=10),
+        RoomKind.EVENT), PURIFICATION_SHRINE)
+    assert available_event_options(started) == ("pray", "cleanse", "leave")
+    cleansed = choose_event_option(started, "cleanse")
+    assert cleansed.deck == started.deck
+    assert cleansed.player_hp == 10 and cleansed.event_resolved
+
+
 def test_leave_keeps_deck_and_event_encodes_both_deck_choices():
     started = _started()
     left = choose_event_option(started, "leave")
