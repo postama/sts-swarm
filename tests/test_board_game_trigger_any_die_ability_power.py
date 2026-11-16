@@ -1,7 +1,8 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CopyDieAbility, DeclineDieCopy, Effect, EffectType,
-                           PotionDefinition, RelicDefinition, Resource,
-                           Target, Trigger, UsePotion, new_game, step)
+from spire_rl.game import (CardDefinition, CopyDieAbility, DeclineDieCopy,
+                           Effect, EffectType, PlayCard, PotionDefinition,
+                           RelicDefinition, Resource, Target, Trigger,
+                           UsePotion, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.powers import (POWERS,
                                                       TRIGGER_ANY_DIE_ABILITY)
 
@@ -37,3 +38,16 @@ def test_wildcard_power_encoder_marks_copy_and_fallback():
     assert any(t.trigger == Trigger.DIE_COPY_USED for t in tokens)
     assert any(t.trigger == Trigger.DIE_COPY_DECLINED for t in tokens)
     assert any(t.effect_type == EffectType.GAIN_BLOCK for t in tokens)
+
+
+def test_wildcard_decline_applies_default_block_before_manual_card_play():
+    card = CardDefinition("wildcard-followup", 0, ())
+    state = new_game(deck=(), cards={card.key: card},
+                     potions=(APPLY,), enemy_attack=0)
+    state.hand = [card.key]
+    pending = step(state, UsePotion(0))
+    assert PlayCard(0) not in legal_actions(pending)
+    declined = step(pending, DeclineDieCopy())
+    assert declined.block == 1
+    assert PlayCard(0) in legal_actions(declined)
+    assert step(declined, PlayCard(0)).block == 1

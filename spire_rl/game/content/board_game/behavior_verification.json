@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "powers/BGTriggerAnyDieAbilityPower.java": [
+      "tests/test_board_game_trigger_any_die_ability_power.py::test_wildcard_power_copies_ability_or_falls_back_to_block",
+      "tests/test_board_game_trigger_any_die_ability_power.py::test_wildcard_decline_applies_default_block_before_manual_card_play",
+      "tests/test_board_game_trigger_any_die_ability_power.py::test_wildcard_power_encoder_marks_copy_and_fallback",
+      "tests/test_board_game_dollys_mirror.py::test_dollys_mirror_declined_copy_falls_back_to_one_block"
+    ],
     "powers/BGPanachePower.java": [
       "tests/test_board_game_panache_power.py::test_panache_triggers_for_empty_hand_and_scales_with_stacks",
       "tests/test_board_game_panache_power.py::test_panache_damage_is_absorbed_by_enemy_block_before_hp",

@@ -50,6 +50,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "neow/BGNeowQuickStart.java"]["remaining"]
     assert coverage["source_files"]["neow"] == 5
     assert set(coverage["known_gameplay_gaps"]) == {
+        "powers/BGTriggerAnyDieAbilityPower.java",
         "powers/BGDoubleAttackPower.java",
         "powers/BGConclusionPower.java",
         "cards/BGRed/BGDoubleTap.java",
@@ -184,6 +185,7 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "powers/BGInvinciblePlayerPower.java",
         "powers/BGSporeCloudPower.java"}
     assert set(coverage["reviewed_behavior_paths"]) == {
+        "powers/BGTriggerAnyDieAbilityPower.java",
         "powers/BGPanachePower.java",
         "powers/BGOmegaPower.java",
         "powers/BGInvinciblePower.java",
