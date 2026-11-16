@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGTheLibrary.java": [
+      "tests/test_board_game_the_library.py::test_library_read_previews_five_draws_then_claims_one_card",
+      "tests/test_board_game_the_library.py::test_library_sleep_heals_three_capped_by_max_hp",
+      "tests/test_board_game_the_library.py::test_library_read_can_be_skipped_after_reveal",
+      "tests/test_board_game_the_library.py::test_library_egg_previews_show_upgrades_without_spending_or_removing_copies",
+      "tests/test_board_game_the_library.py::test_library_registry_and_encoder_preserve_reward_and_hp_resources"
+    ],
     "powers/BGBurstPower.java": [
       "tests/test_board_game_burst_power.py::test_burst_power_replays_next_skill_once",
       "tests/test_board_game_burst_power.py::test_burst_power_spends_one_stack_per_skill_and_clears_unused_at_turn_end",
