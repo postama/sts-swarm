@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGSecretPortal.java": [
+      "tests/test_board_game_secret_portal_event.py::test_secret_portal_event_grants_marker_then_map_move_consumes_it",
+      "tests/test_board_game_secret_portal_event.py::test_secret_portal_event_is_registered_and_encodes_granted_map_mechanic",
+      "tests/test_board_game_secret_portal_event.py::test_secret_portal_event_marker_is_spent_on_next_connected_move"
+    ],
     "events/BGTransmogrifier.java": [
       "tests/test_board_game_transmogrifier.py::test_transmogrifier_one_card_choice_draws_one_reward",
       "tests/test_board_game_transmogrifier.py::test_transmogrifier_double_choice_draws_two_rewards_and_curse",
