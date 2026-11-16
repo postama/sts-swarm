@@ -80,6 +80,16 @@ def test_champ_revives_on_first_defeat_then_executes_and_gloats():
     assert (state.enemy_hp, state.winner) == (0, "player")
 
 
+def test_champ_execute_resolves_two_hits_against_block():
+    state = new_game(deck=(), enemy=CHAMP_VARIANTS[0], player_hp=100)
+    _resolve(state, Effect(EffectType.DEAL_DAMAGE, 40, Target.ENEMY))
+    state = step(state, EndTurn())  # Anger declares Execute.
+    state.block = 6
+    executed = step(state, EndTurn())
+    assert (executed.player_hp, executed.block) == (98, 0)
+    assert executed.enemy_move_index == 5
+
+
 def test_champ_phase_transition_and_damage_are_model_inputs():
     tokens = mechanic_tokens(CHAMP_VARIANTS[1])
     assert any(token.kind == 175 and token.amount == math.log1p(4)

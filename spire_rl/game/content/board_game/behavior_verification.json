@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgcity/BGChamp.java": [
+      "tests/test_board_game_champ.py::test_champ_source_values_and_phase_moves",
+      "tests/test_board_game_champ.py::test_champ_first_phase_damage_weak_strength_and_block",
+      "tests/test_board_game_champ.py::test_champ_revives_on_first_defeat_then_executes_and_gloats",
+      "tests/test_board_game_champ.py::test_champ_execute_resolves_two_hits_against_block",
+      "tests/test_board_game_champ.py::test_champ_phase_transition_and_damage_are_model_inputs",
+      "tests/test_board_game_champ.py::test_high_ascension_champ_rebirth_heals_printed_amount_below_max_hp"
+    ],
     "monsters/bgcity/BGBronzeAutomaton.java": [
       "tests/test_board_game_bronze_automaton.py::test_automaton_source_hp_and_move_order",
       "tests/test_board_game_bronze_automaton.py::test_automaton_opens_with_one_orb_from_source_pool",
