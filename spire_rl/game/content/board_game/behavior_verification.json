@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGDesigner.java": [
+      "tests/test_board_game_designer.py::test_designer_adjustments_upgrades_one_card_for_two_gold",
+      "tests/test_board_game_designer.py::test_designer_cleanup_removes_one_card_for_three_gold",
+      "tests/test_board_game_designer.py::test_designer_full_service_removes_then_upgrades_remaining_card",
+      "tests/test_board_game_designer.py::test_designer_punch_and_affordability",
+      "tests/test_board_game_designer.py::test_designer_registry_and_encoder_preserve_costs_and_effect_order"
+    ],
     "events/BGGoldenIdolEvent.java": [
       "tests/test_board_game_golden_idol_event.py::test_take_reveals_relic_then_applies_damage_after_equip",
       "tests/test_board_game_golden_idol_event.py::test_existing_block_absorbs_boulder_damage_and_leave_does_nothing",
