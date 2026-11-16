@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGForgottenAltar.java": [
+      "tests/test_board_game_forgotten_altar_event.py::test_offer_pays_the_revealed_relic_before_equipping_reward",
+      "tests/test_board_game_forgotten_altar_event.py::test_no_payable_relic_disables_only_the_trade",
+      "tests/test_board_game_forgotten_altar_event.py::test_shed_blood_uses_block_and_does_not_change_maximum_hp",
+      "tests/test_board_game_forgotten_altar_event.py::test_smash_obtains_and_rotates_curse",
+      "tests/test_board_game_forgotten_altar_event.py::test_catalog_and_encoder_expose_relic_choice_and_effect_order"
+    ],
     "events/BGColosseum.java": [
       "tests/test_event_colosseum.py::test_colosseum_consumes_selected_deck_and_uses_event_rewards",
       "tests/test_event_colosseum.py::test_colosseum_is_registered_and_source_encounters_exist"
