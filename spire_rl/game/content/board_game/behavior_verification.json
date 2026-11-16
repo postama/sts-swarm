@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGGremlinWheelGame.java": [
+      "tests/test_board_game_gremlin_wheel_event.py::test_each_face_exposes_its_own_outcome",
+      "tests/test_board_game_gremlin_wheel_event.py::test_gold_relic_heal_curse_remove_and_hp_loss",
+      "tests/test_board_game_gremlin_wheel_event.py::test_die_relics_shift_with_wrap_and_chip_rerolls_once",
+      "tests/test_board_game_gremlin_wheel_event.py::test_brew_can_choose_any_result_after_consumption",
+      "tests/test_board_game_gremlin_wheel_event.py::test_catalog_and_encoder_preserve_six_chances_and_choice_mechanics"
+    ],
     "events/BGLab.java": [
       "tests/test_board_game_lab_event.py::test_winning_roll_grants_two_potion_rewards",
       "tests/test_board_game_lab_event.py::test_failed_roll_grants_one_or_brew_can_buy_second",
