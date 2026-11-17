@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGHallwayEncounter.java": [
+      "tests/test_event_hallway_encounter.py::test_hallway_draws_next_normal_encounter_without_rewards",
+      "tests/test_event_hallway_encounter.py::test_first_exordium_hallway_is_skipped_and_marked",
+      "tests/test_event_hallway_encounter.py::test_first_hallway_without_ssserpent_head_keeps_gold",
+      "tests/test_event_hallway_encounter.py::test_hallway_registered_with_deck_and_skip_tokens"
+    ],
     "events/BGGoldenWing.java": [
       "tests/test_board_game_golden_wing.py::test_golden_wing_purges_chosen_card_after_two_normal_damage",
       "tests/test_board_game_golden_wing.py::test_golden_wing_purge_damage_uses_block_before_hp",

@@ -37,6 +37,15 @@ def test_first_exordium_hallway_is_skipped_and_marked():
     assert DISCARDED_HALLWAY_EVENT in skipped.relics
 
 
+def test_first_hallway_without_ssserpent_head_keeps_gold():
+    state = new_run((), {}, player_hp=10, gold=4, floor_number=2)
+    skipped = start_event(enter_room(state, RoomKind.EVENT), HALLWAY_ENCOUNTER)
+    assert skipped.gold == 4
+    assert skipped.event_resolved
+    assert skipped.normal_encounter_deck == state.normal_encounter_deck
+    assert DISCARDED_HALLWAY_EVENT in skipped.relics
+
+
 def test_hallway_registered_with_deck_and_skip_tokens():
     assert EVENTS[HALLWAY_ENCOUNTER.key] is HALLWAY_ENCOUNTER
     tokens = mechanic_tokens(HALLWAY_ENCOUNTER)
