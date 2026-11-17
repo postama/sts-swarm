@@ -31,7 +31,8 @@ def test_first_exordium_hallway_is_skipped_and_marked():
     entered = enter_room(state, RoomKind.EVENT)
     assert entered.gold == 3
     skipped = start_event(entered, HALLWAY_ENCOUNTER)
-    assert skipped.gold == 1 and skipped.event_resolved
+    assert skipped.gold == 1 and skipped.event_replacement_pending
+    assert not skipped.event_resolved
     assert skipped.pending_event_encounter is None
     assert skipped.normal_encounter_deck == state.normal_encounter_deck
     assert DISCARDED_HALLWAY_EVENT in skipped.relics
@@ -41,7 +42,7 @@ def test_first_hallway_without_ssserpent_head_keeps_gold():
     state = new_run((), {}, player_hp=10, gold=4, floor_number=2)
     skipped = start_event(enter_room(state, RoomKind.EVENT), HALLWAY_ENCOUNTER)
     assert skipped.gold == 4
-    assert skipped.event_resolved
+    assert skipped.event_replacement_pending and not skipped.event_resolved
     assert skipped.normal_encounter_deck == state.normal_encounter_deck
     assert DISCARDED_HALLWAY_EVENT in skipped.relics
 

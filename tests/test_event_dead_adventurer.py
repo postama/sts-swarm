@@ -110,7 +110,8 @@ def test_first_exordium_event_is_skipped_without_drawing_an_elite():
     state = new_run((), {}, player_hp=10, gold=1, floor_number=2,
                     relics=(SSSERPENT_HEAD,))
     skipped = start_event(enter_room(state, RoomKind.EVENT), DEAD_ADVENTURER)
-    assert skipped.event_resolved and skipped.gold == 1
+    assert skipped.event_replacement_pending and not skipped.event_resolved
+    assert skipped.gold == 1
     assert skipped.elite_encounter_deck == state.elite_encounter_deck
     assert skipped.pending_event_encounter is None
 

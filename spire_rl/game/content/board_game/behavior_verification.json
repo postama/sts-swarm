@@ -177,6 +177,7 @@
     ],
     "events/BGMerchantEncounter.java": [
       "tests/test_event_merchant_encounter.py::test_first_exordium_merchant_skips_shop_and_refunds_head_gold",
+      "tests/test_event_merchant_encounter.py::test_multiple_first_floor_skips_keep_the_same_event_room_and_gold",
       "tests/test_event_merchant_encounter.py::test_later_merchant_opens_stock_purchases_and_purge",
       "tests/test_event_merchant_encounter.py::test_merchant_event_discards_old_coin_and_redraws_before_pricing"
     ],

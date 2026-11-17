@@ -1,12 +1,16 @@
 """Merchant Encounter uses the shop system and source first-event exception."""
 
+import pytest
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (BoardGameClass, RoomKind, available_event_options,
                            choose_event_option, enter_room, new_run,
                            purge_at_shop, purchase_shop_potion,
                            purchase_shop_relic, start_event)
 from spire_rl.game.content.board_game.cards import ANGER
-from spire_rl.game.content.board_game.events import EVENTS, MERCHANT_ENCOUNTER
+from spire_rl.game.content.board_game.events import (BIG_FISH, EVENTS,
+                                                      HALLWAY_ENCOUNTER,
+                                                      MERCHANT_ENCOUNTER)
 from spire_rl.game.content.board_game.relics import (DISCARDED_MERCHANT_EVENT,
                                                        SSSERPENT_HEAD,
                                                        ANCHOR)
@@ -19,9 +23,21 @@ def test_first_exordium_merchant_skips_shop_and_refunds_head_gold():
     entered = enter_room(state, RoomKind.EVENT)
     assert entered.gold == 4
     skipped = start_event(entered, MERCHANT_ENCOUNTER)
-    assert skipped.event_resolved and skipped.gold == 2
+    assert skipped.event_replacement_pending and not skipped.event_resolved
+    assert skipped.current_room == RoomKind.EVENT and skipped.gold == 2
     assert DISCARDED_MERCHANT_EVENT in skipped.relics
     assert not skipped.shop_open and skipped.shop_cards == ()
+    with pytest.raises(ValueError, match="replacement Event"):
+        enter_room(skipped, RoomKind.COMBAT)
+    with pytest.raises(ValueError, match="cannot repeat"):
+        start_event(skipped, MERCHANT_ENCOUNTER)
+    replacement = start_event(skipped, BIG_FISH)
+    assert replacement.active_event == BIG_FISH
+    assert not replacement.event_replacement_pending
+    assert replacement.floor_number == 2
+    resolved = choose_event_option(replacement, "banana")
+    assert resolved.event_resolved and resolved.player_hp == 10
+    assert resolved.gold == 2 and resolved.relics == skipped.relics
 
 
 def test_later_merchant_opens_stock_purchases_and_purge():
@@ -41,6 +57,22 @@ def test_later_merchant_opens_stock_purchases_and_purge():
     assert purged.deck == () and purged.gold == 17
     assert EVENTS[MERCHANT_ENCOUNTER.key] is MERCHANT_ENCOUNTER
     assert {230, 226} <= {token.kind for token in mechanic_tokens(MERCHANT_ENCOUNTER)}
+
+
+def test_multiple_first_floor_skips_keep_the_same_event_room_and_gold():
+    state = new_run((), {}, player_hp=10, gold=1, floor_number=2,
+                    relics=(SSSERPENT_HEAD,))
+    first = start_event(enter_room(state, RoomKind.EVENT), MERCHANT_ENCOUNTER)
+    second = start_event(first, HALLWAY_ENCOUNTER)
+    assert second.event_replacement_pending
+    assert second.event_replacement_skipped_keys == frozenset({
+        MERCHANT_ENCOUNTER.key, HALLWAY_ENCOUNTER.key})
+    assert second.gold == 1 and second.floor_number == 2
+    with pytest.raises(ValueError, match="cannot repeat"):
+        start_event(second, MERCHANT_ENCOUNTER)
+    replacement = start_event(second, BIG_FISH)
+    assert replacement.active_event == BIG_FISH
+    assert replacement.event_replacement_skipped_keys == frozenset()
 
 
 def test_merchant_event_discards_old_coin_and_redraws_before_pricing():

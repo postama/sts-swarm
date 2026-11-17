@@ -24,7 +24,8 @@ def test_first_exordium_event_skips_and_refunds_room_entry_gold():
     assert entered.gold == 5
     skipped = start_event(entered, SKIPPED)
     assert skipped.gold == 3
-    assert skipped.event_resolved and skipped.active_event is None
+    assert skipped.event_replacement_pending and not skipped.event_resolved
+    assert skipped.active_event is None
     assert DISCARDED_HALLWAY_EVENT in skipped.relics
     assert skipped.normal_encounter_deck == state.normal_encounter_deck
     assert start_event(enter_room(new_run((), {}, player_hp=10,

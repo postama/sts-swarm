@@ -123,6 +123,8 @@ class RunState:
     monster_rng_state: int = 0
     active_event: EventDefinition | None = None
     event_resolved: bool = False
+    event_replacement_pending: bool = False
+    event_replacement_skipped_keys: frozenset[str] = frozenset()
     daily_event_completion_pending: bool = False
     event_rng_state: int = 0
     event_revealed_card_indices: tuple[int, ...] = ()
@@ -2727,6 +2729,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
     """Resolve mapped relic effects when the run enters a room."""
     if state.player_hp <= 0:
         raise ValueError("a defeated player cannot enter a room")
+    if state.event_replacement_pending:
+        raise ValueError("resolve replacement Event before entering another room")
     if state.daily_event_completion_pending:
         raise ValueError("finish Daily Event before entering another room")
     if state.pending_daily_random_transforms:
@@ -2784,6 +2788,8 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
                      shop_purge_used=False, shop_cards=(), shop_relics=(),
                      shop_potions=(), shop_open=False, shop_access=False,
                      active_event=None, event_resolved=False,
+                     event_replacement_pending=False,
+                     event_replacement_skipped_keys=frozenset(),
                      daily_event_completion_pending=False,
                      event_revealed_relic_index=None,
                      event_hidden_relic_index=None, event_stage=None,
@@ -2815,16 +2821,22 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
         raise ValueError("event requires an unresolved event room")
     if not isinstance(event, EventDefinition):
         raise ValueError("invalid event definition")
+    if (state.event_replacement_pending
+            and event.key in state.event_replacement_skipped_keys):
+        raise ValueError("replacement Event cannot repeat a skipped Event")
     if (event.first_exordium_floor_skip and state.region == RunRegion.EXORDIUM
             and state.floor_number == 2):
         result = state
-        if (event.first_exordium_skip_refund_relic is not None
+        if (not state.event_replacement_pending
+                and event.first_exordium_skip_refund_relic is not None
                 and any(relic.key == event.first_exordium_skip_refund_relic.key
                         for relic in state.relics)):
             result = replace(result, gold=max(0, result.gold - event.first_exordium_skip_refund_gold))
         if event.first_exordium_skip_marker is not None:
             result = equip_relic(result, event.first_exordium_skip_marker)
-        return _settle_daily_event_if_ready(replace(result, event_resolved=True))
+        return replace(result, event_replacement_pending=True,
+                       event_replacement_skipped_keys=(
+                           result.event_replacement_skipped_keys | {event.key}))
     rng = RNG(state.event_rng_state)
     revealed_relic_index = None
     hidden_relic_index = None
@@ -2845,6 +2857,8 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
         indices = list(range(len(state.deck)))
         rng.shuffle(indices)
         return replace(state, active_event=event, event_rng_state=rng.state,
+                       event_replacement_pending=False,
+                       event_replacement_skipped_keys=frozenset(),
                        event_revealed_card_indices=tuple(indices[:event.reveal_master_deck_cards]),
                        event_revealed_relic_index=revealed_relic_index,
                        event_hidden_relic_index=hidden_relic_index,
@@ -2852,6 +2866,8 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
                        event_die_rolls=(), event_die_face=None,
                        used_event_die_relic_effects=frozenset())
     return replace(state, active_event=event, event_rng_state=rng.state,
+                   event_replacement_pending=False,
+                   event_replacement_skipped_keys=frozenset(),
                    event_revealed_card_indices=(),
                    event_revealed_relic_index=revealed_relic_index,
                    event_hidden_relic_index=hidden_relic_index,
