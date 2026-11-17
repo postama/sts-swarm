@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGGoldenWing.java": [
+      "tests/test_board_game_golden_wing.py::test_golden_wing_purges_chosen_card_after_two_normal_damage",
+      "tests/test_board_game_golden_wing.py::test_golden_wing_purge_damage_uses_block_before_hp",
+      "tests/test_board_game_golden_wing.py::test_golden_wing_gold_choice_respects_ectoplasm",
+      "tests/test_board_game_golden_wing.py::test_golden_wing_is_registered_with_hp_deck_gold_tradeoff"
+    ],
     "events/BGCursedTome.java": [
       "tests/test_board_game_cursed_tome_event.py::test_curse_choice_obtains_curse_and_offers_three_rare_previews",
       "tests/test_board_game_cursed_tome_event.py::test_curse_choice_can_decline_rare_offer_without_consuming_cards",

@@ -1,6 +1,6 @@
 """Golden Wing; source: events/BGGoldenWing.java.
 
-Its initial screen offers taking 2 damage and purging one chosen card, or
+Its initial screen offers taking 2 normal damage and purging one chosen card, or
 gaining 2 gold. The mod's later screens only complete these choices.
 """
 
@@ -10,7 +10,7 @@ from ....definitions import (Effect, EffectType, EventDefinition,
 
 EVENT = EventDefinition("BGGolden Wing", (
     EventOptionDefinition("purge", (
-        Effect(EffectType.LOSE_HP, 2, Target.SELF),
+        Effect(EffectType.TAKE_NORMAL_DAMAGE, 2, Target.SELF),
         Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 1, Target.SELF),
     )),
     EventOptionDefinition("gold", (
