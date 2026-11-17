@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGNloth.java": [
+      "tests/test_board_game_nloth_event.py::test_relic_trade_pays_secret_eligible_relic_then_offers_rare_cards",
+      "tests/test_board_game_nloth_event.py::test_relic_trade_can_decline_rare_offer_after_relic_is_paid",
+      "tests/test_board_game_nloth_event.py::test_potion_trade_destroys_chosen_potion_and_gains_one_rare_card",
+      "tests/test_board_game_nloth_event.py::test_unaffordable_options_and_leave",
+      "tests/test_board_game_nloth_event.py::test_catalog_encoder_preserves_payment_and_reward_sources"
+    ],
     "events/BGMindBloom.java": [
       "tests/test_board_game_mind_bloom_event.py::test_awake_upgrades_two_chosen_cards_and_loses_three_hp",
       "tests/test_board_game_mind_bloom_event.py::test_rich_grants_five_gold_and_healthy_heals_before_curse",

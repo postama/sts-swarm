@@ -4,7 +4,7 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, Resource, RoomKind,
                            available_event_options, claim_rare_card_choice,
                            choose_event_option, enter_room, new_run,
-                           start_event)
+                           skip_rare_card_choice, start_event)
 from spire_rl.game.content.board_game.cards import FEED, OFFERING
 from spire_rl.game.content.board_game.events import EVENTS, NLOTH
 from spire_rl.game.content.board_game.potions import BLOCK_POTION, ENERGY_POTION
@@ -29,6 +29,15 @@ def test_relic_trade_pays_secret_eligible_relic_then_offers_rare_cards():
     claimed = claim_rare_card_choice(offered, 1)
     assert claimed.deck == (OFFERING.key,)
     assert claimed.rare_reward_deck == (FEED.key, FEED.key)
+
+
+def test_relic_trade_can_decline_rare_offer_after_relic_is_paid():
+    offered = choose_event_option(_started(relics=(ANCHOR,)), "give_relic")
+    skipped = skip_rare_card_choice(offered)
+    assert skipped.relics == ()
+    assert skipped.deck == ()
+    assert skipped.rare_reward_deck == (FEED.key, OFFERING.key, FEED.key)
+    assert skipped.pending_rare_card_options == ()
 
 
 def test_potion_trade_destroys_chosen_potion_and_gains_one_rare_card():
