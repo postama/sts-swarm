@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGLivingWall.java": [
+      "tests/test_board_game_living_wall.py::test_forget_removes_selected_card_and_not_protected_bane",
+      "tests/test_board_game_living_wall.py::test_change_draws_one_physical_transform_reward",
+      "tests/test_board_game_living_wall.py::test_change_excludes_purgeable_curses_but_forget_can_remove_them",
+      "tests/test_board_game_living_wall.py::test_grow_upgrades_chosen_card_and_is_disabled_without_upgrade_targets",
+      "tests/test_board_game_living_wall.py::test_living_wall_registry_and_option_encoding"
+    ],
     "events/BGKnowingSkull.java": [
       "tests/test_board_game_knowing_skull_event.py::test_two_distinct_rewards_cost_hp_and_end_event",
       "tests/test_board_game_knowing_skull_event.py::test_card_reward_offers_three_physical_previews",

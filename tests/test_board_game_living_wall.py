@@ -1,11 +1,14 @@
 """Living Wall's three choices reuse the shared deck transitions."""
 
+import pytest
+
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, Resource, RoomKind,
                            available_event_options, choose_event_option,
                            enter_room, new_run, start_event)
 from spire_rl.game.content.board_game.cards import (ANGER, ASCENDERS_BANE,
-                                                     DEFEND_RED, STRIKE_RED)
+                                                     DEFEND_RED, INJURY,
+                                                     STRIKE_RED)
 from spire_rl.game.content.board_game.events import EVENTS, LIVING_WALL
 
 
@@ -33,6 +36,18 @@ def test_change_draws_one_physical_transform_reward():
                                  transform_card_indices=(0,))
     assert result.deck == (DEFEND_RED.key, ASCENDERS_BANE.key, ANGER.key)
     assert result.normal_reward_deck == ()
+
+
+def test_change_excludes_purgeable_curses_but_forget_can_remove_them():
+    cards = {card.key: card for card in (INJURY, STRIKE_RED, ANGER)}
+    room = enter_room(new_run((INJURY.key, STRIKE_RED.key), cards,
+                              normal_reward_deck=(ANGER.key,), player_hp=10),
+                      RoomKind.EVENT)
+    started = start_event(room, LIVING_WALL)
+    with pytest.raises(ValueError, match="transformable"):
+        choose_event_option(started, "change", transform_card_indices=(0,))
+    forgotten = choose_event_option(started, "forget", remove_card_indices=(0,))
+    assert forgotten.deck == (STRIKE_RED.key,)
 
 
 def test_grow_upgrades_chosen_card_and_is_disabled_without_upgrade_targets():
