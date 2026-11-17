@@ -3817,6 +3817,8 @@ def step(state: GameState, action: Action) -> GameState:
             autoplay = False
             for effect in card.on_scry_discard_effects:
                 if effect.type == EffectType.PLAY_SCRIED_CARD:
+                    if not _queued_card_playable(result, card):
+                        continue
                     autoplay = True
                     boosted = replace(card, effects=tuple(
                         replace(card_effect, amount=card_effect.amount + effect.amount,
