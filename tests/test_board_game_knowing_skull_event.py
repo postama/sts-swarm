@@ -6,7 +6,7 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, Resource, RoomKind,
                            available_event_options, claim_event_card_choice,
                            choose_event_option, enter_room, new_run,
-                           start_event)
+                           skip_event_card_choice, start_event)
 from spire_rl.game.content.board_game.cards import ANGER, BACKFLIP, STRIKE_RED
 from spire_rl.game.content.board_game.events import EVENTS, KNOWING_SKULL
 from spire_rl.game.content.board_game.potions import BLOCK_POTION
@@ -51,6 +51,18 @@ def test_card_reward_offers_three_physical_previews():
     second = choose_event_option(claimed, "after_card_gold")
     assert second.player_hp == 8 and second.gold == 3
     assert second.deck == (BACKFLIP.key,) and second.event_resolved
+
+
+def test_declining_card_offer_keeps_physical_cards_and_allows_second_reward():
+    first = choose_event_option(_started(), "first_card")
+    skipped = skip_event_card_choice(first)
+    assert skipped.deck == ()
+    assert skipped.normal_reward_deck == (
+        ANGER.key, BACKFLIP.key, STRIKE_RED.key)
+    assert available_event_options(skipped) == (
+        "after_card_potion", "after_card_gold", "after_card_leave")
+    second = choose_event_option(skipped, "after_card_gold")
+    assert (second.player_hp, second.gold) == (8, 3)
 
 
 def test_player_can_leave_after_one_reward():

@@ -1,6 +1,14 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGKnowingSkull.java": [
+      "tests/test_board_game_knowing_skull_event.py::test_two_distinct_rewards_cost_hp_and_end_event",
+      "tests/test_board_game_knowing_skull_event.py::test_card_reward_offers_three_physical_previews",
+      "tests/test_board_game_knowing_skull_event.py::test_declining_card_offer_keeps_physical_cards_and_allows_second_reward",
+      "tests/test_board_game_knowing_skull_event.py::test_player_can_leave_after_one_reward",
+      "tests/test_board_game_knowing_skull_event.py::test_sozu_still_charges_hp_but_prevents_potion_draw",
+      "tests/test_board_game_knowing_skull_event.py::test_catalog_and_encoder_represent_ordered_distinct_choices"
+    ],
     "events/BGHallwayEncounter.java": [
       "tests/test_event_hallway_encounter.py::test_hallway_draws_next_normal_encounter_without_rewards",
       "tests/test_event_hallway_encounter.py::test_first_exordium_hallway_is_skipped_and_marked",
