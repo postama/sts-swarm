@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgending/BGSpireShield.java": [
+      "tests/test_board_game_spire_shield.py::test_spire_shield_and_spear_cycle_with_shield_facing_penalties",
+      "tests/test_board_game_spire_shield.py::test_spire_shield_registered_and_encodes_facing_effects",
+      "tests/test_board_game_spire_shield.py::test_spire_shield_strengthens_only_living_enemies"
+    ],
     "monsters/bgcity/BGTheCollector.java": [
       "tests/test_board_game_the_collector.py::test_collector_source_values_and_scripted_cycle",
       "tests/test_board_game_the_collector.py::test_collector_summons_buffs_and_uses_debuff_once",

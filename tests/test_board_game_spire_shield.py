@@ -5,6 +5,7 @@ from spire_rl.game import (CardDefinition, ChooseCardOption, Effect, EffectType,
                            EndTurn, PlayCard, Target, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.enemies import ENEMIES, SPIRE_SHIELD, SPIRE_SPEAR
 from spire_rl.game.content.board_game.powers import DIFFERENT_ROWS, ZERO_DAMAGE
+from spire_rl.game.engine import _resolve
 
 
 ATTACK = CardDefinition("shield_test_attack", 0, (
@@ -50,3 +51,16 @@ def test_spire_shield_registered_and_encodes_facing_effects():
                and token.target == Target.ALL_PLAYERS for token in tokens)
     assert all(effect.target == Target.SELF
                for effect in SPIRE_SHIELD.facing_effects_by_move[0])
+
+
+def test_spire_shield_strengthens_only_living_enemies():
+    state = new_game(deck=(), enemies=(SPIRE_SHIELD, SPIRE_SPEAR),
+                     enemy_rows=(0, 1), player_hp=100)
+    state.switch_enemy(1)
+    _resolve(state, Effect(EffectType.DEAL_DAMAGE, 100, Target.ENEMY))
+    state.switch_enemy(0)
+    for _ in range(3):
+        state = step(state, ChooseCardOption(0))
+        state = step(state, EndTurn())
+    assert state.enemy_members[0].strength == 2
+    assert state.enemy_members[1].strength == 0
