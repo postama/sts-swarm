@@ -55,6 +55,10 @@ def test_potion_wager_and_brew_rescue_are_distinct_payments():
     assert available_event_options(failed) == ("accept", "use_gamblers_brew")
     rescued = choose_event_option(failed, "use_gamblers_brew")
     assert rescued.gold == 8 and rescued.potions == () and rescued.event_resolved
+    declined = choose_event_option(failed, "accept")
+    assert declined.gold == 2
+    assert declined.potions == (GAMBLERS_BREW,)
+    assert declined.event_resolved
 
     spent_brew = choose_event_option(_wager_stage(
         11, potions=(GAMBLERS_BREW,)), "wager_potion", pay_potion_index=0)

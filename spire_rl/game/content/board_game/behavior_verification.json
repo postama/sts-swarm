@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGTheJoust.java": [
+      "tests/test_board_game_joust_event.py::test_gold_wager_wins_six_gross_or_loses_two",
+      "tests/test_board_game_joust_event.py::test_relic_wager_removes_relic_before_rolling",
+      "tests/test_board_game_joust_event.py::test_potion_wager_and_brew_rescue_are_distinct_payments",
+      "tests/test_board_game_joust_event.py::test_chip_reroll_affects_joust_and_leave_has_no_cost",
+      "tests/test_board_game_joust_event.py::test_catalog_and_encoder_preserve_three_wagers_and_conditional_payout"
+    ],
     "events/BGSensoryStone.java": [
       "tests/test_board_game_sensory_stone_event.py::test_one_memory_offers_one_colorless_pack_without_hp_cost",
       "tests/test_board_game_sensory_stone_event.py::test_two_memories_costs_two_hp_through_block_and_queues_two_packs",
