@@ -4,7 +4,8 @@ from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (EffectType, Resource, RoomKind,
                            choose_event_option, claim_rare_card_choice,
                            claim_normal_card_choice, enter_room, new_run,
-                           open_normal_card_pack, start_event)
+                           open_normal_card_pack, skip_rare_card_choice,
+                           start_event)
 from spire_rl.game.content.board_game.cards import (ANGER, BACKFLIP, FEED,
                                                      OFFERING)
 from spire_rl.game.content.board_game.events import CURSED_TOME, EVENTS
@@ -28,6 +29,14 @@ def test_curse_choice_obtains_curse_and_offers_three_rare_previews():
     claimed = claim_rare_card_choice(state, 1)
     assert claimed.deck == ("BGInjury", OFFERING.key)
     assert claimed.rare_reward_deck == (FEED.key, FEED.key)
+
+
+def test_curse_choice_can_decline_rare_offer_without_consuming_cards():
+    offered = choose_event_option(_started(), "curse_and_rare_offer")
+    declined = skip_rare_card_choice(offered)
+    assert declined.deck == ("BGInjury",)
+    assert declined.rare_reward_deck == (FEED.key, OFFERING.key, FEED.key)
+    assert declined.pending_rare_card_options == ()
 
 
 def test_direct_rare_choice_loses_hp_and_obtains_first_rare_card():

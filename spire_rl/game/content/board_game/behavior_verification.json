@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGCursedTome.java": [
+      "tests/test_board_game_cursed_tome_event.py::test_curse_choice_obtains_curse_and_offers_three_rare_previews",
+      "tests/test_board_game_cursed_tome_event.py::test_curse_choice_can_decline_rare_offer_without_consuming_cards",
+      "tests/test_board_game_cursed_tome_event.py::test_direct_rare_choice_loses_hp_and_obtains_first_rare_card",
+      "tests/test_board_game_cursed_tome_event.py::test_normal_pack_choice_loses_hp_then_offers_a_pack",
+      "tests/test_board_game_cursed_tome_event.py::test_catalog_and_encoder_expose_only_three_reachable_choices"
+    ],
     "monsters/bgending/BGCorruptHeart.java": [
       "tests/test_board_game_corrupt_heart.py::test_heart_opening_then_repeating_attacks_and_buff",
       "tests/test_board_game_corrupt_heart.py::test_heart_invincible_limits_damage_until_buff",
