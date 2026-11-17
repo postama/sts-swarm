@@ -24,6 +24,7 @@ from .colorless_reward_deck import (draw_colorless_offer,
                                     shuffled_colorless_reward_deck)
 from .encounter_deck import (shuffled_boss_encounter_deck,
                              shuffled_encounter_decks)
+from .event_deck import shuffled_event_deck
 from .ascension_boss import ASCENSION_DOUBLE_BOSS
 from .act_reward_shuffle import ACT_CARD_REWARD_SHUFFLE
 from .daily_modifiers import DAILY_MODIFIER_DEFINITIONS
@@ -123,6 +124,9 @@ class RunState:
     monster_rng_state: int = 0
     event_deck: tuple[str, ...] = ()
     event_discard: tuple[str, ...] = ()
+    event_deck_rng_state: int = 0
+    event_deck_auto_refresh: bool = False
+    colorless_events_unlocked: bool = False
     event_catalog: dict[str, EventDefinition] | None = None
     active_event: EventDefinition | None = None
     event_resolved: bool = False
@@ -242,6 +246,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             monster_seed: int = 0,
             event_seed: int = 0,
             event_deck: tuple[str, ...] | None = None,
+            event_deck_seed: int | None = None,
+            colorless_events_unlocked: bool = False,
             event_catalog: dict[str, EventDefinition] | None = None,
             neow_seed: int = 0,
             encounter_seed: int = 0,
@@ -338,8 +344,16 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         relic_catalog = RELICS
     if encounter_catalog is None:
         encounter_catalog = ENCOUNTERS
+    if (event_deck_seed is not None
+            and (type(event_deck_seed) is not int or event_deck is not None)):
+        raise ValueError("automatic Event deck needs a seed and no explicit deck")
+    if type(colorless_events_unlocked) is not bool:
+        raise ValueError("colorless Event unlock must be a boolean")
+    event_deck_rng = RNG(event_deck_seed if event_deck_seed is not None else 0)
     if event_deck is None:
-        event_deck = ()
+        event_deck = (shuffled_event_deck(region, ascension, event_deck_rng,
+                     colorless_unlocked=colorless_events_unlocked)
+                      if event_deck_seed is not None else ())
     if event_catalog is None:
         event_catalog = EVENTS
     if (not isinstance(event_catalog, dict)
@@ -444,6 +458,9 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     reward_card_catalog=reward_card_catalog.copy(),
                     monster_rng_state=monster_rng.state,
                     event_deck=event_deck,
+                    event_deck_rng_state=event_deck_rng.state,
+                    event_deck_auto_refresh=event_deck_seed is not None,
+                    colorless_events_unlocked=colorless_events_unlocked,
                     event_catalog=event_catalog.copy(),
                     event_rng_state=RNG(event_seed).state,
                     neow_rng_state=RNG(neow_seed).state,
@@ -2596,10 +2613,15 @@ def advance_region(state: RunState, region: RunRegion) -> RunState:
 
 
 def _enter_region(state: RunState, region: RunRegion) -> RunState:
-    """Refresh the destination's physical encounter decks and room state."""
+    """Refresh the destination's physical decks and room state."""
     rng = RNG(state.encounter_rng_state)
     monster_rng = RNG(state.monster_rng_state)
     reward_rng = RNG(state.normal_reward_rng_state)
+    event_deck_rng = RNG(state.event_deck_rng_state)
+    event_deck = (shuffled_event_deck(
+        region, state.ascension, event_deck_rng,
+        colorless_unlocked=state.colorless_events_unlocked)
+        if state.event_deck_auto_refresh else state.event_deck)
     normal_reward_deck = state.normal_reward_deck
     if region in ACT_CARD_REWARD_SHUFFLE.destinations:
         cards = list(normal_reward_deck)
@@ -2619,6 +2641,10 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
                                            if map_ else frozenset()),
                    normal_encounter_deck=normal, elite_encounter_deck=elite,
                    boss_encounter_deck=bosses,
+                   event_deck=event_deck,
+                   event_discard=() if state.event_deck_auto_refresh
+                   else state.event_discard,
+                   event_deck_rng_state=event_deck_rng.state,
                    normal_reward_deck=normal_reward_deck,
                    normal_reward_rng_state=reward_rng.state,
                    bosses_defeated_in_region=0,

@@ -55,13 +55,19 @@ action. `recall_at_campfire` spends that action for the Ruby Key in a solo run.
 `new_run(bottled_deck_indices=...)` marks physical master-deck copies that
 purge and Transform pickers cannot select; indices follow the copies when
 earlier cards are removed and stay with cards when they are upgraded.
-`new_run(event_deck=...)` accepts an explicit physical Event sequence. Entering
+`new_run(event_deck=...)` accepts an explicit physical Event sequence.
+`new_run(event_deck_seed=...)` instead shuffles Act I's Event cards and replaces
+the physical deck at each later Act. Ascension 3 adds its extra Events, and
+`colorless_events_unlocked=True` adds Sensory Stone to Act III. These pools use
+the pinned mod's Act registrations and the [board-game rulebook's physical card
+counts](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf).
+The Act III count requires treating Sensory Stone as the unlock card and using
+one Hallway Encounter there, despite the mod registering it twice. Entering
 an Event room draws its next card and automatically continues past skipped
-first Exordium cards, preserving the room and floor. Without a supplied deck,
-call `start_event` to reveal a card; an exhausted deck also leaves a skipped
-Event pending for an explicit replacement. The board-game Event deck's initial
-composition is not yet established by the pinned source. Dead Adventurer shows
-its first-floor leave choice before the replacement draw.
+first Exordium cards, preserving the room and floor. Without a supplied or
+seeded deck, call `start_event` to reveal a card; an exhausted deck also leaves
+a skipped Event pending for an explicit replacement. Dead Adventurer shows its
+first-floor leave choice before the replacement draw.
 Starting a character's Exordium run first uses the source's transition heal,
 then loses one maximum HP from Ascension 2 and
 inserts the source's Ascender's Bane at the top of the master deck from
