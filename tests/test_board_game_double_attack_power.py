@@ -1,6 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (ChooseScryDiscards, Effect, EffectType, EndTurn,
-                           EnemyDefinition, PlayCard, PotionDefinition,
+                           EnemyDefinition, PlayCard, PotionDefinition, ReplayCard,
                            RelicDefinition, Target, Trigger, TriggeredEffect, UsePotion,
                            legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS, JUST_LUCKY, STRIKE_WATCHER
@@ -49,9 +49,12 @@ def test_double_attack_copy_and_original_can_choose_different_enemies():
                               EnemyDefinition("second", 5, 0)))
     state.hand = ["BGStrike_R"]
     powered = step(state, UsePotion(0))
-    choice = PlayCard(0, enemy_index=0, replay_enemy_indices=(1,))
+    choice = PlayCard(0, enemy_index=0)
     assert choice in legal_actions(powered)
-    played = step(powered, choice)
+    copy = step(powered, choice)
+    assert [member.hp for member in copy.enemy_members] == [4, 5]
+    assert ReplayCard(enemy_index=1) in legal_actions(copy)
+    played = step(copy, ReplayCard(enemy_index=1))
     assert [member.hp for member in played.enemy_members] == [4, 4]
 
 
@@ -69,8 +72,11 @@ def test_double_attack_copy_resolves_before_original():
                               EnemyDefinition("copy-victim", 1, 0)))
     state.hand = ["BGStrike_R"]
     powered = step(state, UsePotion(0))
-    played = step(powered, PlayCard(0, enemy_index=0,
-                                    replay_enemy_indices=(1,)))
+    copy = step(powered, PlayCard(0, enemy_index=1))
+    assert (copy.enemy_hp, copy.enemy_members[1].hp) == (5, 0)
+    assert copy.player_strength == 1
+    assert legal_actions(copy) == (ReplayCard(enemy_index=0),)
+    played = step(copy, ReplayCard(enemy_index=0))
     assert (played.enemy_hp, played.enemy_members[1].hp) == (3, 0)
     assert played.player_strength == 1
 
@@ -87,10 +93,11 @@ def test_double_attack_keeps_copy_and_original_targets_across_scry_choices():
     state.enemy_roll = 1
     state.enemy_members[1].roll = 1
     powered = step(state, UsePotion(0))
-    pending = step(powered, PlayCard(0, enemy_index=0,
-                                     replay_enemy_indices=(1,)))
+    pending = step(powered, PlayCard(0, enemy_index=0))
     assert pending.pending_scry_cards
     after_copy = step(pending, ChooseScryDiscards())
-    assert after_copy.pending_scry_cards
-    finished = step(after_copy, ChooseScryDiscards())
+    assert after_copy.pending_attack_replay is not None
+    pending_original = step(after_copy, ReplayCard(enemy_index=1))
+    assert pending_original.pending_scry_cards
+    finished = step(pending_original, ChooseScryDiscards())
     assert (finished.enemy_hp, finished.enemy_members[1].hp) == (4, 4)

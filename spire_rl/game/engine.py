@@ -15,7 +15,7 @@ from .rng import RNG
 from .state import (CardEffectContinuation, DrawResultContinuation,
                     EffectSequenceContinuation, EndTurnOrbContinuation,
                     EnemyMember, GameState, PendingEnemyTargetEffect,
-                    PurchaseOffer)
+                    PendingAttackReplay, PurchaseOffer)
 
 
 class IllegalAction(ValueError):
@@ -2670,9 +2670,12 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         return tuple(ChooseExhaustCard(index) for index, key
                      in enumerate(state.exhaust_pile)
                      if state.cards[key].recoverable_from_exhaust)
-    if state.pending_skill_replay is not None:
-        card = state.cards[state.pending_skill_replay]
-        energy = state.pending_skill_x_energy
+    if state.pending_skill_replay is not None or state.pending_attack_replay is not None:
+        attack_replay = state.pending_attack_replay
+        card = state.cards[attack_replay.card_key if attack_replay is not None
+                           else state.pending_skill_replay]
+        energy = (attack_replay.x_energy if attack_replay is not None
+                  else state.pending_skill_x_energy)
         chosen_orb_effects = (
             effect for effect in card.effects
             if effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
@@ -2876,21 +2879,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             enemy_choices = (state.living_enemy_indices()
                              if _card_effects_need_enemy_choice(choice_effects)
                              else (0,))
-            attack_copy_count = (2 if card.is_attack and _can_play_twice(card)
-                                 and state.triple_attack_replays > 0 else
-                                 1 if card.is_attack and _can_play_twice(card)
-                                 and (state.attack_replays > 0
-                                      or state.echo_form_uses > 0) else 0)
-            copy_enemy_choices = (((),) + tuple(product(
-                                      state.living_enemy_indices(),
-                                      repeat=attack_copy_count))
-                                  if attack_copy_count and
-                                  len(state.living_enemy_indices()) > 1 and
-                                  _card_effects_need_enemy_choice(choice_effects)
-                                  else ((),))
             playable.extend(PlayCard(i, orb, energy, indices, discard_index,
-                                     discard_indices, enemy_index, other_enemy_index,
-                                     copy_enemy_indices)
+                                     discard_indices, enemy_index, other_enemy_index)
                             for orb in orb_choices
                             for indices in _hand_choices(choice_effects, len(state.hand) - 1)
                             for discard_index in _discard_choices(choice_effects,
@@ -2898,9 +2888,6 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                             for discard_indices in _multi_discard_choices(choice_effects,
                                                                           len(state.discard_pile))
                             for enemy_index in enemy_choices
-                            for copy_enemy_indices in copy_enemy_choices
-                            if (not copy_enemy_indices or
-                                copy_enemy_indices != (enemy_index,) * attack_copy_count)
                             for other_enemy_index in ((None,) + tuple(
                                 index for index in state.living_enemy_indices()
                                 if index != enemy_index)
@@ -2989,13 +2976,6 @@ def _last_copyable_card_at_cost(state: GameState, cost: int) -> CardDefinition |
 def _can_play_twice(card: CardDefinition) -> bool:
     return ((card.is_attack or card.is_skill)
             and card.copyable and card.replayable)
-
-
-def _attack_replay_action(action: PlayCard, replay_index: int,
-                          repeat_count: int) -> PlayCard:
-    if replay_index == repeat_count - 1 or not action.replay_enemy_indices:
-        return action
-    return replace(action, enemy_index=action.replay_enemy_indices[replay_index])
 
 
 def _finish_attack_status(state: GameState, *, weak_consumed: bool) -> None:
@@ -3218,17 +3198,27 @@ def _resume_card_effect_continuation(state: GameState) -> None:
             return
     state.current_card_play_id = previous_card_play_id
     _finish_pending_card_play_triggers(state)
+    if continuation.defer_attack_replays:
+        if continuation.repetitions_left and not state.terminal:
+            _flush_deferred_effects(state)
+        if continuation.repetitions_left and not state.terminal:
+            state.pending_attack_replay = PendingAttackReplay(
+                continuation.card_key, continuation.repetitions_left,
+                continuation.action.x_energy,
+                continuation.was_retained_last_turn,
+                continuation.played_cost, continuation.exhaust_due_to_power)
+        else:
+            _place_played_card(state, card,
+                               exhaust_due_to_power=continuation.exhaust_due_to_power)
+        state.current_play_miracles = None
+        state.resolving_autoplay_card = False
+        return
     if continuation.repetitions_left and not state.pending_enemy_target_effects:
         _flush_deferred_effects(state)
     for replay_index in range(continuation.repetitions_left):
         if state.terminal:
             break
-        next_index = continuation.next_replay_index + replay_index
-        repeat_count = continuation.next_replay_index + continuation.repetitions_left
-        play_action = (_attack_replay_action(continuation.action, next_index,
-                                             repeat_count)
-                       if isinstance(continuation.action, PlayCard)
-                       else continuation.action)
+        play_action = continuation.action
         with (_target_enemy(state, play_action.enemy_index)
               if isinstance(play_action, PlayCard) else nullcontext()):
             remaining, card_play_id = _play_card_effects(
@@ -3242,8 +3232,7 @@ def _resume_card_effect_continuation(state: GameState) -> None:
                 card_play_id=card_play_id,
                 repetitions_left=continuation.repetitions_left - replay_index - 1,
                 current_enemy_index=(play_action.enemy_index
-                                     if isinstance(play_action, PlayCard) else None),
-                next_replay_index=next_index + 1)
+                                     if isinstance(play_action, PlayCard) else None))
             return
     if continuation.skill_replay and not state.terminal:
         state.pending_skill_replay = continuation.card_key
@@ -3568,10 +3557,13 @@ def _resolve_played_card(state: GameState, card: CardDefinition,
             skill_replay = True
             state.echo_form_uses -= 1
             _trigger(state, Trigger.SKILL_REPLAY_USED)
-    for replay_index in range(repeat_count):
+    defer_attack_replays = (card.is_attack and repeat_count > 1
+                            and len(state.living_enemy_indices()) > 1
+                            and _card_effects_need_enemy_choice(card.effects))
+    for replay_index in range(1 if defer_attack_replays else repeat_count):
         if state.terminal:
             break
-        play_action = _attack_replay_action(action, replay_index, repeat_count)
+        play_action = action
         with _target_enemy(state, play_action.enemy_index):
             remaining, card_play_id = _play_card_effects(
                 state, card, play_action,
@@ -3583,14 +3575,18 @@ def _resolve_played_card(state: GameState, card: CardDefinition,
                 card.key, action, remaining, repeat_count - replay_index - 1,
                 was_retained_last_turn, cost, exhaust_due_to_power, skill_replay,
                 card_play_id, current_enemy_index=play_action.enemy_index,
-                next_replay_index=replay_index + 1)
+                defer_attack_replays=defer_attack_replays)
             break
         if replay_index < repeat_count - 1 and not state.pending_enemy_target_effects:
             _flush_deferred_effects(state)
     if (state.pending_scry_cards or state.pending_draw_count
             or state.pending_enemy_target_effects):
         return
-    if skill_replay and not state.terminal:
+    if defer_attack_replays and not state.terminal:
+        state.pending_attack_replay = PendingAttackReplay(
+            card.key, repeat_count - 1, action.x_energy,
+            was_retained_last_turn, cost, exhaust_due_to_power)
+    elif skill_replay and not state.terminal:
         state.pending_skill_replay = card.key
         state.pending_skill_x_energy = action.x_energy
         state.pending_skill_was_retained_last_turn = was_retained_last_turn
@@ -3929,30 +3925,60 @@ def step(state: GameState, action: Action) -> GameState:
                                  was_retained_last_turn=was_retained_last_turn,
                                  exhaust_due_to_power=exhaust_due_to_power)
     elif isinstance(action, ReplayCard):
-        assert result.pending_skill_replay is not None
-        key = result.pending_skill_replay
-        was_retained_last_turn = result.pending_skill_was_retained_last_turn
-        previously_exhausting = result.pending_skill_exhaust_due_to_power
-        result.pending_skill_replay = None
-        result.pending_skill_x_energy = None
-        result.pending_skill_was_retained_last_turn = False
-        result.pending_skill_exhaust_due_to_power = False
-        card = result.cards[key]
-        exhaust_due_to_power = (previously_exhausting or
-                                (card.is_skill and
-                                 _active_power_has(result, "exhaust_skills_on_play")))
-        with _target_enemy(result, action.enemy_index):
-            remaining, card_play_id = _play_card_effects(
-                result, card, action, was_retained_last_turn=was_retained_last_turn)
-        if (result.pending_scry_cards or result.pending_draw_count
-                or result.pending_enemy_target_effects):
-            result.pending_card_effect_continuation = CardEffectContinuation(
-                key, action, remaining, 0, was_retained_last_turn, None,
-                exhaust_due_to_power, False, card_play_id,
-                current_enemy_index=action.enemy_index)
+        if result.pending_attack_replay is not None:
+            replay = result.pending_attack_replay
+            result.pending_attack_replay = None
+            card = result.cards[replay.card_key]
+            with _target_enemy(result, action.enemy_index):
+                remaining, card_play_id = _play_card_effects(
+                    result, card, action,
+                    was_retained_last_turn=replay.was_retained_last_turn,
+                    played_cost=replay.played_cost)
+            if (result.pending_scry_cards or result.pending_draw_count
+                    or result.pending_enemy_target_effects):
+                result.pending_card_effect_continuation = CardEffectContinuation(
+                    replay.card_key, action, remaining, replay.remaining - 1,
+                    replay.was_retained_last_turn, replay.played_cost,
+                    replay.exhaust_due_to_power, False, card_play_id,
+                    current_enemy_index=action.enemy_index,
+                    defer_attack_replays=True)
+            elif replay.remaining > 1 and not result.terminal:
+                _flush_deferred_effects(result)
+                if not result.terminal:
+                    result.pending_attack_replay = replace(
+                        replay, remaining=replay.remaining - 1)
+                else:
+                    _place_played_card(result, card,
+                                       exhaust_due_to_power=replay.exhaust_due_to_power)
+            else:
+                _place_played_card(result, card,
+                                   exhaust_due_to_power=replay.exhaust_due_to_power)
         else:
-            _place_played_card(result, card,
-                               exhaust_due_to_power=exhaust_due_to_power)
+            assert result.pending_skill_replay is not None
+            key = result.pending_skill_replay
+            was_retained_last_turn = result.pending_skill_was_retained_last_turn
+            previously_exhausting = result.pending_skill_exhaust_due_to_power
+            result.pending_skill_replay = None
+            result.pending_skill_x_energy = None
+            result.pending_skill_was_retained_last_turn = False
+            result.pending_skill_exhaust_due_to_power = False
+            card = result.cards[key]
+            exhaust_due_to_power = (previously_exhausting or
+                                    (card.is_skill and
+                                     _active_power_has(result, "exhaust_skills_on_play")))
+            with _target_enemy(result, action.enemy_index):
+                remaining, card_play_id = _play_card_effects(
+                    result, card, action,
+                    was_retained_last_turn=was_retained_last_turn)
+            if (result.pending_scry_cards or result.pending_draw_count
+                    or result.pending_enemy_target_effects):
+                result.pending_card_effect_continuation = CardEffectContinuation(
+                    key, action, remaining, 0, was_retained_last_turn, None,
+                    exhaust_due_to_power, False, card_play_id,
+                    current_enemy_index=action.enemy_index)
+            else:
+                _place_played_card(result, card,
+                                   exhaust_due_to_power=exhaust_due_to_power)
     elif isinstance(action, PlayQueuedCard):
         result.autoplay_card_selected = False
         key = result.autoplay_queue[0]

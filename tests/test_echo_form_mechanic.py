@@ -1,10 +1,10 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (Effect, EffectType, EndTurn, PlayCard,
+from spire_rl.game import (Effect, EffectType, EndTurn, EnemyDefinition, PlayCard,
                            PotionDefinition, PowerDefinition, ReplayCard,
                            Resource, Target, Trigger, TriggeredEffect,
-                           UsePotion, new_game, step)
+                           UsePotion, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.powers import BURST, DOUBLE_ATTACK
 
@@ -71,6 +71,19 @@ def test_echo_form_waits_while_burst_has_priority():
     assert second.echo_form_uses == 0
     second = step(second, ReplayCard())
     assert second.block == 4
+
+
+def test_echo_form_attack_replay_chooses_surviving_target_after_copy():
+    state = new_game(deck=(), cards=CARDS, potions=(GRANT_ECHO,),
+                     enemies=(EnemyDefinition("survivor", 5, 0),
+                              EnemyDefinition("victim", 1, 0)))
+    ready = step(step(state, UsePotion(0)), EndTurn())
+    ready.hand = ["BGStrike_R"]
+    copy = step(ready, PlayCard(0, enemy_index=1))
+    assert copy.echo_form_uses == 0
+    assert legal_actions(copy) == (ReplayCard(enemy_index=0),)
+    original = step(copy, ReplayCard(enemy_index=0))
+    assert (original.enemy_hp, original.enemy_members[1].hp) == (4, 0)
 
 
 def test_echo_form_encoder_marks_persistent_stacks_and_turn_refresh():

@@ -31,7 +31,17 @@ class CardEffectContinuation:
     card_play_id: int
     chosen_row_index: int | None = None
     current_enemy_index: int | None = None
-    next_replay_index: int = 0
+    defer_attack_replays: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class PendingAttackReplay:
+    card_key: str
+    remaining: int
+    x_energy: int | None
+    was_retained_last_turn: bool
+    played_cost: int | None
+    exhaust_due_to_power: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -322,6 +332,7 @@ class GameState:
     player_hp_lost_this_turn: int = 0
     character: BoardGameClass | None = None
     boss_enemy_index: int | None = None
+    pending_attack_replay: PendingAttackReplay | None = None
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -604,4 +615,5 @@ class GameState:
             self.player_hp_lost_this_turn,
             self.character,
             self.boss_enemy_index,
+            self.pending_attack_replay,
         )

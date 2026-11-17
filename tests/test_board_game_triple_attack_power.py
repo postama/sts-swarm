@@ -1,6 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (Effect, EffectType, EnemyDefinition, PlayCard,
-                           PotionDefinition, Target, Trigger, UsePotion,
+                           PotionDefinition, ReplayCard, Target, Trigger, UsePotion,
                            legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.powers import (DOUBLE_ATTACK, POWERS,
@@ -38,8 +38,29 @@ def test_triple_attack_copies_can_target_separate_enemies():
                               EnemyDefinition("second", 5, 0)))
     state.hand = ["BGStrike_R"]
     powered = step(state, UsePotion(0))
-    choice = PlayCard(0, enemy_index=0, replay_enemy_indices=(1, 1))
+    choice = PlayCard(0, enemy_index=1)
     assert choice in legal_actions(powered)
-    played = step(powered, choice)
+    first_copy = step(powered, choice)
+    assert first_copy.pending_attack_replay.remaining == 2
+    second_copy = step(first_copy, ReplayCard(enemy_index=1))
+    assert second_copy.pending_attack_replay.remaining == 1
+    played = step(second_copy, ReplayCard(enemy_index=0))
     assert played.enemy_hp == 4
     assert played.enemy_members[1].hp == 3
+
+
+def test_triple_attack_later_targets_follow_earlier_kills():
+    grant = PotionDefinition("test-triple-reactive", (
+        Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=TRIPLE_ATTACK),
+    ))
+    state = new_game(deck=(), cards=CARDS, potions=(grant,),
+                     enemies=(EnemyDefinition("survivor", 5, 0),
+                              EnemyDefinition("first-victim", 1, 0),
+                              EnemyDefinition("other", 5, 0)))
+    state.hand = ["BGStrike_R"]
+    first = step(step(state, UsePotion(0)), PlayCard(0, enemy_index=1))
+    assert ReplayCard(enemy_index=1) not in legal_actions(first)
+    second = step(first, ReplayCard(enemy_index=2))
+    last = step(second, ReplayCard(enemy_index=0))
+    assert [member.hp for member in last.enemy_members] == [4, 0, 4]
+    assert last.pending_attack_replay is None

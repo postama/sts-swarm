@@ -317,6 +317,7 @@
     "powers/BGTripleAttackPower.java": [
       "tests/test_board_game_triple_attack_power.py::test_triple_attack_power_beats_double_attack_for_first_attack",
       "tests/test_board_game_triple_attack_power.py::test_triple_attack_copies_can_target_separate_enemies",
+      "tests/test_board_game_triple_attack_power.py::test_triple_attack_later_targets_follow_earlier_kills",
       "tests/test_board_game_triple_attack_power.py::test_triple_attack_power_encoder_marks_timed_three_plays"
     ],
     "powers/BGDoubleAttackPower.java": [
@@ -2097,11 +2098,13 @@
       "tests/test_board_game_fission.py::test_upgraded_fission_resolves_evoke_target_before_per_orb_resources"
     ],
     "powers/BGEchoFormPower.java": [
+      "tests/test_echo_form_mechanic.py::test_echo_form_attack_replay_chooses_surviving_target_after_copy",
       "tests/test_board_game_echo_form_power.py::test_echo_form_power_stacks_set_next_turn_copy_limit",
       "tests/test_board_game_echo_form_power.py::test_echo_form_power_encoder_marks_stack_and_turn_start",
       "tests/test_board_game_echo_form_power.py::test_echo_form_power_saves_use_after_uncopyable_attack"
     ],
     "cards/BGBlue/BGEchoForm.java": [
+      "tests/test_echo_form_mechanic.py::test_echo_form_attack_replay_chooses_surviving_target_after_copy",
       "tests/test_board_game_echo_form.py::test_echo_form_card_applies_power_from_next_turn",
       "tests/test_board_game_echo_form.py::test_echo_form_upgrade_removes_ethereal",
       "tests/test_board_game_echo_form.py::test_echo_form_encoder_includes_power_and_ethereal_upgrade_change",
