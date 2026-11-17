@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGMindBloom.java": [
+      "tests/test_board_game_mind_bloom_event.py::test_awake_upgrades_two_chosen_cards_and_loses_three_hp",
+      "tests/test_board_game_mind_bloom_event.py::test_rich_grants_five_gold_and_healthy_heals_before_curse",
+      "tests/test_board_game_mind_bloom_event.py::test_war_selects_boss_and_awards_relic_after_victory",
+      "tests/test_board_game_mind_bloom_event.py::test_registry_and_encoder_capture_boss_pool_and_resource_effects"
+    ],
     "events/BGLivingWall.java": [
       "tests/test_board_game_living_wall.py::test_forget_removes_selected_card_and_not_protected_bane",
       "tests/test_board_game_living_wall.py::test_change_draws_one_physical_transform_reward",

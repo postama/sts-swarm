@@ -50,6 +50,7 @@ def test_war_selects_boss_and_awards_relic_after_victory():
     started = _started(seed=0)
     war = choose_event_option(started, "war")
     assert war == choose_event_option(_started(seed=0), "war")
+    assert war.boss_encounter_deck == started.boss_encounter_deck
     assert war.pending_event_encounter in (THE_GUARDIAN, HEXAGHOST, SLIME_BOSS)
     assert war.event_resolved and war.pending_event_encounter_reward.relic
     assert {choose_event_option(_started(seed=seed), "war").pending_event_encounter.key
