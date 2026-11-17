@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGWindingHalls.java": [
+      "tests/test_board_game_winding_halls.py::test_embrace_madness_obtains_two_physical_reward_cards_without_hp_loss",
+      "tests/test_board_game_winding_halls.py::test_writhe_heals_three_and_gains_one_curse",
+      "tests/test_board_game_winding_halls.py::test_hp_choice_loses_two_without_other_rewards",
+      "tests/test_board_game_winding_halls.py::test_winding_halls_registry_and_mechanics_encoding"
+    ],
     "events/BGTombRedMask.java": [
       "tests/test_board_game_tomb_red_mask.py::test_wear_mask_requires_red_mask_and_gains_six_gold",
       "tests/test_board_game_tomb_red_mask.py::test_pay_spends_all_gold_before_equip_trigger",

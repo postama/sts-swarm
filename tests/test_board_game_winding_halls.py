@@ -8,9 +8,9 @@ from spire_rl.game.content.board_game.cards import ANGER, BACKFLIP, INJURY
 from spire_rl.game.content.board_game.events import EVENTS, WINDING_HALLS
 
 
-def _started():
+def _started(*, hp=5):
     return start_event(enter_room(new_run(
-        (), {}, player_hp=5, player_max_hp=10,
+        (), {}, player_hp=hp, player_max_hp=10,
         normal_reward_deck=(ANGER.key, BACKFLIP.key),
         reward_card_catalog={ANGER.key: ANGER, BACKFLIP.key: BACKFLIP},
         curse_deck=(INJURY.key,)), RoomKind.EVENT), WINDING_HALLS)
@@ -30,6 +30,8 @@ def test_writhe_heals_three_and_gains_one_curse():
     assert result.player_hp == 8
     assert result.deck == (INJURY.key,)
     assert result.curse_deck == ()
+    capped = choose_event_option(_started(hp=9), "writhe")
+    assert capped.player_hp == 10 and capped.deck == (INJURY.key,)
 
 
 def test_hp_choice_loses_two_without_other_rewards():
