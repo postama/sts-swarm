@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgending/BGSpireSpear.java": [
+      "tests/test_board_game_spire_spear.py::test_spire_spear_cycle_and_facing_burn",
+      "tests/test_board_game_spire_spear.py::test_spire_spear_piercer_resolves_two_hits_against_block",
+      "tests/test_board_game_spire_spear.py::test_spire_spear_registered_and_encodes_facing_penalty"
+    ],
     "monsters/bgending/BGSpireShield.java": [
       "tests/test_board_game_spire_shield.py::test_spire_shield_and_spear_cycle_with_shield_facing_penalties",
       "tests/test_board_game_spire_shield.py::test_spire_shield_registered_and_encodes_facing_effects",

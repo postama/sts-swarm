@@ -25,6 +25,14 @@ def test_spire_spear_cycle_and_facing_burn():
     assert state.discard_pile.count("BGBurn") == 2
 
 
+def test_spire_spear_piercer_resolves_two_hits_against_block():
+    state = new_game(deck=(), enemy=SPIRE_SPEAR, player_hp=100)
+    state.block = 3
+    hit = step(state, EndTurn())
+    assert (hit.player_hp, hit.block) == (99, 0)
+    assert hit.enemy_move_index == 1
+
+
 def test_spire_spear_registered_and_encodes_facing_penalty():
     assert ENEMIES[SPIRE_SPEAR.key] is SPIRE_SPEAR
     tokens = mechanic_tokens(SPIRE_SPEAR)
@@ -40,3 +48,5 @@ def test_spire_spear_registered_and_encodes_facing_penalty():
                and token.target == Target.ALL_PLAYERS for token in tokens)
     assert any(token.effect_type == EffectType.DEAL_DAMAGE
                and token.target == Target.ALL_PLAYERS for token in tokens)
+    assert sum(effect.type == EffectType.DEAL_DAMAGE for effect in
+               SPIRE_SPEAR.scripted_moves[0].effects) == 2
