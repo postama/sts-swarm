@@ -2622,6 +2622,9 @@ def _enter_region(state: RunState, region: RunRegion) -> RunState:
         region, state.ascension, event_deck_rng,
         colorless_unlocked=state.colorless_events_unlocked)
         if state.event_deck_auto_refresh else state.event_deck)
+    if (state.event_deck_auto_refresh and state.event_catalog is not None
+            and any(key not in state.event_catalog for key in event_deck)):
+        raise ValueError("destination Event deck needs defined Event cards")
     normal_reward_deck = state.normal_reward_deck
     if region in ACT_CARD_REWARD_SHUFFLE.destinations:
         cards = list(normal_reward_deck)

@@ -64,3 +64,12 @@ def test_explicit_event_deck_stays_under_caller_control():
     assert city.event_deck == (SENSORY_STONE.key,)
     with pytest.raises(ValueError, match="seed"):
         new_run((), {}, player_hp=10, event_deck=(), event_deck_seed=1)
+
+
+def test_seeded_event_deck_checks_custom_catalog_on_act_change():
+    catalog = {key: EVENTS[key] for key in event_pool(RunRegion.EXORDIUM, 0)}
+    state = new_run((), {}, player_hp=10, event_deck_seed=4,
+                    event_catalog=catalog)
+    with pytest.raises(ValueError, match="destination Event deck"):
+        advance_region(state, RunRegion.CITY)
+    assert Counter(state.event_deck) == Counter(event_pool(RunRegion.EXORDIUM, 0))
