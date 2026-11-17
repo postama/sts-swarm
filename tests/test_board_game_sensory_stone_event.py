@@ -37,6 +37,9 @@ def test_two_memories_costs_two_hp_through_block_and_queues_two_packs():
 
 def test_catalog_and_encoder_expose_reward_count_and_hp_cost():
     assert EVENTS[SENSORY_STONE.key] is SENSORY_STONE
+    assert [effect.type for effect in SENSORY_STONE.options[1].effects] == [
+        EffectType.OFFER_COLORLESS_CARD_PACKS, EffectType.LOSE_HP,
+    ]
     tokens = mechanic_tokens(SENSORY_STONE)
     assert sum(token.kind == 190 for token in tokens) == 2
     assert sum(token.effect_type == EffectType.OFFER_COLORLESS_CARD_PACKS

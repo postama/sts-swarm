@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGSensoryStone.java": [
+      "tests/test_board_game_sensory_stone_event.py::test_one_memory_offers_one_colorless_pack_without_hp_cost",
+      "tests/test_board_game_sensory_stone_event.py::test_two_memories_costs_two_hp_through_block_and_queues_two_packs",
+      "tests/test_board_game_sensory_stone_event.py::test_catalog_and_encoder_expose_reward_count_and_hp_cost"
+    ],
     "events/BGScrapOoze.java": [
       "tests/test_board_game_scrap_ooze_event.py::test_initial_leave_and_low_face_retry_pay_normal_damage",
       "tests/test_board_game_scrap_ooze_event.py::test_gold_and_relic_faces_resolve_distinct_rewards",
