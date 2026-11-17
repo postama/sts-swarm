@@ -26,6 +26,8 @@ class ReplayCard:
     discard_index: int | None = None
     x_energy: int | None = None
     discard_indices: tuple[int, ...] = ()
+    enemy_index: int = 0
+    other_enemy_index: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

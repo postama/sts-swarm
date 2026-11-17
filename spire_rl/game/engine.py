@@ -2691,13 +2691,23 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             orb_choices = (0,)
         else:
             orb_choices = range(len(state.orbs))
-        return tuple(ReplayCard(orb, indices, discard_index, energy, discard_indices)
+        enemy_choices = (state.living_enemy_indices()
+                         if _card_effects_need_enemy_choice(card.effects)
+                         else (0,))
+        return tuple(ReplayCard(orb, indices, discard_index, energy,
+                                discard_indices, enemy_index, other_enemy_index)
                      for orb in orb_choices
                      for indices in _hand_choices(card.effects, len(state.hand))
                      for discard_index in _discard_choices(card.effects,
                                                           len(state.discard_pile))
                      for discard_indices in _multi_discard_choices(card.effects,
-                                                                   len(state.discard_pile)))
+                                                                   len(state.discard_pile))
+                     for enemy_index in enemy_choices
+                     for other_enemy_index in ((None,) + tuple(
+                         index for index in state.living_enemy_indices()
+                         if index != enemy_index)
+                         if any(effect.target == Target.OTHER_ENEMY
+                                for effect in card.effects) else (None,)))
     if not state.die_roll_locked:
         modifiers = tuple(UseRelic(index)
                           for index, relic in enumerate(state.relics)
@@ -3069,8 +3079,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     remaining_effects: tuple[Effect, ...] = ()
     for index, effect in enumerate(card.effects):
         if effect.target == Target.OTHER_ENEMY:
-            other_enemy_index = (action.other_enemy_index
-                                 if isinstance(action, PlayCard) else None)
+            other_enemy_index = action.other_enemy_index
             if other_enemy_index is None:
                 continue
             with _target_enemy(state, other_enemy_index):
@@ -3932,13 +3941,15 @@ def step(state: GameState, action: Action) -> GameState:
         exhaust_due_to_power = (previously_exhausting or
                                 (card.is_skill and
                                  _active_power_has(result, "exhaust_skills_on_play")))
-        remaining, card_play_id = _play_card_effects(
-            result, card, action, was_retained_last_turn=was_retained_last_turn)
+        with _target_enemy(result, action.enemy_index):
+            remaining, card_play_id = _play_card_effects(
+                result, card, action, was_retained_last_turn=was_retained_last_turn)
         if (result.pending_scry_cards or result.pending_draw_count
                 or result.pending_enemy_target_effects):
             result.pending_card_effect_continuation = CardEffectContinuation(
                 key, action, remaining, 0, was_retained_last_turn, None,
-                exhaust_due_to_power, False, card_play_id)
+                exhaust_due_to_power, False, card_play_id,
+                current_enemy_index=action.enemy_index)
         else:
             _place_played_card(result, card,
                                exhaust_due_to_power=exhaust_due_to_power)

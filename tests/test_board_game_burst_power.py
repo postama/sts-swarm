@@ -1,7 +1,9 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (Effect, EffectType, EndTurn, PlayCard, PotionDefinition,
-                           ReplayCard, Target, Trigger, UsePotion, new_game, step)
-from spire_rl.game.content.board_game.cards import CARDS, HOLOGRAM
+from spire_rl.game import (CardDefinition, ChooseScryDiscards, Effect, EffectType,
+                           EndTurn, EnemyDefinition, PlayCard, PotionDefinition,
+                           ReplayCard, Target, Trigger, UsePotion, legal_actions,
+                           new_game, step)
+from spire_rl.game.content.board_game.cards import BLIND, CARDS, HOLOGRAM
 from spire_rl.game.content.board_game.powers import BURST, POWERS
 
 
@@ -64,3 +66,46 @@ def test_burst_hologram_copy_resolves_before_original_with_new_discard_choice():
     assert original.discard_pile == []
     assert original.exhaust_pile == [HOLOGRAM.key]
     assert original.block == 2
+
+
+def test_burst_replayed_skill_chooses_enemy_after_first_target_is_affected():
+    grant = PotionDefinition("test-burst-targets", (
+        Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=BURST),
+    ))
+    state = new_game(deck=(), cards=CARDS, potions=(grant,),
+                     enemies=(EnemyDefinition("first", 5, 0),
+                              EnemyDefinition("second", 5, 0)))
+    state.hand = [BLIND.key]
+    powered = step(state, UsePotion(0))
+    first = step(powered, PlayCard(0, enemy_index=0))
+    assert first.enemy_weak == 1
+    assert first.enemy_members[1].weak == 0
+    assert ReplayCard(enemy_index=1) in legal_actions(first)
+    second = step(first, ReplayCard(enemy_index=1))
+    assert second.enemy_weak == 1
+    assert second.enemy_members[1].weak == 1
+
+
+def test_burst_replayed_skill_keeps_enemy_choice_through_scry_pause():
+    card = CardDefinition("test-scry-then-weak", 0, (
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        Effect(EffectType.APPLY_WEAK, 1, Target.ENEMY),
+    ))
+    grant = PotionDefinition("test-burst-scry-target", (
+        Effect(EffectType.APPLY_POWER, 1, Target.SELF, power=BURST),
+    ))
+    cards = {**CARDS, card.key: card}
+    state = new_game(deck=(), cards=cards, potions=(grant,),
+                     enemies=(EnemyDefinition("first", 5, 0),
+                              EnemyDefinition("second", 5, 0)))
+    state.hand = [card.key]
+    state.draw_pile = ["BGStrike_B", "BGDefend_B"]
+    powered = step(state, UsePotion(0))
+    copy = step(powered, PlayCard(0, enemy_index=0))
+    copy = step(copy, ChooseScryDiscards(()))
+    assert copy.enemy_weak == 1
+    original = step(copy, ReplayCard(enemy_index=1))
+    assert original.pending_scry_cards
+    finished = step(original, ChooseScryDiscards(()))
+    assert finished.enemy_weak == 1
+    assert finished.enemy_members[1].weak == 1
