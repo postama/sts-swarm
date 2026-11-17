@@ -1,6 +1,10 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgexordium/BGTestLouse.java": [
+      "tests/test_board_game_test_louse.py::test_test_louse_variants_follow_source_die_patterns",
+      "tests/test_board_game_test_louse.py::test_test_louse_curl_up_weak_and_bite"
+    ],
     "events/BGWindingHalls.java": [
       "tests/test_board_game_winding_halls.py::test_embrace_madness_obtains_two_physical_reward_cards_without_hp_loss",
       "tests/test_board_game_winding_halls.py::test_writhe_heals_three_and_gains_one_curse",

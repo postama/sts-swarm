@@ -1,7 +1,8 @@
-"""Test Louse summon variants; source: monsters/bgexordium/BGTestLouse.java.
+"""Unused test Louse variants; source: monsters/bgexordium/BGTestLouse.java.
 
 BGExordium.getSummonGreenLouse supplies the same 1W2 and 21W patterns as
-BGGreenLouse, with 3 HP and 2 Curl Up in the source constructor.
+BGGreenLouse, with 3 HP and 2 Curl Up in the source constructor. The pinned
+source has no encounter or summon registration for BGTestLouse.
 """
 
 from .green_louse import _green_louse
