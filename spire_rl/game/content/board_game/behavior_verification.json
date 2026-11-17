@@ -76,7 +76,8 @@
       "tests/test_event_hallway_encounter.py::test_hallway_draws_next_normal_encounter_without_rewards",
       "tests/test_event_hallway_encounter.py::test_first_exordium_hallway_is_skipped_and_marked",
       "tests/test_event_hallway_encounter.py::test_first_hallway_without_ssserpent_head_keeps_gold",
-      "tests/test_event_hallway_encounter.py::test_hallway_registered_with_deck_and_skip_tokens"
+      "tests/test_event_hallway_encounter.py::test_hallway_registered_with_deck_and_skip_tokens",
+      "tests/test_run_physical_event_deck.py::test_entering_event_draws_past_two_first_floor_skips"
     ],
     "events/BGGoldenWing.java": [
       "tests/test_board_game_golden_wing.py::test_golden_wing_purges_chosen_card_after_two_normal_damage",
@@ -178,6 +179,7 @@
     "events/BGMerchantEncounter.java": [
       "tests/test_event_merchant_encounter.py::test_first_exordium_merchant_skips_shop_and_refunds_head_gold",
       "tests/test_event_merchant_encounter.py::test_multiple_first_floor_skips_keep_the_same_event_room_and_gold",
+      "tests/test_run_physical_event_deck.py::test_entering_event_draws_past_two_first_floor_skips",
       "tests/test_event_merchant_encounter.py::test_later_merchant_opens_stock_purchases_and_purge",
       "tests/test_event_merchant_encounter.py::test_merchant_event_discards_old_coin_and_redraws_before_pricing"
     ],

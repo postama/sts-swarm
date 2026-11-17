@@ -55,9 +55,12 @@ action. `recall_at_campfire` spends that action for the Ruby Key in a solo run.
 `new_run(bottled_deck_indices=...)` marks physical master-deck copies that
 purge and Transform pickers cannot select; indices follow the copies when
 earlier cards are removed and stay with cards when they are upgraded.
-When a first Exordium Event is skipped, the run keeps that Event room pending;
-call `start_event` with a replacement Event before advancing. Event cards are
-supplied by the caller because the run does not yet track a physical Event deck.
+`new_run(event_deck=...)` accepts an explicit physical Event sequence. Entering
+an Event room draws its next card and automatically continues past skipped
+first Exordium cards, preserving the room and floor. Without a supplied deck,
+call `start_event` to reveal a card; an exhausted deck also leaves a skipped
+Event pending for an explicit replacement. The board-game Event deck's initial
+composition is not yet established by the pinned source.
 Starting a character's Exordium run first uses the source's transition heal,
 then loses one maximum HP from Ascension 2 and
 inserts the source's Ascender's Bane at the top of the master deck from

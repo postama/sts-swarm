@@ -121,6 +121,9 @@ class RunState:
     pending_upgrade_rewards: int = 0
     monster_variant_pools: dict[str, tuple[int, ...]] = field(default_factory=dict)
     monster_rng_state: int = 0
+    event_deck: tuple[str, ...] = ()
+    event_discard: tuple[str, ...] = ()
+    event_catalog: dict[str, EventDefinition] | None = None
     active_event: EventDefinition | None = None
     event_resolved: bool = False
     event_replacement_pending: bool = False
@@ -238,6 +241,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             reward_card_catalog: dict[str, CardDefinition] | None = None,
             monster_seed: int = 0,
             event_seed: int = 0,
+            event_deck: tuple[str, ...] | None = None,
+            event_catalog: dict[str, EventDefinition] | None = None,
             neow_seed: int = 0,
             encounter_seed: int = 0,
             ascension: int = 0,
@@ -256,6 +261,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
     from .content.board_game.potions import POTIONS
     from .content.board_game.cards import CARDS as BOARD_GAME_CARDS
     from .content.board_game.relics import RELICS
+    from .content.board_game.events import EVENTS
     from .content.board_game.encounters import ENCOUNTERS
     from .content.board_game.cards import (CLUMSY, DECAY, DOUBT, INJURY,
                                             PAIN, PARASITE, REGRET, SHAME,
@@ -332,6 +338,18 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         relic_catalog = RELICS
     if encounter_catalog is None:
         encounter_catalog = ENCOUNTERS
+    if event_deck is None:
+        event_deck = ()
+    if event_catalog is None:
+        event_catalog = EVENTS
+    if (not isinstance(event_catalog, dict)
+            or type(event_deck) is not tuple
+            or any(type(key) is not str or key not in event_catalog
+                   for key in event_deck)
+            or any(type(key) is not str
+                   or not isinstance(event, EventDefinition) or key != event.key
+                   for key, event in event_catalog.items())):
+        raise ValueError("event deck needs defined Event cards")
     encounter_rng = RNG(encounter_seed)
     monster_rng = RNG(monster_seed)
     generated_bosses = shuffled_boss_encounter_deck(region, monster_rng)
@@ -425,6 +443,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
                     colorless_reward_deck=tuple(colorless_reward_deck),
                     reward_card_catalog=reward_card_catalog.copy(),
                     monster_rng_state=monster_rng.state,
+                    event_deck=event_deck,
+                    event_catalog=event_catalog.copy(),
                     event_rng_state=RNG(event_seed).state,
                     neow_rng_state=RNG(neow_seed).state,
                     ascension=ascension,
@@ -2812,7 +2832,7 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
                     raise NotImplementedError("probabilistic room effect requires run RNG")
                 for effect in triggered.effects:
                     result = _resolve_run_effect(result, effect)
-    return result
+    return draw_next_event(result) if result.event_deck else result
 
 
 def start_event(state: RunState, event: EventDefinition) -> RunState:
@@ -2874,6 +2894,26 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
                    event_stage="intro", event_die_success=None,
                    event_die_rolls=(), event_die_face=None,
                    used_event_die_relic_effects=frozenset())
+
+
+def draw_next_event(state: RunState) -> RunState:
+    """Reveal physical Event cards, replacing first Exordium skips in one room."""
+    if (state.current_room != RoomKind.EVENT or state.active_event is not None
+            or state.event_resolved):
+        raise ValueError("Event draw requires an unresolved Event room")
+    if state.event_catalog is None:
+        raise ValueError("Event catalog is unavailable")
+    if not state.event_deck:
+        raise ValueError("physical Event deck is empty")
+    result = state
+    while result.event_deck:
+        key = result.event_deck[0]
+        result = replace(result, event_deck=result.event_deck[1:],
+                         event_discard=result.event_discard + (key,))
+        result = start_event(result, result.event_catalog[key])
+        if not result.event_replacement_pending:
+            break
+    return result
 
 
 def _revealed_card_is_removable(state: RunState, slot: int) -> bool:
