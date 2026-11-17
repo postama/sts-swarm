@@ -2835,6 +2835,21 @@ def enter_room(state: RunState, kind: RoomKind) -> RunState:
     return draw_next_event(result) if result.event_deck else result
 
 
+def _skip_first_exordium_event(state: RunState, event: EventDefinition) -> RunState:
+    result = state
+    if (not state.event_replacement_pending
+            and event.first_exordium_skip_refund_relic is not None
+            and any(relic.key == event.first_exordium_skip_refund_relic.key
+                    for relic in state.relics)):
+        result = replace(result, gold=max(0, result.gold - event.first_exordium_skip_refund_gold))
+    if event.first_exordium_skip_marker is not None:
+        result = equip_relic(result, event.first_exordium_skip_marker)
+    return replace(result, active_event=None, event_stage=None,
+                   event_replacement_pending=True,
+                   event_replacement_skipped_keys=(
+                       result.event_replacement_skipped_keys | {event.key}))
+
+
 def start_event(state: RunState, event: EventDefinition) -> RunState:
     """Reveal an event in the current event room."""
     if state.current_room != RoomKind.EVENT or state.active_event is not None or state.event_resolved:
@@ -2844,19 +2859,15 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
     if (state.event_replacement_pending
             and event.key in state.event_replacement_skipped_keys):
         raise ValueError("replacement Event cannot repeat a skipped Event")
-    if (event.first_exordium_floor_skip and state.region == RunRegion.EXORDIUM
-            and state.floor_number == 2):
-        result = state
-        if (not state.event_replacement_pending
-                and event.first_exordium_skip_refund_relic is not None
-                and any(relic.key == event.first_exordium_skip_refund_relic.key
-                        for relic in state.relics)):
-            result = replace(result, gold=max(0, result.gold - event.first_exordium_skip_refund_gold))
-        if event.first_exordium_skip_marker is not None:
-            result = equip_relic(result, event.first_exordium_skip_marker)
-        return replace(result, event_replacement_pending=True,
-                       event_replacement_skipped_keys=(
-                           result.event_replacement_skipped_keys | {event.key}))
+    first_floor_skip = (event.first_exordium_floor_skip
+                        and state.region == RunRegion.EXORDIUM
+                        and state.floor_number == 2)
+    if first_floor_skip and event.first_exordium_skip_option is None:
+        return _skip_first_exordium_event(state, event)
+    delayed_skip = first_floor_skip and event.first_exordium_skip_option is not None
+    replacement_pending = state.event_replacement_pending and delayed_skip
+    skipped_keys = (state.event_replacement_skipped_keys
+                    if replacement_pending else frozenset())
     rng = RNG(state.event_rng_state)
     revealed_relic_index = None
     hidden_relic_index = None
@@ -2877,8 +2888,8 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
         indices = list(range(len(state.deck)))
         rng.shuffle(indices)
         return replace(state, active_event=event, event_rng_state=rng.state,
-                       event_replacement_pending=False,
-                       event_replacement_skipped_keys=frozenset(),
+                       event_replacement_pending=replacement_pending,
+                       event_replacement_skipped_keys=skipped_keys,
                        event_revealed_card_indices=tuple(indices[:event.reveal_master_deck_cards]),
                        event_revealed_relic_index=revealed_relic_index,
                        event_hidden_relic_index=hidden_relic_index,
@@ -2886,8 +2897,8 @@ def start_event(state: RunState, event: EventDefinition) -> RunState:
                        event_die_rolls=(), event_die_face=None,
                        used_event_die_relic_effects=frozenset())
     return replace(state, active_event=event, event_rng_state=rng.state,
-                   event_replacement_pending=False,
-                   event_replacement_skipped_keys=frozenset(),
+                   event_replacement_pending=replacement_pending,
+                   event_replacement_skipped_keys=skipped_keys,
                    event_revealed_card_indices=(),
                    event_revealed_relic_index=revealed_relic_index,
                    event_hidden_relic_index=hidden_relic_index,
@@ -2911,7 +2922,7 @@ def draw_next_event(state: RunState) -> RunState:
         result = replace(result, event_deck=result.event_deck[1:],
                          event_discard=result.event_discard + (key,))
         result = start_event(result, result.event_catalog[key])
-        if not result.event_replacement_pending:
+        if result.active_event is not None or not result.event_replacement_pending:
             break
     return result
 
@@ -2937,6 +2948,10 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
             or state.pending_colorless_card_options
             or state.pending_colorless_card_packs):
         return ()
+    if (state.active_event.first_exordium_skip_option is not None
+            and state.region == RunRegion.EXORDIUM
+            and state.floor_number == 2):
+        return (state.active_event.first_exordium_skip_option,)
     transformable = sum(state.cards[key].purgeable
                         and state.cards[key].kind != CardKind.CURSE
                         and index not in state.bottled_deck_indices
@@ -3002,6 +3017,18 @@ def choose_event_option(state: RunState, option_key: str, *,
                    if option.key == option_key and option.stage == state.event_stage), None)
     if option is None:
         raise ValueError("unknown event option")
+    if (state.active_event.first_exordium_skip_option is not None
+            and state.region == RunRegion.EXORDIUM
+            and state.floor_number == 2):
+        if option_key != state.active_event.first_exordium_skip_option:
+            raise ValueError("first Exordium Event requires its skip choice")
+        if any(value is not None for value in (
+                remove_card_indices, transform_card_indices,
+                upgrade_card_indices, pay_relic_index, pay_potion_index,
+                rare_reward_sources)):
+            raise ValueError("first Exordium skip choice takes no selection")
+        result = _skip_first_exordium_event(state, state.active_event)
+        return draw_next_event(result) if result.event_deck else result
     if (option.excluded_character is not None
             and option.excluded_character == state.character):
         raise ValueError("event option excludes this character")

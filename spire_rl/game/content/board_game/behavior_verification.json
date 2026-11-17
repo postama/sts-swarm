@@ -561,6 +561,8 @@
       "tests/test_event_dead_adventurer.py::test_seeded_chip_reroll_changes_fight_result_to_relic_result",
       "tests/test_event_dead_adventurer.py::test_event_die_relic_uses_carry_into_combat_by_effect_type",
       "tests/test_event_dead_adventurer.py::test_first_exordium_event_is_skipped_without_drawing_an_elite",
+      "tests/test_run_physical_event_deck.py::test_dead_adventurer_waits_for_its_first_floor_choice_before_redraw",
+      "tests/test_run_physical_event_deck.py::test_delayed_skip_after_merchant_preserves_one_room_entry_gold",
       "tests/test_event_dead_adventurer.py::test_dead_adventurer_registered_with_die_and_elite_tokens"
     ],
     "events/BGCleric.java": [

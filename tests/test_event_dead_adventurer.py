@@ -109,7 +109,12 @@ def test_event_die_relic_uses_carry_into_combat_by_effect_type(relic):
 def test_first_exordium_event_is_skipped_without_drawing_an_elite():
     state = new_run((), {}, player_hp=10, gold=1, floor_number=2,
                     relics=(SSSERPENT_HEAD,))
-    skipped = start_event(enter_room(state, RoomKind.EVENT), DEAD_ADVENTURER)
+    revealed = start_event(enter_room(state, RoomKind.EVENT), DEAD_ADVENTURER)
+    assert revealed.active_event == DEAD_ADVENTURER
+    assert available_event_options(revealed) == ("leave_initial",)
+    with pytest.raises(ValueError, match="skip choice"):
+        choose_event_option(revealed, "search")
+    skipped = choose_event_option(revealed, "leave_initial")
     assert skipped.event_replacement_pending and not skipped.event_resolved
     assert skipped.gold == 1
     assert skipped.elite_encounter_deck == state.elite_encounter_deck
@@ -122,3 +127,4 @@ def test_dead_adventurer_registered_with_die_and_elite_tokens():
     assert any(token.kind == 225 and token.room_kind == RoomKind.ELITE
                for token in tokens)
     assert any(token.kind == 226 for token in tokens)
+    assert any(token.kind == 318 for token in tokens)

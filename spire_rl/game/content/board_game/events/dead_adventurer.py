@@ -3,6 +3,8 @@
 Search rolls one die: 1-2 fights the next elite for two Gold and a relic,
 3-4 gains two Gold, and 5-6 obtains the next physical relic. The three die
 relics and Gambler's Brew can change the result before it resolves.
+On the first Exordium Event floor, the source reveals only a leave choice;
+choosing it redraws an Event in the same room.
 """
 
 from ....definitions import (Effect, EffectType, EncounterRewardDefinition,
@@ -68,4 +70,5 @@ EVENT = EventDefinition("BGDeadAdventurer", (
     EventOptionDefinition("brew_relic", _RELIC, stage="brew"),
 ), first_exordium_floor_skip=True,
     first_exordium_skip_refund_relic=SSSERPENT_HEAD,
-    first_exordium_skip_refund_gold=2)
+    first_exordium_skip_refund_gold=2,
+    first_exordium_skip_option="leave_initial")

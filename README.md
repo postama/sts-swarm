@@ -60,7 +60,8 @@ an Event room draws its next card and automatically continues past skipped
 first Exordium cards, preserving the room and floor. Without a supplied deck,
 call `start_event` to reveal a card; an exhausted deck also leaves a skipped
 Event pending for an explicit replacement. The board-game Event deck's initial
-composition is not yet established by the pinned source.
+composition is not yet established by the pinned source. Dead Adventurer shows
+its first-floor leave choice before the replacement draw.
 Starting a character's Exordium run first uses the source's transition heal,
 then loses one maximum HP from Ascension 2 and
 inserts the source's Ascender's Bane at the top of the master deck from

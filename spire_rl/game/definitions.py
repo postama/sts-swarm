@@ -2150,6 +2150,7 @@ class EventDefinition:
     first_exordium_skip_marker: RelicDefinition | None = None
     first_exordium_skip_refund_relic: RelicDefinition | None = None
     first_exordium_skip_refund_gold: int = 0
+    first_exordium_skip_option: str | None = None
 
     def __post_init__(self) -> None:
         stages = {option.stage for option in self.options}
@@ -2168,6 +2169,11 @@ class EventDefinition:
                     and not isinstance(self.first_exordium_skip_refund_relic, RelicDefinition))
                 or type(self.first_exordium_skip_refund_gold) is not int
                 or self.first_exordium_skip_refund_gold < 0
+                or (self.first_exordium_skip_option is not None
+                    and (not self.first_exordium_floor_skip
+                         or not any(option.key == self.first_exordium_skip_option
+                                    and option.stage == "intro"
+                                    for option in self.options)))
                 or ((self.first_exordium_skip_refund_relic is None)
                     != (self.first_exordium_skip_refund_gold == 0))
                 or (not self.first_exordium_floor_skip
