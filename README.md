@@ -61,8 +61,10 @@ the physical deck at each later Act. Ascension 3 adds its extra Events, and
 `colorless_events_unlocked=True` adds Sensory Stone to Act III. These pools use
 the pinned mod's Act registrations and the [board-game rulebook's physical card
 counts](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf).
-The Act III count requires treating Sensory Stone as the unlock card and using
-one Hallway Encounter there, despite the mod registering it twice. Entering
+The [physical unlock-C report](https://boardgamegeek.com/thread/3636665/missing-c-events)
+identifies Sensory Stone as an Act III Event. The Act III Ascension count then
+suggests one Hallway Encounter there, despite the mod registering it twice;
+that multiplicity remains an inference. Entering
 an Event room draws its next card and automatically continues past skipped
 first Exordium cards, preserving the room and floor. Without a supplied or
 seeded deck, call `start_event` to reveal a card; an exhausted deck also leaves

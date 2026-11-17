@@ -7,8 +7,11 @@ from .content.board_game import events as event
 # The pinned BoardGame.java event registrations give the Act membership. The
 # rulebook v2.30 component list gives 12/14/11 base cards, 6/5/2 Ascension
 # cards, and one unlock card. The mod registers Hallway twice in Act III; the
-# physical count permits only one there. Sensory Stone is the Act III C unlock.
+# physical count permits only one there. A reported physical unlock-C card
+# identifies Sensory Stone as the Act III unlock. The Hallway multiplicity is
+# therefore an inference from the count, rather than directly verified artwork.
 # https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf
+# https://boardgamegeek.com/thread/3636665/missing-c-events
 BASE_EVENTS = {
     RunRegion.EXORDIUM: (event.LIVING_WALL.key, event.THE_LIBRARY.key,
                          event.GOLDEN_IDOL.key, event.GOLDEN_WING.key,
