@@ -50,15 +50,12 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "neow/BGNeowQuickStart.java"]["remaining"]
     assert coverage["source_files"]["neow"] == 5
     assert set(coverage["known_gameplay_gaps"]) == {
-        "events/BGWeMeetAgain.java",
-        "events/BGPurificationShrine.java",
         "events/BGMerchantEncounter.java",
         "events/BGGremlinWheelGame.java",
         "events/BGColosseum.java",
         "events/BGDrugDealer.java",
         "events/BGBonfire.java",
         "events/BGANoteForYourself.java",
-        "events/BGTransmogrifier.java",
         "events/BGDesigner.java",
         "events/BGGoldenIdolEvent.java",
         "events/BGTheLibrary.java",
@@ -70,8 +67,6 @@ def test_pinned_source_inventory_is_accounted_for_without_claiming_gameplay_comp
         "cards/BGRed/BGDoubleTap.java",
         "cards/BGPurple/BGWeave.java",
         "events/BGCleric.java",
-        "events/BGBackToBasics.java",
-        "events/BGBeggar.java",
         "powers/BGTripleAttackPower.java",
         "cards/BGPurple/BGSwivel.java",
         "cards/BGPurple/BGForeignInfluence.java",

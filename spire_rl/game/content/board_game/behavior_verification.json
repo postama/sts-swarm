@@ -61,7 +61,8 @@
       "tests/test_board_game_living_wall.py::test_change_draws_one_physical_transform_reward",
       "tests/test_board_game_living_wall.py::test_change_excludes_purgeable_curses_but_forget_can_remove_them",
       "tests/test_board_game_living_wall.py::test_grow_upgrades_chosen_card_and_is_disabled_without_upgrade_targets",
-      "tests/test_board_game_living_wall.py::test_living_wall_registry_and_option_encoding"
+      "tests/test_board_game_living_wall.py::test_living_wall_registry_and_option_encoding",
+      "tests/test_run_bottled_master_deck.py::test_transform_excludes_bottled_copy_and_preserves_its_index"
     ],
     "events/BGKnowingSkull.java": [
       "tests/test_board_game_knowing_skull_event.py::test_two_distinct_rewards_cost_hp_and_end_event",
@@ -164,13 +165,15 @@
       "tests/test_board_game_we_meet_again_event.py::test_gold_trade_costs_four_before_random_relic_is_equipped",
       "tests/test_board_game_we_meet_again_event.py::test_relic_trade_requires_chosen_payable_relic_before_reward",
       "tests/test_board_game_we_meet_again_event.py::test_card_trade_accepts_only_purgeable_uncommon_or_rare",
-      "tests/test_board_game_we_meet_again_event.py::test_leave_and_encoder_expose_guarded_trade_mechanics"
+      "tests/test_board_game_we_meet_again_event.py::test_leave_and_encoder_expose_guarded_trade_mechanics",
+      "tests/test_run_bottled_master_deck.py::test_card_trade_requires_an_unbottled_rare_copy"
     ],
     "events/BGPurificationShrine.java": [
       "tests/test_board_game_purification_shrine.py::test_pray_removes_chosen_purgeable_card",
       "tests/test_board_game_purification_shrine.py::test_cleanse_removes_curse_and_preserves_protected_bane",
       "tests/test_board_game_purification_shrine.py::test_cleanse_remains_available_without_curses_and_changes_nothing",
-      "tests/test_board_game_purification_shrine.py::test_leave_keeps_deck_and_event_encodes_both_deck_choices"
+      "tests/test_board_game_purification_shrine.py::test_leave_keeps_deck_and_event_encodes_both_deck_choices",
+      "tests/test_run_bottled_master_deck.py::test_bottled_duplicate_is_protected_by_copy_and_reindexed_after_removal"
     ],
     "events/BGMerchantEncounter.java": [
       "tests/test_event_merchant_encounter.py::test_first_exordium_merchant_skips_shop_and_refunds_head_gold",

@@ -52,6 +52,9 @@ and potions, removing cards from the master deck, equipping relics, advancing
 regions, entering rooms, resting or Smithing at campfires, and carrying run
 resources into a combat. Rest and Smith require a campfire room and use its one
 action. `recall_at_campfire` spends that action for the Ruby Key in a solo run.
+`new_run(bottled_deck_indices=...)` marks physical master-deck copies that
+purge and Transform pickers cannot select; indices follow the copies when
+earlier cards are removed and stay with cards when they are upgraded.
 Starting a character's Exordium run first uses the source's transition heal,
 then loses one maximum HP from Ascension 2 and
 inserts the source's Ascender's Bane at the top of the master deck from

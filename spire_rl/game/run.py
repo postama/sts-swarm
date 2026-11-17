@@ -71,6 +71,7 @@ class RunState:
     relics: tuple[RelicDefinition, ...] = ()
     potions: tuple[PotionDefinition, ...] = ()
     region: RunRegion = RunRegion.EXORDIUM
+    bottled_deck_indices: frozenset[int] = frozenset()
     current_room: RoomKind | None = None
     campfire_action_used: bool = False
     relic_charges: tuple[int | None, ...] = ()
@@ -206,6 +207,7 @@ def _healed_hp(current_hp: int, max_hp: int, effect: Effect) -> int:
 
 def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             player_hp: int, player_max_hp: int | None = None,
+            bottled_deck_indices: frozenset[int] = frozenset(),
             gold: int = 0, relics: tuple[RelicDefinition, ...] = (),
             potions: tuple[PotionDefinition, ...] = (),
             region: RunRegion = RunRegion.EXORDIUM,
@@ -269,6 +271,10 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             or type(player_block) is not int or player_block < 0
             or type(floor_number) is not int or floor_number < 1):
         raise ValueError("invalid run resources or master deck")
+    if (not isinstance(bottled_deck_indices, frozenset)
+            or any(type(index) is not int or not 0 <= index < len(deck)
+                   for index in bottled_deck_indices)):
+        raise ValueError("bottled card indices must identify master-deck copies")
     if type(ascension) is not int or not 0 <= ascension <= 20:
         raise ValueError("ascension must be from 0 to 20")
     if (not isinstance(daily_modifiers, frozenset)
@@ -297,6 +303,8 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
             raise ValueError("starting Curse key has a different definition")
         cards = {**cards, bane.key: bane}
         deck = (bane.key, *deck)
+        bottled_deck_indices = frozenset(index + 1
+                                         for index in bottled_deck_indices)
     if (ascension_start
             and ascension >= ASCENSION_START_HP_BELOW_MAX.minimum_ascension):
         player_hp = player_max_hp - ASCENSION_START_HP_BELOW_MAX.amount
@@ -394,6 +402,7 @@ def new_run(deck: tuple[str, ...], cards: dict[str, CardDefinition], *,
         raise ValueError("relic charges must match owned relics")
     return RunState(tuple(deck), cards.copy(), player_hp, player_max_hp,
                     gold, tuple(relics), tuple(potions), region,
+                    bottled_deck_indices=bottled_deck_indices,
                     relic_charges=tuple(relic_charges),
                     potion_capacity=potion_capacity,
                     potion_deck=tuple(potion_deck),
@@ -677,7 +686,8 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         result = state
         for index in range(len(state.deck) - 1, -1, -1):
             card = result.cards[result.deck[index]]
-            if card.kind == CardKind.CURSE and card.purgeable:
+            if (card.kind == CardKind.CURSE and card.purgeable
+                    and index not in result.bottled_deck_indices):
                 result = remove_deck_card(result, index)
         return result
     if effect.type == EffectType.REMOVE_FIRST_TAGGED_CARD:
@@ -850,9 +860,12 @@ def remove_deck_card(state: RunState, index: int) -> RunState:
     if not 0 <= index < len(state.deck):
         raise IndexError("master deck index out of range")
     key = state.deck[index]
-    if not state.cards[key].purgeable:
+    if not state.cards[key].purgeable or index in state.bottled_deck_indices:
         raise ValueError("chosen card cannot be removed from the master deck")
-    result = replace(state, deck=state.deck[:index] + state.deck[index + 1:])
+    bottled = frozenset(old - 1 if old > index else old
+                        for old in state.bottled_deck_indices)
+    result = replace(state, deck=state.deck[:index] + state.deck[index + 1:],
+                     bottled_deck_indices=bottled)
     for effect in state.cards[key].on_master_deck_remove_effects:
         result = _resolve_run_effect(result, effect)
     return result
@@ -2235,6 +2248,7 @@ def _eligible_removal_indices(state: RunState,
                               allowed_rarities: tuple[CardRarity, ...] = ()) -> tuple[int, ...]:
     return tuple(index for index, key in enumerate(state.deck)
                  if state.cards[key].purgeable
+                 and index not in state.bottled_deck_indices
                  and (not allowed_rarities or state.cards[key].rarity in allowed_rarities))
 
 
@@ -2270,6 +2284,7 @@ def _transform_chosen_deck_cards(state: RunState, count: int,
                                  include_curses: bool = False) -> RunState:
     eligible = tuple(index for index, key in enumerate(state.deck)
                      if state.cards[key].purgeable
+                     and index not in state.bottled_deck_indices
                      and (include_curses
                           or state.cards[key].kind != CardKind.CURSE))
     transform_count = min(count, len(eligible))
@@ -2868,7 +2883,8 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
         return ()
     transformable = sum(state.cards[key].purgeable
                         and state.cards[key].kind != CardKind.CURSE
-                        for key in state.deck)
+                        and index not in state.bottled_deck_indices
+                        for index, key in enumerate(state.deck))
     upgradable = sum(state.cards[key].upgrade is not None
                      for key in state.deck)
     return tuple(option.key for option in state.active_event.options
@@ -2960,7 +2976,8 @@ def choose_event_option(state: RunState, option_key: str, *,
     if (option.min_transformable_cards
             and sum(state.cards[key].purgeable
                     and state.cards[key].kind != CardKind.CURSE
-                    for key in state.deck) < option.min_transformable_cards):
+                    and index not in state.bottled_deck_indices
+                    for index, key in enumerate(state.deck)) < option.min_transformable_cards):
         raise ValueError("event option requires more transformable cards")
     if (option.min_upgradable_cards
             and sum(state.cards[key].upgrade is not None
