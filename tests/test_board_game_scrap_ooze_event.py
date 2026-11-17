@@ -62,6 +62,17 @@ def test_chip_rerolls_once_without_extra_damage():
         choose_event_option(rerolled, "reroll_chip")
 
 
+def test_chip_can_reroll_successful_face_before_claiming_reward():
+    rolled = _reached(0, relics=(GAMBLING_CHIP,))
+    assert rolled.event_die_face in (5, 6)
+    assert "reroll_chip" in available_event_options(rolled)
+    rerolled = choose_event_option(rolled, "reroll_chip")
+    assert rerolled.player_hp == rolled.player_hp == 9
+    assert len(rerolled.event_die_rolls) == 2
+    assert rerolled.pending_event_relic_key is None
+    assert "reroll_chip" not in available_event_options(rerolled)
+
+
 @pytest.mark.parametrize("seed,relic,choice,expected_face,expected_hp,expected_gold,reward", (
     (11, THE_ABACUS, "abacus_to_gold", 3, 9, 2, False),
     (1, THE_ABACUS, "abacus_to_relic", 5, 9, 0, True),

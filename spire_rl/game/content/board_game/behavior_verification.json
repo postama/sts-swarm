@@ -1,6 +1,15 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGScrapOoze.java": [
+      "tests/test_board_game_scrap_ooze_event.py::test_initial_leave_and_low_face_retry_pay_normal_damage",
+      "tests/test_board_game_scrap_ooze_event.py::test_gold_and_relic_faces_resolve_distinct_rewards",
+      "tests/test_board_game_scrap_ooze_event.py::test_chip_rerolls_once_without_extra_damage",
+      "tests/test_board_game_scrap_ooze_event.py::test_chip_can_reroll_successful_face_before_claiming_reward",
+      "tests/test_board_game_scrap_ooze_event.py::test_die_relic_options_change_outcome",
+      "tests/test_board_game_scrap_ooze_event.py::test_brew_consumes_only_brew_then_chooses_gold_or_relic",
+      "tests/test_board_game_scrap_ooze_event.py::test_catalog_and_encoder_expose_damage_die_and_reward_mapping"
+    ],
     "events/BGNloth.java": [
       "tests/test_board_game_nloth_event.py::test_relic_trade_pays_secret_eligible_relic_then_offers_rare_cards",
       "tests/test_board_game_nloth_event.py::test_relic_trade_can_decline_rare_offer_after_relic_is_paid",
