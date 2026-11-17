@@ -1,6 +1,12 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGTheMausoleum.java": [
+      "tests/test_board_game_mausoleum_event.py::test_leave_has_no_reward_or_curse",
+      "tests/test_board_game_mausoleum_event.py::test_success_avoids_curse_even_when_new_relic_changes_die",
+      "tests/test_board_game_mausoleum_event.py::test_failure_adds_curse_unless_brew_is_spent",
+      "tests/test_board_game_mausoleum_event.py::test_catalog_and_encoder_expose_relic_die_and_conditional_curse"
+    ],
     "events/BGTheJoust.java": [
       "tests/test_board_game_joust_event.py::test_gold_wager_wins_six_gross_or_loses_two",
       "tests/test_board_game_joust_event.py::test_relic_wager_removes_relic_before_rolling",

@@ -10,7 +10,7 @@ from spire_rl.game import (EffectType, Resource, RoomKind,
 from spire_rl.game.content.board_game.cards import INJURY
 from spire_rl.game.content.board_game.events import EVENTS, THE_MAUSOLEUM
 from spire_rl.game.content.board_game.potions import GAMBLERS_BREW
-from spire_rl.game.content.board_game.relics import ANCHOR, TOOLBOX
+from spire_rl.game.content.board_game.relics import ANCHOR, GAMBLING_CHIP, TOOLBOX
 
 
 def _started(seed, *, reward=ANCHOR, potions=()):
@@ -48,6 +48,9 @@ def test_success_avoids_curse_even_when_new_relic_changes_die():
     modified = _rolled(3, reward=TOOLBOX)
     assert modified.event_die_success and modified.event_die_rolls == (1,)
     assert choose_event_option(modified, "claim").deck == ()
+    rerolled = _rolled(3, reward=GAMBLING_CHIP)
+    assert rerolled.event_die_success and rerolled.event_die_rolls == (1, 5)
+    assert choose_event_option(rerolled, "claim").deck == ()
 
 
 def test_failure_adds_curse_unless_brew_is_spent():
