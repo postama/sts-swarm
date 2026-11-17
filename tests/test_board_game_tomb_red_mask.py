@@ -8,7 +8,7 @@ from spire_rl.game import (EffectType, Resource, RoomKind,
                            choose_event_option, enter_room, new_run,
                            start_event)
 from spire_rl.game.content.board_game.events import EVENTS, TOMB_RED_MASK
-from spire_rl.game.content.board_game.relics import OLD_COIN, RED_MASK
+from spire_rl.game.content.board_game.relics import ECTOPLASM, OLD_COIN, RED_MASK
 
 
 def _started(*, gold=4, relics=()):
@@ -27,6 +27,9 @@ def test_wear_mask_requires_red_mask_and_gains_six_gold():
     assert available_event_options(owned) == ("pay", "wear_mask", "leave")
     worn = choose_event_option(owned, "wear_mask")
     assert worn.gold == 10 and worn.relics == (RED_MASK,)
+    blocked = choose_event_option(_started(relics=(RED_MASK, ECTOPLASM)),
+                                  "wear_mask")
+    assert blocked.gold == 4
 
 
 def test_pay_spends_all_gold_before_equip_trigger():

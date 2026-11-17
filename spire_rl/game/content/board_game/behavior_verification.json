@@ -1,6 +1,11 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "events/BGTombRedMask.java": [
+      "tests/test_board_game_tomb_red_mask.py::test_wear_mask_requires_red_mask_and_gains_six_gold",
+      "tests/test_board_game_tomb_red_mask.py::test_pay_spends_all_gold_before_equip_trigger",
+      "tests/test_board_game_tomb_red_mask.py::test_leave_preserves_gold_and_event_encodes_gate_and_payment"
+    ],
     "events/BGTheMausoleum.java": [
       "tests/test_board_game_mausoleum_event.py::test_leave_has_no_reward_or_curse",
       "tests/test_board_game_mausoleum_event.py::test_success_avoids_curse_even_when_new_relic_changes_die",
