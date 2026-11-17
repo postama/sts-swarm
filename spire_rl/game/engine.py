@@ -2738,7 +2738,12 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         )
         declines = ((DeclineTwoDieCopy(),) if state.die_copy_two else ()) + (
             (DeclineDieCopy(),) if state.die_copy_any else ())
-        return copies + declines
+        manual_play_state = state.clone()
+        manual_play_state.die_copy_any = 0
+        manual_play_state.die_copy_two = 0
+        manual_plays = tuple(action for action in legal_actions(manual_play_state)
+                             if isinstance(action, PlayCard))
+        return copies + declines + manual_plays
     if state.pending_autoplay_cards and not state.autoplay_card_selected:
         return tuple(ChooseAutoplayOrder((index,))
                      for index in range(len(state.pending_autoplay_cards)))
@@ -3883,6 +3888,14 @@ def step(state: GameState, action: Action) -> GameState:
         _trigger(result, Trigger.DIE_COPY_TWO_DECLINED)
         _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_TWO, 0, Target.SELF))
     elif isinstance(action, PlayCard):
+        pending_two_copy = bool(result.die_copy_two)
+        pending_any_copy = bool(result.die_copy_any)
+        if pending_two_copy:
+            _trigger(result, Trigger.DIE_COPY_TWO_DECLINED)
+            _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_TWO, 0, Target.SELF))
+        if pending_any_copy:
+            _trigger(result, Trigger.DIE_COPY_DECLINED)
+            _resolve(result, Effect(EffectType.CLEAR_DIE_COPY_ANY, 0, Target.SELF))
         _expire_manual_play_powers(result)
         result.current_play_miracles = result.miracles
         was_retained_last_turn = action.hand_index in result.retained_hand_indices

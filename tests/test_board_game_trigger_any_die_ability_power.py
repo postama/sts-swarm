@@ -46,8 +46,12 @@ def test_wildcard_decline_applies_default_block_before_manual_card_play():
                      potions=(APPLY,), enemy_attack=0)
     state.hand = [card.key]
     pending = step(state, UsePotion(0))
-    assert PlayCard(0) not in legal_actions(pending)
+    assert PlayCard(0) in legal_actions(pending)
+    direct = step(pending, PlayCard(0))
+    assert direct.block == 1
+    assert direct.die_copy_any == 0
+    assert TRIGGER_ANY_DIE_ABILITY.key not in direct.power_stacks
     declined = step(pending, DeclineDieCopy())
     assert declined.block == 1
     assert PlayCard(0) in legal_actions(declined)
-    assert step(declined, PlayCard(0)).block == 1
+    assert step(declined, PlayCard(0)).block == direct.block

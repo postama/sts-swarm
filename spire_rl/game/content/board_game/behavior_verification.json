@@ -284,12 +284,14 @@
     "powers/BGTrigger2DieAbilityPower.java": [
       "tests/test_board_game_trigger_two_die_ability_power.py::test_two_die_power_copies_only_compatible_relic_or_draws_one",
       "tests/test_board_game_trigger_two_die_ability_power.py::test_two_die_decline_draws_before_manual_card_play",
+      "tests/test_die_two_ability_copy.py::test_manual_card_play_closes_both_copy_windows_in_one_action",
       "tests/test_board_game_trigger_two_die_ability_power.py::test_two_die_power_encoder_preserves_restriction_and_fallback",
       "tests/test_board_game_nilrys_codex.py::test_nilrys_codex_die_four_copies_a_compatible_two_ability"
     ],
     "powers/BGTriggerAnyDieAbilityPower.java": [
       "tests/test_board_game_trigger_any_die_ability_power.py::test_wildcard_power_copies_ability_or_falls_back_to_block",
       "tests/test_board_game_trigger_any_die_ability_power.py::test_wildcard_decline_applies_default_block_before_manual_card_play",
+      "tests/test_die_two_ability_copy.py::test_manual_card_play_closes_both_copy_windows_in_one_action",
       "tests/test_board_game_trigger_any_die_ability_power.py::test_wildcard_power_encoder_marks_copy_and_fallback",
       "tests/test_board_game_dollys_mirror.py::test_dollys_mirror_declined_copy_falls_back_to_one_block"
     ],

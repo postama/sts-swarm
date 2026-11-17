@@ -55,8 +55,13 @@ def test_two_die_decline_draws_before_manual_card_play():
     state.hand = [card.key]
     state.draw_pile = [drawn.key]
     pending = step(state, UsePotion(0))
-    assert PlayCard(0) not in legal_actions(pending)
+    assert PlayCard(0) in legal_actions(pending)
+    assert PlayCard(1) not in legal_actions(pending)
+    direct = step(pending, PlayCard(0))
+    assert direct.hand == [drawn.key]
+    assert direct.die_copy_two == 0
+    assert TRIGGER_TWO_DIE_ABILITY.key not in direct.power_stacks
     declined = step(pending, DeclineTwoDieCopy())
     assert declined.hand == [card.key, drawn.key]
     assert PlayCard(0) in legal_actions(declined)
-    assert step(declined, PlayCard(0)).hand == [drawn.key]
+    assert step(declined, PlayCard(0)).hand == direct.hand
