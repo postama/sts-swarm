@@ -47,6 +47,17 @@ def test_heart_invincible_limits_damage_until_buff(ascension, hp, budget):
     assert state.enemy_hp == hp - budget
 
 
+def test_heart_buff_removes_invincible_damage_budget():
+    state = new_game(deck=(), enemy=CORRUPT_HEART_VARIANTS[0],
+                     player_hp=100)
+    for _ in range(4):
+        state = step(state, EndTurn())
+    assert INVINCIBLE_ENEMY.key not in state.enemy_power_stacks
+    _resolve(state, Effect(EffectType.DEAL_DAMAGE, 100, Target.ENEMY))
+    assert state.enemy_hp == 0
+    assert state.terminal and state.winner == "player"
+
+
 def test_heart_variants_encode_cycle_statuses_and_powers():
     assert {enemy.key for enemy in CORRUPT_HEART_VARIANTS} == {
         "BGCorruptHeart", "BGCorruptHeart_a11"}

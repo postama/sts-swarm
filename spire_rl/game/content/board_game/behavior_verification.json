@@ -1,6 +1,13 @@
 {
   "source_commit": "6001b5c26cca103085d9cf36eb44b5f405c52cb9",
   "reviewed": {
+    "monsters/bgending/BGCorruptHeart.java": [
+      "tests/test_board_game_corrupt_heart.py::test_heart_opening_then_repeating_attacks_and_buff",
+      "tests/test_board_game_corrupt_heart.py::test_heart_invincible_limits_damage_until_buff",
+      "tests/test_board_game_corrupt_heart.py::test_heart_buff_removes_invincible_damage_budget",
+      "tests/test_board_game_corrupt_heart.py::test_heart_variants_encode_cycle_statuses_and_powers",
+      "tests/test_board_game_corrupt_heart.py::test_heart_printed_blood_shots_are_two_separate_hits"
+    ],
     "monsters/bgending/BGSpireSpear.java": [
       "tests/test_board_game_spire_spear.py::test_spire_spear_cycle_and_facing_burn",
       "tests/test_board_game_spire_spear.py::test_spire_spear_piercer_resolves_two_hits_against_block",
