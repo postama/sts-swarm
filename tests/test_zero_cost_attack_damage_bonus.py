@@ -3,7 +3,8 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType,
+from spire_rl.game import (CardDefinition, CardKind, ChooseScryDiscards,
+                           Effect, EffectType,
                            PlayCard, RelicDefinition, Resource, Target, UseShiv,
                            new_game, step)
 
@@ -63,3 +64,23 @@ def test_bonus_preserves_card_cost_and_attack_type_in_encoder():
     assert token.amount == math.log1p(1)
     with pytest.raises(ValueError, match="zero-cost Attack bonus"):
         Effect(EffectType.GAIN_ZERO_COST_ATTACK_DAMAGE_BONUS, 0, Target.SELF)
+
+
+@pytest.mark.parametrize("free,damage", [(False, 2), (True, 3)])
+def test_resumed_damage_uses_the_cost_paid_before_the_choice(free, damage):
+    attack = CardDefinition("inspect-then-attack", 1, (
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+    ), card_kind=CardKind.ATTACK)
+    state = new_game(deck=(), cards={attack.key: attack}, relics=(BONUS,),
+                     enemy_hp=20, enemy_attack=0)
+    state.hand = [attack.key]
+    state.draw_pile = [attack.key]
+    state.free_hand_indices = {0} if free else set()
+
+    pending = step(state, PlayCard(0))
+    assert pending.enemy_hp == 20
+    assert pending.energy == state.energy - (0 if free else 1)
+    resolved = step(pending, ChooseScryDiscards(()))
+    assert resolved.enemy_hp == 20 - damage
+    assert resolved.current_play_cost is None

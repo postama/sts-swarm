@@ -3195,7 +3195,9 @@ def _resume_card_effect_continuation(state: GameState) -> None:
     state.pending_card_effect_continuation = None
     card = state.cards[continuation.card_key]
     previous_card_play_id = state.current_card_play_id
+    previous_play_cost = state.current_play_cost
     state.current_card_play_id = continuation.card_play_id
+    state.current_play_cost = continuation.played_cost
     for index, effect in enumerate(continuation.remaining_effects):
         target_index = (continuation.chosen_row_index
                         if effect.reuse_previous_row_target else None)
@@ -3221,8 +3223,10 @@ def _resume_card_effect_continuation(state: GameState) -> None:
             state.pending_card_effect_continuation = replace(
                 continuation, remaining_effects=continuation.remaining_effects[index + 1:])
             state.current_card_play_id = previous_card_play_id
+            state.current_play_cost = previous_play_cost
             return
     state.current_card_play_id = previous_card_play_id
+    state.current_play_cost = previous_play_cost
     _finish_pending_card_play_triggers(state)
     if continuation.repetitions_left and not state.pending_enemy_target_effects:
         _flush_deferred_effects(state)
