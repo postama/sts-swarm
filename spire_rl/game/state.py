@@ -48,6 +48,7 @@ class CardEffectContinuation:
     previous_defeated_targets: frozenset[int] = frozenset()
     scry_autoplay_card: CardDefinition | None = None
     scry_parent: "CardEffectContinuation | None" = None
+    scry_discards_after: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

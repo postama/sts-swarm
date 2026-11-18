@@ -3362,6 +3362,7 @@ def _resume_card_effect_continuation(state: GameState) -> None:
         _finish_pending_attack_status(state)
     if continuation.scry_autoplay_card is not None:
         state.pending_card_effect_continuation = continuation.scry_parent
+        state.pending_scry_discards += continuation.scry_discards_after
         _finish_pending_card_play_triggers(state)
         _place_played_card(state, original_card)
         return
@@ -3845,7 +3846,9 @@ def _resolve_scry_discards(state: GameState) -> None:
                         hand_was_nonempty_before_effects=had_hand,
                         remaining_snapshots=snapshots, previous_defeated_targets=defeats,
                         scry_autoplay_card=boosted,
-                        scry_parent=state.pending_card_effect_continuation)
+                        scry_parent=state.pending_card_effect_continuation,
+                        scry_discards_after=state.pending_scry_discards)
+                    state.pending_scry_discards = ()
                     return
                 _place_played_card(state, card)
             else:
@@ -3858,9 +3861,15 @@ def _resume_scry_autoplay(state: GameState) -> None:
     while (not state.pending_enemy_target_effects and not state.pending_scry_cards
            and not state.pending_draw_count and state.player_hp > 0):
         continuation = state.pending_card_effect_continuation
-        if continuation is None or continuation.scry_autoplay_card is None:
+        if state.pending_scry_discards:
+            if continuation is None or not state.cards[continuation.card_key].is_attack:
+                _finish_pending_attack_status(state)
+            _finish_pending_card_play_triggers(state)
+            _resolve_scry_discards(state)
+        elif continuation is not None and continuation.scry_autoplay_card is not None:
+            _resume_card_effect_continuation(state)
+        else:
             return
-        _resume_card_effect_continuation(state)
 
 
 def step(state: GameState, action: Action) -> GameState:
@@ -3958,13 +3967,7 @@ def step(state: GameState, action: Action) -> GameState:
             else:
                 _finish_start_turn_after_draw(result)
         _resume_scry_autoplay(result)
-        if result.pending_scry_discards:
-            parent = result.pending_card_effect_continuation
-            if parent is None or not result.cards[parent.card_key].is_attack:
-                _finish_pending_attack_status(result)
-            _finish_pending_card_play_triggers(result)
-            _resolve_scry_discards(result)
-        elif result.pending_card_effect_continuation is not None:
+        if result.pending_card_effect_continuation is not None:
             _finish_pending_card_play_triggers(result)
         card_continuation = result.pending_card_effect_continuation
         if (not result.pending_enemy_target_effects
@@ -4080,7 +4083,6 @@ def step(state: GameState, action: Action) -> GameState:
             result.draw_pile.pop(original_draw_count - 1 - index)
         result.pending_scry_cards = ()
         result.pending_scry_discards = discarded + result.pending_scry_discards
-        _resolve_scry_discards(result)
         _resume_scry_autoplay(result)
         if not result.pending_enemy_target_effects and not result.pending_scry_cards:
             _resume_card_effect_continuation(result)

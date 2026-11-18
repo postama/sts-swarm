@@ -141,3 +141,30 @@ def test_nested_autoplay_defers_the_original_play_trigger_until_its_damage():
     assert state.block == 8
     assert state.discard_pile == [inner.key, middle.key, original.key]
     assert state.pending_card_play_triggers is None
+
+
+def test_later_autoplay_waits_for_the_first_cards_nested_scry():
+    inspect = Effect(EffectType.SCRY, 1, Target.SELF)
+    on_discard = (Effect(EffectType.PLAY_SCRIED_CARD, 0, Target.ENEMY),)
+    original = CardDefinition("inspect-two", 0, (Effect(EffectType.SCRY, 2, Target.SELF),))
+    first = CardDefinition("strike-inspect-block", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+        inspect,
+        Effect(EffectType.GAIN_BLOCK, 3, Target.SELF),
+    ), on_scry_discard_effects=on_discard)
+    second = CardDefinition("damage-from-block", 0, (
+        Effect(EffectType.DEAL_DAMAGE_EQUAL_BLOCK, 0, Target.ENEMY),
+    ), on_scry_discard_effects=on_discard)
+    enemies = (EnemyDefinition("primary", 10, 0), EnemyDefinition("other", 10, 0))
+    state = new_game(deck=(), cards={card.key: card for card in (original, first, second, FILLER)},
+                     enemies=enemies)
+    state.hand = [original.key]
+    state.draw_pile = [FILLER.key, second.key, first.key]
+
+    for action in (PlayCard(0), ChooseScryDiscards((0, 1)), ChooseEnemyTarget(1)):
+        state = step(state, action)
+    assert state.pending_scry_cards == (FILLER.key,)
+    assert state.discard_pile == []
+    resolved = step(state, ChooseScryDiscards(()))
+    assert [enemy.hp for enemy in resolved.enemy_members] == [7, 8]
+    assert resolved.discard_pile == [first.key, second.key, original.key]
