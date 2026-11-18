@@ -1,7 +1,7 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, PlayCard,
+from spire_rl.game import (CardDefinition, ChooseScryDiscards, Effect, EffectType, PlayCard,
                            PutHandCardOnDrawTop, Resource, Target,
                            legal_actions, new_game, step)
 
@@ -38,3 +38,20 @@ def test_initial_hand_condition_is_encoded_and_validated():
     with pytest.raises(ValueError, match="initial hand condition"):
         Effect(EffectType.DRAW_CARDS, 1, Target.SELF,
                requires_nonempty_hand_before_effects=True)
+
+
+@pytest.mark.parametrize("initial_hand,expected_choices", [((), 0), (("held",), 1)])
+def test_initial_hand_condition_survives_a_choice_before_the_draw(
+        initial_hand, expected_choices):
+    card = CardDefinition("inspect-then-return", 0, (
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        *CARD.effects,
+    ))
+    state = new_game(deck=(), cards={**CARDS, card.key: card}, enemy_attack=0)
+    state.hand = [card.key, *initial_hand]
+    state.draw_pile = ["drawn"]
+
+    pending = step(state, PlayCard(0))
+    resolved = step(pending, ChooseScryDiscards(()))
+    assert resolved.hand == [*initial_hand, "drawn"]
+    assert resolved.pending_hand_to_draw_top == expected_choices
