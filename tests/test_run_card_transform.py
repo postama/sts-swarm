@@ -63,6 +63,19 @@ def test_transform_golden_ticket_draws_rare_and_removes_its_physical_copy():
     assert result.rare_reward_deck == ("BGAdrenaline",)
 
 
+@pytest.mark.parametrize("ticket", [False, True])
+def test_transform_consumes_the_drawn_copy_and_keeps_other_copies_in_order(ticket):
+    replacement = "BGCleave"
+    normal = (("BGGoldenTicket_R", replacement, "BGFlex") if ticket else
+              (replacement, "BGFlex", replacement, "BGAnger"))
+    rare = (replacement, "BGAdrenaline", replacement)
+    result = equip_relic(_run((STRIKE_RED.key,), normal, rare), TRANSFORM)
+
+    assert result.deck == (replacement,)
+    assert result.normal_reward_deck == (normal[1:] + normal[:1] if ticket else normal[1:])
+    assert result.rare_reward_deck == (rare[1:] if ticket else rare)
+
+
 def test_transform_effect_encodes_master_deck_reward_deck_and_count():
     resources = {token.resource for token in mechanic_tokens(TRANSFORM)
                  if token.effect_type == EffectType.TRANSFORM_MASTER_DECK_CARDS}

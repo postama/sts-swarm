@@ -124,6 +124,15 @@ def draw_normal_offer(deck: tuple[str, ...], rare_deck: tuple[str, ...],
     return tuple(offer), deck, rare_deck
 
 
+def take_transform_replacement(deck: tuple[str, ...], rare_deck: tuple[str, ...]
+                               ) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
+    """Take the physical copy drawn for a transform, rotating a ticket if drawn."""
+    (key,), normal_rotated, rare_rotated = draw_normal_offer(deck, rare_deck, 1)
+    if deck[0] in _TICKETS.values():
+        return key, normal_rotated, rare_rotated[:-1]
+    return key, normal_rotated[:-1], rare_rotated
+
+
 def remove_normal_reward_copy(deck: tuple[str, ...], key: str) -> tuple[str, ...]:
     try:
         index = deck.index(key)
