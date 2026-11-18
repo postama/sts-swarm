@@ -86,3 +86,29 @@ def test_scry_autoplay_rechecks_targets_after_each_play():
     assert resolved.player_weak == 0
     assert resolved.block == 3
     assert resolved.discard_pile.count(auto.key) == 2
+
+
+def test_autoplay_finishes_its_effects_before_the_scry_card_continues():
+    scry = CardDefinition("inspect-then-damage", 0, (
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        Effect(EffectType.DEAL_DAMAGE_EQUAL_BLOCK, 0, Target.ENEMY),
+    ), card_kind=CardKind.SKILL)
+    auto = CardDefinition("strike-then-block", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+        Effect(EffectType.GAIN_BLOCK, 3, Target.SELF),
+    ), on_scry_discard_effects=(
+        Effect(EffectType.PLAY_SCRIED_CARD, 0, Target.ENEMY),
+    ))
+    enemies = (EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0))
+    state = new_game(deck=(), cards={scry.key: scry, auto.key: auto},
+                     enemies=enemies, relics=(ON_CARD,))
+    state.hand = [scry.key]
+    state.draw_pile = [auto.key]
+
+    pending = step(step(state, PlayCard(0)), ChooseScryDiscards((0,)))
+    assert pending.block == 0
+    assert auto.key not in pending.discard_pile
+    resolved = step(pending, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in resolved.enemy_members] == [6, 8]
+    assert resolved.block == 5
+    assert resolved.discard_pile == [auto.key, scry.key]

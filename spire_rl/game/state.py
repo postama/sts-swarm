@@ -46,6 +46,8 @@ class CardEffectContinuation:
     hand_was_nonempty_before_effects: bool | None = None
     remaining_snapshots: tuple[EffectSnapshot | None, ...] = ()
     previous_defeated_targets: frozenset[int] = frozenset()
+    scry_autoplay_card: CardDefinition | None = None
+    scry_parent: "CardEffectContinuation | None" = None
 
 
 @dataclass(frozen=True, slots=True)
