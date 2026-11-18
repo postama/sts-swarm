@@ -3023,6 +3023,22 @@ def _finish_attack_status(state: GameState, *, weak_consumed: bool) -> None:
                                           for effect in state.cards[source].effects)]
 
 
+def _finish_pending_attack_status(state: GameState) -> None:
+    if (not state.pending_attack_status_cleanup
+            or any(item.attack for item in state.pending_enemy_target_effects)):
+        return
+    for index in state.pending_attack_vulnerable_targets:
+        with _target_enemy(state, index):
+            state.enemy_vulnerable = max(0, state.enemy_vulnerable - 1)
+            _sync_status_power(state, player=False,
+                               status_effect=EffectType.APPLY_VULNERABLE,
+                               amount=state.enemy_vulnerable)
+    state.pending_attack_vulnerable_targets.clear()
+    state.pending_attack_status_cleanup = False
+    _finish_attack_status(state, weak_consumed=state.pending_attack_weak_consumed)
+    state.pending_attack_weak_consumed = False
+
+
 def _finish_card_play_triggers(state: GameState, trigger: Trigger | None,
                                power_stacks_at_play: dict[str, int],
                                relic_count_at_play: int) -> None:
@@ -3187,7 +3203,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                                status_effect=EffectType.APPLY_VULNERABLE,
                                amount=state.enemy_vulnerable)
     if card.is_attack:
-        if deferred_attack_target:
+        if deferred_attack_target or remaining_effects:
             state.pending_attack_status_cleanup = True
             state.pending_attack_weak_consumed = weak_consumed
         else:
@@ -3272,6 +3288,8 @@ def _resume_card_effect_continuation(state: GameState) -> None:
             return
     state.current_card_play_id = previous_card_play_id
     state.current_play_cost = previous_play_cost
+    if card.is_attack:
+        _finish_pending_attack_status(state)
     _finish_pending_card_play_triggers(state)
     if continuation.repetitions_left and not state.pending_enemy_target_effects:
         _flush_deferred_effects(state)
@@ -3824,19 +3842,8 @@ def step(state: GameState, action: Action) -> GameState:
                 and not result.terminal):
             _resolve_effect_sequence(result,
                                      result.pending_effect_sequence_continuation)
-        if (result.pending_attack_status_cleanup
-                and not any(item.attack for item in result.pending_enemy_target_effects)):
-            for index in result.pending_attack_vulnerable_targets:
-                with _target_enemy(result, index):
-                    result.enemy_vulnerable = max(0, result.enemy_vulnerable - 1)
-                    _sync_status_power(result, player=False,
-                                       status_effect=EffectType.APPLY_VULNERABLE,
-                                       amount=result.enemy_vulnerable)
-            result.pending_attack_vulnerable_targets.clear()
-            result.pending_attack_status_cleanup = False
-            _finish_attack_status(result,
-                                  weak_consumed=result.pending_attack_weak_consumed)
-            result.pending_attack_weak_consumed = False
+        if result.pending_card_effect_continuation is None:
+            _finish_pending_attack_status(result)
         _finish_pending_card_play_triggers(result)
         if (not result.pending_enemy_target_effects
                 and result.pending_die_lock_after_enemy_choice

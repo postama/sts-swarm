@@ -232,6 +232,23 @@ def test_optional_second_hit_keeps_its_target_across_a_choice(
     assert resolved.enemy_members[1].vulnerable == expected_vulnerable
 
 
+def test_weak_applies_to_both_hits_when_a_choice_splits_an_attack():
+    card = CardDefinition("hit-inspect-hit-same-enemy", 1, (
+        TWO_TARGETS.effects[0],
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        TWO_TARGETS.effects[0],
+    ))
+    state = new_game(deck=(), cards={card.key: card}, enemy_hp=10, enemy_attack=0)
+    state.hand = [card.key]
+    state.draw_pile = [card.key]
+    state.player_weak = 1
+
+    pending = step(state, PlayCard(0))
+    assert (pending.enemy_hp, pending.player_weak) == (9, 1)
+    resolved = step(pending, ChooseScryDiscards(()))
+    assert (resolved.enemy_hp, resolved.player_weak) == (8, 0)
+
+
 def test_area_fumes_counter_applies_to_both_enemies():
     state = encounter()
     state.hand.clear()
