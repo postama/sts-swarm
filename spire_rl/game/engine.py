@@ -723,6 +723,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         return
     if effect.min_enemy_roll is not None and state.enemy_roll < effect.min_enemy_roll:
         return
+    if (effect.target in (Target.CHOSEN_ENEMY, Target.CHOSEN_ENEMY_ROW)
+            and not state.living_enemy_indices()):
+        return
     if (card_effect and attack and state.enemy_hp > 0
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES,
                                   Target.ENEMY_ROW)):
@@ -3864,9 +3867,7 @@ def step(state: GameState, action: Action) -> GameState:
                 and not result.pending_draw_count
                 and not result.pending_scry_cards
                 and card_continuation is not None
-                and (not result.terminal or
-                     (result.winner == "player"
-                      and card_continuation.deferred_kill_target is not None))):
+                and (not result.terminal or result.winner == "player")):
             _resume_card_effect_continuation(result)
         if (not result.pending_enemy_target_effects
                 and not result.pending_draw_count
