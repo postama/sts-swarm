@@ -3839,7 +3839,8 @@ def _resolve_scry_discards(state: GameState) -> None:
                 with _target_enemy(state, enemy_index):
                     effects, play_id, had_hand, snapshots, defeats = _play_card_effects(
                         state, boosted, action, played_cost=0)
-                if effects:
+                if (state.pending_enemy_target_effects or state.pending_scry_cards
+                        or state.pending_draw_count):
                     state.pending_card_effect_continuation = CardEffectContinuation(
                         card.key, action, effects, 0, False, 0, False, False, play_id,
                         current_enemy_index=enemy_index,

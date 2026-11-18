@@ -1,7 +1,11 @@
 import math
+from dataclasses import replace
+
+import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, ChooseScryDiscards, Effect, EffectType, EnemyDefinition,
+from spire_rl.game import (CardDefinition, ChooseEnemyTarget, ChooseScryDiscards,
+                           Effect, EffectType, EnemyDefinition,
                            PlayCard, Target, Trigger, new_game, step)
 
 
@@ -50,3 +54,20 @@ def test_scry_autoplay_targets_the_only_survivor_after_the_first_enemy_dies():
     assert [enemy.hp for enemy in played.enemy_members] == [0, 4]
     assert not played.pending_enemy_target_effects
     assert played.discard_pile.count(AUTO.key) == 1
+
+
+@pytest.mark.parametrize("exhaust", [False, True])
+def test_scry_autoplay_enters_its_final_pile_after_its_targeted_hit(exhaust):
+    attack = replace(AUTO, exhaust=exhaust)
+    enemies = (EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0))
+    state = new_game(deck=(), cards={SCRY.key: SCRY, attack.key: attack}, enemies=enemies)
+    state.hand = [SCRY.key]
+    state.draw_pile = [attack.key]
+
+    pending = step(step(state, PlayCard(0)), ChooseScryDiscards((0,)))
+    assert attack.key not in pending.discard_pile
+    assert attack.key not in pending.exhaust_pile
+    resolved = step(pending, ChooseEnemyTarget(1))
+    assert resolved.enemy_members[1].hp == 4
+    assert resolved.discard_pile == ([SCRY.key] if exhaust else [attack.key, SCRY.key])
+    assert resolved.exhaust_pile == ([attack.key] if exhaust else [])
