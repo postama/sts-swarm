@@ -1,9 +1,9 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, ChooseScryDiscards, Effect, EffectType,
-                           EnemyDefinition, PlayCard, PowerDefinition, Resource,
-                           Target, new_game, step)
+from spire_rl.game import (CardDefinition, ChooseEnemyTarget, ChooseScryDiscards,
+                           Effect, EffectType, EnemyDefinition, PlayCard,
+                           PowerDefinition, Resource, Target, new_game, step)
 from spire_rl.game.definitions import ScriptedEnemyMove
 
 
@@ -59,6 +59,42 @@ def test_reward_checks_the_damage_resolved_after_a_choice(block, strength):
     resolved = step(pending, ChooseScryDiscards(()))
     assert resolved.enemy_hp == block
     assert resolved.player_strength == strength
+
+
+@pytest.mark.parametrize("hp,expected", [(5, 2), (6, 0)])
+def test_reward_for_deferred_damage_including_the_final_enemy(hp, expected):
+    card = CardDefinition("choose-then-strike", 1, (
+        Effect(EffectType.DEAL_DAMAGE, 5, Target.CHOSEN_ENEMY),
+        ATTACK.effects[1],
+    ))
+    state = new_game(deck=(), cards={card.key: card}, enemy_hp=hp, enemy_attack=0)
+    state.hand = [card.key]
+
+    pending = step(state, PlayCard(0))
+    assert pending.enemy_hp == hp
+    resolved = step(pending, ChooseEnemyTarget(0))
+    assert resolved.enemy_hp == hp - 5
+    assert resolved.player_strength == expected
+    assert resolved.pending_card_effect_continuation is None
+
+
+def test_deferred_damage_reward_checks_the_chosen_enemys_minion_status():
+    card = CardDefinition("choose-then-strike", 1, (
+        Effect(EffectType.DEAL_DAMAGE, 5, Target.CHOSEN_ENEMY),
+        ATTACK.effects[1],
+    ))
+    enemies = (
+        EnemyDefinition("guard", 6, 0),
+        EnemyDefinition("minion", 5, 0, prebattle_effects=(
+            Effect(EffectType.APPLY_POWER, 1, Target.ENEMY, power=MINION),
+        )),
+    )
+    state = new_game(deck=(), cards={card.key: card}, enemies=enemies)
+    state.hand = [card.key]
+
+    resolved = step(step(state, PlayCard(0)), ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in resolved.enemy_members] == [6, 0]
+    assert resolved.player_strength == 0
 
 
 def test_damage_kill_and_minion_conditions_are_encoded():

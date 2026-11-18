@@ -34,6 +34,7 @@ class CardEffectContinuation:
     defer_attack_replays: bool = False
     hand_was_nonempty_before_effects: bool | None = None
     remaining_snapshots: tuple[int | None, ...] = ()
+    deferred_kill_target: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

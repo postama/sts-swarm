@@ -3203,16 +3203,20 @@ def _resume_card_effect_continuation(state: GameState) -> None:
     previous_play_cost = state.current_play_cost
     state.current_card_play_id = continuation.card_play_id
     state.current_play_cost = continuation.played_cost
-    previous_effect_killed_enemy = False
+    previous_effect_killed_enemy = continuation.deferred_kill_target is not None
     for index, effect in enumerate(continuation.remaining_effects):
         target_index = (continuation.chosen_row_index
                         if effect.reuse_previous_row_target else None)
         if effect.reuse_previous_row_target and target_index is None:
             raise ValueError("reused row target has no previous choice")
-        with (_target_enemy(state, target_index)
-              if target_index is not None else
-              _target_enemy(state, continuation.current_enemy_index)
-              if continuation.current_enemy_index is not None else nullcontext()):
+        effect_enemy_index = target_index
+        if effect_enemy_index is None:
+            effect_enemy_index = continuation.current_enemy_index
+        if index == 0 and effect.requires_previous_damage_kill:
+            if continuation.deferred_kill_target is not None:
+                effect_enemy_index = continuation.deferred_kill_target
+        with (_target_enemy(state, effect_enemy_index)
+              if effect_enemy_index is not None else nullcontext()):
             resolved_effect = (replace(effect, target=Target.ENEMY_ROW,
                                        reuse_previous_row_target=False)
                                if target_index is not None else effect)
@@ -3235,7 +3239,8 @@ def _resume_card_effect_continuation(state: GameState) -> None:
                 or state.pending_enemy_target_effects):
             state.pending_card_effect_continuation = replace(
                 continuation, remaining_effects=continuation.remaining_effects[index + 1:],
-                remaining_snapshots=continuation.remaining_snapshots[index + 1:])
+                remaining_snapshots=continuation.remaining_snapshots[index + 1:],
+                deferred_kill_target=None)
             state.current_card_play_id = previous_card_play_id
             state.current_play_cost = previous_play_cost
             return
@@ -3696,6 +3701,7 @@ def step(state: GameState, action: Action) -> GameState:
         result.last_hand_discard_count = 0
     if isinstance(action, ChooseEnemyTarget):
         pending = result.pending_enemy_target_effects.pop(0)
+        killed_enemy = False
         previous_play_cost = result.current_play_cost
         previous_card_play_id = result.current_card_play_id
         result.current_card_play_id = pending.card_play_id
@@ -3724,17 +3730,22 @@ def step(state: GameState, action: Action) -> GameState:
                 target = (Target.ENEMY_ROW
                           if pending.effect.target == Target.CHOSEN_ENEMY_ROW
                           else Target.ENEMY)
-                _resolve(result, replace(pending.effect, target=target),
+                killed_enemy = bool(_resolve(
+                         result, replace(pending.effect, target=target),
                          attack=pending.attack, card=pending.card,
                          card_effect=pending.card_effect,
                          was_retained_last_turn=pending.was_retained_last_turn,
-                         x_energy=pending.x_energy)
+                         x_energy=pending.x_energy))
         continuation = result.pending_card_effect_continuation
-        if (pending.card_effect and pending.effect.target == Target.CHOSEN_ENEMY_ROW
-                and continuation is not None
+        if (pending.card_effect and continuation is not None
                 and continuation.card_play_id == pending.card_play_id):
-            result.pending_card_effect_continuation = replace(
-                continuation, chosen_row_index=action.enemy_index)
+            if pending.effect.target == Target.CHOSEN_ENEMY_ROW:
+                result.pending_card_effect_continuation = replace(
+                    continuation, chosen_row_index=action.enemy_index)
+            elif killed_enemy and continuation.remaining_effects:
+                if continuation.remaining_effects[0].requires_previous_damage_kill:
+                    result.pending_card_effect_continuation = replace(
+                        continuation, deferred_kill_target=action.enemy_index)
         result.current_play_cost = previous_play_cost
         result.current_card_play_id = previous_card_play_id
         if (not result.pending_enemy_target_effects
@@ -3771,11 +3782,14 @@ def step(state: GameState, action: Action) -> GameState:
                 result.pending_turn_start_after_enemy_choice = True
             else:
                 _finish_start_turn_after_draw(result)
+        card_continuation = result.pending_card_effect_continuation
         if (not result.pending_enemy_target_effects
                 and not result.pending_draw_count
                 and not result.pending_scry_cards
-                and result.pending_card_effect_continuation is not None
-                and not result.terminal):
+                and card_continuation is not None
+                and (not result.terminal or
+                     (result.winner == "player"
+                      and card_continuation.deferred_kill_target is not None))):
             _resume_card_effect_continuation(result)
         if (not result.pending_enemy_target_effects
                 and not result.pending_draw_count
