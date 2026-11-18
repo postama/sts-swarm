@@ -2694,7 +2694,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                 choice_effects = source.effects
         chosen_orb_effects = (
             effect for effect in choice_effects
-            if effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
+            if effect.type in _ORB_CHOICE_EFFECTS
         )
         needs_orb = any(
             (effect.x_repeat_per_energy * _effective_x_energy(state, energy)
@@ -2780,8 +2780,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
             return (PlayQueuedCard(),)
         hand_count = len(state.hand) - int(key in state.hand)
         chosen_orb_effects = tuple(effect for effect in card.effects
-                                   if effect.type in (EffectType.EVOKE_ORB,
-                                                      EffectType.RECURSE_ORB))
+                                   if effect.type in _ORB_CHOICE_EFFECTS)
         needs_orb = any(effect.x_bonus_repeats or effect.amount
                         for effect in chosen_orb_effects)
         if not needs_orb or not state.orbs:
@@ -2875,7 +2874,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                 choice_effects = source.effects
             chosen_orb_effects = (
                 effect for effect in choice_effects
-                if effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
+                if effect.type in _ORB_CHOICE_EFFECTS
             )
             needs_orb = any(
                 (effect.x_repeat_per_energy * _effective_x_energy(state, energy)
@@ -2938,11 +2937,18 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
     return tuple(playable) + potion_actions + relic_actions + power_actions + shiv_actions + miracle_actions + end_turns
 
 
+_HAND_CHOICE_EFFECTS = (EffectType.EXHAUST_CHOSEN_CARDS,
+                        EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY,
+                        EffectType.DISCARD_ANY_HAND)
+_DISCARD_CHOICE_EFFECTS = (EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP,
+                           EffectType.MOVE_CHOSEN_DISCARD_TO_HAND)
+_MULTI_DISCARD_CHOICE_EFFECTS = (EffectType.MOVE_CHOSEN_DISCARD_TO_HAND_RETAIN,)
+_ORB_CHOICE_EFFECTS = (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
+
+
 def _hand_choices(effects: tuple[Effect, ...], hand_count: int) -> tuple[tuple[int, ...], ...]:
     choice = next((effect for effect in effects
-                   if effect.type in (EffectType.EXHAUST_CHOSEN_CARDS,
-                                      EffectType.EXHAUST_CHOSEN_CARD_FOR_COST_ENERGY,
-                                      EffectType.DISCARD_ANY_HAND)), None)
+                   if effect.type in _HAND_CHOICE_EFFECTS), None)
     maximum = min(choice.amount, hand_count) if choice is not None else 0
     minimum = min(choice.min_chosen_cards, hand_count) if choice is not None else 0
     return tuple(indices for count in range(minimum, maximum + 1)
@@ -2950,15 +2956,13 @@ def _hand_choices(effects: tuple[Effect, ...], hand_count: int) -> tuple[tuple[i
 
 
 def _discard_choices(effects: tuple[Effect, ...], discard_count: int):
-    needs_choice = any(effect.type in (EffectType.MOVE_CHOSEN_DISCARD_TO_DRAW_TOP,
-                                       EffectType.MOVE_CHOSEN_DISCARD_TO_HAND)
-                       for effect in effects)
+    needs_choice = any(effect.type in _DISCARD_CHOICE_EFFECTS for effect in effects)
     return range(discard_count) if needs_choice and discard_count else (None,)
 
 
 def _multi_discard_choices(effects: tuple[Effect, ...], discard_count: int) -> tuple[tuple[int, ...], ...]:
     choice = next((effect for effect in effects
-                   if effect.type == EffectType.MOVE_CHOSEN_DISCARD_TO_HAND_RETAIN), None)
+                   if effect.type in _MULTI_DISCARD_CHOICE_EFFECTS), None)
     if choice is None:
         return ((),)
     return tuple(combinations(range(discard_count), min(choice.amount, discard_count)))
@@ -2998,10 +3002,20 @@ def _forced_replay_target(state: GameState, action: PlayCard) -> PlayCard:
 
 
 def _attack_replay_has_choice(state: GameState, card: CardDefinition,
-                              remaining: int) -> bool:
-    return (remaining > 0 and card.is_attack
-            and _card_effects_need_enemy_choice(card.effects)
-            and len(state.living_enemy_indices()) > 1)
+                              remaining: int, prior: PlayCard | ReplayCard) -> bool:
+    if remaining <= 0 or not card.is_attack:
+        return False
+    if (_card_effects_need_enemy_choice(card.effects)
+            and len(state.living_enemy_indices()) > 1):
+        return True
+    choice_types = ()
+    if state.hand or prior.hand_indices:
+        choice_types += _HAND_CHOICE_EFFECTS
+    if state.discard_pile or prior.discard_index is not None or prior.discard_indices:
+        choice_types += _DISCARD_CHOICE_EFFECTS + _MULTI_DISCARD_CHOICE_EFFECTS
+    if state.orbs or prior.orb_index is not None:
+        choice_types += _ORB_CHOICE_EFFECTS
+    return any(effect.type in choice_types for effect in card.effects)
 
 
 def _finish_attack_status(state: GameState, *, weak_consumed: bool) -> None:
@@ -3313,7 +3327,8 @@ def _resume_card_effect_continuation(state: GameState) -> None:
     if (continuation.repetitions_left and not state.terminal
             and (continuation.defer_attack_replays
             or _attack_replay_has_choice(state, card,
-                                         continuation.repetitions_left))):
+                                         continuation.repetitions_left,
+                                         continuation.action))):
         state.pending_attack_replay = PendingAttackReplay(
             continuation.card_key, continuation.repetitions_left,
             continuation.action.x_energy,
@@ -3349,7 +3364,7 @@ def _resume_card_effect_continuation(state: GameState) -> None:
         if remaining_replays:
             _flush_deferred_effects(state)
             if not state.terminal and _attack_replay_has_choice(
-                    state, card, remaining_replays):
+                    state, card, remaining_replays, play_action):
                 state.pending_attack_replay = PendingAttackReplay(
                     continuation.card_key, remaining_replays,
                     continuation.action.x_energy,
@@ -3709,7 +3724,7 @@ def _resolve_played_card(state: GameState, card: CardDefinition,
             remaining_replays = repeat_count - replay_index - 1
             if (not defer_attack_replays and not state.terminal
                     and _attack_replay_has_choice(state, card,
-                                                  remaining_replays)):
+                                                  remaining_replays, play_action)):
                 state.pending_attack_replay = PendingAttackReplay(
                     card.key, remaining_replays, action.x_energy,
                     was_retained_last_turn, cost, exhaust_due_to_power)

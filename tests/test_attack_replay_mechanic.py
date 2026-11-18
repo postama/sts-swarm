@@ -52,6 +52,25 @@ def test_replay_plays_attack_twice_for_one_energy_and_one_card():
     assert pending.attack_replays == 1
 
 
+def test_repeated_attack_rebuilds_discard_choices_after_the_first_play():
+    attack = CardDefinition("attack-and-retrieve", 1, (
+        *ATTACK.effects,
+        Effect(EffectType.MOVE_CHOSEN_DISCARD_TO_HAND, 1, Target.SELF),
+    ))
+    state = new_game(deck=(), cards={card.key: card for card in (attack, SKILL, ATTACK)},
+                     potions=(POTION,), enemy_hp=10, enemy_attack=0)
+    state.hand = [attack.key]
+    state.discard_pile = [SKILL.key, ATTACK.key]
+
+    first = step(step(state, UsePotion(0)), PlayCard(0, discard_index=1))
+    assert first.hand == [ATTACK.key]
+    assert legal_actions(first) == (ReplayCard(discard_index=0),)
+    second = step(first, ReplayCard(discard_index=0))
+    assert second.hand == [ATTACK.key, SKILL.key]
+    assert second.discard_pile == [attack.key]
+    assert (second.enemy_hp, second.energy) == (8, state.energy - 1)
+
+
 def test_replay_waits_for_copyable_attack_and_expires_at_turn_end():
     pending = _pending((SKILL, UNCOPYABLE, ATTACK))
     after_skill = step(pending, PlayCard(0))
