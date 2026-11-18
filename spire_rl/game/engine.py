@@ -13,7 +13,7 @@ from .content.scenarios import STARTER_COMBAT
 from .definitions import ENERGY_CAP, STANCE_RULES, BoardGameClass, CardDefinition, CardTag, DamageKind, Effect, EffectType, EnemyDefinition, EnemyMove, OrbDefinition, PotionDefinition, RelicDefinition, Resource, ScriptedEnemyMove, Stance, Target, Trigger, TriggeredEffect
 from .rng import RNG
 from .state import (CardEffectContinuation, DrawResultContinuation,
-                    EffectSequenceContinuation, EndTurnOrbContinuation,
+                    EffectSequenceContinuation, EffectSnapshot, EndTurnOrbContinuation,
                     EnemyMember, GameState, PendingEnemyTargetEffect,
                     PendingAttackReplay, PurchaseOffer)
 
@@ -615,7 +615,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              chosen_discard_index: int | None = None,
              chosen_discard_indices: tuple[int, ...] | None = None,
              chosen_other_enemy_index: int | None = None,
-             snapshot_amount: int | None = None,
+             snapshot_amount: EffectSnapshot | None = None,
              fixed_damage: int | None = None,
              hand_was_nonempty_before_effects: bool | None = None,
              previous_effect_killed_enemy: bool = False,
@@ -778,8 +778,11 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             was_retained_last_turn=was_retained_last_turn,
             played_cost=state.current_play_cost if card_effect else None,
             card_play_id=state.current_card_play_id,
-            x_energy=x_energy))
+            x_energy=x_energy, snapshot_amount=snapshot_amount))
         return
+    if isinstance(snapshot_amount, tuple):
+        snapshot_amount = next((amount for index, amount in snapshot_amount
+                                if index == state.active_enemy_index), None)
     if effect.type in (EffectType.DEAL_DAMAGE_PER_RESOURCE,
                        EffectType.GAIN_BLOCK_PER_RESOURCE):
         assert effect.repeat_resource is not None
@@ -3046,7 +3049,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                        was_retained_last_turn: bool = False,
                        played_cost: int | None = None,
                        count_for_card_play_budget: bool = True
-                       ) -> tuple[tuple[Effect, ...], int, bool, tuple[int | None, ...]]:
+                       ) -> tuple[tuple[Effect, ...], int, bool,
+                                  tuple[EffectSnapshot | None, ...]]:
     previous_card_play_id = state.current_card_play_id
     state.next_card_play_id += 1
     card_play_id = state.next_card_play_id
@@ -3062,22 +3066,33 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         state.powers_played_this_combat += 1
         state.power_cards_played_this_turn += 1
     hand_was_nonempty_before_effects = bool(state.hand)
-    snapshots = {}
+    snapshots: dict[int, EffectSnapshot] = {}
     for index, effect in enumerate(card.effects):
-        if effect.snapshot_before_effects:
-            snapshots[index] = (
-                _outgoing_damage(state, effect, attack=card.is_attack, card=card,
-                                 was_retained_last_turn=was_retained_last_turn)
-                if effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
-                                   EffectType.DEAL_DAMAGE_PER_ORB,
-                                   EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND) else
-                max(0, effect.amount + state.player_dexterity)
-            )
+        if not effect.snapshot_before_effects:
+            continue
+        if effect.type not in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+                               EffectType.DEAL_DAMAGE_PER_ORB,
+                               EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND):
+            snapshots[index] = max(0, effect.amount + state.player_dexterity)
+        elif effect.target in (Target.CHOSEN_ENEMY, Target.CHOSEN_ENEMY_ROW,
+                               Target.ENEMY_ROW, Target.ALL_ENEMIES):
+            damage_by_enemy = []
+            for enemy_index in state.living_enemy_indices():
+                with _target_enemy(state, enemy_index):
+                    amount = _outgoing_damage(
+                        state, effect, attack=card.is_attack, card=card,
+                        was_retained_last_turn=was_retained_last_turn)
+                damage_by_enemy.append((enemy_index, amount))
+            snapshots[index] = tuple(damage_by_enemy)
+        else:
+            snapshots[index] = _outgoing_damage(
+                state, effect, attack=card.is_attack, card=card,
+                was_retained_last_turn=was_retained_last_turn)
     vulnerable_used = False
     weak_consumed = False
     previous_effect_killed_enemy = False
     remaining_effects: tuple[Effect, ...] = ()
-    remaining_snapshots: tuple[int | None, ...] = ()
+    remaining_snapshots: tuple[EffectSnapshot | None, ...] = ()
     for index, effect in enumerate(card.effects):
         if effect.target == Target.OTHER_ENEMY:
             other_enemy_index = action.other_enemy_index
@@ -3730,7 +3745,8 @@ def step(state: GameState, action: Action) -> GameState:
                          attack=pending.attack, card=pending.card,
                          card_effect=pending.card_effect,
                          was_retained_last_turn=pending.was_retained_last_turn,
-                         x_energy=pending.x_energy))
+                         x_energy=pending.x_energy,
+                         snapshot_amount=pending.snapshot_amount))
         continuation = result.pending_card_effect_continuation
         if (pending.card_effect and continuation is not None
                 and continuation.card_play_id == pending.card_play_id):

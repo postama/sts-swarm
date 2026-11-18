@@ -118,6 +118,25 @@ def test_chosen_row_attack_retains_x_energy_across_target_choice():
     assert chosen.energy == 1
 
 
+def test_chosen_row_damage_keeps_each_enemys_starting_damage_snapshot():
+    card = CardDefinition("strength-then-row-hits", 1, (
+        Effect(EffectType.GAIN_STRENGTH, 2, Target.SELF),
+        *ROW_ORB_HITS.effects,
+    ))
+    state = new_game(deck=(), cards={card.key: card},
+                     enemies=ENEMIES, enemy_rows=(0, 1, 1, 2))
+    state.hand = [card.key]
+    state.orbs = [TEST_ORB]
+    state.enemy_members[1].vulnerable = 1
+    state.enemy_members[2].block = 1
+
+    pending = step(state, PlayCard(0))
+    assert pending.player_strength == 2
+    chosen = step(pending, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in chosen.enemy_members] == [6, 2, 5, 6]
+    assert chosen.enemy_members[2].block == 0
+
+
 def test_zero_x_chosen_row_attack_consumes_status_after_choice():
     state = new_game(deck=(), cards={X_ROW_HIT.key: X_ROW_HIT},
                      enemies=ENEMIES, enemy_rows=(0, 1, 1, 2),

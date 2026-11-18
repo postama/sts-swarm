@@ -7,6 +7,9 @@ from .definitions import BoardGameClass, CardDefinition, CardTag, Effect, Encoun
 from .rng import RNG
 
 
+EffectSnapshot = int | tuple[tuple[int, int], ...]
+
+
 @dataclass(frozen=True, slots=True)
 class PurchaseOffer:
     kind: str
@@ -33,7 +36,7 @@ class CardEffectContinuation:
     current_enemy_index: int | None = None
     defer_attack_replays: bool = False
     hand_was_nonempty_before_effects: bool | None = None
-    remaining_snapshots: tuple[int | None, ...] = ()
+    remaining_snapshots: tuple[EffectSnapshot | None, ...] = ()
     deferred_kill_target: int | None = None
 
 
@@ -81,6 +84,7 @@ class PendingEnemyTargetEffect:
     played_cost: int | None = None
     card_play_id: int | None = None
     x_energy: int | None = None
+    snapshot_amount: EffectSnapshot | None = None
 
 
 @dataclass(slots=True)
