@@ -11,7 +11,7 @@ from spire_rl.game.content.board_game.relics import MOLTEN_EGG, TOXIC_EGG
 from spire_rl.game import CardDefinition, CardRarity
 from spire_rl.game.shop import shop_card_price
 from spire_rl.game.colorless_reward_deck import COLORLESS_REWARD_CARDS
-from spire_rl.game.normal_reward_deck import COMMON_CARDS, UNCOMMON_CARDS
+from spire_rl.game.normal_reward_deck import COMMON_CARDS, UNCOMMON_CARDS, golden_ticket_key
 from spire_rl.game.rare_reward_deck import RARE_CARDS
 
 
@@ -58,6 +58,29 @@ def test_shop_reveals_three_colored_and_three_colorless_and_buys_physical_copies
     assert bought.gold == 6 and bought.deck == (ANGER.key, EXHUME.key,
                                                 APOTHEOSIS.key)
     assert APOTHEOSIS.key not in bought.colorless_reward_deck
+
+
+def test_shop_purchases_consume_only_the_selected_offers_source_deck():
+    character = BoardGameClass.IRONCLAD
+    ticket = golden_ticket_key(character)
+    run = new_run((), {}, player_hp=10, gold=20, character=character,
+                  normal_reward_deck=(ticket, ANGER.key, BATTLE_TRANCE.key),
+                  rare_reward_deck=(ANGER.key,),
+                  colorless_reward_deck=(ANGER.key, BLIND.key, TRIP.key))
+    opened = open_shop(enter_room(run, RoomKind.SHOP))
+
+    bought = purchase_shop_card(opened, 0)
+    assert bought.rare_reward_deck == ()
+    assert bought.normal_reward_deck == opened.normal_reward_deck
+    assert bought.colorless_reward_deck == opened.colorless_reward_deck
+
+    bought = purchase_shop_card(bought, 0)
+    assert bought.normal_reward_deck == (ticket, BATTLE_TRANCE.key)
+    assert bought.colorless_reward_deck == opened.colorless_reward_deck
+
+    bought = purchase_shop_card(bought, 1)
+    assert bought.colorless_reward_deck == (BLIND.key, TRIP.key)
+    assert bought.deck == (ANGER.key,) * 3
 
 
 def test_shop_card_purchase_requires_gold_and_visible_stock():

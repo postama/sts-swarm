@@ -25,10 +25,13 @@ class ShopCardOffer:
     price: int
     colorless: bool
     preview_card_key: str | None = None
+    from_rare: bool | None = None
 
     def __post_init__(self) -> None:
         if (not self.card_key or type(self.price) is not int or self.price < 0
                 or type(self.colorless) is not bool
+                or (self.from_rare is not None and type(self.from_rare) is not bool)
+                or (self.colorless and self.from_rare)
                 or (self.preview_card_key is not None and not self.preview_card_key)):
             raise ValueError("shop card offer needs a card, price, and color pool")
 

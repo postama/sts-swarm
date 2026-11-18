@@ -943,18 +943,20 @@ def open_shop(state: RunState) -> RunState:
         raise ValueError("shop stock requires an unopened shop room")
     if state.character is None:
         raise ValueError("shop needs a board-game character reward deck")
-    colored, normal, rare = draw_normal_offer(
+    colored, rare_flags, normal, rare = draw_normal_offer_with_origins(
         state.normal_reward_deck, state.rare_reward_deck, 3)
     colorless, colorless_deck = draw_colorless_offer(state.colorless_reward_deck, 3)
     catalog = state.reward_card_catalog or {}
     if any(key not in catalog for key in colored + colorless):
         raise NotImplementedError("shop card stock has no playable definition")
-    def card_offer(key: str, colorless: bool) -> ShopCardOffer:
+    def card_offer(key: str, colorless: bool, from_rare: bool = False) -> ShopCardOffer:
         card = catalog[key]
         return ShopCardOffer(key, shop_card_price(card), colorless,
-                             preview_card_key=_preview_obtained_card_key(state, card))
+                             preview_card_key=_preview_obtained_card_key(state, card),
+                             from_rare=from_rare)
 
-    offers = tuple(card_offer(key, False) for key in colored) + tuple(
+    offers = tuple(card_offer(key, False, from_rare)
+                   for key, from_rare in zip(colored, rare_flags, strict=True)) + tuple(
         card_offer(key, True) for key in colorless)
     result = state
     relic_deck = state.relic_deck
@@ -1001,12 +1003,15 @@ def purchase_shop_card(state: RunState, offer_index: int) -> RunState:
     normal, rare, colorless = (result.normal_reward_deck,
                                result.rare_reward_deck,
                                result.colorless_reward_deck)
-    if offer.card_key in normal:
-        normal = remove_normal_reward_copy(normal, offer.card_key)
-    if offer.card_key in rare:
-        rare = remove_rare_reward_copy(rare, offer.card_key)
-    if offer.card_key in colorless:
+    from_rare = offer.from_rare
+    if from_rare is None:
+        from_rare = offer.card_key not in normal
+    if offer.colorless:
         colorless = remove_colorless_reward_copy(colorless, offer.card_key)
+    elif from_rare:
+        rare = remove_rare_reward_copy(rare, offer.card_key)
+    else:
+        normal = remove_normal_reward_copy(normal, offer.card_key)
     return replace(result, gold=result.gold - offer.price,
                    normal_reward_deck=normal, rare_reward_deck=rare,
                    colorless_reward_deck=colorless,
