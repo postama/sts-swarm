@@ -14,7 +14,7 @@ from .definitions import ENERGY_CAP, STANCE_RULES, BoardGameClass, CardDefinitio
 from .rng import RNG
 from .state import (CardEffectContinuation, DrawResultContinuation,
                     EffectSequenceContinuation, EffectSnapshot, EndTurnOrbContinuation,
-                    EnemyMember, GameState, PendingEnemyTargetEffect,
+                    EnemyMember, GameState, PendingCardPlayTriggers, PendingEnemyTargetEffect,
                     PendingAttackReplay, PurchaseOffer)
 
 
@@ -3125,13 +3125,17 @@ def _finish_card_play_triggers(state: GameState, trigger: Trigger | None,
 
 
 def _finish_pending_card_play_triggers(state: GameState) -> None:
-    if (state.pending_scry_cards or state.pending_enemy_target_effects
-            or state.pending_draw_count or state.pending_card_effect_continuation
-            or state.pending_card_play_triggers is None):
-        return
-    pending = state.pending_card_play_triggers
-    state.pending_card_play_triggers = None
-    _finish_card_play_triggers(state, *pending)
+    while (state.pending_card_play_triggers and not state.pending_scry_cards
+           and not state.pending_enemy_target_effects and not state.pending_draw_count):
+        continuation = state.pending_card_effect_continuation
+        pending = state.pending_card_play_triggers
+        ready = next((item for item in pending
+                      if continuation is None or item.play_id != continuation.card_play_id),
+                     None)
+        if ready is None:
+            return
+        state.pending_card_play_triggers = tuple(item for item in pending if item is not ready) or None
+        _finish_card_play_triggers(state, ready.trigger, ready.power_stacks, ready.relic_count)
 
 
 def _resolve_other_enemy_effect(state: GameState, effect: Effect,
@@ -3268,9 +3272,10 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     state.played_cards_this_turn += (card,)
     if (state.pending_scry_cards or state.pending_draw_count
             or state.pending_enemy_target_effects):
-        state.pending_card_play_triggers = (card_play_trigger,
-                                            power_stacks_at_play,
-                                            relic_count_at_play)
+        state.pending_card_play_triggers = (state.pending_card_play_triggers or ()) + (
+            PendingCardPlayTriggers(card_play_id, card_play_trigger,
+                                    power_stacks_at_play, relic_count_at_play),
+        )
     else:
         _finish_card_play_triggers(state, card_play_trigger,
                                    power_stacks_at_play, relic_count_at_play)
@@ -3893,6 +3898,8 @@ def step(state: GameState, action: Action) -> GameState:
                 result.pending_turn_start_after_enemy_choice = True
             else:
                 _finish_start_turn_after_draw(result)
+        if result.pending_card_effect_continuation is not None:
+            _finish_pending_card_play_triggers(result)
         card_continuation = result.pending_card_effect_continuation
         if (not result.pending_enemy_target_effects
                 and not result.pending_draw_count

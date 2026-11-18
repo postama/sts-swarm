@@ -11,6 +11,14 @@ EffectSnapshot = int | tuple[tuple[int, int], ...]
 
 
 @dataclass(frozen=True, slots=True)
+class PendingCardPlayTriggers:
+    play_id: int
+    trigger: Trigger | None
+    power_stacks: dict[str, int]
+    relic_count: int
+
+
+@dataclass(frozen=True, slots=True)
 class PurchaseOffer:
     kind: str
     key: str
@@ -322,7 +330,7 @@ class GameState:
     monster_variant_pools: dict[str, tuple[int, ...]] = field(default_factory=dict)
     monster_rng_state: int = 0
     pending_end_turn_cards_before_metallicize: bool = False
-    pending_card_play_triggers: tuple[Trigger | None, dict[str, int], int] | None = None
+    pending_card_play_triggers: tuple[PendingCardPlayTriggers, ...] | None = None
     next_card_play_id: int = 0
     current_card_play_id: int | None = None
     pending_end_turn_hand_order: bool = False
@@ -603,9 +611,9 @@ class GameState:
             self.monster_rng_state,
             self.pending_end_turn_cards_before_metallicize,
             (None if self.pending_card_play_triggers is None else
-             (self.pending_card_play_triggers[0],
-              self.pending_card_play_triggers[1].copy(),
-              self.pending_card_play_triggers[2])),
+             tuple(PendingCardPlayTriggers(item.play_id, item.trigger,
+                                           item.power_stacks.copy(), item.relic_count)
+                   for item in self.pending_card_play_triggers)),
             self.next_card_play_id,
             self.current_card_play_id,
             self.pending_end_turn_hand_order,

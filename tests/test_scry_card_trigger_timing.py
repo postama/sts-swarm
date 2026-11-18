@@ -1,6 +1,6 @@
 """Card-play reactions wait until every effect after a Scry choice resolves."""
 
-from spire_rl.game import (CardDefinition, CardKind, ChooseScryDiscards,
+from spire_rl.game import (CardDefinition, CardKind, ChooseEnemyTarget, ChooseScryDiscards,
                            Effect, EffectType, EnemyDefinition, PlayCard,
                            PowerDefinition, RelicDefinition, Target, Trigger,
                            TriggeredEffect, new_game, step)
@@ -37,4 +37,28 @@ def test_skill_and_card_play_triggers_wait_for_scry_continuation():
     assert pending.pending_card_play_triggers is not None
     finished = step(pending, ChooseScryDiscards(()))
     assert (finished.player_hp, finished.block) == (state.player_hp, 1)
+    assert finished.pending_card_play_triggers is None
+
+
+def test_scry_autoplay_preserves_both_cards_triggers_and_their_order():
+    scry = CardDefinition("inspect-then-hit", 0, (
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        Effect(EffectType.DEAL_DAMAGE_EQUAL_BLOCK, 0, Target.ENEMY),
+    ), card_kind=CardKind.SKILL)
+    auto = CardDefinition("attack-from-inspection", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+    ), on_scry_discard_effects=(
+        Effect(EffectType.PLAY_SCRIED_CARD, 0, Target.ENEMY),
+    ))
+    enemies = (EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0))
+    state = new_game(deck=(), cards={scry.key: scry, auto.key: auto},
+                     enemies=enemies, relics=(ON_CARD,))
+    state.hand = [scry.key]
+    state.draw_pile = [auto.key]
+
+    pending = step(step(state, PlayCard(0)), ChooseScryDiscards((0,)))
+    assert pending.block == 0
+    finished = step(pending, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in finished.enemy_members] == [9, 8]
+    assert finished.block == 2
     assert finished.pending_card_play_triggers is None
