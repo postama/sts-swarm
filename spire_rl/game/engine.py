@@ -3213,33 +3213,33 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                 state, effect, card, action,
                 was_retained_last_turn=was_retained_last_turn,
                 defeated_targets=defeated_targets)
-            continue
-        if effect.type == EffectType.THROW_ALL_SHIVS and card.is_attack:
-            _consume_enemy_vulnerable_targets(state, vulnerable_used)
-            vulnerable_used.clear()
-            state.player_weak = max(0, state.player_weak - 1)
-            _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
-                               amount=state.player_weak)
-            weak_consumed = True
-        if effect.type == EffectType.APPLY_VULNERABLE and vulnerable_used:
-            reapplied = vulnerable_used & _vulnerable_targets(state, effect.target)
-            _consume_enemy_vulnerable_targets(state, reapplied)
-            vulnerable_used.difference_update(reapplied)
-        if card.is_attack:
-            vulnerable_used.update(_attack_effect_vulnerable_targets(state, effect))
-        previous_defeats, defeated_targets = defeated_targets, set()
-        _resolve(
-            state, effect, attack=card.is_attack, card_effect=True, card=card,
-            was_retained_last_turn=was_retained_last_turn,
-            orb_index=action.orb_index, x_energy=action.x_energy,
-            chosen_hand_indices=action.hand_indices,
-            chosen_discard_index=action.discard_index,
-            chosen_discard_indices=action.discard_indices,
-            chosen_other_enemy_index=action.other_enemy_index,
-            snapshot_amount=snapshots.get(index),
-            hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
-            previous_defeated_targets=previous_defeats,
-            defeated_targets=defeated_targets)
+        else:
+            if effect.type == EffectType.THROW_ALL_SHIVS and card.is_attack:
+                _consume_enemy_vulnerable_targets(state, vulnerable_used)
+                vulnerable_used.clear()
+                state.player_weak = max(0, state.player_weak - 1)
+                _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
+                                   amount=state.player_weak)
+                weak_consumed = True
+            if effect.type == EffectType.APPLY_VULNERABLE and vulnerable_used:
+                reapplied = vulnerable_used & _vulnerable_targets(state, effect.target)
+                _consume_enemy_vulnerable_targets(state, reapplied)
+                vulnerable_used.difference_update(reapplied)
+            if card.is_attack:
+                vulnerable_used.update(_attack_effect_vulnerable_targets(state, effect))
+            previous_defeats, defeated_targets = defeated_targets, set()
+            _resolve(
+                state, effect, attack=card.is_attack, card_effect=True, card=card,
+                was_retained_last_turn=was_retained_last_turn,
+                orb_index=action.orb_index, x_energy=action.x_energy,
+                chosen_hand_indices=action.hand_indices,
+                chosen_discard_index=action.discard_index,
+                chosen_discard_indices=action.discard_indices,
+                chosen_other_enemy_index=action.other_enemy_index,
+                snapshot_amount=snapshots.get(index),
+                hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
+                previous_defeated_targets=previous_defeats,
+                defeated_targets=defeated_targets)
         if (state.pending_scry_cards or state.pending_draw_count
                 or state.pending_enemy_target_effects):
             remaining_effects = card.effects[index + 1:]
@@ -3302,43 +3302,43 @@ def _resume_card_effect_continuation(state: GameState) -> None:
                 state, effect, card, continuation.action,
                 was_retained_last_turn=continuation.was_retained_last_turn,
                 defeated_targets=defeated_targets)
-            continue
-        target_index = (continuation.chosen_row_index
-                        if effect.reuse_previous_row_target else None)
-        if effect.reuse_previous_row_target and target_index is None:
-            raise ValueError("reused row target has no previous choice")
-        effect_enemy_index = target_index
-        if effect_enemy_index is None:
-            effect_enemy_index = continuation.current_enemy_index
-        with (_target_enemy(state, effect_enemy_index)
-              if effect_enemy_index is not None else nullcontext()):
-            resolved_effect = (replace(effect, target=Target.ENEMY_ROW,
-                                       reuse_previous_row_target=False)
-                               if target_index is not None else effect)
-            if card.is_attack:
-                used = state.pending_attack_vulnerable_targets
-                if resolved_effect.type == EffectType.APPLY_VULNERABLE and used:
-                    reapplied = used & _vulnerable_targets(state, resolved_effect.target)
-                    _consume_enemy_vulnerable_targets(state, reapplied)
-                    used.difference_update(reapplied)
-                used.update(_attack_effect_vulnerable_targets(state, resolved_effect))
-            previous_defeats, defeated_targets = defeated_targets, set()
-            _resolve(
-                     state, resolved_effect,
-                     attack=card.is_attack, card_effect=True, card=card,
-                     was_retained_last_turn=continuation.was_retained_last_turn,
-                     orb_index=continuation.action.orb_index,
-                     x_energy=continuation.action.x_energy,
-                     chosen_hand_indices=continuation.action.hand_indices,
-                     chosen_discard_index=continuation.action.discard_index,
-                     chosen_discard_indices=continuation.action.discard_indices,
-                     chosen_other_enemy_index=continuation.action.other_enemy_index,
-                     snapshot_amount=(continuation.remaining_snapshots[index]
-                                      if continuation.remaining_snapshots else None),
-                     hand_was_nonempty_before_effects=(
-                         continuation.hand_was_nonempty_before_effects),
-                     previous_defeated_targets=previous_defeats,
-                     defeated_targets=defeated_targets)
+        else:
+            target_index = (continuation.chosen_row_index
+                            if effect.reuse_previous_row_target else None)
+            if effect.reuse_previous_row_target and target_index is None:
+                raise ValueError("reused row target has no previous choice")
+            effect_enemy_index = target_index
+            if effect_enemy_index is None:
+                effect_enemy_index = continuation.current_enemy_index
+            with (_target_enemy(state, effect_enemy_index)
+                  if effect_enemy_index is not None else nullcontext()):
+                resolved_effect = (replace(effect, target=Target.ENEMY_ROW,
+                                           reuse_previous_row_target=False)
+                                   if target_index is not None else effect)
+                if card.is_attack:
+                    used = state.pending_attack_vulnerable_targets
+                    if resolved_effect.type == EffectType.APPLY_VULNERABLE and used:
+                        reapplied = used & _vulnerable_targets(state, resolved_effect.target)
+                        _consume_enemy_vulnerable_targets(state, reapplied)
+                        used.difference_update(reapplied)
+                    used.update(_attack_effect_vulnerable_targets(state, resolved_effect))
+                previous_defeats, defeated_targets = defeated_targets, set()
+                _resolve(
+                         state, resolved_effect,
+                         attack=card.is_attack, card_effect=True, card=card,
+                         was_retained_last_turn=continuation.was_retained_last_turn,
+                         orb_index=continuation.action.orb_index,
+                         x_energy=continuation.action.x_energy,
+                         chosen_hand_indices=continuation.action.hand_indices,
+                         chosen_discard_index=continuation.action.discard_index,
+                         chosen_discard_indices=continuation.action.discard_indices,
+                         chosen_other_enemy_index=continuation.action.other_enemy_index,
+                         snapshot_amount=(continuation.remaining_snapshots[index]
+                                          if continuation.remaining_snapshots else None),
+                         hand_was_nonempty_before_effects=(
+                             continuation.hand_was_nonempty_before_effects),
+                         previous_defeated_targets=previous_defeats,
+                         defeated_targets=defeated_targets)
         if (state.pending_scry_cards or state.pending_draw_count
                 or state.pending_enemy_target_effects):
             state.pending_card_effect_continuation = replace(

@@ -5,7 +5,8 @@ import math
 import pytest
 
 from spire_rl.game import (CardDefinition, ChooseEnemyTarget, ChooseScryDiscards, Effect, EffectType, EndTurn,
-                           EnemyDefinition, PlayCard, Target, legal_actions,
+                           EnemyDefinition, PlayCard, PowerDefinition, Target,
+                           Trigger, TriggeredEffect, legal_actions,
                            new_game, step)
 from spire_rl.game.definitions import EnemyMove
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
@@ -286,6 +287,35 @@ def test_area_attack_spends_each_hit_enemys_vulnerable_once(pause_between_hits):
         result = step(result, ChooseScryDiscards(()))
     assert [enemy.hp for enemy in result.enemy_members] == [6, 2, 2]
     assert [enemy.vulnerable for enemy in result.enemy_members] == [0, 0, 1]
+
+
+@pytest.mark.parametrize("inspect", [False, True])
+def test_optional_second_hit_reaction_pauses_later_card_effects(inspect):
+    reaction = PowerDefinition("react-to-damage", (), (
+        TriggeredEffect(Trigger.ENEMY_DAMAGE_HP_LOST, 1.0, (
+            Effect(EffectType.APPLY_WEAK, 1, Target.CHOSEN_ENEMY),
+        )),
+    ))
+    enemies = (ENEMIES[0], EnemyDefinition("reacting", 6, 0, prebattle_effects=(
+        Effect(EffectType.APPLY_POWER, 1, Target.ENEMY, power=reaction),
+    )))
+    pause = (Effect(EffectType.SCRY, 1, Target.SELF),) if inspect else ()
+    card = CardDefinition("hit-and-block", 0, (
+        TWO_TARGETS.effects[0], *pause, TWO_TARGETS.effects[1],
+        Effect(EffectType.GAIN_BLOCK, 3, Target.SELF),
+    ))
+    state = new_game(deck=(), cards={card.key: card}, enemies=enemies)
+    state.hand = [card.key]
+    state.draw_pile = [card.key]
+
+    pending = step(state, PlayCard(0, other_enemy_index=1))
+    if inspect:
+        pending = step(pending, ChooseScryDiscards(()))
+    assert pending.block == 0
+    assert ChooseEnemyTarget(0) in legal_actions(pending)
+    resolved = step(pending, ChooseEnemyTarget(0))
+    assert resolved.enemy_weak == 1
+    assert resolved.block == 3
 
 
 def test_area_fumes_counter_applies_to_both_enemies():
