@@ -799,37 +799,40 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 card=card, was_retained_last_turn=was_retained_last_turn)
             killed_enemy = killed_enemy or bool(hit_killed_enemy)
         return killed_enemy
-    if (effect.type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED
+    if (effect.type in (EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+                        EffectType.DEAL_DAMAGE_PER_ORB,
+                        EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND,
+                        EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
+                        EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT)
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
-        for _ in range(state.last_hand_exhaust_count):
-            if state.enemy_hp <= 0:
-                break
-            _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
-                                   strength_multiplier=effect.strength_multiplier,
-                                   damage_kind=effect.damage_kind),
-                     attack=attack, card=card, fixed_damage=snapshot_amount)
-    elif (effect.type == EffectType.DEAL_DAMAGE_PER_ORB
-            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
-        hits = _orb_hit_count(state, effect)
-        if hits == 0 and effect.zero_hit_attack_status:
-            _trigger_zero_hit_attack_status(state, effect.target, attack=attack)
+        hit_attack, hit_card = attack, card
+        damage_kind = effect.damage_kind
+        strength_multiplier = effect.strength_multiplier
+        if effect.type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED:
+            hits = state.last_hand_exhaust_count
+        elif effect.type == EffectType.DEAL_DAMAGE_PER_ORB:
+            hits = _orb_hit_count(state, effect)
+            if hits == 0 and effect.zero_hit_attack_status:
+                _trigger_zero_hit_attack_status(state, effect.target, attack=attack)
+        elif effect.type == EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND:
+            hits = sum(state.cards[key].is_skill for key in state.hand) + effect.extra_skill_hits
+        elif effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED:
+            hits = _resource_amount(state, Resource.ATTACKS_PLAYED_THIS_TURN)
+            damage_kind = DamageKind.NORMAL
+        else:
+            hits = _enemy_intended_hit_count(state)
+            hit_attack, hit_card = False, None
+            strength_multiplier = 1
+        hit = Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
+                     strength_multiplier=strength_multiplier, damage_kind=damage_kind)
+        killed_enemy = False
         for _ in range(hits):
             if state.enemy_hp <= 0:
                 break
-            _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
-                                   strength_multiplier=effect.strength_multiplier,
-                                   damage_kind=effect.damage_kind),
-                     attack=attack, card=card, fixed_damage=snapshot_amount)
-    elif (effect.type == EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND
-            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
-        hits = sum(state.cards[key].is_skill for key in state.hand) + effect.extra_skill_hits
-        for _ in range(hits):
-            if state.enemy_hp <= 0:
-                break
-            _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
-                                   strength_multiplier=effect.strength_multiplier,
-                                   damage_kind=effect.damage_kind),
-                     attack=attack, card=card, fixed_damage=snapshot_amount)
+            hit_killed_enemy = _resolve(state, hit, attack=hit_attack, card=hit_card,
+                                        fixed_damage=snapshot_amount)
+            killed_enemy = killed_enemy or bool(hit_killed_enemy)
+        return killed_enemy
     elif (effect.type == EffectType.PLAY_VIRTUAL_ATTACK
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         assert effect.card is not None
@@ -844,21 +847,6 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             if state.enemy_hp <= 0:
                 break
             _use_shiv(state, effect.card, bonus_damage=effect.amount)
-    elif (effect.type == EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED
-            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
-        for _ in range(_resource_amount(state, Resource.ATTACKS_PLAYED_THIS_TURN)):
-            if state.enemy_hp <= 0:
-                break
-            _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
-                                   strength_multiplier=effect.strength_multiplier),
-                     attack=attack, card=card)
-    elif (effect.type == EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT
-            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
-        for _ in range(_enemy_intended_hit_count(state)):
-            if state.enemy_hp <= 0:
-                break
-            _resolve(state, Effect(EffectType.DEAL_DAMAGE, effect.amount, effect.target,
-                                   damage_kind=effect.damage_kind))
     elif (effect.type in (EffectType.DEAL_DAMAGE, EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
                           EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
                           EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE)

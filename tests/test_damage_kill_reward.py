@@ -2,7 +2,7 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, ChooseEnemyTarget, ChooseScryDiscards,
-                           Effect, EffectType, EnemyDefinition, PlayCard,
+                           Effect, EffectType, EnemyDefinition, OrbDefinition, PlayCard,
                            PowerDefinition, Resource, Target, new_game, step)
 from spire_rl.game.definitions import ScriptedEnemyMove
 
@@ -117,6 +117,37 @@ def test_repeated_hits_report_kills_after_block(
     assert resolved.enemy_block == 0
     assert resolved.enemy_hp == block
     assert resolved.player_strength == expected_strength
+
+
+@pytest.mark.parametrize("damage_type", [
+    EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+    EffectType.DEAL_DAMAGE_PER_ORB,
+    EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND,
+    EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
+    EffectType.DEAL_DAMAGE_PER_ENEMY_INTENDED_HIT,
+])
+def test_counted_damage_reports_defeat_on_the_second_hit(damage_type):
+    setup = ()
+    if damage_type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED:
+        setup = (Effect(EffectType.EXHAUST_HAND, 0, Target.SELF),)
+    card = CardDefinition("count-hits", 0, (
+        *setup, Effect(damage_type, 2, Target.ENEMY), ATTACK.effects[1],
+    ))
+    skill = CardDefinition("held-skill", 0, (Effect(EffectType.GAIN_BLOCK, 1, Target.SELF),))
+    orb = OrbDefinition("test-orb", (), ())
+    enemy_hit = Effect(EffectType.DEAL_DAMAGE, 1, Target.PLAYER)
+    enemy = EnemyDefinition("test-enemy", 3, 0, scripted_moves=(
+        ScriptedEnemyMove("two-hits", (enemy_hit, enemy_hit)),
+    ))
+    state = new_game(deck=(), cards={card.key: card, skill.key: skill}, enemy=enemy)
+    state.hand = [card.key, skill.key, skill.key]
+    state.orbs = [orb, orb]
+    state.attacks_played_this_turn = 2
+    state.enemy_block = 1
+
+    resolved = step(state, PlayCard(0))
+    assert resolved.enemy_hp == 0
+    assert resolved.player_strength == 2
 
 
 def test_damage_kill_and_minion_conditions_are_encoded():
