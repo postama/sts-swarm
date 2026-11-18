@@ -1,7 +1,7 @@
 import math
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, ChooseScryDiscards, Effect, EffectType,
+from spire_rl.game import (CardDefinition, ChooseScryDiscards, Effect, EffectType, EnemyDefinition,
                            PlayCard, Target, Trigger, new_game, step)
 
 
@@ -34,3 +34,19 @@ def test_scry_autoplay_hook_exposes_trigger_and_bonus_to_encoder():
     assert any(token.trigger == Trigger.SCRY_DISCARD for token in tokens)
     assert any(token.effect_type == EffectType.PLAY_SCRIED_CARD
                and token.amount == math.log1p(5) for token in tokens)
+
+
+def test_scry_autoplay_targets_the_only_survivor_after_the_first_enemy_dies():
+    enemies = (EnemyDefinition("first", 1, 0), EnemyDefinition("survivor", 10, 0))
+    state = new_game(deck=(), cards={card.key: card for card in (SCRY, AUTO, PLAIN)},
+                     enemies=enemies)
+    state.hand = [PLAIN.key, SCRY.key]
+    state.draw_pile = [AUTO.key]
+    defeated = step(state, PlayCard(0, enemy_index=0))
+    assert defeated.active_enemy_index == 0
+    pending = step(defeated, PlayCard(0))
+    played = step(pending, ChooseScryDiscards((0,)))
+
+    assert [enemy.hp for enemy in played.enemy_members] == [0, 4]
+    assert not played.pending_enemy_target_effects
+    assert played.discard_pile.count(AUTO.key) == 1
