@@ -116,6 +116,7 @@ class RunState:
     pending_event_card_options: tuple[str, ...] = ()
     pending_event_card_preview_keys: tuple[str, ...] = ()
     pending_event_card_reward_character: BoardGameClass | None = None
+    pending_event_card_rare_flags: tuple[bool, ...] = ()
     colorless_reward_deck: tuple[str, ...] = ()
     pending_colorless_card_packs: int = 0
     pending_colorless_card_options: tuple[str, ...] = ()
@@ -786,28 +787,34 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
                 or state.pending_normal_card_options or state.pending_colorless_card_packs
                 or state.pending_colorless_card_options):
             raise ValueError("normal card choice is already pending")
-        if effect.reward_character is None or effect.reward_character == state.character:
-            drawn, deck, rare_deck = draw_normal_offer(
-                state.normal_reward_deck, state.rare_reward_deck, effect.amount)
-            options = tuple(dict.fromkeys(drawn))
-            return replace(state, normal_reward_deck=deck, rare_reward_deck=rare_deck,
-                           pending_event_card_options=options,
-                           pending_event_card_preview_keys=_event_card_preview_keys(state, options),
-                           pending_event_card_reward_character=None)
+        source = effect.reward_character
+        if source == state.character:
+            source = None
         normal_pools = state.other_normal_reward_decks or {}
         rare_pools = state.other_rare_reward_decks or {}
-        if effect.reward_character not in normal_pools or effect.reward_character not in rare_pools:
-            raise ValueError("requested character reward deck is unavailable")
-        drawn, deck, rare_deck = draw_normal_offer(
-            normal_pools[effect.reward_character], rare_pools[effect.reward_character],
-            effect.amount)
-        options = tuple(dict.fromkeys(drawn))
+        if source is None:
+            normal, rare = state.normal_reward_deck, state.rare_reward_deck
+        else:
+            if source not in normal_pools or source not in rare_pools:
+                raise ValueError("requested character reward deck is unavailable")
+            normal, rare = normal_pools[source], rare_pools[source]
+        drawn, rare_flags, normal, rare = draw_normal_offer_with_origins(
+            normal, rare, effect.amount)
+        origins: dict[str, bool] = {}
+        for key, from_rare in zip(drawn, rare_flags, strict=True):
+            origins.setdefault(key, from_rare)
+        options = tuple(origins)
+        if source is None:
+            state = replace(state, normal_reward_deck=normal, rare_reward_deck=rare)
+        else:
+            state = replace(state,
+                            other_normal_reward_decks={**normal_pools, source: normal},
+                            other_rare_reward_decks={**rare_pools, source: rare})
         return replace(state,
-                       other_normal_reward_decks={**normal_pools, effect.reward_character: deck},
-                       other_rare_reward_decks={**rare_pools, effect.reward_character: rare_deck},
                        pending_event_card_options=options,
                        pending_event_card_preview_keys=_event_card_preview_keys(state, options),
-                       pending_event_card_reward_character=effect.reward_character)
+                       pending_event_card_reward_character=source,
+                       pending_event_card_rare_flags=tuple(origins.values()))
     if effect.type == EffectType.GAIN_RANDOM_POTIONS:
         if (effect.skip_if_potion_obtain_prevented
                 and any(relic.prevents_potion_obtain for relic in state.relics)):
@@ -2207,16 +2214,19 @@ def claim_event_card_choice(state: RunState, option_index: int) -> RunState:
         assert result.other_rare_reward_decks is not None
         normal_deck = result.other_normal_reward_decks[source]
         rare_deck = result.other_rare_reward_decks[source]
-    if key in normal_deck:
-        normal_deck = remove_normal_reward_copy(normal_deck, key)
-    elif key in rare_deck:
+    rare_flags = result.pending_event_card_rare_flags
+    from_rare = rare_flags[option_index] if rare_flags else key not in normal_deck
+    if from_rare and key in rare_deck:
         rare_deck = remove_rare_reward_copy(rare_deck, key)
+    elif not from_rare and key in normal_deck:
+        normal_deck = remove_normal_reward_copy(normal_deck, key)
     else:
         raise ValueError("chosen event card is missing from its source reward deck")
     if source is None:
         return replace(result, normal_reward_deck=normal_deck,
                        rare_reward_deck=rare_deck, pending_event_card_options=(),
                        pending_event_card_preview_keys=(),
+                       pending_event_card_rare_flags=(),
                        pending_event_card_reward_character=None)
     return replace(result,
                    other_normal_reward_decks={**result.other_normal_reward_decks,
@@ -2225,6 +2235,7 @@ def claim_event_card_choice(state: RunState, option_index: int) -> RunState:
                                             source: rare_deck},
                    pending_event_card_options=(),
                    pending_event_card_preview_keys=(),
+                   pending_event_card_rare_flags=(),
                    pending_event_card_reward_character=None)
 
 
@@ -2234,6 +2245,7 @@ def skip_event_card_choice(state: RunState) -> RunState:
         raise ValueError("no event card choice to skip")
     return replace(state, pending_event_card_options=(),
                    pending_event_card_preview_keys=(),
+                   pending_event_card_rare_flags=(),
                    pending_event_card_reward_character=None)
 
 

@@ -46,7 +46,7 @@ def test_foreign_preview_rotates_only_foreign_pool_and_claim_removes_source_copy
 
 def test_foreign_golden_ticket_claim_removes_rare_source_copy_only():
     ticket = golden_ticket_key(BoardGameClass.SILENT)
-    normal = (ticket, BACKFLIP.key, BLADE_DANCE.key)
+    normal = (ticket, ADRENALINE.key, BACKFLIP.key)
     rare = (ADRENALINE.key,)
     state = new_run((), {}, player_hp=10, character=BoardGameClass.IRONCLAD,
                     normal_reward_deck=(ANGER.key,),
@@ -56,8 +56,7 @@ def test_foreign_golden_ticket_claim_removes_rare_source_copy_only():
                                          (ANGER, ADRENALINE, BACKFLIP, BLADE_DANCE)})
     preview = choose_event_option(start_event(
         enter_room(state, RoomKind.EVENT), _EVENT), "silent")
-    assert preview.pending_event_card_options == (
-        ADRENALINE.key, BACKFLIP.key, BLADE_DANCE.key)
+    assert preview.pending_event_card_options == (ADRENALINE.key, BACKFLIP.key)
     claimed = claim_event_card_choice(preview, 0)
     assert claimed.deck == (ADRENALINE.key,)
     assert claimed.other_normal_reward_decks[BoardGameClass.SILENT] == normal
