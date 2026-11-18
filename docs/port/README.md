@@ -1,0 +1,73 @@
+# Elixir port verification
+
+## Baseline and scope
+
+`python_inventory.json` freezes the pre-port Python source, definition fields,
+functions, tests, registered entity keys (including upgrades), and generated
+Ascension encounter combinations. Source hashes include known gaps and curated
+verification records. It includes prototype definitions, run helpers, and
+mod-only behavior, not just the board-game registries. Inspect the listed source
+and tests when decomposing an inventory item into port tasks. A symbol list or
+passing Python test is not evidence of official-rule correctness.
+
+Generate once with `uv run python -m scripts.port_inventory`; use `--check` to
+detect drift. Do not regenerate the baseline to hide missing work. Track port
+evidence separately in this directory. Existing catalog gaps stay visible in
+`spire_rl/game/content/board_game/known_gameplay_gaps.json`.
+
+The first supported player scope is Python's single player with multiple enemies
+and row targeting. Existing multiplayer approximations remain gaps, not claims
+of multiplayer support. Preserve implemented Ascension, Daily and Quick Start
+variants in the inventory; classify mod-only branches separately from printed
+board-game rules rather than deleting them or presenting them as official.
+
+Rule baseline: official reprint rulebook v2.30, with later applicable official
+errata/clarifications taking precedence when identified. Catalog card editions
+and individual printed checks must be recorded when verified. Sources:
+
+- [Official rulebook v2.30](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf)
+- Java reference commit `6001b5c26cca103085d9cf36eb44b5f405c52cb9`
+- Python starting revision `6f3d9ce0` (the frozen hashes identify exact content)
+
+## Checklist
+
+- [x] Freeze Python inventory and identify source hierarchy.
+- [ ] Typed expressions, conditions, effects, sequences, and repetition.
+- [ ] Immutable state and reproducible RNG.
+- [ ] Damage, Block, HP loss, healing, resource bounds and timing.
+- [ ] Card zones, draws, shuffle, discard, Exhaust, and retention.
+- [ ] Triggers, deferred resolution, powers, statuses, orbs and stances.
+- [ ] Combat phases, legal actions, choices, copies, enemies and encounters.
+- [ ] Run progression, physical decks, rewards, shops, events and modifiers.
+- [ ] Every inventoried catalog entry and generated variant.
+- [ ] Visible observations, model mechanics, and action consequences.
+- [ ] Full replay parity, documented corrections, and worker reproducibility.
+
+Each mechanic commit must add focused execution tests and record its evidence
+and limitations. This checklist is a navigation aid, not a replacement for the
+full inventory or the completion criteria in `ELIXIR_PORT_GOAL.md`.
+
+## Replay contract (version 1)
+
+Use language-neutral JSON, with string keys and tagged objects. A replay stores:
+
+- `schema_version`, definition/version digest, and source evidence;
+- complete initial simulator state (test harness only), including explicit RNG
+  streams and ordered physical card copies;
+- ordered actions with explicit choices and, when coupling different RNG
+  algorithms, explicit chance outcomes;
+- expected legal actions before each decision, canonical resulting full state,
+  and separately expected player-visible observation;
+- expected consequence trace for actions whose consequence interface is ported;
+- classification: Python parity, official-rule correction, or unresolved.
+
+Do not equate Java seed parity with Python seed parity. Compare exact integer
+RNG states and 53-bit random numerators when porting Python's SplitMix64. Compare
+legal action collections canonically while preserving order within effects,
+piles, actions, and observations where order has meaning. Omit display names
+from mechanic representations; preserve stable physical-copy identity in state.
+Full replay state is never a model observation.
+
+Only claim a replay field is verified once executable comparisons cover it.
+Primitive fixtures precede full combat replays; they do not establish full-game
+parity. Every rule correction needs its own source and expected behavior.

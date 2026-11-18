@@ -5,3 +5,6 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 .source_cache/
+elixir/_build/
+elixir/deps/
+elixir/erl_crash.dump
