@@ -2568,13 +2568,15 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
                     if used_removal_choice:
                         raise NotImplementedError("multiple equip removal choices")
                     result = _remove_chosen_deck_cards(result, effect.amount,
-                                                        remove_card_indices)
+                                                        remove_card_indices,
+                                                        effect.allowed_card_rarities)
                     used_removal_choice = True
                 elif effect.type == EffectType.UPGRADE_MASTER_DECK_CARDS:
                     if used_upgrade_choice:
                         raise NotImplementedError("multiple equip upgrade choices")
                     result = _upgrade_chosen_deck_cards(result, effect.amount,
-                                                         upgrade_card_indices)
+                                                         upgrade_card_indices,
+                                                         card_kind=effect.required_card_kind)
                     used_upgrade_choice = True
                 elif effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS:
                     if used_transform_choice:

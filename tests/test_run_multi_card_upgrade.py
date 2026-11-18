@@ -5,7 +5,7 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (Effect, EffectType, RelicDefinition, Resource,
+from spire_rl.game import (CardKind, Effect, EffectType, RelicDefinition, Resource,
                            Target, Trigger, TriggeredEffect, equip_relic,
                            new_run)
 from spire_rl.game.content.board_game.cards import (CARDS, DEFEND_RED,
@@ -59,3 +59,19 @@ def test_upgrade_effect_encodes_deck_resource_and_count() -> None:
         Effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 0, Target.SELF)
     with pytest.raises(ValueError, match="master-deck upgrade"):
         Effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 3, Target.ENEMY)
+
+
+def test_equip_upgrade_filters_card_kind_for_selection_and_encoding() -> None:
+    effect = Effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 1, Target.SELF,
+                    required_card_kind=CardKind.SKILL)
+    relic = RelicDefinition("upgrade-skill", (
+        TriggeredEffect(Trigger.EQUIP, 1.0, (effect,)),
+    ))
+    state = new_run((STRIKE_RED.key, DEFEND_RED.key, DEFEND_RED.key), CARDS, player_hp=10)
+
+    with pytest.raises(ValueError, match="upgradable deck indices"):
+        equip_relic(state, relic, upgrade_card_indices=(0,))
+    upgraded = equip_relic(state, relic, upgrade_card_indices=(2,))
+    assert upgraded.deck == (STRIKE_RED.key, DEFEND_RED.key, DEFEND_RED.upgrade.key)
+    assert any(token.effect_type == EffectType.UPGRADE_MASTER_DECK_CARDS
+               and token.card_kind == CardKind.SKILL for token in mechanic_tokens(relic))

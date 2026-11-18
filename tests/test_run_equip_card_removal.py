@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (BoardGameClass, CardDefinition, Effect, EffectType,
+from spire_rl.game import (BoardGameClass, CardDefinition, CardRarity, Effect, EffectType,
                            RelicDefinition, Resource, RoomKind, Target, Trigger,
                            TriggeredEffect, claim_relic_reward, enter_room,
                            equip_relic, new_run, open_shop, purchase_shop_relic,
@@ -78,6 +78,24 @@ def test_equip_removal_count_consumption_and_resource_are_encoded():
     assert any(token.kind == 152 and token.resource == Resource.OWNED_RELICS
                for token in tokens)
     assert SemanticEntityEncoder(embedding_dim=16, layers=1)(REMOVE_TWO).shape == (16,)
+
+
+def test_equip_removal_filters_rarity_for_selection_and_encoding():
+    common = CardDefinition("common", 0, (), rarity=CardRarity.COMMON)
+    rare = CardDefinition("rare", 0, (), rarity=CardRarity.RARE)
+    effect = Effect(EffectType.REMOVE_MASTER_DECK_CARDS, 1, Target.SELF,
+                    allowed_card_rarities=(CardRarity.COMMON,))
+    relic = RelicDefinition("remove-common", (
+        TriggeredEffect(Trigger.EQUIP, 1.0, (effect,)),
+    ))
+    state = new_run((rare.key, common.key, common.key),
+                    {common.key: common, rare.key: rare}, player_hp=10)
+
+    with pytest.raises(ValueError, match="purgeable deck indices"):
+        equip_relic(state, relic, remove_card_indices=(0,))
+    assert equip_relic(state, relic, remove_card_indices=(2,)).deck == (rare.key, common.key)
+    assert any(token.resource == Resource.MASTER_DECK_CARDS
+               and token.card_rarity == CardRarity.COMMON for token in mechanic_tokens(relic))
 
 
 def test_equip_removal_effect_requires_positive_self_target():
