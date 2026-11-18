@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field, replace
 
 from .definitions import (ActKey, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, DailyModifier, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition,
@@ -946,7 +947,7 @@ def purge_at_shop(state: RunState, card_index: int) -> RunState:
 
 
 def open_shop(state: RunState) -> RunState:
-    """Reveal three colored and three colorless physical card draws."""
+    """Reveal up to three stocked cards from each of the shop's two groups."""
     if (state.current_room != RoomKind.SHOP and not state.shop_access) or state.shop_open:
         raise ValueError("shop stock requires an unopened shop room")
     if state.character is None:
@@ -963,9 +964,19 @@ def open_shop(state: RunState) -> RunState:
                              preview_card_key=_preview_obtained_card_key(state, card),
                              from_rare=from_rare)
 
-    offers = tuple(card_offer(key, False, from_rare)
-                   for key, from_rare in zip(colored, rare_flags, strict=True)) + tuple(
-        card_offer(key, True) for key in colorless)
+    normal_stock = Counter(normal)
+    rare_stock = Counter(rare)
+    colorless_stock = Counter(colorless_deck)
+    offers = []
+    for key, from_rare in zip(colored, rare_flags, strict=True):
+        stock = rare_stock if from_rare else normal_stock
+        if stock[key]:
+            offers.append(card_offer(key, False, from_rare))
+            stock[key] -= 1
+    for key in colorless:
+        if colorless_stock[key]:
+            offers.append(card_offer(key, True))
+            colorless_stock[key] -= 1
     result = state
     relic_deck = state.relic_deck
     relic_offers = []
@@ -993,7 +1004,7 @@ def open_shop(state: RunState) -> RunState:
     return replace(result, normal_reward_deck=normal, rare_reward_deck=rare,
                    colorless_reward_deck=colorless_deck,
                    relic_deck=relic_deck, potion_deck=potion_deck,
-                   shop_cards=offers, shop_relics=tuple(relic_offers),
+                   shop_cards=tuple(offers), shop_relics=tuple(relic_offers),
                    shop_potions=tuple(potion_offers), shop_open=True)
 
 

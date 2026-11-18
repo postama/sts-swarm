@@ -83,6 +83,28 @@ def test_shop_purchases_consume_only_the_selected_offers_source_deck():
     assert bought.deck == (ANGER.key,) * 3
 
 
+def test_shop_offers_each_physical_copy_at_most_once_when_decks_cycle():
+    character = BoardGameClass.IRONCLAD
+    ticket = golden_ticket_key(character)
+    card = CardDefinition("shop-test-card", 0, (), rarity=CardRarity.COMMON)
+    run = new_run((), {}, player_hp=10, gold=20, character=character,
+                  normal_reward_deck=(ticket, ticket, card.key),
+                  rare_reward_deck=(card.key,),
+                  colorless_reward_deck=(card.key, card.key),
+                  reward_card_catalog={card.key: card})
+
+    opened = open_shop(enter_room(run, RoomKind.SHOP))
+    assert [(offer.colorless, offer.from_rare) for offer in opened.shop_cards] == [
+        (False, True), (False, False), (True, False), (True, False)]
+
+    for _ in range(4):
+        opened = purchase_shop_card(opened, 0)
+    assert opened.shop_cards == ()
+    assert opened.deck == (card.key,) * 4
+    assert opened.normal_reward_deck == (ticket, ticket)
+    assert opened.rare_reward_deck == opened.colorless_reward_deck == ()
+
+
 def test_shop_card_purchase_requires_gold_and_visible_stock():
     state = enter_room(new_run((), {}, player_hp=10, gold=0,
                                character=BoardGameClass.IRONCLAD), RoomKind.SHOP)
