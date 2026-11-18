@@ -115,10 +115,11 @@ def test_deferred_energy_scaled_damage_uses_one_target_and_reports_the_kill():
     assert resolved.player_strength == 2
 
 
+@pytest.mark.parametrize("target", [Target.CHOSEN_ENEMY_ROW, Target.ALL_ENEMIES])
 @pytest.mark.parametrize("minion,expected_strength", [(False, 2), (True, 0)])
-def test_chosen_row_reward_checks_the_enemy_actually_defeated(minion, expected_strength):
+def test_area_reward_checks_the_enemy_actually_defeated(target, minion, expected_strength):
     card = CardDefinition("row-hit-and-reward", 0, (
-        Effect(EffectType.DEAL_DAMAGE, 2, Target.CHOSEN_ENEMY_ROW),
+        Effect(EffectType.DEAL_DAMAGE, 2, target),
         ATTACK.effects[1],
     ))
     minion_effects = (Effect(EffectType.APPLY_POWER, 1, Target.ENEMY, power=MINION),)
@@ -128,7 +129,9 @@ def test_chosen_row_reward_checks_the_enemy_actually_defeated(minion, expected_s
     state = new_game(deck=(), cards={card.key: card}, enemies=enemies, enemy_rows=(0, 0))
     state.hand = [card.key]
 
-    resolved = step(step(state, PlayCard(0)), ChooseEnemyTarget(0))
+    resolved = step(state, PlayCard(0))
+    if target == Target.CHOSEN_ENEMY_ROW:
+        resolved = step(resolved, ChooseEnemyTarget(0))
     assert [enemy.hp for enemy in resolved.enemy_members] == [4, 0]
     assert resolved.player_strength == expected_strength
 

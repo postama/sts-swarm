@@ -440,6 +440,15 @@ def _enemy_is_minion(state: GameState) -> bool:
                for key, power in state.enemy_power_definitions.items())
 
 
+def _qualifying_defeat_target(state: GameState, indices: set[int],
+                              effect: Effect) -> int | None:
+    for index in sorted(indices):
+        with _target_enemy(state, index):
+            if not effect.excludes_minion or not _enemy_is_minion(state):
+                return index
+    return None
+
+
 def _enemy_attack_power_bonus(state: GameState) -> int:
     return len(state.active_powers) * sum(
         state.enemy_power_stacks.get(key, 0)
@@ -618,7 +627,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              snapshot_amount: EffectSnapshot | None = None,
              fixed_damage: int | None = None,
              hand_was_nonempty_before_effects: bool | None = None,
-             previous_effect_killed_enemy: bool = False,
+             previous_defeated_targets: set[int] | None = None,
              defeated_targets: set[int] | None = None,
              potion_draw_pending: bool = False) -> bool | None:
     if effect.excludes_character is not None and state.character == effect.excludes_character:
@@ -644,7 +653,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                             chosen_discard_indices=chosen_discard_indices,
                             snapshot_amount=snapshot_amount, fixed_damage=fixed_damage,
                             hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
-                            previous_effect_killed_enemy=previous_effect_killed_enemy,
+                            defeated_targets=defeated_targets,
                             potion_draw_pending=potion_draw_pending)
     if ((effect.target in (Target.OTHER_ENEMIES, Target.OTHER_ATTACKING_ENEMIES)
          or (len(state.enemy_members) > 1 and effect.target in (
@@ -688,7 +697,6 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                          chosen_discard_indices=chosen_discard_indices,
                          snapshot_amount=snapshot_amount, fixed_damage=fixed_damage,
                          hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
-                         previous_effect_killed_enemy=previous_effect_killed_enemy,
                          defeated_targets=defeated_targets,
                          potion_draw_pending=potion_draw_pending)) or killed_enemy
         return killed_enemy
@@ -706,9 +714,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
         return
     if effect.requires_enemy_dead and state.enemy_hp > 0:
         return
-    if effect.requires_previous_damage_kill and not previous_effect_killed_enemy:
-        return
-    if effect.excludes_minion and _enemy_is_minion(state):
+    if effect.requires_previous_damage_kill and (
+            not previous_defeated_targets
+            or _qualifying_defeat_target(state, previous_defeated_targets, effect) is None):
         return
     if effect.requires_retained_last_turn and not was_retained_last_turn:
         return
@@ -3129,25 +3137,25 @@ def _finish_pending_card_play_triggers(state: GameState) -> None:
 def _resolve_other_enemy_effect(state: GameState, effect: Effect,
                                 card: CardDefinition, action: PlayCard | ReplayCard,
                                 *, was_retained_last_turn: bool,
-                                previous_effect_killed_enemy: bool) -> bool:
+                                defeated_targets: set[int]) -> None:
     if action.other_enemy_index is None:
-        return previous_effect_killed_enemy
+        return
     with _target_enemy(state, action.other_enemy_index):
         if state.enemy_hp <= 0 or state.enemy_escaped:
-            return previous_effect_killed_enemy
+            return
         vulnerable = state.enemy_vulnerable > 0
-        killed_enemy = _resolve(
+        defeated_targets.clear()
+        _resolve(
             state, replace(effect, target=Target.ENEMY),
             attack=card.is_attack, card_effect=True, card=card,
             was_retained_last_turn=was_retained_last_turn,
             x_energy=action.x_energy,
-            previous_effect_killed_enemy=previous_effect_killed_enemy)
+            defeated_targets=defeated_targets)
         if card.is_attack and vulnerable:
             state.enemy_vulnerable = max(0, state.enemy_vulnerable - 1)
             _sync_status_power(state, player=False,
                                status_effect=EffectType.APPLY_VULNERABLE,
                                amount=state.enemy_vulnerable)
-        return bool(killed_enemy)
 
 
 def _play_card_effects(state: GameState, card: CardDefinition,
@@ -3196,15 +3204,15 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                 was_retained_last_turn=was_retained_last_turn)
     vulnerable_used: set[int] = set()
     weak_consumed = False
-    previous_effect_killed_enemy = False
+    defeated_targets: set[int] = set()
     remaining_effects: tuple[Effect, ...] = ()
     remaining_snapshots: tuple[EffectSnapshot | None, ...] = ()
     for index, effect in enumerate(card.effects):
         if effect.target == Target.OTHER_ENEMY:
-            previous_effect_killed_enemy = _resolve_other_enemy_effect(
+            _resolve_other_enemy_effect(
                 state, effect, card, action,
                 was_retained_last_turn=was_retained_last_turn,
-                previous_effect_killed_enemy=previous_effect_killed_enemy)
+                defeated_targets=defeated_targets)
             continue
         if effect.type == EffectType.THROW_ALL_SHIVS and card.is_attack:
             _consume_enemy_vulnerable_targets(state, vulnerable_used)
@@ -3219,7 +3227,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             vulnerable_used.difference_update(reapplied)
         if card.is_attack:
             vulnerable_used.update(_attack_effect_vulnerable_targets(state, effect))
-        previous_effect_killed_enemy = bool(_resolve(
+        previous_defeats, defeated_targets = defeated_targets, set()
+        _resolve(
             state, effect, attack=card.is_attack, card_effect=True, card=card,
             was_retained_last_turn=was_retained_last_turn,
             orb_index=action.orb_index, x_energy=action.x_energy,
@@ -3229,7 +3238,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             chosen_other_enemy_index=action.other_enemy_index,
             snapshot_amount=snapshots.get(index),
             hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
-            previous_effect_killed_enemy=previous_effect_killed_enemy))
+            previous_defeated_targets=previous_defeats,
+            defeated_targets=defeated_targets)
         if (state.pending_scry_cards or state.pending_draw_count
                 or state.pending_enemy_target_effects):
             remaining_effects = card.effects[index + 1:]
@@ -3284,13 +3294,14 @@ def _resume_card_effect_continuation(state: GameState) -> None:
     previous_play_cost = state.current_play_cost
     state.current_card_play_id = continuation.card_play_id
     state.current_play_cost = continuation.played_cost
-    previous_effect_killed_enemy = continuation.deferred_kill_target is not None
+    defeated_targets = ({continuation.deferred_kill_target}
+                        if continuation.deferred_kill_target is not None else set())
     for index, effect in enumerate(continuation.remaining_effects):
         if effect.target == Target.OTHER_ENEMY:
-            previous_effect_killed_enemy = _resolve_other_enemy_effect(
+            _resolve_other_enemy_effect(
                 state, effect, card, continuation.action,
                 was_retained_last_turn=continuation.was_retained_last_turn,
-                previous_effect_killed_enemy=previous_effect_killed_enemy)
+                defeated_targets=defeated_targets)
             continue
         target_index = (continuation.chosen_row_index
                         if effect.reuse_previous_row_target else None)
@@ -3299,9 +3310,6 @@ def _resume_card_effect_continuation(state: GameState) -> None:
         effect_enemy_index = target_index
         if effect_enemy_index is None:
             effect_enemy_index = continuation.current_enemy_index
-        if index == 0 and effect.requires_previous_damage_kill:
-            if continuation.deferred_kill_target is not None:
-                effect_enemy_index = continuation.deferred_kill_target
         with (_target_enemy(state, effect_enemy_index)
               if effect_enemy_index is not None else nullcontext()):
             resolved_effect = (replace(effect, target=Target.ENEMY_ROW,
@@ -3314,7 +3322,8 @@ def _resume_card_effect_continuation(state: GameState) -> None:
                     _consume_enemy_vulnerable_targets(state, reapplied)
                     used.difference_update(reapplied)
                 used.update(_attack_effect_vulnerable_targets(state, resolved_effect))
-            previous_effect_killed_enemy = bool(_resolve(
+            previous_defeats, defeated_targets = defeated_targets, set()
+            _resolve(
                      state, resolved_effect,
                      attack=card.is_attack, card_effect=True, card=card,
                      was_retained_last_turn=continuation.was_retained_last_turn,
@@ -3328,7 +3337,8 @@ def _resume_card_effect_continuation(state: GameState) -> None:
                                       if continuation.remaining_snapshots else None),
                      hand_was_nonempty_before_effects=(
                          continuation.hand_was_nonempty_before_effects),
-                     previous_effect_killed_enemy=previous_effect_killed_enemy))
+                     previous_defeated_targets=previous_defeats,
+                     defeated_targets=defeated_targets)
         if (state.pending_scry_cards or state.pending_draw_count
                 or state.pending_enemy_target_effects):
             state.pending_card_effect_continuation = replace(
@@ -3843,12 +3853,8 @@ def step(state: GameState, action: Action) -> GameState:
             if continuation.remaining_effects:
                 next_effect = continuation.remaining_effects[0]
                 if next_effect.requires_previous_damage_kill:
-                    for index in sorted(defeated_targets):
-                        with _target_enemy(result, index):
-                            if next_effect.excludes_minion and _enemy_is_minion(result):
-                                continue
-                        continuation = replace(continuation, deferred_kill_target=index)
-                        break
+                    continuation = replace(continuation, deferred_kill_target=(
+                        _qualifying_defeat_target(result, defeated_targets, next_effect)))
             result.pending_card_effect_continuation = continuation
         result.current_play_cost = previous_play_cost
         result.current_card_play_id = previous_card_play_id
