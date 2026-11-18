@@ -2,7 +2,7 @@
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, ChooseAutoplayOrder, ContinueAutoplay,
-                           Effect, EffectType, EndTurn, PlayQueuedCard,
+                           Effect, EffectType, EndTurn, EnemyDefinition, PlayQueuedCard,
                            PowerDefinition, ResolvePendingEndTurn, Resource,
                            Target, UsePower, legal_actions, new_game, step)
 
@@ -68,3 +68,26 @@ def test_sequential_autoplay_is_visible_in_power_mechanics():
     assert any(token.kind == 102 and token.resource == Resource.DRAW_PILE_CARDS
                for token in tokens)
     assert any(token.effect_type == EffectType.DRAW_AND_QUEUE_PLAY for token in tokens)
+
+
+def test_queued_attack_offers_its_optional_second_enemy():
+    card = CardDefinition("queued-two-targets", 1, (
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.OTHER_ENEMY),
+    ))
+    enemies = (EnemyDefinition("first", 6, 0), EnemyDefinition("second", 6, 0))
+    state = new_game(deck=(), cards={card.key: card}, enemies=enemies)
+    state.player_power_definitions[POWER.key] = POWER
+    state.power_stacks[POWER.key] = 1
+    state.draw_pile = [card.key]
+
+    pending = step(state, UsePower(POWER.key))
+    chosen = step(pending, ChooseAutoplayOrder((0,)))
+    assert set(legal_actions(chosen)) == {
+        PlayQueuedCard(enemy_index=0), PlayQueuedCard(enemy_index=1),
+        PlayQueuedCard(enemy_index=0, other_enemy_index=1),
+        PlayQueuedCard(enemy_index=1, other_enemy_index=0),
+    }
+    used = step(chosen, PlayQueuedCard(enemy_index=1, other_enemy_index=0))
+    assert [enemy.hp for enemy in used.enemy_members] == [4, 4]
+    assert used.energy == state.energy

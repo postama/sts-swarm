@@ -2549,6 +2549,14 @@ def _card_effects_need_enemy_choice(effects: tuple[Effect, ...]) -> bool:
                for effect in effects)
 
 
+def _other_enemy_choices(state: GameState, effects: tuple[Effect, ...],
+                         enemy_index: int) -> tuple[int | None, ...]:
+    if not any(effect.target == Target.OTHER_ENEMY for effect in effects):
+        return (None,)
+    return (None, *(index for index in state.living_enemy_indices()
+                    if index != enemy_index))
+
+
 def _living_row_representatives(state: GameState) -> tuple[int, ...]:
     rows: set[int] = set()
     representatives = []
@@ -2714,11 +2722,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                      for discard_indices in _multi_discard_choices(choice_effects,
                                                                    len(state.discard_pile))
                      for enemy_index in enemy_choices
-                     for other_enemy_index in ((None,) + tuple(
-                         index for index in state.living_enemy_indices()
-                         if index != enemy_index)
-                         if any(effect.target == Target.OTHER_ENEMY
-                                for effect in choice_effects) else (None,)))
+                     for other_enemy_index in _other_enemy_choices(
+                         state, choice_effects, enemy_index))
     if not state.die_roll_locked:
         modifiers = tuple(UseRelic(index)
                           for index, relic in enumerate(state.relics)
@@ -2788,14 +2793,16 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         enemy_choices = (state.living_enemy_indices()
                          if _card_effects_need_enemy_choice(card.effects) else (0,))
         return tuple(PlayQueuedCard(orb, indices, discard_index,
-                                    discard_indices, enemy_index)
+                                    discard_indices, enemy_index, other_enemy_index)
                      for orb in orb_choices
                      for indices in _hand_choices(card.effects, hand_count)
                      for discard_index in _discard_choices(card.effects,
                                                           len(state.discard_pile))
                      for discard_indices in _multi_discard_choices(card.effects,
                                                                    len(state.discard_pile))
-                     for enemy_index in enemy_choices)
+                     for enemy_index in enemy_choices
+                     for other_enemy_index in _other_enemy_choices(
+                         state, card.effects, enemy_index))
     if state.autoplay_chain_remaining:
         return (ContinueAutoplay(),)
     if state.pending_end_turn_after_autoplay:
@@ -2896,11 +2903,8 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                             for discard_indices in _multi_discard_choices(choice_effects,
                                                                           len(state.discard_pile))
                             for enemy_index in enemy_choices
-                            for other_enemy_index in ((None,) + tuple(
-                                index for index in state.living_enemy_indices()
-                                if index != enemy_index)
-                                if any(effect.target == Target.OTHER_ENEMY
-                                       for effect in choice_effects) else (None,)))
+                            for other_enemy_index in _other_enemy_choices(
+                                state, choice_effects, enemy_index))
     loop_slots = [i for i, orb in enumerate(state.orbs) if orb.loop_eligible]
     if not state.orb_loops or not loop_slots:
         end_turns = (EndTurn(),)
@@ -4148,7 +4152,7 @@ def step(state: GameState, action: Action) -> GameState:
             _consume_free_powers(result, _free_power_keys(result, card))
             queued_action = PlayCard(0, action.orb_index, 0, action.hand_indices,
                                      action.discard_index, action.discard_indices,
-                                     action.enemy_index)
+                                     action.enemy_index, action.other_enemy_index)
             result.resolving_autoplay_card = True
             with _target_enemy(result, action.enemy_index):
                 _resolve_played_card(result, card, queued_action, cost=0,
