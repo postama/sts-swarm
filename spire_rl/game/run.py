@@ -2971,7 +2971,7 @@ def _has_removable_revealed_card(state: RunState) -> bool:
                for slot in range(len(state.event_revealed_card_indices)))
 
 
-def _event_can_pay_for_removal(state: RunState, option: EventOptionDefinition) -> bool:
+def _paid_deck_service_error(state: RunState, option: EventOptionDefinition) -> str | None:
     pays_gold = False
     for effect in option.effects:
         if (effect.required_event_die_success is not None
@@ -2983,8 +2983,13 @@ def _event_can_pay_for_removal(state: RunState, option: EventOptionDefinition) -
             pays_gold = True
         if (pays_gold and effect.type == EffectType.REMOVE_MASTER_DECK_CARDS
                 and not _eligible_removal_indices(state, effect.allowed_card_rarities)):
-            return False
-    return True
+            return "paid event removal requires a removable card"
+        if (pays_gold and effect.type in (EffectType.UPGRADE_MASTER_DECK_CARDS,
+                                          EffectType.UPGRADE_FIRST_MASTER_DECK_CARD)
+                and not _eligible_upgrade_indices(
+                    state, effect.required_card_kind, effect.required_card_tag)):
+            return "paid event upgrade requires an upgradable card"
+    return None
 
 
 def _event_can_remove_then_upgrade(state: RunState, option: EventOptionDefinition) -> bool:
@@ -3051,7 +3056,7 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                      and transformable >= option.min_transformable_cards
                      and upgradable >= option.min_upgradable_cards
                      and _event_can_remove_then_upgrade(state, option)
-                     and _event_can_pay_for_removal(state, option)
+                     and _paid_deck_service_error(state, option) is None
                      and (not option.min_payable_relics
                           or _payable_relic_count(state) >= option.min_payable_relics)
                      and len(state.potions) >= option.min_potions
@@ -3149,8 +3154,9 @@ def choose_event_option(state: RunState, option_key: str, *,
            < effect.amount for effect in option.effects
            if effect.allowed_card_rarities):
         raise ValueError("event option requires a card of an allowed rarity")
-    if not _event_can_pay_for_removal(state, option):
-        raise ValueError("paid event removal requires a removable card")
+    paid_service_error = _paid_deck_service_error(state, option)
+    if paid_service_error is not None:
+        raise ValueError(paid_service_error)
     if (option.revealed_card_slot is not None
             and not _revealed_card_is_removable(state, option.revealed_card_slot)):
         raise ValueError("event option requires a removable revealed card")
