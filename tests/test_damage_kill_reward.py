@@ -1,8 +1,8 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, EnemyDefinition,
-                           PlayCard, PowerDefinition, Resource,
+from spire_rl.game import (CardDefinition, ChooseScryDiscards, Effect, EffectType,
+                           EnemyDefinition, PlayCard, PowerDefinition, Resource,
                            Target, new_game, step)
 from spire_rl.game.definitions import ScriptedEnemyMove
 
@@ -41,6 +41,24 @@ def test_reward_does_not_follow_some_other_effects_kill():
                      enemy_hp=5, enemy_attack=0)
     state.hand = [OTHER_KILL.key]
     assert step(state, PlayCard(0)).player_strength == 0
+
+
+@pytest.mark.parametrize("block,strength", [(0, 2), (1, 0)])
+def test_reward_checks_the_damage_resolved_after_a_choice(block, strength):
+    card = CardDefinition("inspect-then-strike", 1, (
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        *ATTACK.effects,
+    ))
+    state = new_game(deck=(), cards={card.key: card}, enemy_hp=5, enemy_attack=0)
+    state.hand = [card.key]
+    state.draw_pile = [card.key]
+    state.enemy_block = block
+
+    pending = step(state, PlayCard(0))
+    assert pending.enemy_hp == 5
+    resolved = step(pending, ChooseScryDiscards(()))
+    assert resolved.enemy_hp == block
+    assert resolved.player_strength == strength
 
 
 def test_damage_kill_and_minion_conditions_are_encoded():

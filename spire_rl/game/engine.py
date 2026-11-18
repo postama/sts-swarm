@@ -3203,6 +3203,7 @@ def _resume_card_effect_continuation(state: GameState) -> None:
     previous_play_cost = state.current_play_cost
     state.current_card_play_id = continuation.card_play_id
     state.current_play_cost = continuation.played_cost
+    previous_effect_killed_enemy = False
     for index, effect in enumerate(continuation.remaining_effects):
         target_index = (continuation.chosen_row_index
                         if effect.reuse_previous_row_target else None)
@@ -3212,9 +3213,11 @@ def _resume_card_effect_continuation(state: GameState) -> None:
               if target_index is not None else
               _target_enemy(state, continuation.current_enemy_index)
               if continuation.current_enemy_index is not None else nullcontext()):
-            _resolve(state, (replace(effect, target=Target.ENEMY_ROW,
-                                     reuse_previous_row_target=False)
-                             if target_index is not None else effect),
+            resolved_effect = (replace(effect, target=Target.ENEMY_ROW,
+                                       reuse_previous_row_target=False)
+                               if target_index is not None else effect)
+            previous_effect_killed_enemy = bool(_resolve(
+                     state, resolved_effect,
                      attack=card.is_attack, card_effect=True, card=card,
                      was_retained_last_turn=continuation.was_retained_last_turn,
                      orb_index=continuation.action.orb_index,
@@ -3226,7 +3229,8 @@ def _resume_card_effect_continuation(state: GameState) -> None:
                      snapshot_amount=(continuation.remaining_snapshots[index]
                                       if continuation.remaining_snapshots else None),
                      hand_was_nonempty_before_effects=(
-                         continuation.hand_was_nonempty_before_effects))
+                         continuation.hand_was_nonempty_before_effects),
+                     previous_effect_killed_enemy=previous_effect_killed_enemy))
         if (state.pending_scry_cards or state.pending_draw_count
                 or state.pending_enemy_target_effects):
             state.pending_card_effect_continuation = replace(
