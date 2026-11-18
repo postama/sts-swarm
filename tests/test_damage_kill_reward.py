@@ -97,6 +97,24 @@ def test_deferred_damage_reward_checks_the_chosen_enemys_minion_status():
     assert resolved.player_strength == 0
 
 
+def test_deferred_energy_scaled_damage_uses_one_target_and_reports_the_kill():
+    card = CardDefinition("choose-then-repeat", -1, (
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.CHOSEN_ENEMY,
+               x_repeat_per_energy=1),
+        ATTACK.effects[1],
+    ))
+    enemies = (EnemyDefinition("guard", 6, 0), EnemyDefinition("target", 3, 0))
+    state = new_game(deck=(), cards={card.key: card}, enemies=enemies)
+    state.hand = [card.key]
+    state.enemy_members[1].block = 1
+
+    pending = step(state, PlayCard(0, x_energy=2))
+    resolved = step(pending, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in resolved.enemy_members] == [6, 0]
+    assert not resolved.pending_enemy_target_effects
+    assert resolved.player_strength == 2
+
+
 @pytest.mark.parametrize("repeat_with_energy", [False, True])
 @pytest.mark.parametrize("block,expected_strength", [(0, 2), (1, 0)])
 def test_repeated_hits_report_kills_after_block(

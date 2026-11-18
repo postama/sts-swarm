@@ -727,7 +727,8 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES,
                                   Target.ENEMY_ROW)):
         _trigger(state, Trigger.ATTACK_EFFECT_TARGETED_ENEMY)
-    if effect.target == Target.CHOSEN_ENEMY_ROW and effect.x_repeat_per_energy:
+    if (effect.target in (Target.CHOSEN_ENEMY, Target.CHOSEN_ENEMY_ROW)
+            and effect.x_repeat_per_energy):
         state.pending_enemy_target_effects.append(PendingEnemyTargetEffect(
             effect, attack=attack, card=card, card_effect=card_effect,
             was_retained_last_turn=was_retained_last_turn,
