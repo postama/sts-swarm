@@ -9,6 +9,11 @@ report = run_path(str(Path(__file__).resolve().parents[1] /
                       "scripts/catalog_coverage.py"))["report"]
 
 
+def test_registered_definitions_fit_the_default_encoder_token_budget():
+    coverage = report()
+    assert not coverage["encoder_overflows"], coverage["encoder_overflows"]
+
+
 def test_behavior_verification_manifest_has_unique_json_keys():
     manifest = (Path(__file__).resolve().parents[1] /
                 "spire_rl/game/content/board_game/behavior_verification.json")

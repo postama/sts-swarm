@@ -71,6 +71,12 @@ def report() -> dict[str, object]:
     files = inventory["files"]
     encounters = inventory["encounters"]
     from spire_rl.game.content.board_game.encounters import ENCOUNTERS
+    from spire_rl.encoding.entity_encoder import DEFAULT_MAX_TOKENS, mechanic_tokens
+
+    token_counts = {
+        ("encounters", key): len(mechanic_tokens(entity))
+        for key, entity in ENCOUNTERS.items()
+    }
     if len(encounters) != len(set(encounters)):
         raise ValueError("duplicate registered encounter in inventory")
     unknown_encounters = set(ENCOUNTERS) - set(encounters)
@@ -86,6 +92,10 @@ def report() -> dict[str, object]:
         package_name = f"spire_rl.game.content.board_game.{module_dir}"
         registry_name, entity_name = REGISTRIES[kind]
         registry = getattr(importlib.import_module(package_name), registry_name)
+        token_counts.update({
+            (kind, key): len(mechanic_tokens(entity))
+            for key, entity in registry.items()
+        })
         for module in sorted((BOARD_GAME / module_dir).glob("*.py")):
             if module.name == "__init__.py":
                 continue
@@ -182,6 +192,7 @@ def report() -> dict[str, object]:
                 }
             if function not in test_functions[test_path]:
                 raise ValueError(f"missing behavior test function: {node_id}")
+    largest = max(token_counts, key=token_counts.__getitem__)
     return {
         "source_commit": SOURCE_COMMIT,
         "known_gameplay_gaps": gaps["gaps"],
@@ -199,6 +210,13 @@ def report() -> dict[str, object]:
         "gameplay_encounters": len(encounters) - len(diagnostic_encounters),
         "diagnostic_encounters": diagnostic_encounters,
         "playable_encounters": len(ENCOUNTERS),
+        "registered_encoder_definitions": len(token_counts),
+        "encoder_token_limit": DEFAULT_MAX_TOKENS,
+        "largest_encoder_definition": (*largest, token_counts[largest]),
+        "encoder_overflows": [
+            (kind, key, count) for (kind, key), count in sorted(token_counts.items())
+            if count > DEFAULT_MAX_TOKENS
+        ],
         "pending_encounter_keys": [key for key in encounters
                                    if key not in ENCOUNTERS
                                    and key not in diagnostic_encounters],
@@ -238,6 +256,11 @@ def main() -> None:
     print("Triaged source files: " + ", ".join(
         f"{kind}={data['triage_counts'].get(kind, 0)}"
         for kind in ("shared", "support", "disabled")))
+    kind, key, count = data["largest_encoder_definition"]
+    print(f"Encoder token budget across {data['registered_encoder_definitions']} registered "
+          f"definitions: peak {count}/{data['encoder_token_limit']} ({kind}: {key})")
+    for kind, key, count in data["encoder_overflows"]:
+        print(f"Encoder token overflow: {kind}: {key} ({count} tokens)")
     if args.missing:
         for path in data["pending_source_paths"]:
             print(path)
