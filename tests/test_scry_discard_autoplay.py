@@ -4,9 +4,9 @@ from dataclasses import replace
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, ChooseEnemyTarget, ChooseScryDiscards,
+from spire_rl.game import (CardDefinition, CardKind, ChooseEnemyTarget, ChooseScryDiscards,
                            Effect, EffectType, EnemyDefinition,
-                           PlayCard, Target, Trigger, legal_actions, new_game, step)
+                           PlayCard, PlayQueuedCard, Target, Trigger, legal_actions, new_game, step)
 
 
 SCRY = CardDefinition("scry_source", 0, (Effect(EffectType.SCRY, 2, Target.SELF),))
@@ -103,3 +103,21 @@ def test_scry_autoplay_offers_a_distinct_optional_second_target(other, first_hp)
     assert action in legal_actions(pending)
     resolved = step(pending, action)
     assert [enemy.hp for enemy in resolved.enemy_members] == [first_hp, 14]
+
+
+def test_scry_autoplay_can_choose_a_card_to_retrieve_from_discard():
+    card = CardDefinition("retrieve-automatically", 1, (
+        Effect(EffectType.MOVE_CHOSEN_DISCARD_TO_HAND, 1, Target.SELF),
+    ), card_kind=CardKind.ATTACK, on_scry_discard_effects=AUTO.on_scry_discard_effects)
+    state = new_game(deck=(), cards={c.key: c for c in (SCRY, card, PLAIN, AUTO)})
+    state.hand = [SCRY.key]
+    state.draw_pile = [card.key]
+    state.discard_pile = [PLAIN.key, AUTO.key]
+
+    pending = step(step(state, PlayCard(0)), ChooseScryDiscards((0,)))
+    assert legal_actions(pending) == (PlayQueuedCard(discard_index=0),
+                                      PlayQueuedCard(discard_index=1))
+    resolved = step(pending, PlayQueuedCard(discard_index=1))
+    assert resolved.hand == [AUTO.key]
+    assert resolved.discard_pile == [PLAIN.key, card.key, SCRY.key]
+    assert resolved.energy == state.energy
