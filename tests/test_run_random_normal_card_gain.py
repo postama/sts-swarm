@@ -3,10 +3,11 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (Effect, EffectType, EventDefinition,
+from spire_rl.game import (BoardGameClass, Effect, EffectType, EventDefinition,
                            EventOptionDefinition, Resource, RoomKind, Target,
                            choose_event_option, enter_room, new_run, start_event)
 from spire_rl.game.content.board_game.cards import ANGER, BACKFLIP
+from spire_rl.game.normal_reward_deck import golden_ticket_key
 
 
 GAIN_TWO = Effect(EffectType.GAIN_RANDOM_NORMAL_CARDS, 2, Target.SELF)
@@ -23,6 +24,22 @@ def test_gain_draws_two_cards_and_removes_only_their_physical_copies():
     assert gained.deck == (ANGER.key, BACKFLIP.key)
     assert gained.normal_reward_deck == (ANGER.key,)
     assert state.deck == ()
+
+
+def test_gain_consumes_ticket_reward_and_next_normal_draw_in_order():
+    ticket = golden_ticket_key(BoardGameClass.IRONCLAD)
+    run = new_run(
+        (), {}, player_hp=10,
+        normal_reward_deck=(ticket, BACKFLIP.key, ANGER.key, BACKFLIP.key),
+        rare_reward_deck=(ANGER.key, BACKFLIP.key),
+        reward_card_catalog={ANGER.key: ANGER, BACKFLIP.key: BACKFLIP})
+    state = start_event(enter_room(run, RoomKind.EVENT), EVENT)
+
+    gained = choose_event_option(state, "take")
+
+    assert gained.deck == (ANGER.key, BACKFLIP.key)
+    assert gained.normal_reward_deck == (ANGER.key, BACKFLIP.key, ticket)
+    assert gained.rare_reward_deck == (BACKFLIP.key,)
 
 
 def test_gain_encodes_reward_source_and_master_deck_destination():

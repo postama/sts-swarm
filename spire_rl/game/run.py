@@ -17,7 +17,7 @@ from .rare_reward_deck import (draw_rare_offer, remove_rare_reward_copy,
                                shuffled_rare_reward_deck)
 from .normal_reward_deck import (draw_normal_offer, draw_normal_offer_with_origins,
                                  remove_normal_reward_copy,
-                                shuffled_normal_reward_deck, take_transform_replacement)
+                                shuffled_normal_reward_deck, take_normal_reward_draw)
 from .card_reward_source import CardRewardSource
 from .colorless_reward_deck import (draw_colorless_offer,
                                     remove_colorless_reward_copy,
@@ -641,17 +641,12 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
     if effect.type == EffectType.GAIN_RANDOM_NORMAL_CARDS:
         result = state
         for _ in range(effect.amount):
-            drawn, normal_deck, rare_deck = draw_normal_offer(
-                result.normal_reward_deck, result.rare_reward_deck, 1)
-            key = drawn[0]
+            key, normal_deck, rare_deck = take_normal_reward_draw(
+                result.normal_reward_deck, result.rare_reward_deck)
             assert result.reward_card_catalog is not None
             if key not in result.reward_card_catalog:
                 raise NotImplementedError(f"normal reward has no playable definition: {key}")
             result = obtain_card(result, result.reward_card_catalog[key])
-            if key in normal_deck:
-                normal_deck = remove_normal_reward_copy(normal_deck, key)
-            if key in rare_deck:
-                rare_deck = remove_rare_reward_copy(rare_deck, key)
             result = replace(result, normal_reward_deck=normal_deck,
                              rare_reward_deck=rare_deck)
         return result
@@ -2384,7 +2379,7 @@ def _transform_chosen_deck_cards(state: RunState, count: int,
         adjusted = index - sum(previous < index for previous in removed_original_indices)
         result = remove_deck_card(result, adjusted)
         removed_original_indices.append(index)
-        key, normal_deck, rare_deck = take_transform_replacement(
+        key, normal_deck, rare_deck = take_normal_reward_draw(
             result.normal_reward_deck, result.rare_reward_deck)
         assert result.reward_card_catalog is not None
         if key not in result.reward_card_catalog:

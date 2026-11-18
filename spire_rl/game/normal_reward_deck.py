@@ -136,9 +136,9 @@ def draw_normal_offer_with_origins(deck: tuple[str, ...], rare_deck: tuple[str, 
     return tuple(offer), tuple(rare_flags), deck, rare_deck
 
 
-def take_transform_replacement(deck: tuple[str, ...], rare_deck: tuple[str, ...]
-                               ) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
-    """Take the physical copy drawn for a transform, rotating a ticket if drawn."""
+def take_normal_reward_draw(deck: tuple[str, ...], rare_deck: tuple[str, ...]
+                            ) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
+    """Take the physical reward copy drawn, rotating a ticket if drawn."""
     (key,), (from_rare,), normal_rotated, rare_rotated = draw_normal_offer_with_origins(
         deck, rare_deck, 1)
     if from_rare:
