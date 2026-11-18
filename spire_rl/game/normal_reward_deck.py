@@ -116,19 +116,21 @@ def draw_normal_offer(deck: tuple[str, ...], rare_deck: tuple[str, ...],
 
 
 def draw_normal_offer_with_origins(deck: tuple[str, ...], rare_deck: tuple[str, ...],
-                                   count: int = 3
+                                   count: int = 3, *, allow_unfilled: bool = False
                                    ) -> tuple[tuple[str, ...], tuple[bool, ...],
                                               tuple[str, ...], tuple[str, ...]]:
-    """Return a rare-deck flag for each preview in draw order."""
-    if type(count) is not int or count <= 0 or not deck:
+    """Return previews and their origins, optionally leaving unstocked slots empty."""
+    if type(count) is not int or count <= 0 or (not deck and not allow_unfilled):
         raise ValueError("normal reward draw needs a positive count and nonempty deck")
     offer: list[str] = []
     rare_flags: list[bool] = []
-    for _ in range(count):
+    for _ in range(count if deck else 0):
         key = deck[0]
         deck = deck[1:] + deck[:1]
         from_rare = key in _TICKETS.values()
         if from_rare:
+            if allow_unfilled and not rare_deck:
+                continue
             rare, rare_deck = draw_rare_offer(rare_deck, 1)
             key = rare[0]
         offer.append(key)

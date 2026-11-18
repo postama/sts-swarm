@@ -953,8 +953,11 @@ def open_shop(state: RunState) -> RunState:
     if state.character is None:
         raise ValueError("shop needs a board-game character reward deck")
     colored, rare_flags, normal, rare = draw_normal_offer_with_origins(
-        state.normal_reward_deck, state.rare_reward_deck, 3)
-    colorless, colorless_deck = draw_colorless_offer(state.colorless_reward_deck, 3)
+        state.normal_reward_deck, state.rare_reward_deck, 3, allow_unfilled=True)
+    colorless_deck = state.colorless_reward_deck
+    colorless = ()
+    if colorless_deck:
+        colorless, colorless_deck = draw_colorless_offer(colorless_deck, 3)
     catalog = state.reward_card_catalog or {}
     if any(key not in catalog for key in colored + colorless):
         raise NotImplementedError("shop card stock has no playable definition")

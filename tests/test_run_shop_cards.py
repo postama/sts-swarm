@@ -104,6 +104,19 @@ def test_shop_offers_each_physical_copy_at_most_once_when_decks_cycle():
     assert opened.normal_reward_deck == (ticket, ticket)
     assert opened.rare_reward_deck == opened.colorless_reward_deck == ()
 
+    reopened = open_shop(enter_room(opened, RoomKind.SHOP))
+    assert reopened.shop_open
+    assert reopened.shop_cards == ()
+    assert len(reopened.shop_relics) == len(reopened.shop_potions) == 3
+
+
+def test_shop_can_stock_colorless_cards_with_an_empty_normal_deck():
+    run = new_run((), {}, player_hp=10, character=BoardGameClass.IRONCLAD,
+                  normal_reward_deck=(), colorless_reward_deck=(BLIND.key,))
+    opened = open_shop(enter_room(run, RoomKind.SHOP))
+    assert tuple((offer.card_key, offer.colorless) for offer in opened.shop_cards) == (
+        (BLIND.key, True),)
+
 
 def test_shop_card_purchase_requires_gold_and_visible_stock():
     state = enter_room(new_run((), {}, player_hp=10, gold=0,
