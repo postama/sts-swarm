@@ -2323,14 +2323,15 @@ def _remove_chosen_deck_cards(state: RunState, count: int,
     return result
 
 
+def _eligible_transform_indices(state: RunState, *, include_curses: bool = False) -> tuple[int, ...]:
+    return tuple(index for index in _eligible_removal_indices(state)
+                 if include_curses or state.cards[state.deck[index]].kind != CardKind.CURSE)
+
+
 def _transform_chosen_deck_cards(state: RunState, count: int,
                                  indices: tuple[int, ...] | None, *,
                                  include_curses: bool = False) -> RunState:
-    eligible = tuple(index for index, key in enumerate(state.deck)
-                     if state.cards[key].purgeable
-                     and index not in state.bottled_deck_indices
-                     and (include_curses
-                          or state.cards[key].kind != CardKind.CURSE))
+    eligible = _eligible_transform_indices(state, include_curses=include_curses)
     transform_count = min(count, len(eligible))
     if len(eligible) <= count:
         chosen = eligible
@@ -3017,6 +3018,15 @@ def _event_can_remove_then_upgrade(state: RunState, option: EventOptionDefinitio
     return True
 
 
+def _event_has_transform_candidates(state: RunState, option: EventOptionDefinition) -> bool:
+    if not option.min_transformable_cards:
+        return True
+    include_curses = any(effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS
+                         and effect.include_purgeable_curses for effect in option.effects)
+    return len(_eligible_transform_indices(state, include_curses=include_curses)) >= (
+        option.min_transformable_cards)
+
+
 def available_event_options(state: RunState) -> tuple[str, ...]:
     """Visible event options currently affordable by the player."""
     if (state.active_event is None or state.current_room != RoomKind.EVENT
@@ -3032,10 +3042,6 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
             and state.region == RunRegion.EXORDIUM
             and state.floor_number == 2):
         return (state.active_event.first_exordium_skip_option,)
-    transformable = sum(state.cards[key].purgeable
-                        and state.cards[key].kind != CardKind.CURSE
-                        and index not in state.bottled_deck_indices
-                        for index, key in enumerate(state.deck))
     upgradable = sum(state.cards[key].upgrade is not None
                      for key in state.deck)
     return tuple(option.key for option in state.active_event.options
@@ -3058,7 +3064,7 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                           or any(relic.key == option.required_relic.key
                                  for relic in state.relics))
                      and len(state.deck) >= option.min_master_deck_cards
-                     and transformable >= option.min_transformable_cards
+                     and _event_has_transform_candidates(state, option)
                      and upgradable >= option.min_upgradable_cards
                      and _event_can_remove_then_upgrade(state, option)
                      and _paid_deck_service_error(state, option) is None
@@ -3138,11 +3144,7 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option requires an owned relic")
     if len(state.deck) < option.min_master_deck_cards:
         raise ValueError("event option requires more master-deck cards")
-    if (option.min_transformable_cards
-            and sum(state.cards[key].purgeable
-                    and state.cards[key].kind != CardKind.CURSE
-                    and index not in state.bottled_deck_indices
-                    for index, key in enumerate(state.deck)) < option.min_transformable_cards):
+    if not _event_has_transform_candidates(state, option):
         raise ValueError("event option requires more transformable cards")
     if (option.min_upgradable_cards
             and sum(state.cards[key].upgrade is not None
