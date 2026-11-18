@@ -503,6 +503,12 @@ def _event_card_preview_keys(state: RunState, keys: tuple[str, ...]) -> tuple[st
     return tuple(_preview_obtained_card_key(state, catalog[key]) for key in keys)
 
 
+def _has_normal_reward_capacity(state: RunState, count: int) -> bool:
+    # An upper bound from deck sizes keeps legal choices independent of draw order.
+    return count == 0 or (bool(state.normal_reward_deck)
+                          and count <= len(state.normal_reward_deck) + len(state.rare_reward_deck))
+
+
 def _elite_reward_upgrades_cards(state: RunState) -> bool:
     return state.current_room == RoomKind.ELITE and state.region >= RunRegion.CITY
 
@@ -639,6 +645,8 @@ def _resolve_run_effect(state: RunState, effect: Effect, *,
         return obtain_card(replace(state, pending_drawn_curse_key=None),
                            state.curse_catalog[key])
     if effect.type == EffectType.GAIN_RANDOM_NORMAL_CARDS:
+        if not _has_normal_reward_capacity(state, effect.amount):
+            raise ValueError("not enough cards for random normal rewards")
         result = state
         for _ in range(effect.amount):
             key, normal_deck, rare_deck = take_normal_reward_draw(
@@ -2351,9 +2359,7 @@ def _transform_replacement_error(state: RunState, count: int) -> str | None:
         return None
     if not state.normal_reward_deck:
         return "transform replacement deck is empty"
-    # Each replacement consumes a physical normal or rare card. Only use counts
-    # here, so an available choice cannot reveal the position of a ticket.
-    if count > len(state.normal_reward_deck) + len(state.rare_reward_deck):
+    if not _has_normal_reward_capacity(state, count):
         return "not enough transform replacements"
     return None
 
@@ -3070,6 +3076,17 @@ def _event_transform_error(state: RunState, option: EventOptionDefinition) -> st
     return _transform_replacement_error(state, transform_count)
 
 
+def _event_has_normal_reward_capacity(state: RunState, option: EventOptionDefinition) -> bool:
+    count = sum(effect.amount for effect in option.effects
+                if effect.type == EffectType.GAIN_RANDOM_NORMAL_CARDS
+                and effect.required_event_die_success is None
+                and effect.required_selected_card_rarity is None
+                and not effect.requires_purgeable_master_deck_card
+                and (effect.excludes_character is None
+                     or effect.excludes_character != state.character))
+    return _has_normal_reward_capacity(state, count)
+
+
 def available_event_options(state: RunState) -> tuple[str, ...]:
     """Visible event options currently affordable by the player."""
     if (state.active_event is None or state.current_room != RoomKind.EVENT
@@ -3108,6 +3125,7 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                                  for relic in state.relics))
                      and len(state.deck) >= option.min_master_deck_cards
                      and _event_transform_error(state, option) is None
+                     and _event_has_normal_reward_capacity(state, option)
                      and upgradable >= option.min_upgradable_cards
                      and _event_can_remove_then_upgrade(state, option)
                      and _paid_deck_service_error(state, option) is None
@@ -3190,6 +3208,8 @@ def choose_event_option(state: RunState, option_key: str, *,
     transform_error = _event_transform_error(state, option)
     if transform_error is not None:
         raise ValueError(transform_error)
+    if not _event_has_normal_reward_capacity(state, option):
+        raise ValueError("not enough cards for random normal rewards")
     if (option.min_upgradable_cards
             and sum(state.cards[key].upgrade is not None
                     for key in state.deck) < option.min_upgradable_cards):
