@@ -3171,8 +3171,9 @@ def choose_event_option(state: RunState, option_key: str, *,
     selected_card_rarity = None
     if any(effect.required_selected_card_rarity is not None
            for effect in option.effects):
-        eligible = tuple(index for index, key in enumerate(state.deck)
-                         if state.cards[key].purgeable)
+        removal = next(effect for effect in option.effects
+                       if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS)
+        eligible = _eligible_removal_indices(state, removal.allowed_card_rarities)
         if eligible:
             if remove_card_indices is None:
                 if len(eligible) != 1:

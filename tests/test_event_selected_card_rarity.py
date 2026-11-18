@@ -48,6 +48,23 @@ def test_empty_purgeable_pool_skips_rarity_outcomes():
     assert result.player_hp == 5
 
 
+def test_rarity_outcome_uses_the_only_removable_copy_when_another_is_bottled():
+    protected = CardDefinition("protected-curse", 0, (), rarity=CardRarity.CURSE)
+    eligible = CardDefinition("free-uncommon", 0, (), rarity=CardRarity.UNCOMMON)
+    deck = (protected.key, eligible.key)
+    cards = {card.key: card for card in (protected, eligible)}
+    run = new_run(deck, cards, player_hp=5, player_max_hp=10,
+                  bottled_deck_indices=frozenset({0}))
+    state = start_event(enter_room(run, RoomKind.EVENT), EVENT)
+
+    with pytest.raises(ValueError, match="purgeable"):
+        choose_event_option(state, "offer", remove_card_indices=(0,))
+    result = choose_event_option(state, "offer")
+    assert result.deck == (protected.key,)
+    assert result.bottled_deck_indices == frozenset({0})
+    assert result.player_hp == 8
+
+
 def test_encoder_preserves_rarity_condition_on_existing_effect_token():
     tokens = mechanic_tokens(EVENT)
     assert any(token.effect_type == EffectType.HEAL
