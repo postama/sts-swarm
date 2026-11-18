@@ -514,11 +514,15 @@ def _elite_reward_upgrades_cards(state: RunState) -> bool:
     return state.current_room == RoomKind.ELITE and state.region >= RunRegion.CITY
 
 
+def _effect_excludes_run_character(state: RunState, effect: Effect) -> bool:
+    return effect.excludes_character is not None and state.character == effect.excludes_character
+
+
 def _resolve_run_effect(state: RunState, effect: Effect, *,
                         reward_source: RelicDefinition | str | None = None,
                         chance_card_key: str | None = None,
                         rare_reward_sources: tuple[BoardGameClass, ...] | None = None) -> RunState:
-    if effect.excludes_character is not None and state.character == effect.excludes_character:
+    if _effect_excludes_run_character(state, effect):
         return state
     if effect.required_selected_card_rarity is not None:
         raise ValueError("selected-card rarity requires an event choice")
@@ -2508,6 +2512,8 @@ def activate_run_relic(state: RunState, relic_index: int, *,
     result = state
     used_upgrade_choice = False
     for effect in relic.run_active_effects:
+        if _effect_excludes_run_character(result, effect):
+            continue
         if effect.type == EffectType.UPGRADE_FIRST_MASTER_DECK_CARD:
             result = _upgrade_chosen_deck_cards(result, effect.amount, None,
                                                  card_tag=effect.required_card_tag,
@@ -2564,6 +2570,8 @@ def equip_relic(state: RunState, relic: RelicDefinition, *,
             if triggered.probability != 1.0:
                 raise NotImplementedError("probabilistic equip effect requires run RNG")
             for effect in triggered.effects:
+                if _effect_excludes_run_character(result, effect):
+                    continue
                 if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS:
                     if used_removal_choice:
                         raise NotImplementedError("multiple equip removal choices")

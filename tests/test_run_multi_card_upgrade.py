@@ -5,8 +5,9 @@ import math
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardKind, Effect, EffectType, RelicDefinition, Resource,
-                           Target, Trigger, TriggeredEffect, equip_relic,
+from spire_rl.game import (BoardGameClass, CardKind, Effect, EffectType,
+                           RelicDefinition, Resource, Target, Trigger,
+                           TriggeredEffect, activate_run_relic, equip_relic,
                            new_run)
 from spire_rl.game.content.board_game.cards import (CARDS, DEFEND_RED,
                                                       PARASITE, STRIKE_RED)
@@ -75,3 +76,30 @@ def test_equip_upgrade_filters_card_kind_for_selection_and_encoding() -> None:
     assert upgraded.deck == (STRIKE_RED.key, DEFEND_RED.key, DEFEND_RED.upgrade.key)
     assert any(token.effect_type == EffectType.UPGRADE_MASTER_DECK_CARDS
                and token.card_kind == CardKind.SKILL for token in mechanic_tokens(relic))
+
+
+@pytest.mark.parametrize("on_equip", [True, False], ids=["equip", "activation"])
+def test_relic_upgrade_skips_choices_for_excluded_character(on_equip: bool) -> None:
+    effect = Effect(EffectType.UPGRADE_MASTER_DECK_CARDS, 1, Target.SELF,
+                    excludes_character=BoardGameClass.DEFECT)
+    relic = (RelicDefinition("restricted-upgrade", (
+        TriggeredEffect(Trigger.EQUIP, 1.0, (effect,)),
+    )) if on_equip else RelicDefinition("restricted-upgrade", (),
+                                        run_active_effects=(effect,)))
+    deck = (STRIKE_RED.key, DEFEND_RED.key)
+    excluded = new_run(deck, CARDS, player_hp=10, character=BoardGameClass.DEFECT)
+    included = new_run(deck, CARDS, player_hp=10, character=BoardGameClass.IRONCLAD)
+    def apply_upgrade(state, **choice):
+        if on_equip:
+            return equip_relic(state, relic, **choice)
+        return activate_run_relic(equip_relic(state, relic), 0, **choice)
+
+    assert apply_upgrade(excluded).deck == deck
+    with pytest.raises(ValueError, match="does not offer deck upgrades"):
+        apply_upgrade(excluded, upgrade_card_indices=(0,))
+    with pytest.raises(ValueError, match="required number"):
+        apply_upgrade(included)
+    assert apply_upgrade(included, upgrade_card_indices=(0,)).deck == (
+        STRIKE_RED.upgrade.key, DEFEND_RED.key)
+    assert any(token.excluded_character == BoardGameClass.DEFECT
+               for token in mechanic_tokens(relic))
