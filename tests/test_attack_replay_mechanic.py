@@ -1,9 +1,11 @@
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard,
-                           PotionDefinition, PowerDefinition, Resource, Target,
-                           Trigger, TriggeredEffect, UsePotion, new_game, step)
+from spire_rl.game import (CardDefinition, ChooseScryDiscards, Effect, EffectType, EndTurn,
+                           EnemyDefinition, PlayCard, PotionDefinition,
+                           PowerDefinition, ReplayCard, Resource, Target,
+                           Trigger, TriggeredEffect, UsePotion, legal_actions,
+                           new_game, step)
 
 
 REPLAY = PowerDefinition("test-attack-replay", (
@@ -84,3 +86,56 @@ def test_replay_is_encoded_as_timed_resource_and_card_copyability():
     assert SemanticEntityEncoder()([REPLAY, UNCOPYABLE]).shape == (2, 64)
     with pytest.raises(ValueError, match="positive self-targeted"):
         Effect(EffectType.GRANT_ATTACK_REPLAY, 0, Target.SELF)
+
+
+def test_replay_offers_new_targets_created_by_first_attack():
+    child = EnemyDefinition("new-target", 3, 0)
+    attack = CardDefinition("attack-and-summon", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
+        Effect(EffectType.SUMMON_ENEMY, 2, Target.SELF, enemy=child,
+               max_living_summons=2),
+    ))
+    state = new_game(deck=(), cards={attack.key: attack}, potions=(POTION,),
+                     enemies=(EnemyDefinition("source", 5, 0),))
+    state.hand = [attack.key]
+    copy = step(step(state, UsePotion(0)), PlayCard(0))
+    assert copy.pending_attack_replay is not None
+    assert len(copy.living_enemy_indices()) == 3
+    assert ReplayCard(enemy_index=1) in legal_actions(copy)
+    original = step(copy, ReplayCard(enemy_index=1))
+    assert original.enemy_members[1].hp == 2
+
+
+def test_replay_sees_new_targets_after_first_attack_scry_pause():
+    child = EnemyDefinition("scry-new-target", 3, 0)
+    attack = CardDefinition("scry-then-summon-attack", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        Effect(EffectType.SUMMON_ENEMY, 2, Target.SELF, enemy=child,
+               max_living_summons=2),
+    ))
+    state = new_game(deck=(), cards={attack.key: attack}, potions=(POTION,),
+                     enemies=(EnemyDefinition("source", 5, 0),))
+    state.hand = [attack.key]
+    state.draw_pile = [attack.key]
+    pending = step(step(state, UsePotion(0)), PlayCard(0))
+    assert pending.pending_scry_cards
+    copy = step(pending, ChooseScryDiscards(()))
+    assert copy.pending_attack_replay is not None
+    assert ReplayCard(enemy_index=2) in legal_actions(copy)
+
+
+def test_replay_automatically_uses_only_surviving_new_target():
+    child = EnemyDefinition("only-new-target", 3, 0)
+    attack = CardDefinition("lethal-summon-attack", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 1, Target.ENEMY),
+        Effect(EffectType.SUMMON_ENEMY, 1, Target.SELF, enemy=child,
+               max_living_summons=1),
+    ))
+    state = new_game(deck=(), cards={attack.key: attack}, potions=(POTION,),
+                     enemies=(EnemyDefinition("source", 1, 0),))
+    state.hand = [attack.key]
+    played = step(step(state, UsePotion(0)), PlayCard(0))
+    assert played.pending_attack_replay is None
+    assert played.enemy_members[0].hp == 0
+    assert played.enemy_members[1].hp == 2
