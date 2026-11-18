@@ -62,3 +62,27 @@ def test_scry_autoplay_preserves_both_cards_triggers_and_their_order():
     assert [enemy.hp for enemy in finished.enemy_members] == [9, 8]
     assert finished.block == 2
     assert finished.pending_card_play_triggers is None
+
+
+def test_scry_autoplay_rechecks_targets_after_each_play():
+    scry = CardDefinition("inspect-two", 0, (Effect(EffectType.SCRY, 2, Target.SELF),))
+    auto = CardDefinition("automatic-hit", 0, (
+        Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),
+    ), on_scry_discard_effects=(
+        Effect(EffectType.PLAY_SCRIED_CARD, 0, Target.ENEMY),
+    ))
+    enemies = (EnemyDefinition("first", 1, 0), EnemyDefinition("second", 10, 0))
+    state = new_game(deck=(), cards={scry.key: scry, auto.key: auto},
+                     enemies=enemies, relics=(ON_CARD,))
+    state.hand = [scry.key]
+    state.draw_pile = [auto.key, auto.key]
+    state.player_weak = 1
+
+    pending = step(step(state, PlayCard(0)), ChooseScryDiscards((0, 1)))
+    assert pending.attacks_played_this_turn == 1
+    resolved = step(pending, ChooseEnemyTarget(0))
+    assert [enemy.hp for enemy in resolved.enemy_members] == [0, 8]
+    assert resolved.attacks_played_this_turn == 2
+    assert resolved.player_weak == 0
+    assert resolved.block == 3
+    assert resolved.discard_pile.count(auto.key) == 2

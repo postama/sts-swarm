@@ -348,6 +348,7 @@ class GameState:
     character: BoardGameClass | None = None
     boss_enemy_index: int | None = None
     pending_attack_replay: PendingAttackReplay | None = None
+    pending_scry_discards: tuple[str, ...] = ()
 
     def enemy_snapshot(self) -> EnemyMember:
         return EnemyMember(
@@ -631,4 +632,5 @@ class GameState:
             self.character,
             self.boss_enemy_index,
             self.pending_attack_replay,
+            self.pending_scry_discards,
         )

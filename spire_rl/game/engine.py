@@ -3804,6 +3804,38 @@ def _lock_die_roll(state: GameState) -> None:
         _finish_die_lock(state)
 
 
+def _resolve_scry_discards(state: GameState) -> None:
+    while (state.pending_scry_discards and not state.pending_enemy_target_effects
+           and not state.pending_scry_cards and not state.pending_draw_count):
+        key, *remaining = state.pending_scry_discards
+        state.pending_scry_discards = tuple(remaining)
+        card = state.cards[key]
+        autoplay = False
+        for effect in card.on_scry_discard_effects:
+            if effect.type == EffectType.PLAY_SCRIED_CARD:
+                if state.terminal or not _queued_card_playable(state, card):
+                    continue
+                autoplay = True
+                living = state.living_enemy_indices()
+                boosted = replace(card, effects=tuple(
+                    replace(card_effect, amount=card_effect.amount + effect.amount,
+                            target=(Target.CHOSEN_ENEMY
+                                    if card_effect.target == Target.ENEMY
+                                    and len(living) > 1
+                                    else card_effect.target))
+                    if card_effect.type == EffectType.DEAL_DAMAGE else card_effect
+                    for card_effect in card.effects))
+                enemy_index = living[0] if len(living) == 1 else state.active_enemy_index
+                with _target_enemy(state, enemy_index):
+                    _play_card_effects(state, boosted, PlayCard(0, enemy_index=enemy_index),
+                                       played_cost=0)
+                _place_played_card(state, card)
+            else:
+                _resolve(state, effect, card=card)
+        if not autoplay:
+            state.discard_pile.append(key)
+
+
 def step(state: GameState, action: Action) -> GameState:
     if action not in legal_actions(state):
         raise IllegalAction(f"illegal action: {action}")
@@ -3898,7 +3930,13 @@ def step(state: GameState, action: Action) -> GameState:
                 result.pending_turn_start_after_enemy_choice = True
             else:
                 _finish_start_turn_after_draw(result)
-        if result.pending_card_effect_continuation is not None:
+        if result.pending_scry_discards:
+            parent = result.pending_card_effect_continuation
+            if parent is None or not result.cards[parent.card_key].is_attack:
+                _finish_pending_attack_status(result)
+            _finish_pending_card_play_triggers(result)
+            _resolve_scry_discards(result)
+        elif result.pending_card_effect_continuation is not None:
             _finish_pending_card_play_triggers(result)
         card_continuation = result.pending_card_effect_continuation
         if (not result.pending_enemy_target_effects
@@ -3916,6 +3954,10 @@ def step(state: GameState, action: Action) -> GameState:
         if result.pending_card_effect_continuation is None:
             _finish_pending_attack_status(result)
         _finish_pending_card_play_triggers(result)
+        if (result.pending_turn_start_after_scry and not result.pending_scry_cards
+                and not result.pending_scry_discards and not result.pending_enemy_target_effects):
+            result.pending_turn_start_after_scry = False
+            _complete_start_turn(result)
         if (not result.pending_enemy_target_effects
                 and result.pending_die_lock_after_enemy_choice
                 and not result.terminal):
@@ -4009,35 +4051,12 @@ def step(state: GameState, action: Action) -> GameState:
         for index in action.revealed_indices:
             result.draw_pile.pop(original_draw_count - 1 - index)
         result.pending_scry_cards = ()
-        for key in discarded:
-            card = result.cards[key]
-            autoplay = False
-            for effect in card.on_scry_discard_effects:
-                if effect.type == EffectType.PLAY_SCRIED_CARD:
-                    if result.terminal or not _queued_card_playable(result, card):
-                        continue
-                    autoplay = True
-                    living = result.living_enemy_indices()
-                    boosted = replace(card, effects=tuple(
-                        replace(card_effect, amount=card_effect.amount + effect.amount,
-                                target=(Target.CHOSEN_ENEMY
-                                        if card_effect.target == Target.ENEMY
-                                        and len(living) > 1
-                                        else card_effect.target))
-                        if card_effect.type == EffectType.DEAL_DAMAGE else card_effect
-                        for card_effect in card.effects))
-                    enemy_index = living[0] if len(living) == 1 else result.active_enemy_index
-                    with _target_enemy(result, enemy_index):
-                        _play_card_effects(result, boosted, PlayCard(0, enemy_index=enemy_index),
-                                           played_cost=0)
-                    _place_played_card(result, card)
-                else:
-                    _resolve(result, effect, card=card)
-            if not autoplay:
-                result.discard_pile.append(key)
-        if not result.pending_enemy_target_effects:
+        result.pending_scry_discards = discarded + result.pending_scry_discards
+        _resolve_scry_discards(result)
+        if not result.pending_enemy_target_effects and not result.pending_scry_cards:
             _resume_card_effect_continuation(result)
-        if result.pending_turn_start_after_scry and not result.pending_scry_cards:
+        if (result.pending_turn_start_after_scry and not result.pending_scry_cards
+                and not result.pending_scry_discards and not result.pending_enemy_target_effects):
             result.pending_turn_start_after_scry = False
             _complete_start_turn(result)
     elif isinstance(action, ChooseAutoplayOrder):
