@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from spire_rl.game import (CardDefinition, ChooseEnemyTarget, Effect, EffectType, EndTurn,
+from spire_rl.game import (CardDefinition, ChooseEnemyTarget, ChooseScryDiscards, Effect, EffectType, EndTurn,
                            EnemyDefinition, PlayCard, Target, legal_actions,
                            new_game, step)
 from spire_rl.game.definitions import EnemyMove
@@ -208,6 +208,28 @@ def test_other_enemy_damage_uses_its_own_vulnerability():
     assert (result.enemy_hp, result.enemy_vulnerable) == (4, 0)
     result.switch_enemy(1)
     assert (result.enemy_hp, result.enemy_vulnerable) == (4, 0)
+
+
+@pytest.mark.parametrize("other_enemy_index,expected_hp,expected_vulnerable",
+                         [(None, 6, 1), (1, 3, 0)])
+def test_optional_second_hit_keeps_its_target_across_a_choice(
+        other_enemy_index, expected_hp, expected_vulnerable):
+    card = CardDefinition("hit-inspect-hit", 1, (
+        TWO_TARGETS.effects[0],
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        TWO_TARGETS.effects[1],
+    ))
+    state = new_game(deck=(), cards={card.key: card}, enemies=ENEMIES)
+    state.hand = [card.key]
+    state.draw_pile = [card.key]
+    state.enemy_members[1].vulnerable = 1
+    state.enemy_members[1].block = 1
+
+    pending = step(state, PlayCard(0, other_enemy_index=other_enemy_index))
+    assert [enemy.hp for enemy in pending.enemy_members] == [1, 6]
+    resolved = step(pending, ChooseScryDiscards(()))
+    assert [enemy.hp for enemy in resolved.enemy_members] == [1, expected_hp]
+    assert resolved.enemy_members[1].vulnerable == expected_vulnerable
 
 
 def test_area_fumes_counter_applies_to_both_enemies():

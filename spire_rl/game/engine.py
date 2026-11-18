@@ -3044,6 +3044,30 @@ def _finish_pending_card_play_triggers(state: GameState) -> None:
     _finish_card_play_triggers(state, *pending)
 
 
+def _resolve_other_enemy_effect(state: GameState, effect: Effect,
+                                card: CardDefinition, action: PlayCard | ReplayCard,
+                                *, was_retained_last_turn: bool,
+                                previous_effect_killed_enemy: bool) -> bool:
+    if action.other_enemy_index is None:
+        return previous_effect_killed_enemy
+    with _target_enemy(state, action.other_enemy_index):
+        if state.enemy_hp <= 0 or state.enemy_escaped:
+            return previous_effect_killed_enemy
+        vulnerable = state.enemy_vulnerable > 0
+        killed_enemy = _resolve(
+            state, replace(effect, target=Target.ENEMY),
+            attack=card.is_attack, card_effect=True, card=card,
+            was_retained_last_turn=was_retained_last_turn,
+            x_energy=action.x_energy,
+            previous_effect_killed_enemy=previous_effect_killed_enemy)
+        if card.is_attack and vulnerable:
+            state.enemy_vulnerable = max(0, state.enemy_vulnerable - 1)
+            _sync_status_power(state, player=False,
+                               status_effect=EffectType.APPLY_VULNERABLE,
+                               amount=state.enemy_vulnerable)
+        return bool(killed_enemy)
+
+
 def _play_card_effects(state: GameState, card: CardDefinition,
                        action: PlayCard | ReplayCard, *,
                        was_retained_last_turn: bool = False,
@@ -3095,24 +3119,10 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     remaining_snapshots: tuple[EffectSnapshot | None, ...] = ()
     for index, effect in enumerate(card.effects):
         if effect.target == Target.OTHER_ENEMY:
-            other_enemy_index = action.other_enemy_index
-            if other_enemy_index is None:
-                continue
-            with _target_enemy(state, other_enemy_index):
-                if state.enemy_hp <= 0 or state.enemy_escaped:
-                    continue
-                vulnerable = state.enemy_vulnerable > 0
-                previous_effect_killed_enemy = bool(_resolve(
-                    state, replace(effect, target=Target.ENEMY),
-                    attack=card.is_attack, card_effect=True, card=card,
-                    was_retained_last_turn=was_retained_last_turn,
-                    x_energy=action.x_energy,
-                    previous_effect_killed_enemy=previous_effect_killed_enemy))
-                if card.is_attack and vulnerable:
-                    state.enemy_vulnerable = max(0, state.enemy_vulnerable - 1)
-                    _sync_status_power(state, player=False,
-                                       status_effect=EffectType.APPLY_VULNERABLE,
-                                       amount=state.enemy_vulnerable)
+            previous_effect_killed_enemy = _resolve_other_enemy_effect(
+                state, effect, card, action,
+                was_retained_last_turn=was_retained_last_turn,
+                previous_effect_killed_enemy=previous_effect_killed_enemy)
             continue
         if effect.type == EffectType.THROW_ALL_SHIVS and card.is_attack:
             if vulnerable_used:
@@ -3215,6 +3225,12 @@ def _resume_card_effect_continuation(state: GameState) -> None:
     state.current_play_cost = continuation.played_cost
     previous_effect_killed_enemy = continuation.deferred_kill_target is not None
     for index, effect in enumerate(continuation.remaining_effects):
+        if effect.target == Target.OTHER_ENEMY:
+            previous_effect_killed_enemy = _resolve_other_enemy_effect(
+                state, effect, card, continuation.action,
+                was_retained_last_turn=continuation.was_retained_last_turn,
+                previous_effect_killed_enemy=previous_effect_killed_enemy)
+            continue
         target_index = (continuation.chosen_row_index
                         if effect.reuse_previous_row_target else None)
         if effect.reuse_previous_row_target and target_index is None:
