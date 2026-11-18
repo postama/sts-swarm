@@ -3164,7 +3164,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                        played_cost: int | None = None,
                        count_for_card_play_budget: bool = True
                        ) -> tuple[tuple[Effect, ...], int, bool,
-                                  tuple[EffectSnapshot | None, ...]]:
+                                  tuple[EffectSnapshot | None, ...], frozenset[int]]:
     previous_card_play_id = state.current_card_play_id
     state.next_card_play_id += 1
     card_play_id = state.next_card_play_id
@@ -3281,7 +3281,8 @@ def _play_card_effects(state: GameState, card: CardDefinition,
     _consume_card_play_powers(state)
     state.current_play_cost = previous_play_cost
     state.current_card_play_id = previous_card_play_id
-    return remaining_effects, card_play_id, hand_was_nonempty_before_effects, remaining_snapshots
+    return (remaining_effects, card_play_id, hand_was_nonempty_before_effects,
+            remaining_snapshots, frozenset(defeated_targets))
 
 
 def _resume_card_effect_continuation(state: GameState) -> None:
@@ -3294,8 +3295,7 @@ def _resume_card_effect_continuation(state: GameState) -> None:
     previous_play_cost = state.current_play_cost
     state.current_card_play_id = continuation.card_play_id
     state.current_play_cost = continuation.played_cost
-    defeated_targets = ({continuation.deferred_kill_target}
-                        if continuation.deferred_kill_target is not None else set())
+    defeated_targets = set(continuation.previous_defeated_targets)
     for index, effect in enumerate(continuation.remaining_effects):
         if effect.target == Target.OTHER_ENEMY:
             _resolve_other_enemy_effect(
@@ -3344,7 +3344,7 @@ def _resume_card_effect_continuation(state: GameState) -> None:
             state.pending_card_effect_continuation = replace(
                 continuation, remaining_effects=continuation.remaining_effects[index + 1:],
                 remaining_snapshots=continuation.remaining_snapshots[index + 1:],
-                deferred_kill_target=None)
+                previous_defeated_targets=frozenset(defeated_targets))
             state.current_card_play_id = previous_card_play_id
             state.current_play_cost = previous_play_cost
             return
@@ -3376,7 +3376,7 @@ def _resume_card_effect_continuation(state: GameState) -> None:
                        else continuation.action)
         with (_target_enemy(state, play_action.enemy_index)
               if isinstance(play_action, PlayCard) else nullcontext()):
-            remaining, card_play_id, hand_was_nonempty, snapshots = _play_card_effects(
+            remaining, card_play_id, hand_was_nonempty, snapshots, defeats = _play_card_effects(
                 state, card, play_action,
                 was_retained_last_turn=continuation.was_retained_last_turn,
                 played_cost=continuation.played_cost)
@@ -3387,6 +3387,7 @@ def _resume_card_effect_continuation(state: GameState) -> None:
                 card_play_id=card_play_id,
                 hand_was_nonempty_before_effects=hand_was_nonempty,
                 remaining_snapshots=snapshots,
+                previous_defeated_targets=defeats,
                 repetitions_left=continuation.repetitions_left - replay_index - 1,
                 current_enemy_index=(play_action.enemy_index
                                      if isinstance(play_action, PlayCard) else None))
@@ -3736,7 +3737,7 @@ def _resolve_played_card(state: GameState, card: CardDefinition,
         play_action = (_forced_replay_target(state, action)
                        if replay_index else action)
         with _target_enemy(state, play_action.enemy_index):
-            remaining, card_play_id, hand_was_nonempty, snapshots = _play_card_effects(
+            remaining, card_play_id, hand_was_nonempty, snapshots, defeats = _play_card_effects(
                 state, card, play_action,
                 was_retained_last_turn=was_retained_last_turn,
                 played_cost=cost)
@@ -3748,7 +3749,8 @@ def _resolve_played_card(state: GameState, card: CardDefinition,
                 card_play_id, current_enemy_index=play_action.enemy_index,
                 defer_attack_replays=defer_attack_replays,
                 hand_was_nonempty_before_effects=hand_was_nonempty,
-                remaining_snapshots=snapshots)
+                remaining_snapshots=snapshots,
+                previous_defeated_targets=defeats)
             break
         if replay_index < repeat_count - 1 and not state.pending_enemy_target_effects:
             _flush_deferred_effects(state)
@@ -3850,11 +3852,10 @@ def step(state: GameState, action: Action) -> GameState:
                 and continuation.card_play_id == pending.card_play_id):
             if pending.effect.target == Target.CHOSEN_ENEMY_ROW:
                 continuation = replace(continuation, chosen_row_index=action.enemy_index)
-            if continuation.remaining_effects:
-                next_effect = continuation.remaining_effects[0]
-                if next_effect.requires_previous_damage_kill:
-                    continuation = replace(continuation, deferred_kill_target=(
-                        _qualifying_defeat_target(result, defeated_targets, next_effect)))
+            if defeated_targets:
+                continuation = replace(
+                    continuation, previous_defeated_targets=(
+                        continuation.previous_defeated_targets.union(defeated_targets)))
             result.pending_card_effect_continuation = continuation
         result.current_play_cost = previous_play_cost
         result.current_card_play_id = previous_card_play_id
@@ -4114,7 +4115,7 @@ def step(state: GameState, action: Action) -> GameState:
             result.pending_attack_replay = None
             card = result.cards[replay.card_key]
             with _target_enemy(result, action.enemy_index):
-                remaining, card_play_id, hand_was_nonempty, snapshots = _play_card_effects(
+                remaining, card_play_id, hand_was_nonempty, snapshots, defeats = _play_card_effects(
                     result, card, action,
                     was_retained_last_turn=replay.was_retained_last_turn,
                     played_cost=replay.played_cost)
@@ -4127,7 +4128,8 @@ def step(state: GameState, action: Action) -> GameState:
                     current_enemy_index=action.enemy_index,
                     defer_attack_replays=True,
                     hand_was_nonempty_before_effects=hand_was_nonempty,
-                    remaining_snapshots=snapshots)
+                    remaining_snapshots=snapshots,
+                    previous_defeated_targets=defeats)
             elif replay.remaining > 1 and not result.terminal:
                 _flush_deferred_effects(result)
                 if not result.terminal:
@@ -4153,7 +4155,7 @@ def step(state: GameState, action: Action) -> GameState:
                                     (card.is_skill and
                                      _active_power_has(result, "exhaust_skills_on_play")))
             with _target_enemy(result, action.enemy_index):
-                remaining, card_play_id, hand_was_nonempty, snapshots = _play_card_effects(
+                remaining, card_play_id, hand_was_nonempty, snapshots, defeats = _play_card_effects(
                     result, card, action,
                     was_retained_last_turn=was_retained_last_turn)
             if (result.pending_scry_cards or result.pending_draw_count
@@ -4163,7 +4165,8 @@ def step(state: GameState, action: Action) -> GameState:
                     exhaust_due_to_power, False, card_play_id,
                     current_enemy_index=action.enemy_index,
                     hand_was_nonempty_before_effects=hand_was_nonempty,
-                    remaining_snapshots=snapshots)
+                    remaining_snapshots=snapshots,
+                    previous_defeated_targets=defeats)
             else:
                 _place_played_card(result, card,
                                    exhaust_due_to_power=exhaust_due_to_power)

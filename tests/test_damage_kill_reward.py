@@ -3,7 +3,8 @@ import pytest
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, ChooseEnemyTarget, ChooseScryDiscards,
                            Effect, EffectType, EnemyDefinition, OrbDefinition, PlayCard,
-                           PowerDefinition, Resource, Target, new_game, step)
+                           PowerDefinition, Resource, Target, Trigger, TriggeredEffect,
+                           new_game, step)
 from spire_rl.game.definitions import ScriptedEnemyMove
 
 
@@ -59,6 +60,32 @@ def test_reward_checks_the_damage_resolved_after_a_choice(block, strength):
     resolved = step(pending, ChooseScryDiscards(()))
     assert resolved.enemy_hp == block
     assert resolved.player_strength == strength
+
+
+@pytest.mark.parametrize("pause_before_hit", [False, True])
+def test_kill_reward_survives_a_target_choice_triggered_by_lethal_damage(pause_before_hit):
+    reaction = PowerDefinition("react-to-damage", (), (
+        TriggeredEffect(Trigger.ENEMY_DAMAGE_HP_LOST, 1.0, (
+            Effect(EffectType.APPLY_WEAK, 1, Target.CHOSEN_ENEMY),
+        )),
+    ))
+    enemies = (EnemyDefinition("reacting", 5, 0, prebattle_effects=(
+        Effect(EffectType.APPLY_POWER, 1, Target.ENEMY, power=reaction),
+    )), EnemyDefinition("survivor", 6, 0))
+    pause = (Effect(EffectType.SCRY, 1, Target.SELF),) if pause_before_hit else ()
+    card = CardDefinition("hit-with-reaction", 0, (*pause, *ATTACK.effects))
+    state = new_game(deck=(), cards={card.key: card}, enemies=enemies)
+    state.hand = [card.key]
+    state.draw_pile = [card.key]
+
+    pending = step(state, PlayCard(0))
+    if pause_before_hit:
+        pending = step(pending, ChooseScryDiscards(()))
+    assert pending.enemy_members[0].hp == 0
+    assert pending.player_strength == 0
+    resolved = step(pending, ChooseEnemyTarget(1))
+    assert resolved.player_strength == 2
+    assert resolved.enemy_members[1].weak == 1
 
 
 @pytest.mark.parametrize("hp,expected", [(5, 2), (6, 0)])
