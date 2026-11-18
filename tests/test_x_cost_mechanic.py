@@ -1,7 +1,9 @@
+import math
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import CardDefinition, Effect, EffectType, EndTurn, PlayCard, Target, legal_actions, new_game, step
+from spire_rl.game import CardDefinition, Effect, EffectType, EndTurn, PlayCard, Resource, Target, legal_actions, new_game, step
 from spire_rl.game.content.board_game.orbs import LIGHTNING
 
 
@@ -55,3 +57,21 @@ def test_x_amount_scaling_is_distinct_from_repeating_a_block_gain():
     tokens = mechanic_tokens(scaled)
     assert any(token.x_amount_per_energy > 0 and token.x_repeat_per_energy == 0
                for token in tokens)
+
+
+def test_energy_repetition_shares_the_resource_repeat_relation():
+    card = CardDefinition("repeat-damage", -1, (
+        Effect(EffectType.DEAL_DAMAGE, 3, Target.CHOSEN_ENEMY,
+               x_repeat_per_energy=2, x_bonus_repeats=1),
+    ))
+    tokens = mechanic_tokens(card)
+    relation = next(token for token in tokens if token.kind == 86)
+    assert (relation.effect_type, relation.target, relation.resource) == (
+        EffectType.DEAL_DAMAGE, Target.CHOSEN_ENEMY, Resource.ENERGY)
+    assert relation.amount == pytest.approx(math.log1p(2))
+    assert any(token.x_bonus_repeats == pytest.approx(math.log1p(1))
+               for token in tokens)
+    assert not any(token.kind == 86 for token in mechanic_tokens(
+        CardDefinition("scale-block", -1, (
+            Effect(EffectType.GAIN_BLOCK, 1, Target.SELF, x_amount_per_energy=2),
+        ))))

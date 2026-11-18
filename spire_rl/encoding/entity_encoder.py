@@ -973,6 +973,11 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
                                     target=int(effect.target),
                                     resource=int(effect.repeat_resource),
                                     amount=math.log1p(1)))
+    if effect.x_repeat_per_energy:
+        tokens.append(MechanicToken(86, effect_type=int(effect.type),
+                                    target=int(effect.target),
+                                    resource=int(Resource.ENERGY),
+                                    amount=math.log1p(effect.x_repeat_per_energy)))
     if effect.type == EffectType.CHANGE_STANCE:
         assert effect.stance is not None
         rules = STANCE_RULES[effect.stance]
