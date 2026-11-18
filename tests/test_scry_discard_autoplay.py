@@ -5,8 +5,9 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, CardKind, ChooseEnemyTarget, ChooseScryDiscards,
-                           Effect, EffectType, EnemyDefinition,
-                           PlayCard, PlayQueuedCard, Target, Trigger, legal_actions, new_game, step)
+                           Effect, EffectType, EnemyDefinition, OrbDefinition, PlayCard,
+                           PlayQueuedCard, RelicDefinition, Target, Trigger, legal_actions,
+                           new_game, step)
 
 
 SCRY = CardDefinition("scry_source", 0, (Effect(EffectType.SCRY, 2, Target.SELF),))
@@ -121,3 +122,25 @@ def test_scry_autoplay_can_choose_a_card_to_retrieve_from_discard():
     assert resolved.hand == [AUTO.key]
     assert resolved.discard_pile == [PLAIN.key, card.key, SCRY.key]
     assert resolved.energy == state.energy
+
+
+@pytest.mark.parametrize("bonus", [0, 2])
+def test_scry_autoplay_orb_choice_uses_effective_x_at_zero_energy(bonus):
+    card = CardDefinition("evoke-on-autoplay", -1, (
+        Effect(EffectType.EVOKE_ORB, 0, Target.CHOSEN_ORB, x_amount_per_energy=1),
+    ), card_kind=CardKind.ATTACK, on_scry_discard_effects=AUTO.on_scry_discard_effects)
+    first = OrbDefinition("empty-orb", (), ())
+    second = OrbDefinition("block-orb", (), (Effect(EffectType.GAIN_BLOCK, 3, Target.SELF),))
+    relics = (RelicDefinition("bonus-x", (), x_effect_bonus=bonus),) if bonus else ()
+    state = new_game(deck=(), cards={SCRY.key: SCRY, card.key: card}, relics=relics)
+    state.hand = [SCRY.key]
+    state.draw_pile = [card.key]
+    state.orbs = [first, second]
+
+    result = step(step(state, PlayCard(0)), ChooseScryDiscards((0,)))
+    if bonus:
+        assert legal_actions(result) == (PlayQueuedCard(orb_index=0), PlayQueuedCard(orb_index=1))
+        result = step(result, PlayQueuedCard(orb_index=1))
+    assert result.orbs == ([first] if bonus else [first, second])
+    assert result.block == 3 * bonus
+    assert result.energy == state.energy

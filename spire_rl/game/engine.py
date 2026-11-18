@@ -2713,24 +2713,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                       _last_copyable_card_at_cost(state, energy))
             if source is not None:
                 choice_effects = source.effects
-        chosen_orb_effects = (
-            effect for effect in choice_effects
-            if effect.type in _ORB_CHOICE_EFFECTS
-        )
-        needs_orb = any(
-            (effect.x_repeat_per_energy * _effective_x_energy(state, energy)
-             + effect.x_bonus_repeats > 0)
-            if effect.x_repeat_per_energy else
-            (effect.amount + effect.x_amount_per_energy
-             * _effective_x_energy(state, energy or 0) > 0)
-            for effect in chosen_orb_effects
-        )
-        if not needs_orb or not state.orbs:
-            orb_choices = (None,)
-        elif len({orb.key for orb in state.orbs}) == 1:
-            orb_choices = (0,)
-        else:
-            orb_choices = range(len(state.orbs))
+        orb_choices = _card_orb_choices(state, choice_effects, energy)
         enemy_choices = (state.living_enemy_indices()
                          if _card_effects_need_enemy_choice(choice_effects)
                          else (0,))
@@ -2871,24 +2854,7 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                 if source is None:
                     continue
                 choice_effects = source.effects
-            chosen_orb_effects = (
-                effect for effect in choice_effects
-                if effect.type in _ORB_CHOICE_EFFECTS
-            )
-            needs_orb = any(
-                (effect.x_repeat_per_energy * _effective_x_energy(state, energy)
-                 + effect.x_bonus_repeats > 0)
-                if effect.x_repeat_per_energy else
-                (effect.amount + effect.x_amount_per_energy
-                 * _effective_x_energy(state, energy or 0) > 0)
-                for effect in chosen_orb_effects
-            )
-            if not needs_orb or not state.orbs:
-                orb_choices = (None,)
-            elif len({orb.key for orb in state.orbs}) == 1:
-                orb_choices = (0,)
-            else:
-                orb_choices = range(len(state.orbs))
+            orb_choices = _card_orb_choices(state, choice_effects, energy)
             enemy_choices = (state.living_enemy_indices()
                              if _card_effects_need_enemy_choice(choice_effects)
                              else (0,))
@@ -2967,18 +2933,27 @@ def _multi_discard_choices(effects: tuple[Effect, ...], discard_count: int) -> t
     return tuple(combinations(range(discard_count), min(choice.amount, discard_count)))
 
 
+def _card_orb_choices(state: GameState, effects: tuple[Effect, ...],
+                      energy: int | None) -> tuple[int | None, ...]:
+    if not state.orbs:
+        return (None,)
+    effective_x = _effective_x_energy(state, energy or 0)
+    needs_orb = any(
+        (effect.x_repeat_per_energy * effective_x + effect.x_bonus_repeats > 0)
+        if effect.x_repeat_per_energy else
+        (effect.amount + effect.x_amount_per_energy * effective_x > 0)
+        for effect in effects if effect.type in _ORB_CHOICE_EFFECTS
+    )
+    if not needs_orb:
+        return (None,)
+    if len({orb.key for orb in state.orbs}) == 1:
+        return (0,)
+    return tuple(range(len(state.orbs)))
+
+
 def _queued_card_actions(state: GameState, card: CardDefinition,
                          hand_count: int, *, default_enemy: int = 0) -> tuple[PlayQueuedCard, ...]:
-    chosen_orb_effects = tuple(effect for effect in card.effects
-                               if effect.type in _ORB_CHOICE_EFFECTS)
-    needs_orb = any(effect.x_bonus_repeats or effect.amount
-                    for effect in chosen_orb_effects)
-    if not needs_orb or not state.orbs:
-        orb_choices = (None,)
-    elif len({orb.key for orb in state.orbs}) == 1:
-        orb_choices = (0,)
-    else:
-        orb_choices = range(len(state.orbs))
+    orb_choices = _card_orb_choices(state, card.effects, 0)
     enemy_choices = (state.living_enemy_indices()
                      if _card_effects_need_enemy_choice(card.effects) else (default_enemy,))
     return tuple(PlayQueuedCard(orb, indices, discard_index,
