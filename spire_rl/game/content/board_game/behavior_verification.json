@@ -1476,7 +1476,11 @@
       "tests/test_board_game_doppelganger.py::test_doppelganger_registered_and_encodes_history_and_energy",
       "tests/test_board_game_doppelganger.py::test_doppelganger_uses_latest_card_matching_chosen_cost",
       "tests/test_board_game_doppelganger.py::test_doppelganger_can_copy_a_played_shiv_without_spending_a_token",
-      "tests/test_board_game_doppelganger.py::test_doppelganger_can_copy_the_last_cunning_potion_shiv"
+      "tests/test_board_game_doppelganger.py::test_doppelganger_can_copy_the_last_cunning_potion_shiv",
+      "tests/test_board_game_doppelganger.py::test_doppelganger_copy_uses_its_chosen_attack_target",
+      "tests/test_board_game_doppelganger.py::test_burst_doppelganger_replay_chooses_a_new_attack_target",
+      "tests/test_board_game_doppelganger.py::test_doppelganger_copy_preserves_both_carve_reality_targets",
+      "tests/test_board_game_doppelganger.py::test_burst_doppelganger_replay_chooses_both_carve_reality_targets_again"
     ],
     "powers/BGDistractionPower.java": [
       "tests/test_board_game_distraction_power.py::test_distraction_grants_block_once_per_turn_not_per_token",

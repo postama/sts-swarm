@@ -1,9 +1,11 @@
 """Doppelganger base and upgrade against the pinned board-game source."""
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (ChooseEnemyTarget, EffectType, PlayCard, Resource,
+from spire_rl.game import (ChooseEnemyTarget, EffectType, EnemyDefinition,
+                           PlayCard, ReplayCard, Resource,
                            UsePotion, UseShiv, legal_actions, new_game, step)
-from spire_rl.game.content.board_game.cards import (CARDS, DOPPELGANGER,
+from spire_rl.game.content.board_game.cards import (BURST, CARDS, CARVE_REALITY,
+                                                     DOPPELGANGER,
                                                      SHIV_SURROGATE)
 from spire_rl.game.content.board_game.potions import CUNNING_POTION
 
@@ -89,3 +91,61 @@ def test_doppelganger_can_copy_the_last_cunning_potion_shiv():
     assert PlayCard(0, x_energy=0) in legal_actions(after)
     copied = step(after, PlayCard(0, x_energy=0))
     assert (copied.enemy_hp, copied.shivs) == (16, 0)
+
+
+def test_doppelganger_copy_uses_its_chosen_attack_target():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0,
+                     enemies=(EnemyDefinition("left", 10, 0),
+                              EnemyDefinition("right", 10, 0)))
+    state.hand = ["BGStrike_G", DOPPELGANGER.key]
+    struck = step(state, PlayCard(0, enemy_index=0))
+    choice = PlayCard(0, x_energy=1, enemy_index=1)
+    assert choice in legal_actions(struck)
+    copied = step(struck, choice)
+    assert [enemy.hp for enemy in copied.enemy_members] == [9, 9]
+
+
+def test_burst_doppelganger_replay_chooses_a_new_attack_target():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0,
+                     enemies=(EnemyDefinition("left", 10, 0),
+                              EnemyDefinition("right", 10, 0)))
+    state.hand = [BURST.key, "BGStrike_G", DOPPELGANGER.key]
+    burst = step(state, PlayCard(0))
+    struck = step(burst, PlayCard(0, enemy_index=0))
+    first = step(struck, PlayCard(0, x_energy=1, enemy_index=1))
+    assert first.pending_skill_replay == DOPPELGANGER.key
+    second_choice = ReplayCard(x_energy=1, enemy_index=0)
+    assert second_choice in legal_actions(first)
+    second = step(first, second_choice)
+    assert [enemy.hp for enemy in second.enemy_members] == [8, 9]
+
+
+def test_doppelganger_copy_preserves_both_carve_reality_targets():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0,
+                     enemies=(EnemyDefinition("left", 10, 0),
+                              EnemyDefinition("middle", 10, 0),
+                              EnemyDefinition("right", 10, 0)))
+    state.energy = 5
+    state.hand = [CARVE_REALITY.key, DOPPELGANGER.key]
+    carved = step(state, PlayCard(0, enemy_index=0, other_enemy_index=1))
+    choice = PlayCard(0, x_energy=2, enemy_index=1, other_enemy_index=2)
+    assert choice in legal_actions(carved)
+    copied = step(carved, choice)
+    assert [enemy.hp for enemy in copied.enemy_members] == [7, 4, 7]
+
+
+def test_burst_doppelganger_replay_chooses_both_carve_reality_targets_again():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0,
+                     enemies=(EnemyDefinition("left", 10, 0),
+                              EnemyDefinition("middle", 10, 0),
+                              EnemyDefinition("right", 10, 0)))
+    state.energy = 7
+    state.hand = [BURST.key, CARVE_REALITY.key, DOPPELGANGER.key]
+    burst = step(state, PlayCard(0))
+    carved = step(burst, PlayCard(0, enemy_index=0, other_enemy_index=1))
+    first = step(carved, PlayCard(0, x_energy=2, enemy_index=1,
+                                 other_enemy_index=2))
+    choice = ReplayCard(x_energy=2, enemy_index=0, other_enemy_index=2)
+    assert choice in legal_actions(first)
+    second = step(first, choice)
+    assert [enemy.hp for enemy in second.enemy_members] == [4, 4, 4]

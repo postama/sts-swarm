@@ -614,6 +614,7 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
              chosen_hand_indices: tuple[int, ...] | None = None,
              chosen_discard_index: int | None = None,
              chosen_discard_indices: tuple[int, ...] | None = None,
+             chosen_other_enemy_index: int | None = None,
              snapshot_amount: int | None = None,
              fixed_damage: int | None = None,
              hand_was_nonempty_before_effects: bool | None = None,
@@ -1779,7 +1780,9 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
             copied_action = PlayCard(0, orb_index, None,
                                      chosen_hand_indices or (),
                                      chosen_discard_index,
-                                     chosen_discard_indices or ())
+                                     chosen_discard_indices or (),
+                                     enemy_index=state.active_enemy_index,
+                                     other_enemy_index=chosen_other_enemy_index)
             _resolve_played_card(state, copied, copied_action, cost=source.cost)
     elif effect.type == EffectType.SUMMON_ENEMY and effect.target == Target.SELF:
         if state.enemy_definition is None:
@@ -2676,8 +2679,15 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                            else state.pending_skill_replay]
         energy = (attack_replay.x_energy if attack_replay is not None
                   else state.pending_skill_x_energy)
+        choice_effects = card.effects
+        if any(effect.type == EffectType.PLAY_COPY_LAST_CARD_AT_X_COST
+               for effect in card.effects):
+            source = (None if energy is None else
+                      _last_copyable_card_at_cost(state, energy))
+            if source is not None:
+                choice_effects = source.effects
         chosen_orb_effects = (
-            effect for effect in card.effects
+            effect for effect in choice_effects
             if effect.type in (EffectType.EVOKE_ORB, EffectType.RECURSE_ORB)
         )
         needs_orb = any(
@@ -2695,22 +2705,22 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
         else:
             orb_choices = range(len(state.orbs))
         enemy_choices = (state.living_enemy_indices()
-                         if _card_effects_need_enemy_choice(card.effects)
+                         if _card_effects_need_enemy_choice(choice_effects)
                          else (0,))
         return tuple(ReplayCard(orb, indices, discard_index, energy,
                                 discard_indices, enemy_index, other_enemy_index)
                      for orb in orb_choices
-                     for indices in _hand_choices(card.effects, len(state.hand))
-                     for discard_index in _discard_choices(card.effects,
+                     for indices in _hand_choices(choice_effects, len(state.hand))
+                     for discard_index in _discard_choices(choice_effects,
                                                           len(state.discard_pile))
-                     for discard_indices in _multi_discard_choices(card.effects,
+                     for discard_indices in _multi_discard_choices(choice_effects,
                                                                    len(state.discard_pile))
                      for enemy_index in enemy_choices
                      for other_enemy_index in ((None,) + tuple(
                          index for index in state.living_enemy_indices()
                          if index != enemy_index)
                          if any(effect.target == Target.OTHER_ENEMY
-                                for effect in card.effects) else (None,)))
+                                for effect in choice_effects) else (None,)))
     if not state.die_roll_locked:
         modifiers = tuple(UseRelic(index)
                           for index, relic in enumerate(state.relics)
@@ -3130,6 +3140,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             chosen_hand_indices=action.hand_indices,
             chosen_discard_index=action.discard_index,
             chosen_discard_indices=action.discard_indices,
+            chosen_other_enemy_index=action.other_enemy_index,
             snapshot_amount=snapshots.get(index),
             hand_was_nonempty_before_effects=hand_was_nonempty_before_effects,
             previous_effect_killed_enemy=previous_effect_killed_enemy))
@@ -3203,7 +3214,8 @@ def _resume_card_effect_continuation(state: GameState) -> None:
                      x_energy=continuation.action.x_energy,
                      chosen_hand_indices=continuation.action.hand_indices,
                      chosen_discard_index=continuation.action.discard_index,
-                     chosen_discard_indices=continuation.action.discard_indices)
+                     chosen_discard_indices=continuation.action.discard_indices,
+                     chosen_other_enemy_index=continuation.action.other_enemy_index)
         if (state.pending_scry_cards or state.pending_draw_count
                 or state.pending_enemy_target_effects):
             state.pending_card_effect_continuation = replace(
