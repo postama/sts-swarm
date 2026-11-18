@@ -1,12 +1,17 @@
 """Equip-time card removal takes explicit choices and resolves removal effects."""
 
+from dataclasses import replace
+
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, RelicDefinition,
-                           Resource, Target, Trigger, TriggeredEffect,
-                           equip_relic, new_run, remove_deck_card)
+from spire_rl.game import (BoardGameClass, CardDefinition, Effect, EffectType,
+                           RelicDefinition, Resource, RoomKind, Target, Trigger,
+                           TriggeredEffect, claim_relic_reward, enter_room,
+                           equip_relic, new_run, open_shop, purchase_shop_relic,
+                           remove_deck_card)
 from spire_rl.game.content.board_game.cards import CARDS, DEFEND_RED, PARASITE, STRIKE_RED
+from spire_rl.game.content.board_game.relics import ANCHOR
 
 
 REMOVE_TWO = RelicDefinition("remove-two", (
@@ -37,6 +42,31 @@ def test_equip_removes_all_when_fewer_than_requested():
     assert (result.deck, result.player_hp, result.relics) == ((), 3, ())
     empty = new_run((), CARDS, player_hp=5)
     assert equip_relic(empty, REMOVE_TWO).deck == ()
+
+
+@pytest.mark.parametrize("room", [RoomKind.SHOP, RoomKind.TREASURE])
+def test_relic_acquisition_passes_through_equip_card_choices(room):
+    relic = replace(REMOVE_TWO, key=ANCHOR.key)
+    deck = (STRIKE_RED.key, DEFEND_RED.key, PARASITE.key)
+    run = new_run(deck, CARDS, player_hp=5, gold=10,
+                  character=BoardGameClass.IRONCLAD,
+                  relic_deck=(relic.key,), relic_catalog={relic.key: relic})
+    state = enter_room(run, room)
+    if room == RoomKind.SHOP:
+        state = open_shop(state)
+        acquire = purchase_shop_relic
+    else:
+        acquire = claim_relic_reward
+
+    with pytest.raises(ValueError, match="required number"):
+        acquire(state, 0)
+
+    result = acquire(state, 0, remove_card_indices=(2, 0))
+    assert state.deck == deck and state.gold == 10
+    assert (result.deck, result.player_hp) == ((DEFEND_RED.key,), 3)
+    assert result.gold == (5 if room == RoomKind.SHOP else 10)
+    assert result.relic_deck == result.relics == ()
+    assert result.shop_relics == result.pending_relic_rewards == ()
 
 
 def test_equip_removal_count_consumption_and_resource_are_encoded():

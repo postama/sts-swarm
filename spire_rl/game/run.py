@@ -1043,7 +1043,11 @@ def purchase_shop_card(state: RunState, offer_index: int) -> RunState:
                    + result.shop_cards[offer_index + 1:])
 
 
-def purchase_shop_relic(state: RunState, offer_index: int) -> RunState:
+def purchase_shop_relic(state: RunState, offer_index: int, *,
+                         remove_card_indices: tuple[int, ...] | None = None,
+                         upgrade_card_indices: tuple[int, ...] | None = None,
+                         transform_card_indices: tuple[int, ...] | None = None) -> RunState:
+    """Buy a visible relic and resolve its equip effects with any supplied choices."""
     if not state.shop_open:
         raise ValueError("shop is not open")
     if not 0 <= offer_index < len(state.shop_relics):
@@ -1053,7 +1057,10 @@ def purchase_shop_relic(state: RunState, offer_index: int) -> RunState:
         raise ValueError("shop relic requires more gold")
     assert state.relic_catalog is not None
     result = equip_relic(replace(state, gold=state.gold - offer.price),
-                         state.relic_catalog[offer.relic_key])
+                         state.relic_catalog[offer.relic_key],
+                         remove_card_indices=remove_card_indices,
+                         upgrade_card_indices=upgrade_card_indices,
+                         transform_card_indices=transform_card_indices)
     return replace(result, shop_relics=result.shop_relics[:offer_index]
                    + result.shop_relics[offer_index + 1:])
 
@@ -1231,7 +1238,10 @@ def _finish_relic_rewards(state: RunState) -> RunState:
     return result
 
 
-def claim_relic_reward(state: RunState, reward_index: int) -> RunState:
+def claim_relic_reward(state: RunState, reward_index: int, *,
+                       remove_card_indices: tuple[int, ...] | None = None,
+                       upgrade_card_indices: tuple[int, ...] | None = None,
+                       transform_card_indices: tuple[int, ...] | None = None) -> RunState:
     """Claim one offered relic, then run source effects when rewards close."""
     if not 0 <= reward_index < len(state.pending_relic_rewards):
         raise IndexError("relic reward index out of range")
@@ -1239,7 +1249,10 @@ def claim_relic_reward(state: RunState, reward_index: int) -> RunState:
     assert state.relic_catalog is not None
     if key not in state.relic_catalog:
         raise NotImplementedError(f"relic reward has no playable definition: {key}")
-    result = equip_relic(state, state.relic_catalog[key])
+    result = equip_relic(state, state.relic_catalog[key],
+                         remove_card_indices=remove_card_indices,
+                         upgrade_card_indices=upgrade_card_indices,
+                         transform_card_indices=transform_card_indices)
     linked = result.pending_sapphire_relic_index
     key_offer = result.pending_sapphire_key
     if linked == reward_index:
