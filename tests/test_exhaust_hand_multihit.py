@@ -1,6 +1,6 @@
 from spire_rl.encoding.entity_encoder import mechanic_tokens
-from spire_rl.game import (CardDefinition, Effect, EffectType, EndTurn, PlayCard, Resource,
-                           Target, new_game, step)
+from spire_rl.game import (CardDefinition, ChooseScryDiscards, Effect, EffectType,
+                           EndTurn, PlayCard, Resource, Target, new_game, step)
 
 
 ATTACK = CardDefinition("exhaust-hand-attack", 1, (
@@ -87,3 +87,27 @@ def test_non_attack_exhaust_count_and_block_snapshot_dexterity():
     assert result.player_dexterity == 3
     assert result.block == 4
     assert mechanic_tokens(blocker)[-1].resource == Resource.HAND_CARDS_EXHAUSTED
+
+
+def test_block_snapshot_keeps_starting_dexterity_across_two_choices():
+    inspect = Effect(EffectType.SCRY, 1, Target.SELF)
+    card = CardDefinition("inspect-and-block", 0, (
+        Effect(EffectType.GAIN_DEXTERITY, 3, Target.SELF),
+        inspect,
+        inspect,
+        Effect(EffectType.EXHAUST_HAND, 0, Target.SELF),
+        Effect(EffectType.GAIN_BLOCK_PER_HAND_EXHAUSTED, 2, Target.SELF,
+               snapshot_before_effects=True),
+    ))
+    state = new_game(deck=(), cards={card.key: card, FILLER.key: FILLER},
+                     enemy_attack=0)
+    state.hand = [card.key, FILLER.key]
+    state.draw_pile = [FILLER.key]
+
+    first_choice = step(state, PlayCard(0))
+    second_choice = step(first_choice, ChooseScryDiscards(()))
+    assert second_choice.pending_scry_cards
+    assert second_choice.block == 0
+    resolved = step(second_choice, ChooseScryDiscards(()))
+    assert resolved.player_dexterity == 3
+    assert resolved.block == 2

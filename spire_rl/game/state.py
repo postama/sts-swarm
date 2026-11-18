@@ -33,6 +33,7 @@ class CardEffectContinuation:
     current_enemy_index: int | None = None
     defer_attack_replays: bool = False
     hand_was_nonempty_before_effects: bool | None = None
+    remaining_snapshots: tuple[int | None, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
