@@ -64,6 +64,22 @@ def test_golden_ticket_claim_removes_rare_copy_and_preserves_ticket():
     assert claimed.normal_reward_deck == ("BGGoldenTicket_G",)
 
 
+@pytest.mark.parametrize("index", [0, 1])
+def test_same_card_key_in_both_reward_decks_is_claimed_from_its_preview_source(index):
+    normal = ("BGDeflect", "BGGoldenTicket_G", "BGAccuracy")
+    rare = ("BGDeflect", "BGAdrenaline")
+    run = new_run((), {}, player_hp=10, character=BoardGameClass.SILENT,
+                  normal_reward_deck=normal, rare_reward_deck=rare)
+    opened = open_normal_card_pack(equip_relic(run, PACKS))
+    assert opened.pending_normal_card_options == ("BGDeflect", "BGDeflect", "BGAccuracy")
+
+    claimed = claim_normal_card_choice(opened, index)
+    assert claimed.deck == ("BGDeflect",)
+    assert claimed.normal_reward_deck == (normal[1:] if index == 0 else normal)
+    assert claimed.rare_reward_deck == (opened.rare_reward_deck if index == 0
+                                        else ("BGAdrenaline",))
+
+
 def test_default_normal_deck_and_encoder_pack_quantity():
     run = new_run((), CARDS, player_hp=10, character=BoardGameClass.IRONCLAD)
     assert run.normal_reward_deck == shuffled_normal_reward_deck(

@@ -15,7 +15,7 @@ from .boss_relic_deck import (BOSS_RELIC_OFFER_SIZE, draw_boss_relic_key,
                               shuffled_boss_relic_deck)
 from .rare_reward_deck import (draw_rare_offer, remove_rare_reward_copy,
                                shuffled_rare_reward_deck)
-from .normal_reward_deck import (draw_normal_offer, golden_ticket_key,
+from .normal_reward_deck import (draw_normal_offer, draw_normal_offer_with_origins,
                                  remove_normal_reward_copy,
                                 shuffled_normal_reward_deck, take_transform_replacement)
 from .card_reward_source import CardRewardSource
@@ -112,6 +112,7 @@ class RunState:
     pending_normal_card_options: tuple[str, ...] = ()
     pending_normal_card_preview_keys: tuple[str, ...] = ()
     pending_normal_card_sources: tuple[CardRewardSource, ...] = ()
+    pending_normal_card_rare_flags: tuple[bool, ...] = ()
     pending_event_card_options: tuple[str, ...] = ()
     pending_event_card_preview_keys: tuple[str, ...] = ()
     pending_event_card_reward_character: BoardGameClass | None = None
@@ -1874,8 +1875,7 @@ def open_normal_card_pack(
                     if source not in normal_pools or source not in rare_pools:
                         raise ValueError("selected character reward deck is unavailable")
                     normal, rare = normal_pools[source], rare_pools[source]
-                is_rare = bool(normal and normal[0] == golden_ticket_key(source))
-                drawn, normal, rare = draw_normal_offer(normal, rare, 1)
+                drawn, (is_rare,), normal, rare = draw_normal_offer_with_origins(normal, rare, 1)
                 if own:
                     result = replace(result, normal_reward_deck=normal,
                                      rare_reward_deck=rare)
@@ -1897,7 +1897,7 @@ def open_normal_card_pack(
                        pending_normal_card_sources=tuple(origins))
     if sources is not None:
         raise ValueError("reward deck selection requires Prismatic Shard")
-    options, deck, rare_deck = draw_normal_offer(
+    options, rare_flags, deck, rare_deck = draw_normal_offer_with_origins(
         state.normal_reward_deck, state.rare_reward_deck)
     catalog = state.reward_card_catalog or {}
     if any(key not in catalog for key in options):
@@ -1908,7 +1908,8 @@ def open_normal_card_pack(
         else catalog[key]) for key in options)
     return replace(state, normal_reward_deck=deck, rare_reward_deck=rare_deck,
                    pending_normal_card_options=options,
-                   pending_normal_card_preview_keys=previews)
+                   pending_normal_card_preview_keys=previews,
+                   pending_normal_card_rare_flags=rare_flags)
 
 
 def offer_neow_starting_card(state: RunState) -> RunState:
@@ -2173,15 +2174,19 @@ def claim_normal_card_choice(state: RunState, option_index: int) -> RunState:
                        pending_normal_card_sources=(),
                        pending_normal_card_packs=result.pending_normal_card_packs - 1)
     normal_deck, rare_deck = result.normal_reward_deck, result.rare_reward_deck
-    for _ in range(2):
-        if key in normal_deck:
+    # Older pending offers lack draw origins. Prefer the normal deck if present.
+    from_rare = (result.pending_normal_card_rare_flags[option_index]
+                 if result.pending_normal_card_rare_flags else key not in normal_deck)
+    if from_rare:
+        rare_deck = remove_rare_reward_copy(rare_deck, key)
+    else:
+        for _ in range(min(2, normal_deck.count(key))):
             normal_deck = remove_normal_reward_copy(normal_deck, key)
-        if key in rare_deck:
-            rare_deck = remove_rare_reward_copy(rare_deck, key)
     return replace(result, normal_reward_deck=normal_deck,
                    rare_reward_deck=rare_deck,
                    pending_normal_card_options=(),
                    pending_normal_card_preview_keys=(),
+                   pending_normal_card_rare_flags=(),
                    pending_normal_card_packs=result.pending_normal_card_packs - 1)
 
 
@@ -2239,6 +2244,7 @@ def skip_normal_card_pack(state: RunState) -> RunState:
     return replace(state, pending_normal_card_options=(),
                    pending_normal_card_preview_keys=(),
                    pending_normal_card_sources=(),
+                   pending_normal_card_rare_flags=(),
                    pending_normal_card_packs=state.pending_normal_card_packs - 1)
 
 

@@ -111,24 +111,37 @@ def shuffled_normal_reward_deck(character: BoardGameClass, seed: int, *,
 def draw_normal_offer(deck: tuple[str, ...], rare_deck: tuple[str, ...],
                       count: int = 3) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
     """Rotate physical draws; Golden Tickets replace their preview with a Rare."""
+    offer, _, normal_rotated, rare_rotated = draw_normal_offer_with_origins(deck, rare_deck, count)
+    return offer, normal_rotated, rare_rotated
+
+
+def draw_normal_offer_with_origins(deck: tuple[str, ...], rare_deck: tuple[str, ...],
+                                   count: int = 3
+                                   ) -> tuple[tuple[str, ...], tuple[bool, ...],
+                                              tuple[str, ...], tuple[str, ...]]:
+    """Return a rare-deck flag for each preview in draw order."""
     if type(count) is not int or count <= 0 or not deck:
         raise ValueError("normal reward draw needs a positive count and nonempty deck")
     offer: list[str] = []
+    rare_flags: list[bool] = []
     for _ in range(count):
         key = deck[0]
         deck = deck[1:] + deck[:1]
-        if key in _TICKETS.values():
+        from_rare = key in _TICKETS.values()
+        if from_rare:
             rare, rare_deck = draw_rare_offer(rare_deck, 1)
             key = rare[0]
         offer.append(key)
-    return tuple(offer), deck, rare_deck
+        rare_flags.append(from_rare)
+    return tuple(offer), tuple(rare_flags), deck, rare_deck
 
 
 def take_transform_replacement(deck: tuple[str, ...], rare_deck: tuple[str, ...]
                                ) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
     """Take the physical copy drawn for a transform, rotating a ticket if drawn."""
-    (key,), normal_rotated, rare_rotated = draw_normal_offer(deck, rare_deck, 1)
-    if deck[0] in _TICKETS.values():
+    (key,), (from_rare,), normal_rotated, rare_rotated = draw_normal_offer_with_origins(
+        deck, rare_deck, 1)
+    if from_rare:
         return key, normal_rotated, rare_rotated[:-1]
     return key, normal_rotated[:-1], rare_rotated
 
