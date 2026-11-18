@@ -3050,13 +3050,16 @@ def _has_removable_revealed_card(state: RunState) -> bool:
                for slot in range(len(state.event_revealed_card_indices)))
 
 
+def _event_character_effects(state: RunState, option: EventOptionDefinition) -> tuple[Effect, ...]:
+    return tuple(effect for effect in option.effects
+                 if not _effect_excludes_run_character(state, effect))
+
+
 def _paid_deck_service_error(state: RunState, option: EventOptionDefinition) -> str | None:
     pays_gold = False
-    for effect in option.effects:
+    for effect in _event_character_effects(state, option):
         if (effect.required_event_die_success is not None
-                or effect.required_selected_card_rarity is not None
-                or (effect.excludes_character is not None
-                    and effect.excludes_character == state.character)):
+                or effect.required_selected_card_rarity is not None):
             continue
         if effect.type == EffectType.LOSE_GOLD and not effect.requires_purgeable_master_deck_card:
             pays_gold = True
@@ -3075,7 +3078,7 @@ def _event_can_remove_then_upgrade(state: RunState, option: EventOptionDefinitio
     if not option.min_upgradable_cards:
         return True
     removal = None
-    for effect in option.effects:
+    for effect in _event_character_effects(state, option):
         if (effect.required_event_die_success is not None
                 or effect.required_selected_card_rarity is not None):
             continue
@@ -3092,14 +3095,14 @@ def _event_can_remove_then_upgrade(state: RunState, option: EventOptionDefinitio
 
 
 def _event_transform_error(state: RunState, option: EventOptionDefinition) -> str | None:
-    transforms = tuple(effect for effect in option.effects
+    transforms = tuple(effect for effect in _event_character_effects(state, option)
                        if effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS)
     if not transforms and option.next_stage is not None and option.min_transformable_cards:
         assert state.active_event is not None
         following = tuple(choice for choice in state.active_event.options
                           if choice.stage == option.next_stage)
         if len(following) == 1:
-            transforms = tuple(effect for effect in following[0].effects
+            transforms = tuple(effect for effect in _event_character_effects(state, following[0])
                                if effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS)
     if not transforms and not option.min_transformable_cards:
         return None
@@ -3116,13 +3119,11 @@ def _event_transform_error(state: RunState, option: EventOptionDefinition) -> st
 
 
 def _event_has_normal_reward_capacity(state: RunState, option: EventOptionDefinition) -> bool:
-    count = sum(effect.amount for effect in option.effects
+    count = sum(effect.amount for effect in _event_character_effects(state, option)
                 if effect.type == EffectType.GAIN_RANDOM_NORMAL_CARDS
                 and effect.required_event_die_success is None
                 and effect.required_selected_card_rarity is None
-                and not effect.requires_purgeable_master_deck_card
-                and (effect.excludes_character is None
-                     or effect.excludes_character != state.character))
+                and not effect.requires_purgeable_master_deck_card)
     return _has_normal_reward_capacity(state, count)
 
 
@@ -3172,7 +3173,7 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                           or _payable_relic_count(state) >= option.min_payable_relics)
                      and len(state.potions) >= option.min_potions
                      and all(len(_eligible_removal_indices(state, effect.allowed_card_rarities))
-                             >= effect.amount for effect in option.effects
+                             >= effect.amount for effect in _event_character_effects(state, option)
                              if effect.allowed_card_rarities)
                      and (option.revealed_card_slot is None
                           or _revealed_card_is_removable(state, option.revealed_card_slot))
@@ -3260,8 +3261,9 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option requires a payable relic")
     if len(state.potions) < option.min_potions:
         raise ValueError("event option requires a potion")
+    effects = _event_character_effects(state, option)
     if any(len(_eligible_removal_indices(state, effect.allowed_card_rarities))
-           < effect.amount for effect in option.effects
+           < effect.amount for effect in effects
            if effect.allowed_card_rarities):
         raise ValueError("event option requires a card of an allowed rarity")
     paid_service_error = _paid_deck_service_error(state, option)
@@ -3274,10 +3276,10 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option requires no removable revealed cards")
     result = state
     selected_card_rarity = None
-    if any(effect.required_selected_card_rarity is not None
-           for effect in option.effects):
-        removal = next(effect for effect in option.effects
-                       if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS)
+    removal = next((effect for effect in effects
+                    if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS), None)
+    if removal is not None and any(effect.required_selected_card_rarity is not None
+                                   for effect in effects):
         eligible = _eligible_removal_indices(state, removal.allowed_card_rarities)
         if eligible:
             if remove_card_indices is None:
@@ -3298,7 +3300,7 @@ def choose_event_option(state: RunState, option_key: str, *,
     used_relic_choice = False
     used_potion_choice = False
     used_rare_sources = False
-    for position, effect in enumerate(option.effects):
+    for position, effect in enumerate(effects):
         if effect.required_selected_card_rarity is not None:
             if selected_card_rarity != effect.required_selected_card_rarity:
                 continue
@@ -3401,7 +3403,7 @@ def choose_event_option(state: RunState, option_key: str, *,
             result = _resolve_run_effect(result, effect,
                                          reward_source=state.active_event.key)
             result = replace(result,
-                             pending_event_relic_followup=option.effects[position + 1:])
+                             pending_event_relic_followup=effects[position + 1:])
             break
         else:
             result = _resolve_run_effect(result, effect,

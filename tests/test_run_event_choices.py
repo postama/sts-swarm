@@ -6,7 +6,8 @@ from dataclasses import replace
 import pytest
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (CardTag, Effect, EffectType, EventDefinition,
+from spire_rl.game import (BoardGameClass, CardDefinition, CardRarity, CardTag,
+                           Effect, EffectType, EventDefinition,
                            EventOptionDefinition, Resource, RoomKind, Target,
                            available_event_options, choose_event_option,
                            enter_room, new_run, start_event)
@@ -36,6 +37,37 @@ def test_event_choice_resolves_effects_in_order_and_only_once():
         start_event(chosen, EVENT)
     with pytest.raises(ValueError, match="unknown event option"):
         choose_event_option(started, "missing")
+
+
+@pytest.mark.parametrize(("effect_type", "filters", "error"), [
+    (EffectType.REMOVE_MASTER_DECK_CARDS, {"allowed_card_rarities": (CardRarity.RARE,)},
+     "card of an allowed rarity"),
+    (EffectType.TRANSFORM_MASTER_DECK_CARDS, {}, "replacement deck is empty"),
+])
+def test_character_excluded_deck_effect_does_not_gate_event_choice(effect_type, filters, error):
+    effect = Effect(effect_type, 1, Target.SELF, excludes_character=BoardGameClass.DEFECT,
+                    **filters)
+    event = EventDefinition("conditional deck service", (
+        EventOptionDefinition("accept", (effect, Effect(EffectType.GAIN_GOLD, 1, Target.SELF))),
+    ))
+    card = CardDefinition("common-card", 0, (), rarity=CardRarity.COMMON)
+
+    def start(character):
+        run = new_run((card.key,), {card.key: card}, player_hp=10, gold=0,
+                      character=character, normal_reward_deck=())
+        return start_event(enter_room(run, RoomKind.EVENT), event)
+
+    excluded = start(BoardGameClass.DEFECT)
+    assert available_event_options(excluded) == ("accept",)
+    resolved = choose_event_option(excluded, "accept")
+    assert (resolved.deck, resolved.gold) == ((card.key,), 1)
+    assert any(token.excluded_character == BoardGameClass.DEFECT
+               for token in mechanic_tokens(event))
+
+    included = start(BoardGameClass.IRONCLAD)
+    assert available_event_options(included) == ()
+    with pytest.raises(ValueError, match=error):
+        choose_event_option(included, "accept")
 
 
 def test_defeated_run_has_no_event_choices():
