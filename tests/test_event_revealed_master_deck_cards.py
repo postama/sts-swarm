@@ -25,9 +25,10 @@ EVENT = EventDefinition("reveal probe", (
 ), reveal_master_deck_cards=3)
 
 
-def _started(deck, *, seed=7):
+def _started(deck, *, seed=7, bottled=frozenset()):
     cards = {card.key: card for card in (STRIKE_RED, DEFEND_RED, ASCENDERS_BANE)}
-    room = enter_room(new_run(deck, cards, player_hp=10, event_seed=seed), RoomKind.EVENT)
+    room = enter_room(new_run(deck, cards, player_hp=10, event_seed=seed,
+                              bottled_deck_indices=bottled), RoomKind.EVENT)
     return start_event(room, EVENT)
 
 
@@ -54,6 +55,23 @@ def test_missing_slots_and_unpurgeable_bane_are_unavailable():
     assert "slot_2" not in available_event_options(two)
     assert "leave" not in available_event_options(two)
     assert available_event_options(_started(())).count("leave") == 1
+
+
+def test_revealed_slots_distinguish_bottled_and_removable_copies():
+    deck = (STRIKE_RED.key, STRIKE_RED.key)
+    state = _started(deck, bottled=frozenset({1}))
+    free_slot = state.event_revealed_card_indices.index(0)
+    bottled_slot = state.event_revealed_card_indices.index(1)
+    assert available_event_options(state) == (f"slot_{free_slot}",)
+    with pytest.raises(ValueError, match="removable revealed card"):
+        choose_event_option(state, f"slot_{bottled_slot}")
+    resolved = choose_event_option(state, f"slot_{free_slot}")
+    assert resolved.deck == (STRIKE_RED.key,)
+    assert resolved.bottled_deck_indices == frozenset({0})
+
+    protected = _started(deck, bottled=frozenset({0, 1}))
+    assert available_event_options(protected) == ("leave",)
+    assert choose_event_option(protected, "leave").deck == deck
 
 
 def test_event_tokens_expose_reveal_count_slot_and_removal():

@@ -894,12 +894,18 @@ def finish_daily_event(state: RunState) -> RunState:
     return replace(result, daily_event_completion_pending=False)
 
 
+def _can_remove_deck_card(state: RunState, index: int) -> bool:
+    return (0 <= index < len(state.deck)
+            and index not in state.bottled_deck_indices
+            and state.cards[state.deck[index]].purgeable)
+
+
 def remove_deck_card(state: RunState, index: int) -> RunState:
     """Remove one physical card from the master deck and resolve its loss effect."""
     if not 0 <= index < len(state.deck):
         raise IndexError("master deck index out of range")
     key = state.deck[index]
-    if not state.cards[key].purgeable or index in state.bottled_deck_indices:
+    if not _can_remove_deck_card(state, index):
         raise ValueError("chosen card cannot be removed from the master deck")
     bottled = frozenset(old - 1 if old > index else old
                         for old in state.bottled_deck_indices)
@@ -2286,8 +2292,7 @@ def skip_upgrade_reward(state: RunState) -> RunState:
 def _eligible_removal_indices(state: RunState,
                               allowed_rarities: tuple[CardRarity, ...] = ()) -> tuple[int, ...]:
     return tuple(index for index, key in enumerate(state.deck)
-                 if state.cards[key].purgeable
-                 and index not in state.bottled_deck_indices
+                 if _can_remove_deck_card(state, index)
                  and (not allowed_rarities or state.cards[key].rarity in allowed_rarities))
 
 
@@ -2963,7 +2968,7 @@ def draw_next_event(state: RunState) -> RunState:
 
 def _revealed_card_is_removable(state: RunState, slot: int) -> bool:
     return (slot < len(state.event_revealed_card_indices)
-            and state.cards[state.deck[state.event_revealed_card_indices[slot]]].purgeable)
+            and _can_remove_deck_card(state, state.event_revealed_card_indices[slot]))
 
 
 def _has_removable_revealed_card(state: RunState) -> bool:
