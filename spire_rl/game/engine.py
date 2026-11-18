@@ -3050,27 +3050,47 @@ def _consume_enemy_vulnerable(state: GameState) -> None:
                        amount=state.enemy_vulnerable)
 
 
-def _attack_effect_uses_vulnerable(state: GameState, effect: Effect) -> bool:
-    return (state.enemy_vulnerable > 0
-            and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
-            and effect.type in (EffectType.DEAL_DAMAGE,
-                                EffectType.DEAL_DAMAGE_PER_RESOURCE,
-                                EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
-                                EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
-                                EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
-                                EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
-                                EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
-                                EffectType.DEAL_DAMAGE_PER_ORB,
-                                EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND))
+def _vulnerable_targets(state: GameState, target: Target) -> set[int]:
+    active = state.active_enemy_index
+    if target == Target.ENEMY:
+        return {active} if state.enemy_vulnerable else set()
+    if target in (Target.ALL_ENEMIES, Target.ENEMY_ROW):
+        return {
+            index for index in state.living_enemy_indices()
+            if (target == Target.ALL_ENEMIES or index == active
+                or index == state.boss_enemy_index
+                or state.enemy_members[index].row == state.enemy_row)
+            and (state.enemy_vulnerable if index == active
+                 else state.enemy_members[index].vulnerable)
+        }
+    return set()
+
+
+def _attack_effect_vulnerable_targets(state: GameState, effect: Effect) -> set[int]:
+    if effect.type in (EffectType.DEAL_DAMAGE,
+                       EffectType.DEAL_DAMAGE_PER_RESOURCE,
+                       EffectType.DEAL_DAMAGE_EQUAL_HAND_SIZE,
+                       EffectType.DEAL_DAMAGE_EQUAL_BLOCK,
+                       EffectType.DEAL_DAMAGE_PER_ATTACK_PLAYED,
+                       EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED,
+                       EffectType.DEAL_DAMAGE_EQUAL_EXHAUST_PILE,
+                       EffectType.DEAL_DAMAGE_PER_ORB,
+                       EffectType.DEAL_DAMAGE_PER_SKILL_IN_HAND):
+        return _vulnerable_targets(state, effect.target)
+    return set()
+
+
+def _consume_enemy_vulnerable_targets(state: GameState, indices: set[int]) -> None:
+    for index in sorted(indices):
+        with _target_enemy(state, index):
+            _consume_enemy_vulnerable(state)
 
 
 def _finish_pending_attack_status(state: GameState) -> None:
     if (not state.pending_attack_status_cleanup
             or any(item.attack for item in state.pending_enemy_target_effects)):
         return
-    for index in state.pending_attack_vulnerable_targets:
-        with _target_enemy(state, index):
-            _consume_enemy_vulnerable(state)
+    _consume_enemy_vulnerable_targets(state, state.pending_attack_vulnerable_targets)
     state.pending_attack_vulnerable_targets.clear()
     state.pending_attack_status_cleanup = False
     _finish_attack_status(state, weak_consumed=state.pending_attack_weak_consumed)
@@ -3166,7 +3186,7 @@ def _play_card_effects(state: GameState, card: CardDefinition,
             snapshots[index] = _outgoing_damage(
                 state, effect, attack=card.is_attack, card=card,
                 was_retained_last_turn=was_retained_last_turn)
-    vulnerable_used = False
+    vulnerable_used: set[int] = set()
     weak_consumed = False
     previous_effect_killed_enemy = False
     remaining_effects: tuple[Effect, ...] = ()
@@ -3179,26 +3199,18 @@ def _play_card_effects(state: GameState, card: CardDefinition,
                 previous_effect_killed_enemy=previous_effect_killed_enemy)
             continue
         if effect.type == EffectType.THROW_ALL_SHIVS and card.is_attack:
-            if vulnerable_used:
-                state.enemy_vulnerable -= 1
-                _sync_status_power(state, player=False,
-                                   status_effect=EffectType.APPLY_VULNERABLE,
-                                   amount=state.enemy_vulnerable)
-                vulnerable_used = False
+            _consume_enemy_vulnerable_targets(state, vulnerable_used)
+            vulnerable_used.clear()
             state.player_weak = max(0, state.player_weak - 1)
             _sync_status_power(state, player=True, status_effect=EffectType.APPLY_WEAK,
                                amount=state.player_weak)
             weak_consumed = True
-        if (effect.type == EffectType.APPLY_VULNERABLE
-                and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
-                and vulnerable_used):
-            state.enemy_vulnerable -= 1
-            _sync_status_power(state, player=False,
-                               status_effect=EffectType.APPLY_VULNERABLE,
-                               amount=state.enemy_vulnerable)
-            vulnerable_used = False
-        if card.is_attack and _attack_effect_uses_vulnerable(state, effect):
-            vulnerable_used = True
+        if effect.type == EffectType.APPLY_VULNERABLE and vulnerable_used:
+            reapplied = vulnerable_used & _vulnerable_targets(state, effect.target)
+            _consume_enemy_vulnerable_targets(state, reapplied)
+            vulnerable_used.difference_update(reapplied)
+        if card.is_attack:
+            vulnerable_used.update(_attack_effect_vulnerable_targets(state, effect))
         previous_effect_killed_enemy = bool(_resolve(
             state, effect, attack=card.is_attack, card_effect=True, card=card,
             was_retained_last_turn=was_retained_last_turn,
@@ -3224,9 +3236,9 @@ def _play_card_effects(state: GameState, card: CardDefinition,
         for pending in state.pending_enemy_target_effects)
     if vulnerable_used:
         if deferred_attack_target or remaining_effects:
-            state.pending_attack_vulnerable_targets.add(state.active_enemy_index)
+            state.pending_attack_vulnerable_targets.update(vulnerable_used)
         else:
-            _consume_enemy_vulnerable(state)
+            _consume_enemy_vulnerable_targets(state, vulnerable_used)
     if card.is_attack:
         if deferred_attack_target or remaining_effects:
             state.pending_attack_status_cleanup = True
@@ -3288,14 +3300,12 @@ def _resume_card_effect_continuation(state: GameState) -> None:
                                        reuse_previous_row_target=False)
                                if target_index is not None else effect)
             if card.is_attack:
-                enemy_index = state.active_enemy_index
-                if (resolved_effect.type == EffectType.APPLY_VULNERABLE
-                        and resolved_effect.target in (Target.ENEMY, Target.ALL_ENEMIES)
-                        and enemy_index in state.pending_attack_vulnerable_targets):
-                    state.pending_attack_vulnerable_targets.remove(enemy_index)
-                    _consume_enemy_vulnerable(state)
-                if _attack_effect_uses_vulnerable(state, resolved_effect):
-                    state.pending_attack_vulnerable_targets.add(enemy_index)
+                used = state.pending_attack_vulnerable_targets
+                if resolved_effect.type == EffectType.APPLY_VULNERABLE and used:
+                    reapplied = used & _vulnerable_targets(state, resolved_effect.target)
+                    _consume_enemy_vulnerable_targets(state, reapplied)
+                    used.difference_update(reapplied)
+                used.update(_attack_effect_vulnerable_targets(state, resolved_effect))
             previous_effect_killed_enemy = bool(_resolve(
                      state, resolved_effect,
                      attack=card.is_attack, card_effect=True, card=card,

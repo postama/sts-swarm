@@ -269,6 +269,25 @@ def test_vulnerable_is_spent_once_after_the_last_hit_of_a_paused_attack(
     assert resolved.enemy_vulnerable == 0
 
 
+@pytest.mark.parametrize("pause_between_hits", [False, True])
+def test_area_attack_spends_each_hit_enemys_vulnerable_once(pause_between_hits):
+    damage = AREA.effects[0]
+    pause = (Effect(EffectType.SCRY, 1, Target.SELF),) if pause_between_hits else ()
+    card = CardDefinition("repeat-area-hit", 0, (damage, *pause, damage))
+    enemies = tuple(EnemyDefinition(f"target-{i}", 10, 0) for i in range(3))
+    state = new_game(deck=(), cards={card.key: card}, enemies=enemies)
+    state.hand = [card.key]
+    state.draw_pile = [card.key]
+    state.enemy_members[1].vulnerable = 1
+    state.enemy_members[2].vulnerable = 2
+
+    result = step(state, PlayCard(0))
+    if pause_between_hits:
+        result = step(result, ChooseScryDiscards(()))
+    assert [enemy.hp for enemy in result.enemy_members] == [6, 2, 2]
+    assert [enemy.vulnerable for enemy in result.enemy_members] == [0, 0, 1]
+
+
 def test_area_fumes_counter_applies_to_both_enemies():
     state = encounter()
     state.hand.clear()
