@@ -894,7 +894,7 @@ def _settle_daily_event_if_ready(state: RunState) -> RunState:
             or DailyModifier.DEADLY_EVENTS not in state.daily_modifiers):
         return state
     result = replace(state, daily_event_completion_pending=True)
-    if result.pending_event_encounter is not None or _neow_has_pending_rewards(result):
+    if result.pending_event_encounter is not None or _has_pending_run_rewards(result):
         return result
     return finish_daily_event(result)
 
@@ -904,7 +904,7 @@ def finish_daily_event(state: RunState) -> RunState:
     if (state.current_room != RoomKind.EVENT or not state.event_resolved
             or not state.daily_event_completion_pending):
         raise ValueError("no Daily event completion is pending")
-    if state.pending_event_encounter is not None or _neow_has_pending_rewards(state):
+    if state.pending_event_encounter is not None or _has_pending_run_rewards(state):
         raise ValueError("resolve Event combat and rewards before finishing the Event")
     result = _apply_daily_modifier_trigger(state, Trigger.EVENT_COMPLETED)
     return replace(result, daily_event_completion_pending=False)
@@ -1395,17 +1395,19 @@ def _draw_boss_relic_choices(state: RunState) -> RunState:
                    pending_boss_relic_options=tuple(options))
 
 
-def _neow_has_pending_rewards(state: RunState) -> bool:
+def _has_pending_run_rewards(state: RunState) -> bool:
     return bool(state.pending_potions or state.pending_potion_rewards
-                or state.pending_relic_rewards or state.pending_boss_relic_options
+                or state.pending_relic_rewards or state.pending_sapphire_key
+                or state.pending_boss_relic_options
                 or state.pending_boss_card_options
                 or state.pending_event_relic_key is not None
                 or state.pending_drawn_curse_key is not None
                 or state.neow_curse_wait_for_rewards
                 or state.pending_rare_card_options or state.pending_normal_card_packs
-                or state.pending_colorless_card_packs or state.pending_event_card_options
+                or state.pending_colorless_card_packs or state.pending_colorless_card_options
+                or state.pending_event_card_options
                 or state.pending_gold_rewards or state.pending_upgrade_rewards
-                or state.pending_transform_rewards
+                or state.pending_transform_rewards or state.pending_daily_random_transforms
                 or state.neow_daily_sealed_options)
 
 
@@ -1423,7 +1425,7 @@ def start_neow_quick_start_opening(state: RunState,
             or state.neow_quick_start_target is not None
             or state.neow_boss_relic_stage_started):
         raise ValueError("Neow quick-start opening requires a completed blessing")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve existing rewards before Neow quick start")
     result = replace(state, neow_quick_start_target=target_region)
     for effect in opening.effects:
@@ -1439,7 +1441,7 @@ def resolve_neow_quick_start_transform(state: RunState,
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None):
         raise ValueError("Neow quick-start transform requires the card rewards")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve quick-start card rewards before transform")
     result = state
     if card_index is not None:
@@ -1460,7 +1462,7 @@ def start_neow_quick_start_die(state: RunState) -> RunState:
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None):
         raise ValueError("Neow die requires the completed quick-start transform")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve existing rewards before Neow die")
     rng = RNG(state.monster_rng_state)
     face = int(rng.random() * 6) + 1
@@ -1475,7 +1477,7 @@ def resolve_neow_quick_start_die(state: RunState,
     face = state.neow_die_face
     if not state.neow_die_started or face is None or state.neow_die_rounds_remaining <= 0:
         raise ValueError("no Neow die face awaits resolution")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve previous Neow die reward first")
     definition = NEOW_QUICK_START_DIE_FACES[face]
     result = state
@@ -1515,7 +1517,7 @@ def offer_neow_quick_start_potion(state: RunState) -> RunState:
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None):
         raise ValueError("Neow potion requires completed quick-start die")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve die rewards before Neow potion")
     result = _resolve_run_effect(state, NEOW_QUICK_START_POTION.effect)
     return replace(result, neow_quick_start_potion_offered=True)
@@ -1530,7 +1532,7 @@ def start_neow_quick_start_relics(state: RunState) -> RunState:
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None):
         raise ValueError("Neow relics require the completed quick-start potion")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve Neow potion before relics")
     result = _resolve_run_effect(state, reward.effect)
     return replace(result, neow_quick_start_relics_started=True,
@@ -1542,7 +1544,7 @@ def next_neow_quick_start_relic(state: RunState) -> RunState:
     if (not state.neow_quick_start_relics_started
             or state.neow_quick_start_relics_remaining <= 0):
         raise ValueError("no Neow quick-start relic draw remains")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve previous Neow relic before next draw")
     reward = NEOW_QUICK_START_RELICS[state.neow_quick_start_target]
     result = _resolve_run_effect(state, reward.effect)
@@ -1560,7 +1562,7 @@ def start_neow_quick_start_rare_cards(state: RunState) -> RunState:
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None):
         raise ValueError("Neow rare cards require completed quick-start relics")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve relic rewards before Neow rare cards")
     result = _resolve_run_effect(state, reward.effect)
     return replace(result, neow_quick_start_rare_started=True,
@@ -1572,7 +1574,7 @@ def next_neow_quick_start_rare_card_round(state: RunState) -> RunState:
     if (not state.neow_quick_start_rare_started
             or state.neow_quick_start_rare_rounds_remaining <= 0):
         raise ValueError("no Neow quick-start rare card round remains")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve previous Neow rare choice first")
     reward = NEOW_QUICK_START_RARE_CARDS[state.neow_quick_start_target]
     result = _resolve_run_effect(state, reward.effect)
@@ -1602,7 +1604,7 @@ def start_neow_quick_start_boss_relics(state: RunState,
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None or state.neow_boss_relic_stage_started):
         raise ValueError("Neow boss relic stage requires a completed starting blessing")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve existing rewards before Neow boss relic stage")
     if state.neow_quick_start_target is None:
         raise ValueError("Neow boss relics require a selected quick-start Act")
@@ -1688,7 +1690,7 @@ def start_neow_quick_start_later_cards(state: RunState) -> RunState:
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None):
         raise ValueError("Neow later cards require the completed boss chest")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve boss relic rewards before later cards")
     result = (_resolve_run_effect(state, reward.effect)
               if reward.effect is not None else state)
@@ -1704,7 +1706,7 @@ def resolve_neow_quick_start_removal(state: RunState, count: int,
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None):
         raise ValueError("Neow removal requires completed later card packs")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve later card rewards before Neow removal")
     if type(count) is not int or count not in reward.choices:
         raise ValueError("invalid Neow quick-start removal count")
@@ -1726,7 +1728,7 @@ def resolve_neow_quick_start_upgrades(
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None):
         raise ValueError("Neow upgrades require the completed removal choice")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve Neow removal rewards before upgrades")
     result = _upgrade_chosen_deck_cards(
         state, reward.effect.amount, card_indices)
@@ -1741,7 +1743,7 @@ def enter_neow_quick_start_merchant(state: RunState) -> RunState:
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None):
         raise ValueError("Neow merchant requires completed quick-start upgrades")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve quick-start rewards before merchant")
     entered = replace(state, current_room=NEOW_QUICK_START_MERCHANT.room_kind,
                       shop_purge_used=False, shop_cards=(), shop_relics=(),
@@ -1758,7 +1760,7 @@ def leave_neow_quick_start_merchant(state: RunState) -> RunState:
             or state.current_room != RoomKind.SHOP or not state.shop_open
             or state.region != RunRegion.EXORDIUM):
         raise ValueError("Neow destination requires the quick-start merchant")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve merchant rewards before destination")
     result = _enter_region(state, destination.target_region)
     return replace(result, neow_quick_start_completed=True,
@@ -2000,7 +2002,7 @@ def start_neow_daily_blessing(state: RunState, *,
             or state.region != RunRegion.EXORDIUM or state.floor_number != 1
             or state.current_room is not None):
         raise ValueError("daily Neow entry requires an unopened daily run")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve existing rewards before daily Neow")
     unsupported = state.daily_modifiers - {DailyModifier.HEIRLOOM,
                                            DailyModifier.ALLSTAR,
@@ -2105,7 +2107,7 @@ def finish_neow_daily_blessing(state: RunState) -> RunState:
             or not state.neow_daily_blessing_started
             or state.neow_daily_blessing_resolved):
         raise ValueError("no daily Neow reward awaits completion")
-    if _neow_has_pending_rewards(state):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve daily Neow rewards first")
     return replace(state, neow_daily_blessing_resolved=True,
                    neow_daily_preview_cards=())
@@ -2497,14 +2499,7 @@ def activate_run_relic(state: RunState, relic_index: int, *,
         raise ValueError("active event locks relic activation")
     if not 0 <= relic_index < len(state.relics):
         raise IndexError("relic index out of range")
-    if (state.pending_potions or state.pending_potion_rewards
-            or state.pending_relic_rewards or state.pending_event_relic_key is not None
-            or state.pending_drawn_curse_key is not None
-            or state.pending_normal_card_packs
-            or state.pending_colorless_card_packs
-            or state.pending_colorless_card_options
-            or state.pending_event_card_options
-            or state.pending_gold_rewards or state.pending_upgrade_rewards):
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve pending rewards before activating a relic")
     relic = state.relics[relic_index]
     if not relic.run_active_effects:
@@ -3453,7 +3448,7 @@ def choose_event_option(state: RunState, option_key: str, *,
 def rest_at_campfire(state: RunState, *,
                      remove_card_index: int | None = None) -> RunState:
     """Resolve Rest, including an optional master-deck removal offer."""
-    if state.pending_gold_rewards or state.pending_upgrade_rewards:
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve remaining rewards before Rest")
     if state.current_room != RoomKind.CAMPFIRE or state.campfire_action_used:
         raise ValueError("Rest requires an unused campfire action")
@@ -3489,7 +3484,7 @@ def rest_at_campfire(state: RunState, *,
 
 def smith_at_campfire(state: RunState, card_index: int) -> RunState:
     """Upgrade one chosen master-deck card at a campfire."""
-    if state.pending_gold_rewards or state.pending_upgrade_rewards:
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve remaining rewards before Smith")
     if state.current_room != RoomKind.CAMPFIRE or state.campfire_action_used:
         raise ValueError("Smith requires an unused campfire action")
@@ -3505,7 +3500,7 @@ def smith_at_campfire(state: RunState, card_index: int) -> RunState:
 
 def recall_at_campfire(state: RunState) -> RunState:
     """Use the campfire action to claim the Ruby Key."""
-    if state.pending_gold_rewards or state.pending_upgrade_rewards:
+    if _has_pending_run_rewards(state):
         raise ValueError("resolve remaining rewards before Recall")
     if state.current_room != RoomKind.CAMPFIRE or state.campfire_action_used:
         raise ValueError("Recall requires an unused campfire action")

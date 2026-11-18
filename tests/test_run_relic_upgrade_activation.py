@@ -6,8 +6,11 @@ import pytest
 
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardKind, CardTag, Effect, EffectType,
-                           RelicDefinition, Resource, Target, Trigger,
-                           activate_run_relic, new_run)
+                           RelicDefinition, Resource, RoomKind, Target, Trigger,
+                           TriggeredEffect, activate_run_relic, enter_room,
+                           equip_relic, new_run, recall_at_campfire,
+                           rest_at_campfire, skip_rare_card_choice,
+                           smith_at_campfire)
 from spire_rl.game.content.board_game.cards import (BASH, CARDS, DEFEND_RED,
                                                       STRIKE_RED)
 
@@ -36,6 +39,27 @@ def test_no_starter_skips_first_effect_and_auto_upgrades_lone_attack() -> None:
                   relics=(UPGRADE_ATTACKS,))
     result = activate_run_relic(run, 0)
     assert result.deck == (DEFEND_RED.key, BASH.upgrade.key)
+
+
+def test_unresolved_rare_reward_blocks_relic_activation_and_campfire_actions() -> None:
+    offer_relic = RelicDefinition("rare-offer", (
+        TriggeredEffect(Trigger.EQUIP, 1.0, (
+            Effect(EffectType.OFFER_RARE_CARD_CHOICE, 1, Target.SELF),
+        )),
+    ))
+    run = new_run((BASH.key,), CARDS, player_hp=10, relics=(UPGRADE_ATTACKS,),
+                  rare_reward_deck=(BASH.key,))
+    campfire = enter_room(run, RoomKind.CAMPFIRE)
+    offered = equip_relic(campfire, offer_relic)
+
+    actions = (lambda state: activate_run_relic(state, 0),
+               lambda state: smith_at_campfire(state, 0),
+               rest_at_campfire, recall_at_campfire)
+    resolved = skip_rare_card_choice(offered)
+    for action in actions:
+        with pytest.raises(ValueError, match="resolve .*rewards before"):
+            action(offered)
+        assert action(resolved) != resolved
 
 
 def test_invalid_upgrade_choice_is_rejected_without_consuming_relic() -> None:
