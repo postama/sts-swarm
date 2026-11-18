@@ -12,6 +12,8 @@ report = run_path(str(Path(__file__).resolve().parents[1] /
 def test_registered_definitions_fit_the_default_encoder_token_budget():
     coverage = report()
     assert not coverage["encoder_overflows"], coverage["encoder_overflows"]
+    assert coverage["generated_encoder_encounters"] > 0
+    assert not coverage["generated_encoder_overflows"], coverage["generated_encoder_overflows"]
 
 
 def test_behavior_verification_manifest_has_unique_json_keys():

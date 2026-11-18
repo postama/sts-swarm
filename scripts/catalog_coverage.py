@@ -70,12 +70,20 @@ def report() -> dict[str, object]:
         raise ValueError("inventory commit differs from pinned source")
     files = inventory["files"]
     encounters = inventory["encounters"]
-    from spire_rl.game.content.board_game.encounters import ENCOUNTERS
+    from spire_rl.game.content.board_game.boss_encounters import BOSS_FACTORIES
+    from spire_rl.game.content.board_game.encounters import ASCENSION_FACTORIES, ENCOUNTERS
     from spire_rl.encoding.entity_encoder import DEFAULT_MAX_TOKENS, mechanic_tokens
 
     token_counts = {
         ("encounters", key): len(mechanic_tokens(entity))
         for key, entity in ENCOUNTERS.items()
+    }
+    encounter_factories = {**BOSS_FACTORIES, **ASCENSION_FACTORIES}
+    # new_run accepts Ascension levels 0 through 20.
+    variant_token_counts = {
+        (key, ascension): len(mechanic_tokens(factory(ascension)))
+        for key, factory in encounter_factories.items()
+        for ascension in range(21)
     }
     if len(encounters) != len(set(encounters)):
         raise ValueError("duplicate registered encounter in inventory")
@@ -217,6 +225,13 @@ def report() -> dict[str, object]:
             (kind, key, count) for (kind, key), count in sorted(token_counts.items())
             if count > DEFAULT_MAX_TOKENS
         ],
+        "generated_encoder_encounters": len(variant_token_counts),
+        "largest_generated_encoder_encounter": max(variant_token_counts.values(), default=0),
+        "generated_encoder_overflows": [
+            (key, ascension, count)
+            for (key, ascension), count in sorted(variant_token_counts.items())
+            if count > DEFAULT_MAX_TOKENS
+        ],
         "pending_encounter_keys": [key for key in encounters
                                    if key not in ENCOUNTERS
                                    and key not in diagnostic_encounters],
@@ -261,6 +276,11 @@ def main() -> None:
           f"definitions: peak {count}/{data['encoder_token_limit']} ({kind}: {key})")
     for kind, key, count in data["encoder_overflows"]:
         print(f"Encoder token overflow: {kind}: {key} ({count} tokens)")
+    print(f"Encoder token budget across {data['generated_encoder_encounters']} generated "
+          f"encounter and Ascension combinations: peak "
+          f"{data['largest_generated_encoder_encounter']}/{data['encoder_token_limit']}")
+    for key, ascension, count in data["generated_encoder_overflows"]:
+        print(f"Encoder token overflow: {key} at Ascension {ascension} ({count} tokens)")
     if args.missing:
         for path in data["pending_source_paths"]:
             print(path)
