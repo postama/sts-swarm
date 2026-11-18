@@ -3013,13 +3013,25 @@ def _event_can_remove_then_upgrade(state: RunState, option: EventOptionDefinitio
     return True
 
 
-def _event_has_transform_candidates(state: RunState, option: EventOptionDefinition) -> bool:
-    if not option.min_transformable_cards:
-        return True
-    include_curses = any(effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS
-                         and effect.include_purgeable_curses for effect in option.effects)
-    return len(_eligible_transform_indices(state, include_curses=include_curses)) >= (
-        option.min_transformable_cards)
+def _event_transform_error(state: RunState, option: EventOptionDefinition) -> str | None:
+    transforms = tuple(effect for effect in option.effects
+                       if effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS)
+    if not transforms and option.next_stage is not None and option.min_transformable_cards:
+        assert state.active_event is not None
+        following = tuple(choice for choice in state.active_event.options
+                          if choice.stage == option.next_stage)
+        if len(following) == 1:
+            transforms = tuple(effect for effect in following[0].effects
+                               if effect.type == EffectType.TRANSFORM_MASTER_DECK_CARDS)
+    if not transforms and not option.min_transformable_cards:
+        return None
+    include_curses = any(effect.include_purgeable_curses for effect in transforms)
+    eligible = _eligible_transform_indices(state, include_curses=include_curses)
+    if len(eligible) < option.min_transformable_cards:
+        return "event option requires more transformable cards"
+    if transforms and eligible and not state.normal_reward_deck:
+        return "event transform replacement deck is empty"
+    return None
 
 
 def available_event_options(state: RunState) -> tuple[str, ...]:
@@ -3059,7 +3071,7 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                           or any(relic.key == option.required_relic.key
                                  for relic in state.relics))
                      and len(state.deck) >= option.min_master_deck_cards
-                     and _event_has_transform_candidates(state, option)
+                     and _event_transform_error(state, option) is None
                      and upgradable >= option.min_upgradable_cards
                      and _event_can_remove_then_upgrade(state, option)
                      and _paid_deck_service_error(state, option) is None
@@ -3139,8 +3151,9 @@ def choose_event_option(state: RunState, option_key: str, *,
         raise ValueError("event option requires an owned relic")
     if len(state.deck) < option.min_master_deck_cards:
         raise ValueError("event option requires more master-deck cards")
-    if not _event_has_transform_candidates(state, option):
-        raise ValueError("event option requires more transformable cards")
+    transform_error = _event_transform_error(state, option)
+    if transform_error is not None:
+        raise ValueError(transform_error)
     if (option.min_upgradable_cards
             and sum(state.cards[key].upgrade is not None
                     for key in state.deck) < option.min_upgradable_cards):

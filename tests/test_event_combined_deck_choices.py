@@ -92,3 +92,24 @@ def test_transform_requirement_counts_curses_only_when_the_effect_allows_them(bo
             choose_event_option(state, "curse-eligible")
     else:
         assert choose_event_option(state, "curse-eligible").deck == (FILLER.key,)
+
+
+@pytest.mark.parametrize("staged", [False, True])
+def test_event_cannot_commit_to_transform_with_an_empty_replacement_deck(staged):
+    transform = Effect(EffectType.TRANSFORM_MASTER_DECK_CARDS, 1, Target.SELF)
+    cost = Effect(EffectType.LOSE_HP, 2, Target.SELF)
+    if staged:
+        options = (
+            EventOptionDefinition("transform", (cost,), min_transformable_cards=1,
+                                  next_stage="pick"),
+            EventOptionDefinition("pick-card", (transform,), stage="pick"),
+        )
+    else:
+        options = (EventOptionDefinition("transform", (cost, transform)),)
+    event = EventDefinition("transform-with-cost", (*options, EventOptionDefinition("leave")))
+    run = new_run((FILLER.key,), {FILLER.key: FILLER}, player_hp=10, normal_reward_deck=())
+    state = start_event(enter_room(run, RoomKind.EVENT), event)
+    assert available_event_options(state) == ("leave",)
+    with pytest.raises(ValueError, match="replacement deck is empty"):
+        choose_event_option(state, "transform")
+    assert state.player_hp == 10
