@@ -1480,7 +1480,8 @@
       "tests/test_board_game_doppelganger.py::test_doppelganger_copy_uses_its_chosen_attack_target",
       "tests/test_board_game_doppelganger.py::test_burst_doppelganger_replay_chooses_a_new_attack_target",
       "tests/test_board_game_doppelganger.py::test_doppelganger_copy_preserves_both_carve_reality_targets",
-      "tests/test_board_game_doppelganger.py::test_burst_doppelganger_replay_chooses_both_carve_reality_targets_again"
+      "tests/test_board_game_doppelganger.py::test_burst_doppelganger_replay_chooses_both_carve_reality_targets_again",
+      "tests/test_board_game_doppelganger.py::test_burst_doppelganger_replay_chooses_from_changed_discard_pile"
     ],
     "powers/BGDistractionPower.java": [
       "tests/test_board_game_distraction_power.py::test_distraction_grants_block_once_per_turn_not_per_token",

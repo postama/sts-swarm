@@ -5,7 +5,7 @@ from spire_rl.game import (ChooseEnemyTarget, EffectType, EnemyDefinition,
                            PlayCard, ReplayCard, Resource,
                            UsePotion, UseShiv, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import (BURST, CARDS, CARVE_REALITY,
-                                                     DOPPELGANGER,
+                                                     DOPPELGANGER, HOLOGRAM,
                                                      SHIV_SURROGATE)
 from spire_rl.game.content.board_game.potions import CUNNING_POTION
 
@@ -149,3 +149,18 @@ def test_burst_doppelganger_replay_chooses_both_carve_reality_targets_again():
     assert choice in legal_actions(first)
     second = step(first, choice)
     assert [enemy.hp for enemy in second.enemy_members] == [4, 4, 4]
+
+
+def test_burst_doppelganger_replay_chooses_from_changed_discard_pile():
+    state = new_game(deck=(), cards=CARDS, enemy_attack=0)
+    state.hand = [HOLOGRAM.key, BURST.key, DOPPELGANGER.key]
+    state.discard_pile = ["BGStrike_G", "BGDefend_G", "BGBash"]
+    hologram = step(state, PlayCard(0, discard_index=0))
+    burst = step(hologram, PlayCard(0))
+    first = step(burst, PlayCard(0, x_energy=1, discard_index=0))
+    assert first.pending_skill_replay == DOPPELGANGER.key
+    choice = ReplayCard(x_energy=1, discard_index=0)
+    assert choice in legal_actions(first)
+    second = step(first, choice)
+    assert second.hand == ["BGStrike_G", "BGDefend_G", "BGBash"]
+    assert second.block == 3
