@@ -71,3 +71,18 @@ def test_scry_autoplay_enters_its_final_pile_after_its_targeted_hit(exhaust):
     assert resolved.enemy_members[1].hp == 4
     assert resolved.discard_pile == ([SCRY.key] if exhaust else [attack.key, SCRY.key])
     assert resolved.exhaust_pile == ([attack.key] if exhaust else [])
+
+
+def test_scry_autoplay_uses_one_target_for_two_hits():
+    attack = replace(AUTO, effects=AUTO.effects * 2)
+    enemies = (EnemyDefinition("first", 20, 0), EnemyDefinition("second", 20, 0))
+    state = new_game(deck=(), cards={SCRY.key: SCRY, attack.key: attack}, enemies=enemies)
+    state.hand = [SCRY.key]
+    state.draw_pile = [attack.key]
+    state.enemy_members[1].block = 1
+
+    pending = step(step(state, PlayCard(0)), ChooseScryDiscards((0,)))
+    resolved = step(pending, ChooseEnemyTarget(1))
+    assert [enemy.hp for enemy in resolved.enemy_members] == [20, 9]
+    assert not resolved.pending_enemy_target_effects
+    assert resolved.discard_pile == [attack.key, SCRY.key]

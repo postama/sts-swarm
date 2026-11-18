@@ -79,7 +79,7 @@ def test_scry_autoplay_rechecks_targets_after_each_play():
     state.player_weak = 1
 
     pending = step(step(state, PlayCard(0)), ChooseScryDiscards((0, 1)))
-    assert pending.attacks_played_this_turn == 1
+    assert pending.attacks_played_this_turn == 0
     resolved = step(pending, ChooseEnemyTarget(0))
     assert [enemy.hp for enemy in resolved.enemy_members] == [0, 8]
     assert resolved.attacks_played_this_turn == 2
@@ -165,6 +165,8 @@ def test_later_autoplay_waits_for_the_first_cards_nested_scry():
         state = step(state, action)
     assert state.pending_scry_cards == (FILLER.key,)
     assert state.discard_pile == []
-    resolved = step(state, ChooseScryDiscards(()))
+    pending = step(state, ChooseScryDiscards(()))
+    assert pending.block == 3
+    resolved = step(pending, ChooseEnemyTarget(0))
     assert [enemy.hp for enemy in resolved.enemy_members] == [7, 8]
     assert resolved.discard_pile == [first.key, second.key, original.key]
