@@ -3685,8 +3685,11 @@ def step(state: GameState, action: Action) -> GameState:
     if action not in legal_actions(state):
         raise IllegalAction(f"illegal action: {action}")
     result = state.clone()
-    result.last_hand_exhaust_count = 0
-    result.last_hand_discard_count = 0
+    resumes_card = (result.pending_card_effect_continuation is not None
+                    and isinstance(action, (ChooseEnemyTarget, ChooseScryDiscards)))
+    if not resumes_card:
+        result.last_hand_exhaust_count = 0
+        result.last_hand_discard_count = 0
     if isinstance(action, ChooseEnemyTarget):
         pending = result.pending_enemy_target_effects.pop(0)
         previous_play_cost = result.current_play_cost

@@ -1,7 +1,7 @@
 import math
 
 from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
-from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType, PlayCard,
+from spire_rl.game import (CardDefinition, CardKind, ChooseScryDiscards, Effect, EffectType, PlayCard,
                            Resource, Target, legal_actions, new_game, step)
 from spire_rl.game.content.board_game.cards import CARDS
 from spire_rl.game.content.board_game.powers import AFTER_IMAGE
@@ -49,3 +49,21 @@ def test_discard_count_can_scale_energy_gain_and_is_encoded():
     assert any(token.resource == Resource.HAND_CARDS_DISCARDED and
                token.amount == math.log1p(1) for token in tokens)
     assert SemanticEntityEncoder()(CONCENTRATE).shape == (64,)
+
+
+def test_discard_scaled_energy_uses_count_from_before_the_choice():
+    card = CardDefinition("discard-then-inspect", 0, (
+        CONCENTRATE.effects[0],
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        CONCENTRATE.effects[1],
+    ))
+    filler = CardDefinition("filler", 0, ())
+    state = new_game(deck=(), cards={card.key: card, filler.key: filler},
+                     enemy_attack=0)
+    state.hand = [card.key, filler.key]
+    state.draw_pile = [filler.key]
+
+    pending = step(state, PlayCard(0, hand_indices=(0,)))
+    assert pending.last_hand_discard_count == 1
+    resolved = step(pending, ChooseScryDiscards(()))
+    assert resolved.energy == state.energy + 2

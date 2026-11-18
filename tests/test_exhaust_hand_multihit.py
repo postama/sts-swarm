@@ -111,3 +111,23 @@ def test_block_snapshot_keeps_starting_dexterity_across_two_choices():
     resolved = step(second_choice, ChooseScryDiscards(()))
     assert resolved.player_dexterity == 3
     assert resolved.block == 2
+
+
+def test_exhaust_scaled_damage_uses_count_from_before_the_choice():
+    card = CardDefinition("exhaust-then-inspect", 1, (
+        ATTACK.effects[0],
+        Effect(EffectType.SCRY, 1, Target.SELF),
+        ATTACK.effects[1],
+    ))
+    state = new_game(deck=(), cards={card.key: card, FILLER.key: FILLER},
+                     enemy_attack=0)
+    state.hand = [card.key, FILLER.key, FILLER.key]
+    state.draw_pile = [FILLER.key]
+    state.enemy_block = 1
+
+    pending = step(state, PlayCard(0))
+    assert pending.last_hand_exhaust_count == 2
+    resolved = step(pending, ChooseScryDiscards(()))
+    assert resolved.enemy_block == 0
+    assert resolved.enemy_hp == state.enemy_hp - 1
+    assert step(resolved, EndTurn()).last_hand_exhaust_count == 0
