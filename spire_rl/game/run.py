@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 
 from .definitions import (ActKey, BoardGameClass, CardDefinition, CardKind, CardRarity, CardTag, DailyModifier, Effect, EffectType, EncounterDefinition, EncounterRewardDefinition, EnemyDefinition, EventDefinition,
-                          PotionDefinition, RelicDefinition, RoomKind, RunMode, RunRegion,
+                          EventOptionDefinition, PotionDefinition, RelicDefinition, RoomKind, RunMode, RunRegion,
                           Target, Trigger)
 from .curse_deck import draw_curse_keys, shuffled_curse_deck
 from .engine import new_game
@@ -2361,15 +2361,20 @@ def _transform_chosen_deck_cards(state: RunState, count: int,
     return result
 
 
+def _eligible_upgrade_indices(state: RunState, card_kind: CardKind | None = None,
+                              card_tag: CardTag | None = None) -> tuple[int, ...]:
+    return tuple(index for index, key in enumerate(state.deck)
+                 if state.cards[key].upgrade is not None
+                 and (card_kind is None or state.cards[key].kind == card_kind)
+                 and (card_tag is None or card_tag in state.cards[key].tags))
+
+
 def _upgrade_chosen_deck_cards(state: RunState, count: int,
                                indices: tuple[int, ...] | None, *,
                                card_kind: CardKind | None = None,
                                card_tag: CardTag | None = None,
                                choose_first: bool = False) -> RunState:
-    eligible = tuple(index for index, key in enumerate(state.deck)
-                     if state.cards[key].upgrade is not None
-                     and (card_kind is None or state.cards[key].kind == card_kind)
-                     and (card_tag is None or card_tag in state.cards[key].tags))
+    eligible = _eligible_upgrade_indices(state, card_kind, card_tag)
     upgrade_count = min(count, len(eligible))
     if choose_first:
         if indices is not None:
@@ -2966,6 +2971,26 @@ def _has_removable_revealed_card(state: RunState) -> bool:
                for slot in range(len(state.event_revealed_card_indices)))
 
 
+def _event_can_remove_then_upgrade(state: RunState, option: EventOptionDefinition) -> bool:
+    if not option.min_upgradable_cards:
+        return True
+    removal = None
+    for effect in option.effects:
+        if (effect.required_event_die_success is not None
+                or effect.required_selected_card_rarity is not None):
+            continue
+        if effect.type == EffectType.REMOVE_MASTER_DECK_CARDS:
+            removal = effect
+        elif effect.type == EffectType.UPGRADE_MASTER_DECK_CARDS and removal is not None:
+            upgradable = set(_eligible_upgrade_indices(state, effect.required_card_kind))
+            removable = set(_eligible_removal_indices(state, removal.allowed_card_rarities))
+            count = min(removal.amount, len(removable))
+            forced_upgrade_removals = max(0, count - len(removable - upgradable))
+            return len(upgradable) - forced_upgrade_removals >= min(
+                option.min_upgradable_cards, effect.amount)
+    return True
+
+
 def available_event_options(state: RunState) -> tuple[str, ...]:
     """Visible event options currently affordable by the player."""
     if (state.active_event is None or state.current_room != RoomKind.EVENT
@@ -3009,6 +3034,7 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                      and len(state.deck) >= option.min_master_deck_cards
                      and transformable >= option.min_transformable_cards
                      and upgradable >= option.min_upgradable_cards
+                     and _event_can_remove_then_upgrade(state, option)
                      and (not option.min_payable_relics
                           or _payable_relic_count(state) >= option.min_payable_relics)
                      and len(state.potions) >= option.min_potions
@@ -3095,6 +3121,8 @@ def choose_event_option(state: RunState, option_key: str, *,
             and sum(state.cards[key].upgrade is not None
                     for key in state.deck) < option.min_upgradable_cards):
         raise ValueError("event option requires more upgradable cards")
+    if not _event_can_remove_then_upgrade(state, option):
+        raise ValueError("event option must leave upgradable cards after removal")
     if (option.min_payable_relics
             and _payable_relic_count(state) < option.min_payable_relics):
         raise ValueError("event option requires a payable relic")
@@ -3225,6 +3253,10 @@ def choose_event_option(state: RunState, option_key: str, *,
         elif effect.type == EffectType.UPGRADE_MASTER_DECK_CARDS:
             if used_upgrade_choice:
                 raise NotImplementedError("multiple event upgrade choices")
+            if (used_removal_choice
+                    and len(_eligible_upgrade_indices(result, effect.required_card_kind))
+                    < min(option.min_upgradable_cards, effect.amount)):
+                raise ValueError("event removal must leave enough upgradable cards")
             result = _upgrade_chosen_deck_cards(result, effect.amount,
                                                  upgrade_card_indices,
                                                  card_kind=effect.required_card_kind)
