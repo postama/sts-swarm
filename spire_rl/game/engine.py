@@ -2628,7 +2628,10 @@ def legal_actions(state: GameState) -> tuple[Action, ...]:
                    else state.living_enemy_indices())
         return tuple(ChooseEnemyTarget(index) for index in indices)
     if state.pending_scry_autoplay is not None:
-        return tuple(ChooseEnemyTarget(index) for index in state.living_enemy_indices())
+        effects = state.pending_scry_autoplay.effects
+        return tuple(ChooseEnemyTarget(index, other)
+                     for index in state.living_enemy_indices()
+                     for other in _other_enemy_choices(state, effects, index))
     if state.pending_purchase_offer is not None:
         offer = state.pending_purchase_offer
         buy = ((BuyPurchaseOffer(),)
@@ -3815,8 +3818,9 @@ def _lock_die_roll(state: GameState) -> None:
         _finish_die_lock(state)
 
 
-def _play_scry_autoplay(state: GameState, boosted: CardDefinition, enemy_index: int) -> bool:
-    action = PlayCard(0, enemy_index=enemy_index)
+def _play_scry_autoplay(state: GameState, boosted: CardDefinition, enemy_index: int,
+                        *, other_enemy_index: int | None = None) -> bool:
+    action = PlayCard(0, enemy_index=enemy_index, other_enemy_index=other_enemy_index)
     with _target_enemy(state, enemy_index):
         effects, play_id, had_hand, snapshots, defeats = _play_card_effects(
             state, boosted, action, played_cost=0)
@@ -3852,7 +3856,9 @@ def _resolve_scry_discards(state: GameState) -> None:
                     replace(card_effect, amount=card_effect.amount + effect.amount)
                     if card_effect.type == EffectType.DEAL_DAMAGE else card_effect
                     for card_effect in card.effects))
-                if len(living) > 1 and _card_effects_need_enemy_choice(boosted.effects):
+                if len(living) > 1 and (_card_effects_need_enemy_choice(boosted.effects)
+                                        or any(effect.target == Target.OTHER_ENEMY
+                                               for effect in boosted.effects)):
                     state.pending_scry_autoplay = boosted
                     return
                 enemy_index = living[0] if len(living) == 1 else state.active_enemy_index
@@ -3904,7 +3910,8 @@ def step(state: GameState, action: Action) -> GameState:
             and result.pending_scry_autoplay is not None):
         boosted = result.pending_scry_autoplay
         result.pending_scry_autoplay = None
-        _play_scry_autoplay(result, boosted, action.enemy_index)
+        _play_scry_autoplay(result, boosted, action.enemy_index,
+                            other_enemy_index=action.other_enemy_index)
         _continue_scry_resolution(result)
     elif isinstance(action, ChooseEnemyTarget):
         pending = result.pending_enemy_target_effects.pop(0)

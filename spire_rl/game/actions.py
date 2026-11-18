@@ -16,6 +16,7 @@ class PlayCard:
 @dataclass(frozen=True, slots=True)
 class ChooseEnemyTarget:
     enemy_index: int
+    other_enemy_index: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

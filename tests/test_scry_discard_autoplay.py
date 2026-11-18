@@ -6,7 +6,7 @@ import pytest
 from spire_rl.encoding.entity_encoder import mechanic_tokens
 from spire_rl.game import (CardDefinition, ChooseEnemyTarget, ChooseScryDiscards,
                            Effect, EffectType, EnemyDefinition,
-                           PlayCard, Target, Trigger, new_game, step)
+                           PlayCard, Target, Trigger, legal_actions, new_game, step)
 
 
 SCRY = CardDefinition("scry_source", 0, (Effect(EffectType.SCRY, 2, Target.SELF),))
@@ -86,3 +86,20 @@ def test_scry_autoplay_uses_one_target_for_two_hits():
     assert [enemy.hp for enemy in resolved.enemy_members] == [20, 9]
     assert not resolved.pending_enemy_target_effects
     assert resolved.discard_pile == [attack.key, SCRY.key]
+
+
+@pytest.mark.parametrize("other,first_hp", [(None, 20), (0, 14)])
+def test_scry_autoplay_offers_a_distinct_optional_second_target(other, first_hp):
+    attack = replace(AUTO, effects=(*AUTO.effects,
+                                   Effect(EffectType.DEAL_DAMAGE, 1, Target.OTHER_ENEMY)))
+    enemies = (EnemyDefinition("first", 20, 0), EnemyDefinition("second", 20, 0))
+    state = new_game(deck=(), cards={SCRY.key: SCRY, attack.key: attack}, enemies=enemies)
+    state.hand = [SCRY.key]
+    state.draw_pile = [attack.key]
+
+    pending = step(step(state, PlayCard(0)), ChooseScryDiscards((0,)))
+    assert ChooseEnemyTarget(1, other_enemy_index=1) not in legal_actions(pending)
+    action = ChooseEnemyTarget(1, other_enemy_index=other)
+    assert action in legal_actions(pending)
+    resolved = step(pending, action)
+    assert [enemy.hp for enemy in resolved.enemy_members] == [first_hp, 14]
