@@ -2971,6 +2971,22 @@ def _has_removable_revealed_card(state: RunState) -> bool:
                for slot in range(len(state.event_revealed_card_indices)))
 
 
+def _event_can_pay_for_removal(state: RunState, option: EventOptionDefinition) -> bool:
+    pays_gold = False
+    for effect in option.effects:
+        if (effect.required_event_die_success is not None
+                or effect.required_selected_card_rarity is not None
+                or (effect.excludes_character is not None
+                    and effect.excludes_character == state.character)):
+            continue
+        if effect.type == EffectType.LOSE_GOLD and not effect.requires_purgeable_master_deck_card:
+            pays_gold = True
+        if (pays_gold and effect.type == EffectType.REMOVE_MASTER_DECK_CARDS
+                and not _eligible_removal_indices(state, effect.allowed_card_rarities)):
+            return False
+    return True
+
+
 def _event_can_remove_then_upgrade(state: RunState, option: EventOptionDefinition) -> bool:
     if not option.min_upgradable_cards:
         return True
@@ -3035,6 +3051,7 @@ def available_event_options(state: RunState) -> tuple[str, ...]:
                      and transformable >= option.min_transformable_cards
                      and upgradable >= option.min_upgradable_cards
                      and _event_can_remove_then_upgrade(state, option)
+                     and _event_can_pay_for_removal(state, option)
                      and (not option.min_payable_relics
                           or _payable_relic_count(state) >= option.min_payable_relics)
                      and len(state.potions) >= option.min_potions
@@ -3132,6 +3149,8 @@ def choose_event_option(state: RunState, option_key: str, *,
            < effect.amount for effect in option.effects
            if effect.allowed_card_rarities):
         raise ValueError("event option requires a card of an allowed rarity")
+    if not _event_can_pay_for_removal(state, option):
+        raise ValueError("paid event removal requires a removable card")
     if (option.revealed_card_slot is not None
             and not _revealed_card_is_removable(state, option.revealed_card_slot)):
         raise ValueError("event option requires a removable revealed card")

@@ -18,9 +18,10 @@ EVENT = EventDefinition("deck-service", (
 ))
 
 
-def _event(*deck):
+def _event(*deck, bottled=()):
     cards = {card.key: card for card in (UPGRADABLE, FILLER)}
-    return start_event(enter_room(new_run(deck, cards, gold=2, player_hp=10),
+    return start_event(enter_room(new_run(deck, cards, gold=2, player_hp=10,
+                                         bottled_deck_indices=frozenset(bottled)),
                                   RoomKind.EVENT), EVENT)
 
 
@@ -40,3 +41,11 @@ def test_combined_service_rejects_removing_the_only_upgradable_card():
     result = choose_event_option(state, "service", remove_card_indices=(1,))
     assert result.deck == (UPGRADED.key,)
     assert result.gold == 0
+
+
+def test_paid_removal_is_unavailable_when_all_cards_are_bottled():
+    state = _event(UPGRADABLE.key, FILLER.key, bottled=(0, 1))
+    assert available_event_options(state) == ("leave",)
+    with pytest.raises(ValueError, match="removable"):
+        choose_event_option(state, "service")
+    assert state.gold == 2
