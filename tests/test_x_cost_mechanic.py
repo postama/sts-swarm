@@ -49,14 +49,19 @@ def test_x_cost_and_repetition_are_numeric_encoder_inputs():
 
 def test_x_amount_scaling_is_distinct_from_repeating_a_block_gain():
     scaled = CardDefinition("scaled", -1, (
-        Effect(EffectType.GAIN_BLOCK, 1, Target.SELF, x_amount_per_energy=1),))
+        Effect(EffectType.GAIN_BLOCK, 1, Target.SELF, x_amount_per_energy=2),))
     state = new_game(deck=(scaled.key,), cards={scaled.key: scaled}, hand_size=1)
     state.player_dexterity = 2
     after = step(state, PlayCard(0, x_energy=2))
-    assert (after.block, after.energy) == (5, 1)
+    assert (after.block, after.energy) == (7, 1)
     tokens = mechanic_tokens(scaled)
     assert any(token.x_amount_per_energy > 0 and token.x_repeat_per_energy == 0
                for token in tokens)
+    relation = next(token for token in tokens if token.kind == 85)
+    assert (relation.effect_type, relation.target, relation.resource) == (
+        EffectType.GAIN_BLOCK, Target.SELF, Resource.ENERGY)
+    assert relation.amount == pytest.approx(math.log1p(2))
+    assert not any(token.kind == 86 for token in tokens)
 
 
 def test_energy_repetition_shares_the_resource_repeat_relation():
@@ -71,7 +76,4 @@ def test_energy_repetition_shares_the_resource_repeat_relation():
     assert relation.amount == pytest.approx(math.log1p(2))
     assert any(token.x_bonus_repeats == pytest.approx(math.log1p(1))
                for token in tokens)
-    assert not any(token.kind == 86 for token in mechanic_tokens(
-        CardDefinition("scale-block", -1, (
-            Effect(EffectType.GAIN_BLOCK, 1, Target.SELF, x_amount_per_energy=2),
-        ))))
+    assert not any(token.kind == 85 for token in tokens)

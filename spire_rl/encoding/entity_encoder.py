@@ -966,6 +966,11 @@ def _nested_effect_tokens(effect: Effect) -> tuple[MechanicToken, ...]:
                                     target=int(effect.target),
                                     resource=int(effect.scaling_resource),
                                     amount=math.log1p(effect.bonus_per_resource_unit)))
+    if effect.x_amount_per_energy:
+        tokens.append(MechanicToken(85, effect_type=int(effect.type),
+                                    target=int(effect.target),
+                                    resource=int(Resource.ENERGY),
+                                    amount=math.log1p(effect.x_amount_per_energy)))
     if effect.repeat_resource is not None:
         tokens.append(MechanicToken(86, effect_type=int(EffectType.DEAL_DAMAGE
                                                       if effect.type == EffectType.DEAL_DAMAGE_PER_RESOURCE
