@@ -743,13 +743,16 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                 + effect.x_bonus_repeats)
         if hits == 0 and effect.zero_hit_attack_status:
             _trigger_zero_hit_attack_status(state, effect.target, attack=attack)
+        killed_enemy = False
         for _ in range(hits):
             if state.terminal:
                 break
-            _resolve(state, repeated, attack=attack, card_effect=card_effect,
-                     card=card, was_retained_last_turn=was_retained_last_turn,
-                     orb_index=orb_index, x_energy=x_energy)
-        return
+            hit_killed_enemy = _resolve(
+                state, repeated, attack=attack, card_effect=card_effect,
+                card=card, was_retained_last_turn=was_retained_last_turn,
+                orb_index=orb_index, x_energy=x_energy)
+            killed_enemy = killed_enemy or bool(hit_killed_enemy)
+        return killed_enemy
     if effect.x_amount_per_energy:
         if x_energy is None:
             raise ValueError("X amount scaling requires chosen Energy")
@@ -787,12 +790,15 @@ def _resolve(state: GameState, effect: Effect, *, attack: bool = False,
                                          if effect.type == EffectType.DEAL_DAMAGE_PER_RESOURCE
                                          else EffectType.GAIN_BLOCK), repeat_resource=None,
                            zero_hit_attack_status=False)
+        killed_enemy = False
         for _ in range(hits):
             if state.enemy_hp <= 0 and effect.type == EffectType.DEAL_DAMAGE_PER_RESOURCE:
                 break
-            _resolve(state, repeated, attack=attack, card_effect=card_effect,
-                     card=card, was_retained_last_turn=was_retained_last_turn)
-        return
+            hit_killed_enemy = _resolve(
+                state, repeated, attack=attack, card_effect=card_effect,
+                card=card, was_retained_last_turn=was_retained_last_turn)
+            killed_enemy = killed_enemy or bool(hit_killed_enemy)
+        return killed_enemy
     if (effect.type == EffectType.DEAL_DAMAGE_PER_HAND_EXHAUSTED
             and effect.target in (Target.ENEMY, Target.ALL_ENEMIES)):
         for _ in range(state.last_hand_exhaust_count):

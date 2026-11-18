@@ -97,6 +97,28 @@ def test_deferred_damage_reward_checks_the_chosen_enemys_minion_status():
     assert resolved.player_strength == 0
 
 
+@pytest.mark.parametrize("repeat_with_energy", [False, True])
+@pytest.mark.parametrize("block,expected_strength", [(0, 2), (1, 0)])
+def test_repeated_hits_report_kills_after_block(
+        repeat_with_energy, block, expected_strength):
+    if repeat_with_energy:
+        damage = Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY, x_repeat_per_energy=1)
+    else:
+        damage = Effect(EffectType.DEAL_DAMAGE_PER_RESOURCE, 2, Target.ENEMY,
+                        repeat_resource=Resource.MIRACLES)
+    card = CardDefinition("repeat-and-reward", -1 if repeat_with_energy else 0,
+                          (damage, ATTACK.effects[1]))
+    state = new_game(deck=(), cards={card.key: card}, enemy_hp=4, enemy_attack=0)
+    state.hand = [card.key]
+    state.miracles = 0 if repeat_with_energy else 2
+    state.enemy_block = block
+
+    resolved = step(state, PlayCard(0, x_energy=2 if repeat_with_energy else None))
+    assert resolved.enemy_block == 0
+    assert resolved.enemy_hp == block
+    assert resolved.player_strength == expected_strength
+
+
 def test_damage_kill_and_minion_conditions_are_encoded():
     tokens = mechanic_tokens(ATTACK)
     assert any(t.effect_type == EffectType.GAIN_STRENGTH and
