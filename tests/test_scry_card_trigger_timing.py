@@ -112,3 +112,32 @@ def test_autoplay_finishes_its_effects_before_the_scry_card_continues():
     assert [enemy.hp for enemy in resolved.enemy_members] == [6, 8]
     assert resolved.block == 5
     assert resolved.discard_pile == [auto.key, scry.key]
+
+
+def test_nested_autoplay_defers_the_original_play_trigger_until_its_damage():
+    on_discard = (Effect(EffectType.PLAY_SCRIED_CARD, 0, Target.ENEMY),)
+    inspect = Effect(EffectType.SCRY, 1, Target.SELF)
+    hit = Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY)
+    original = CardDefinition("original", 0, (
+        inspect, Effect(EffectType.DEAL_DAMAGE_EQUAL_BLOCK, 0, Target.ENEMY),
+    ), card_kind=CardKind.SKILL)
+    middle = CardDefinition("middle", 0, (
+        hit, inspect, Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),
+    ), on_scry_discard_effects=on_discard)
+    inner = CardDefinition("inner", 0, (
+        hit, Effect(EffectType.GAIN_BLOCK, 3, Target.SELF),
+    ), on_scry_discard_effects=on_discard)
+    enemies = (EnemyDefinition("first", 10, 0), EnemyDefinition("second", 10, 0))
+    state = new_game(deck=(), cards={card.key: card for card in (original, middle, inner)},
+                     enemies=enemies, relics=(ON_CARD,))
+    state.hand = [original.key]
+    state.draw_pile = [inner.key, middle.key]
+
+    for action in (PlayCard(0), ChooseScryDiscards((0,)), ChooseEnemyTarget(1),
+                   ChooseScryDiscards((0,)), ChooseEnemyTarget(1)):
+        state = step(state, action)
+
+    assert [enemy.hp for enemy in state.enemy_members] == [3, 6]
+    assert state.block == 8
+    assert state.discard_pile == [inner.key, middle.key, original.key]
+    assert state.pending_card_play_triggers is None

@@ -3128,10 +3128,12 @@ def _finish_pending_card_play_triggers(state: GameState) -> None:
     while (state.pending_card_play_triggers and not state.pending_scry_cards
            and not state.pending_enemy_target_effects and not state.pending_draw_count):
         continuation = state.pending_card_effect_continuation
+        unfinished_plays = set()
+        while continuation is not None:
+            unfinished_plays.add(continuation.card_play_id)
+            continuation = continuation.scry_parent
         pending = state.pending_card_play_triggers
-        ready = next((item for item in pending
-                      if continuation is None or item.play_id != continuation.card_play_id),
-                     None)
+        ready = next((item for item in pending if item.play_id not in unfinished_plays), None)
         if ready is None:
             return
         state.pending_card_play_triggers = tuple(item for item in pending if item is not ready) or None
@@ -3853,10 +3855,11 @@ def _resolve_scry_discards(state: GameState) -> None:
 
 
 def _resume_scry_autoplay(state: GameState) -> None:
-    continuation = state.pending_card_effect_continuation
-    if (continuation is not None and continuation.scry_autoplay_card is not None
-            and not state.pending_enemy_target_effects and not state.pending_scry_cards
-            and not state.pending_draw_count and state.player_hp > 0):
+    while (not state.pending_enemy_target_effects and not state.pending_scry_cards
+           and not state.pending_draw_count and state.player_hp > 0):
+        continuation = state.pending_card_effect_continuation
+        if continuation is None or continuation.scry_autoplay_card is None:
+            return
         _resume_card_effect_continuation(state)
 
 
