@@ -2328,11 +2328,26 @@ def _eligible_transform_indices(state: RunState, *, include_curses: bool = False
                  if include_curses or state.cards[state.deck[index]].kind != CardKind.CURSE)
 
 
+def _transform_replacement_error(state: RunState, count: int) -> str | None:
+    if not count:
+        return None
+    if not state.normal_reward_deck:
+        return "transform replacement deck is empty"
+    # Each replacement consumes a physical normal or rare card. Only use counts
+    # here, so an available choice cannot reveal the position of a ticket.
+    if count > len(state.normal_reward_deck) + len(state.rare_reward_deck):
+        return "not enough transform replacements"
+    return None
+
+
 def _transform_chosen_deck_cards(state: RunState, count: int,
                                  indices: tuple[int, ...] | None, *,
                                  include_curses: bool = False) -> RunState:
     eligible = _eligible_transform_indices(state, include_curses=include_curses)
     transform_count = min(count, len(eligible))
+    replacement_error = _transform_replacement_error(state, transform_count)
+    if replacement_error is not None:
+        raise ValueError(replacement_error)
     if len(eligible) <= count:
         chosen = eligible
         if indices is not None and tuple(sorted(indices)) != chosen:
@@ -3029,9 +3044,12 @@ def _event_transform_error(state: RunState, option: EventOptionDefinition) -> st
     eligible = _eligible_transform_indices(state, include_curses=include_curses)
     if len(eligible) < option.min_transformable_cards:
         return "event option requires more transformable cards"
-    if transforms and eligible and not state.normal_reward_deck:
-        return "event transform replacement deck is empty"
-    return None
+    transform_count = max((
+        min(effect.amount, len(_eligible_transform_indices(
+            state, include_curses=effect.include_purgeable_curses)))
+        for effect in transforms
+    ), default=0)
+    return _transform_replacement_error(state, transform_count)
 
 
 def available_event_options(state: RunState) -> tuple[str, ...]:
