@@ -980,22 +980,24 @@ def open_shop(state: RunState) -> RunState:
         if colorless_stock[key]:
             offers.append(card_offer(key, True))
             colorless_stock[key] -= 1
-    result = state
     relic_deck = state.relic_deck
     relic_offers = []
-    for slot in range(3):
-        for _ in range(len(relic_deck)):
-            key, relic_deck = draw_relic_key(relic_deck)
-            relic = (result.relic_catalog or {}).get(key)
-            if relic is None or not relic.redraw_when_offered_for_purchase:
-                break
-            # The printed rule discards this physical card before redrawing.
-            relic_deck = remove_relic_copy(relic_deck, key)
-        else:
-            raise ValueError("shop relic deck contains no purchasable relic")
-        if key not in RELIC_PRICES or result.relic_catalog is None or key not in result.relic_catalog:
+    unavailable_relic_keys = {relic.key for relic in state.relics}
+    relic_catalog = state.relic_catalog or {}
+    for _ in range(len(relic_deck)):
+        key, relic_deck = draw_relic_key(relic_deck)
+        relic = relic_catalog.get(key)
+        if relic is not None and relic.redraw_when_offered_for_purchase:
+            relic_deck = relic_deck[:-1]
+            continue
+        if key in unavailable_relic_keys:
+            continue
+        if key not in RELIC_PRICES or relic is None:
             raise NotImplementedError(f"shop relic has no playable price or definition: {key}")
-        relic_offers.append(ShopRelicOffer(key, RELIC_PRICES[key] - (slot == 0)))
+        relic_offers.append(ShopRelicOffer(key, RELIC_PRICES[key] - (not relic_offers)))
+        unavailable_relic_keys.add(key)
+        if len(relic_offers) == 3:
+            break
     potion_deck = state.potion_deck
     potion_offers = []
     for _ in range(3):
@@ -1004,7 +1006,7 @@ def open_shop(state: RunState) -> RunState:
         if potion.key not in POTION_PRICES:
             raise NotImplementedError(f"shop potion has no source price: {potion.key}")
         potion_offers.append(ShopPotionOffer(potion.key, POTION_PRICES[potion.key]))
-    return replace(result, normal_reward_deck=normal, rare_reward_deck=rare,
+    return replace(state, normal_reward_deck=normal, rare_reward_deck=rare,
                    colorless_reward_deck=colorless_deck,
                    relic_deck=relic_deck, potion_deck=potion_deck,
                    shop_cards=tuple(offers), shop_relics=tuple(relic_offers),

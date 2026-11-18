@@ -36,6 +36,23 @@ def test_shop_skips_old_coin_and_discounts_first_relic():
     assert len(potion_bought.shop_potions) == 2
 
 
+@pytest.mark.parametrize("copies", [1, 2])
+def test_shop_reopens_after_buying_the_only_available_relic(copies):
+    run = new_run((), {}, player_hp=10, gold=25,
+                  character=BoardGameClass.IRONCLAD,
+                  relic_deck=("BGOld Coin",) + (ANCHOR.key,) * copies)
+    shop = open_shop(enter_room(run, RoomKind.SHOP))
+    assert tuple((offer.relic_key, offer.price) for offer in shop.shop_relics) == (
+        (ANCHOR.key, 5),)
+    assert shop.relic_deck == (ANCHOR.key,) * copies
+
+    bought = purchase_shop_relic(shop, 0)
+    reopened = open_shop(enter_room(bought, RoomKind.SHOP))
+    assert reopened.shop_relics == ()
+    assert reopened.relic_deck == (ANCHOR.key,) * (copies - 1)
+    assert reopened.shop_cards and reopened.shop_potions
+
+
 def test_shop_item_purchase_checks_gold_inventory_and_index():
     poor = _shop(gold=0)
     with pytest.raises(ValueError, match="more gold"):
