@@ -4,9 +4,14 @@ import json
 from pathlib import Path
 from runpy import run_path
 
+import torch
 
-report = run_path(str(Path(__file__).resolve().parents[1] /
-                      "scripts/catalog_coverage.py"))["report"]
+from spire_rl.encoding.entity_encoder import SemanticEntityEncoder, mechanic_tokens
+
+
+coverage_script = run_path(str(Path(__file__).resolve().parents[1] /
+                               "scripts/catalog_coverage.py"))
+report = coverage_script["report"]
 
 
 def test_registered_definitions_fit_the_default_encoder_token_budget():
@@ -14,6 +19,20 @@ def test_registered_definitions_fit_the_default_encoder_token_budget():
     assert not coverage["encoder_overflows"], coverage["encoder_overflows"]
     assert coverage["generated_encoder_encounters"] > 0
     assert not coverage["generated_encoder_overflows"], coverage["generated_encoder_overflows"]
+
+
+def test_catalog_definitions_produce_finite_encoder_outputs():
+    entities = [entity for registry in coverage_script["registered_catalog"]().values()
+                for entity in registry.values()]
+    entities.extend(coverage_script["generated_encounters"]().values())
+    entities.sort(key=lambda entity: len(mechanic_tokens(entity)))
+    encoder = SemanticEntityEncoder(embedding_dim=8, heads=2, layers=1).eval()
+    with torch.inference_mode():
+        for offset in range(0, len(entities), 32):
+            batch = entities[offset:offset + 32]
+            encoded = encoder(batch)
+            assert encoded.shape == (len(batch), 8)
+            assert torch.isfinite(encoded).all(), [entity.key for entity in batch]
 
 
 def test_behavior_verification_manifest_has_unique_json_keys():

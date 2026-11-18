@@ -64,30 +64,52 @@ def refresh(source_root: Path) -> None:
                                     indent=2) + "\n")
 
 
+def registered_catalog() -> dict[str, dict]:
+    from spire_rl.game.content.board_game.encounters import ENCOUNTERS
+
+    return {
+        "encounters": ENCOUNTERS,
+        **{
+            kind: getattr(importlib.import_module(f"spire_rl.game.content.board_game.{module_dir}"),
+                          REGISTRIES[kind][0])
+            for kind, module_dir in MODULE_DIRS.items()
+        },
+    }
+
+
+def generated_encounters() -> dict:
+    from spire_rl.game.content.board_game.boss_encounters import BOSS_FACTORIES
+    from spire_rl.game.content.board_game.encounters import ASCENSION_FACTORIES
+
+    # new_run accepts Ascension levels 0 through 20.
+    return {
+        (key, ascension): factory(ascension)
+        for key, factory in {**BOSS_FACTORIES, **ASCENSION_FACTORIES}.items()
+        for ascension in range(21)
+    }
+
+
 def report() -> dict[str, object]:
     inventory = json.loads(INVENTORY.read_text())
     if inventory["source_commit"] != SOURCE_COMMIT:
         raise ValueError("inventory commit differs from pinned source")
     files = inventory["files"]
     encounters = inventory["encounters"]
-    from spire_rl.game.content.board_game.boss_encounters import BOSS_FACTORIES
-    from spire_rl.game.content.board_game.encounters import ASCENSION_FACTORIES, ENCOUNTERS
     from spire_rl.encoding.entity_encoder import DEFAULT_MAX_TOKENS, mechanic_tokens
 
+    catalog = registered_catalog()
+    encounter_definitions = catalog["encounters"]
     token_counts = {
-        ("encounters", key): len(mechanic_tokens(entity))
-        for key, entity in ENCOUNTERS.items()
+        (kind, key): len(mechanic_tokens(entity))
+        for kind, registry in catalog.items()
+        for key, entity in registry.items()
     }
-    encounter_factories = {**BOSS_FACTORIES, **ASCENSION_FACTORIES}
-    # new_run accepts Ascension levels 0 through 20.
     variant_token_counts = {
-        (key, ascension): len(mechanic_tokens(factory(ascension)))
-        for key, factory in encounter_factories.items()
-        for ascension in range(21)
+        case: len(mechanic_tokens(entity)) for case, entity in generated_encounters().items()
     }
     if len(encounters) != len(set(encounters)):
         raise ValueError("duplicate registered encounter in inventory")
-    unknown_encounters = set(ENCOUNTERS) - set(encounters)
+    unknown_encounters = set(encounter_definitions) - set(encounters)
     if unknown_encounters:
         raise ValueError(f"unregistered encounter definitions: {unknown_encounters}")
     source_paths = set(files)
@@ -98,12 +120,8 @@ def report() -> dict[str, object]:
     unregistered_modules: list[str] = []
     for kind, module_dir in MODULE_DIRS.items():
         package_name = f"spire_rl.game.content.board_game.{module_dir}"
-        registry_name, entity_name = REGISTRIES[kind]
-        registry = getattr(importlib.import_module(package_name), registry_name)
-        token_counts.update({
-            (kind, key): len(mechanic_tokens(entity))
-            for key, entity in registry.items()
-        })
+        _, entity_name = REGISTRIES[kind]
+        registry = catalog[kind]
         for module in sorted((BOARD_GAME / module_dir).glob("*.py")):
             if module.name == "__init__.py":
                 continue
@@ -142,7 +160,7 @@ def report() -> dict[str, object]:
         raise ValueError("triage commit differs from pinned source")
     diagnostic_encounters = triage.get("diagnostic_encounters", {})
     if (not isinstance(diagnostic_encounters, dict)
-            or any(key not in encounters or key in ENCOUNTERS
+            or any(key not in encounters or key in encounter_definitions
                    or not isinstance(reason, str) or not reason
                    for key, reason in diagnostic_encounters.items())):
         raise ValueError("invalid diagnostic encounter triage")
@@ -217,7 +235,7 @@ def report() -> dict[str, object]:
         "registered_encounters": len(encounters),
         "gameplay_encounters": len(encounters) - len(diagnostic_encounters),
         "diagnostic_encounters": diagnostic_encounters,
-        "playable_encounters": len(ENCOUNTERS),
+        "playable_encounters": len(encounter_definitions),
         "registered_encoder_definitions": len(token_counts),
         "encoder_token_limit": DEFAULT_MAX_TOKENS,
         "largest_encoder_definition": (*largest, token_counts[largest]),
@@ -233,7 +251,7 @@ def report() -> dict[str, object]:
             if count > DEFAULT_MAX_TOKENS
         ],
         "pending_encounter_keys": [key for key in encounters
-                                   if key not in ENCOUNTERS
+                                   if key not in encounter_definitions
                                    and key not in diagnostic_encounters],
     }
 
