@@ -249,6 +249,26 @@ def test_weak_applies_to_both_hits_when_a_choice_splits_an_attack():
     assert (resolved.enemy_hp, resolved.player_weak) == (8, 0)
 
 
+@pytest.mark.parametrize("hit_before_choice", [False, True])
+def test_vulnerable_is_spent_once_after_the_last_hit_of_a_paused_attack(
+        hit_before_choice):
+    damage = TWO_TARGETS.effects[0]
+    opening = (damage,) if hit_before_choice else ()
+    card = CardDefinition("inspect-and-hit", 1, (
+        *opening, Effect(EffectType.SCRY, 1, Target.SELF), damage,
+    ))
+    state = new_game(deck=(), cards={card.key: card}, enemy_hp=10, enemy_attack=0)
+    state.hand = [card.key]
+    state.draw_pile = [card.key]
+    state.enemy_vulnerable = 1
+
+    pending = step(state, PlayCard(0))
+    assert pending.enemy_vulnerable == 1
+    resolved = step(pending, ChooseScryDiscards(()))
+    assert resolved.enemy_hp == (2 if hit_before_choice else 6)
+    assert resolved.enemy_vulnerable == 0
+
+
 def test_area_fumes_counter_applies_to_both_enemies():
     state = encounter()
     state.hand.clear()
