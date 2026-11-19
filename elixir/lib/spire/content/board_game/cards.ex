@@ -22,6 +22,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.AfterImage
   alias Spire.Content.BoardGame.Cards.DaggerThrow
   alias Spire.Content.BoardGame.Cards.Acrobatics
+  alias Spire.Content.BoardGame.Cards.CalculatedGamble
 
   def definitions,
     do:
@@ -45,7 +46,7 @@ defmodule Spire.Content.BoardGame.Cards do
         BloodForBlood.definitions() ++
         Prepared.definitions() ++
         AfterImage.definitions() ++
-        DaggerThrow.definitions() ++ Acrobatics.definitions()
+        DaggerThrow.definitions() ++ Acrobatics.definitions() ++ CalculatedGamble.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

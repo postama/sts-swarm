@@ -19,3 +19,8 @@ previews and worker exchange. Raw Python Block is retained beside the existing
 official cap-20 correction where needed.
 The [card port](after_image_card.md) separately verifies costs, physical
 placement, upgrades and a stacked interaction with Prepared+.
+
+The [Calculated Gamble port](calculated_gamble.md) records an interaction
+discrepancy: Python omits the whole-hand discard-action trigger, while Elixir
+uses the shared nonempty manual-action semantics. The localized wording
+supports this interpretation; printed interaction confirmation remains pending.

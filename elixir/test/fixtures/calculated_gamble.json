@@ -1,0 +1,3020 @@
+{
+  "schema_version": 1,
+  "reference": "cards.calculated_gamble; PlayCard",
+  "cases": [
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "discard-1",
+          "discard-0"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 4354685564936845354,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "discard-1",
+          "discard-0"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 4354685564936845396,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-3",
+          "held-1",
+          "held-0",
+          "held-2"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 15755400384260043839,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-2",
+          "held-0",
+          "held-3",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 15755400384260043881,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-3",
+          "held-0",
+          "discard-0",
+          "held-2"
+        ],
+        "draw": [
+          "discard-1",
+          "held-1"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 1663341875487337577,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-2",
+          "discard-0",
+          "discard-1",
+          "held-1"
+        ],
+        "draw": [
+          "held-0",
+          "held-3"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 1663341875487337619,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-1",
+          "draw-0",
+          "held-3",
+          "held-1"
+        ],
+        "draw": [
+          "held-2",
+          "held-0"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 15755400384260043839,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-1",
+          "draw-0",
+          "held-2",
+          "held-0"
+        ],
+        "draw": [
+          "held-1",
+          "held-3"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 15755400384260043881,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-1",
+          "draw-0",
+          "held-3",
+          "held-0"
+        ],
+        "draw": [
+          "discard-1",
+          "held-1",
+          "held-2",
+          "discard-0"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 1663341875487337577,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-1",
+          "draw-0",
+          "held-2",
+          "discard-0"
+        ],
+        "draw": [
+          "held-0",
+          "held-3",
+          "held-1",
+          "discard-1"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 1663341875487337619,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "exhaust": [
+          "BGCalculatedGamble"
+        ],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "discard-1",
+          "discard-0"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 4354685564936845354,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "discard-1",
+          "discard-0"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 4354685564936845396,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-3",
+          "held-1",
+          "held-0",
+          "held-2"
+        ],
+        "draw": [],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 15755400384260043839,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-2",
+          "held-0",
+          "held-3",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 15755400384260043881,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-3",
+          "held-0",
+          "discard-0",
+          "held-2"
+        ],
+        "draw": [
+          "discard-1",
+          "held-1"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 1663341875487337577,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-2",
+          "discard-0",
+          "discard-1",
+          "held-1"
+        ],
+        "draw": [
+          "held-0",
+          "held-3"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 1663341875487337619,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-1",
+          "draw-0",
+          "held-3",
+          "held-1"
+        ],
+        "draw": [
+          "held-2",
+          "held-0"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 15755400384260043839,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-1",
+          "draw-0",
+          "held-2",
+          "held-0"
+        ],
+        "draw": [
+          "held-1",
+          "held-3"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 15755400384260043881,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-1",
+          "draw-0",
+          "held-3",
+          "held-0"
+        ],
+        "draw": [
+          "discard-1",
+          "held-1",
+          "held-2",
+          "discard-0"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 1663341875487337577,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-1",
+          "draw-0",
+          "held-2",
+          "discard-0"
+        ],
+        "draw": [
+          "held-0",
+          "held-3",
+          "held-1",
+          "discard-1"
+        ],
+        "discard": [
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 1663341875487337619,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 0,
+        "manual_discards": 4,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGCalculatedGamble+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "BGCalculatedGamble+"
+        ],
+        "exhaust": [],
+        "energy": 1,
+        "block": 0,
+        "rng_state": 42,
+        "manual_discards": 4,
+        "retained": []
+      }
+    }
+  ],
+  "after_image_python": {
+    "hand": [
+      "draw"
+    ],
+    "draw": [],
+    "discard": [
+      "held"
+    ],
+    "exhaust": [
+      "BGCalculatedGamble"
+    ],
+    "energy": 0,
+    "block": 0,
+    "rng_state": 0,
+    "manual_discards": 1,
+    "retained": []
+  },
+  "discrepancy": "DISCARD_HAND_AND_DRAW calls _on_manual_discard but omits DISCARD_ACTION"
+}

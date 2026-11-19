@@ -30,6 +30,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | After Image card | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Costs, physical copies and stacked Prepared interaction](after_image_card.md) |
 | Dagger Throw | Python/Java values; printed check pending | Python/Java values; printed check pending | [Hit, draw and discard choices with Reflex/After Image](dagger_throw.md) |
 | Acrobatics | Python/Java values; printed check pending | Python/Java values; printed check pending | [Larger draws, reshuffles and observable choice boundaries](acrobatics.md) |
+| Calculated Gamble | Python body; Java metadata/Exhaust; printed check pending | Same evidence limits | [Whole-hand replacement and explicit After Image discrepancy](calculated_gamble.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
