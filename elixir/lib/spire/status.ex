@@ -21,7 +21,8 @@ defmodule Spire.Status do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
     old = Map.fetch!(before, resource)
-    value = min(cap, max(0, old + direction * amount))
+    ignored = before.hp == 0 and direction > 0
+    value = if ignored, do: old, else: min(cap, max(0, old + direction * amount))
     after_actor = Map.put(before, resource, value)
 
     {State.put_actor(state, effect.target, after_actor),
@@ -31,6 +32,7 @@ defmodule Spire.Status do
        resource: resource,
        amount: amount,
        change: value - old,
+       ignored_defeated_target: ignored,
        before: Map.from_struct(before),
        after: Map.from_struct(after_actor)
      }}

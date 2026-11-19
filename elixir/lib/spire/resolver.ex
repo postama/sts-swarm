@@ -1,6 +1,6 @@
 defmodule Spire.Resolver do
   @moduledoc "Exact atomic resolution and its consequences use a single execution path."
-  alias Spire.{Die, Draw, Effect, Event, Quantity, Reactions, State, Status}
+  alias Spire.{Actor, Die, Draw, Effect, Event, Quantity, Reactions, State, Status}
 
   def resolve(%State{} = state, %Effect{} = effect) do
     {state, consequence} = apply_effect(state, effect)
@@ -16,6 +16,7 @@ defmodule Spire.Resolver do
     blocked = min(before.block, amount)
     hp_lost = min(before.hp, amount - blocked)
     after_actor = %{before | block: before.block - blocked, hp: before.hp - hp_lost}
+    {after_actor, cleared} = Actor.finish_hp_change(before, after_actor)
     state = State.put_actor(state, effect.target, after_actor)
 
     consequence = %{
@@ -23,6 +24,7 @@ defmodule Spire.Resolver do
       target: effect.target,
       amount: amount,
       block_consumed: blocked,
+      tokens_cleared: cleared,
       hp_lost: hp_lost,
       defeated: before.hp > 0 and after_actor.hp == 0,
       before: Map.from_struct(before),
@@ -39,8 +41,14 @@ defmodule Spire.Resolver do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
 
+    ignored = before.role == :enemy and before.hp == 0
+
     block =
-      if before.role == :player, do: min(20, before.block + amount), else: before.block + amount
+      cond do
+        ignored -> before.block
+        before.role == :player -> min(20, before.block + amount)
+        true -> before.block + amount
+      end
 
     after_actor = %{before | block: block}
 
@@ -50,6 +58,7 @@ defmodule Spire.Resolver do
        target: effect.target,
        amount: amount,
        block_gained: block - before.block,
+       ignored_defeated_target: ignored,
        before: Map.from_struct(before),
        after: Map.from_struct(after_actor)
      }}
@@ -83,6 +92,7 @@ defmodule Spire.Resolver do
     amount = Quantity.evaluate(effect.amount, state)
     hp_lost = min(before.hp, amount)
     after_actor = %{before | hp: before.hp - hp_lost}
+    {after_actor, cleared} = Actor.finish_hp_change(before, after_actor)
 
     {State.put_actor(state, effect.target, after_actor),
      %{
@@ -91,6 +101,7 @@ defmodule Spire.Resolver do
        amount: amount,
        hp_lost: hp_lost,
        block_consumed: 0,
+       tokens_cleared: cleared,
        defeated: before.hp > 0 and after_actor.hp == 0,
        before: Map.from_struct(before),
        after: Map.from_struct(after_actor)

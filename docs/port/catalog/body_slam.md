@@ -23,3 +23,8 @@ Slam, takes Block-absorbed damage, then plays another physical copy. It verifies
 that each hit reads current Block, preserves player Block, adds Strength once,
 and exposes enemy Block consumed and HP lost from the same resolver. This is
 execution/consequence evidence, not a claim of learned arithmetic transfer.
+
+Lethal rows now retain raw Python Vulnerable beside the official p.13 enemy
+token-cleanup correction: defeated enemies lose their tokens. See
+[defeated-token behavior](../defeated_tokens.md). These rows are corrected
+expectations rather than unconditional raw status parity.

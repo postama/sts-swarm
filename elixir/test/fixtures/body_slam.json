@@ -16,6 +16,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -33,6 +34,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -51,6 +53,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -68,6 +71,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -86,6 +90,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -103,6 +108,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -121,6 +127,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -138,6 +145,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -156,6 +164,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -173,6 +182,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -191,6 +201,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -208,6 +219,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -226,6 +238,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -243,6 +256,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -261,6 +275,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -278,6 +293,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -296,6 +312,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -313,6 +330,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -331,6 +349,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -348,6 +367,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -366,6 +386,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -383,6 +404,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -401,6 +423,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -418,6 +441,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -436,6 +460,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -453,6 +478,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -471,6 +497,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -488,6 +515,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -506,6 +534,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -523,6 +552,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -541,6 +571,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -558,6 +589,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -576,6 +608,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -593,6 +626,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -611,6 +645,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -628,6 +663,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -646,6 +682,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -663,6 +700,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -681,6 +719,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -698,6 +737,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -716,6 +756,7 @@
       "after": {
         "hp": 26,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -733,6 +774,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -751,6 +793,7 @@
       "after": {
         "hp": 26,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -768,6 +811,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -786,6 +830,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -803,6 +848,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -821,6 +867,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -838,6 +885,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -856,6 +904,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -873,6 +922,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -891,6 +941,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -908,6 +959,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -926,6 +978,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -943,6 +996,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -961,6 +1015,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -978,6 +1033,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -996,6 +1052,7 @@
       "after": {
         "hp": 29,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1013,6 +1070,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1031,6 +1089,7 @@
       "after": {
         "hp": 29,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1048,6 +1107,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1066,6 +1126,7 @@
       "after": {
         "hp": 3,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1083,6 +1144,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1101,6 +1163,7 @@
       "after": {
         "hp": 3,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1118,6 +1181,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1136,6 +1200,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1153,6 +1218,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1171,6 +1237,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1188,6 +1255,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1206,6 +1274,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1223,6 +1292,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1241,6 +1311,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1258,6 +1329,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1276,6 +1348,7 @@
       "after": {
         "hp": 26,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1293,6 +1366,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1311,6 +1385,7 @@
       "after": {
         "hp": 26,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1328,6 +1403,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1346,7 +1422,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 0,
         "weak": 0,
         "energy": 2,
@@ -1363,9 +1440,10 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam",
@@ -1381,7 +1459,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 0,
         "weak": 0,
         "energy": 2,
@@ -1398,9 +1477,10 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam",
@@ -1416,6 +1496,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1433,6 +1514,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1451,6 +1533,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1468,6 +1551,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1486,6 +1570,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1503,6 +1588,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1521,6 +1607,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1538,6 +1625,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1556,6 +1644,7 @@
       "after": {
         "hp": 29,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1573,6 +1662,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1591,6 +1681,7 @@
       "after": {
         "hp": 29,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1608,6 +1699,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1626,6 +1718,7 @@
       "after": {
         "hp": 3,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1643,6 +1736,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1661,6 +1755,7 @@
       "after": {
         "hp": 3,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -1678,6 +1773,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1696,6 +1792,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1713,6 +1810,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1731,6 +1829,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1748,6 +1847,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1766,6 +1866,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1783,6 +1884,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1801,6 +1903,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1818,6 +1921,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1836,6 +1940,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1853,6 +1958,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1871,6 +1977,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1888,6 +1995,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1906,6 +2014,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1923,6 +2032,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -1941,6 +2051,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1958,6 +2069,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -1976,6 +2088,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -1993,6 +2106,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2011,6 +2125,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2028,6 +2143,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2046,6 +2162,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2063,6 +2180,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2081,6 +2199,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2098,6 +2217,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2116,6 +2236,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2133,6 +2254,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2151,6 +2273,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2168,6 +2291,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2186,6 +2310,7 @@
       "after": {
         "hp": 24,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2203,6 +2328,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2221,6 +2347,7 @@
       "after": {
         "hp": 24,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2238,6 +2365,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2256,6 +2384,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2273,6 +2402,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2291,6 +2421,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2308,6 +2439,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2326,6 +2458,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2343,6 +2476,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2361,6 +2495,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2378,6 +2513,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2396,6 +2532,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2413,6 +2550,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2431,6 +2569,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2448,6 +2587,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2466,6 +2606,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2483,6 +2624,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2501,6 +2643,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2518,6 +2661,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2536,6 +2680,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2553,6 +2698,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2571,6 +2717,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2588,6 +2735,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2606,6 +2754,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2623,6 +2772,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2641,6 +2791,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2658,6 +2809,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2676,6 +2828,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2693,6 +2846,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2711,6 +2865,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2728,6 +2883,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2746,6 +2902,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2763,6 +2920,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2781,6 +2939,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -2798,6 +2957,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2816,6 +2976,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -2833,6 +2994,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2851,6 +3013,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -2868,6 +3031,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2886,6 +3050,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -2903,6 +3068,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2921,6 +3087,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -2938,6 +3105,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -2956,6 +3124,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -2973,6 +3142,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -2991,6 +3161,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -3008,6 +3179,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3026,6 +3198,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -3043,6 +3216,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3061,6 +3235,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -3078,6 +3253,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3096,6 +3272,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -3113,6 +3290,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3131,6 +3309,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -3148,6 +3327,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3166,6 +3346,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -3183,6 +3364,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3201,6 +3383,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -3218,6 +3401,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3236,6 +3420,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -3253,6 +3438,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3271,6 +3457,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -3288,6 +3475,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3306,6 +3494,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -3323,6 +3512,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3341,6 +3531,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -3358,6 +3549,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3376,6 +3568,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3393,6 +3586,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3411,6 +3605,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3428,6 +3623,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3446,6 +3642,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3463,6 +3660,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3481,6 +3679,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3498,6 +3697,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3516,6 +3716,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3533,6 +3734,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3551,6 +3753,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3568,6 +3771,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3586,6 +3790,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3603,6 +3808,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3621,6 +3827,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3638,6 +3845,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3656,6 +3864,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3673,6 +3882,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3691,6 +3901,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3708,6 +3919,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3726,6 +3938,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3743,6 +3956,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3761,6 +3975,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3778,6 +3993,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3796,6 +4012,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3813,6 +4030,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3831,6 +4049,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3848,6 +4067,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3866,6 +4086,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3883,6 +4104,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3901,6 +4123,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3918,6 +4141,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -3936,6 +4160,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3953,6 +4178,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -3971,6 +4197,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -3988,6 +4215,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4006,6 +4234,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4023,6 +4252,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4041,6 +4271,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4058,6 +4289,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4076,6 +4308,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4093,6 +4326,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4111,6 +4345,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4128,6 +4363,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4146,6 +4382,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4163,6 +4400,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4181,6 +4419,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4198,6 +4437,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4216,6 +4456,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4233,6 +4474,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4251,6 +4493,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4268,6 +4511,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4286,6 +4530,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4303,6 +4548,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4321,6 +4567,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4338,6 +4585,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4356,6 +4604,7 @@
       "after": {
         "hp": 25,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4373,6 +4622,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4391,6 +4641,7 @@
       "after": {
         "hp": 25,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4408,6 +4659,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4426,6 +4678,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4443,6 +4696,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4461,6 +4715,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -4478,6 +4733,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4496,6 +4752,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4513,6 +4770,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4531,6 +4789,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4548,6 +4807,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4566,6 +4826,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4583,6 +4844,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4601,6 +4863,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4618,6 +4881,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4636,6 +4900,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4653,6 +4918,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4671,6 +4937,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4688,6 +4955,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4706,7 +4974,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 2,
         "weak": 0,
         "energy": 2,
@@ -4723,9 +4992,10 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam",
@@ -4741,7 +5011,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 2,
         "weak": 0,
         "energy": 2,
@@ -4758,9 +5029,10 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam",
@@ -4776,6 +5048,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4793,6 +5066,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4811,6 +5085,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4828,6 +5103,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4846,6 +5122,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4863,6 +5140,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4881,6 +5159,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4898,6 +5177,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4916,6 +5196,7 @@
       "after": {
         "hp": 25,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4933,6 +5214,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -4951,6 +5233,7 @@
       "after": {
         "hp": 25,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -4968,6 +5251,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -4986,7 +5270,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 2,
         "weak": 0,
         "energy": 2,
@@ -5003,9 +5288,10 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam",
@@ -5021,7 +5307,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 2,
         "weak": 0,
         "energy": 2,
@@ -5038,9 +5325,10 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam",
@@ -5056,6 +5344,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5073,6 +5362,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5091,6 +5381,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5108,6 +5399,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5126,6 +5418,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5143,6 +5436,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5161,6 +5455,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5178,6 +5473,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5196,6 +5492,7 @@
       "after": {
         "hp": 32,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5213,6 +5510,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5231,6 +5529,7 @@
       "after": {
         "hp": 32,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5248,6 +5547,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5266,6 +5566,7 @@
       "after": {
         "hp": 19,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5283,6 +5584,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5301,6 +5603,7 @@
       "after": {
         "hp": 19,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5318,6 +5621,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5336,6 +5640,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5353,6 +5658,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5371,6 +5677,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5388,6 +5695,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5406,6 +5714,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5423,6 +5732,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5441,6 +5751,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5458,6 +5769,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5476,6 +5788,7 @@
       "after": {
         "hp": 35,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5493,6 +5806,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5511,6 +5825,7 @@
       "after": {
         "hp": 35,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5528,6 +5843,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5546,6 +5862,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5563,6 +5880,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5581,6 +5899,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5598,6 +5917,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5616,6 +5936,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5633,6 +5954,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5651,6 +5973,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5668,6 +5991,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5686,6 +6010,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5703,6 +6028,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5721,6 +6047,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5738,6 +6065,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5756,6 +6084,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5773,6 +6102,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5791,6 +6121,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5808,6 +6139,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5826,6 +6158,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5843,6 +6176,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5861,6 +6195,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5878,6 +6213,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5896,6 +6232,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5913,6 +6250,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -5931,6 +6269,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5948,6 +6287,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -5966,6 +6306,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -5983,6 +6324,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6001,6 +6343,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -6018,6 +6361,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6036,6 +6380,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -6053,6 +6398,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6071,6 +6417,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -6088,6 +6435,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6106,6 +6454,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -6123,6 +6472,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6141,6 +6491,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -6158,6 +6509,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6176,6 +6528,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6193,6 +6546,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6211,6 +6565,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6228,6 +6583,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6246,6 +6602,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6263,6 +6620,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6281,6 +6639,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6298,6 +6657,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6316,6 +6676,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6333,6 +6694,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6351,6 +6713,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6368,6 +6731,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6386,6 +6750,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6403,6 +6768,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6421,6 +6787,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6438,6 +6805,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6456,6 +6824,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6473,6 +6842,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6491,6 +6861,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6508,6 +6879,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6526,6 +6898,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6543,6 +6916,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6561,6 +6935,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6578,6 +6953,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6596,6 +6972,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6613,6 +6990,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6631,6 +7009,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6648,6 +7027,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6666,6 +7046,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6683,6 +7064,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6701,6 +7083,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -6718,6 +7101,7 @@
           "discard-b",
           "BGBody Slam"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6736,6 +7120,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -6753,6 +7138,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6771,6 +7157,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -6788,6 +7175,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6806,6 +7194,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -6823,6 +7212,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6841,6 +7231,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -6858,6 +7249,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6876,6 +7268,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -6893,6 +7286,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6911,6 +7305,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -6928,6 +7323,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -6946,6 +7342,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -6963,6 +7360,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -6981,6 +7379,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -6998,6 +7397,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7016,6 +7416,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7033,6 +7434,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7051,6 +7453,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7068,6 +7471,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7086,6 +7490,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7103,6 +7508,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7121,6 +7527,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7138,6 +7545,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7156,6 +7564,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7173,6 +7582,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7191,6 +7601,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7208,6 +7619,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7226,6 +7638,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7243,6 +7656,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7261,6 +7675,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7278,6 +7693,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7296,6 +7712,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7313,6 +7730,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7331,6 +7749,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7348,6 +7767,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7366,6 +7786,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7383,6 +7804,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7401,6 +7823,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7418,6 +7841,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7436,6 +7860,7 @@
       "after": {
         "hp": 26,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7453,6 +7878,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7471,6 +7897,7 @@
       "after": {
         "hp": 26,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7488,6 +7915,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7506,6 +7934,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7523,6 +7952,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7541,6 +7971,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7558,6 +7989,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7576,6 +8008,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7593,6 +8026,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7611,6 +8045,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7628,6 +8063,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7646,6 +8082,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7663,6 +8100,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7681,6 +8119,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7698,6 +8137,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7716,6 +8156,7 @@
       "after": {
         "hp": 29,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7733,6 +8174,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7751,6 +8193,7 @@
       "after": {
         "hp": 29,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7768,6 +8211,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7786,6 +8230,7 @@
       "after": {
         "hp": 3,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7803,6 +8248,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7821,6 +8267,7 @@
       "after": {
         "hp": 3,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -7838,6 +8285,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7856,6 +8304,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -7873,6 +8322,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7891,6 +8341,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -7908,6 +8359,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7926,6 +8378,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -7943,6 +8396,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -7961,6 +8415,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -7978,6 +8433,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -7996,6 +8452,7 @@
       "after": {
         "hp": 26,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -8013,6 +8470,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8031,6 +8489,7 @@
       "after": {
         "hp": 26,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -8048,6 +8507,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8066,7 +8526,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 0,
         "weak": 0,
         "energy": 3,
@@ -8083,9 +8544,10 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam+",
@@ -8101,7 +8563,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 0,
         "weak": 0,
         "energy": 3,
@@ -8118,9 +8581,10 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam+",
@@ -8136,6 +8600,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -8153,6 +8618,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8171,6 +8637,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -8188,6 +8655,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8206,6 +8674,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -8223,6 +8692,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8241,6 +8711,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -8258,6 +8729,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8276,6 +8748,7 @@
       "after": {
         "hp": 29,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -8293,6 +8766,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8311,6 +8785,7 @@
       "after": {
         "hp": 29,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -8328,6 +8803,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8346,6 +8822,7 @@
       "after": {
         "hp": 3,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -8363,6 +8840,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8381,6 +8859,7 @@
       "after": {
         "hp": 3,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -8398,6 +8877,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8416,6 +8896,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8433,6 +8914,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8451,6 +8933,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8468,6 +8951,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8486,6 +8970,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8503,6 +8988,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8521,6 +9007,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8538,6 +9025,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8556,6 +9044,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8573,6 +9062,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8591,6 +9081,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8608,6 +9099,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8626,6 +9118,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8643,6 +9136,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8661,6 +9155,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8678,6 +9173,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8696,6 +9192,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8713,6 +9210,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8731,6 +9229,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8748,6 +9247,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8766,6 +9266,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8783,6 +9284,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8801,6 +9303,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8818,6 +9321,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8836,6 +9340,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8853,6 +9358,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8871,6 +9377,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8888,6 +9395,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8906,6 +9414,7 @@
       "after": {
         "hp": 24,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8923,6 +9432,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -8941,6 +9451,7 @@
       "after": {
         "hp": 24,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8958,6 +9469,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -8976,6 +9488,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -8993,6 +9506,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9011,6 +9525,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9028,6 +9543,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9046,6 +9562,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9063,6 +9580,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9081,6 +9599,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9098,6 +9617,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9116,6 +9636,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9133,6 +9654,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9151,6 +9673,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9168,6 +9691,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9186,6 +9710,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9203,6 +9728,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9221,6 +9747,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9238,6 +9765,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9256,6 +9784,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9273,6 +9802,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9291,6 +9821,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9308,6 +9839,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9326,6 +9858,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9343,6 +9876,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9361,6 +9895,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9378,6 +9913,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9396,6 +9932,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9413,6 +9950,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9431,6 +9969,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9448,6 +9987,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9466,6 +10006,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9483,6 +10024,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9501,6 +10043,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 0,
         "weak": 0,
@@ -9518,6 +10061,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9536,6 +10080,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9553,6 +10098,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9571,6 +10117,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9588,6 +10135,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9606,6 +10154,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9623,6 +10172,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9641,6 +10191,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9658,6 +10209,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9676,6 +10228,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9693,6 +10246,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9711,6 +10265,7 @@
       "after": {
         "hp": 33,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9728,6 +10283,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9746,6 +10302,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9763,6 +10320,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9781,6 +10339,7 @@
       "after": {
         "hp": 20,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9798,6 +10357,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9816,6 +10376,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9833,6 +10394,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9851,6 +10413,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 3,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9868,6 +10431,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9886,6 +10450,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9903,6 +10468,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9921,6 +10487,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9938,6 +10505,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -9956,6 +10524,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -9973,6 +10542,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -9991,6 +10561,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -10008,6 +10579,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10026,6 +10598,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -10043,6 +10616,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10061,6 +10635,7 @@
       "after": {
         "hp": 23,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 0,
         "weak": 0,
@@ -10078,6 +10653,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10096,6 +10672,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10113,6 +10690,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10131,6 +10709,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10148,6 +10727,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10166,6 +10746,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10183,6 +10764,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10201,6 +10783,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10218,6 +10801,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10236,6 +10820,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10253,6 +10838,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10271,6 +10857,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10288,6 +10875,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10306,6 +10894,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10323,6 +10912,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10341,6 +10931,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10358,6 +10949,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10376,6 +10968,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10393,6 +10986,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10411,6 +11005,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10428,6 +11023,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10446,6 +11042,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10463,6 +11060,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10481,6 +11079,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10498,6 +11097,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10516,6 +11116,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10533,6 +11134,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10551,6 +11153,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10568,6 +11171,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10586,6 +11190,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10603,6 +11208,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10621,6 +11227,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10638,6 +11245,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10656,6 +11264,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10673,6 +11282,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10691,6 +11301,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10708,6 +11319,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10726,6 +11338,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10743,6 +11356,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10761,6 +11375,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10778,6 +11393,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10796,6 +11412,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10813,6 +11430,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10831,6 +11449,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10848,6 +11467,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10866,6 +11486,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10883,6 +11504,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10901,6 +11523,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10918,6 +11541,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -10936,6 +11560,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10953,6 +11578,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -10971,6 +11597,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -10988,6 +11615,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11006,6 +11634,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11023,6 +11652,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11041,6 +11671,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11058,6 +11689,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11076,6 +11708,7 @@
       "after": {
         "hp": 25,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11093,6 +11726,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11111,6 +11745,7 @@
       "after": {
         "hp": 25,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11128,6 +11763,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11146,6 +11782,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11163,6 +11800,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11181,6 +11819,7 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11198,6 +11837,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11216,6 +11856,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11233,6 +11874,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11251,6 +11893,7 @@
       "after": {
         "hp": 36,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11268,6 +11911,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11286,6 +11930,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11303,6 +11948,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11321,6 +11967,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11338,6 +11985,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11356,6 +12004,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11373,6 +12022,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11391,6 +12041,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11408,6 +12059,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11426,7 +12078,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 2,
         "weak": 0,
         "energy": 3,
@@ -11443,9 +12096,10 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam+",
@@ -11461,7 +12115,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 2,
         "weak": 0,
         "energy": 3,
@@ -11478,9 +12133,10 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam+",
@@ -11496,6 +12152,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11513,6 +12170,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11531,6 +12189,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11548,6 +12207,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11566,6 +12226,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11583,6 +12244,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11601,6 +12263,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11618,6 +12281,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11636,6 +12300,7 @@
       "after": {
         "hp": 25,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11653,6 +12318,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11671,6 +12337,7 @@
       "after": {
         "hp": 25,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -11688,6 +12355,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11706,7 +12374,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 2,
         "weak": 0,
         "energy": 3,
@@ -11723,9 +12392,10 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam+",
@@ -11741,7 +12411,8 @@
       "after": {
         "hp": 0,
         "enemy_block": 0,
-        "vulnerable": 2,
+        "python_vulnerable": 2,
+        "vulnerable": 0,
         "strength": 2,
         "weak": 0,
         "energy": 3,
@@ -11758,9 +12429,10 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
-      "classification": "python_catalog_parity"
+      "classification": "official_defeat_token_cleanup_correction"
     },
     {
       "key": "BGBody Slam+",
@@ -11776,6 +12448,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11793,6 +12466,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11811,6 +12485,7 @@
       "after": {
         "hp": 39,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11828,6 +12503,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11846,6 +12522,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11863,6 +12540,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11881,6 +12559,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11898,6 +12577,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11916,6 +12596,7 @@
       "after": {
         "hp": 32,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11933,6 +12614,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -11951,6 +12633,7 @@
       "after": {
         "hp": 32,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -11968,6 +12651,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -11986,6 +12670,7 @@
       "after": {
         "hp": 19,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12003,6 +12688,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12021,6 +12707,7 @@
       "after": {
         "hp": 19,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12038,6 +12725,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12056,6 +12744,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12073,6 +12762,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12091,6 +12781,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 2,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12108,6 +12799,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12126,6 +12818,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12143,6 +12836,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12161,6 +12855,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12178,6 +12873,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12196,6 +12892,7 @@
       "after": {
         "hp": 35,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12213,6 +12910,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12231,6 +12929,7 @@
       "after": {
         "hp": 35,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12248,6 +12947,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12266,6 +12966,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12283,6 +12984,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12301,6 +13003,7 @@
       "after": {
         "hp": 22,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12318,6 +13021,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12336,6 +13040,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12353,6 +13058,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12371,6 +13077,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12388,6 +13095,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12406,6 +13114,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12423,6 +13132,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12441,6 +13151,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12458,6 +13169,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12476,6 +13188,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12493,6 +13206,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12511,6 +13225,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12528,6 +13243,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12546,6 +13262,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12563,6 +13280,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12581,6 +13299,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12598,6 +13317,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12616,6 +13336,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12633,6 +13354,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12651,6 +13373,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12668,6 +13391,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12686,6 +13410,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12703,6 +13428,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12721,6 +13447,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12738,6 +13465,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12756,6 +13484,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12773,6 +13502,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12791,6 +13521,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12808,6 +13539,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12826,6 +13558,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12843,6 +13576,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12861,6 +13595,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 0,
         "vulnerable": 0,
         "strength": 2,
         "weak": 0,
@@ -12878,6 +13613,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12896,6 +13632,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -12913,6 +13650,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -12931,6 +13669,7 @@
       "after": {
         "hp": 38,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -12948,6 +13687,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -12966,6 +13706,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -12983,6 +13724,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -13001,6 +13743,7 @@
       "after": {
         "hp": 37,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13018,6 +13761,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -13036,6 +13780,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13053,6 +13798,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -13071,6 +13817,7 @@
       "after": {
         "hp": 31,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13088,6 +13835,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -13106,6 +13854,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13123,6 +13872,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -13141,6 +13891,7 @@
       "after": {
         "hp": 18,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13158,6 +13909,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -13176,6 +13928,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13193,6 +13946,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -13211,6 +13965,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 1,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13228,6 +13983,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -13246,6 +14002,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13263,6 +14020,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -13281,6 +14039,7 @@
       "after": {
         "hp": 40,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13298,6 +14057,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -13316,6 +14076,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13333,6 +14094,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -13351,6 +14113,7 @@
       "after": {
         "hp": 34,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13368,6 +14131,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"
@@ -13386,6 +14150,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13403,6 +14168,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 0
       },
       "classification": "python_catalog_parity"
@@ -13421,6 +14187,7 @@
       "after": {
         "hp": 21,
         "enemy_block": 0,
+        "python_vulnerable": 2,
         "vulnerable": 2,
         "strength": 2,
         "weak": 0,
@@ -13438,6 +14205,7 @@
           "discard-b",
           "BGBody Slam+"
         ],
+        "exhaust": [],
         "rng_state": 42
       },
       "classification": "python_catalog_parity"

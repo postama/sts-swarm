@@ -31,13 +31,15 @@ def fixtures(name):
                 "before": {"strength": strength, "weak": weak, "vulnerable": vulnerable,
                            "enemy_block": enemy_block, "block": block, "draw_blocked": blocked},
                 "after": {"hp": result.enemy_hp, "enemy_block": result.enemy_block,
-                          "vulnerable": result.enemy_vulnerable, "strength": result.player_strength,
+                          "python_vulnerable": result.enemy_vulnerable,
+                          "vulnerable": 0 if result.enemy_hp == 0 else result.enemy_vulnerable, "strength": result.player_strength,
                           "weak": result.player_weak, "energy": result.energy,
                           "python_block": result.block, "block": min(20, result.block),
                           "hand": result.hand, "draw": result.draw_pile, "discard": result.discard_pile,
                           "exhaust": result.exhaust_pile,
                           "rng_state": result.rng.state},
-                "classification": "official_block_cap_correction" if result.block > 20 else "python_catalog_parity"})
+                "classification": "official_defeat_token_cleanup_correction" if result.enemy_hp == 0 and result.enemy_vulnerable else
+                    "official_block_cap_correction" if result.block > 20 else "python_catalog_parity"})
     document = {"schema_version": 1, "reference": f"cards.{name}; step/PlayCard", "cases": cases}
     if name == "dash":
         document["terminal_examples"] = []

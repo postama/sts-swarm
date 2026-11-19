@@ -19,6 +19,19 @@ defmodule Spire.Actor do
     validate!(actor)
   end
 
+  @doc "A newly defeated enemy loses combat tokens; report cleanup separately from damage absorption."
+  def finish_hp_change(
+        %__MODULE__{role: :enemy, hp: old},
+        %__MODULE__{role: :enemy, hp: 0} = actor
+      )
+      when old > 0 do
+    cleared = Map.take(Map.from_struct(actor), [:block, :strength, :weak, :vulnerable])
+    {%{actor | block: 0, strength: 0, weak: 0, vulnerable: 0}, cleared}
+  end
+
+  def finish_hp_change(%__MODULE__{}, %__MODULE__{} = actor),
+    do: {actor, %{block: 0, strength: 0, weak: 0, vulnerable: 0}}
+
   def validate!(%__MODULE__{} = actor) do
     unless actor.role in [:player, :enemy] and is_integer(actor.max_hp) and actor.max_hp > 0 and
              is_integer(actor.hp) and actor.hp >= 0 and actor.hp <= actor.max_hp and

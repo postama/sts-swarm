@@ -8,7 +8,9 @@ defmodule Spire.HPLossTest do
       effect = Effect.lose_hp("target", Quantity.literal(:hp, amount))
       {next, consequence} = Resolver.resolve(state, effect)
       assert State.actor!(next, "target").hp == max(0, hp - amount)
-      assert State.actor!(next, "target").block == block
+      enemy_defeated = role == :enemy and hp > 0 and amount >= hp
+      assert State.actor!(next, "target").block == if(enemy_defeated, do: 0, else: block)
+      assert consequence.tokens_cleared.block == if(enemy_defeated, do: block, else: 0)
       assert consequence.hp_lost == min(hp, amount)
       assert consequence.block_consumed == 0
       assert consequence.defeated == (hp > 0 and amount >= hp)
