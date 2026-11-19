@@ -1,0 +1,863 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.masterful_stab; _resolve, _effective_card_cost, legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGMasterful Stab",
+      "history": [],
+      "energy": 0,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 0,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [],
+      "energy": 1,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 1,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [],
+      "energy": 2,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 2,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [],
+      "energy": 3,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 3,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 0,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 0,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 1,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 1,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 2,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 2,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 3,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 3,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 0,
+      "cost": 2,
+      "hp_lost": 1,
+      "played": false,
+      "after_energy": 0,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGMasterful Stab"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 1,
+      "cost": 2,
+      "hp_lost": 1,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGMasterful Stab"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 2,
+      "cost": 2,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 0,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 3,
+      "cost": 2,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 1,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 0,
+      "cost": 2,
+      "hp_lost": 2,
+      "played": false,
+      "after_energy": 0,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGMasterful Stab"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 1,
+      "cost": 2,
+      "hp_lost": 2,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGMasterful Stab"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 2,
+      "cost": 2,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 0,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 3,
+      "cost": 2,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 1,
+      "hp": 38,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [],
+      "energy": 0,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 0,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [],
+      "energy": 1,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 1,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [],
+      "energy": 2,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 2,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [],
+      "energy": 3,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 3,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 0,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 0,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 1,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 1,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 2,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 2,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 3,
+      "cost": 0,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 3,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 0,
+      "cost": 1,
+      "hp_lost": 1,
+      "played": false,
+      "after_energy": 0,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGMasterful Stab+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 1,
+      "cost": 1,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 0,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 2,
+      "cost": 1,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 1,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 3,
+      "cost": 1,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 2,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 0,
+      "cost": 1,
+      "hp_lost": 2,
+      "played": false,
+      "after_energy": 0,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGMasterful Stab+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 1,
+      "cost": 1,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 0,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 2,
+      "cost": 1,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 1,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    },
+    {
+      "key": "BGMasterful Stab+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 3,
+      "cost": 1,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 2,
+      "hp": 37,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGMasterful Stab+"
+      ]
+    }
+  ]
+}
