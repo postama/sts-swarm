@@ -1,0 +1,1335 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.headbutt; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGHeadbutt",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 40,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 40,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "enemy_block": 1,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 40,
+          "enemy_block": 1,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 40,
+          "enemy_block": 1,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 40,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 40,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 34,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 34,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 34,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 39,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 39,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 39,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 39,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 39,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 39,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 36,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 36,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 36,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 40,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 40,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 39,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 39,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 39,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 37,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 37,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 37,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 32,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 32,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 32,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 38,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "before_discard": [],
+      "results": [
+        {
+          "selected": [],
+          "hp": 37,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b"
+          ],
+          "discard": [
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    },
+    {
+      "key": "BGHeadbutt+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "before_discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "discard-0"
+          ],
+          "hp": 37,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-0"
+          ],
+          "discard": [
+            "discard-1",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        },
+        {
+          "selected": [
+            "discard-1"
+          ],
+          "hp": 37,
+          "enemy_block": 0,
+          "vulnerable": 0,
+          "weak": 0,
+          "hand": [
+            "idle-hand"
+          ],
+          "draw": [
+            "hidden-a",
+            "hidden-b",
+            "discard-1"
+          ],
+          "discard": [
+            "discard-0",
+            "BGHeadbutt+"
+          ],
+          "energy": 2
+        }
+      ]
+    }
+  ]
+}
