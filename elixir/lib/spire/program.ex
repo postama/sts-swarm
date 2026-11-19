@@ -10,6 +10,7 @@ defmodule Spire.Program do
     ChooseCards,
     Choices,
     Draw,
+    DrawControl,
     Deferred,
     Condition,
     Effect,
@@ -23,7 +24,15 @@ defmodule Spire.Program do
 
   @enforce_keys [:op, :arguments]
   defstruct [:op, :arguments]
-  @type rule :: Effect.t() | CardMove.t() | PowerChange.t() | ChooseCards.t() | Deferred.t() | t()
+
+  @type rule ::
+          Effect.t()
+          | CardMove.t()
+          | PowerChange.t()
+          | ChooseCards.t()
+          | Deferred.t()
+          | DrawControl.t()
+          | t()
   @type t :: %__MODULE__{op: atom(), arguments: list()}
 
   def sequence(rules) when is_list(rules) do
@@ -128,6 +137,7 @@ defmodule Spire.Program do
   end
 
   def bind_targets(%Effect{} = effect, bindings), do: Effect.bind_targets(effect, bindings)
+  def bind_targets(%DrawControl{} = rule, bindings), do: DrawControl.bind_targets(rule, bindings)
   def bind_targets(%Deferred{} = rule, bindings), do: Deferred.bind_targets(rule, bindings)
   def bind_targets(%CardMove{} = move, bindings), do: CardMove.bind_targets(move, bindings)
 
@@ -176,6 +186,7 @@ defmodule Spire.Program do
     do: %{effect | amount: Quantity.bind(effect.amount, amount)}
 
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
+  def bind(%DrawControl{} = rule, _amount), do: rule
 
   def bind(%CardMove{} = move, _amount), do: move
   def bind(%ChooseCards{} = choice, amount), do: ChooseCards.bind(choice, amount)
@@ -212,6 +223,7 @@ defmodule Spire.Program do
     do: %{effect | amount: Quantity.bind_play(effect.amount, context)}
 
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
+  def bind_play(%DrawControl{} = rule, _context), do: rule
 
   def bind_play(%PowerChange{} = change, context),
     do: %{change | amount: Quantity.bind_context(change.amount, context)}
@@ -253,6 +265,7 @@ defmodule Spire.Program do
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
+  def mechanics(%DrawControl{} = rule), do: DrawControl.mechanics(rule)
   def mechanics(%CardMove{} = move), do: CardMove.mechanics(move)
   def mechanics(%ChooseCards{} = choice), do: ChooseCards.mechanics(choice)
   def mechanics(%PowerChange{} = change), do: PowerChange.mechanics(change)
@@ -332,6 +345,11 @@ defmodule Spire.Program do
 
   defp execute_rule(state, %Deferred{} = rule, trace, _mode) do
     {next, result} = Deferred.resolve(state, rule)
+    {next, [result | trace]}
+  end
+
+  defp execute_rule(state, %DrawControl{} = rule, trace, _mode) do
+    {next, result} = DrawControl.resolve(state, rule)
     {next, [result | trace]}
   end
 
@@ -433,6 +451,7 @@ defmodule Spire.Program do
 
   defp rule!(%Effect{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
+  defp rule!(%DrawControl{}), do: :ok
   defp rule!(%CardMove{}), do: :ok
   defp rule!(%PowerChange{}), do: :ok
   defp rule!(%ChooseCards{}), do: :ok

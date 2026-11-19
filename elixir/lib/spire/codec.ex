@@ -15,6 +15,7 @@ defmodule Spire.Codec do
     Condition,
     Die,
     Deferred,
+    DrawControl,
     DieControl,
     Effect,
     Event,
@@ -80,25 +81,25 @@ defmodule Spire.Codec do
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 11)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 12)
 
-  def decode_rule(json), do: json |> envelope!("rule", 11) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 12) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 12)
-  def decode_trigger(json), do: json |> envelope!("trigger", 12) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 13)
+  def decode_trigger(json), do: json |> envelope!("trigger", 13) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 10)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 11)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 10) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 11) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
     do: encode("die_control", DieControl.mechanics(control), 1)
 
   def decode_die_control(json), do: json |> envelope!("die_control", 1) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 15)
-  def decode_card(json), do: json |> envelope!("card", 15) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 16)
+  def decode_card(json), do: json |> envelope!("card", 16) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -107,12 +108,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      15
+      16
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 15)
+    node = envelope!(json, "catalog", 16)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -302,12 +303,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      23
+      24
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 23)
+    data = envelope!(json, "state", 24)
 
     keys!(data, [
       "actors",
@@ -447,6 +448,12 @@ defmodule Spire.Codec do
     keys!(node, ["op", "lifetime", "trigger"])
     _ = enum!(node["lifetime"], [:once])
     Deferred.new(trigger!(node["trigger"]))
+  end
+
+  defp rule!(%{"op" => "set_draw_blocked"} = node) do
+    keys!(node, ["op", "owner", "blocked", "expires"])
+    _ = enum!(node["expires"], [:next_turn_reset])
+    DrawControl.new(target!(node["owner"]), node["blocked"])
   end
 
   defp rule!(%{"op" => "conditional"} = node) do
