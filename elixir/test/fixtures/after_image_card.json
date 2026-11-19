@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.after_image; PlayCard then _discard_chosen_hand",
+  "cases": [
+    {
+      "key": "BGAfterImage",
+      "copies": 1,
+      "selected": [],
+      "energy": 2,
+      "before_block": 0,
+      "block": 0,
+      "power_count": 1,
+      "stacks": 1,
+      "hand": [
+        "a",
+        "b"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGAfterImage",
+      "copies": 1,
+      "selected": [
+        "a"
+      ],
+      "energy": 2,
+      "before_block": 0,
+      "block": 1,
+      "power_count": 1,
+      "stacks": 1,
+      "hand": [
+        "b"
+      ],
+      "discard": [
+        "a"
+      ]
+    },
+    {
+      "key": "BGAfterImage",
+      "copies": 1,
+      "selected": [
+        "a",
+        "b"
+      ],
+      "energy": 2,
+      "before_block": 0,
+      "block": 1,
+      "power_count": 1,
+      "stacks": 1,
+      "hand": [],
+      "discard": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "key": "BGAfterImage",
+      "copies": 2,
+      "selected": [],
+      "energy": 1,
+      "before_block": 0,
+      "block": 0,
+      "power_count": 2,
+      "stacks": 2,
+      "hand": [
+        "a",
+        "b"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGAfterImage",
+      "copies": 2,
+      "selected": [
+        "a"
+      ],
+      "energy": 1,
+      "before_block": 0,
+      "block": 2,
+      "power_count": 2,
+      "stacks": 2,
+      "hand": [
+        "b"
+      ],
+      "discard": [
+        "a"
+      ]
+    },
+    {
+      "key": "BGAfterImage",
+      "copies": 2,
+      "selected": [
+        "a",
+        "b"
+      ],
+      "energy": 1,
+      "before_block": 0,
+      "block": 2,
+      "power_count": 2,
+      "stacks": 2,
+      "hand": [],
+      "discard": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "key": "BGAfterImage+",
+      "copies": 1,
+      "selected": [],
+      "energy": 3,
+      "before_block": 0,
+      "block": 0,
+      "power_count": 1,
+      "stacks": 1,
+      "hand": [
+        "a",
+        "b"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGAfterImage+",
+      "copies": 1,
+      "selected": [
+        "a"
+      ],
+      "energy": 3,
+      "before_block": 0,
+      "block": 1,
+      "power_count": 1,
+      "stacks": 1,
+      "hand": [
+        "b"
+      ],
+      "discard": [
+        "a"
+      ]
+    },
+    {
+      "key": "BGAfterImage+",
+      "copies": 1,
+      "selected": [
+        "a",
+        "b"
+      ],
+      "energy": 3,
+      "before_block": 0,
+      "block": 1,
+      "power_count": 1,
+      "stacks": 1,
+      "hand": [],
+      "discard": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "key": "BGAfterImage+",
+      "copies": 2,
+      "selected": [],
+      "energy": 3,
+      "before_block": 0,
+      "block": 0,
+      "power_count": 2,
+      "stacks": 2,
+      "hand": [
+        "a",
+        "b"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGAfterImage+",
+      "copies": 2,
+      "selected": [
+        "a"
+      ],
+      "energy": 3,
+      "before_block": 0,
+      "block": 2,
+      "power_count": 2,
+      "stacks": 2,
+      "hand": [
+        "b"
+      ],
+      "discard": [
+        "a"
+      ]
+    },
+    {
+      "key": "BGAfterImage+",
+      "copies": 2,
+      "selected": [
+        "a",
+        "b"
+      ],
+      "energy": 3,
+      "before_block": 0,
+      "block": 2,
+      "power_count": 2,
+      "stacks": 2,
+      "hand": [],
+      "discard": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

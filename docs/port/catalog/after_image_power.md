@@ -17,4 +17,5 @@ Independent printed verification remains pending.
 ability per nonempty action, stack-scaled Block, hand/discard piles, exact
 previews and worker exchange. Raw Python Block is retained beside the existing
 official cap-20 correction where needed.
-The card's costs, physical placement and upgrade are a separate catalog port.
+The [card port](after_image_card.md) separately verifies costs, physical
+placement, upgrades and a stacked interaction with Prepared+.
