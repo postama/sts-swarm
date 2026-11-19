@@ -1,0 +1,7234 @@
+{
+  "schema_version": 1,
+  "reference": "cards.expertise; step/PlayCard",
+  "cases": [
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "discard-2",
+          "discard-0",
+          "discard-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845354,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "discard-2",
+          "discard-0",
+          "discard-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845396,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "discard-2",
+          "discard-0"
+        ],
+        "draw": [
+          "discard-1"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845354,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "discard-2",
+          "discard-0"
+        ],
+        "draw": [
+          "discard-1"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845396,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "discard-2"
+        ],
+        "draw": [
+          "discard-1",
+          "discard-0"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845354,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "discard-2"
+        ],
+        "draw": [
+          "discard-1",
+          "discard-0"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845396,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "discard-2",
+          "discard-0",
+          "discard-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845354,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "discard-2",
+          "discard-0",
+          "discard-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845396,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "discard-2",
+          "discard-0",
+          "discard-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845354,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "discard-2",
+          "discard-0",
+          "discard-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845396,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "discard-2",
+          "discard-0"
+        ],
+        "draw": [
+          "discard-1"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845354,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "discard-2",
+          "discard-0"
+        ],
+        "draw": [
+          "discard-1"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845396,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "discard-2"
+        ],
+        "draw": [
+          "discard-1",
+          "discard-0"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845354,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "discard-2"
+        ],
+        "draw": [
+          "discard-1",
+          "discard-0"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 4354685564936845396,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 0,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    },
+    {
+      "key": "BGExpertise+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2",
+        "held-3",
+        "held-4",
+        "held-5",
+        "held-6",
+        "held-7",
+        "held-8"
+      ],
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "discard-2"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "discard-2",
+          "BGExpertise+"
+        ],
+        "energy": 0,
+        "rng_state": 42,
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ]
+      }
+    }
+  ]
+}

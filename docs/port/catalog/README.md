@@ -38,6 +38,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Offering | Python/Java values; immediate-defeat correction; printed card pending | Same evidence limits | [Ordered HP/Energy/draw, lethal boundary and shared history](offering.md) |
 | Backflip | Python/Java values; official Block cap applied; printed card pending | Same evidence limits | [Block before draw, large hands and chance boundaries](backflip.md) |
 | Dash | Python/Java values; immediate-victory correction; printed card pending | Same evidence limits | [Hit before Block and multi-enemy terminal boundaries](dash.md) |
+| Expertise | Python body; Java values/metadata; printed check pending | Same evidence limits | [Shared hand-size deficits and partial known draws](expertise.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
