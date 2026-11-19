@@ -1,0 +1,2130 @@
+{
+  "schema_version": 1,
+  "reference": "cards.battle_trance; PlayCard then actual shared draw resolver",
+  "cases": [
+    {
+      "key": "BGBattle Trance",
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198485
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198527
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0",
+          "discard-1"
+        ],
+        "draw": [
+          "discard-0"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198485
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0",
+          "discard-1"
+        ],
+        "draw": [
+          "discard-0"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0",
+          "discard-1"
+        ],
+        "draw": [
+          "discard-0"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198527
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0",
+          "discard-1"
+        ],
+        "draw": [
+          "discard-0"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198485
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198527
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198485
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198527
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-1",
+          "draw-0",
+          "discard-1",
+          "discard-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held",
+          "draw-5",
+          "draw-4",
+          "draw-3",
+          "draw-2"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGBattle Trance+",
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3",
+        "draw-4",
+        "draw-5"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      },
+      "later_attempt": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3",
+          "draw-4",
+          "draw-5"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBattle Trance+"
+        ],
+        "energy": 0,
+        "blocked": true,
+        "rng_state": 42
+      }
+    }
+  ]
+}

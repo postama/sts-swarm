@@ -52,6 +52,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Flex | Python expiration parity; Java cap-aware gain; printed check pending | Same evidence limits | [Captured actual Strength gain and one-shot expiration](flex.md) |
 | Outmaneuver | Python/Java direct-play parity; printed check pending | Same evidence limits | [Retain-dependent Energy and physical-copy memory](outmaneuver.md) |
 | Blur | Python/Java values and condition; printed check pending | Same evidence limits | [Separate Block grants from current-turn discard history](blur.md) |
+| Battle Trance | Python lifecycle; Java values/order; printed check pending | Same evidence limits | [Draw restriction, deferred abilities and opening-draw reset](battle_trance.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
