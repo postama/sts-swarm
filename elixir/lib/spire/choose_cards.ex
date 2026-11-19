@@ -10,6 +10,7 @@ defmodule Spire.ChooseCards do
     :body,
     filter: %CardFilter{op: :all, arguments: []},
     timing: :ordered,
+    order_by: :source,
     after_selection: %Program{op: :sequence, arguments: []}
   ]
 
@@ -28,6 +29,11 @@ defmodule Spire.ChooseCards do
     _ = Program.mechanics(body)
     filter = Keyword.get(options, :filter, CardFilter.all([]))
     timing = Keyword.get(options, :timing, :ordered)
+    order_by = Keyword.get(options, :order_by, :source)
+
+    unless order_by in [:source, :energy_desc],
+      do: raise(ArgumentError, "invalid selected-copy ordering")
+
     after_selection = Keyword.get(options, :after_selection, Program.sequence([]))
     _ = Program.mechanics(after_selection)
     unless is_struct(filter, CardFilter), do: raise(ArgumentError, "invalid choice filter")
@@ -53,6 +59,7 @@ defmodule Spire.ChooseCards do
       body: body,
       filter: filter,
       timing: timing,
+      order_by: order_by,
       after_selection: after_selection
     }
   end
@@ -101,6 +108,7 @@ defmodule Spire.ChooseCards do
       body: Program.mechanics(choice.body),
       filter: CardFilter.mechanics(choice.filter),
       timing: choice.timing,
+      order_by: choice.order_by,
       after_selection: Program.mechanics(choice.after_selection)
     }
 end

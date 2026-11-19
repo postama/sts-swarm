@@ -13,6 +13,9 @@ defmodule Spire.Choices do
   }
 
   def suspend(%State{pending_choice: nil} = state, %ChooseCards{} = spec, catalog \\ nil) do
+    if spec.order_by == :energy_desc and not is_struct(catalog, Catalog),
+      do: raise(ArgumentError, "energy-ordered choices require catalog context")
+
     candidates = candidates(state, spec, catalog)
     minimum = Quantity.evaluate(spec.minimum, state)
     maximum = Quantity.evaluate(spec.maximum, state)
@@ -93,7 +96,7 @@ defmodule Spire.Choices do
     context = %{selection_count: length(selected)}
 
     rules =
-      Enum.map(selected, fn copy ->
+      Enum.map(order_selected(state, pending, selected), fn copy ->
         pending.spec.body
         |> Program.bind_targets(%{chosen_card: copy})
         |> Program.bind_context(context)
@@ -133,6 +136,28 @@ defmodule Spire.Choices do
       {:chance, next, trace, effect} ->
         {:chance, next, [marker] ++ prefix ++ trace, effect}
     end
+  end
+
+  defp order_selected(_state, %{spec: %{order_by: :source}}, selected), do: selected
+
+  defp order_selected(state, pending, selected) do
+    owner = pending.spec.owner
+    zones = State.zones!(state, owner)
+
+    Enum.sort_by(
+      selected,
+      fn copy ->
+        card = Catalog.card!(pending.catalog, copy)
+
+        card.cost
+        |> Quantity.bind_targets(%{self: owner, source_card: copy})
+        |> Quantity.bind_context(%{
+          retained_last_turn: if(copy in zones.retained, do: 1, else: 0)
+        })
+        |> Quantity.evaluate(state)
+      end,
+      :desc
+    )
   end
 
   defp transfer_batch(state, [], _options), do: {state, []}
@@ -176,6 +201,9 @@ defmodule Spire.Choices do
   def validate_state!(%State{pending_choice: nil} = state), do: state
 
   def validate_state!(%State{pending_choice: %PendingChoice{} = choice} = state) do
+    if choice.spec.order_by == :energy_desc and not is_struct(choice.catalog, Catalog),
+      do: raise(ArgumentError, "energy-ordered choices require a catalog snapshot")
+
     live = candidates(state, choice.spec, choice.catalog)
     raw_maximum = Quantity.evaluate(choice.spec.maximum, state)
     raw_minimum = Quantity.evaluate(choice.spec.minimum, state)
