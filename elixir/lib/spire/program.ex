@@ -28,13 +28,25 @@ defmodule Spire.Program do
 
   def run(%State{} = state, rule) do
     rule!(rule)
-    {state, reverse_trace} = execute(state, rule, [])
+    {state, reverse_trace} = execute(state, rule, [], :execute)
     {state, Enum.reverse(reverse_trace)}
   end
 
   def preview(%State{} = state, rule) do
-    {next, trace} = run(state, rule)
-    %{observation: State.observe(next), trace: trace}
+    rule!(rule)
+
+    case execute(state, rule, [], :preview) do
+      {next, trace} ->
+        %{observation: State.observe(next), trace: Enum.reverse(trace)}
+
+      {:chance, next, trace, effect} ->
+        %{
+          status: :requires_chance,
+          observation: State.observe(next),
+          trace: Enum.reverse(trace),
+          blocked_effect: effect
+        }
+    end
   end
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
@@ -53,29 +65,40 @@ defmodule Spire.Program do
   def mechanics(%__MODULE__{op: :repeat, arguments: [count, body]}),
     do: %{op: :repeat, count: Quantity.mechanics(count), body: mechanics(body)}
 
-  defp execute(state, %Effect{} = effect, trace) do
-    {state, consequence} = Resolver.resolve(state, effect)
-    {state, [consequence | trace]}
+  defp execute(state, %Effect{} = effect, trace, mode) do
+    if mode == :preview and Resolver.uncertain?(state, effect) do
+      {:chance, state, trace, Effect.mechanics(effect)}
+    else
+      {state, consequence} = Resolver.resolve(state, effect)
+      {state, [consequence | trace]}
+    end
   end
 
-  defp execute(state, %__MODULE__{op: :sequence, arguments: rules}, trace) do
-    Enum.reduce(rules, {state, trace}, fn rule, {state, trace} -> execute(state, rule, trace) end)
+  defp execute(state, %__MODULE__{op: :sequence, arguments: rules}, trace, mode) do
+    execute_sequence(state, rules, trace, mode)
   end
 
-  defp execute(state, %__MODULE__{op: :conditional, arguments: [condition, yes, no]}, trace) do
-    execute(state, if(Condition.evaluate(condition, state), do: yes, else: no), trace)
+  defp execute(state, %__MODULE__{op: :conditional, arguments: [condition, yes, no]}, trace, mode) do
+    execute(state, if(Condition.evaluate(condition, state), do: yes, else: no), trace, mode)
   end
 
-  defp execute(state, %__MODULE__{op: :repeat, arguments: [count, body]}, trace) do
+  defp execute(state, %__MODULE__{op: :repeat, arguments: [count, body]}, trace, mode) do
     case Quantity.evaluate(count, state) do
       0 ->
         {state, trace}
 
       count when is_integer(count) and count > 0 ->
-        Enum.reduce(1..count, {state, trace}, fn _, {state, trace} ->
-          execute(state, body, trace)
-        end)
+        execute_sequence(state, List.duplicate(body, count), trace, mode)
     end
+  end
+
+  defp execute_sequence(state, rules, trace, mode) do
+    Enum.reduce_while(rules, {state, trace}, fn rule, {state, trace} ->
+      case execute(state, rule, trace, mode) do
+        {:chance, _, _, _} = boundary -> {:halt, boundary}
+        result -> {:cont, result}
+      end
+    end)
   end
 
   defp rule!(%Effect{}), do: :ok

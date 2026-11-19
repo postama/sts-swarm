@@ -1,0 +1,708 @@
+{
+  "schema_version": 1,
+  "reference": "game.engine._draw (without triggers)",
+  "cases": [
+    {
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "count": 0,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 0
+    },
+    {
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "count": 1,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 0
+    },
+    {
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "count": 3,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 0
+    },
+    {
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "count": 8,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 0
+    },
+    {
+      "seed": 0,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 0,
+      "cards": [],
+      "after_draw": [
+        "a",
+        "b"
+      ],
+      "after_discard": [
+        "c",
+        "d"
+      ],
+      "after_hand": [],
+      "rng_state": 0
+    },
+    {
+      "seed": 0,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 1,
+      "cards": [
+        "b"
+      ],
+      "after_draw": [
+        "a"
+      ],
+      "after_discard": [
+        "c",
+        "d"
+      ],
+      "after_hand": [
+        "b"
+      ],
+      "rng_state": 0
+    },
+    {
+      "seed": 0,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 3,
+      "cards": [
+        "b",
+        "a",
+        "d"
+      ],
+      "after_draw": [
+        "c"
+      ],
+      "after_discard": [],
+      "after_hand": [
+        "b",
+        "a",
+        "d"
+      ],
+      "rng_state": 11400714819323198485
+    },
+    {
+      "seed": 0,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 8,
+      "cards": [
+        "b",
+        "a",
+        "d",
+        "c"
+      ],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [
+        "b",
+        "a",
+        "d",
+        "c"
+      ],
+      "rng_state": 11400714819323198485
+    },
+    {
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 0,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "after_hand": [],
+      "rng_state": 0
+    },
+    {
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 1,
+      "cards": [
+        "c"
+      ],
+      "after_draw": [
+        "b",
+        "a"
+      ],
+      "after_discard": [],
+      "after_hand": [
+        "c"
+      ],
+      "rng_state": 4354685564936845354
+    },
+    {
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 3,
+      "cards": [
+        "c",
+        "a",
+        "b"
+      ],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [
+        "c",
+        "a",
+        "b"
+      ],
+      "rng_state": 4354685564936845354
+    },
+    {
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 8,
+      "cards": [
+        "c",
+        "a",
+        "b"
+      ],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [
+        "c",
+        "a",
+        "b"
+      ],
+      "rng_state": 4354685564936845354
+    },
+    {
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "count": 0,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 42
+    },
+    {
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "count": 1,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 42
+    },
+    {
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "count": 3,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 42
+    },
+    {
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "count": 8,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 42
+    },
+    {
+      "seed": 42,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 0,
+      "cards": [],
+      "after_draw": [
+        "a",
+        "b"
+      ],
+      "after_discard": [
+        "c",
+        "d"
+      ],
+      "after_hand": [],
+      "rng_state": 42
+    },
+    {
+      "seed": 42,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 1,
+      "cards": [
+        "b"
+      ],
+      "after_draw": [
+        "a"
+      ],
+      "after_discard": [
+        "c",
+        "d"
+      ],
+      "after_hand": [
+        "b"
+      ],
+      "rng_state": 42
+    },
+    {
+      "seed": 42,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 3,
+      "cards": [
+        "b",
+        "a",
+        "d"
+      ],
+      "after_draw": [
+        "c"
+      ],
+      "after_discard": [],
+      "after_hand": [
+        "b",
+        "a",
+        "d"
+      ],
+      "rng_state": 11400714819323198527
+    },
+    {
+      "seed": 42,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 8,
+      "cards": [
+        "b",
+        "a",
+        "d",
+        "c"
+      ],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [
+        "b",
+        "a",
+        "d",
+        "c"
+      ],
+      "rng_state": 11400714819323198527
+    },
+    {
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 0,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "after_hand": [],
+      "rng_state": 42
+    },
+    {
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 1,
+      "cards": [
+        "c"
+      ],
+      "after_draw": [
+        "b",
+        "a"
+      ],
+      "after_discard": [],
+      "after_hand": [
+        "c"
+      ],
+      "rng_state": 4354685564936845396
+    },
+    {
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 3,
+      "cards": [
+        "c",
+        "a",
+        "b"
+      ],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [
+        "c",
+        "a",
+        "b"
+      ],
+      "rng_state": 4354685564936845396
+    },
+    {
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 8,
+      "cards": [
+        "c",
+        "a",
+        "b"
+      ],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [
+        "c",
+        "a",
+        "b"
+      ],
+      "rng_state": 4354685564936845396
+    },
+    {
+      "seed": -1,
+      "draw": [],
+      "discard": [],
+      "count": 0,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 18446744073709551615
+    },
+    {
+      "seed": -1,
+      "draw": [],
+      "discard": [],
+      "count": 1,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 18446744073709551615
+    },
+    {
+      "seed": -1,
+      "draw": [],
+      "discard": [],
+      "count": 3,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 18446744073709551615
+    },
+    {
+      "seed": -1,
+      "draw": [],
+      "discard": [],
+      "count": 8,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [],
+      "rng_state": 18446744073709551615
+    },
+    {
+      "seed": -1,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 0,
+      "cards": [],
+      "after_draw": [
+        "a",
+        "b"
+      ],
+      "after_discard": [
+        "c",
+        "d"
+      ],
+      "after_hand": [],
+      "rng_state": 18446744073709551615
+    },
+    {
+      "seed": -1,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 1,
+      "cards": [
+        "b"
+      ],
+      "after_draw": [
+        "a"
+      ],
+      "after_discard": [
+        "c",
+        "d"
+      ],
+      "after_hand": [
+        "b"
+      ],
+      "rng_state": 18446744073709551615
+    },
+    {
+      "seed": -1,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 3,
+      "cards": [
+        "b",
+        "a",
+        "d"
+      ],
+      "after_draw": [
+        "c"
+      ],
+      "after_discard": [],
+      "after_hand": [
+        "b",
+        "a",
+        "d"
+      ],
+      "rng_state": 11400714819323198484
+    },
+    {
+      "seed": -1,
+      "draw": [
+        "a",
+        "b"
+      ],
+      "discard": [
+        "c",
+        "d"
+      ],
+      "count": 8,
+      "cards": [
+        "b",
+        "a",
+        "d",
+        "c"
+      ],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [
+        "b",
+        "a",
+        "d",
+        "c"
+      ],
+      "rng_state": 11400714819323198484
+    },
+    {
+      "seed": -1,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 0,
+      "cards": [],
+      "after_draw": [],
+      "after_discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "after_hand": [],
+      "rng_state": 18446744073709551615
+    },
+    {
+      "seed": -1,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 1,
+      "cards": [
+        "c"
+      ],
+      "after_draw": [
+        "a",
+        "b"
+      ],
+      "after_discard": [],
+      "after_hand": [
+        "c"
+      ],
+      "rng_state": 4354685564936845353
+    },
+    {
+      "seed": -1,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 3,
+      "cards": [
+        "c",
+        "b",
+        "a"
+      ],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [
+        "c",
+        "b",
+        "a"
+      ],
+      "rng_state": 4354685564936845353
+    },
+    {
+      "seed": -1,
+      "draw": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "count": 8,
+      "cards": [
+        "c",
+        "b",
+        "a"
+      ],
+      "after_draw": [],
+      "after_discard": [],
+      "after_hand": [
+        "c",
+        "b",
+        "a"
+      ],
+      "rng_state": 4354685564936845353
+    }
+  ]
+}

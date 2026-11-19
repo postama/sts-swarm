@@ -1,8 +1,8 @@
 defmodule Spire.State do
   @moduledoc "Immutable core state. Full combat phase and card-zone state is not yet ported."
-  alias Spire.{Actor, RNG}
+  alias Spire.{Actor, RNG, Zones}
   @enforce_keys [:actors, :rng]
-  defstruct [:actors, :rng]
+  defstruct [:actors, :rng, zones: %{}]
   @type t :: %__MODULE__{actors: %{String.t() => Actor.t()}, rng: RNG.t()}
 
   def new(actors, seed \\ 0) when is_map(actors) do
@@ -21,8 +21,18 @@ defmodule Spire.State do
     %{state | actors: Map.put(state.actors, id, Actor.validate!(actor))}
   end
 
+  def zones!(%__MODULE__{zones: zones}, id), do: Map.fetch!(zones, id)
+
+  def put_zones(%__MODULE__{} = state, id, %Zones{} = zones) do
+    _ = actor!(state, id)
+    %{state | zones: Map.put(state.zones, id, Zones.validate!(zones))}
+  end
+
   @doc "Visible resource projection; never returns RNG. More observation fields follow their ports."
-  def observe(%__MODULE__{actors: actors}) do
-    %{actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end)}
+  def observe(%__MODULE__{actors: actors, zones: zones}) do
+    %{
+      actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
+      zones: Map.new(zones, fn {id, piles} -> {id, Zones.observe(piles)} end)
+    }
   end
 end

@@ -1,6 +1,6 @@
 defmodule Spire.Resolver do
   @moduledoc "Exact atomic resolution and its consequences use a single execution path."
-  alias Spire.{Effect, Quantity, State}
+  alias Spire.{Draw, Effect, Quantity, State}
 
   @doc "Resolves unmodified damage; hit modifiers and triggers are separate pending mechanics."
   def resolve(%State{} = state, %Effect{op: :damage, amount: %Quantity{unit: :damage}} = effect) do
@@ -110,9 +110,19 @@ defmodule Spire.Resolver do
      }}
   end
 
-  @doc "For the current deterministic resource operations, preview is exact execution on immutable state."
+  def resolve(%State{} = state, %Effect{op: :draw, amount: %Quantity{unit: :count}} = effect),
+    do: Draw.resolve(state, effect)
+
+  def uncertain?(state, %Effect{op: :draw} = effect), do: Draw.uncertain?(state, effect)
+  def uncertain?(_state, %Effect{}), do: false
+
+  @doc "Exact consequences for public deterministic effects; hidden draws return a chance boundary."
   def preview(%State{} = state, %Effect{} = effect) do
-    {_state, consequence} = resolve(state, effect)
-    consequence
+    if uncertain?(state, effect) do
+      %{status: :requires_chance, effect: Effect.mechanics(effect)}
+    else
+      {_state, consequence} = resolve(state, effect)
+      consequence
+    end
   end
 end

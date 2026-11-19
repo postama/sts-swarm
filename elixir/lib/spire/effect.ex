@@ -26,6 +26,9 @@ defmodule Spire.Effect do
   def lose_energy(target, %Quantity{unit: :energy} = amount) when is_binary(target),
     do: %__MODULE__{op: :lose_energy, target: target, amount: amount}
 
+  def draw(target, %Quantity{unit: :count} = amount) when is_binary(target),
+    do: %__MODULE__{op: :draw, target: target, amount: amount}
+
   def mechanics(%__MODULE__{} = effect) do
     %{op: effect.op, target: effect.target, amount: Quantity.mechanics(effect.amount)}
   end
