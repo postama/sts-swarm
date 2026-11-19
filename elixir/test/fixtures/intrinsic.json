@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "classification": "python_parity",
+  "reference": "engine._draw/_exhaust_card/_on_manual_discard",
+  "cases": [
+    {
+      "event": "card_drawn",
+      "amount": 1,
+      "initial": 0,
+      "block": 1,
+      "hand": [
+        "hook",
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": []
+    },
+    {
+      "event": "card_drawn",
+      "amount": 1,
+      "initial": 5,
+      "block": 6,
+      "hand": [
+        "hook",
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": []
+    },
+    {
+      "event": "card_drawn",
+      "amount": 3,
+      "initial": 0,
+      "block": 3,
+      "hand": [
+        "hook",
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": []
+    },
+    {
+      "event": "card_drawn",
+      "amount": 3,
+      "initial": 5,
+      "block": 8,
+      "hand": [
+        "hook",
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": []
+    },
+    {
+      "event": "card_exhausted",
+      "amount": 1,
+      "initial": 0,
+      "block": 1,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "hook"
+      ]
+    },
+    {
+      "event": "card_exhausted",
+      "amount": 1,
+      "initial": 5,
+      "block": 6,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "hook"
+      ]
+    },
+    {
+      "event": "card_exhausted",
+      "amount": 3,
+      "initial": 0,
+      "block": 3,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "hook"
+      ]
+    },
+    {
+      "event": "card_exhausted",
+      "amount": 3,
+      "initial": 5,
+      "block": 8,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "hook"
+      ]
+    },
+    {
+      "event": "manual_card_discarded",
+      "amount": 1,
+      "initial": 0,
+      "block": 1,
+      "hand": [
+        "idle"
+      ],
+      "discard": [
+        "hook"
+      ],
+      "exhaust": []
+    },
+    {
+      "event": "manual_card_discarded",
+      "amount": 1,
+      "initial": 5,
+      "block": 6,
+      "hand": [
+        "idle"
+      ],
+      "discard": [
+        "hook"
+      ],
+      "exhaust": []
+    },
+    {
+      "event": "manual_card_discarded",
+      "amount": 3,
+      "initial": 0,
+      "block": 3,
+      "hand": [
+        "idle"
+      ],
+      "discard": [
+        "hook"
+      ],
+      "exhaust": []
+    },
+    {
+      "event": "manual_card_discarded",
+      "amount": 3,
+      "initial": 5,
+      "block": 8,
+      "hand": [
+        "idle"
+      ],
+      "discard": [
+        "hook"
+      ],
+      "exhaust": []
+    }
+  ]
+}

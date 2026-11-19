@@ -3,6 +3,7 @@ defmodule Spire.Combat do
   alias Spire.{
     Action,
     CardPlay,
+    CardAbilities,
     CardMove,
     Catalog,
     Condition,
@@ -60,6 +61,7 @@ defmodule Spire.Combat do
   def phases, do: @phases
 
   def new(%State{} = state, %Catalog{} = catalog, player, enemy_order, enemy_rules, options \\ []) do
+    state = CardAbilities.sync(state, catalog, player)
     enemy_rules = Map.new(enemy_rules, fn {id, rule} -> {id, EnemyPattern.coerce(rule)} end)
 
     tracks =

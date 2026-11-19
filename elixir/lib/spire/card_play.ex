@@ -3,6 +3,7 @@ defmodule Spire.CardPlay do
   alias Spire.{
     Action,
     Catalog,
+    CardAbilities,
     CardMove,
     Effect,
     Event,
@@ -78,6 +79,7 @@ defmodule Spire.CardPlay do
       do: raise(ArgumentError, "illegal card play")
 
     card = Catalog.card!(catalog, action.copy)
+    state = CardAbilities.sync(state, catalog, player)
     bindings = bindings(player, action.target, action.copy)
     context = play_context(state, player, action.copy)
     cost = card.cost |> Quantity.bind_targets(bindings) |> Quantity.bind_play(context)

@@ -1,6 +1,6 @@
 defmodule Spire.Card do
   @moduledoc "Immutable base card rules. Identity is excluded from mechanic representation."
-  alias Spire.{Program, Quantity}
+  alias Spire.{CardRef, Program, Quantity, Target, Trigger}
   @enforce_keys [:key, :cost, :kind, :body]
   defstruct [
     :key,
@@ -14,6 +14,7 @@ defmodule Spire.Card do
     destination: :discard,
     playable: true,
     retain: false,
+    intrinsic: [],
     tags: [],
     contains_strike: false
   ]
@@ -57,7 +58,25 @@ defmodule Spire.Card do
 
     _ = Program.bind_targets(body, bindings)
     _ = Quantity.bind_targets(cost, bindings)
-    %{card | tags: Enum.sort(card.tags)}
+    unless is_list(card.intrinsic), do: raise(ArgumentError, "intrinsic abilities must be a list")
+
+    intrinsic =
+      Enum.map(card.intrinsic, fn
+        %Trigger{} = trigger ->
+          unless trigger.event in [:card_drawn, :card_exhausted, :manual_card_discarded] and
+                   trigger.actor in [nil, Target.relative(:self)] and
+                   trigger.card in [nil, CardRef.relative(:source)],
+                 do: raise(ArgumentError, "intrinsic abilities must watch their own copy")
+
+          trigger = %{trigger | actor: Target.relative(:self), card: CardRef.relative(:source)}
+          _ = Trigger.bind_targets(trigger, %{self: "owner", source_card: "physical-card"})
+          trigger
+
+        _ ->
+          raise ArgumentError, "expected a typed intrinsic trigger"
+      end)
+
+    %{card | tags: Enum.sort(card.tags), intrinsic: intrinsic}
   end
 
   def mechanics(%__MODULE__{} = card) do
@@ -69,6 +88,7 @@ defmodule Spire.Card do
       destination: card.destination,
       playable: card.playable,
       retain: card.retain,
+      intrinsic: Enum.map(card.intrinsic, &Trigger.mechanics/1),
       rarity: card.rarity,
       character: card.character,
       tags: card.tags,

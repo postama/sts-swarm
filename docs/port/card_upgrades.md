@@ -19,6 +19,7 @@ when each catalog module is converted. Tests verify numerical behavior before
 and after an upgrade, one-copy isolation, legal affordability, full codec
 round-trips, identity invariance and invalid registry relationships.
 
-Card/catalog envelopes use version 3. Old incompatible versions are rejected.
+Card/catalog envelopes introduced metadata in version 3; current versions are
+listed in [serialization](serialization.md). Old incompatible versions are rejected.
 The core state and combat envelopes are unchanged. Run/campfire/reward upgrade
 eligibility and actual named catalog entries remain separate work.

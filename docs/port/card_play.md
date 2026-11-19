@@ -48,9 +48,10 @@ end-of-combat resets/rewards remain the phase/run engine's responsibility.
 
 No playable catalog conversion is claimed here. Base [hit modifiers](hits.md)
 now have a separate compositional group. Powers' ongoing
-abilities, intrinsic on-draw/on-exhaust effects, advanced turn phases/Ethereal,
+abilities, advanced turn phases/Ethereal,
 X costs, cost modifiers, row/area selection, target-choice continuations,
 copies, card acquisition, triggered fatal prevention and complete combat replay
 are still pending. A Power card currently has base placement only; no ongoing
 power may be considered ported without its separate structured rules. Base
 [Retain and play snapshots](retain.md) have separate evidence.
+Base [intrinsic abilities](intrinsic_abilities.md) now have a separate port.

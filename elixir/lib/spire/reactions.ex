@@ -140,6 +140,27 @@ defmodule Spire.Reactions do
     }
   end
 
+  @doc "Dormant copy-bound rules in the hidden draw pile are private worker data."
+  def observe_public(%State{} = state) do
+    hidden = state.zones |> Map.values() |> Enum.flat_map(& &1.draw) |> MapSet.new()
+
+    hidden_ids =
+      state.reactions.triggers
+      |> Enum.filter(fn {_id, trigger} ->
+        not is_nil(trigger.card) and MapSet.member?(hidden, trigger.card)
+      end)
+      |> Enum.map(&elem(&1, 0))
+
+    reactions = state.reactions
+
+    observe(%{
+      reactions
+      | triggers: Map.drop(reactions.triggers, hidden_ids),
+        turn_uses: Map.drop(reactions.turn_uses, hidden_ids),
+        combat_uses: Map.drop(reactions.combat_uses, hidden_ids)
+    })
+  end
+
   defp take!(state, id) do
     unless id in available(state), do: raise(ArgumentError, "reaction is not currently available")
     pending = Enum.find(state.reactions.pending, &(&1.id == id))

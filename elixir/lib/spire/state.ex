@@ -46,11 +46,11 @@ defmodule Spire.State do
   end
 
   @doc "Visible resource projection; never returns RNG. More observation fields follow their ports."
-  def observe(%__MODULE__{actors: actors, zones: zones, reactions: reactions, die: die} = state) do
+  def observe(%__MODULE__{actors: actors, zones: zones, die: die} = state) do
     %{
       actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
       zones: Map.new(zones, fn {id, piles} -> {id, Zones.observe(piles)} end),
-      reactions: Reactions.observe(reactions),
+      reactions: Reactions.observe_public(state),
       die: Die.observe(die),
       die_controls:
         Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),

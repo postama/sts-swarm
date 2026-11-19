@@ -34,7 +34,8 @@ Java reference attaches `BGSentinel.triggerOnExhaust` and
 `BGReflex.triggerOnManualDiscard` to a card instance; Python invokes the
 selected card's definition hooks in `_exhaust_card` and `_on_manual_discard`.
 These are secondary implementation references, not printed-card verification.
-No Sentinel, Reflex or automatic intrinsic-hook installation is claimed here.
+No Sentinel or Reflex catalog conversion is claimed here.
+Automatic [intrinsic-hook installation](intrinsic_abilities.md) has a separate port.
 Focused tests exercise two physical copies, actor/event mismatches, missing
 event card, matching-only limits, bound movement bodies, stale location guards,
 unregistering queued snapshots, previews and strict serialization.
