@@ -1,0 +1,863 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.blood_for_blood; _resolve, _effective_card_cost, legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGBlood for Blood",
+      "history": [],
+      "energy": 0,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 0,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGBlood for Blood"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [],
+      "energy": 1,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGBlood for Blood"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [],
+      "energy": 2,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 2,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGBlood for Blood"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [],
+      "energy": 3,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 0,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 0,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 0,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [
+        "BGBlood for Blood"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 1,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [
+        "BGBlood for Blood"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 2,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 2,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [
+        "BGBlood for Blood"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 3,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 0,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 0,
+      "cost": 1,
+      "hp_lost": 1,
+      "played": false,
+      "after_energy": 0,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGBlood for Blood"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 1,
+      "cost": 1,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 0,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 2,
+      "cost": 1,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 1,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 3,
+      "cost": 1,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 2,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 0,
+      "cost": 1,
+      "hp_lost": 2,
+      "played": false,
+      "after_energy": 0,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGBlood for Blood"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 1,
+      "cost": 1,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 0,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 2,
+      "cost": 1,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 1,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 3,
+      "cost": 1,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 2,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [],
+      "energy": 0,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 0,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGBlood for Blood+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [],
+      "energy": 1,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGBlood for Blood+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [],
+      "energy": 2,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 2,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [
+        "BGBlood for Blood+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [],
+      "energy": 3,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 0,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood+"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 0,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 0,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [
+        "BGBlood for Blood+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 1,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [
+        "BGBlood for Blood+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 2,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": false,
+      "after_energy": 2,
+      "hp": 40,
+      "enemy_block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [
+        "BGBlood for Blood+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "damage",
+          3
+        ]
+      ],
+      "energy": 3,
+      "cost": 3,
+      "hp_lost": 0,
+      "played": true,
+      "after_energy": 0,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 2,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood+"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 0,
+      "cost": 0,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 0,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood+"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 1,
+      "cost": 0,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 1,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood+"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 2,
+      "cost": 0,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 2,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood+"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 3,
+      "cost": 0,
+      "hp_lost": 1,
+      "played": true,
+      "after_energy": 3,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood+"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 0,
+      "cost": 0,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 0,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood+"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 1,
+      "cost": 0,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 1,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood+"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 2,
+      "cost": 0,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 2,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood+"
+      ]
+    },
+    {
+      "key": "BGBlood for Blood+",
+      "history": [
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ],
+        [
+          "lose_hp",
+          1
+        ],
+        [
+          "heal",
+          1
+        ]
+      ],
+      "energy": 3,
+      "cost": 0,
+      "hp_lost": 2,
+      "played": true,
+      "after_energy": 3,
+      "hp": 36,
+      "enemy_block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "player_hp": 10,
+      "block": 5,
+      "hand": [],
+      "discard": [
+        "BGBlood for Blood+"
+      ]
+    }
+  ]
+}
