@@ -1,0 +1,487 @@
+{
+  "schema_version": 1,
+  "reference": "cards.second_wind; step/PlayCard",
+  "kinds": {
+    "attack": 1,
+    "skill": 2,
+    "skill2": 2,
+    "power": 3,
+    "status": 4,
+    "curse": 5
+  },
+  "cases": [
+    {
+      "key": "BGSecond Wind",
+      "held": [],
+      "block": 0,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGSecond Wind"
+        ],
+        "exhaust": [],
+        "energy": 0,
+        "python_block": 0,
+        "block": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGSecond Wind",
+      "held": [],
+      "block": 19,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGSecond Wind"
+        ],
+        "exhaust": [],
+        "energy": 0,
+        "python_block": 19,
+        "block": 19,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGSecond Wind",
+      "held": [
+        "attack"
+      ],
+      "block": 0,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind"
+        ],
+        "exhaust": [],
+        "energy": 0,
+        "python_block": 0,
+        "block": 0,
+        "retained": [
+          "attack"
+        ]
+      }
+    },
+    {
+      "key": "BGSecond Wind",
+      "held": [
+        "attack"
+      ],
+      "block": 19,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind"
+        ],
+        "exhaust": [],
+        "energy": 0,
+        "python_block": 19,
+        "block": 19,
+        "retained": [
+          "attack"
+        ]
+      }
+    },
+    {
+      "key": "BGSecond Wind",
+      "held": [
+        "skill"
+      ],
+      "block": 0,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGSecond Wind"
+        ],
+        "exhaust": [
+          "skill"
+        ],
+        "energy": 0,
+        "python_block": 1,
+        "block": 1,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGSecond Wind",
+      "held": [
+        "skill"
+      ],
+      "block": 19,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGSecond Wind"
+        ],
+        "exhaust": [
+          "skill"
+        ],
+        "energy": 0,
+        "python_block": 20,
+        "block": 20,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGSecond Wind",
+      "held": [
+        "attack",
+        "skill",
+        "power",
+        "status",
+        "curse"
+      ],
+      "block": 0,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind"
+        ],
+        "exhaust": [
+          "skill",
+          "power",
+          "status",
+          "curse"
+        ],
+        "energy": 0,
+        "python_block": 4,
+        "block": 4,
+        "retained": [
+          "attack"
+        ]
+      }
+    },
+    {
+      "key": "BGSecond Wind",
+      "held": [
+        "attack",
+        "skill",
+        "power",
+        "status",
+        "curse"
+      ],
+      "block": 19,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind"
+        ],
+        "exhaust": [
+          "skill",
+          "power",
+          "status",
+          "curse"
+        ],
+        "energy": 0,
+        "python_block": 23,
+        "block": 20,
+        "retained": [
+          "attack"
+        ]
+      }
+    },
+    {
+      "key": "BGSecond Wind",
+      "held": [
+        "attack",
+        "skill",
+        "skill2",
+        "status"
+      ],
+      "block": 0,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind"
+        ],
+        "exhaust": [
+          "skill",
+          "skill2",
+          "status"
+        ],
+        "energy": 0,
+        "python_block": 3,
+        "block": 3,
+        "retained": [
+          "attack"
+        ]
+      }
+    },
+    {
+      "key": "BGSecond Wind",
+      "held": [
+        "attack",
+        "skill",
+        "skill2",
+        "status"
+      ],
+      "block": 19,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind"
+        ],
+        "exhaust": [
+          "skill",
+          "skill2",
+          "status"
+        ],
+        "energy": 0,
+        "python_block": 22,
+        "block": 20,
+        "retained": [
+          "attack"
+        ]
+      }
+    },
+    {
+      "key": "BGSecond Wind+",
+      "held": [],
+      "block": 0,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGSecond Wind+"
+        ],
+        "exhaust": [],
+        "energy": 0,
+        "python_block": 0,
+        "block": 0,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGSecond Wind+",
+      "held": [],
+      "block": 19,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGSecond Wind+"
+        ],
+        "exhaust": [],
+        "energy": 0,
+        "python_block": 19,
+        "block": 19,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGSecond Wind+",
+      "held": [
+        "attack"
+      ],
+      "block": 0,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind+"
+        ],
+        "exhaust": [],
+        "energy": 0,
+        "python_block": 0,
+        "block": 0,
+        "retained": [
+          "attack"
+        ]
+      }
+    },
+    {
+      "key": "BGSecond Wind+",
+      "held": [
+        "attack"
+      ],
+      "block": 19,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind+"
+        ],
+        "exhaust": [],
+        "energy": 0,
+        "python_block": 19,
+        "block": 19,
+        "retained": [
+          "attack"
+        ]
+      }
+    },
+    {
+      "key": "BGSecond Wind+",
+      "held": [
+        "skill"
+      ],
+      "block": 0,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGSecond Wind+"
+        ],
+        "exhaust": [
+          "skill"
+        ],
+        "energy": 0,
+        "python_block": 2,
+        "block": 2,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGSecond Wind+",
+      "held": [
+        "skill"
+      ],
+      "block": 19,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGSecond Wind+"
+        ],
+        "exhaust": [
+          "skill"
+        ],
+        "energy": 0,
+        "python_block": 21,
+        "block": 20,
+        "retained": []
+      }
+    },
+    {
+      "key": "BGSecond Wind+",
+      "held": [
+        "attack",
+        "skill",
+        "power",
+        "status",
+        "curse"
+      ],
+      "block": 0,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind+"
+        ],
+        "exhaust": [
+          "skill",
+          "power",
+          "status",
+          "curse"
+        ],
+        "energy": 0,
+        "python_block": 8,
+        "block": 8,
+        "retained": [
+          "attack"
+        ]
+      }
+    },
+    {
+      "key": "BGSecond Wind+",
+      "held": [
+        "attack",
+        "skill",
+        "power",
+        "status",
+        "curse"
+      ],
+      "block": 19,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind+"
+        ],
+        "exhaust": [
+          "skill",
+          "power",
+          "status",
+          "curse"
+        ],
+        "energy": 0,
+        "python_block": 27,
+        "block": 20,
+        "retained": [
+          "attack"
+        ]
+      }
+    },
+    {
+      "key": "BGSecond Wind+",
+      "held": [
+        "attack",
+        "skill",
+        "skill2",
+        "status"
+      ],
+      "block": 0,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind+"
+        ],
+        "exhaust": [
+          "skill",
+          "skill2",
+          "status"
+        ],
+        "energy": 0,
+        "python_block": 6,
+        "block": 6,
+        "retained": [
+          "attack"
+        ]
+      }
+    },
+    {
+      "key": "BGSecond Wind+",
+      "held": [
+        "attack",
+        "skill",
+        "skill2",
+        "status"
+      ],
+      "block": 19,
+      "after": {
+        "hand": [
+          "attack"
+        ],
+        "discard": [
+          "BGSecond Wind+"
+        ],
+        "exhaust": [
+          "skill",
+          "skill2",
+          "status"
+        ],
+        "energy": 0,
+        "python_block": 25,
+        "block": 20,
+        "retained": [
+          "attack"
+        ]
+      }
+    }
+  ],
+  "correction": "official player Block cap 20"
+}

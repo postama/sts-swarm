@@ -40,6 +40,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Dash | Python/Java values; immediate-victory correction; printed card pending | Same evidence limits | [Hit before Block and multi-enemy terminal boundaries](dash.md) |
 | Expertise | Python body; Java values/metadata; printed check pending | Same evidence limits | [Shared hand-size deficits and partial known draws](expertise.md) |
 | Seeing Red | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Up-front payment, capped Energy reward and Exhaust](seeing_red.md) |
+| Second Wind | Python body; Java values/metadata; printed check pending | Same evidence limits | [Filtered Exhaust, derived counts and deferred draws](second_wind.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
