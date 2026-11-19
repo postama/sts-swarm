@@ -4,11 +4,13 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Sentinel
   alias Spire.Content.BoardGame.Cards.DarkEmbrace
   alias Spire.Content.BoardGame.Cards.TrueGrit
+  alias Spire.Content.BoardGame.Cards.Survivor
 
   def definitions,
     do:
       HeavyBlade.definitions() ++
-        Sentinel.definitions() ++ DarkEmbrace.definitions() ++ TrueGrit.definitions()
+        Sentinel.definitions() ++
+        DarkEmbrace.definitions() ++ TrueGrit.definitions() ++ Survivor.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

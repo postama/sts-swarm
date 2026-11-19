@@ -1,0 +1,478 @@
+{
+  "schema_version": 1,
+  "reference": "cards.survivor; step/PlayCard, legal_actions/DiscardCard",
+  "corrections": [
+    "printed discard before played-card cleanup",
+    "player Block cap 20"
+  ],
+  "cases": [
+    {
+      "key": "BGSurvivor",
+      "hand": [],
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "python_discard": [
+            "BGSurvivor"
+          ],
+          "discard": [
+            "BGSurvivor"
+          ],
+          "energy": 2,
+          "python_block": 2,
+          "block": 2
+        }
+      ]
+    },
+    {
+      "key": "BGSurvivor",
+      "hand": [],
+      "block": 19,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "python_discard": [
+            "BGSurvivor"
+          ],
+          "discard": [
+            "BGSurvivor"
+          ],
+          "energy": 2,
+          "python_block": 21,
+          "block": 20
+        }
+      ]
+    },
+    {
+      "key": "BGSurvivor",
+      "hand": [
+        "0"
+      ],
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "python_discard": [
+            "BGSurvivor",
+            "0"
+          ],
+          "discard": [
+            "0",
+            "BGSurvivor"
+          ],
+          "energy": 2,
+          "python_block": 2,
+          "block": 2
+        }
+      ]
+    },
+    {
+      "key": "BGSurvivor",
+      "hand": [
+        "0"
+      ],
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "python_discard": [
+            "BGSurvivor",
+            "0"
+          ],
+          "discard": [
+            "0",
+            "BGSurvivor"
+          ],
+          "energy": 2,
+          "python_block": 21,
+          "block": 20
+        }
+      ]
+    },
+    {
+      "key": "BGSurvivor",
+      "hand": [
+        "0",
+        "1",
+        "2"
+      ],
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1",
+            "2"
+          ],
+          "python_discard": [
+            "BGSurvivor",
+            "0"
+          ],
+          "discard": [
+            "0",
+            "BGSurvivor"
+          ],
+          "energy": 2,
+          "python_block": 2,
+          "block": 2
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0",
+            "2"
+          ],
+          "python_discard": [
+            "BGSurvivor",
+            "1"
+          ],
+          "discard": [
+            "1",
+            "BGSurvivor"
+          ],
+          "energy": 2,
+          "python_block": 2,
+          "block": 2
+        },
+        {
+          "selected": [
+            "2"
+          ],
+          "hand": [
+            "0",
+            "1"
+          ],
+          "python_discard": [
+            "BGSurvivor",
+            "2"
+          ],
+          "discard": [
+            "2",
+            "BGSurvivor"
+          ],
+          "energy": 2,
+          "python_block": 2,
+          "block": 2
+        }
+      ]
+    },
+    {
+      "key": "BGSurvivor",
+      "hand": [
+        "0",
+        "1",
+        "2"
+      ],
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1",
+            "2"
+          ],
+          "python_discard": [
+            "BGSurvivor",
+            "0"
+          ],
+          "discard": [
+            "0",
+            "BGSurvivor"
+          ],
+          "energy": 2,
+          "python_block": 21,
+          "block": 20
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0",
+            "2"
+          ],
+          "python_discard": [
+            "BGSurvivor",
+            "1"
+          ],
+          "discard": [
+            "1",
+            "BGSurvivor"
+          ],
+          "energy": 2,
+          "python_block": 21,
+          "block": 20
+        },
+        {
+          "selected": [
+            "2"
+          ],
+          "hand": [
+            "0",
+            "1"
+          ],
+          "python_discard": [
+            "BGSurvivor",
+            "2"
+          ],
+          "discard": [
+            "2",
+            "BGSurvivor"
+          ],
+          "energy": 2,
+          "python_block": 21,
+          "block": 20
+        }
+      ]
+    },
+    {
+      "key": "BGSurvivor+",
+      "hand": [],
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "python_discard": [
+            "BGSurvivor+"
+          ],
+          "discard": [
+            "BGSurvivor+"
+          ],
+          "energy": 2,
+          "python_block": 3,
+          "block": 3
+        }
+      ]
+    },
+    {
+      "key": "BGSurvivor+",
+      "hand": [],
+      "block": 19,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "python_discard": [
+            "BGSurvivor+"
+          ],
+          "discard": [
+            "BGSurvivor+"
+          ],
+          "energy": 2,
+          "python_block": 22,
+          "block": 20
+        }
+      ]
+    },
+    {
+      "key": "BGSurvivor+",
+      "hand": [
+        "0"
+      ],
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "python_discard": [
+            "BGSurvivor+",
+            "0"
+          ],
+          "discard": [
+            "0",
+            "BGSurvivor+"
+          ],
+          "energy": 2,
+          "python_block": 3,
+          "block": 3
+        }
+      ]
+    },
+    {
+      "key": "BGSurvivor+",
+      "hand": [
+        "0"
+      ],
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "python_discard": [
+            "BGSurvivor+",
+            "0"
+          ],
+          "discard": [
+            "0",
+            "BGSurvivor+"
+          ],
+          "energy": 2,
+          "python_block": 22,
+          "block": 20
+        }
+      ]
+    },
+    {
+      "key": "BGSurvivor+",
+      "hand": [
+        "0",
+        "1",
+        "2"
+      ],
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1",
+            "2"
+          ],
+          "python_discard": [
+            "BGSurvivor+",
+            "0"
+          ],
+          "discard": [
+            "0",
+            "BGSurvivor+"
+          ],
+          "energy": 2,
+          "python_block": 3,
+          "block": 3
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0",
+            "2"
+          ],
+          "python_discard": [
+            "BGSurvivor+",
+            "1"
+          ],
+          "discard": [
+            "1",
+            "BGSurvivor+"
+          ],
+          "energy": 2,
+          "python_block": 3,
+          "block": 3
+        },
+        {
+          "selected": [
+            "2"
+          ],
+          "hand": [
+            "0",
+            "1"
+          ],
+          "python_discard": [
+            "BGSurvivor+",
+            "2"
+          ],
+          "discard": [
+            "2",
+            "BGSurvivor+"
+          ],
+          "energy": 2,
+          "python_block": 3,
+          "block": 3
+        }
+      ]
+    },
+    {
+      "key": "BGSurvivor+",
+      "hand": [
+        "0",
+        "1",
+        "2"
+      ],
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1",
+            "2"
+          ],
+          "python_discard": [
+            "BGSurvivor+",
+            "0"
+          ],
+          "discard": [
+            "0",
+            "BGSurvivor+"
+          ],
+          "energy": 2,
+          "python_block": 22,
+          "block": 20
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0",
+            "2"
+          ],
+          "python_discard": [
+            "BGSurvivor+",
+            "1"
+          ],
+          "discard": [
+            "1",
+            "BGSurvivor+"
+          ],
+          "energy": 2,
+          "python_block": 22,
+          "block": 20
+        },
+        {
+          "selected": [
+            "2"
+          ],
+          "hand": [
+            "0",
+            "1"
+          ],
+          "python_discard": [
+            "BGSurvivor+",
+            "2"
+          ],
+          "discard": [
+            "2",
+            "BGSurvivor+"
+          ],
+          "energy": 2,
+          "python_block": 22,
+          "block": 20
+        }
+      ]
+    }
+  ]
+}
