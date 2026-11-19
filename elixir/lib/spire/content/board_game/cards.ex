@@ -38,6 +38,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Clash
   alias Spire.Content.BoardGame.Cards.SignatureMove
   alias Spire.Content.BoardGame.Cards.MasterOfStrategy
+  alias Spire.Content.BoardGame.Cards.Scrawl
 
   def definitions,
     do:
@@ -76,7 +77,8 @@ defmodule Spire.Content.BoardGame.Cards do
         SecondWind.definitions() ++
         Purity.definitions() ++
         SeverSoul.definitions() ++
-        Clash.definitions() ++ SignatureMove.definitions() ++ MasterOfStrategy.definitions()
+        Clash.definitions() ++
+        SignatureMove.definitions() ++ MasterOfStrategy.definitions() ++ Scrawl.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

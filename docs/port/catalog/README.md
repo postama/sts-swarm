@@ -46,6 +46,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Clash | Python/Java legality and values; printed check pending | Same evidence limits | [Shared all-Attacks hand requirement and public movement](clash.md) |
 | Signature Move | Python/Java legality and values; printed check pending | Same evidence limits | [Inverse hand requirement and interaction with Clash](signature_move.md) |
 | Master of Strategy | Python/Java reference parity; printed check pending | Same evidence limits | [Printed draw counts followed by Exhaust-triggered draw](master_of_strategy.md) |
+| Scrawl | Python/Java reference parity; printed check pending | Same evidence limits | [Fixed five-card draw, cost upgrade and large hands](scrawl.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
