@@ -48,6 +48,10 @@ defmodule Spire.Quantity do
     %__MODULE__{unit: unit, expression: {:scale, quantity, factor}}
   end
 
+  def conditional(condition, %__MODULE__{unit: unit} = yes, %__MODULE__{unit: unit} = no)
+      when is_struct(condition, Spire.Condition),
+      do: %__MODULE__{unit: unit, expression: {:conditional, condition, yes, no}}
+
   def event_amount(unit) when unit in @units,
     do: %__MODULE__{unit: unit, expression: {:event_amount}}
 
@@ -73,6 +77,14 @@ defmodule Spire.Quantity do
   def bind_play(%__MODULE__{expression: {:power, :stacks}}, context),
     do: literal(:count, Map.fetch!(context, :power_stacks))
 
+  def bind_play(%__MODULE__{expression: {:conditional, condition, yes, no}}, context),
+    do:
+      conditional(
+        Spire.Condition.bind_context(condition, context),
+        bind_play(yes, context),
+        bind_play(no, context)
+      )
+
   def bind_play(%__MODULE__{expression: {:played_card, resource}, unit: unit}, context),
     do: literal(unit, Map.fetch!(context, resource))
 
@@ -97,6 +109,9 @@ defmodule Spire.Quantity do
   def bind(%__MODULE__{expression: {:as, quantity}, unit: unit}, amount),
     do: as(unit, bind(quantity, amount))
 
+  def bind(%__MODULE__{expression: {:conditional, condition, yes, no}}, amount),
+    do: conditional(Spire.Condition.bind(condition, amount), bind(yes, amount), bind(no, amount))
+
   def bind(%__MODULE__{expression: {:add, left, right}}, amount),
     do: add(bind(left, amount), bind(right, amount))
 
@@ -115,6 +130,14 @@ defmodule Spire.Quantity do
   def bind_targets(%__MODULE__{expression: {:resource, id, name}}, bindings),
     do: resource(Target.bind(id, bindings), name)
 
+  def bind_targets(%__MODULE__{expression: {:conditional, condition, yes, no}}, bindings),
+    do:
+      conditional(
+        Spire.Condition.bind_targets(condition, bindings),
+        bind_targets(yes, bindings),
+        bind_targets(no, bindings)
+      )
+
   def bind_targets(%__MODULE__{expression: {:turn_stat, id, name}}, bindings),
     do: turn_stat(Target.bind(id, bindings), name)
 
@@ -130,6 +153,9 @@ defmodule Spire.Quantity do
   def bind_targets(%__MODULE__{} = quantity, _bindings), do: quantity
 
   def evaluate(%__MODULE__{expression: {:literal, value}}, %State{}), do: value
+
+  def evaluate(%__MODULE__{expression: {:conditional, condition, yes, no}}, state),
+    do: evaluate(if(Spire.Condition.evaluate(condition, state), do: yes, else: no), state)
 
   def evaluate(%__MODULE__{expression: {:turn_stat, actor, field}}, state),
     do: state |> Spire.TurnStats.get(actor) |> Map.fetch!(field)
@@ -170,6 +196,14 @@ defmodule Spire.Quantity do
       case expression do
         {:literal, value} ->
           %{op: :literal, value: value}
+
+        {:conditional, condition, yes, no} ->
+          %{
+            op: :conditional,
+            condition: Spire.Condition.mechanics(condition),
+            yes: mechanics(yes),
+            no: mechanics(no)
+          }
 
         {:resource, id, resource} ->
           %{op: :resource, actor: Target.mechanics(id), resource: resource}

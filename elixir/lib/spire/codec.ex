@@ -496,6 +496,17 @@ defmodule Spire.Codec do
     Quantity.literal(enum!(node["unit"], @units), node["value"])
   end
 
+  defp quantity!(%{"op" => "conditional"} = node) do
+    keys!(node, ["op", "unit", "condition", "yes", "no"])
+
+    Quantity.conditional(
+      condition!(node["condition"]),
+      quantity!(node["yes"]),
+      quantity!(node["no"])
+    )
+    |> unit!(node["unit"])
+  end
+
   defp quantity!(%{"op" => "event_amount"} = node) do
     keys!(node, ["op", "unit"])
     Quantity.event_amount(enum!(node["unit"], @units))
