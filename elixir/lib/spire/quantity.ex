@@ -82,7 +82,17 @@ defmodule Spire.Quantity do
   @doc "The typed value captured by the nearest enclosing Program.snapshot/2."
   def saved(unit) when unit in @units, do: %__MODULE__{unit: unit, expression: {:saved}}
 
+  @doc "Number of copies selected by the enclosing card choice, including zero."
+  def selection_count, do: %__MODULE__{unit: :count, expression: {:selection_count}}
+
   def bind_context(quantity, context), do: bind_play(quantity, context)
+
+  def bind_play(%__MODULE__{expression: {:selection_count}} = quantity, context) do
+    case Map.fetch(context, :selection_count) do
+      :error -> quantity
+      {:ok, count} -> literal(:count, count)
+    end
+  end
 
   def bind_play(%__MODULE__{expression: {:saved}, unit: unit} = quantity, context) do
     case Map.fetch(context, :saved_quantity) do
@@ -146,6 +156,7 @@ defmodule Spire.Quantity do
   def bind(%__MODULE__{expression: {:played_card, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:power, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:saved}} = quantity, _amount), do: quantity
+  def bind(%__MODULE__{expression: {:selection_count}} = quantity, _amount), do: quantity
 
   def bind_targets(%__MODULE__{expression: {:resource, id, name}}, bindings),
     do: resource(Target.bind(id, bindings), name)
@@ -179,6 +190,9 @@ defmodule Spire.Quantity do
 
   def evaluate(%__MODULE__{expression: {:saved}}, %State{}),
     do: raise(ArgumentError, "saved quantity requires an enclosing snapshot")
+
+  def evaluate(%__MODULE__{expression: {:selection_count}}, %State{}),
+    do: raise(ArgumentError, "selection count requires an enclosing card choice")
 
   def evaluate(%__MODULE__{expression: {:conditional, condition, yes, no}}, state),
     do: evaluate(if(Spire.Condition.evaluate(condition, state), do: yes, else: no), state)
@@ -257,6 +271,9 @@ defmodule Spire.Quantity do
 
         {:saved} ->
           %{op: :saved}
+
+        {:selection_count} ->
+          %{op: :selection_count}
 
         {:shared, resource} ->
           %{op: :shared, resource: resource}

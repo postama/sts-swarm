@@ -90,15 +90,25 @@ defmodule Spire.Choices do
     unless Enum.all?(selected, &(&1 in live)),
       do: raise(ArgumentError, "selected copy left its source zone")
 
-    rules = Enum.map(selected, &Program.bind_targets(pending.spec.body, %{chosen_card: &1}))
+    context = %{selection_count: length(selected)}
+
+    rules =
+      Enum.map(selected, fn copy ->
+        pending.spec.body
+        |> Program.bind_targets(%{chosen_card: copy})
+        |> Program.bind_context(context)
+      end)
+
+    after_selection = Program.bind_context(pending.spec.after_selection, context)
+    continuation = [after_selection | pending.continuation]
     state = %{state | pending_choice: nil}
 
     {state, rules, prefix} =
       if pending.spec.timing == :simultaneous do
         {state, trace} = transfer_batch(state, rules, options)
-        {state, pending.continuation, trace}
+        {state, continuation, trace}
       else
-        {state, rules ++ pending.continuation, []}
+        {state, rules ++ continuation, []}
       end
 
     rule = Program.sequence(rules)

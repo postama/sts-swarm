@@ -9,7 +9,8 @@ defmodule Spire.ChooseCards do
     :maximum,
     :body,
     filter: %CardFilter{op: :all, arguments: []},
-    timing: :ordered
+    timing: :ordered,
+    after_selection: %Program{op: :sequence, arguments: []}
   ]
 
   @type t :: %__MODULE__{}
@@ -27,6 +28,8 @@ defmodule Spire.ChooseCards do
     _ = Program.mechanics(body)
     filter = Keyword.get(options, :filter, CardFilter.all([]))
     timing = Keyword.get(options, :timing, :ordered)
+    after_selection = Keyword.get(options, :after_selection, Program.sequence([]))
+    _ = Program.mechanics(after_selection)
     unless is_struct(filter, CardFilter), do: raise(ArgumentError, "invalid choice filter")
 
     unless timing in [:ordered, :simultaneous],
@@ -49,7 +52,8 @@ defmodule Spire.ChooseCards do
       maximum: maximum,
       body: body,
       filter: filter,
-      timing: timing
+      timing: timing,
+      after_selection: after_selection
     }
   end
 
@@ -59,6 +63,7 @@ defmodule Spire.ChooseCards do
       | owner: Target.bind(choice.owner, bindings),
         minimum: Quantity.bind_targets(choice.minimum, bindings),
         maximum: Quantity.bind_targets(choice.maximum, bindings),
+        after_selection: Program.bind_targets(choice.after_selection, bindings),
         body:
           Program.bind_targets(
             choice.body,
@@ -72,7 +77,8 @@ defmodule Spire.ChooseCards do
       choice
       | minimum: Quantity.bind(choice.minimum, amount),
         maximum: Quantity.bind(choice.maximum, amount),
-        body: Program.bind(choice.body, amount)
+        body: Program.bind(choice.body, amount),
+        after_selection: Program.bind(choice.after_selection, amount)
     }
 
   def bind_context(choice, context),
@@ -80,7 +86,9 @@ defmodule Spire.ChooseCards do
       choice
       | minimum: Quantity.bind_context(choice.minimum, context),
         maximum: Quantity.bind_context(choice.maximum, context),
-        body: Program.bind_context(choice.body, context)
+        body: Program.bind_context(choice.body, Map.delete(context, :selection_count)),
+        after_selection:
+          Program.bind_context(choice.after_selection, Map.delete(context, :selection_count))
     }
 
   def mechanics(choice),
@@ -92,6 +100,7 @@ defmodule Spire.ChooseCards do
       maximum: Quantity.mechanics(choice.maximum),
       body: Program.mechanics(choice.body),
       filter: CardFilter.mechanics(choice.filter),
-      timing: choice.timing
+      timing: choice.timing,
+      after_selection: Program.mechanics(choice.after_selection)
     }
 end

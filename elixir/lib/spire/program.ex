@@ -320,7 +320,17 @@ defmodule Spire.Program do
 
   defp execute_rule(state, %ChooseCards{} = choice, trace, mode) do
     {state, result} = Choices.suspend(state, choice, mode.catalog)
-    {state, [result | trace]}
+
+    if state.pending_choice do
+      {state, [result | trace]}
+    else
+      execute(
+        state,
+        bind_context(choice.after_selection, %{selection_count: 0}),
+        [result | trace],
+        mode
+      )
+    end
   end
 
   defp execute_rule(state, %__MODULE__{op: :sequence, arguments: rules}, trace, mode) do
