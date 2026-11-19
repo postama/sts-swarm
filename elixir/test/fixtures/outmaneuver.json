@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "reference": "cards.outmaneuver; step/PlayCard",
+  "cases": [
+    {
+      "key": "BGOutmaneuver",
+      "retained": false,
+      "energy": 0,
+      "after_energy": 0,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver"
+      ],
+      "retained_indices": []
+    },
+    {
+      "key": "BGOutmaneuver",
+      "retained": false,
+      "energy": 4,
+      "after_energy": 4,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver"
+      ],
+      "retained_indices": []
+    },
+    {
+      "key": "BGOutmaneuver",
+      "retained": false,
+      "energy": 6,
+      "after_energy": 6,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver"
+      ],
+      "retained_indices": []
+    },
+    {
+      "key": "BGOutmaneuver",
+      "retained": true,
+      "energy": 0,
+      "after_energy": 2,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver"
+      ],
+      "retained_indices": []
+    },
+    {
+      "key": "BGOutmaneuver",
+      "retained": true,
+      "energy": 4,
+      "after_energy": 6,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver"
+      ],
+      "retained_indices": []
+    },
+    {
+      "key": "BGOutmaneuver",
+      "retained": true,
+      "energy": 6,
+      "after_energy": 6,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver"
+      ],
+      "retained_indices": []
+    },
+    {
+      "key": "BGOutmaneuver+",
+      "retained": false,
+      "energy": 0,
+      "after_energy": 0,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver+"
+      ],
+      "retained_indices": []
+    },
+    {
+      "key": "BGOutmaneuver+",
+      "retained": false,
+      "energy": 4,
+      "after_energy": 4,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver+"
+      ],
+      "retained_indices": []
+    },
+    {
+      "key": "BGOutmaneuver+",
+      "retained": false,
+      "energy": 6,
+      "after_energy": 6,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver+"
+      ],
+      "retained_indices": []
+    },
+    {
+      "key": "BGOutmaneuver+",
+      "retained": true,
+      "energy": 0,
+      "after_energy": 3,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver+"
+      ],
+      "retained_indices": []
+    },
+    {
+      "key": "BGOutmaneuver+",
+      "retained": true,
+      "energy": 4,
+      "after_energy": 6,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver+"
+      ],
+      "retained_indices": []
+    },
+    {
+      "key": "BGOutmaneuver+",
+      "retained": true,
+      "energy": 6,
+      "after_energy": 6,
+      "hand": [],
+      "discard": [
+        "BGOutmaneuver+"
+      ],
+      "retained_indices": []
+    }
+  ]
+}
