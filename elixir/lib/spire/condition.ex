@@ -57,6 +57,8 @@ defmodule Spire.Condition do
     %{condition | arguments: arguments}
   end
 
+  def bind_context(condition, context), do: bind_play(condition, context)
+
   def bind_play(%__MODULE__{op: :card_in} = condition, _context), do: condition
 
   def bind_play(%__MODULE__{} = condition, context) do

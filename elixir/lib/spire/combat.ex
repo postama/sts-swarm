@@ -98,6 +98,7 @@ defmodule Spire.Combat do
   def validate!(%__MODULE__{} = combat) do
     _ = Die.validate!(combat.state.die)
     _ = DieControl.validate_state!(combat.state)
+    _ = Spire.PowerChange.validate_state!(combat.state)
     players = for {id, actor} <- combat.state.actors, actor.role == :player, do: id
     enemies = for {id, actor} <- combat.state.actors, actor.role == :enemy, do: id
 

@@ -56,6 +56,13 @@ defmodule Spire.Quantity do
   def played_card(:retained_last_turn),
     do: %__MODULE__{unit: :count, expression: {:played_card, :retained_last_turn}}
 
+  def power(:stacks), do: %__MODULE__{unit: :count, expression: {:power, :stacks}}
+
+  def bind_context(quantity, context), do: bind_play(quantity, context)
+
+  def bind_play(%__MODULE__{expression: {:power, :stacks}}, context),
+    do: literal(:count, Map.fetch!(context, :power_stacks))
+
   def bind_play(%__MODULE__{expression: {:played_card, resource}, unit: unit}, context),
     do: literal(unit, Map.fetch!(context, resource))
 
@@ -92,6 +99,7 @@ defmodule Spire.Quantity do
   def bind(%__MODULE__{expression: {:resource, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:shared, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:played_card, _}} = quantity, _amount), do: quantity
+  def bind(%__MODULE__{expression: {:power, _}} = quantity, _amount), do: quantity
 
   def bind_targets(%__MODULE__{expression: {:resource, id, name}}, bindings),
     do: resource(Target.bind(id, bindings), name)
@@ -163,6 +171,9 @@ defmodule Spire.Quantity do
 
         {:played_card, resource} ->
           %{op: :played_card, resource: resource}
+
+        {:power, resource} ->
+          %{op: :power, resource: resource}
       end
 
     Map.put(node, :unit, unit)

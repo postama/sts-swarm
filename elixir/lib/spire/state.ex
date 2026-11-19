@@ -9,7 +9,8 @@ defmodule Spire.State do
     reactions: %ReactionState{},
     die: %Die{},
     die_controls: %{},
-    die_control_uses: %{}
+    die_control_uses: %{},
+    powers: %{}
   ]
 
   @type t :: %__MODULE__{actors: %{String.t() => Actor.t()}, rng: RNG.t()}
@@ -54,7 +55,14 @@ defmodule Spire.State do
       die: Die.observe(die),
       die_controls:
         Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
-      die_control_uses: state.die_control_uses
+      die_control_uses: state.die_control_uses,
+      powers:
+        Map.new(state.powers, fn {owner, powers} ->
+          {owner,
+           Map.new(powers, fn {key, entry} ->
+             {key, %{definition: Spire.Power.mechanics(entry.definition), stacks: entry.stacks}}
+           end)}
+        end)
     }
   end
 end

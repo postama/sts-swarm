@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "reference": "engine._resolve/APPLY_POWER and _exhaust_card",
+  "cases": [
+    {
+      "stacks": 1,
+      "events": 1,
+      "initial_block": 0,
+      "python_block": 1,
+      "expected_block": 1,
+      "classification": "python_parity"
+    },
+    {
+      "stacks": 1,
+      "events": 1,
+      "initial_block": 17,
+      "python_block": 18,
+      "expected_block": 18,
+      "classification": "python_parity"
+    },
+    {
+      "stacks": 1,
+      "events": 2,
+      "initial_block": 0,
+      "python_block": 2,
+      "expected_block": 2,
+      "classification": "python_parity"
+    },
+    {
+      "stacks": 1,
+      "events": 2,
+      "initial_block": 17,
+      "python_block": 19,
+      "expected_block": 19,
+      "classification": "python_parity"
+    },
+    {
+      "stacks": 2,
+      "events": 1,
+      "initial_block": 0,
+      "python_block": 2,
+      "expected_block": 2,
+      "classification": "python_parity"
+    },
+    {
+      "stacks": 2,
+      "events": 1,
+      "initial_block": 17,
+      "python_block": 19,
+      "expected_block": 19,
+      "classification": "python_parity"
+    },
+    {
+      "stacks": 2,
+      "events": 2,
+      "initial_block": 0,
+      "python_block": 4,
+      "expected_block": 4,
+      "classification": "python_parity"
+    },
+    {
+      "stacks": 2,
+      "events": 2,
+      "initial_block": 17,
+      "python_block": 21,
+      "expected_block": 20,
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "stacks": 4,
+      "events": 1,
+      "initial_block": 0,
+      "python_block": 4,
+      "expected_block": 4,
+      "classification": "python_parity"
+    },
+    {
+      "stacks": 4,
+      "events": 1,
+      "initial_block": 17,
+      "python_block": 21,
+      "expected_block": 20,
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "stacks": 4,
+      "events": 2,
+      "initial_block": 0,
+      "python_block": 8,
+      "expected_block": 8,
+      "classification": "python_parity"
+    },
+    {
+      "stacks": 4,
+      "events": 2,
+      "initial_block": 17,
+      "python_block": 25,
+      "expected_block": 20,
+      "classification": "official_block_cap_correction"
+    }
+  ]
+}

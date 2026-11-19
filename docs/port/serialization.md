@@ -4,7 +4,7 @@
 and `payload`. Rules use version 2; triggers version 3; cards/catalogs version 5
 (including intrinsic abilities and Ethereal); combat version 3 includes
 end-turn protected copies and causal reaction IDs;
-state version 8 includes reactions with physical-copy filters, actor bindings,
+state version 9 adds stacked Powers alongside reactions with physical-copy filters, actor bindings,
 statuses, die controls and per-copy retention. Earlier schemas are
 explicitly rejected. Keys are sorted recursively, ordered lists stay ordered, and
 integer quantities/RNG states remain exact JSON integers. Consumers must use

@@ -17,6 +17,8 @@ defmodule Spire.Codec do
     EnemyPattern,
     EnemyTrack,
     Program,
+    Power,
+    PowerChange,
     Quantity,
     ReactionState,
     Reactions,
@@ -253,16 +255,36 @@ defmodule Spire.Codec do
         die: Die.observe(state.die),
         die_controls:
           Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
-        die_control_uses: state.die_control_uses
+        die_control_uses: state.die_control_uses,
+        powers:
+          Map.new(state.powers, fn {owner, powers} ->
+            {owner,
+             Map.new(powers, fn {key, entry} ->
+               {key,
+                %{
+                  definition: Map.put(Power.mechanics(entry.definition), :key, key),
+                  stacks: entry.stacks
+                }}
+             end)}
+          end)
       },
-      8
+      9
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 8)
+    data = envelope!(json, "state", 9)
 
-    keys!(data, ["actors", "rng", "zones", "reactions", "die", "die_controls", "die_control_uses"])
+    keys!(data, [
+      "actors",
+      "rng",
+      "zones",
+      "reactions",
+      "die",
+      "die_controls",
+      "die_control_uses",
+      "powers"
+    ])
 
     actors =
       Map.new(data["actors"], fn {id, fields} ->
@@ -319,8 +341,25 @@ defmodule Spire.Codec do
       | reactions: reactions!(data["reactions"]),
         die: die,
         die_controls: controls,
-        die_control_uses: usage!(data["die_control_uses"])
+        die_control_uses: usage!(data["die_control_uses"]),
+        powers:
+          Map.new(data["powers"], fn {owner, powers} ->
+            _ = State.actor!(state, owner)
+
+            {owner,
+             Map.new(powers, fn {key, entry} ->
+               keys!(entry, ["definition", "stacks"])
+               definition = power!(entry["definition"])
+
+               unless definition.key == key and is_integer(entry["stacks"]) and
+                        entry["stacks"] > 0,
+                      do: raise(ArgumentError, "invalid Power stack state")
+
+               {key, %{definition: definition, stacks: entry["stacks"]}}
+             end)}
+          end)
     })
+    |> PowerChange.validate_state!()
   end
 
   defp encode(kind, payload, version) do
@@ -378,6 +417,17 @@ defmodule Spire.Codec do
     )
   end
 
+  defp rule!(%{"op" => op} = node) when op in ["apply_power", "remove_power"] do
+    keys!(node, ["op", "owner", "power", "amount"])
+
+    PowerChange.new(
+      enum!(op, [:apply_power, :remove_power]),
+      target!(node["owner"]),
+      power!(node["power"]),
+      quantity!(node["amount"])
+    )
+  end
+
   defp rule!(%{} = node) do
     keys!(node, ["op", "target", "amount"])
     op = enum!(node["op"], @effects)
@@ -392,6 +442,11 @@ defmodule Spire.Codec do
   defp quantity!(%{"op" => "event_amount"} = node) do
     keys!(node, ["op", "unit"])
     Quantity.event_amount(enum!(node["unit"], @units))
+  end
+
+  defp quantity!(%{"op" => "power"} = node) do
+    keys!(node, ["op", "unit", "resource"])
+    Quantity.power(enum!(node["resource"], [:stacks])) |> unit!(node["unit"])
   end
 
   defp quantity!(%{"op" => "shared"} = node) do
@@ -434,6 +489,11 @@ defmodule Spire.Codec do
       do: raise(ArgumentError, "inconsistent quantity unit")
 
     quantity
+  end
+
+  defp power!(node) do
+    keys!(node, ["key", "triggers"])
+    Power.new(node["key"], Enum.map(node["triggers"], &trigger!/1))
   end
 
   defp condition!(%{"op" => "card_in"} = node) do

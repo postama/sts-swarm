@@ -3,10 +3,10 @@ defmodule Spire.Program do
   Composes resource effects without introducing a new operation for every combination.
   This is the rule interpreter, not yet the combat phase or legal-action engine.
   """
-  alias Spire.{CardMove, Condition, Effect, Hits, Quantity, Resolver, State, Target}
+  alias Spire.{CardMove, Condition, Effect, Hits, PowerChange, Quantity, Resolver, State, Target}
   @enforce_keys [:op, :arguments]
   defstruct [:op, :arguments]
-  @type rule :: Effect.t() | CardMove.t() | t()
+  @type rule :: Effect.t() | CardMove.t() | PowerChange.t() | t()
   @type t :: %__MODULE__{op: atom(), arguments: list()}
 
   def sequence(rules) when is_list(rules) do
@@ -75,6 +75,9 @@ defmodule Spire.Program do
   def bind_targets(%Effect{} = effect, bindings), do: Effect.bind_targets(effect, bindings)
   def bind_targets(%CardMove{} = move, bindings), do: CardMove.bind_targets(move, bindings)
 
+  def bind_targets(%PowerChange{} = change, bindings),
+    do: PowerChange.bind_targets(change, bindings)
+
   def bind_targets(%__MODULE__{op: :sequence, arguments: rules}, bindings),
     do: sequence(Enum.map(rules, &bind_targets(&1, bindings)))
 
@@ -106,6 +109,9 @@ defmodule Spire.Program do
 
   def bind(%CardMove{} = move, _amount), do: move
 
+  def bind(%PowerChange{} = change, amount),
+    do: %{change | amount: Quantity.bind(change.amount, amount)}
+
   def bind(%__MODULE__{op: :sequence, arguments: rules}, amount),
     do: sequence(Enum.map(rules, &bind(&1, amount)))
 
@@ -124,8 +130,13 @@ defmodule Spire.Program do
         Quantity.bind(count, amount)
       )
 
+  def bind_context(rule, context), do: bind_play(rule, context)
+
   def bind_play(%Effect{} = effect, context),
     do: %{effect | amount: Quantity.bind_play(effect.amount, context)}
+
+  def bind_play(%PowerChange{} = change, context),
+    do: %{change | amount: Quantity.bind_context(change.amount, context)}
 
   def bind_play(%CardMove{} = move, _context), do: move
 
@@ -154,6 +165,7 @@ defmodule Spire.Program do
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
   def mechanics(%CardMove{} = move), do: CardMove.mechanics(move)
+  def mechanics(%PowerChange{} = change), do: PowerChange.mechanics(change)
 
   def mechanics(%__MODULE__{op: :sequence, arguments: rules}),
     do: %{op: :sequence, effects: Enum.map(rules, &mechanics/1)}
@@ -200,6 +212,11 @@ defmodule Spire.Program do
       {state, result} = CardMove.resolve(state, move)
       {state, [result | trace]}
     end
+  end
+
+  defp execute_rule(state, %PowerChange{} = change, trace, _mode) do
+    {state, result} = PowerChange.resolve(state, change)
+    {state, [result | trace]}
   end
 
   defp execute_rule(state, %__MODULE__{op: :sequence, arguments: rules}, trace, mode) do
@@ -250,6 +267,7 @@ defmodule Spire.Program do
 
   defp rule!(%Effect{}), do: :ok
   defp rule!(%CardMove{}), do: :ok
+  defp rule!(%PowerChange{}), do: :ok
   defp rule!(%__MODULE__{}), do: :ok
   defp rule!(_), do: raise(ArgumentError, "expected a typed effect or program")
 end

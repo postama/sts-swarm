@@ -1,0 +1,156 @@
+defmodule Spire.PowerTest do
+  use ExUnit.Case, async: true
+
+  alias Spire.{
+    Actor,
+    Codec,
+    Condition,
+    Effect,
+    Event,
+    Power,
+    PowerChange,
+    Program,
+    Quantity,
+    Reactions,
+    State,
+    Target,
+    Trigger
+  }
+
+  @fixtures __DIR__ |> Path.join("fixtures/powers.json") |> File.read!() |> :json.decode()
+
+  defp state,
+    do: State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 20, 20)})
+
+  defp power do
+    own = Target.relative(:self)
+
+    Power.new("group", [
+      Trigger.new(
+        :card_exhausted,
+        Effect.gain_block(own, Quantity.as(:block, Quantity.power(:stacks))),
+        actor: own
+      )
+    ])
+  end
+
+  defp change(power, amount, op \\ :apply_power),
+    do: PowerChange.new(op, "p", power, Quantity.literal(:count, amount))
+
+  defp event, do: Event.new(:card_exhausted, "p", Quantity.literal(:count, 1), "c")
+
+  test "12 stacked outcomes agree with Python except the documented player Block cap" do
+    for example <- @fixtures["cases"] do
+      initial =
+        State.put_actor(state(), "p", Actor.new(:player, 10, 10, block: example["initial_block"]))
+
+      {applied, _} = Program.run(initial, change(power(), example["stacks"]))
+
+      next =
+        Enum.reduce(1..example["events"], applied, fn _, s ->
+          queued = Reactions.record(s, event())
+          [id] = Reactions.available(queued)
+          {resolved, _} = Reactions.resolve(queued, id)
+          resolved
+        end)
+
+      assert State.actor!(next, "p").block == example["expected_block"]
+      assert next.powers["p"]["group"].stacks == example["stacks"]
+    end
+  end
+
+  test "applications combine into one trigger and exact public consequences" do
+    {one, _} = Program.run(state(), change(power(), 1))
+    rule = Program.sequence([change(power(), 2), change(power(), 1, :remove_power)])
+    assert Codec.decode_rule(Codec.encode_rule(rule)) == rule
+    {two, trace} = Program.run(one, rule)
+    assert Program.preview(one, rule) == %{observation: State.observe(two), trace: trace}
+    assert two.powers["p"]["group"].stacks == 2
+    assert map_size(two.reactions.triggers) == 1
+    queued = Reactions.record(two, event())
+    [id] = Reactions.available(queued)
+    {resolved, _} = Reactions.resolve(queued, id)
+    assert State.actor!(resolved, "p").block == 2
+    assert Codec.decode_state(Codec.encode_state(queued)) == queued
+  end
+
+  test "queued snapshots survive additions and removal while future matches stop" do
+    {one, _} = Program.run(state(), change(power(), 1))
+    queued = Reactions.record(one, event())
+    {three, _} = Program.run(queued, change(power(), 2))
+    three = Reactions.record(three, event())
+    {removed, _} = Program.run(three, change(power(), 99, :remove_power))
+    assert removed.powers == %{}
+    assert removed.reactions.triggers == %{}
+    assert length(Reactions.record(removed, event()).reactions.pending) == 2
+    [first, second] = removed.reactions.pending
+    {after_first, _} = Reactions.resolve(removed, first.id)
+    assert State.actor!(after_first, "p").block == 1
+    {after_second, _} = Reactions.resolve(after_first, second.id)
+    assert State.actor!(after_second, "p").block == 4
+    assert Codec.decode_state(Codec.encode_state(removed)) == removed
+  end
+
+  test "stack predicates bind with typed counts and limits stay on the Power instance" do
+    own = Target.relative(:self)
+
+    trigger =
+      Trigger.new(:turn_start, Effect.gain_energy(own, Quantity.literal(:energy, 1)),
+        actor: own,
+        max_per_turn: 1,
+        condition: Condition.compare(:gte, Quantity.power(:stacks), Quantity.literal(:count, 2))
+      )
+
+    p = Power.new("threshold", [trigger])
+    {one, _} = Program.run(state(), change(p, 1))
+    ev = Event.new(:turn_start, "p", Quantity.literal(:count, 1))
+    assert Reactions.record(one, ev).reactions.pending == []
+    {two, _} = Program.run(one, change(p, 1))
+    queued = Reactions.record(two, ev)
+    assert length(queued.reactions.pending) == 1
+    {three, _} = Program.run(queued, change(p, 1))
+    assert length(Reactions.record(three, ev).reactions.pending) == 1
+
+    assert hd(Power.mechanics(p).triggers).condition.arguments |> hd() |> Map.fetch!(:op) ==
+             :power
+  end
+
+  test "group identity does not dispatch behavior and conflicting definitions are rejected" do
+    p = power()
+    other = %{p | key: "independent"}
+    assert Power.mechanics(other) == Power.mechanics(p)
+    {next, _} = Program.run(state(), Program.sequence([change(p, 1), change(other, 2)]))
+    assert Reactions.record(next, event()) |> Reactions.available() |> length() == 2
+    conflict = Power.new(p.key, [])
+    assert_raise ArgumentError, fn -> Program.run(next, change(conflict, 1)) end
+
+    assert_raise KeyError, fn ->
+      Power.new("invalid-target", [
+        Trigger.new(
+          :turn_start,
+          Effect.damage(Target.relative(:target), Quantity.literal(:damage, 1))
+        )
+      ])
+    end
+
+    assert_raise ArgumentError, fn ->
+      Power.new("invalid-copy", [
+        Trigger.new(
+          :card_drawn,
+          Program.sequence([]),
+          card: "specific-copy"
+        )
+      ])
+    end
+  end
+
+  test "worker exchange rejects stack values inconsistent with installed abilities" do
+    {applied, _} = Program.run(state(), change(power(), 1))
+    document = Codec.encode_state(applied) |> :json.decode()
+    bad = put_in(document, ["payload", "powers", "p", "group", "stacks"], 2)
+
+    assert_raise ArgumentError, fn ->
+      Codec.decode_state(IO.iodata_to_binary(:json.encode(bad)))
+    end
+  end
+end
