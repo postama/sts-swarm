@@ -1,0 +1,158 @@
+defmodule Spire.Choices do
+  @moduledoc "Explicit choice suspension and resumption, independent of card names."
+  alias Spire.{CardPlay, ChooseCards, PendingChoice, Program, Quantity, State}
+
+  def suspend(%State{pending_choice: nil} = state, %ChooseCards{} = spec) do
+    candidates = Map.fetch!(State.zones!(state, spec.owner), spec.zone)
+    minimum = Quantity.evaluate(spec.minimum, state)
+    maximum = Quantity.evaluate(spec.maximum, state)
+    unless minimum <= maximum, do: raise(ArgumentError, "choice minimum exceeds maximum")
+    maximum = min(maximum, length(candidates))
+    minimum = min(minimum, maximum)
+
+    if maximum == 0 do
+      {state, %{op: :choice_skipped, owner: spec.owner, zone: spec.zone}}
+    else
+      pending = %PendingChoice{
+        spec: spec,
+        minimum: minimum,
+        maximum: maximum,
+        candidates: candidates
+      }
+
+      {%{state | pending_choice: pending},
+       %{
+         op: :choice_requested,
+         owner: spec.owner,
+         zone: spec.zone,
+         minimum: minimum,
+         maximum: maximum,
+         candidates: candidates
+       }}
+    end
+  end
+
+  def available(%State{pending_choice: nil}), do: []
+
+  def available(%State{pending_choice: pending}),
+    do: Enum.flat_map(pending.minimum..pending.maximum, &combinations(pending.candidates, &1))
+
+  defp combinations(_cards, 0), do: [[]]
+  defp combinations([], _count), do: []
+
+  defp combinations([first | rest], count),
+    do: Enum.map(combinations(rest, count - 1), &[first | &1]) ++ combinations(rest, count)
+
+  def resolve(%State{} = state, selected, options \\ []),
+    do: resume(state, selected, options, :execute)
+
+  def preview_transition(%State{} = state, selected, options \\ []),
+    do: resume(state, selected, options, :preview)
+
+  def preview(state, selected, options \\ []) do
+    case preview_transition(state, selected, options) do
+      {next, trace} ->
+        result(next, trace)
+
+      {:chance, next, trace, effect} ->
+        %{
+          status: :requires_chance,
+          observation: State.observe(next),
+          trace: trace,
+          blocked_effect: effect
+        }
+    end
+  end
+
+  def result(state, trace) do
+    base = %{observation: State.observe(state), trace: trace}
+    if state.pending_choice, do: Map.put(base, :status, :requires_choice), else: base
+  end
+
+  defp resume(state, selected, options, mode) do
+    _ = validate_state!(state)
+    unless selected in available(state), do: raise(ArgumentError, "illegal card selection")
+    pending = state.pending_choice
+    live = Map.fetch!(State.zones!(state, pending.spec.owner), pending.spec.zone)
+
+    unless Enum.all?(selected, &(&1 in live)),
+      do: raise(ArgumentError, "selected copy left its source zone")
+
+    rules = Enum.map(selected, &Program.bind_targets(pending.spec.body, %{chosen_card: &1}))
+    rule = Program.sequence(rules ++ pending.continuation)
+    state = %{state | pending_choice: nil}
+
+    result =
+      if mode == :execute,
+        do: Program.run(state, rule, options),
+        else: Program.preview_transition(state, rule, options)
+
+    marker = %{
+      op: :cards_chosen,
+      owner: pending.spec.owner,
+      zone: pending.spec.zone,
+      cards: selected
+    }
+
+    case result do
+      {next, trace} ->
+        {next, cleanup} = complete(next, pending)
+        {next, [marker | trace] ++ cleanup}
+
+      {:chance, next, trace, effect} ->
+        {:chance, next, [marker | trace], effect}
+    end
+  end
+
+  defp complete(%State{pending_choice: %PendingChoice{} = next} = state, pending),
+    do:
+      {%{
+         state
+         | pending_choice: %{next | completion: pending.completion, ethereal: pending.ethereal}
+       }, []}
+
+  defp complete(state, %PendingChoice{completion: nil}), do: {state, []}
+
+  defp complete(state, %PendingChoice{completion: %{owner: owner, copy: copy, card: card}}) do
+    {state, cleanup} = CardPlay.finish(state, owner, copy, card)
+    {state, [cleanup]}
+  end
+
+  def observe(nil), do: nil
+
+  def observe(%PendingChoice{} = choice),
+    do: %{
+      spec: ChooseCards.mechanics(choice.spec),
+      minimum: choice.minimum,
+      maximum: choice.maximum,
+      candidates: choice.candidates,
+      continuation: Enum.map(choice.continuation, &Program.mechanics/1),
+      completion:
+        if(choice.completion, do: Map.take(choice.completion, [:owner, :copy]), else: nil),
+      ethereal: choice.ethereal
+    }
+
+  def validate_state!(%State{pending_choice: nil} = state), do: state
+
+  def validate_state!(%State{pending_choice: %PendingChoice{} = choice} = state) do
+    live = Map.fetch!(State.zones!(state, choice.spec.owner), choice.spec.zone)
+    raw_maximum = Quantity.evaluate(choice.spec.maximum, state)
+    raw_minimum = Quantity.evaluate(choice.spec.minimum, state)
+    maximum = min(raw_maximum, length(live))
+    minimum = min(raw_minimum, maximum)
+
+    unless raw_minimum <= raw_maximum and live == choice.candidates and choice.maximum == maximum and
+             choice.minimum == minimum and maximum > 0 and is_boolean(choice.ethereal),
+           do: raise(ArgumentError, "choice snapshot disagrees with its source or bounds")
+
+    if choice.completion do
+      completion = choice.completion
+      zones = State.zones!(state, completion.owner)
+
+      unless Enum.any?(Spire.CardMove.zones(), &(completion.copy in Map.fetch!(zones, &1))),
+        do: raise(ArgumentError, "pending card completion has no physical copy")
+    end
+
+    state
+  end
+end

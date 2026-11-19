@@ -5,6 +5,7 @@ defmodule Spire.Combat do
     CardPlay,
     CardAbilities,
     CardMove,
+    Choices,
     Catalog,
     Condition,
     Die,
@@ -99,6 +100,7 @@ defmodule Spire.Combat do
     _ = Die.validate!(combat.state.die)
     _ = DieControl.validate_state!(combat.state)
     _ = Spire.PowerChange.validate_state!(combat.state)
+    _ = Choices.validate_state!(combat.state)
     players = for {id, actor} <- combat.state.actors, actor.role == :player, do: id
     enemies = for {id, actor} <- combat.state.actors, actor.role == :enemy, do: id
 
@@ -191,6 +193,9 @@ defmodule Spire.Combat do
       State.outcome(combat.state) != :ongoing or combat.phase in [:won, :lost, :setup] ->
         []
 
+      not is_nil(combat.state.pending_choice) ->
+        Enum.map(Choices.available(combat.state), &{:choose_cards, &1})
+
       combat.state.reactions.pending != [] ->
         Enum.map(Reactions.available(combat.state), &{:reaction, &1})
 
@@ -228,7 +233,8 @@ defmodule Spire.Combat do
 
     case result do
       {next, trace} ->
-        %{observation: observe(next), trace: trace}
+        result = %{observation: observe(next), trace: trace}
+        if next.state.pending_choice, do: Map.put(result, :status, :requires_choice), else: result
 
       {:chance, next, trace, effect} ->
         %{
@@ -293,6 +299,15 @@ defmodule Spire.Combat do
     track_end_turn(combat, id, result)
   end
 
+  defp act(combat, {:choose_cards, selected}, mode) do
+    result =
+      if mode == :execute,
+        do: Choices.resolve(combat.state, selected, combat: true),
+        else: Choices.preview_transition(combat.state, selected, combat: true)
+
+    track_end_turn(combat, :choice, result)
+  end
+
   defp act(combat, :end_turn, _mode) do
     cards = State.zones!(combat.state, combat.player).hand
 
@@ -340,6 +355,9 @@ defmodule Spire.Combat do
     cond do
       State.outcome(combat.state) != :ongoing ->
         {%{combat | phase: State.outcome(combat.state)}, trace}
+
+      not is_nil(combat.state.pending_choice) ->
+        {combat, trace}
 
       combat.state.reactions.pending != [] ->
         {combat, trace}
@@ -609,7 +627,13 @@ defmodule Spire.Combat do
 
     caused =
       id in combat.ethereal_reactions or
+        (id == :choice and combat.state.pending_choice.ethereal) or
         Enum.any?(trace, &match?(%{op: :move_card, reason: :ethereal}, &1))
+
+    state =
+      if state.pending_choice,
+        do: %{state | pending_choice: %{state.pending_choice | ethereal: caused}},
+        else: state
 
     old_ids = MapSet.new(combat.state.reactions.pending, & &1.id)
 
@@ -636,7 +660,10 @@ defmodule Spire.Combat do
         ethereal_reactions: Enum.sort(descendants)
     }
 
-    wrap(updated, result)
+    case result do
+      {_state, trace} -> wrap(updated, {state, trace})
+      {:chance, _state, trace, effect} -> wrap(updated, {:chance, state, trace, effect})
+    end
   end
 
   defp track_end_turn(combat, _id, result), do: wrap(combat, result)

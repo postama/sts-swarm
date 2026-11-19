@@ -5,6 +5,7 @@ defmodule Spire.CardPlay do
     Catalog,
     CardAbilities,
     CardMove,
+    Choices,
     Effect,
     Event,
     Program,
@@ -19,7 +20,8 @@ defmodule Spire.CardPlay do
     actor = State.actor!(state, player)
     if actor.role != :player, do: raise(ArgumentError, "card owner must be a player")
 
-    if state.reactions.pending != [] or State.outcome(state) != :ongoing do
+    if not is_nil(state.pending_choice) or state.reactions.pending != [] or
+         State.outcome(state) != :ongoing do
       []
     else
       for copy <- State.zones!(state, player).hand,
@@ -41,14 +43,14 @@ defmodule Spire.CardPlay do
   def play(%State{} = state, %Catalog{} = catalog, player, %Action{} = action) do
     {state, card, body, trace} = prepare!(state, catalog, player, action)
     {state, body_trace} = Program.run(state, body, combat: true)
-    {state, cleanup} = finish(state, player, action.copy, card)
+    {state, cleanup} = complete_or_wait(state, player, action.copy, card)
     {state, trace ++ body_trace ++ [cleanup]}
   end
 
   def preview(%State{} = state, %Catalog{} = catalog, player, %Action{} = action) do
     case preview_transition(state, catalog, player, action) do
       {state, trace} ->
-        %{observation: State.observe(state), trace: trace}
+        Choices.result(state, trace)
 
       {:chance, state, trace, effect} ->
         %{
@@ -66,7 +68,7 @@ defmodule Spire.CardPlay do
 
     case Program.preview_transition(state, body, combat: true) do
       {state, body_trace} ->
-        {state, cleanup} = finish(state, player, action.copy, card)
+        {state, cleanup} = complete_or_wait(state, player, action.copy, card)
         {state, trace ++ body_trace ++ [cleanup]}
 
       {:chance, state, body_trace, effect} ->
@@ -96,7 +98,16 @@ defmodule Spire.CardPlay do
      [payment, %{op: :card_started, card: action.copy}]}
   end
 
-  defp finish(state, player, copy, card) do
+  defp complete_or_wait(%State{pending_choice: nil} = state, player, copy, card),
+    do: finish(state, player, copy, card)
+
+  defp complete_or_wait(state, player, copy, card) do
+    pending = %{state.pending_choice | completion: %{owner: player, copy: copy, card: card}}
+    {%{state | pending_choice: pending}, %{op: :card_waiting, card: copy}}
+  end
+
+  @doc false
+  def finish(state, player, copy, card) do
     zones = State.zones!(state, player)
 
     {state, movement, events} =

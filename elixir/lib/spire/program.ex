@@ -3,10 +3,23 @@ defmodule Spire.Program do
   Composes resource effects without introducing a new operation for every combination.
   This is the rule interpreter, not yet the combat phase or legal-action engine.
   """
-  alias Spire.{CardMove, Condition, Effect, Hits, PowerChange, Quantity, Resolver, State, Target}
+  alias Spire.{
+    CardMove,
+    ChooseCards,
+    Choices,
+    Condition,
+    Effect,
+    Hits,
+    PowerChange,
+    Quantity,
+    Resolver,
+    State,
+    Target
+  }
+
   @enforce_keys [:op, :arguments]
   defstruct [:op, :arguments]
-  @type rule :: Effect.t() | CardMove.t() | PowerChange.t() | t()
+  @type rule :: Effect.t() | CardMove.t() | PowerChange.t() | ChooseCards.t() | t()
   @type t :: %__MODULE__{op: atom(), arguments: list()}
 
   def sequence(rules) when is_list(rules) do
@@ -40,6 +53,9 @@ defmodule Spire.Program do
   end
 
   def run(%State{} = state, rule, options \\ []) do
+    if state.pending_choice,
+      do: raise(ArgumentError, "resolve the pending choice before running another program")
+
     rule!(rule)
     mode = if Keyword.get(options, :combat, false), do: :combat, else: :execute
     {state, reverse_trace} = execute(state, rule, [], mode)
@@ -49,7 +65,7 @@ defmodule Spire.Program do
   def preview(%State{} = state, rule, options \\ []) do
     case preview_transition(state, rule, options) do
       {next, trace} ->
-        %{observation: State.observe(next), trace: trace}
+        Choices.result(next, trace)
 
       {:chance, next, trace, effect} ->
         %{
@@ -63,6 +79,9 @@ defmodule Spire.Program do
 
   @doc false
   def preview_transition(%State{} = state, rule, options \\ []) do
+    if state.pending_choice,
+      do: raise(ArgumentError, "resolve the pending choice before previewing another program")
+
     rule!(rule)
     mode = if Keyword.get(options, :combat, false), do: :combat_preview, else: :preview
 
@@ -74,6 +93,9 @@ defmodule Spire.Program do
 
   def bind_targets(%Effect{} = effect, bindings), do: Effect.bind_targets(effect, bindings)
   def bind_targets(%CardMove{} = move, bindings), do: CardMove.bind_targets(move, bindings)
+
+  def bind_targets(%ChooseCards{} = choice, bindings),
+    do: ChooseCards.bind_targets(choice, bindings)
 
   def bind_targets(%PowerChange{} = change, bindings),
     do: PowerChange.bind_targets(change, bindings)
@@ -108,6 +130,7 @@ defmodule Spire.Program do
     do: %{effect | amount: Quantity.bind(effect.amount, amount)}
 
   def bind(%CardMove{} = move, _amount), do: move
+  def bind(%ChooseCards{} = choice, amount), do: ChooseCards.bind(choice, amount)
 
   def bind(%PowerChange{} = change, amount),
     do: %{change | amount: Quantity.bind(change.amount, amount)}
@@ -139,6 +162,7 @@ defmodule Spire.Program do
     do: %{change | amount: Quantity.bind_context(change.amount, context)}
 
   def bind_play(%CardMove{} = move, _context), do: move
+  def bind_play(%ChooseCards{} = choice, context), do: ChooseCards.bind_context(choice, context)
 
   def bind_play(%__MODULE__{op: :sequence, arguments: rules}, context),
     do: sequence(Enum.map(rules, &bind_play(&1, context)))
@@ -165,6 +189,7 @@ defmodule Spire.Program do
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
   def mechanics(%CardMove{} = move), do: CardMove.mechanics(move)
+  def mechanics(%ChooseCards{} = choice), do: ChooseCards.mechanics(choice)
   def mechanics(%PowerChange{} = change), do: PowerChange.mechanics(change)
 
   def mechanics(%__MODULE__{op: :sequence, arguments: rules}),
@@ -219,6 +244,11 @@ defmodule Spire.Program do
     {state, [result | trace]}
   end
 
+  defp execute_rule(state, %ChooseCards{} = choice, trace, _mode) do
+    {state, result} = Choices.suspend(state, choice)
+    {state, [result | trace]}
+  end
+
   defp execute_rule(state, %__MODULE__{op: :sequence, arguments: rules}, trace, mode) do
     execute_sequence(state, rules, trace, mode)
   end
@@ -256,18 +286,28 @@ defmodule Spire.Program do
     {state, Enum.reverse(hit_trace, trace)}
   end
 
-  defp execute_sequence(state, rules, trace, mode) do
-    Enum.reduce_while(rules, {state, trace}, fn rule, {state, trace} ->
-      case execute(state, rule, trace, mode) do
-        {:chance, _, _, _} = boundary -> {:halt, boundary}
-        result -> {:cont, result}
-      end
-    end)
+  defp execute_sequence(state, [], trace, _mode), do: {state, trace}
+
+  defp execute_sequence(state, [rule | rest], trace, mode) do
+    case execute(state, rule, trace, mode) do
+      {:chance, _, _, _} = boundary ->
+        boundary
+
+      {%State{pending_choice: nil} = next, results} ->
+        execute_sequence(next, rest, results, mode)
+
+      {next, results} ->
+        pending = next.pending_choice
+
+        {%{next | pending_choice: %{pending | continuation: pending.continuation ++ rest}},
+         results}
+    end
   end
 
   defp rule!(%Effect{}), do: :ok
   defp rule!(%CardMove{}), do: :ok
   defp rule!(%PowerChange{}), do: :ok
+  defp rule!(%ChooseCards{}), do: :ok
   defp rule!(%__MODULE__{}), do: :ok
   defp rule!(_), do: raise(ArgumentError, "expected a typed effect or program")
 end

@@ -1,0 +1,681 @@
+{
+  "schema_version": 1,
+  "classification": "python_parity",
+  "reference": "engine.legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "minimum": 0,
+      "maximum": 1,
+      "hand": [],
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 1,
+      "hand": [],
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "hand": [],
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 2,
+      "maximum": 2,
+      "hand": [],
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 1,
+      "hand": [
+        "0"
+      ],
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 1,
+      "hand": [
+        "0"
+      ],
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "hand": [
+        "0"
+      ],
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 2,
+      "maximum": 2,
+      "hand": [
+        "0"
+      ],
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 1,
+      "hand": [
+        "0",
+        "1"
+      ],
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "0",
+            "1"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 1,
+      "hand": [
+        "0",
+        "1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "hand": [
+        "0",
+        "1"
+      ],
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "0",
+            "1"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "0",
+            "1"
+          ],
+          "hand": [],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0",
+            "1"
+          ],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 2,
+      "maximum": 2,
+      "hand": [
+        "0",
+        "1"
+      ],
+      "results": [
+        {
+          "selected": [
+            "0",
+            "1"
+          ],
+          "hand": [],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0",
+            "1"
+          ],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 1,
+      "hand": [
+        "0",
+        "1",
+        "2"
+      ],
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "0",
+            "1",
+            "2"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1",
+            "2"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0",
+            "2"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "2"
+          ],
+          "hand": [
+            "0",
+            "1"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "2"
+          ],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 1,
+      "hand": [
+        "0",
+        "1",
+        "2"
+      ],
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1",
+            "2"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0",
+            "2"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "2"
+          ],
+          "hand": [
+            "0",
+            "1"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "2"
+          ],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "hand": [
+        "0",
+        "1",
+        "2"
+      ],
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "0",
+            "1",
+            "2"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1",
+            "2"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0",
+            "2"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "2"
+          ],
+          "hand": [
+            "0",
+            "1"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "2"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "0",
+            "1"
+          ],
+          "hand": [
+            "2"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0",
+            "1"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "0",
+            "2"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0",
+            "2"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "1",
+            "2"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "1",
+            "2"
+          ],
+          "energy": 3
+        }
+      ]
+    },
+    {
+      "minimum": 2,
+      "maximum": 2,
+      "hand": [
+        "0",
+        "1",
+        "2"
+      ],
+      "results": [
+        {
+          "selected": [
+            "0",
+            "1"
+          ],
+          "hand": [
+            "2"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0",
+            "1"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "0",
+            "2"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "0",
+            "2"
+          ],
+          "energy": 3
+        },
+        {
+          "selected": [
+            "1",
+            "2"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "play"
+          ],
+          "exhaust": [
+            "1",
+            "2"
+          ],
+          "energy": 3
+        }
+      ]
+    }
+  ]
+}

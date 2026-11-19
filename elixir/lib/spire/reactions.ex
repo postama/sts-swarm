@@ -65,6 +65,7 @@ defmodule Spire.Reactions do
   end
 
   @doc "All reactions to the earliest unresolved event; the caller chooses among simultaneous abilities."
+  def available(%State{pending_choice: choice}) when not is_nil(choice), do: []
   def available(%State{reactions: %{pending: []}}), do: []
 
   def available(%State{reactions: %{pending: [first | rest]}}),
@@ -84,7 +85,7 @@ defmodule Spire.Reactions do
   def preview(%State{} = state, id, options \\ []) do
     case preview_transition(state, id, options) do
       {state, trace} ->
-        %{observation: State.observe(state), trace: trace}
+        Spire.Choices.result(state, trace)
 
       {:chance, state, trace, effect} ->
         %{

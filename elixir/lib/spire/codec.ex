@@ -6,6 +6,8 @@ defmodule Spire.Codec do
     Card,
     CardMove,
     CardRef,
+    ChooseCards,
+    Choices,
     Catalog,
     Combat,
     Condition,
@@ -19,6 +21,7 @@ defmodule Spire.Codec do
     Program,
     Power,
     PowerChange,
+    PendingChoice,
     Quantity,
     ReactionState,
     Reactions,
@@ -202,6 +205,9 @@ defmodule Spire.Codec do
   def encode_combat_action({:discard, copy}) when is_binary(copy),
     do: encode("combat_action", %{op: :discard, copy: copy}, 1)
 
+  def encode_combat_action({:choose_cards, cards}) when is_list(cards),
+    do: encode("combat_action", %{op: :choose_cards, cards: cards}, 1)
+
   def encode_combat_action({:play, %Action{} = action}),
     do: encode("combat_action", %{op: :play, action: :json.decode(encode_action(action))}, 1)
 
@@ -234,6 +240,16 @@ defmodule Spire.Codec do
         unless is_binary(node["copy"]), do: raise(ArgumentError, "invalid discard copy")
         {:discard, node["copy"]}
 
+      "choose_cards" ->
+        keys!(node, ["op", "cards"])
+        cards = node["cards"]
+
+        unless is_list(cards) and Enum.all?(cards, &is_binary/1) and
+                 length(Enum.uniq(cards)) == length(cards),
+               do: raise(ArgumentError, "invalid selected copies")
+
+        {:choose_cards, cards}
+
       "play" ->
         keys!(node, ["op", "action"])
         {:play, node["action"] |> canonical() |> IO.iodata_to_binary() |> decode_action()}
@@ -256,6 +272,7 @@ defmodule Spire.Codec do
         die_controls:
           Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
         die_control_uses: state.die_control_uses,
+        pending_choice: choice_data(state.pending_choice),
         powers:
           Map.new(state.powers, fn {owner, powers} ->
             {owner,
@@ -268,12 +285,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      9
+      10
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 9)
+    data = envelope!(json, "state", 10)
 
     keys!(data, [
       "actors",
@@ -283,7 +300,8 @@ defmodule Spire.Codec do
       "die",
       "die_controls",
       "die_control_uses",
-      "powers"
+      "powers",
+      "pending_choice"
     ])
 
     actors =
@@ -342,6 +360,7 @@ defmodule Spire.Codec do
         die: die,
         die_controls: controls,
         die_control_uses: usage!(data["die_control_uses"]),
+        pending_choice: choice!(data["pending_choice"]),
         powers:
           Map.new(data["powers"], fn {owner, powers} ->
             _ = State.actor!(state, owner)
@@ -360,6 +379,7 @@ defmodule Spire.Codec do
           end)
     })
     |> PowerChange.validate_state!()
+    |> Choices.validate_state!()
   end
 
   defp encode(kind, payload, version) do
@@ -425,6 +445,18 @@ defmodule Spire.Codec do
       target!(node["owner"]),
       power!(node["power"]),
       quantity!(node["amount"])
+    )
+  end
+
+  defp rule!(%{"op" => "choose_cards"} = node) do
+    keys!(node, ["op", "owner", "zone", "minimum", "maximum", "body"])
+
+    ChooseCards.new(
+      target!(node["owner"]),
+      enum!(node["zone"], [:hand, :discard, :exhaust]),
+      quantity!(node["minimum"]),
+      quantity!(node["maximum"]),
+      rule!(node["body"])
     )
   end
 
@@ -558,6 +590,65 @@ defmodule Spire.Codec do
     |> Card.mechanics()
     |> Map.put(:key, card.key)
     |> Map.put(:upgrade, if(is_nil(card.upgrade), do: nil, else: card_data(card.upgrade)))
+  end
+
+  defp choice_data(nil), do: nil
+
+  defp choice_data(choice) do
+    Choices.observe(choice)
+    |> Map.put(
+      :completion,
+      if(choice.completion, do: Map.update!(choice.completion, :card, &card_data/1), else: nil)
+    )
+  end
+
+  defp choice!(:null), do: nil
+
+  defp choice!(node) do
+    keys!(node, [
+      "spec",
+      "minimum",
+      "maximum",
+      "candidates",
+      "continuation",
+      "completion",
+      "ethereal"
+    ])
+
+    spec = rule!(node["spec"])
+    unless is_struct(spec, ChooseCards), do: raise(ArgumentError, "invalid choice spec")
+    candidates = node["candidates"]
+    minimum = nonnegative!(node["minimum"])
+    maximum = nonnegative!(node["maximum"])
+
+    unless is_list(candidates) and Enum.all?(candidates, &is_binary/1) and
+             length(Enum.uniq(candidates)) == length(candidates) and minimum <= maximum and
+             maximum <= length(candidates) and maximum > 0 and is_boolean(node["ethereal"]),
+           do: raise(ArgumentError, "invalid pending choice bounds")
+
+    completion =
+      if node["completion"] == :null,
+        do: nil,
+        else:
+          (fn ->
+             c = node["completion"]
+             keys!(c, ["owner", "copy", "card"])
+
+             unless is_binary(c["owner"]) and is_binary(c["copy"]),
+               do: raise(ArgumentError, "invalid card completion")
+
+             %{owner: c["owner"], copy: c["copy"], card: card!(c["card"])}
+           end).()
+
+    %PendingChoice{
+      spec: spec,
+      minimum: minimum,
+      maximum: maximum,
+      candidates: candidates,
+      continuation: Enum.map(node["continuation"], &rule!/1),
+      completion: completion,
+      ethereal: node["ethereal"]
+    }
   end
 
   defp die_control!(node) do

@@ -55,3 +55,5 @@ are still pending. A Power card currently has base placement only; no ongoing
 power may be considered ported without its separate structured rules. Base
 [Retain and play snapshots](retain.md) have separate evidence.
 Base [intrinsic abilities](intrinsic_abilities.md) now have a separate port.
+Public-zone [chosen-card decisions](choices.md) can pause printed text and
+preserve the playing copy until its continuation and cleanup finish.
