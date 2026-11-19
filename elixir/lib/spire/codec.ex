@@ -4,6 +4,8 @@ defmodule Spire.Codec do
     Actor,
     Action,
     Card,
+    CardMove,
+    CardRef,
     Catalog,
     Combat,
     Condition,
@@ -358,6 +360,18 @@ defmodule Spire.Codec do
     )
   end
 
+  defp rule!(%{"op" => "move_card"} = node) do
+    keys!(node, ["op", "owner", "card", "from", "to", "reason"])
+
+    CardMove.new(
+      target!(node["owner"]),
+      card_ref!(node["card"]),
+      enum!(node["from"], CardMove.zones()),
+      enum!(node["to"], CardMove.zones()),
+      enum!(node["reason"], CardMove.reasons())
+    )
+  end
+
   defp rule!(%{} = node) do
     keys!(node, ["op", "target", "amount"])
     op = enum!(node["op"], @effects)
@@ -414,6 +428,16 @@ defmodule Spire.Codec do
       do: raise(ArgumentError, "inconsistent quantity unit")
 
     quantity
+  end
+
+  defp condition!(%{"op" => "card_in"} = node) do
+    keys!(node, ["op", "owner", "card", "zone"])
+
+    Condition.card_in(
+      target!(node["owner"]),
+      card_ref!(node["card"]),
+      enum!(node["zone"], [:hand, :discard, :exhaust, :playing, :powers])
+    )
   end
 
   defp condition!(node) do
@@ -621,6 +645,13 @@ defmodule Spire.Codec do
   defp nonnegative!(_value), do: raise(ArgumentError, "expected a nonnegative integer")
   defp nullable(:null), do: nil
   defp nullable(value), do: value
+
+  defp card_ref!(id) when is_binary(id), do: id
+
+  defp card_ref!(%{"binding" => name} = reference) do
+    keys!(reference, ["binding"])
+    CardRef.relative(enum!(name, [:source, :chosen, :drawn]))
+  end
 
   defp target!(id) when is_binary(id), do: id
 

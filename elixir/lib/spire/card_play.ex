@@ -3,6 +3,7 @@ defmodule Spire.CardPlay do
   alias Spire.{
     Action,
     Catalog,
+    CardMove,
     Effect,
     Event,
     Program,
@@ -24,7 +25,7 @@ defmodule Spire.CardPlay do
           card = Catalog.card!(catalog, copy),
           card.playable,
           target <- targets(state, card.target),
-          bindings = bindings(player, target),
+          bindings = bindings(player, target, copy),
           cost =
             card.cost
             |> Quantity.bind_targets(bindings)
@@ -77,7 +78,7 @@ defmodule Spire.CardPlay do
       do: raise(ArgumentError, "illegal card play")
 
     card = Catalog.card!(catalog, action.copy)
-    bindings = bindings(player, action.target)
+    bindings = bindings(player, action.target, action.copy)
     context = play_context(state, player, action.copy)
     cost = card.cost |> Quantity.bind_targets(bindings) |> Quantity.bind_play(context)
     {state, payment} = Resolver.resolve(state, Effect.spend_energy(player, cost))
@@ -95,19 +96,21 @@ defmodule Spire.CardPlay do
 
   defp finish(state, player, copy, card) do
     zones = State.zones!(state, player)
-    destination = Map.fetch!(zones, card.destination) ++ [copy]
 
-    zones =
-      zones
-      |> Map.put(:playing, List.delete(zones.playing, copy))
-      |> Map.put(card.destination, destination)
+    {state, movement, events} =
+      if copy in zones.playing do
+        CardMove.transition(
+          state,
+          CardMove.new(player, copy, :playing, card.destination, :cleanup)
+        )
+      else
+        # Printed effects may already have moved this physical copy.
+        {state, nil, []}
+      end
 
-    state = State.put_zones(state, player, zones)
-
-    events =
-      if card.destination == :exhaust,
-        do: [Event.new(:card_exhausted, player, Quantity.literal(:count, 1), copy)],
-        else: []
+    destination =
+      Enum.find(CardMove.zones(), &(copy in Map.fetch!(State.zones!(state, player), &1))) ||
+        raise(ArgumentError, "played card has no physical location")
 
     kind_event =
       case card.kind do
@@ -125,7 +128,7 @@ defmodule Spire.CardPlay do
         )
 
     state = Reactions.record_window(state, events)
-    {state, %{op: :card_cleanup, card: copy, destination: card.destination}}
+    {state, %{op: :card_cleanup, card: copy, destination: destination, movement: movement}}
   end
 
   defp targets(_state, :none), do: [nil]
@@ -137,8 +140,8 @@ defmodule Spire.CardPlay do
     |> Enum.sort()
   end
 
-  defp bindings(player, nil), do: %{self: player}
-  defp bindings(player, target), do: %{self: player, target: target}
+  defp bindings(player, nil, copy), do: %{self: player, source_card: copy}
+  defp bindings(player, target, copy), do: %{self: player, target: target, source_card: copy}
 
   defp play_context(state, player, copy),
     do: %{retained_last_turn: if(copy in State.zones!(state, player).retained, do: 1, else: 0)}

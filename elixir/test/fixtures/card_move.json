@@ -1,0 +1,628 @@
+{
+  "schema_version": 1,
+  "reference": "engine._resolve/_discard_chosen_hand",
+  "classification": "python_parity",
+  "cases": [
+    {
+      "from": "hand",
+      "to": "exhaust",
+      "reason": "effect",
+      "copy": "a",
+      "before": {
+        "hand": [
+          "a",
+          "b",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "b",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "e",
+          "a"
+        ]
+      },
+      "retained": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "from": "hand",
+      "to": "exhaust",
+      "reason": "effect",
+      "copy": "b",
+      "before": {
+        "hand": [
+          "a",
+          "b",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "a",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "e",
+          "b"
+        ]
+      },
+      "retained": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "from": "hand",
+      "to": "exhaust",
+      "reason": "effect",
+      "copy": "c",
+      "before": {
+        "hand": [
+          "a",
+          "b",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "a",
+          "b"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "e",
+          "c"
+        ]
+      },
+      "retained": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "from": "hand",
+      "to": "discard",
+      "reason": "manual_discard",
+      "copy": "a",
+      "before": {
+        "hand": [
+          "a",
+          "b",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "b",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x",
+          "a"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "retained": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "from": "hand",
+      "to": "discard",
+      "reason": "manual_discard",
+      "copy": "b",
+      "before": {
+        "hand": [
+          "a",
+          "b",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "a",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x",
+          "b"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "retained": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "from": "hand",
+      "to": "discard",
+      "reason": "manual_discard",
+      "copy": "c",
+      "before": {
+        "hand": [
+          "a",
+          "b",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "a",
+          "b"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x",
+          "c"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "retained": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "from": "discard",
+      "to": "draw",
+      "reason": "effect",
+      "copy": "a",
+      "before": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "a",
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d",
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "retained": [
+        "h"
+      ]
+    },
+    {
+      "from": "discard",
+      "to": "draw",
+      "reason": "effect",
+      "copy": "b",
+      "before": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "a",
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d",
+          "b"
+        ],
+        "discard": [
+          "a",
+          "c"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "retained": [
+        "h"
+      ]
+    },
+    {
+      "from": "discard",
+      "to": "draw",
+      "reason": "effect",
+      "copy": "c",
+      "before": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "a",
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d",
+          "c"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "retained": [
+        "h"
+      ]
+    },
+    {
+      "from": "discard",
+      "to": "hand",
+      "reason": "effect",
+      "copy": "a",
+      "before": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "a",
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "h",
+          "a"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "retained": [
+        "h"
+      ]
+    },
+    {
+      "from": "discard",
+      "to": "hand",
+      "reason": "effect",
+      "copy": "b",
+      "before": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "a",
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "h",
+          "b"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "a",
+          "c"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "retained": [
+        "h"
+      ]
+    },
+    {
+      "from": "discard",
+      "to": "hand",
+      "reason": "effect",
+      "copy": "c",
+      "before": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "a",
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "after": {
+        "hand": [
+          "h",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "e"
+        ]
+      },
+      "retained": [
+        "h"
+      ]
+    },
+    {
+      "from": "exhaust",
+      "to": "hand",
+      "reason": "effect",
+      "copy": "a",
+      "before": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "after": {
+        "hand": [
+          "h",
+          "a"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "b",
+          "c"
+        ]
+      },
+      "retained": [
+        "h"
+      ]
+    },
+    {
+      "from": "exhaust",
+      "to": "hand",
+      "reason": "effect",
+      "copy": "b",
+      "before": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "after": {
+        "hand": [
+          "h",
+          "b"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "a",
+          "c"
+        ]
+      },
+      "retained": [
+        "h"
+      ]
+    },
+    {
+      "from": "exhaust",
+      "to": "hand",
+      "reason": "effect",
+      "copy": "c",
+      "before": {
+        "hand": [
+          "h"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "after": {
+        "hand": [
+          "h",
+          "c"
+        ],
+        "draw": [
+          "d"
+        ],
+        "discard": [
+          "x"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ]
+      },
+      "retained": [
+        "h"
+      ]
+    }
+  ]
+}

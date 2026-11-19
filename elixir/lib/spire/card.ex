@@ -53,6 +53,8 @@ defmodule Spire.Card do
     bindings =
       if card.target == :enemy, do: %{self: "owner", target: "enemy"}, else: %{self: "owner"}
 
+    bindings = Map.put(bindings, :source_card, "physical-card")
+
     _ = Program.bind_targets(body, bindings)
     _ = Quantity.bind_targets(cost, bindings)
     %{card | tags: Enum.sort(card.tags)}

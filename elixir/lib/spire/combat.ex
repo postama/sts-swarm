@@ -3,6 +3,7 @@ defmodule Spire.Combat do
   alias Spire.{
     Action,
     CardPlay,
+    CardMove,
     Catalog,
     Condition,
     Die,
@@ -285,21 +286,13 @@ defmodule Spire.Combat do
   end
 
   defp act(combat, {:discard, copy}, _mode) do
-    zones = State.zones!(combat.state, combat.player) |> Zones.remove_hand(copy)
-
-    state =
-      State.put_zones(combat.state, combat.player, %{
-        zones
-        | discard: zones.discard ++ [copy]
-      })
-
-    state =
-      Reactions.record(
-        state,
-        Event.new(:card_discarded, combat.player, Quantity.literal(:count, 1), copy)
+    {state, movement} =
+      CardMove.resolve(
+        combat.state,
+        CardMove.new(combat.player, copy, :hand, :discard, :end_turn)
       )
 
-    {%{combat | state: state}, [%{op: :discard, card: copy}]}
+    {%{combat | state: state}, [%{op: :discard, card: copy, movement: movement}]}
   end
 
   defp act(combat, {:die_control, id, choice}, mode) do

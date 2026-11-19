@@ -1,0 +1,94 @@
+defmodule Spire.CardMove do
+  @moduledoc "Shared physical-card movement, retention cleanup, and movement-derived events."
+  alias Spire.{CardRef, Event, Quantity, Reactions, State, Target, Zones}
+  @zones [:hand, :draw, :discard, :exhaust, :playing, :powers]
+  @reasons [:effect, :manual_discard, :end_turn, :ethereal, :cleanup]
+  @enforce_keys [:owner, :card, :from, :to, :reason]
+  defstruct [:owner, :card, :from, :to, :reason]
+  @type t :: %__MODULE__{}
+  def zones, do: @zones
+  def reasons, do: @reasons
+
+  def new(owner, card, from, to, reason \\ :effect) do
+    unless Target.valid?(owner) and CardRef.valid?(card) and from in @zones and to in @zones and
+             reason in @reasons and
+             (from != to or from in [:draw, :discard]) and
+             (reason != :manual_discard or {from, to} == {:hand, :discard}) and
+             (reason != :end_turn or {from, to} == {:hand, :discard}) and
+             (reason != :ethereal or {from, to} == {:hand, :exhaust}) and
+             (reason != :cleanup or
+                (from == :playing and to in [:draw, :discard, :exhaust, :powers])) do
+      raise ArgumentError, "invalid card movement"
+    end
+
+    %__MODULE__{owner: owner, card: card, from: from, to: to, reason: reason}
+  end
+
+  def bind_targets(%__MODULE__{} = move, bindings),
+    do: %{
+      move
+      | owner: Target.bind(move.owner, bindings),
+        card: CardRef.bind(move.card, bindings)
+    }
+
+  def mechanics(%__MODULE__{} = move),
+    do: %{
+      op: :move_card,
+      owner: Target.mechanics(move.owner),
+      card: CardRef.mechanics(move.card),
+      from: move.from,
+      to: move.to,
+      reason: move.reason
+    }
+
+  # A conservative boundary until explicit draw-order knowledge is ported.
+  def uncertain?(%__MODULE__{from: :draw}), do: true
+  def uncertain?(%__MODULE__{}), do: false
+
+  def resolve(state, move) do
+    {state, result, events} = transition(state, move)
+    {Reactions.record_window(state, events), result}
+  end
+
+  @doc "Authoritative transition without dispatch, so cleanup can join one larger event window."
+  def transition(%State{} = state, %__MODULE__{} = move) do
+    before = State.zones!(state, move.owner)
+
+    unless move.card in Map.fetch!(before, move.from),
+      do: raise(ArgumentError, "card is not in the source zone")
+
+    zones =
+      if move.from == :hand,
+        do: Zones.remove_hand(before, move.card),
+        else: Map.update!(before, move.from, &List.delete(&1, move.card))
+
+    zones = Map.update!(zones, move.to, &(&1 ++ [move.card]))
+    state = State.put_zones(state, move.owner, zones)
+
+    result =
+      Map.merge(mechanics(move), %{
+        before: Zones.observe(before),
+        after: Zones.observe(zones),
+        retention_cleared: move.from == :hand and move.card in before.retained
+      })
+
+    events =
+      [Event.new(:card_moved, move.owner, Quantity.literal(:count, 1), move.card)] ++
+        if(move.to == :exhaust and move.from != :exhaust,
+          do: [Event.new(:card_exhausted, move.owner, Quantity.literal(:count, 1), move.card)],
+          else: []
+        ) ++
+        if(move.to == :discard and move.from != :discard and move.reason != :cleanup,
+          do: [Event.new(:card_discarded, move.owner, Quantity.literal(:count, 1), move.card)],
+          else: []
+        ) ++
+        if(move.reason == :manual_discard,
+          do: [
+            Event.new(:manual_card_discarded, move.owner, Quantity.literal(:count, 1), move.card)
+          ],
+          else: []
+        )
+
+    {state, result, events}
+  end
+end

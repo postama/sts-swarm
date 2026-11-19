@@ -14,6 +14,10 @@ physical copies independently. Cards, catalogs and explicit play actions have
 versioned JSON envelopes (see [serialization](serialization.md)); nested rules use typed actor references.
 The catalog does not dispatch behavior by card name.
 
+Cleanup and end-turn discard now share [physical card movement](card_movement.md).
+Printed text can move its own physical copy; cleanup preserves that location
+instead of duplicating the card.
+
 `CardPlay` is a lifecycle service for the upcoming combat phase engine. It does
 not by itself authorize playing outside the Play phase. Pending reactions block
 another ordinary play. Deterministic action previews include costs and cleanup;

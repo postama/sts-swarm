@@ -21,6 +21,8 @@ defmodule Spire.Event do
     :power_played,
     :card_exhausted,
     :card_discarded,
+    :manual_card_discarded,
+    :card_moved,
     :turn_start,
     :turn_end,
     :combat_start,
