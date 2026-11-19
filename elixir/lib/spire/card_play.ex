@@ -29,20 +29,31 @@ defmodule Spire.CardPlay do
   end
 
   def preview(%State{} = state, %Catalog{} = catalog, player, %Action{} = action) do
+    case preview_transition(state, catalog, player, action) do
+      {state, trace} ->
+        %{observation: State.observe(state), trace: trace}
+
+      {:chance, state, trace, effect} ->
+        %{
+          status: :requires_chance,
+          observation: State.observe(state),
+          trace: trace,
+          blocked_effect: effect
+        }
+    end
+  end
+
+  @doc false
+  def preview_transition(%State{} = state, %Catalog{} = catalog, player, %Action{} = action) do
     {state, card, body, trace} = prepare!(state, catalog, player, action)
 
     case Program.preview_transition(state, body, combat: true) do
       {state, body_trace} ->
         {state, cleanup} = finish(state, player, action.copy, card)
-        %{observation: State.observe(state), trace: trace ++ body_trace ++ [cleanup]}
+        {state, trace ++ body_trace ++ [cleanup]}
 
       {:chance, state, body_trace, effect} ->
-        %{
-          status: :requires_chance,
-          observation: State.observe(state),
-          trace: trace ++ body_trace,
-          blocked_effect: effect
-        }
+        {:chance, state, trace ++ body_trace, effect}
     end
   end
 

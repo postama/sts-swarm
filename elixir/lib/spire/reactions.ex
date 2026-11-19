@@ -67,32 +67,45 @@ defmodule Spire.Reactions do
   def available(%State{reactions: %{pending: [first | rest]}}),
     do: [first | Enum.take_while(rest, &(&1.batch == first.batch))] |> Enum.map(& &1.id)
 
-  def resolve(%State{} = state, id) do
+  def resolve(%State{} = state, id, options \\ []) do
     {state, pending} = take!(state, id)
 
     if Condition.evaluate(pending.condition, state) do
-      {next, trace} = Program.run(state, pending.body)
+      {next, trace} = Program.run(state, pending.body, options)
       {next, [%{op: :reaction_resolved, id: id, trigger: pending.trigger} | trace]}
     else
       {state, [%{op: :reaction_skipped, id: id, trigger: pending.trigger}]}
     end
   end
 
-  def preview(%State{} = state, id) do
+  def preview(%State{} = state, id, options \\ []) do
+    case preview_transition(state, id, options) do
+      {state, trace} ->
+        %{observation: State.observe(state), trace: trace}
+
+      {:chance, state, trace, effect} ->
+        %{
+          status: :requires_chance,
+          observation: State.observe(state),
+          trace: trace,
+          blocked_effect: effect
+        }
+    end
+  end
+
+  @doc false
+  def preview_transition(%State{} = state, id, options \\ []) do
     {state, pending} = take!(state, id)
 
     if Condition.evaluate(pending.condition, state) do
-      result = Program.preview(state, pending.body)
+      marker = %{op: :reaction_resolved, id: id, trigger: pending.trigger}
 
-      %{
-        result
-        | trace: [%{op: :reaction_resolved, id: id, trigger: pending.trigger} | result.trace]
-      }
+      case Program.preview_transition(state, pending.body, options) do
+        {next, trace} -> {next, [marker | trace]}
+        {:chance, next, trace, effect} -> {:chance, next, [marker | trace], effect}
+      end
     else
-      %{
-        observation: State.observe(state),
-        trace: [%{op: :reaction_skipped, id: id, trigger: pending.trigger}]
-      }
+      {state, [%{op: :reaction_skipped, id: id, trigger: pending.trigger}]}
     end
   end
 

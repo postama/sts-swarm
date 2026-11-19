@@ -65,9 +65,11 @@ coverage. Their individual notes record pending interactions.
 | Card play | [Base costs, legal plays, zones and terminal corrections](card_play.md) |
 | Status resources | [Ordinary Strength, Weak and Vulnerable arithmetic](status.md) |
 | Hit groups | [Attack-wide modifiers, token consumption and enemy corrections](hits.md) |
+| Combat phases | [Fixed-intent turn cycles, discard choices and replay checkpoints](combat.md) |
 
-Next: combat-phase integration. Verify these representative interactions before
-broad catalog conversion. Advanced statuses, complete legal action enumeration, full replays and
+Next: die/shared-roll and scripted enemy support, then retention/Ethereal and
+ongoing powers. Verify these interactions before broad catalog conversion.
+Advanced statuses, complete legal action enumeration, full-scope replays and
 run systems remain unported. No training has started.
 
 Each mechanic commit must add focused execution tests and record its evidence

@@ -1,0 +1,64 @@
+"""Fixed-intent multi-turn replays for the implemented combat core."""
+import json
+from pathlib import Path
+
+from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType, EndTurn,
+                           PlayCard, Target, legal_actions, new_game, step)
+
+DECK = ("hit", "block", "draw", "idle", "locked", "heal")
+CARDS = {
+    "hit": CardDefinition("hit", 1, (Effect(EffectType.DEAL_DAMAGE, 2, Target.ENEMY),), card_kind=CardKind.ATTACK),
+    "block": CardDefinition("block", 1, (Effect(EffectType.GAIN_BLOCK, 2, Target.SELF),), card_kind=CardKind.SKILL),
+    "draw": CardDefinition("draw", 1, (Effect(EffectType.DRAW_CARDS, 1, Target.SELF),), card_kind=CardKind.SKILL),
+    "idle": CardDefinition("idle", 0, (), card_kind=CardKind.SKILL),
+    "locked": CardDefinition("locked", 0, (), card_kind=CardKind.CURSE, playable=False),
+    "heal": CardDefinition("heal", 1, (Effect(EffectType.HEAL, 1, Target.SELF),), card_kind=CardKind.SKILL),
+}
+
+
+def actions(state):
+    return [{"op": "play", "copy": state.hand[action.hand_index],
+             "target": "enemy" if state.hand[action.hand_index] == "hit" else None}
+            if isinstance(action, PlayCard) else {"op": "end_turn"}
+            for action in legal_actions(state)]
+
+
+def snapshot(state):
+    return {"turn": state.turn, "hp": state.player_hp, "block": state.block, "energy": state.energy,
+            "enemy_hp": state.enemy_hp, "enemy_block": state.enemy_block,
+            "hand": list(state.hand), "draw": list(state.draw_pile), "discard": list(state.discard_pile),
+            "exhaust": list(state.exhaust_pile), "powers": list(state.active_powers),
+            "rng_state": state.rng.state, "winner": state.winner, "legal": actions(state)}
+
+
+def fixtures():
+    cases = []
+    for seed in (0, 1, 42):
+        for hp in (3, 10):
+            state = new_game(deck=DECK, cards=CARDS, hand_size=3, player_hp=hp,
+                             player_max_hp=10, enemy_hp=12, enemy_attack=2, seed=seed)
+            initial = snapshot(state)
+            steps = []
+            for _ in range(4):
+                for _ in range(2):
+                    plays = [action for action in legal_actions(state) if isinstance(action, PlayCard)]
+                    if not plays:
+                        break
+                    action = plays[0]
+                    choice = {"op": "play", "copy": state.hand[action.hand_index],
+                              "target": "enemy" if state.hand[action.hand_index] == "hit" else None}
+                    state = step(state, action)
+                    steps.append({"action": choice, "after": snapshot(state)})
+                if state.terminal:
+                    break
+                state = step(state, EndTurn())
+                steps.append({"action": {"op": "end_turn"}, "after": snapshot(state)})
+                if state.terminal:
+                    break
+            cases.append({"seed": seed, "hp": hp, "deck": DECK, "initial": initial, "steps": steps})
+    return {"schema_version": 1, "classification": "python_parity", "cases": cases}
+
+
+if __name__ == "__main__":
+    destination = Path(__file__).resolve().parents[1] / "elixir/test/fixtures/combat.json"
+    destination.write_text(json.dumps(fixtures(), indent=2) + "\n")

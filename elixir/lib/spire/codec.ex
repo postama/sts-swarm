@@ -5,6 +5,7 @@ defmodule Spire.Codec do
     Action,
     Card,
     Catalog,
+    Combat,
     Condition,
     Effect,
     Event,
@@ -95,6 +96,95 @@ defmodule Spire.Codec do
     keys!(node, ["op", "copy", "target"])
     unless node["op"] == "play_card", do: raise(ArgumentError, "unknown action")
     Action.play_card(node["copy"], nullable(node["target"]))
+  end
+
+  def encode_combat(%Combat{} = combat) do
+    encode(
+      "combat",
+      %{
+        state: :json.decode(encode_state(combat.state)),
+        catalog: :json.decode(encode_catalog(combat.catalog)),
+        player: combat.player,
+        enemy_order: combat.enemy_order,
+        enemy_rules:
+          Map.new(combat.enemy_rules, fn {id, rule} -> {id, Program.mechanics(rule)} end),
+        phase: combat.phase,
+        turn: combat.turn,
+        hand_size: combat.hand_size,
+        energy_per_turn: combat.energy_per_turn,
+        remaining_enemies: combat.remaining_enemies,
+        acting_enemy: combat.acting_enemy
+      },
+      1
+    )
+  end
+
+  def decode_combat(json) do
+    node = envelope!(json, "combat", 1)
+
+    keys!(node, [
+      "state",
+      "catalog",
+      "player",
+      "enemy_order",
+      "enemy_rules",
+      "phase",
+      "turn",
+      "hand_size",
+      "energy_per_turn",
+      "remaining_enemies",
+      "acting_enemy"
+    ])
+
+    state = node["state"] |> canonical() |> IO.iodata_to_binary() |> decode_state()
+    catalog = node["catalog"] |> canonical() |> IO.iodata_to_binary() |> decode_catalog()
+    rules = Map.new(node["enemy_rules"], fn {id, rule} -> {id, rule!(rule)} end)
+
+    Combat.new(state, catalog, node["player"], node["enemy_order"], rules,
+      phase: enum!(node["phase"], Combat.phases()),
+      turn: node["turn"],
+      hand_size: node["hand_size"],
+      energy_per_turn: node["energy_per_turn"],
+      remaining_enemies: node["remaining_enemies"],
+      acting_enemy: nullable(node["acting_enemy"])
+    )
+  end
+
+  def encode_combat_action(:end_turn), do: encode("combat_action", %{op: :end_turn}, 1)
+
+  def encode_combat_action({:reaction, id}) when is_integer(id) and id >= 0,
+    do: encode("combat_action", %{op: :reaction, id: id}, 1)
+
+  def encode_combat_action({:discard, copy}) when is_binary(copy),
+    do: encode("combat_action", %{op: :discard, copy: copy}, 1)
+
+  def encode_combat_action({:play, %Action{} = action}),
+    do: encode("combat_action", %{op: :play, action: :json.decode(encode_action(action))}, 1)
+
+  def decode_combat_action(json) do
+    node = envelope!(json, "combat_action", 1)
+
+    case node["op"] do
+      "end_turn" ->
+        keys!(node, ["op"])
+        :end_turn
+
+      "reaction" ->
+        keys!(node, ["op", "id"])
+        {:reaction, nonnegative!(node["id"])}
+
+      "discard" ->
+        keys!(node, ["op", "copy"])
+        unless is_binary(node["copy"]), do: raise(ArgumentError, "invalid discard copy")
+        {:discard, node["copy"]}
+
+      "play" ->
+        keys!(node, ["op", "action"])
+        {:play, node["action"] |> canonical() |> IO.iodata_to_binary() |> decode_action()}
+
+      _ ->
+        raise ArgumentError, "unknown combat action"
+    end
   end
 
   @doc "Complete simulator state for trusted workers and replay tests, never a model observation."
@@ -372,6 +462,7 @@ defmodule Spire.Codec do
       end)
 
   defp data(value) when is_list(value), do: Enum.map(value, &data/1)
+  defp data(:null), do: nil
   defp data(value) when value in [true, false, nil], do: value
   defp data(value) when is_atom(value), do: Atom.to_string(value)
   defp data(value), do: value

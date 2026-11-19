@@ -24,7 +24,9 @@ defmodule Spire.Event do
     :turn_start,
     :turn_end,
     :combat_start,
-    :combat_end
+    :combat_end,
+    :enemy_turn_start,
+    :enemy_turn_end
   ]
   @enforce_keys [:type, :actor, :amount]
   defstruct [:type, :actor, :amount, :card]
