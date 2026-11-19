@@ -6,6 +6,7 @@ defmodule Spire.Combat do
     Catalog,
     Condition,
     Die,
+    DieControl,
     Effect,
     EnemyPattern,
     EnemyTrack,
@@ -42,6 +43,7 @@ defmodule Spire.Combat do
     :setup,
     :start_turn,
     :roll,
+    :die_modify,
     :die_lock,
     :intent_effects,
     :start_window,
@@ -89,6 +91,8 @@ defmodule Spire.Combat do
   end
 
   def validate!(%__MODULE__{} = combat) do
+    _ = Die.validate!(combat.state.die)
+    _ = DieControl.validate_state!(combat.state)
     players = for {id, actor} <- combat.state.actors, actor.role == :player, do: id
     enemies = for {id, actor} <- combat.state.actors, actor.role == :enemy, do: id
 
@@ -155,6 +159,11 @@ defmodule Spire.Combat do
                 Enum.all?(combat.enemy_tracks, fn {_id, track} -> not is_nil(track.selection) end)),
            do: raise(ArgumentError, "combat phase requires selected, locked enemy intents")
 
+    unless combat.phase != :die_modify or
+             (not combat.state.die.locked and combat.state.die.face in 1..6 and
+                Enum.all?(combat.enemy_tracks, fn {_id, track} -> not is_nil(track.selection) end)),
+           do: raise(ArgumentError, "die window requires a tentative observed face")
+
     combat
   end
 
@@ -167,6 +176,9 @@ defmodule Spire.Combat do
 
       combat.state.reactions.pending != [] ->
         Enum.map(Reactions.available(combat.state), &{:reaction, &1})
+
+      combat.phase == :die_modify ->
+        DieControl.choices(combat.state) ++ [:lock_die]
 
       combat.phase == :play ->
         Enum.map(
@@ -291,6 +303,18 @@ defmodule Spire.Combat do
     {%{combat | state: state}, [%{op: :discard, card: copy}]}
   end
 
+  defp act(combat, {:die_control, id, choice}, mode) do
+    case DieControl.use(combat.state, combat.player, id, choice, mode) do
+      {state, trace} ->
+        {%{combat | state: state, enemy_tracks: select_tracks(combat, state)}, trace}
+
+      boundary ->
+        wrap(combat, boundary)
+    end
+  end
+
+  defp act(combat, :lock_die, _mode), do: {%{combat | phase: :die_lock}, []}
+
   defp settle(combat, trace, mode) do
     cond do
       State.outcome(combat.state) != :ongoing ->
@@ -300,6 +324,9 @@ defmodule Spire.Combat do
         {combat, trace}
 
       combat.phase == :play ->
+        {combat, trace}
+
+      combat.phase == :die_modify ->
         {combat, trace}
 
       combat.phase == :discard and State.zones!(combat.state, combat.player).hand != [] ->
@@ -374,12 +401,19 @@ defmodule Spire.Combat do
       {:chance, combat, trace, Resolver.chance(effect)}
     else
       {state, result} = Resolver.resolve(combat.state, effect)
-      settle(%{combat | state: state, phase: :die_lock}, trace ++ [result], mode)
+      phase = if DieControl.available(state) == [], do: :die_lock, else: :die_modify
+
+      settle(
+        %{combat | state: state, enemy_tracks: select_tracks(combat, state), phase: phase},
+        trace ++ [result],
+        mode
+      )
     end
   end
 
   defp advance(%{phase: :die_lock} = combat, trace, mode) do
-    state = %{combat.state | die: Die.lock(combat.state.die)}
+    {state, control_trace} = DieControl.commit(combat.state)
+    state = %{state | die: Die.lock(state.die)}
 
     tracks =
       Map.new(combat.enemy_rules, fn {id, pattern} ->
@@ -394,7 +428,7 @@ defmodule Spire.Combat do
           pending_intents: combat.enemy_order,
           phase: :intent_effects
       },
-      trace ++ [%{op: :die_locked, face: state.die.face}],
+      trace ++ control_trace ++ [%{op: :die_locked, face: state.die.face}],
       mode
     )
   end
@@ -514,6 +548,12 @@ defmodule Spire.Combat do
 
     settle(%{combat | state: state, phase: :enemy_next}, trace, mode)
   end
+
+  defp select_tracks(combat, state),
+    do:
+      Map.new(combat.enemy_rules, fn {id, pattern} ->
+        {id, EnemyPattern.select(pattern, combat.enemy_tracks[id], state.die.face)}
+      end)
 
   defp wrap(combat, {state, trace}), do: {%{combat | state: state}, trace}
 

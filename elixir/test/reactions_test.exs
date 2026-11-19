@@ -246,7 +246,7 @@ defmodule Spire.ReactionsTest do
     assert Reactions.preview(state, id).status == :requires_chance
     assert Codec.decode_state(Codec.encode_state(state)) == state
     document = Codec.encode_state(state) |> :json.decode()
-    assert document["schema_version"] == 5
+    assert document["schema_version"] == 6
     document = Map.put(document, "schema_version", 1)
 
     assert_raise ArgumentError, fn ->

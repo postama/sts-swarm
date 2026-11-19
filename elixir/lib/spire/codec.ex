@@ -8,6 +8,7 @@ defmodule Spire.Codec do
     Combat,
     Condition,
     Die,
+    DieControl,
     Effect,
     Event,
     EnemyMove,
@@ -69,6 +70,11 @@ defmodule Spire.Codec do
     do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 1)
 
   def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 1) |> enemy_pattern!()
+
+  def encode_die_control(%DieControl{} = control),
+    do: encode("die_control", DieControl.mechanics(control), 1)
+
+  def decode_die_control(json), do: json |> envelope!("die_control", 1) |> die_control!()
 
   def encode_card(%Card{} = card), do: encode("card", card_data(card), 1)
   def decode_card(json), do: json |> envelope!("card", 1) |> card!()
@@ -175,6 +181,10 @@ defmodule Spire.Codec do
   end
 
   def encode_combat_action(:end_turn), do: encode("combat_action", %{op: :end_turn}, 1)
+  def encode_combat_action(:lock_die), do: encode("combat_action", %{op: :lock_die}, 1)
+
+  def encode_combat_action({:die_control, id, choice}) when is_binary(id),
+    do: encode("combat_action", %{op: :die_control, id: id, choice: choice}, 1)
 
   def encode_combat_action({:reaction, id}) when is_integer(id) and id >= 0,
     do: encode("combat_action", %{op: :reaction, id: id}, 1)
@@ -189,6 +199,18 @@ defmodule Spire.Codec do
     node = envelope!(json, "combat_action", 1)
 
     case node["op"] do
+      "lock_die" ->
+        keys!(node, ["op"])
+        :lock_die
+
+      "die_control" ->
+        keys!(node, ["op", "id", "choice"])
+
+        unless is_binary(node["id"]) and (node["choice"] == :null or node["choice"] in 1..6),
+          do: raise(ArgumentError, "invalid die-control action")
+
+        {:die_control, node["id"], nullable(node["choice"])}
+
       "end_turn" ->
         keys!(node, ["op"])
         :end_turn
@@ -220,15 +242,19 @@ defmodule Spire.Codec do
         rng: state.rng.state,
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
         reactions: Reactions.observe(state.reactions),
-        die: Die.observe(state.die)
+        die: Die.observe(state.die),
+        die_controls:
+          Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
+        die_control_uses: state.die_control_uses
       },
-      5
+      6
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 5)
-    keys!(data, ["actors", "rng", "zones", "reactions", "die"])
+    data = envelope!(json, "state", 6)
+
+    keys!(data, ["actors", "rng", "zones", "reactions", "die", "die_controls", "die_control_uses"])
 
     actors =
       Map.new(data["actors"], fn {id, fields} ->
@@ -268,16 +294,25 @@ defmodule Spire.Codec do
       end)
 
     die = data["die"]
-    keys!(die, ["face", "initial", "locked"])
+    keys!(die, ["face", "initial", "locked", "pending"])
 
     die =
       Die.validate!(%Die{
         face: nullable(die["face"]),
         initial: nullable(die["initial"]),
-        locked: die["locked"]
+        locked: die["locked"],
+        pending: nullable(die["pending"])
       })
 
-    %{state | reactions: reactions!(data["reactions"]), die: die}
+    controls = Map.new(data["die_controls"], fn {id, control} -> {id, die_control!(control)} end)
+
+    DieControl.validate_state!(%{
+      state
+      | reactions: reactions!(data["reactions"]),
+        die: die,
+        die_controls: controls,
+        die_control_uses: usage!(data["die_control_uses"])
+    })
   end
 
   defp encode(kind, payload, version) do
@@ -421,6 +456,16 @@ defmodule Spire.Codec do
   end
 
   defp card_data(card), do: Map.put(Card.mechanics(card), :key, card.key)
+
+  defp die_control!(node) do
+    keys!(node, ["mode", "delta", "max_uses", "condition"])
+
+    DieControl.new(enum!(node["mode"], [:adjust, :reroll, :select]),
+      delta: node["delta"],
+      max_uses: node["max_uses"],
+      condition: condition!(node["condition"])
+    )
+  end
 
   defp enemy_pattern!(node) do
     keys!(node, ["script", "die_moves", "loop_start"])

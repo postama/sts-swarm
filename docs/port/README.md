@@ -68,9 +68,10 @@ coverage. Their individual notes record pending interactions.
 | Combat phases | [Fixed-intent turn cycles, discard choices and replay checkpoints](combat.md) |
 | Shared die | [One roll per round, observable face and explicit chance boundary](die.md) |
 | Enemy patterns | [Die actions, opening scripts, loops, jumps and intent timing](enemy_patterns.md) |
+| Die controls | [Tentative changes, rerolls, usage commitment and lock timing](die_controls.md) |
 
-Next: die manipulation, then retention/Ethereal and
-ongoing powers. Verify these interactions before broad catalog conversion.
+Next: retention/Ethereal and ongoing powers. Verify these interactions before
+broad catalog conversion.
 Advanced statuses, complete legal action enumeration, full-scope replays and
 run systems remain unported. No training has started.
 

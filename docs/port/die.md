@@ -21,10 +21,10 @@ comparisons include face/lock state and still cover 69 transitions.
 
 Tests verify equal-outcome chance descriptions, lock restrictions, numeric face
 conditions, simultaneous die/start abilities, cross-RNG preview invariance,
-phase timing and serialization. State schema version 5 includes the die; earlier
-schemas are rejected rather than silently discarding the shared result.
+phase timing and serialization. State schema version 5 introduced the die;
+see [serialization](serialization.md) for the current schema.
 
 Enemy die-pattern selection and scripted transitions have [separate evidence](enemy_patterns.md).
-Outstanding: active die adjustments/rerolls/selections, their use limits and die
-ability copying.
+[Pre-lock controls](die_controls.md) cover adjustments, rerolls and selections.
+Die ability copying and inventory/catalog integration remain outstanding.
 No die-dependent catalog item is considered ported by these synthetic tests.

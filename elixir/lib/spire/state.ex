@@ -1,8 +1,17 @@
 defmodule Spire.State do
   @moduledoc "Immutable core state. Full combat phase and card-zone state is not yet ported."
-  alias Spire.{Actor, Die, RNG, Zones, ReactionState, Reactions}
+  alias Spire.{Actor, Die, DieControl, RNG, Zones, ReactionState, Reactions}
   @enforce_keys [:actors, :rng]
-  defstruct [:actors, :rng, zones: %{}, reactions: %ReactionState{}, die: %Die{}]
+  defstruct [
+    :actors,
+    :rng,
+    zones: %{},
+    reactions: %ReactionState{},
+    die: %Die{},
+    die_controls: %{},
+    die_control_uses: %{}
+  ]
+
   @type t :: %__MODULE__{actors: %{String.t() => Actor.t()}, rng: RNG.t()}
 
   def new(actors, seed \\ 0) when is_map(actors) do
@@ -37,12 +46,15 @@ defmodule Spire.State do
   end
 
   @doc "Visible resource projection; never returns RNG. More observation fields follow their ports."
-  def observe(%__MODULE__{actors: actors, zones: zones, reactions: reactions, die: die}) do
+  def observe(%__MODULE__{actors: actors, zones: zones, reactions: reactions, die: die} = state) do
     %{
       actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
       zones: Map.new(zones, fn {id, piles} -> {id, Zones.observe(piles)} end),
       reactions: Reactions.observe(reactions),
-      die: Die.observe(die)
+      die: Die.observe(die),
+      die_controls:
+        Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
+      die_control_uses: state.die_control_uses
     }
   end
 end

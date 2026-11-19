@@ -37,10 +37,11 @@ preserve numerical faces, order, conditions, effects and transition edges.
 
 Combat schema version 2 includes pattern definitions, tracks and pending intent
 effects. Standalone patterns use version 1. Worker checkpoints preserve this
-state; the core state envelope remains version 5. Existing fixed-program callers
+state; see [serialization](serialization.md) for the current core state version. Existing fixed-program callers
 are lowered to one-position repeating patterns through the same interpreter.
 
 Remaining: named enemy definitions/catalog conversion, HP/ally/summon phase
 overrides, on-death/revival/summon continuations, turn-scaled resources, boss/row
-ordering derivation, die-changing actions and all special enemy powers. The
+ordering derivation and special enemy powers. [Pre-lock die controls](die_controls.md)
+now update tentative intents before locking. The
 supplied enemy order must already reflect board placement and boss rules.

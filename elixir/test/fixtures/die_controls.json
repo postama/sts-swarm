@@ -1,0 +1,7615 @@
+{
+  "schema_version": 1,
+  "classification": "python_parity",
+  "scope": "Non-ambiguous tentative adjustments, rerolls and selector-only potion trials",
+  "cases": [
+    {
+      "seed": 0,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 6,
+        "initial": 6,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198485,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 1,
+            "initial": 6,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 6,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 5,
+            "initial": 6,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 1,
+            "initial": 6,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845354,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845354,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 4354685564936845354,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 0,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 6,
+        "initial": 6,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198485,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 1,
+            "initial": 6,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 6,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 1,
+            "initial": 6,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 1,
+            "initial": 6,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 0,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 6,
+        "initial": 6,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198485,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 5,
+            "initial": 6,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 6,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 0,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 6,
+        "initial": 6,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198485,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845354,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 4354685564936845354,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 0,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 6,
+        "initial": 6,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198485,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 6,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 6,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 6,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 6,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 6,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198485,
+            "uses": {},
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 0,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 6,
+        "initial": 6,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198485,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 1,
+            "initial": 6,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 5,
+            "initial": 6,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 6,
+            "initial": 6,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 6,
+            "initial": 6,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198485,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198486,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845355,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845355,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845355,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198486,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198486,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198486,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845355,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845355,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198486,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 4,
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 4,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198486,
+            "uses": {},
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198486,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198486,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198487,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845356,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845356,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845356,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198487,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198487,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198487,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845356,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845356,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198487,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 4,
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 4,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198487,
+            "uses": {},
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198487,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198487,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198488,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845357,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845357,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845357,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198488,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198488,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198488,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845357,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845357,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198488,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198488,
+            "uses": {},
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198488,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198488,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198489,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 6,
+            "initial": 6,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845358,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 5,
+            "initial": 6,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845358,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 6,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845358,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198489,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198489,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198489,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 6,
+            "initial": 6,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845358,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 6,
+            "initial": 6,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845358,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198489,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 3,
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198489,
+            "uses": {},
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198489,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198489,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198490,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845359,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845359,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845359,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198490,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198490,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198490,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845359,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845359,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198490,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 3,
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198490,
+            "uses": {},
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198490,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198490,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198491,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845360,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845360,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 4354685564936845360,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198491,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198491,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198491,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845360,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 4354685564936845360,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198491,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 5,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 5,
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 5,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 5,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198491,
+            "uses": {},
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198491,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198491,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198492,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845361,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845361,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845361,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198492,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198492,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198492,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845361,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 4354685564936845361,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198492,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 3,
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198492,
+            "uses": {},
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 3,
+        "initial": 3,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198492,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 3,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 3,
+            "initial": 3,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198492,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198493,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845362,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845362,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 4354685564936845362,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198493,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198493,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198493,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845362,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845362,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198493,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 4,
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 4,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198493,
+            "uses": {},
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 4,
+        "initial": 4,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198493,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 3,
+            "initial": 4,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 4,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198493,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 9,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198494,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845363,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845363,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845363,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 9,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198494,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 9,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198494,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 9,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198494,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845363,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845363,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 9,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198494,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 5,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 5,
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 5,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 5,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198494,
+            "uses": {},
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 9,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 5,
+        "initial": 5,
+        "locked": false,
+        "index": 1,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198494,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 6,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198494,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198495,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845364,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845364,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 4,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845364,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198495,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198495,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198495,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845364,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 5,
+            "initial": 5,
+            "locked": true,
+            "index": 1,
+            "enemy_block": 2,
+            "rng_state": 4354685564936845364,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198495,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198495,
+            "uses": {},
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 1,
+        "initial": 1,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198495,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 6,
+            "initial": 1,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 1,
+            "initial": 1,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198495,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "controls": [
+        "up",
+        "down",
+        "reroll"
+      ],
+      "initial": {
+        "face": 2,
+        "initial": 2,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198496,
+        "uses": {
+          "up": 0,
+          "down": 0,
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "reroll",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 3,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 1,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 3,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "reroll",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 2,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845365,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 1,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845365,
+            "uses": {
+              "up": 0,
+              "down": 0,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 1,
+            "initial": 2,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 4354685564936845365,
+            "uses": {
+              "up": 0,
+              "down": 1,
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "controls": [
+        "up"
+      ],
+      "initial": {
+        "face": 2,
+        "initial": 2,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198496,
+        "uses": {
+          "up": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 3,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 2,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "up",
+          "after": {
+            "face": 3,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 3,
+            "initial": 2,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "controls": [
+        "down"
+      ],
+      "initial": {
+        "face": 2,
+        "initial": 2,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198496,
+        "uses": {
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "down",
+          "after": {
+            "face": 1,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 1,
+            "initial": 2,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "down": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "controls": [
+        "reroll"
+      ],
+      "initial": {
+        "face": 2,
+        "initial": 2,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198496,
+        "uses": {
+          "reroll": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "lock",
+          "reroll"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "reroll",
+          "after": {
+            "face": 2,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 4354685564936845365,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": [
+              "lock"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 2,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 4354685564936845365,
+            "uses": {
+              "reroll": 1
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "controls": [
+        "select"
+      ],
+      "initial": {
+        "face": 2,
+        "initial": 2,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198496,
+        "uses": {},
+        "select_consumed": false,
+        "available": [
+          "lock",
+          "select/1",
+          "select/2",
+          "select/3",
+          "select/4",
+          "select/5",
+          "select/6"
+        ]
+      },
+      "steps": [
+        {
+          "choice": 6,
+          "after": {
+            "face": 6,
+            "initial": 2,
+            "locked": false,
+            "index": 1,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 1,
+          "after": {
+            "face": 1,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": 2,
+          "after": {
+            "face": 2,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {},
+            "select_consumed": false,
+            "available": [
+              "lock",
+              "select/1",
+              "select/2",
+              "select/3",
+              "select/4",
+              "select/5",
+              "select/6"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 2,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198496,
+            "uses": {},
+            "select_consumed": false,
+            "available": []
+          }
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "controls": [
+        "up",
+        "down"
+      ],
+      "initial": {
+        "face": 2,
+        "initial": 2,
+        "locked": false,
+        "index": 0,
+        "enemy_block": 0,
+        "rng_state": 11400714819323198496,
+        "uses": {
+          "up": 0,
+          "down": 0
+        },
+        "select_consumed": true,
+        "available": [
+          "down",
+          "lock",
+          "up"
+        ]
+      },
+      "steps": [
+        {
+          "choice": "up",
+          "after": {
+            "face": 3,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 1,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "down",
+          "after": {
+            "face": 2,
+            "initial": 2,
+            "locked": false,
+            "index": 0,
+            "enemy_block": 0,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": [
+              "down",
+              "lock",
+              "up"
+            ]
+          }
+        },
+        {
+          "choice": "lock",
+          "after": {
+            "face": 2,
+            "initial": 2,
+            "locked": true,
+            "index": 0,
+            "enemy_block": 1,
+            "rng_state": 11400714819323198496,
+            "uses": {
+              "up": 0,
+              "down": 0
+            },
+            "select_consumed": true,
+            "available": []
+          }
+        }
+      ]
+    }
+  ]
+}
