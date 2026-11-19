@@ -18,6 +18,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Twin Strike | Printed rulebook p.14 inspected and example tested | Python/Java reference parity; printed check pending | [Grouped hits and official example](twin_strike.md) |
 | Pommel Strike | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Hit-then-draw order and terminal boundary](pommel_strike.md) |
 | Shrug It Off | Python/Java values; printed check pending | Python/Java values; printed check pending | [Block-before-draw and cap correction](shrug_it_off.md) |
+| Exhume | Costs/Exhaust from Python/Java; exclusion from Python; printed check pending | Same evidence limits | [Filtered recovery and source limitations](exhume.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
