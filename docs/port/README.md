@@ -43,6 +43,29 @@ and individual printed checks must be recorded when verified. Sources:
 - [ ] Visible observations, model mechanics, and action consequences.
 - [ ] Full replay parity, documented corrections, and worker reproducibility.
 
+## Current evidence
+
+These are base-operation ports, not completed catalog entries or full-game
+coverage. Their individual notes record pending interactions.
+
+| Component | Evidence and limits |
+| --- | --- |
+| RNG | [Exact Python draw/shuffle parity and independent tasks](rng.md) |
+| Damage | [Typed damage, Block absorption, Python resource transitions](damage.md) |
+| Block gain | [Printed player cap and intentional Python correction](block.md) |
+| Block removal | [Removal and composed clearing; phase scheduling pending](block_removal.md) |
+| HP loss | [Block bypass and bounded actual loss](hp_loss.md) |
+| Healing | [Bounded actual recovery; restrictions pending](heal.md) |
+| Energy | [Gain, loss and affordable payment; cost modifiers pending](energy.md) |
+| Composition | [Ordered rules, conditions and repetition](composition.md) |
+| Draw | [Python draw/shuffle parity and conservative chance boundary](draw.md) |
+| Exchange | [Versioned JSON for the current core, not full game state](serialization.md) |
+
+Next: deferred triggers and reaction ordering, then card/action and combat-phase
+integration. Verify these representative interactions before broad catalog
+conversion. Statuses, hit modifiers, legal action enumeration, full replays and
+run systems remain unported. No training has started.
+
 Each mechanic commit must add focused execution tests and record its evidence
 and limitations. This checklist is a navigation aid, not a replacement for the
 full inventory or the completion criteria in `ELIXIR_PORT_GOAL.md`.

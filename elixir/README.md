@@ -1,6 +1,23 @@
 # Elixir simulator
 
-Run `mix test` and `mix format --check-formatted` here. The project currently
-contains the port foundation; it is not yet a playable simulator. No model
-training runs here. See `../ELIXIR_PORT_GOAL.md` and `../docs/port/README.md` for
-scope, provenance, replay requirements, and the outstanding checklist.
+Run `mix test` and `mix format --check-formatted` here with Elixir 1.18+ and
+OTP 27+ (the installed toolchain is Elixir 1.20 / OTP 29). No third-party
+dependencies are needed. The project is not yet a playable simulator and no
+model training runs here.
+
+The current core includes immutable resources and card zones, Python-compatible
+RNG, typed quantities, atomic resource effects, ordered composition, conditions,
+repetition, draws and reshuffles. `Resolver` returns consequences from execution.
+`Program.preview` returns exact deterministic prefixes and stops before unknown
+draws. This is a primitive interface; legal combat actions, reaction timing,
+statuses and phases are not yet implemented.
+
+`State.observe/1` excludes RNG and hidden draw order. `Codec.encode_state/1`
+serializes complete core state for trusted workers, including private data;
+it must never be used as model observation. Rules serialize separately with
+`Codec.encode_rule/1` and retain their compositional mechanics and units.
+
+See `../ELIXIR_PORT_GOAL.md` and `../docs/port/README.md` for scope, evidence,
+replay requirements and the outstanding checklist. The frozen Python scope
+remains the completion target; passing core tests does not establish port
+completion or learned understanding.
