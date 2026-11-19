@@ -1,6 +1,17 @@
 defmodule Spire.CardPlay do
   @moduledoc "Base card-play lifecycle; full turn/phase scheduling is owned by the combat engine."
-  alias Spire.{Action, Catalog, Effect, Event, Program, Quantity, Reactions, Resolver, State}
+  alias Spire.{
+    Action,
+    Catalog,
+    Effect,
+    Event,
+    Program,
+    Quantity,
+    Reactions,
+    Resolver,
+    State,
+    Zones
+  }
 
   def legal_actions(%State{} = state, %Catalog{} = catalog, player) do
     actor = State.actor!(state, player)
@@ -14,7 +25,11 @@ defmodule Spire.CardPlay do
           card.playable,
           target <- targets(state, card.target),
           bindings = bindings(player, target),
-          cost = Quantity.evaluate(Quantity.bind_targets(card.cost, bindings), state),
+          cost =
+            card.cost
+            |> Quantity.bind_targets(bindings)
+            |> Quantity.bind_play(play_context(state, player, copy))
+            |> Quantity.evaluate(state),
           cost <= actor.energy do
         Action.play_card(copy, target)
       end
@@ -63,18 +78,18 @@ defmodule Spire.CardPlay do
 
     card = Catalog.card!(catalog, action.copy)
     bindings = bindings(player, action.target)
-    cost = Quantity.bind_targets(card.cost, bindings)
+    context = play_context(state, player, action.copy)
+    cost = card.cost |> Quantity.bind_targets(bindings) |> Quantity.bind_play(context)
     {state, payment} = Resolver.resolve(state, Effect.spend_energy(player, cost))
-    zones = State.zones!(state, player)
+    zones = State.zones!(state, player) |> Zones.remove_hand(action.copy)
 
     state =
       State.put_zones(state, player, %{
         zones
-        | hand: List.delete(zones.hand, action.copy),
-          playing: zones.playing ++ [action.copy]
+        | playing: zones.playing ++ [action.copy]
       })
 
-    {state, card, Program.bind_targets(card.body, bindings),
+    {state, card, card.body |> Program.bind_targets(bindings) |> Program.bind_play(context),
      [payment, %{op: :card_started, card: action.copy}]}
   end
 
@@ -124,4 +139,7 @@ defmodule Spire.CardPlay do
 
   defp bindings(player, nil), do: %{self: player}
   defp bindings(player, target), do: %{self: player, target: target}
+
+  defp play_context(state, player, copy),
+    do: %{retained_last_turn: if(copy in State.zones!(state, player).retained, do: 1, else: 0)}
 end

@@ -42,6 +42,16 @@ defmodule Spire.Condition do
     %{condition | arguments: arguments}
   end
 
+  def bind_play(%__MODULE__{} = condition, context) do
+    arguments =
+      Enum.map(condition.arguments, fn
+        %__MODULE__{} = nested -> bind_play(nested, context)
+        %Quantity{} = quantity -> Quantity.bind_play(quantity, context)
+      end)
+
+    %{condition | arguments: arguments}
+  end
+
   def evaluate(%__MODULE__{op: :all, arguments: conditions}, state),
     do: Enum.all?(conditions, &evaluate(&1, state))
 

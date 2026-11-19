@@ -11,7 +11,7 @@ Definitions have typed Energy costs, kind, compositional body, targeting,
 playability and destination. `Card.mechanics/1` excludes the definition key;
 renaming has no mechanical effect. Catalog keys identify definitions and
 physical copies independently. Cards, catalogs and explicit play actions have
-version 1 JSON envelopes; nested rules use the current typed actor references.
+versioned JSON envelopes (cards/catalogs version 2, actions version 1); nested rules use typed actor references.
 The catalog does not dispatch behavior by card name.
 
 `CardPlay` is a lifecycle service for the upcoming combat phase engine. It does
@@ -44,8 +44,9 @@ end-of-combat resets/rewards remain the phase/run engine's responsibility.
 
 No playable catalog conversion is claimed here. Base [hit modifiers](hits.md)
 now have a separate compositional group. Powers' ongoing
-abilities, intrinsic on-draw/on-exhaust effects, turn phases, retention/Ethereal,
+abilities, intrinsic on-draw/on-exhaust effects, advanced turn phases/Ethereal,
 X costs, cost modifiers, row/area selection, target-choice continuations,
 copies, card acquisition, triggered fatal prevention and complete combat replay
 are still pending. A Power card currently has base placement only; no ongoing
-power may be considered ported without its separate structured rules.
+power may be considered ported without its separate structured rules. Base
+[Retain and play snapshots](retain.md) have separate evidence.

@@ -187,7 +187,7 @@ defmodule Spire.Combat do
         ) ++ [:end_turn]
 
       combat.phase == :discard ->
-        Enum.map(State.zones!(combat.state, combat.player).hand, &{:discard, &1})
+        Enum.map(discardable(combat), &{:discard, &1})
 
       true ->
         []
@@ -285,13 +285,12 @@ defmodule Spire.Combat do
   end
 
   defp act(combat, {:discard, copy}, _mode) do
-    zones = State.zones!(combat.state, combat.player)
+    zones = State.zones!(combat.state, combat.player) |> Zones.remove_hand(copy)
 
     state =
       State.put_zones(combat.state, combat.player, %{
         zones
-        | hand: List.delete(zones.hand, copy),
-          discard: zones.discard ++ [copy]
+        | discard: zones.discard ++ [copy]
       })
 
     state =
@@ -329,7 +328,7 @@ defmodule Spire.Combat do
       combat.phase == :die_modify ->
         {combat, trace}
 
-      combat.phase == :discard and State.zones!(combat.state, combat.player).hand != [] ->
+      combat.phase == :discard and discardable(combat) != [] ->
         {combat, trace}
 
       true ->
@@ -456,7 +455,15 @@ defmodule Spire.Combat do
   end
 
   defp advance(%{phase: :discard} = combat, trace, mode) do
-    settle(%{combat | phase: :enemy_reset}, trace, mode)
+    zones = State.zones!(combat.state, combat.player)
+
+    state =
+      State.put_zones(combat.state, combat.player, %{zones | retained: Enum.sort(zones.hand)})
+
+    retained_trace =
+      if zones.hand == [], do: [], else: [%{op: :retain, cards: Enum.sort(zones.hand)}]
+
+    settle(%{combat | state: state, phase: :enemy_reset}, trace ++ retained_trace, mode)
   end
 
   defp advance(%{phase: :enemy_reset} = combat, trace, mode) do
@@ -554,6 +561,13 @@ defmodule Spire.Combat do
       Map.new(combat.enemy_rules, fn {id, pattern} ->
         {id, EnemyPattern.select(pattern, combat.enemy_tracks[id], state.die.face)}
       end)
+
+  defp discardable(combat),
+    do:
+      Enum.reject(
+        State.zones!(combat.state, combat.player).hand,
+        &Catalog.card!(combat.catalog, &1).retain
+      )
 
   defp wrap(combat, {state, trace}), do: {%{combat | state: state}, trace}
 

@@ -57,7 +57,7 @@ defmodule Spire.Codec do
     :exhaust_count
   ]
   @comparisons [:eq, :lt, :lte, :gt, :gte]
-  @zone_fields [:draw, :hand, :discard, :exhaust, :playing, :powers, :draw_blocked]
+  @zone_fields [:draw, :hand, :discard, :exhaust, :playing, :powers, :draw_blocked, :retained]
 
   def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 2)
 
@@ -76,8 +76,8 @@ defmodule Spire.Codec do
 
   def decode_die_control(json), do: json |> envelope!("die_control", 1) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 1)
-  def decode_card(json), do: json |> envelope!("card", 1) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 2)
+  def decode_card(json), do: json |> envelope!("card", 2) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -86,12 +86,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      1
+      2
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 1)
+    node = envelope!(json, "catalog", 2)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -247,12 +247,12 @@ defmodule Spire.Codec do
           Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
         die_control_uses: state.die_control_uses
       },
-      6
+      7
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 6)
+    data = envelope!(json, "state", 7)
 
     keys!(data, ["actors", "rng", "zones", "reactions", "die", "die_controls", "die_control_uses"])
 
@@ -377,6 +377,12 @@ defmodule Spire.Codec do
   defp quantity!(%{"op" => "shared"} = node) do
     keys!(node, ["op", "unit", "resource"])
     quantity = Quantity.shared(enum!(node["resource"], [:die_face]))
+    unit!(quantity, node["unit"])
+  end
+
+  defp quantity!(%{"op" => "played_card"} = node) do
+    keys!(node, ["op", "unit", "resource"])
+    quantity = Quantity.played_card(enum!(node["resource"], [:retained_last_turn]))
     unit!(quantity, node["unit"])
   end
 
@@ -518,7 +524,7 @@ defmodule Spire.Codec do
   end
 
   defp card!(node) do
-    keys!(node, ["key", "cost", "kind", "body", "target", "destination", "playable"])
+    keys!(node, ["key", "cost", "kind", "body", "target", "destination", "playable", "retain"])
 
     Card.new(
       node["key"],
@@ -527,7 +533,8 @@ defmodule Spire.Codec do
       rule!(node["body"]),
       target: enum!(node["target"], [:none, :enemy]),
       destination: enum!(node["destination"], [:discard, :exhaust, :powers, :draw]),
-      playable: node["playable"]
+      playable: node["playable"],
+      retain: node["retain"]
     )
   end
 

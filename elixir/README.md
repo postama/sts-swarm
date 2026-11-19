@@ -13,8 +13,9 @@ draws. `CardPlay` adds base legal plays, costs, physical-card placement, cleanup
 and terminal interruption. `Combat` schedules fixed-intent single-player turns
 with explicit reaction/discard decisions and multiple enemies. Ordinary Strength,
 Weak and Vulnerable feed shared hit groups. Die-selected/opening/looping enemy
-patterns share compositional programs. Die manipulation, advanced powers,
-retention and full catalog/run coverage remain pending.
+patterns share compositional programs. Pre-lock controls support tentative
+changes and rerolls; Retain keeps per-copy memory and snapshots it for play.
+Ethereal, advanced powers and full catalog/run coverage remain pending.
 
 `State.observe/1` excludes RNG and hidden draw order. `Codec.encode_state/1`
 serializes complete core state for trusted workers, including private data;

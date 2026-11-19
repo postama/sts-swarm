@@ -23,8 +23,9 @@ tests establish the printed timing with a hand-count-dependent start ability.
 End-of-turn abilities finish before discard choices. Discard order is a legal
 choice because it can affect future pile behavior. Python exposes a combined
 EndTurn and discards in hand order; parity replays choose that same order while
-Elixir can represent other printed-legal orders. Retain and Ethereal exceptions
-are not implemented yet and must be added before converting those cards.
+Elixir can represent other printed-legal orders. Base [Retain](retain.md) now
+keeps marked definitions out of discard; Ethereal and retention-grant exceptions
+still need their own port before converting affected catalog entities.
 
 ## Evidence and exchange
 

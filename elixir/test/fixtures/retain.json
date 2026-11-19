@@ -1,0 +1,967 @@
+{
+  "schema_version": 1,
+  "classification": "python_parity",
+  "scope": "Explicit post-setup checkpoint; two distinct retained physical copies",
+  "cases": [
+    {
+      "seed": 0,
+      "initial": {
+        "hand": [
+          "keep-a",
+          "keep-b"
+        ],
+        "draw": [
+          "i1",
+          "i2",
+          "i3",
+          "i4"
+        ],
+        "discard": [],
+        "retained": [],
+        "enemy_hp": 100,
+        "energy": 3,
+        "turn": 1,
+        "face": 3,
+        "rng_state": 0
+      },
+      "steps": [
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "keep-b",
+              "i4",
+              "i3"
+            ],
+            "draw": [
+              "i1",
+              "i2"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-a",
+              "keep-b"
+            ],
+            "enemy_hp": 100,
+            "energy": 3,
+            "turn": 2,
+            "face": 6,
+            "rng_state": 11400714819323198485
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "keep-b",
+              "i2",
+              "i1"
+            ],
+            "draw": [],
+            "discard": [
+              "i4",
+              "i3"
+            ],
+            "retained": [
+              "keep-a",
+              "keep-b"
+            ],
+            "enemy_hp": 100,
+            "energy": 3,
+            "turn": 3,
+            "face": 3,
+            "rng_state": 4354685564936845354
+          }
+        },
+        {
+          "choice": "keep-a",
+          "after": {
+            "hand": [
+              "keep-b",
+              "i2",
+              "i1"
+            ],
+            "draw": [],
+            "discard": [
+              "i4",
+              "i3",
+              "keep-a"
+            ],
+            "retained": [
+              "keep-b"
+            ],
+            "enemy_hp": 97,
+            "energy": 2,
+            "turn": 3,
+            "face": 3,
+            "rng_state": 4354685564936845354
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-b",
+              "i4",
+              "i2"
+            ],
+            "draw": [
+              "i3",
+              "keep-a",
+              "i1"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-b"
+            ],
+            "enemy_hp": 97,
+            "energy": 3,
+            "turn": 4,
+            "face": 2,
+            "rng_state": 6018027440424182931
+          }
+        },
+        {
+          "choice": "keep-b",
+          "after": {
+            "hand": [
+              "i4",
+              "i2"
+            ],
+            "draw": [
+              "i3",
+              "keep-a",
+              "i1"
+            ],
+            "discard": [
+              "keep-b"
+            ],
+            "retained": [],
+            "enemy_hp": 94,
+            "energy": 2,
+            "turn": 4,
+            "face": 2,
+            "rng_state": 6018027440424182931
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "i1",
+              "keep-a"
+            ],
+            "draw": [
+              "i3"
+            ],
+            "discard": [
+              "keep-b",
+              "i4",
+              "i2"
+            ],
+            "retained": [],
+            "enemy_hp": 94,
+            "energy": 3,
+            "turn": 5,
+            "face": 5,
+            "rng_state": 17418742259747381416
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "i3",
+              "keep-b"
+            ],
+            "draw": [
+              "i4",
+              "i1",
+              "i2"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-a"
+            ],
+            "enemy_hp": 94,
+            "energy": 3,
+            "turn": 6,
+            "face": 5,
+            "rng_state": 7681369315911520508
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "initial": {
+        "hand": [
+          "keep-a",
+          "keep-b"
+        ],
+        "draw": [
+          "i1",
+          "i2",
+          "i3",
+          "i4"
+        ],
+        "discard": [],
+        "retained": [],
+        "enemy_hp": 100,
+        "energy": 3,
+        "turn": 1,
+        "face": 3,
+        "rng_state": 1
+      },
+      "steps": [
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "keep-b",
+              "i4",
+              "i3"
+            ],
+            "draw": [
+              "i1",
+              "i2"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-a",
+              "keep-b"
+            ],
+            "enemy_hp": 100,
+            "energy": 3,
+            "turn": 2,
+            "face": 4,
+            "rng_state": 11400714819323198486
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "keep-b",
+              "i2",
+              "i1"
+            ],
+            "draw": [],
+            "discard": [
+              "i4",
+              "i3"
+            ],
+            "retained": [
+              "keep-a",
+              "keep-b"
+            ],
+            "enemy_hp": 100,
+            "energy": 3,
+            "turn": 3,
+            "face": 5,
+            "rng_state": 4354685564936845355
+          }
+        },
+        {
+          "choice": "keep-a",
+          "after": {
+            "hand": [
+              "keep-b",
+              "i2",
+              "i1"
+            ],
+            "draw": [],
+            "discard": [
+              "i4",
+              "i3",
+              "keep-a"
+            ],
+            "retained": [
+              "keep-b"
+            ],
+            "enemy_hp": 97,
+            "energy": 2,
+            "turn": 3,
+            "face": 5,
+            "rng_state": 4354685564936845355
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-b",
+              "i1",
+              "i3"
+            ],
+            "draw": [
+              "i4",
+              "keep-a",
+              "i2"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-b"
+            ],
+            "enemy_hp": 97,
+            "energy": 3,
+            "turn": 4,
+            "face": 6,
+            "rng_state": 6018027440424182932
+          }
+        },
+        {
+          "choice": "keep-b",
+          "after": {
+            "hand": [
+              "i1",
+              "i3"
+            ],
+            "draw": [
+              "i4",
+              "keep-a",
+              "i2"
+            ],
+            "discard": [
+              "keep-b"
+            ],
+            "retained": [],
+            "enemy_hp": 94,
+            "energy": 2,
+            "turn": 4,
+            "face": 6,
+            "rng_state": 6018027440424182932
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "i2",
+              "keep-a"
+            ],
+            "draw": [
+              "i4"
+            ],
+            "discard": [
+              "keep-b",
+              "i1",
+              "i3"
+            ],
+            "retained": [],
+            "enemy_hp": 94,
+            "energy": 3,
+            "turn": 5,
+            "face": 4,
+            "rng_state": 17418742259747381417
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "i4",
+              "i1"
+            ],
+            "draw": [
+              "i2",
+              "keep-b",
+              "i3"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-a"
+            ],
+            "enemy_hp": 94,
+            "energy": 3,
+            "turn": 6,
+            "face": 4,
+            "rng_state": 7681369315911520509
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "initial": {
+        "hand": [
+          "keep-a",
+          "keep-b"
+        ],
+        "draw": [
+          "i1",
+          "i2",
+          "i3",
+          "i4"
+        ],
+        "discard": [],
+        "retained": [],
+        "enemy_hp": 100,
+        "energy": 3,
+        "turn": 1,
+        "face": 3,
+        "rng_state": 2
+      },
+      "steps": [
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "keep-b",
+              "i4",
+              "i3"
+            ],
+            "draw": [
+              "i1",
+              "i2"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-a",
+              "keep-b"
+            ],
+            "enemy_hp": 100,
+            "energy": 3,
+            "turn": 2,
+            "face": 4,
+            "rng_state": 11400714819323198487
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "keep-b",
+              "i2",
+              "i1"
+            ],
+            "draw": [],
+            "discard": [
+              "i4",
+              "i3"
+            ],
+            "retained": [
+              "keep-a",
+              "keep-b"
+            ],
+            "enemy_hp": 100,
+            "energy": 3,
+            "turn": 3,
+            "face": 5,
+            "rng_state": 4354685564936845356
+          }
+        },
+        {
+          "choice": "keep-a",
+          "after": {
+            "hand": [
+              "keep-b",
+              "i2",
+              "i1"
+            ],
+            "draw": [],
+            "discard": [
+              "i4",
+              "i3",
+              "keep-a"
+            ],
+            "retained": [
+              "keep-b"
+            ],
+            "enemy_hp": 97,
+            "energy": 2,
+            "turn": 3,
+            "face": 5,
+            "rng_state": 4354685564936845356
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-b",
+              "keep-a",
+              "i2"
+            ],
+            "draw": [
+              "i3",
+              "i1",
+              "i4"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-b"
+            ],
+            "enemy_hp": 97,
+            "energy": 3,
+            "turn": 4,
+            "face": 5,
+            "rng_state": 6018027440424182933
+          }
+        },
+        {
+          "choice": "keep-b",
+          "after": {
+            "hand": [
+              "keep-a",
+              "i2"
+            ],
+            "draw": [
+              "i3",
+              "i1",
+              "i4"
+            ],
+            "discard": [
+              "keep-b"
+            ],
+            "retained": [],
+            "enemy_hp": 94,
+            "energy": 2,
+            "turn": 4,
+            "face": 5,
+            "rng_state": 6018027440424182933
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "i4",
+              "i1"
+            ],
+            "draw": [
+              "i3"
+            ],
+            "discard": [
+              "keep-b",
+              "i2"
+            ],
+            "retained": [
+              "keep-a"
+            ],
+            "enemy_hp": 94,
+            "energy": 3,
+            "turn": 5,
+            "face": 5,
+            "rng_state": 17418742259747381418
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "i3",
+              "i2"
+            ],
+            "draw": [
+              "i1",
+              "keep-b",
+              "i4"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-a"
+            ],
+            "enemy_hp": 94,
+            "energy": 3,
+            "turn": 6,
+            "face": 3,
+            "rng_state": 7681369315911520510
+          }
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "initial": {
+        "hand": [
+          "keep-a",
+          "keep-b"
+        ],
+        "draw": [
+          "i1",
+          "i2",
+          "i3",
+          "i4"
+        ],
+        "discard": [],
+        "retained": [],
+        "enemy_hp": 100,
+        "energy": 3,
+        "turn": 1,
+        "face": 3,
+        "rng_state": 6
+      },
+      "steps": [
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "keep-b",
+              "i4",
+              "i3"
+            ],
+            "draw": [
+              "i1",
+              "i2"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-a",
+              "keep-b"
+            ],
+            "enemy_hp": 100,
+            "energy": 3,
+            "turn": 2,
+            "face": 5,
+            "rng_state": 11400714819323198491
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "keep-b",
+              "i2",
+              "i1"
+            ],
+            "draw": [],
+            "discard": [
+              "i4",
+              "i3"
+            ],
+            "retained": [
+              "keep-a",
+              "keep-b"
+            ],
+            "enemy_hp": 100,
+            "energy": 3,
+            "turn": 3,
+            "face": 3,
+            "rng_state": 4354685564936845360
+          }
+        },
+        {
+          "choice": "keep-a",
+          "after": {
+            "hand": [
+              "keep-b",
+              "i2",
+              "i1"
+            ],
+            "draw": [],
+            "discard": [
+              "i4",
+              "i3",
+              "keep-a"
+            ],
+            "retained": [
+              "keep-b"
+            ],
+            "enemy_hp": 97,
+            "energy": 2,
+            "turn": 3,
+            "face": 3,
+            "rng_state": 4354685564936845360
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-b",
+              "i4",
+              "i1"
+            ],
+            "draw": [
+              "i2",
+              "keep-a",
+              "i3"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-b"
+            ],
+            "enemy_hp": 97,
+            "energy": 3,
+            "turn": 4,
+            "face": 2,
+            "rng_state": 6018027440424182937
+          }
+        },
+        {
+          "choice": "keep-b",
+          "after": {
+            "hand": [
+              "i4",
+              "i1"
+            ],
+            "draw": [
+              "i2",
+              "keep-a",
+              "i3"
+            ],
+            "discard": [
+              "keep-b"
+            ],
+            "retained": [],
+            "enemy_hp": 94,
+            "energy": 2,
+            "turn": 4,
+            "face": 2,
+            "rng_state": 6018027440424182937
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "i3",
+              "keep-a"
+            ],
+            "draw": [
+              "i2"
+            ],
+            "discard": [
+              "keep-b",
+              "i4",
+              "i1"
+            ],
+            "retained": [],
+            "enemy_hp": 94,
+            "energy": 3,
+            "turn": 5,
+            "face": 2,
+            "rng_state": 17418742259747381422
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "i2",
+              "keep-b"
+            ],
+            "draw": [
+              "i4",
+              "i3",
+              "i1"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-a"
+            ],
+            "enemy_hp": 94,
+            "energy": 3,
+            "turn": 6,
+            "face": 3,
+            "rng_state": 7681369315911520514
+          }
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "initial": {
+        "hand": [
+          "keep-a",
+          "keep-b"
+        ],
+        "draw": [
+          "i1",
+          "i2",
+          "i3",
+          "i4"
+        ],
+        "discard": [],
+        "retained": [],
+        "enemy_hp": 100,
+        "energy": 3,
+        "turn": 1,
+        "face": 3,
+        "rng_state": 42
+      },
+      "steps": [
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "keep-b",
+              "i4",
+              "i3"
+            ],
+            "draw": [
+              "i1",
+              "i2"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-a",
+              "keep-b"
+            ],
+            "enemy_hp": 100,
+            "energy": 3,
+            "turn": 2,
+            "face": 5,
+            "rng_state": 11400714819323198527
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "keep-b",
+              "i2",
+              "i1"
+            ],
+            "draw": [],
+            "discard": [
+              "i4",
+              "i3"
+            ],
+            "retained": [
+              "keep-a",
+              "keep-b"
+            ],
+            "enemy_hp": 100,
+            "energy": 3,
+            "turn": 3,
+            "face": 1,
+            "rng_state": 4354685564936845396
+          }
+        },
+        {
+          "choice": "keep-a",
+          "after": {
+            "hand": [
+              "keep-b",
+              "i2",
+              "i1"
+            ],
+            "draw": [],
+            "discard": [
+              "i4",
+              "i3",
+              "keep-a"
+            ],
+            "retained": [
+              "keep-b"
+            ],
+            "enemy_hp": 97,
+            "energy": 2,
+            "turn": 3,
+            "face": 1,
+            "rng_state": 4354685564936845396
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-b",
+              "i3",
+              "i1"
+            ],
+            "draw": [
+              "keep-a",
+              "i2",
+              "i4"
+            ],
+            "discard": [],
+            "retained": [
+              "keep-b"
+            ],
+            "enemy_hp": 97,
+            "energy": 3,
+            "turn": 4,
+            "face": 2,
+            "rng_state": 6018027440424182973
+          }
+        },
+        {
+          "choice": "keep-b",
+          "after": {
+            "hand": [
+              "i3",
+              "i1"
+            ],
+            "draw": [
+              "keep-a",
+              "i2",
+              "i4"
+            ],
+            "discard": [
+              "keep-b"
+            ],
+            "retained": [],
+            "enemy_hp": 94,
+            "energy": 2,
+            "turn": 4,
+            "face": 2,
+            "rng_state": 6018027440424182973
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "i4",
+              "i2"
+            ],
+            "draw": [
+              "keep-a"
+            ],
+            "discard": [
+              "keep-b",
+              "i3",
+              "i1"
+            ],
+            "retained": [],
+            "enemy_hp": 94,
+            "energy": 3,
+            "turn": 5,
+            "face": 5,
+            "rng_state": 17418742259747381458
+          }
+        },
+        {
+          "choice": "end",
+          "after": {
+            "hand": [
+              "keep-a",
+              "i3"
+            ],
+            "draw": [
+              "i2",
+              "i4",
+              "keep-b",
+              "i1"
+            ],
+            "discard": [],
+            "retained": [],
+            "enemy_hp": 94,
+            "energy": 3,
+            "turn": 6,
+            "face": 4,
+            "rng_state": 635340061525167419
+          }
+        }
+      ]
+    }
+  ]
+}

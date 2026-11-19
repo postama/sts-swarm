@@ -121,6 +121,32 @@ defmodule Spire.Program do
         Quantity.bind(count, amount)
       )
 
+  def bind_play(%Effect{} = effect, context),
+    do: %{effect | amount: Quantity.bind_play(effect.amount, context)}
+
+  def bind_play(%__MODULE__{op: :sequence, arguments: rules}, context),
+    do: sequence(Enum.map(rules, &bind_play(&1, context)))
+
+  def bind_play(%__MODULE__{op: :conditional, arguments: [condition, yes, no]}, context),
+    do:
+      conditional(
+        Condition.bind_play(condition, context),
+        bind_play(yes, context),
+        bind_play(no, context)
+      )
+
+  def bind_play(%__MODULE__{op: :repeat, arguments: [count, body]}, context),
+    do: repeat(Quantity.bind_play(count, context), bind_play(body, context))
+
+  def bind_play(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}, context),
+    do:
+      hits(
+        source,
+        targets,
+        Enum.map(amounts, &Quantity.bind_play(&1, context)),
+        Quantity.bind_play(count, context)
+      )
+
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
 
   def mechanics(%__MODULE__{op: :sequence, arguments: rules}),

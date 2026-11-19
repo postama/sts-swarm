@@ -6,7 +6,8 @@ defmodule Spire.Zones do
             exhaust: [],
             playing: [],
             powers: [],
-            draw_blocked: false
+            draw_blocked: false,
+            retained: []
 
   @type t :: %__MODULE__{}
 
@@ -28,7 +29,17 @@ defmodule Spire.Zones do
       raise ArgumentError, "card-copy IDs must be unique strings across all zones"
     end
 
-    zones
+    unless is_list(zones.retained) and length(Enum.uniq(zones.retained)) == length(zones.retained) and
+             Enum.all?(zones.retained, &(&1 in zones.hand)),
+           do: raise(ArgumentError, "retained markers must identify unique hand copies")
+
+    %{zones | retained: Enum.sort(zones.retained)}
+  end
+
+  @doc "Leaving hand clears per-copy retention memory before the copy enters another zone."
+  def remove_hand(%__MODULE__{} = zones, copy) do
+    unless copy in zones.hand, do: raise(ArgumentError, "card copy is not in hand")
+    %{zones | hand: List.delete(zones.hand, copy), retained: List.delete(zones.retained, copy)}
   end
 
   def observe(%__MODULE__{} = zones) do
@@ -39,7 +50,8 @@ defmodule Spire.Zones do
       exhaust: zones.exhaust,
       playing: zones.playing,
       powers: zones.powers,
-      draw_blocked: zones.draw_blocked
+      draw_blocked: zones.draw_blocked,
+      retained: zones.retained
     }
   end
 end

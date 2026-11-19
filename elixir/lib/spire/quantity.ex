@@ -53,6 +53,23 @@ defmodule Spire.Quantity do
 
   def shared(:die_face), do: %__MODULE__{unit: :die_face, expression: {:shared, :die_face}}
 
+  def played_card(:retained_last_turn),
+    do: %__MODULE__{unit: :count, expression: {:played_card, :retained_last_turn}}
+
+  def bind_play(%__MODULE__{expression: {:played_card, resource}, unit: unit}, context),
+    do: literal(unit, Map.fetch!(context, resource))
+
+  def bind_play(%__MODULE__{expression: {:as, quantity}, unit: unit}, context),
+    do: as(unit, bind_play(quantity, context))
+
+  def bind_play(%__MODULE__{expression: {:add, left, right}}, context),
+    do: add(bind_play(left, context), bind_play(right, context))
+
+  def bind_play(%__MODULE__{expression: {:scale, quantity, factor}}, context),
+    do: scale(bind_play(quantity, context), factor)
+
+  def bind_play(%__MODULE__{} = quantity, _context), do: quantity
+
   @doc "Snapshots the triggering quantity while leaving state resource reads live."
   def bind(
         %__MODULE__{unit: unit, expression: {:event_amount}},
@@ -74,6 +91,7 @@ defmodule Spire.Quantity do
 
   def bind(%__MODULE__{expression: {:resource, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:shared, _}} = quantity, _amount), do: quantity
+  def bind(%__MODULE__{expression: {:played_card, _}} = quantity, _amount), do: quantity
 
   def bind_targets(%__MODULE__{expression: {:resource, id, name}}, bindings),
     do: resource(Target.bind(id, bindings), name)
@@ -142,6 +160,9 @@ defmodule Spire.Quantity do
 
         {:shared, resource} ->
           %{op: :shared, resource: resource}
+
+        {:played_card, resource} ->
+          %{op: :played_card, resource: resource}
       end
 
     Map.put(node, :unit, unit)
