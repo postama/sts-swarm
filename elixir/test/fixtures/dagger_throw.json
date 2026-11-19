@@ -1,0 +1,5143 @@
+{
+  "schema_version": 1,
+  "reference": "cards.dagger_throw; PlayCard/DiscardCard",
+  "correction": "printed discard before played-card cleanup",
+  "cases": [
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 25,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 28,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "b"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "b"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [
+            "a"
+          ],
+          "python_discard": [
+            "BGDaggerThrow+",
+            "b"
+          ],
+          "discard": [
+            "b",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        },
+        {
+          "selected": [
+            "draw"
+          ],
+          "hand": [
+            "old"
+          ],
+          "draw": [],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "draw"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "draw",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 0,
+          "manual_discards": 1
+        }
+      ]
+    },
+    {
+      "key": "BGDaggerThrow+",
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "draw": [
+        "draw"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw"
+          ],
+          "python_discard": [
+            "a",
+            "b",
+            "BGDaggerThrow+",
+            "old"
+          ],
+          "discard": [
+            "a",
+            "b",
+            "old",
+            "BGDaggerThrow+"
+          ],
+          "energy": 0,
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "rng_state": 42,
+          "manual_discards": 1
+        }
+      ]
+    }
+  ]
+}

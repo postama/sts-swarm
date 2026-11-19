@@ -28,6 +28,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Prepared | Python/Java values; printed check pending | Python/Java values; printed check pending | [Draw-then-discard batches and cleanup correction](prepared.md) |
 | After Image Power | Python/Java reference parity; printed check pending | Not a separate upgraded Power | [One trigger per discard action and stack scaling](after_image_power.md) |
 | After Image card | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Costs, physical copies and stacked Prepared interaction](after_image_card.md) |
+| Dagger Throw | Python/Java values; printed check pending | Python/Java values; printed check pending | [Hit, draw and discard choices with Reflex/After Image](dagger_throw.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
