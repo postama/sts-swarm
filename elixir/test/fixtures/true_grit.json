@@ -1,0 +1,854 @@
+{
+  "schema_version": 1,
+  "reference": "cards.true_grit; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGTrue Grit",
+      "hand": [],
+      "energy": 0,
+      "block": 0,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [],
+      "energy": 0,
+      "block": 19,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [],
+      "energy": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [],
+          "energy": 0,
+          "python_block": 1,
+          "block": 1,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [],
+      "energy": 1,
+      "block": 19,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [],
+          "energy": 0,
+          "python_block": 20,
+          "block": 20,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [],
+      "energy": 3,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [],
+          "energy": 2,
+          "python_block": 1,
+          "block": 1,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [],
+      "energy": 3,
+      "block": 19,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [],
+          "energy": 2,
+          "python_block": 20,
+          "block": 20,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0"
+      ],
+      "energy": 0,
+      "block": 0,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0"
+      ],
+      "energy": 0,
+      "block": 19,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0"
+      ],
+      "energy": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 0,
+          "python_block": 1,
+          "block": 1,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0"
+      ],
+      "energy": 1,
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 0,
+          "python_block": 20,
+          "block": 20,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0"
+      ],
+      "energy": 3,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 2,
+          "python_block": 1,
+          "block": 1,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0"
+      ],
+      "energy": 3,
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 2,
+          "python_block": 20,
+          "block": 20,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 0,
+      "block": 0,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 0,
+      "block": 19,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 0,
+          "python_block": 1,
+          "block": 1,
+          "classification": "python_parity"
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 0,
+          "python_block": 1,
+          "block": 1,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 1,
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 0,
+          "python_block": 20,
+          "block": 20,
+          "classification": "python_parity"
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 0,
+          "python_block": 20,
+          "block": 20,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 3,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 2,
+          "python_block": 1,
+          "block": 1,
+          "classification": "python_parity"
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 2,
+          "python_block": 1,
+          "block": 1,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 3,
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 2,
+          "python_block": 20,
+          "block": 20,
+          "classification": "python_parity"
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "BGTrue Grit"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 2,
+          "python_block": 20,
+          "block": 20,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [],
+      "energy": 0,
+      "block": 0,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [],
+      "energy": 0,
+      "block": 19,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [],
+      "energy": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [],
+          "energy": 0,
+          "python_block": 2,
+          "block": 2,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [],
+      "energy": 1,
+      "block": 19,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [],
+          "energy": 0,
+          "python_block": 21,
+          "block": 20,
+          "classification": "official_block_cap_correction"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [],
+      "energy": 3,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [],
+          "energy": 2,
+          "python_block": 2,
+          "block": 2,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [],
+      "energy": 3,
+      "block": 19,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [],
+          "energy": 2,
+          "python_block": 21,
+          "block": 20,
+          "classification": "official_block_cap_correction"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0"
+      ],
+      "energy": 0,
+      "block": 0,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0"
+      ],
+      "energy": 0,
+      "block": 19,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0"
+      ],
+      "energy": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 0,
+          "python_block": 2,
+          "block": 2,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0"
+      ],
+      "energy": 1,
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 0,
+          "python_block": 21,
+          "block": 20,
+          "classification": "official_block_cap_correction"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0"
+      ],
+      "energy": 3,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 2,
+          "python_block": 2,
+          "block": 2,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0"
+      ],
+      "energy": 3,
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 2,
+          "python_block": 21,
+          "block": 20,
+          "classification": "official_block_cap_correction"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 0,
+      "block": 0,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 0,
+      "block": 19,
+      "results": []
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 0,
+          "python_block": 2,
+          "block": 2,
+          "classification": "python_parity"
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 0,
+          "python_block": 2,
+          "block": 2,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 1,
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 0,
+          "python_block": 21,
+          "block": 20,
+          "classification": "official_block_cap_correction"
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 0,
+          "python_block": 21,
+          "block": 20,
+          "classification": "official_block_cap_correction"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 3,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 2,
+          "python_block": 2,
+          "block": 2,
+          "classification": "python_parity"
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 2,
+          "python_block": 2,
+          "block": 2,
+          "classification": "python_parity"
+        }
+      ]
+    },
+    {
+      "key": "BGTrue Grit+",
+      "hand": [
+        "0",
+        "1"
+      ],
+      "energy": 3,
+      "block": 19,
+      "results": [
+        {
+          "selected": [
+            "0"
+          ],
+          "hand": [
+            "1"
+          ],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "0"
+          ],
+          "energy": 2,
+          "python_block": 21,
+          "block": 20,
+          "classification": "official_block_cap_correction"
+        },
+        {
+          "selected": [
+            "1"
+          ],
+          "hand": [
+            "0"
+          ],
+          "discard": [
+            "BGTrue Grit+"
+          ],
+          "exhaust": [
+            "1"
+          ],
+          "energy": 2,
+          "python_block": 21,
+          "block": 20,
+          "classification": "official_block_cap_correction"
+        }
+      ]
+    }
+  ]
+}
