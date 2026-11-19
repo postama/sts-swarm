@@ -27,6 +27,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.BurningPact
   alias Spire.Content.BoardGame.Cards.Concentrate
   alias Spire.Content.BoardGame.Cards.BodySlam
+  alias Spire.Content.BoardGame.Cards.Offering
 
   def definitions,
     do:
@@ -56,7 +57,7 @@ defmodule Spire.Content.BoardGame.Cards do
         FiendFire.definitions() ++
         BurningPact.definitions() ++
         Concentrate.definitions() ++
-        BodySlam.definitions()
+        BodySlam.definitions() ++ Offering.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

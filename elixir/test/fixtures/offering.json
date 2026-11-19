@@ -1,0 +1,5904 @@
+{
+  "schema_version": 1,
+  "reference": "cards.offering; step/PlayCard",
+  "cases": [
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1"
+        ],
+        "draw": [
+          "draw-0"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 2,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 1,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 0,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 2,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 5,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 0,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 0,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held",
+          "draw-3",
+          "draw-2",
+          "draw-1",
+          "draw-0",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGOffering+",
+      "hp": 10,
+      "energy": 6,
+      "block": 4,
+      "draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "after": {
+        "hp": 9,
+        "block": 4,
+        "energy": 6,
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "draw-0",
+          "draw-1",
+          "draw-2",
+          "draw-3"
+        ],
+        "discard": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGOffering+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ],
+  "lethal_python": {
+    "hp": 0,
+    "block": 4,
+    "energy": 2,
+    "hand": [
+      "held",
+      "a"
+    ],
+    "draw": [
+      "b"
+    ],
+    "discard": [],
+    "exhaust": [
+      "BGOffering"
+    ],
+    "rng_state": 0
+  },
+  "correction": "stop printed Energy/draw program on immediate defeat; retain cleanup"
+}
