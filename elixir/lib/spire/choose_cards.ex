@@ -1,6 +1,6 @@
 defmodule Spire.ChooseCards do
   @moduledoc "A bounded public-zone choice whose body binds each selected physical copy."
-  alias Spire.{CardFilter, CardRef, Program, Quantity, Target}
+  alias Spire.{CardFilter, CardMove, CardRef, Program, Quantity, Target}
   @enforce_keys [:owner, :zone, :minimum, :maximum, :body]
   defstruct [
     :owner,
@@ -8,7 +8,8 @@ defmodule Spire.ChooseCards do
     :minimum,
     :maximum,
     :body,
-    filter: %CardFilter{op: :all, arguments: []}
+    filter: %CardFilter{op: :all, arguments: []},
+    timing: :ordered
   ]
 
   @type t :: %__MODULE__{}
@@ -25,7 +26,21 @@ defmodule Spire.ChooseCards do
     unless Target.valid?(owner), do: raise(ArgumentError, "invalid choice owner")
     _ = Program.mechanics(body)
     filter = Keyword.get(options, :filter, CardFilter.all([]))
+    timing = Keyword.get(options, :timing, :ordered)
     unless is_struct(filter, CardFilter), do: raise(ArgumentError, "invalid choice filter")
+
+    unless timing in [:ordered, :simultaneous],
+      do: raise(ArgumentError, "invalid selection timing")
+
+    if timing == :simultaneous do
+      unless is_struct(body, CardMove) and body.owner == owner and body.from == zone and
+               body.card == CardRef.relative(:chosen) and body.to in [:discard, :exhaust],
+             do:
+               raise(
+                 ArgumentError,
+                 "simultaneous selection requires a shared public-zone card transfer"
+               )
+    end
 
     %__MODULE__{
       owner: owner,
@@ -33,7 +48,8 @@ defmodule Spire.ChooseCards do
       minimum: minimum,
       maximum: maximum,
       body: body,
-      filter: filter
+      filter: filter,
+      timing: timing
     }
   end
 
@@ -75,6 +91,7 @@ defmodule Spire.ChooseCards do
       minimum: Quantity.mechanics(choice.minimum),
       maximum: Quantity.mechanics(choice.maximum),
       body: Program.mechanics(choice.body),
-      filter: CardFilter.mechanics(choice.filter)
+      filter: CardFilter.mechanics(choice.filter),
+      timing: choice.timing
     }
 end

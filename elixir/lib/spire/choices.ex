@@ -2,12 +2,15 @@ defmodule Spire.Choices do
   @moduledoc "Explicit choice suspension and resumption, independent of card names."
   alias Spire.{
     CardFilter,
+    CardMove,
     CardPlay,
     Catalog,
     ChooseCards,
+    Event,
     PendingChoice,
     Program,
     Quantity,
+    Reactions,
     State
   }
 
@@ -90,8 +93,17 @@ defmodule Spire.Choices do
       do: raise(ArgumentError, "selected copy left its source zone")
 
     rules = Enum.map(selected, &Program.bind_targets(pending.spec.body, %{chosen_card: &1}))
-    rule = Program.sequence(rules ++ pending.continuation)
     state = %{state | pending_choice: nil}
+
+    {state, rules, prefix} =
+      if pending.spec.timing == :simultaneous do
+        {state, trace} = transfer_batch(state, rules, options)
+        {state, pending.continuation, trace}
+      else
+        {state, rules ++ pending.continuation, []}
+      end
+
+    rule = Program.sequence(rules)
 
     result =
       if mode == :execute,
@@ -108,10 +120,33 @@ defmodule Spire.Choices do
     case result do
       {next, trace} ->
         {next, cleanup} = complete(next, pending)
-        {next, [marker | trace] ++ cleanup}
+        {next, [marker] ++ prefix ++ trace ++ cleanup}
 
       {:chance, next, trace, effect} ->
-        {:chance, next, [marker | trace], effect}
+        {:chance, next, [marker] ++ prefix ++ trace, effect}
+    end
+  end
+
+  defp transfer_batch(state, [], _options), do: {state, []}
+
+  defp transfer_batch(state, moves, options) do
+    if Keyword.get(options, :combat, false) and State.outcome(state) != :ongoing do
+      {state, []}
+    else
+      {state, trace, events} =
+        Enum.reduce(moves, {state, [], []}, fn move, {state, trace, events} ->
+          {state, result, facts} = CardMove.transition(state, move)
+          {state, trace ++ [result], events ++ facts}
+        end)
+
+      first = hd(moves)
+
+      events =
+        if first.reason == :manual_discard,
+          do: events ++ [Event.new(:discard_action, first.owner, Quantity.literal(:count, 1))],
+          else: events
+
+      {Reactions.record_window(state, events), trace}
     end
   end
 

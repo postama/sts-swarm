@@ -3,7 +3,8 @@
 `TurnStats` stores public per-actor counts for completed cards/Attacks/Skills/
 Powers, manual discards, Exhausts, draws and individual hits. A multi-hit Attack
 counts as one Attack and several hits. Cleanup discards and end-turn discards
-do not count as manual discards. Draw counters reflect successful draws rather
+do not count as manual discards. Discard actions are counted separately from
+individual discarded cards. Draw counters reflect successful draws rather
 than requested amounts.
 
 The shared event window updates all its counter facts before matching abilities.

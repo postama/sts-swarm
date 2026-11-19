@@ -22,6 +22,7 @@ defmodule Spire.Event do
     :card_exhausted,
     :card_discarded,
     :manual_card_discarded,
+    :discard_action,
     :card_moved,
     :card_turn_end,
     :turn_start,

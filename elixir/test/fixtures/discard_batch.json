@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "classification": "python_trigger_scope_parity",
+  "reference": "_discard_chosen_hand with MANUAL_DISCARD/DISCARD_ACTION probes",
+  "cases": [
+    {
+      "selected": [],
+      "hand": [
+        "a",
+        "b",
+        "c"
+      ],
+      "discard": [],
+      "per_card": 0,
+      "per_action": 0
+    },
+    {
+      "selected": [
+        "a"
+      ],
+      "hand": [
+        "b",
+        "c"
+      ],
+      "discard": [
+        "a"
+      ],
+      "per_card": 1,
+      "per_action": 1
+    },
+    {
+      "selected": [
+        "a",
+        "b"
+      ],
+      "hand": [
+        "c"
+      ],
+      "discard": [
+        "a",
+        "b"
+      ],
+      "per_card": 2,
+      "per_action": 1
+    },
+    {
+      "selected": [
+        "a",
+        "b",
+        "c"
+      ],
+      "hand": [],
+      "discard": [
+        "a",
+        "b",
+        "c"
+      ],
+      "per_card": 3,
+      "per_action": 1
+    }
+  ]
+}

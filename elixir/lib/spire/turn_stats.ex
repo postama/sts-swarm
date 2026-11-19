@@ -6,6 +6,7 @@ defmodule Spire.TurnStats do
     :skills_played,
     :powers_played,
     :manual_discards,
+    :discard_actions,
     :cards_exhausted,
     :cards_drawn,
     :hits_dealt
@@ -16,6 +17,7 @@ defmodule Spire.TurnStats do
     skill_played: :skills_played,
     power_played: :powers_played,
     manual_card_discarded: :manual_discards,
+    discard_action: :discard_actions,
     card_exhausted: :cards_exhausted,
     card_drawn: :cards_drawn,
     hit_dealt: :hits_dealt
@@ -25,6 +27,7 @@ defmodule Spire.TurnStats do
             skills_played: 0,
             powers_played: 0,
             manual_discards: 0,
+            discard_actions: 0,
             cards_exhausted: 0,
             cards_drawn: 0,
             hits_dealt: 0

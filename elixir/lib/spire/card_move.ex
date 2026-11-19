@@ -48,6 +48,12 @@ defmodule Spire.CardMove do
 
   def resolve(state, move) do
     {state, result, events} = transition(state, move)
+
+    events =
+      if move.reason == :manual_discard,
+        do: events ++ [Event.new(:discard_action, move.owner, Quantity.literal(:count, 1))],
+        else: events
+
     {Reactions.record_window(state, events), result}
   end
 
