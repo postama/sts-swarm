@@ -78,8 +78,8 @@ defmodule Spire.Codec do
 
   def decode_die_control(json), do: json |> envelope!("die_control", 1) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 4)
-  def decode_card(json), do: json |> envelope!("card", 4) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 5)
+  def decode_card(json), do: json |> envelope!("card", 5) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -88,12 +88,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      4
+      5
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 4)
+    node = envelope!(json, "catalog", 5)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -136,14 +136,16 @@ defmodule Spire.Codec do
         hand_size: combat.hand_size,
         energy_per_turn: combat.energy_per_turn,
         remaining_enemies: combat.remaining_enemies,
-        acting_enemy: combat.acting_enemy
+        acting_enemy: combat.acting_enemy,
+        end_protected: combat.end_protected,
+        ethereal_reactions: combat.ethereal_reactions
       },
-      2
+      3
     )
   end
 
   def decode_combat(json) do
-    node = envelope!(json, "combat", 2)
+    node = envelope!(json, "combat", 3)
 
     keys!(node, [
       "state",
@@ -158,7 +160,9 @@ defmodule Spire.Codec do
       "hand_size",
       "energy_per_turn",
       "remaining_enemies",
-      "acting_enemy"
+      "acting_enemy",
+      "end_protected",
+      "ethereal_reactions"
     ])
 
     state = node["state"] |> canonical() |> IO.iodata_to_binary() |> decode_state()
@@ -178,7 +182,9 @@ defmodule Spire.Codec do
       remaining_enemies: node["remaining_enemies"],
       acting_enemy: nullable(node["acting_enemy"]),
       enemy_tracks: tracks,
-      pending_intents: node["pending_intents"]
+      pending_intents: node["pending_intents"],
+      end_protected: node["end_protected"],
+      ethereal_reactions: node["ethereal_reactions"]
     )
   end
 
@@ -564,6 +570,7 @@ defmodule Spire.Codec do
       "destination",
       "playable",
       "retain",
+      "ethereal",
       "intrinsic",
       "upgrade",
       "rarity",
@@ -581,6 +588,7 @@ defmodule Spire.Codec do
       destination: enum!(node["destination"], [:discard, :exhaust, :powers, :draw]),
       playable: node["playable"],
       retain: node["retain"],
+      ethereal: node["ethereal"],
       intrinsic: Enum.map(node["intrinsic"], &trigger!/1),
       upgrade: if(node["upgrade"] == :null, do: nil, else: card!(node["upgrade"])),
       rarity:

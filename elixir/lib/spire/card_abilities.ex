@@ -1,6 +1,6 @@
 defmodule Spire.CardAbilities do
   @moduledoc "Installs copy-bound intrinsic abilities using the shared reaction interpreter."
-  alias Spire.{CardMove, Catalog, State, Trigger}
+  alias Spire.{CardMove, CardRef, Catalog, Condition, State, Target, Trigger}
 
   @doc "Refresh after acquisition, removal or upgrade. Pending snapshots keep their original body."
   def sync(%State{} = state, %Catalog{} = catalog, owner) do
@@ -12,7 +12,7 @@ defmodule Spire.CardAbilities do
       |> Enum.flat_map(fn copy ->
         card = Catalog.card!(catalog, copy)
 
-        card.intrinsic
+        abilities(card)
         |> Enum.with_index()
         |> Enum.map(fn {trigger, index} ->
           {id(owner, copy, index),
@@ -28,6 +28,36 @@ defmodule Spire.CardAbilities do
       |> Map.merge(expected)
 
     %{state | reactions: %{state.reactions | triggers: triggers}}
+  end
+
+  defp abilities(card) do
+    owner = Target.relative(:self)
+    copy = CardRef.relative(:source)
+
+    ethereal =
+      if card.ethereal do
+        [
+          Trigger.new(:card_turn_end, CardMove.new(owner, copy, :hand, :exhaust, :ethereal),
+            actor: owner,
+            card: copy
+          )
+        ]
+      else
+        []
+      end
+
+    Enum.map(card.intrinsic ++ ethereal, fn trigger ->
+      if trigger.event == :card_turn_end,
+        do: %{
+          trigger
+          | resolution_condition:
+              Condition.all([
+                Condition.card_in(owner, copy, :hand),
+                trigger.resolution_condition
+              ])
+        },
+        else: trigger
+    end)
   end
 
   defp prefix(owner), do: "@intrinsic/" <> Base.url_encode64(owner, padding: false) <> "/"

@@ -41,7 +41,7 @@ phase checkpoints and independent worker execution. Preview advances only
 through deterministic prefixes and stops before future draws. Exact transition
 helpers are shared with execution; no separate damage arithmetic is used.
 
-Complete core combat checkpoints use version 2 and tagged actions version 1 envelopes,
+Complete core combat checkpoints use version 3 and tagged actions version 1 envelopes,
 containing versioned state/catalog envelopes and structured enemy rules.
 Pending phase, remaining enemies, acting enemy and reaction queue survive a
 round-trip. Full private checkpoints are for trusted replay/worker use only.

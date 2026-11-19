@@ -23,6 +23,7 @@ defmodule Spire.Event do
     :card_discarded,
     :manual_card_discarded,
     :card_moved,
+    :card_turn_end,
     :turn_start,
     :turn_end,
     :combat_start,

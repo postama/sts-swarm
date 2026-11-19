@@ -46,7 +46,7 @@ subsequent draws conservatively remain uncertain.
 ## Remaining scope
 
 This is the shared transfer primitive. Intrinsic on-draw/on-exhaust/manual
-discard hooks, Ethereal scheduling, multi-card choice enumeration, copy
+discard hooks, multi-card choice enumeration, copy
 generation, purge, temporary cost memory and card acquisition remain separate
-ports. In particular, a movement reason named Ethereal does not implement the
-end-turn rule or its exception for cards drawn by Exhaust abilities.
+ports. Base [intrinsic hooks](intrinsic_abilities.md) and
+[Ethereal scheduling](ethereal.md) now have separate evidence.

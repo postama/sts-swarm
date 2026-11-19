@@ -2,7 +2,7 @@
 
 Card definitions now carry an `intrinsic` list of shared typed triggers.
 Supported events are drawing this copy, exhausting this copy, and manually
-discarding this copy. The constructor makes the owner and source-copy filters
+discarding this copy, plus a hand copy's end-turn ability. The constructor makes the owner and source-copy filters
 explicit and rejects global events, other-copy filters, and unbound enemy
 targets. Ordered effects within one ability use a sequence; separate abilities
 remain separate reactions. Abilities use the same quantities, conditions,
@@ -50,7 +50,8 @@ invariance, previews, renaming invariance and worker round trips.
 
 ## Remaining scope
 
-Ethereal, end-turn card abilities, draw-result choices, on-draw classification
+Base [Ethereal and end-turn card abilities](ethereal.md) have a separate port.
+Draw-result choices, on-draw classification
 (such as eligible Status/Curse draws), purge/recovery restrictions and ongoing
 Power abilities remain separate work. Existing shared triggers do not establish
 that those catalog interactions are implemented.

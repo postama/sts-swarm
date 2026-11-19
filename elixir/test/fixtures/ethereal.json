@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "classification": "python_parity",
+  "reference": "engine._resolve_end_turn_events; enemy phase mocked to capture cleanup boundary",
+  "cases": [
+    {
+      "retain": false,
+      "draw": false,
+      "new_ethereal": false,
+      "hand": [
+        "retained"
+      ],
+      "discard": [
+        "normal"
+      ],
+      "exhaust": [
+        "ethereal"
+      ],
+      "draw_pile": [
+        "new"
+      ],
+      "retained": [
+        "retained"
+      ],
+      "hp": 10
+    },
+    {
+      "retain": false,
+      "draw": false,
+      "new_ethereal": true,
+      "hand": [
+        "retained"
+      ],
+      "discard": [
+        "normal"
+      ],
+      "exhaust": [
+        "ethereal"
+      ],
+      "draw_pile": [
+        "new"
+      ],
+      "retained": [
+        "retained"
+      ],
+      "hp": 10
+    },
+    {
+      "retain": false,
+      "draw": true,
+      "new_ethereal": false,
+      "hand": [
+        "retained",
+        "new"
+      ],
+      "discard": [
+        "normal"
+      ],
+      "exhaust": [
+        "ethereal"
+      ],
+      "draw_pile": [],
+      "retained": [
+        "retained"
+      ],
+      "hp": 10
+    },
+    {
+      "retain": false,
+      "draw": true,
+      "new_ethereal": true,
+      "hand": [
+        "retained",
+        "new"
+      ],
+      "discard": [
+        "normal"
+      ],
+      "exhaust": [
+        "ethereal"
+      ],
+      "draw_pile": [],
+      "retained": [
+        "retained"
+      ],
+      "hp": 10
+    },
+    {
+      "retain": true,
+      "draw": false,
+      "new_ethereal": false,
+      "hand": [
+        "retained"
+      ],
+      "discard": [
+        "normal"
+      ],
+      "exhaust": [
+        "ethereal"
+      ],
+      "draw_pile": [
+        "new"
+      ],
+      "retained": [
+        "retained"
+      ],
+      "hp": 10
+    },
+    {
+      "retain": true,
+      "draw": false,
+      "new_ethereal": true,
+      "hand": [
+        "retained"
+      ],
+      "discard": [
+        "normal"
+      ],
+      "exhaust": [
+        "ethereal"
+      ],
+      "draw_pile": [
+        "new"
+      ],
+      "retained": [
+        "retained"
+      ],
+      "hp": 10
+    },
+    {
+      "retain": true,
+      "draw": true,
+      "new_ethereal": false,
+      "hand": [
+        "retained",
+        "new"
+      ],
+      "discard": [
+        "normal"
+      ],
+      "exhaust": [
+        "ethereal"
+      ],
+      "draw_pile": [],
+      "retained": [
+        "retained"
+      ],
+      "hp": 10
+    },
+    {
+      "retain": true,
+      "draw": true,
+      "new_ethereal": true,
+      "hand": [
+        "retained",
+        "new"
+      ],
+      "discard": [
+        "normal"
+      ],
+      "exhaust": [
+        "ethereal"
+      ],
+      "draw_pile": [],
+      "retained": [
+        "retained"
+      ],
+      "hp": 10
+    }
+  ]
+}

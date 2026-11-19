@@ -37,7 +37,9 @@ defmodule Spire.Combat do
     energy_per_turn: 3,
     remaining_enemies: [],
     enemy_tracks: %{},
-    pending_intents: []
+    pending_intents: [],
+    end_protected: [],
+    ethereal_reactions: []
   ]
 
   @type t :: %__MODULE__{}
@@ -104,6 +106,17 @@ defmodule Spire.Combat do
              Enum.sort(Map.keys(combat.enemy_rules)) == Enum.sort(enemies) and
              Enum.sort(Map.keys(combat.enemy_tracks)) == Enum.sort(enemies) and
              Enum.all?(combat.pending_intents, &(&1 in enemies)) and
+             is_list(combat.end_protected) and
+             length(Enum.uniq(combat.end_protected)) == length(combat.end_protected) and
+             Enum.all?(
+               combat.end_protected,
+               &(&1 in State.zones!(combat.state, combat.player).hand)
+             ) and
+             is_list(combat.ethereal_reactions) and
+             length(Enum.uniq(combat.ethereal_reactions)) == length(combat.ethereal_reactions) and
+             Enum.all?(combat.ethereal_reactions, fn id ->
+               Enum.any?(combat.state.reactions.pending, &(&1.id == id))
+             end) and
              combat.phase in @phases and is_integer(combat.turn) and combat.turn >= 0 and
              is_integer(combat.hand_size) and combat.hand_size > 0 and
              is_integer(combat.energy_per_turn) and combat.energy_per_turn in 1..6 and
@@ -245,6 +258,8 @@ defmodule Spire.Combat do
       enemy_tracks:
         Map.new(combat.enemy_tracks, fn {id, track} -> {id, Map.from_struct(track)} end),
       pending_intents: combat.pending_intents,
+      end_protected: combat.end_protected,
+      ethereal_reactions: combat.ethereal_reactions,
       enemy_intents:
         Map.new(combat.enemy_tracks, fn {id, track} ->
           {id,
@@ -274,17 +289,28 @@ defmodule Spire.Combat do
         do: Reactions.resolve(combat.state, id, combat: true),
         else: Reactions.preview_transition(combat.state, id, combat: true)
 
-    wrap(combat, result)
+    track_end_turn(combat, id, result)
   end
 
   defp act(combat, :end_turn, _mode) do
+    cards = State.zones!(combat.state, combat.player).hand
+
+    events = [
+      Event.new(:turn_end, combat.player, Quantity.literal(:count, 1))
+      | Enum.map(
+          cards,
+          &Event.new(:card_turn_end, combat.player, Quantity.literal(:count, 1), &1)
+        )
+    ]
+
     state =
-      Reactions.record(
+      Reactions.record_window(
         combat.state,
-        Event.new(:turn_end, combat.player, Quantity.literal(:count, 1))
+        events
       )
 
-    {%{combat | state: state, phase: :discard}, [%{op: :end_turn, turn: combat.turn}]}
+    {%{combat | state: state, phase: :discard, end_protected: [], ethereal_reactions: []},
+     [%{op: :end_turn, turn: combat.turn}]}
   end
 
   defp act(combat, {:discard, copy}, _mode) do
@@ -453,12 +479,21 @@ defmodule Spire.Combat do
     zones = State.zones!(combat.state, combat.player)
 
     state =
-      State.put_zones(combat.state, combat.player, %{zones | retained: Enum.sort(zones.hand)})
+      State.put_zones(combat.state, combat.player, %{
+        zones
+        | retained: Enum.sort(zones.hand -- combat.end_protected)
+      })
 
     retained_trace =
-      if zones.hand == [], do: [], else: [%{op: :retain, cards: Enum.sort(zones.hand)}]
+      if zones.hand -- combat.end_protected == [],
+        do: [],
+        else: [%{op: :retain, cards: Enum.sort(zones.hand -- combat.end_protected)}]
 
-    settle(%{combat | state: state, phase: :enemy_reset}, trace ++ retained_trace, mode)
+    settle(
+      %{combat | state: state, phase: :enemy_reset, end_protected: [], ethereal_reactions: []},
+      trace ++ retained_trace,
+      mode
+    )
   end
 
   defp advance(%{phase: :enemy_reset} = combat, trace, mode) do
@@ -561,8 +596,49 @@ defmodule Spire.Combat do
     do:
       Enum.reject(
         State.zones!(combat.state, combat.player).hand,
-        &Catalog.card!(combat.catalog, &1).retain
+        &(Catalog.card!(combat.catalog, &1).retain or &1 in combat.end_protected)
       )
+
+  defp track_end_turn(%{phase: :discard} = combat, id, result) do
+    {state, trace} =
+      case result do
+        {state, trace} -> {state, trace}
+        {:chance, state, trace, _effect} -> {state, trace}
+      end
+
+    caused =
+      id in combat.ethereal_reactions or
+        Enum.any?(trace, &match?(%{op: :move_card, reason: :ethereal}, &1))
+
+    old_ids = MapSet.new(combat.state.reactions.pending, & &1.id)
+
+    new_ids =
+      for pending <- state.reactions.pending,
+          not MapSet.member?(old_ids, pending.id),
+          do: pending.id
+
+    descendants =
+      Enum.reject(combat.ethereal_reactions, &(&1 == id)) ++ if(caused, do: new_ids, else: [])
+
+    protected =
+      Enum.reduce(trace, combat.end_protected, fn
+        %{op: :draw, cards: cards}, copies when caused -> Enum.uniq(copies ++ cards)
+        %{op: :move_card, from: :hand, card: copy}, copies -> List.delete(copies, copy)
+        _, copies -> copies
+      end)
+
+    protected = Enum.filter(protected, &(&1 in State.zones!(state, combat.player).hand))
+
+    updated = %{
+      combat
+      | end_protected: Enum.sort(protected),
+        ethereal_reactions: Enum.sort(descendants)
+    }
+
+    wrap(updated, result)
+  end
+
+  defp track_end_turn(combat, _id, result), do: wrap(combat, result)
 
   defp wrap(combat, {state, trace}), do: {%{combat | state: state}, trace}
 

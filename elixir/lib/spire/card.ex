@@ -14,6 +14,7 @@ defmodule Spire.Card do
     destination: :discard,
     playable: true,
     retain: false,
+    ethereal: false,
     intrinsic: [],
     tags: [],
     contains_strike: false
@@ -32,7 +33,7 @@ defmodule Spire.Card do
 
     unless kind in [:attack, :skill, :power, :status, :curse] and card.target in [:none, :enemy] and
              card.destination in [:discard, :exhaust, :powers, :draw] and
-             is_boolean(card.playable) and is_boolean(card.retain) and
+             is_boolean(card.playable) and is_boolean(card.retain) and is_boolean(card.ethereal) and
              kind == :power == (card.destination == :powers) do
       raise ArgumentError, "invalid card definition"
     end
@@ -63,7 +64,12 @@ defmodule Spire.Card do
     intrinsic =
       Enum.map(card.intrinsic, fn
         %Trigger{} = trigger ->
-          unless trigger.event in [:card_drawn, :card_exhausted, :manual_card_discarded] and
+          unless trigger.event in [
+                   :card_drawn,
+                   :card_exhausted,
+                   :manual_card_discarded,
+                   :card_turn_end
+                 ] and
                    trigger.actor in [nil, Target.relative(:self)] and
                    trigger.card in [nil, CardRef.relative(:source)],
                  do: raise(ArgumentError, "intrinsic abilities must watch their own copy")
@@ -88,6 +94,7 @@ defmodule Spire.Card do
       destination: card.destination,
       playable: card.playable,
       retain: card.retain,
+      ethereal: card.ethereal,
       intrinsic: Enum.map(card.intrinsic, &Trigger.mechanics/1),
       rarity: card.rarity,
       character: card.character,
