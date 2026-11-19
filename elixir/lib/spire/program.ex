@@ -46,6 +46,19 @@ defmodule Spire.Program do
     %__MODULE__{op: :snapshot, arguments: [quantity, body]}
   end
 
+  @doc "Automatically transfers every copy in a public zone as one simultaneous batch."
+  def transfer_all(owner, from, to, reason \\ :effect) do
+    unless from in [:hand, :discard, :exhaust] and to in [:discard, :exhaust] and from != to,
+      do:
+        raise(
+          ArgumentError,
+          "bulk transfers require distinct public source and discard/exhaust destination"
+        )
+
+    _ = CardMove.new(owner, Spire.CardRef.relative(:chosen), from, to, reason)
+    %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason]}
+  end
+
   def hits(source, targets, amounts, count \\ Quantity.literal(:count, 1)) do
     unless Target.valid?(source) and is_list(targets) and targets != [] and
              Enum.all?(targets, &Target.valid?/1) and
@@ -136,6 +149,12 @@ defmodule Spire.Program do
     do: snapshot(Quantity.bind_targets(quantity, bindings), bind_targets(body, bindings))
 
   def bind_targets(
+        %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason]},
+        bindings
+      ),
+      do: transfer_all(Target.bind(owner, bindings), from, to, reason)
+
+  def bind_targets(
         %__MODULE__{op: :hits, arguments: [source, targets, amounts, count]},
         bindings
       ),
@@ -167,6 +186,8 @@ defmodule Spire.Program do
 
   def bind(%__MODULE__{op: :snapshot, arguments: [quantity, body]}, amount),
     do: snapshot(Quantity.bind(quantity, amount), bind(body, amount))
+
+  def bind(%__MODULE__{op: :transfer_all} = rule, _amount), do: rule
 
   def bind(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}, amount),
     do:
@@ -201,6 +222,8 @@ defmodule Spire.Program do
 
   def bind_play(%__MODULE__{op: :repeat, arguments: [count, body]}, context),
     do: repeat(Quantity.bind_play(count, context), bind_play(body, context))
+
+  def bind_play(%__MODULE__{op: :transfer_all} = rule, _context), do: rule
 
   def bind_play(%__MODULE__{op: :snapshot, arguments: [quantity, body]}, context),
     do:
@@ -239,6 +262,16 @@ defmodule Spire.Program do
 
   def mechanics(%__MODULE__{op: :snapshot, arguments: [quantity, body]}),
     do: %{op: :snapshot, quantity: Quantity.mechanics(quantity), body: mechanics(body)}
+
+  def mechanics(%__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason]}),
+    do: %{
+      op: :transfer_all,
+      owner: Target.mechanics(owner),
+      from: from,
+      to: to,
+      reason: reason,
+      timing: :simultaneous
+    }
 
   def mechanics(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}),
     do: %{
@@ -292,6 +325,22 @@ defmodule Spire.Program do
 
   defp execute_rule(state, %__MODULE__{op: :sequence, arguments: rules}, trace, mode) do
     execute_sequence(state, rules, trace, mode)
+  end
+
+  defp execute_rule(
+         state,
+         %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason]},
+         trace,
+         _mode
+       ) do
+    moves =
+      state
+      |> State.zones!(owner)
+      |> Map.fetch!(from)
+      |> Enum.map(&CardMove.new(owner, &1, from, to, reason))
+
+    {next, results} = CardMove.resolve_batch(state, moves)
+    {next, Enum.reverse(results, trace)}
   end
 
   defp execute_rule(state, %__MODULE__{op: :snapshot, arguments: [quantity, body]}, trace, mode) do

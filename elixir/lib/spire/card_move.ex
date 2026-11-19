@@ -57,6 +57,39 @@ defmodule Spire.CardMove do
     {Reactions.record_window(state, events), result}
   end
 
+  @doc "Moves a homogeneous public-zone batch before recording a single event window."
+  def resolve_batch(state, []), do: {state, []}
+
+  def resolve_batch(%State{} = state, [%__MODULE__{} = first | _] = moves) do
+    unless first.from in [:hand, :discard, :exhaust] and first.to in [:discard, :exhaust] and
+             Enum.all?(moves, fn
+               %__MODULE__{} = move ->
+                 {move.owner, move.from, move.to, move.reason} ==
+                   {first.owner, first.from, first.to, first.reason}
+
+               _ ->
+                 false
+             end) and length(Enum.uniq_by(moves, & &1.card)) == length(moves),
+           do:
+             raise(
+               ArgumentError,
+               "batch movement requires distinct copies with one public-zone transfer rule"
+             )
+
+    {state, trace, events} =
+      Enum.reduce(moves, {state, [], []}, fn move, {state, trace, events} ->
+        {state, result, facts} = transition(state, move)
+        {state, trace ++ [result], events ++ facts}
+      end)
+
+    events =
+      if first.reason == :manual_discard,
+        do: events ++ [Event.new(:discard_action, first.owner, Quantity.literal(:count, 1))],
+        else: events
+
+    {Reactions.record_window(state, events), trace}
+  end
+
   @doc "Authoritative transition without dispatch, so cleanup can join one larger event window."
   def transition(%State{} = state, %__MODULE__{} = move) do
     before = State.zones!(state, move.owner)

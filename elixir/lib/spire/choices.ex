@@ -6,11 +6,9 @@ defmodule Spire.Choices do
     CardPlay,
     Catalog,
     ChooseCards,
-    Event,
     PendingChoice,
     Program,
     Quantity,
-    Reactions,
     State
   }
 
@@ -133,20 +131,7 @@ defmodule Spire.Choices do
     if Keyword.get(options, :combat, false) and State.outcome(state) != :ongoing do
       {state, []}
     else
-      {state, trace, events} =
-        Enum.reduce(moves, {state, [], []}, fn move, {state, trace, events} ->
-          {state, result, facts} = CardMove.transition(state, move)
-          {state, trace ++ [result], events ++ facts}
-        end)
-
-      first = hd(moves)
-
-      events =
-        if first.reason == :manual_discard,
-          do: events ++ [Event.new(:discard_action, first.owner, Quantity.literal(:count, 1))],
-          else: events
-
-      {Reactions.record_window(state, events), trace}
+      CardMove.resolve_batch(state, moves)
     end
   end
 
