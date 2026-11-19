@@ -187,6 +187,17 @@ defmodule Spire.Codec do
     Program.repeat(quantity!(node["count"]), rule!(node["body"]))
   end
 
+  defp rule!(%{"op" => "hits"} = node) do
+    keys!(node, ["op", "source", "targets", "amounts", "count"])
+
+    Program.hits(
+      target!(node["source"]),
+      Enum.map(node["targets"], &target!/1),
+      Enum.map(node["amounts"], &quantity!/1),
+      quantity!(node["count"])
+    )
+  end
+
   defp rule!(%{} = node) do
     keys!(node, ["op", "target", "amount"])
     op = enum!(node["op"], @effects)

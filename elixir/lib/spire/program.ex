@@ -3,7 +3,7 @@ defmodule Spire.Program do
   Composes resource effects without introducing a new operation for every combination.
   This is the rule interpreter, not yet the combat phase or legal-action engine.
   """
-  alias Spire.{Condition, Effect, Quantity, Resolver, State}
+  alias Spire.{Condition, Effect, Hits, Quantity, Resolver, State, Target}
   @enforce_keys [:op, :arguments]
   defstruct [:op, :arguments]
   @type rule :: Effect.t() | t()
@@ -24,6 +24,19 @@ defmodule Spire.Program do
   def repeat(%Quantity{unit: :count} = count, body) do
     rule!(body)
     %__MODULE__{op: :repeat, arguments: [count, body]}
+  end
+
+  def hits(source, targets, amounts, count \\ Quantity.literal(:count, 1)) do
+    unless Target.valid?(source) and is_list(targets) and targets != [] and
+             Enum.all?(targets, &Target.valid?/1) and
+             length(Enum.uniq(targets)) == length(targets) and
+             is_list(amounts) and amounts != [] and
+             Enum.all?(amounts, &match?(%Quantity{unit: :damage}, &1)) and
+             match?(%Quantity{unit: :count}, count) do
+      raise ArgumentError, "invalid hit group"
+    end
+
+    %__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}
   end
 
   def run(%State{} = state, rule, options \\ []) do
@@ -75,6 +88,18 @@ defmodule Spire.Program do
   def bind_targets(%__MODULE__{op: :repeat, arguments: [count, body]}, bindings),
     do: repeat(Quantity.bind_targets(count, bindings), bind_targets(body, bindings))
 
+  def bind_targets(
+        %__MODULE__{op: :hits, arguments: [source, targets, amounts, count]},
+        bindings
+      ),
+      do:
+        hits(
+          Target.bind(source, bindings),
+          Enum.map(targets, &Target.bind(&1, bindings)),
+          Enum.map(amounts, &Quantity.bind_targets(&1, bindings)),
+          Quantity.bind_targets(count, bindings)
+        )
+
   def bind(%Effect{} = effect, amount),
     do: %{effect | amount: Quantity.bind(effect.amount, amount)}
 
@@ -86,6 +111,15 @@ defmodule Spire.Program do
 
   def bind(%__MODULE__{op: :repeat, arguments: [count, body]}, amount),
     do: repeat(Quantity.bind(count, amount), bind(body, amount))
+
+  def bind(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}, amount),
+    do:
+      hits(
+        source,
+        targets,
+        Enum.map(amounts, &Quantity.bind(&1, amount)),
+        Quantity.bind(count, amount)
+      )
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
 
@@ -102,6 +136,15 @@ defmodule Spire.Program do
 
   def mechanics(%__MODULE__{op: :repeat, arguments: [count, body]}),
     do: %{op: :repeat, count: Quantity.mechanics(count), body: mechanics(body)}
+
+  def mechanics(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}),
+    do: %{
+      op: :hits,
+      source: Target.mechanics(source),
+      targets: Enum.map(targets, &Target.mechanics/1),
+      amounts: Enum.map(amounts, &Quantity.mechanics/1),
+      count: Quantity.mechanics(count)
+    }
 
   defp execute(state, rule, trace, mode) do
     if mode in [:combat, :combat_preview] and State.outcome(state) != :ongoing,
@@ -139,6 +182,20 @@ defmodule Spire.Program do
       count when is_integer(count) and count > 0 ->
         execute_sequence(state, List.duplicate(body, count), trace, mode)
     end
+  end
+
+  defp execute_rule(
+         state,
+         %__MODULE__{op: :hits, arguments: [source, targets, amounts, count]},
+         trace,
+         mode
+       ) do
+    {state, hit_trace} =
+      Hits.resolve(state, source, targets, amounts, count,
+        combat: mode in [:combat, :combat_preview]
+      )
+
+    {state, Enum.reverse(hit_trace, trace)}
   end
 
   defp execute_sequence(state, rules, trace, mode) do

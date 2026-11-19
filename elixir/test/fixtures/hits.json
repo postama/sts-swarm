@@ -1,0 +1,6342 @@
+{
+  "schema_version": 1,
+  "reference": "Python card step / enemy turn; rulebook v2.30 pp.14,24",
+  "cases": [
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 1,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 1,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 76,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 76,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 78,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 78,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 76,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 76,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 78,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 78,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 1,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 1,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 91,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 91,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 93,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 93,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "player",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 1,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 1,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 2,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 0,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 84,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 76,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 86,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 78,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 76,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 76,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 78,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 78,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 80,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 1,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 1,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 97,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 97,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 99,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 91,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 0,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 93,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 1,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 0
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 100,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 94,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 0,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 0,
+      "python": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 96,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 1,
+      "block": 2,
+      "python": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "expected": {
+        "hp": 98,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "python_parity"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 0,
+      "python": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 88,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    },
+    {
+      "source": "enemy",
+      "strength": 2,
+      "weak": 3,
+      "vulnerable": 3,
+      "base": 2,
+      "hits": 3,
+      "block": 2,
+      "python": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0
+      },
+      "expected": {
+        "hp": 90,
+        "block": 0,
+        "weak": 2,
+        "vulnerable": 2
+      },
+      "classification": "official_rule_correction"
+    }
+  ]
+}

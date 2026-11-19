@@ -9,6 +9,8 @@ defmodule Spire.Event do
     :block_broken,
     :hp_lost,
     :damage_hp_lost,
+    :hit_dealt,
+    :hit_received,
     :healed,
     :energy_gained,
     :card_drawn,
@@ -43,6 +45,7 @@ defmodule Spire.Event do
   def unit(type) when type in [:hp_lost, :damage_hp_lost, :healed], do: :hp
   def unit(:energy_gained), do: :energy
   def unit(:strength_gained), do: :strength
+  def unit(type) when type in [:hit_dealt, :hit_received], do: :damage
   def unit(type) when type in @types, do: :count
 
   defp build(type, actor, amount, card) do

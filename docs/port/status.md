@@ -11,8 +11,8 @@ gains across both roles, resource bounds and large amounts.
 Additional tests verify Strength removal, partial/complete debuff removal, zero-gain suppression,
 actual-token-scaled reactions, state/rule round-trips and preview consistency.
 
-This commit ports status storage and base arithmetic. Hit modifiers and token
-consumption follow separately. Power-definition synchronization, immunity,
+This note covers status storage and base arithmetic. [Hit modifiers and token
+consumption](hits.md) have separate evidence. Power-definition synchronization, immunity,
 finite shared token supplies, uncapped Strength exceptions and timed/temporary
 Strength remain unported. Actor validation currently enforces ordinary caps;
 it must be extended explicitly for verified exceptional mechanics.

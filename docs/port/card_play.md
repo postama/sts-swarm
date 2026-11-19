@@ -42,7 +42,8 @@ end-of-combat resets/rewards remain the phase/run engine's responsibility.
 
 ## Outstanding scope
 
-No playable catalog conversion is claimed here. Hit modifiers, powers' ongoing
+No playable catalog conversion is claimed here. Base [hit modifiers](hits.md)
+now have a separate compositional group. Powers' ongoing
 abilities, intrinsic on-draw/on-exhaust effects, turn phases, retention/Ethereal,
 X costs, cost modifiers, row/area selection, target-choice continuations,
 copies, card acquisition, triggered fatal prevention and complete combat replay

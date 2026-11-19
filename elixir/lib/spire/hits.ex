@@ -1,0 +1,93 @@
+defmodule Spire.Hits do
+  @moduledoc "One hit group: shared attack modifiers and once-per-action status consumption."
+  alias Spire.{Effect, Event, Quantity, Reactions, Resolver, State}
+
+  def resolve(state, source, targets, amounts, count, options \\ []) do
+    attacker = State.actor!(state, source)
+    if attacker.hp == 0, do: raise(ArgumentError, "a dead actor cannot attack")
+    count = Quantity.evaluate(count, state)
+    values = Enum.map(amounts, &Quantity.evaluate(&1, state))
+    vulnerability = Map.new(targets, &{&1, State.actor!(state, &1).vulnerable > 0})
+
+    steps =
+      for _ <- List.duplicate(:repeat, count),
+          value <- values,
+          target <- targets,
+          do: {value, target}
+
+    {state, trace, affected} =
+      Enum.reduce_while(steps, {state, [], MapSet.new()}, fn {base, target},
+                                                             {state, trace, affected} ->
+        if Keyword.get(options, :combat, false) and State.outcome(state) != :ongoing do
+          {:halt, {state, trace, affected}}
+        else
+          if State.actor!(state, target).hp == 0 do
+            {:cont, {state, trace, affected}}
+          else
+            weak = attacker.weak > 0
+            vulnerable = Map.fetch!(vulnerability, target)
+            damage = modified(base + attacker.strength, weak, vulnerable)
+
+            {state, result} =
+              Resolver.resolve(state, Effect.damage(target, Quantity.literal(:damage, damage)))
+
+            state =
+              Reactions.record_window(state, [
+                Event.new(:hit_dealt, source, Quantity.literal(:damage, damage)),
+                Event.new(:hit_received, target, Quantity.literal(:damage, damage))
+              ])
+
+            result =
+              Map.merge(result, %{
+                op: :hit,
+                source: source,
+                base_amount: base,
+                strength_bonus: attacker.strength,
+                attacker_weak: weak,
+                target_vulnerable: vulnerable
+              })
+
+            {:cont, {state, [result | trace], MapSet.put(affected, target)}}
+          end
+        end
+      end)
+
+    {state, cleanup} = cleanup(state, source, attacker.weak > 0, vulnerability, affected)
+    {state, Enum.reverse(trace) ++ cleanup}
+  end
+
+  defp modified(damage, true, true), do: damage
+  defp modified(damage, true, false), do: max(0, damage - 1)
+  defp modified(damage, false, true), do: damage * 2
+  defp modified(damage, false, false), do: damage
+
+  defp cleanup(state, source, weak, vulnerability, affected) do
+    if MapSet.size(affected) == 0 do
+      {state, []}
+    else
+      {state, trace} =
+        if weak do
+          {next, result} =
+            Resolver.resolve(state, Effect.remove_weak(source, Quantity.literal(:weak, 1)))
+
+          {next, [result]}
+        else
+          {state, []}
+        end
+
+      Enum.reduce(Enum.sort(affected), {state, trace}, fn target, {state, trace} ->
+        if Map.fetch!(vulnerability, target) do
+          {next, result} =
+            Resolver.resolve(
+              state,
+              Effect.remove_vulnerable(target, Quantity.literal(:vulnerable, 1))
+            )
+
+          {next, trace ++ [result]}
+        else
+          {state, trace}
+        end
+      end)
+    end
+  end
+end

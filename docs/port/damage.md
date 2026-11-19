@@ -5,8 +5,8 @@ The p.24 rendered page and extracted text were inspected. Each point of Block
 prevents one damage, consumed before HP is reduced; player Block is bounded by
 20. Numeric damage is distinct from a hit modified by Strength, Weak or
 Vulnerable. This commit ports only unmodified damage and Block absorption.
-Direct HP loss, healing, Block gain/reset, modifiers, limited token pools,
-death cleanup, triggers and combat termination follow separately.
+Other base resource operations and [hit modifiers](hits.md) have separate ports.
+Limited token pools, death cleanup and advanced defensive triggers remain pending.
 
 Python reference: ordinary damage branch in `game/engine.py` (`_resolve`).
 Current tests exhaust small HP/Block/damage ranges for both sides, compare
