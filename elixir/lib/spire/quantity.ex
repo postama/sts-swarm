@@ -44,6 +44,10 @@ defmodule Spire.Quantity do
     %__MODULE__{unit: unit, expression: {:add, left, right}}
   end
 
+  @doc "Subtracts quantities with the same unit and clamps the result to zero."
+  def subtract(%__MODULE__{unit: unit} = left, %__MODULE__{unit: unit} = right),
+    do: %__MODULE__{unit: unit, expression: {:subtract, left, right}}
+
   def scale(%__MODULE__{unit: unit} = quantity, factor) when is_integer(factor) and factor >= 0 do
     %__MODULE__{unit: unit, expression: {:scale, quantity, factor}}
   end
@@ -122,6 +126,9 @@ defmodule Spire.Quantity do
   def bind_play(%__MODULE__{expression: {:add, left, right}}, context),
     do: add(bind_play(left, context), bind_play(right, context))
 
+  def bind_play(%__MODULE__{expression: {:subtract, left, right}}, context),
+    do: subtract(bind_play(left, context), bind_play(right, context))
+
   def bind_play(%__MODULE__{expression: {:scale, quantity, factor}}, context),
     do: scale(bind_play(quantity, context), factor)
 
@@ -142,6 +149,9 @@ defmodule Spire.Quantity do
 
   def bind(%__MODULE__{expression: {:add, left, right}}, amount),
     do: add(bind(left, amount), bind(right, amount))
+
+  def bind(%__MODULE__{expression: {:subtract, left, right}}, amount),
+    do: subtract(bind(left, amount), bind(right, amount))
 
   def bind(%__MODULE__{expression: {:scale, quantity, factor}}, amount),
     do: scale(bind(quantity, amount), factor)
@@ -180,6 +190,9 @@ defmodule Spire.Quantity do
 
   def bind_targets(%__MODULE__{expression: {:add, left, right}}, bindings),
     do: add(bind_targets(left, bindings), bind_targets(right, bindings))
+
+  def bind_targets(%__MODULE__{expression: {:subtract, left, right}}, bindings),
+    do: subtract(bind_targets(left, bindings), bind_targets(right, bindings))
 
   def bind_targets(%__MODULE__{expression: {:scale, quantity, factor}}, bindings),
     do: scale(bind_targets(quantity, bindings), factor)
@@ -230,6 +243,9 @@ defmodule Spire.Quantity do
   def evaluate(%__MODULE__{expression: {:add, left, right}}, state),
     do: evaluate(left, state) + evaluate(right, state)
 
+  def evaluate(%__MODULE__{expression: {:subtract, left, right}}, state),
+    do: max(0, evaluate(left, state) - evaluate(right, state))
+
   def evaluate(%__MODULE__{expression: {:scale, quantity, factor}}, state),
     do: evaluate(quantity, state) * factor
 
@@ -262,6 +278,9 @@ defmodule Spire.Quantity do
 
         {:add, left, right} ->
           %{op: :add, left: mechanics(left), right: mechanics(right)}
+
+        {:subtract, left, right} ->
+          %{op: :subtract, floor: 0, left: mechanics(left), right: mechanics(right)}
 
         {:scale, quantity, factor} ->
           %{op: :scale, input: mechanics(quantity), factor: factor}
