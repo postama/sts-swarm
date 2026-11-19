@@ -17,6 +17,15 @@ defmodule Spire.Effect do
   def heal(target, %Quantity{unit: :hp} = amount) when is_binary(target),
     do: %__MODULE__{op: :heal, target: target, amount: amount}
 
+  def gain_energy(target, %Quantity{unit: :energy} = amount) when is_binary(target),
+    do: %__MODULE__{op: :gain_energy, target: target, amount: amount}
+
+  def spend_energy(target, %Quantity{unit: :energy} = amount) when is_binary(target),
+    do: %__MODULE__{op: :spend_energy, target: target, amount: amount}
+
+  def lose_energy(target, %Quantity{unit: :energy} = amount) when is_binary(target),
+    do: %__MODULE__{op: :lose_energy, target: target, amount: amount}
+
   def mechanics(%__MODULE__{} = effect) do
     %{op: effect.op, target: effect.target, amount: Quantity.mechanics(effect.amount)}
   end

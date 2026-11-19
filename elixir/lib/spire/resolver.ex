@@ -84,6 +84,32 @@ defmodule Spire.Resolver do
      }}
   end
 
+  def resolve(%State{} = state, %Effect{op: op, amount: %Quantity{unit: :energy}} = effect)
+      when op in [:gain_energy, :spend_energy, :lose_energy] do
+    before = State.actor!(state, effect.target)
+    amount = Quantity.evaluate(effect.amount, state)
+
+    energy =
+      case op do
+        :gain_energy -> min(6, before.energy + amount)
+        :lose_energy -> max(0, before.energy - amount)
+        :spend_energy when before.energy >= amount -> before.energy - amount
+        :spend_energy -> raise ArgumentError, "insufficient Energy for payment"
+      end
+
+    after_actor = %{before | energy: energy}
+
+    {State.put_actor(state, effect.target, after_actor),
+     %{
+       op: op,
+       target: effect.target,
+       amount: amount,
+       energy_change: energy - before.energy,
+       before: Map.from_struct(before),
+       after: Map.from_struct(after_actor)
+     }}
+  end
+
   @doc "For the current deterministic resource operations, preview is exact execution on immutable state."
   def preview(%State{} = state, %Effect{} = effect) do
     {_state, consequence} = resolve(state, effect)
