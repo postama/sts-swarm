@@ -22,6 +22,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Headbutt | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Discard-to-top choices and exact known draws](headbutt.md) |
 | Warcry | Python/Java values; printed check pending | Python/Java values; printed check pending | [Draw-then-topdeck and Dark Embrace timing correction](warcry.md) |
 | Finisher | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Prior-Attack counts and zero-hit semantics](finisher.md) |
+| Sneaky Strike | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Conditional refund and up-front affordability](sneaky_strike.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

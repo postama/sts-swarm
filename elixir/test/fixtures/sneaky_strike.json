@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.sneaky_strike; _discard_chosen_hand and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGSneakyStrike",
+      "discards": 0,
+      "energy": 1,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "hand": [
+        "BGSneakyStrike"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGSneakyStrike",
+      "discards": 0,
+      "energy": 2,
+      "played": true,
+      "after_energy": 0,
+      "hp": 37,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "BGSneakyStrike"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike",
+      "discards": 0,
+      "energy": 5,
+      "played": true,
+      "after_energy": 3,
+      "hp": 37,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "BGSneakyStrike"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike",
+      "discards": 0,
+      "energy": 6,
+      "played": true,
+      "after_energy": 4,
+      "hp": 37,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "BGSneakyStrike"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike",
+      "discards": 1,
+      "energy": 1,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "hand": [
+        "BGSneakyStrike"
+      ],
+      "discard": [
+        "discard-0"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike",
+      "discards": 1,
+      "energy": 2,
+      "played": true,
+      "after_energy": 2,
+      "hp": 37,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "BGSneakyStrike"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike",
+      "discards": 1,
+      "energy": 5,
+      "played": true,
+      "after_energy": 5,
+      "hp": 37,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "BGSneakyStrike"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike",
+      "discards": 1,
+      "energy": 6,
+      "played": true,
+      "after_energy": 6,
+      "hp": 37,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "BGSneakyStrike"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike",
+      "discards": 2,
+      "energy": 1,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "hand": [
+        "BGSneakyStrike"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike",
+      "discards": 2,
+      "energy": 2,
+      "played": true,
+      "after_energy": 2,
+      "hp": 37,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "BGSneakyStrike"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike",
+      "discards": 2,
+      "energy": 5,
+      "played": true,
+      "after_energy": 5,
+      "hp": 37,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "BGSneakyStrike"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike",
+      "discards": 2,
+      "energy": 6,
+      "played": true,
+      "after_energy": 6,
+      "hp": 37,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "BGSneakyStrike"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 0,
+      "energy": 1,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "hand": [
+        "BGSneakyStrike+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 0,
+      "energy": 2,
+      "played": true,
+      "after_energy": 0,
+      "hp": 36,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "BGSneakyStrike+"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 0,
+      "energy": 5,
+      "played": true,
+      "after_energy": 3,
+      "hp": 36,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "BGSneakyStrike+"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 0,
+      "energy": 6,
+      "played": true,
+      "after_energy": 4,
+      "hp": 36,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "BGSneakyStrike+"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 1,
+      "energy": 1,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "hand": [
+        "BGSneakyStrike+"
+      ],
+      "discard": [
+        "discard-0"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 1,
+      "energy": 2,
+      "played": true,
+      "after_energy": 2,
+      "hp": 36,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "BGSneakyStrike+"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 1,
+      "energy": 5,
+      "played": true,
+      "after_energy": 5,
+      "hp": 36,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "BGSneakyStrike+"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 1,
+      "energy": 6,
+      "played": true,
+      "after_energy": 6,
+      "hp": 36,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "BGSneakyStrike+"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 2,
+      "energy": 1,
+      "played": false,
+      "after_energy": 1,
+      "hp": 40,
+      "block": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "hand": [
+        "BGSneakyStrike+"
+      ],
+      "discard": [
+        "discard-0",
+        "discard-1"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 2,
+      "energy": 2,
+      "played": true,
+      "after_energy": 2,
+      "hp": 36,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "BGSneakyStrike+"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 2,
+      "energy": 5,
+      "played": true,
+      "after_energy": 5,
+      "hp": 36,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "BGSneakyStrike+"
+      ]
+    },
+    {
+      "key": "BGSneakyStrike+",
+      "discards": 2,
+      "energy": 6,
+      "played": true,
+      "after_energy": 6,
+      "hp": 36,
+      "block": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "hand": [],
+      "discard": [
+        "discard-0",
+        "discard-1",
+        "BGSneakyStrike+"
+      ]
+    }
+  ]
+}
