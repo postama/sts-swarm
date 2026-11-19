@@ -105,7 +105,7 @@ defmodule Spire.HitsTest do
     assert State.actor!(next, "player").weak == 1
   end
 
-  test "group quantities bind and serialize; zero repetitions do not consume tokens" do
+  test "zero-hit declared Attacks consume tokens without damage or hit events" do
     own = Target.relative(:self)
     target = Target.relative(:target)
 
@@ -126,6 +126,14 @@ defmodule Spire.HitsTest do
       })
 
     group = Program.bind_targets(group, %{self: "player", target: "enemy"})
-    assert Program.run(state, group) == {state, []}
+    {next, trace} = Program.run(state, group)
+    assert State.actor!(next, "player").weak == 0
+    assert State.actor!(next, "enemy").vulnerable == 0
+    assert State.actor!(next, "enemy").hp == 10
+    assert Enum.map(trace, & &1.op) == [:remove_weak, :remove_vulnerable]
+    assert Spire.TurnStats.get(next, "player").hits_dealt == 0
+    assert next.reactions.pending == []
+    assert Program.preview(state, group) == %{observation: State.observe(next), trace: trace}
+    assert Program.run(state, Program.repeat(Quantity.literal(:count, 0), group)) == {state, []}
   end
 end

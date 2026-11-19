@@ -15,9 +15,15 @@ defmodule Spire.Hits do
           target <- targets,
           do: {value, target}
 
+    # Zero hits still form a declared Attack, but generate no hit or damage facts.
+    initial_targets =
+      if count == 0,
+        do: MapSet.new(Enum.filter(targets, &(State.actor!(state, &1).hp > 0))),
+        else: MapSet.new()
+
     {state, trace, affected} =
-      Enum.reduce_while(steps, {state, [], MapSet.new()}, fn {base, target},
-                                                             {state, trace, affected} ->
+      Enum.reduce_while(steps, {state, [], initial_targets}, fn {base, target},
+                                                                {state, trace, affected} ->
         if Keyword.get(options, :combat, false) and State.outcome(state) != :ongoing do
           {:halt, {state, trace, affected}}
         else

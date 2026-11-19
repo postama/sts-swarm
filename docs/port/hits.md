@@ -25,8 +25,13 @@ results remain in fixtures; agreement is never claimed for corrected cases.
 
 Tests also cover area groups, post-hit debuffs, distinction from ordinary damage,
 definition-relative binding, serialization, deterministic previews and zero
-repetition. A zero-count group makes no hits and consumes no tokens; special
-zero-hit Attack-card status behavior remains an explicit pending mechanic.
+repetition. A zero-count group declares an Attack with no hits: it consumes
+Weak and affected targets' Vulnerable once, but creates no fake damage/hit
+events. Omitting the group with `Program.repeat(0, ...)` remains a no-op.
+This corrects the original zero-count assumption using rulebook v2.30 p.24's
+attack-level token wording, Python Finisher's status cleanup and the pinned
+Java `BGDamagePerAttackPlayedAction/WeakVulnCancel.WEAKVULN_ZEROHITS` path,
+which explicitly procs those tokens and nothing else.
 
 Outstanding: power/card/stance bonuses, incoming caps/prevention, instant
 on-hit/on-death rules, fatal rescue, row choice, copying, statuses added during
