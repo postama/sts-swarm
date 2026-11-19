@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "source": "Pinned BGSentinel.java/Python; printed card check pending; solo only",
+  "cases": [
+    {
+      "key": "BGSentinel",
+      "operation": "play",
+      "energy": 0,
+      "after_energy": 0,
+      "after_block": 4,
+      "hand": [
+        "BGSentinel"
+      ],
+      "discard": [],
+      "exhaust": []
+    },
+    {
+      "key": "BGSentinel",
+      "operation": "exhaust",
+      "energy": 0,
+      "after_energy": 2,
+      "after_block": 4,
+      "hand": [],
+      "discard": [],
+      "exhaust": [
+        "BGSentinel"
+      ]
+    },
+    {
+      "key": "BGSentinel",
+      "operation": "play",
+      "energy": 1,
+      "after_energy": 0,
+      "after_block": 6,
+      "hand": [],
+      "discard": [
+        "BGSentinel"
+      ],
+      "exhaust": []
+    },
+    {
+      "key": "BGSentinel",
+      "operation": "exhaust",
+      "energy": 1,
+      "after_energy": 3,
+      "after_block": 4,
+      "hand": [],
+      "discard": [],
+      "exhaust": [
+        "BGSentinel"
+      ]
+    },
+    {
+      "key": "BGSentinel",
+      "operation": "play",
+      "energy": 3,
+      "after_energy": 2,
+      "after_block": 6,
+      "hand": [],
+      "discard": [
+        "BGSentinel"
+      ],
+      "exhaust": []
+    },
+    {
+      "key": "BGSentinel",
+      "operation": "exhaust",
+      "energy": 3,
+      "after_energy": 5,
+      "after_block": 4,
+      "hand": [],
+      "discard": [],
+      "exhaust": [
+        "BGSentinel"
+      ]
+    },
+    {
+      "key": "BGSentinel",
+      "operation": "play",
+      "energy": 5,
+      "after_energy": 4,
+      "after_block": 6,
+      "hand": [],
+      "discard": [
+        "BGSentinel"
+      ],
+      "exhaust": []
+    },
+    {
+      "key": "BGSentinel",
+      "operation": "exhaust",
+      "energy": 5,
+      "after_energy": 6,
+      "after_block": 4,
+      "hand": [],
+      "discard": [],
+      "exhaust": [
+        "BGSentinel"
+      ]
+    },
+    {
+      "key": "BGSentinel",
+      "operation": "play",
+      "energy": 6,
+      "after_energy": 5,
+      "after_block": 6,
+      "hand": [],
+      "discard": [
+        "BGSentinel"
+      ],
+      "exhaust": []
+    },
+    {
+      "key": "BGSentinel",
+      "operation": "exhaust",
+      "energy": 6,
+      "after_energy": 6,
+      "after_block": 4,
+      "hand": [],
+      "discard": [],
+      "exhaust": [
+        "BGSentinel"
+      ]
+    },
+    {
+      "key": "BGSentinel+",
+      "operation": "play",
+      "energy": 0,
+      "after_energy": 0,
+      "after_block": 4,
+      "hand": [
+        "BGSentinel+"
+      ],
+      "discard": [],
+      "exhaust": []
+    },
+    {
+      "key": "BGSentinel+",
+      "operation": "exhaust",
+      "energy": 0,
+      "after_energy": 3,
+      "after_block": 4,
+      "hand": [],
+      "discard": [],
+      "exhaust": [
+        "BGSentinel+"
+      ]
+    },
+    {
+      "key": "BGSentinel+",
+      "operation": "play",
+      "energy": 1,
+      "after_energy": 0,
+      "after_block": 7,
+      "hand": [],
+      "discard": [
+        "BGSentinel+"
+      ],
+      "exhaust": []
+    },
+    {
+      "key": "BGSentinel+",
+      "operation": "exhaust",
+      "energy": 1,
+      "after_energy": 4,
+      "after_block": 4,
+      "hand": [],
+      "discard": [],
+      "exhaust": [
+        "BGSentinel+"
+      ]
+    },
+    {
+      "key": "BGSentinel+",
+      "operation": "play",
+      "energy": 3,
+      "after_energy": 2,
+      "after_block": 7,
+      "hand": [],
+      "discard": [
+        "BGSentinel+"
+      ],
+      "exhaust": []
+    },
+    {
+      "key": "BGSentinel+",
+      "operation": "exhaust",
+      "energy": 3,
+      "after_energy": 6,
+      "after_block": 4,
+      "hand": [],
+      "discard": [],
+      "exhaust": [
+        "BGSentinel+"
+      ]
+    },
+    {
+      "key": "BGSentinel+",
+      "operation": "play",
+      "energy": 5,
+      "after_energy": 4,
+      "after_block": 7,
+      "hand": [],
+      "discard": [
+        "BGSentinel+"
+      ],
+      "exhaust": []
+    },
+    {
+      "key": "BGSentinel+",
+      "operation": "exhaust",
+      "energy": 5,
+      "after_energy": 6,
+      "after_block": 4,
+      "hand": [],
+      "discard": [],
+      "exhaust": [
+        "BGSentinel+"
+      ]
+    },
+    {
+      "key": "BGSentinel+",
+      "operation": "play",
+      "energy": 6,
+      "after_energy": 5,
+      "after_block": 7,
+      "hand": [],
+      "discard": [
+        "BGSentinel+"
+      ],
+      "exhaust": []
+    },
+    {
+      "key": "BGSentinel+",
+      "operation": "exhaust",
+      "energy": 6,
+      "after_energy": 6,
+      "after_block": 4,
+      "hand": [],
+      "discard": [],
+      "exhaust": [
+        "BGSentinel+"
+      ]
+    }
+  ]
+}

@@ -7,6 +7,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Entity | Base evidence | Upgrade evidence | Detail |
 | --- | --- | --- | --- |
 | Heavy Blade | Printed rulebook p.7 inspected | Python/Java verified; printed image pending | [Behavior, tests and limits](heavy_blade.md) |
+| Sentinel | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Solo behavior and multiplayer limit](sentinel.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
