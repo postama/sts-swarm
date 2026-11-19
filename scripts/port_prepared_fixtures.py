@@ -7,9 +7,9 @@ from spire_rl.game.content.board_game.cards.prepared import CARD, UPGRADED
 from spire_rl.game.rng import RNG
 
 
-def fixtures():
+def fixtures(variants=(CARD, UPGRADED), reference="cards.prepared"):
     cases = []
-    for card in (CARD, UPGRADED):
+    for card in variants:
         for old_count, draw_count, blocked, seed in product((0, 1, 2), (0, 1, 3), (False, True), (0, 42)):
             hand = [f"old-{i}" for i in range(old_count)]
             draw = [f"draw-{i}" for i in range(draw_count)]
@@ -37,7 +37,7 @@ def fixtures():
                                 "retained": sorted(after.hand[i] for i in after.retained_hand_indices)})
             cases.append({"key": card.key, "before_hand": hand, "before_draw": draw, "before_discard": discard,
                           "blocked": blocked, "seed": seed, "results": results})
-    return {"schema_version": 1, "reference": "cards.prepared; PlayCard/DiscardCard/DiscardCards",
+    return {"schema_version": 1, "reference": reference + "; PlayCard/DiscardCard/DiscardCards",
             "correction": "printed discard before played-card cleanup", "cases": cases}
 
 

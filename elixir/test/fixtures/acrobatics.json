@@ -1,0 +1,6021 @@
+{
+  "schema_version": 1,
+  "reference": "cards.acrobatics; PlayCard/DiscardCard/DiscardCards",
+  "correction": "printed discard before played-card cleanup",
+  "cases": [
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-2",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-2",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old-0",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-2",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old-0",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-2",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-2",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-2",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-2",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-2",
+            "draw-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "draw-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "draw-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-2"
+          ],
+          "discard": [
+            "draw-2",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-1"
+          ],
+          "discard": [
+            "draw-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-2"
+          ],
+          "discard": [
+            "draw-2",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-1"
+          ],
+          "discard": [
+            "draw-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old-0",
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-2"
+          ],
+          "discard": [
+            "draw-2",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-1"
+          ],
+          "discard": [
+            "draw-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-1",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old-0",
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-2"
+          ],
+          "discard": [
+            "draw-2",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-1"
+          ],
+          "discard": [
+            "draw-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-1",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-a"
+          ],
+          "discard": [
+            "discard-a",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "draw-2",
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-2"
+          ],
+          "discard": [
+            "draw-2",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-2",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-1"
+          ],
+          "discard": [
+            "draw-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-2",
+            "draw-1",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198485,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1",
+            "draw-2",
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0",
+            "draw-2",
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-1",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-2"
+          ],
+          "discard": [
+            "draw-2",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-2",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-1"
+          ],
+          "discard": [
+            "draw-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-2",
+            "draw-1",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "draw-0"
+          ],
+          "discard": [
+            "draw-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old-0",
+            "old-1",
+            "draw-2",
+            "draw-1",
+            "draw-0"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "python_discard": [
+            "BGAcrobatics+",
+            "discard-b"
+          ],
+          "discard": [
+            "discard-b",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 11400714819323198527,
+          "manual_discards": 1,
+          "retained": [
+            "old-0",
+            "old-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 0,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGAcrobatics+",
+      "before_hand": [
+        "old-0",
+        "old-1"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old-0"
+          ],
+          "hand": [
+            "old-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-0",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-1"
+          ]
+        },
+        {
+          "selected": [
+            "old-1"
+          ],
+          "hand": [
+            "old-0"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "python_discard": [
+            "discard-a",
+            "discard-b",
+            "BGAcrobatics+",
+            "old-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b",
+            "old-1",
+            "BGAcrobatics+"
+          ],
+          "energy": 0,
+          "rng_state": 42,
+          "manual_discards": 1,
+          "retained": [
+            "old-0"
+          ]
+        }
+      ]
+    }
+  ]
+}
