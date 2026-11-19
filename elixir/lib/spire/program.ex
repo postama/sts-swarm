@@ -49,6 +49,22 @@ defmodule Spire.Program do
     end
   end
 
+  def bind_targets(%Effect{} = effect, bindings), do: Effect.bind_targets(effect, bindings)
+
+  def bind_targets(%__MODULE__{op: :sequence, arguments: rules}, bindings),
+    do: sequence(Enum.map(rules, &bind_targets(&1, bindings)))
+
+  def bind_targets(%__MODULE__{op: :conditional, arguments: [condition, yes, no]}, bindings),
+    do:
+      conditional(
+        Condition.bind_targets(condition, bindings),
+        bind_targets(yes, bindings),
+        bind_targets(no, bindings)
+      )
+
+  def bind_targets(%__MODULE__{op: :repeat, arguments: [count, body]}, bindings),
+    do: repeat(Quantity.bind_targets(count, bindings), bind_targets(body, bindings))
+
   def bind(%Effect{} = effect, amount),
     do: %{effect | amount: Quantity.bind(effect.amount, amount)}
 

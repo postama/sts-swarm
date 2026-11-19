@@ -30,7 +30,7 @@ defmodule Spire.CodecTest do
     encoded = Codec.encode_rule(rule())
     assert Codec.decode_rule(encoded) == rule()
     assert Codec.encode_rule(Codec.decode_rule(encoded)) == encoded
-    assert :json.decode(encoded)["schema_version"] == 1
+    assert :json.decode(encoded)["schema_version"] == 2
     assert Program.mechanics(Codec.decode_rule(encoded)) == Program.mechanics(rule())
   end
 
@@ -61,7 +61,7 @@ defmodule Spire.CodecTest do
     end
 
     assert_raise ArgumentError, fn -> Codec.decode_rule(Codec.encode_state(state())) end
-    bad = Map.put(encoded, "schema_version", 2)
+    bad = Map.put(encoded, "schema_version", 999)
 
     assert_raise ArgumentError, fn ->
       Codec.decode_rule(IO.iodata_to_binary(:json.encode(bad)))

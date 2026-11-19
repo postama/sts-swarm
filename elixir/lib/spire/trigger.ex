@@ -1,6 +1,6 @@
 defmodule Spire.Trigger do
   @moduledoc "Shared deterministic triggered ability, independent of its card/relic/power source."
-  alias Spire.{Condition, Event, Program, Quantity}
+  alias Spire.{Condition, Event, Program, Quantity, Target}
   @enforce_keys [:event, :body]
   defstruct [
     :event,
@@ -19,7 +19,7 @@ defmodule Spire.Trigger do
     _ = Program.mechanics(body)
     trigger = struct!(__MODULE__, Keyword.merge(options, event: event, body: body))
 
-    unless event in Event.types() and (is_nil(trigger.actor) or is_binary(trigger.actor)) and
+    unless event in Event.types() and (is_nil(trigger.actor) or Target.valid?(trigger.actor)) and
              is_struct(trigger.condition, Condition) and
              is_struct(trigger.resolution_condition, Condition) and
              limit?(trigger.max_per_turn) and limit?(trigger.max_per_combat) do
@@ -37,12 +37,22 @@ defmodule Spire.Trigger do
   def mechanics(%__MODULE__{} = trigger) do
     %{
       event: trigger.event,
-      actor: trigger.actor,
+      actor: if(is_nil(trigger.actor), do: nil, else: Target.mechanics(trigger.actor)),
       body: Program.mechanics(trigger.body),
       condition: Condition.mechanics(trigger.condition),
       resolution_condition: Condition.mechanics(trigger.resolution_condition),
       max_per_turn: trigger.max_per_turn,
       max_per_combat: trigger.max_per_combat
+    }
+  end
+
+  def bind_targets(%__MODULE__{} = trigger, bindings) do
+    %{
+      trigger
+      | actor: if(is_nil(trigger.actor), do: nil, else: Target.bind(trigger.actor, bindings)),
+        body: Program.bind_targets(trigger.body, bindings),
+        condition: Condition.bind_targets(trigger.condition, bindings),
+        resolution_condition: Condition.bind_targets(trigger.resolution_condition, bindings)
     }
   end
 

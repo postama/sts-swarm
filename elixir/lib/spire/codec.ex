@@ -10,6 +10,7 @@ defmodule Spire.Codec do
     ReactionState,
     Reactions,
     State,
+    Target,
     Trigger,
     Zones
   }
@@ -39,12 +40,12 @@ defmodule Spire.Codec do
   @comparisons [:eq, :lt, :lte, :gt, :gte]
   @zone_fields [:draw, :hand, :discard, :exhaust, :playing, :powers, :draw_blocked]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule))
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 2)
 
-  def decode_rule(json), do: json |> envelope!("rule") |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 2) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger))
-  def decode_trigger(json), do: json |> envelope!("trigger") |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 2)
+  def decode_trigger(json), do: json |> envelope!("trigger", 2) |> trigger!()
 
   @doc "Complete simulator state for trusted workers and replay tests, never a model observation."
   def encode_state(%State{} = state) do
@@ -56,12 +57,12 @@ defmodule Spire.Codec do
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
         reactions: Reactions.observe(state.reactions)
       },
-      2
+      3
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 2)
+    data = envelope!(json, "state", 3)
     keys!(data, ["actors", "rng", "zones", "reactions"])
 
     actors =
@@ -92,14 +93,14 @@ defmodule Spire.Codec do
     %{state | reactions: reactions!(data["reactions"])}
   end
 
-  defp encode(kind, payload, version \\ 1) do
+  defp encode(kind, payload, version) do
     %{schema_version: version, kind: kind, payload: payload}
     |> data()
     |> canonical()
     |> IO.iodata_to_binary()
   end
 
-  defp envelope!(json, kind, version \\ 1) do
+  defp envelope!(json, kind, version) do
     document = :json.decode(json)
     keys!(document, ["schema_version", "kind", "payload"])
 
@@ -127,7 +128,7 @@ defmodule Spire.Codec do
   defp rule!(%{} = node) do
     keys!(node, ["op", "target", "amount"])
     op = enum!(node["op"], @effects)
-    apply(Effect, op, [node["target"], quantity!(node["amount"])])
+    apply(Effect, op, [target!(node["target"]), quantity!(node["amount"])])
   end
 
   defp quantity!(%{"op" => "literal"} = node) do
@@ -142,7 +143,7 @@ defmodule Spire.Codec do
 
   defp quantity!(%{"op" => "resource"} = node) do
     keys!(node, ["op", "unit", "actor", "resource"])
-    quantity = Quantity.resource(node["actor"], enum!(node["resource"], @resources))
+    quantity = Quantity.resource(target!(node["actor"]), enum!(node["resource"], @resources))
     unit!(quantity, node["unit"])
   end
 
@@ -207,7 +208,7 @@ defmodule Spire.Codec do
     ])
 
     Trigger.new(enum!(node["event"], Event.types()), rule!(node["body"]),
-      actor: nullable(node["actor"]),
+      actor: if(node["actor"] == :null, do: nil, else: target!(node["actor"])),
       condition: condition!(node["condition"]),
       resolution_condition: condition!(node["resolution_condition"]),
       max_per_turn: nullable(node["max_per_turn"]),
@@ -262,6 +263,13 @@ defmodule Spire.Codec do
   defp nonnegative!(_value), do: raise(ArgumentError, "expected a nonnegative integer")
   defp nullable(:null), do: nil
   defp nullable(value), do: value
+
+  defp target!(id) when is_binary(id), do: id
+
+  defp target!(%{"binding" => name} = reference) do
+    keys!(reference, ["binding"])
+    Target.relative(enum!(name, [:self, :target]))
+  end
 
   defp keys!(map, keys) when is_map(map) do
     unless Enum.sort(Map.keys(map)) == Enum.sort(keys),

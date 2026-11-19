@@ -30,9 +30,9 @@ simultaneous-order choices, nested reactions, intermediate draw conditions,
 limits, stale resolution conditions, source removal, serialization and previews
 that stop at unknown draws.
 
-State exchange is explicitly version 2 now, including trigger definitions,
-usage and pending bound bodies. Rule/trigger envelopes remain version 1. Old
-state version 1 is rejected rather than silently dropping reactions.
+State exchange added reactions in version 2; it is now version 3 with typed
+relative actor bindings. Rule/trigger envelopes are version 2. Earlier schemas
+are rejected rather than silently dropping reactions or target structure.
 
 Outstanding: card/action and phase integration, definition-specific intrinsic
 on-draw effects, replacement/coalescing, power stacks, die predicates, chance,

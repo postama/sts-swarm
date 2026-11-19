@@ -1,6 +1,6 @@
 defmodule Spire.Quantity do
   @moduledoc "Typed numerical expressions shared by execution and mechanic representation."
-  alias Spire.State
+  alias Spire.{State, Target}
   @units [:damage, :hp, :block, :energy, :count]
   @resource_units %{
     hp: :hp,
@@ -22,7 +22,8 @@ defmodule Spire.Quantity do
   end
 
   def resource(actor_id, resource)
-      when is_binary(actor_id) and is_map_key(@resource_units, resource) do
+      when (is_binary(actor_id) or actor_id in [{:binding, :self}, {:binding, :target}]) and
+             is_map_key(@resource_units, resource) do
     %__MODULE__{
       unit: Map.fetch!(@resource_units, resource),
       expression: {:resource, actor_id, resource}
@@ -66,6 +67,20 @@ defmodule Spire.Quantity do
 
   def bind(%__MODULE__{expression: {:resource, _, _}} = quantity, _amount), do: quantity
 
+  def bind_targets(%__MODULE__{expression: {:resource, id, name}}, bindings),
+    do: resource(Target.bind(id, bindings), name)
+
+  def bind_targets(%__MODULE__{expression: {:as, quantity}, unit: unit}, bindings),
+    do: as(unit, bind_targets(quantity, bindings))
+
+  def bind_targets(%__MODULE__{expression: {:add, left, right}}, bindings),
+    do: add(bind_targets(left, bindings), bind_targets(right, bindings))
+
+  def bind_targets(%__MODULE__{expression: {:scale, quantity, factor}}, bindings),
+    do: scale(bind_targets(quantity, bindings), factor)
+
+  def bind_targets(%__MODULE__{} = quantity, _bindings), do: quantity
+
   def evaluate(%__MODULE__{expression: {:literal, value}}, %State{}), do: value
 
   def evaluate(%__MODULE__{expression: {:resource, id, resource}}, state)
@@ -96,12 +111,23 @@ defmodule Spire.Quantity do
   def mechanics(%__MODULE__{unit: unit, expression: expression}) do
     node =
       case expression do
-        {:literal, value} -> %{op: :literal, value: value}
-        {:resource, id, resource} -> %{op: :resource, actor: id, resource: resource}
-        {:as, quantity} -> %{op: :as, input: mechanics(quantity)}
-        {:add, left, right} -> %{op: :add, left: mechanics(left), right: mechanics(right)}
-        {:scale, quantity, factor} -> %{op: :scale, input: mechanics(quantity), factor: factor}
-        {:event_amount} -> %{op: :event_amount}
+        {:literal, value} ->
+          %{op: :literal, value: value}
+
+        {:resource, id, resource} ->
+          %{op: :resource, actor: Target.mechanics(id), resource: resource}
+
+        {:as, quantity} ->
+          %{op: :as, input: mechanics(quantity)}
+
+        {:add, left, right} ->
+          %{op: :add, left: mechanics(left), right: mechanics(right)}
+
+        {:scale, quantity, factor} ->
+          %{op: :scale, input: mechanics(quantity), factor: factor}
+
+        {:event_amount} ->
+          %{op: :event_amount}
       end
 
     Map.put(node, :unit, unit)
