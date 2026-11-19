@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.dark_embrace; step/PlayCard then _exhaust_card",
+  "cases": [
+    {
+      "key": "BGDark Embrace",
+      "copies": 1,
+      "draw": [
+        "a",
+        "b",
+        "c"
+      ],
+      "after_energy": 4,
+      "after_hand": [
+        "c"
+      ],
+      "after_draw": [
+        "a",
+        "b"
+      ],
+      "active_power_count": 1,
+      "stacks": 1
+    },
+    {
+      "key": "BGDark Embrace",
+      "copies": 2,
+      "draw": [
+        "a",
+        "b",
+        "c"
+      ],
+      "after_energy": 2,
+      "after_hand": [
+        "c",
+        "b"
+      ],
+      "after_draw": [
+        "a"
+      ],
+      "active_power_count": 2,
+      "stacks": 2
+    },
+    {
+      "key": "BGDark Embrace+",
+      "copies": 1,
+      "draw": [
+        "a",
+        "b",
+        "c"
+      ],
+      "after_energy": 5,
+      "after_hand": [
+        "c"
+      ],
+      "after_draw": [
+        "a",
+        "b"
+      ],
+      "active_power_count": 1,
+      "stacks": 1
+    },
+    {
+      "key": "BGDark Embrace+",
+      "copies": 2,
+      "draw": [
+        "a",
+        "b",
+        "c"
+      ],
+      "after_energy": 4,
+      "after_hand": [
+        "c",
+        "b"
+      ],
+      "after_draw": [
+        "a"
+      ],
+      "active_power_count": 2,
+      "stacks": 2
+    }
+  ]
+}

@@ -15,6 +15,6 @@ Independent printed Power-card and upgrade image checks remain pending.
 `scripts.port_dark_embrace_fixtures` records six actual Python Power outcomes
 across 1/2/3 stacks and two draw-pile sizes. Tests compare ordered hands, draw
 and Exhaust piles, preserve queued state through serialization, and stop model
-previews before hidden draws. Full card-play/Ethereal integration belongs to
-the separate Dark Embrace card conversion. No passive Power modifiers, copy
+previews before hidden draws. Full card-play/Ethereal integration is covered by
+the [separate Dark Embrace card conversion](dark_embrace_card.md). No passive Power modifiers, copy
 replays or multiplayer behavior are established by these comparisons.
