@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "reference": "cards.seeing_red; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGSeeing Red",
+      "energy": 0,
+      "played": false,
+      "after_energy": 0,
+      "hand": [
+        "BGSeeing Red"
+      ],
+      "exhaust": [],
+      "discard": []
+    },
+    {
+      "key": "BGSeeing Red",
+      "energy": 1,
+      "played": true,
+      "after_energy": 2,
+      "hand": [],
+      "exhaust": [
+        "BGSeeing Red"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGSeeing Red",
+      "energy": 5,
+      "played": true,
+      "after_energy": 6,
+      "hand": [],
+      "exhaust": [
+        "BGSeeing Red"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGSeeing Red",
+      "energy": 6,
+      "played": true,
+      "after_energy": 6,
+      "hand": [],
+      "exhaust": [
+        "BGSeeing Red"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGSeeing Red+",
+      "energy": 0,
+      "played": true,
+      "after_energy": 2,
+      "hand": [],
+      "exhaust": [
+        "BGSeeing Red+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGSeeing Red+",
+      "energy": 1,
+      "played": true,
+      "after_energy": 3,
+      "hand": [],
+      "exhaust": [
+        "BGSeeing Red+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGSeeing Red+",
+      "energy": 5,
+      "played": true,
+      "after_energy": 6,
+      "hand": [],
+      "exhaust": [
+        "BGSeeing Red+"
+      ],
+      "discard": []
+    },
+    {
+      "key": "BGSeeing Red+",
+      "energy": 6,
+      "played": true,
+      "after_energy": 6,
+      "hand": [],
+      "exhaust": [
+        "BGSeeing Red+"
+      ],
+      "discard": []
+    }
+  ]
+}

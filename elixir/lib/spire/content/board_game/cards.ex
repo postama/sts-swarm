@@ -31,6 +31,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Backflip
   alias Spire.Content.BoardGame.Cards.Dash
   alias Spire.Content.BoardGame.Cards.Expertise
+  alias Spire.Content.BoardGame.Cards.SeeingRed
 
   def definitions,
     do:
@@ -62,7 +63,8 @@ defmodule Spire.Content.BoardGame.Cards do
         Concentrate.definitions() ++
         BodySlam.definitions() ++
         Offering.definitions() ++
-        Backflip.definitions() ++ Dash.definitions() ++ Expertise.definitions()
+        Backflip.definitions() ++
+        Dash.definitions() ++ Expertise.definitions() ++ SeeingRed.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
