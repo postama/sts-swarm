@@ -26,6 +26,7 @@ defmodule Spire.Reactions do
 
   @doc "Queues events from one simultaneous timing window, including first-turn start/combat abilities."
   def record_window(%State{} = state, events) when is_list(events) do
+    state = Spire.CombatStats.record_window(state, events)
     state = Spire.TurnStats.record_window(state, events)
     # Sorting makes storage reproducible; no resolution order is selected here.
     batch = state.reactions.next_batch

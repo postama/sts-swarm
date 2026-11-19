@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "classification": "python_parity",
+  "reference": "engine._resolve; player_lost_hp_this_combat",
+  "cases": [
+    {
+      "kind": "damage",
+      "block": 0,
+      "amount": 0,
+      "lost": 0,
+      "hp": 10,
+      "after_block": 0,
+      "lost_flag": false
+    },
+    {
+      "kind": "damage",
+      "block": 0,
+      "amount": 1,
+      "lost": 1,
+      "hp": 10,
+      "after_block": 0,
+      "lost_flag": true
+    },
+    {
+      "kind": "damage",
+      "block": 0,
+      "amount": 3,
+      "lost": 3,
+      "hp": 10,
+      "after_block": 0,
+      "lost_flag": true
+    },
+    {
+      "kind": "damage",
+      "block": 2,
+      "amount": 0,
+      "lost": 0,
+      "hp": 10,
+      "after_block": 2,
+      "lost_flag": false
+    },
+    {
+      "kind": "damage",
+      "block": 2,
+      "amount": 1,
+      "lost": 0,
+      "hp": 10,
+      "after_block": 1,
+      "lost_flag": false
+    },
+    {
+      "kind": "damage",
+      "block": 2,
+      "amount": 3,
+      "lost": 1,
+      "hp": 10,
+      "after_block": 0,
+      "lost_flag": true
+    },
+    {
+      "kind": "damage",
+      "block": 5,
+      "amount": 0,
+      "lost": 0,
+      "hp": 10,
+      "after_block": 5,
+      "lost_flag": false
+    },
+    {
+      "kind": "damage",
+      "block": 5,
+      "amount": 1,
+      "lost": 0,
+      "hp": 10,
+      "after_block": 4,
+      "lost_flag": false
+    },
+    {
+      "kind": "damage",
+      "block": 5,
+      "amount": 3,
+      "lost": 0,
+      "hp": 10,
+      "after_block": 2,
+      "lost_flag": false
+    },
+    {
+      "kind": "lose_hp",
+      "block": 0,
+      "amount": 0,
+      "lost": 0,
+      "hp": 10,
+      "after_block": 0,
+      "lost_flag": false
+    },
+    {
+      "kind": "lose_hp",
+      "block": 0,
+      "amount": 1,
+      "lost": 1,
+      "hp": 10,
+      "after_block": 0,
+      "lost_flag": true
+    },
+    {
+      "kind": "lose_hp",
+      "block": 0,
+      "amount": 3,
+      "lost": 3,
+      "hp": 10,
+      "after_block": 0,
+      "lost_flag": true
+    },
+    {
+      "kind": "lose_hp",
+      "block": 2,
+      "amount": 0,
+      "lost": 0,
+      "hp": 10,
+      "after_block": 2,
+      "lost_flag": false
+    },
+    {
+      "kind": "lose_hp",
+      "block": 2,
+      "amount": 1,
+      "lost": 1,
+      "hp": 10,
+      "after_block": 2,
+      "lost_flag": true
+    },
+    {
+      "kind": "lose_hp",
+      "block": 2,
+      "amount": 3,
+      "lost": 3,
+      "hp": 10,
+      "after_block": 2,
+      "lost_flag": true
+    },
+    {
+      "kind": "lose_hp",
+      "block": 5,
+      "amount": 0,
+      "lost": 0,
+      "hp": 10,
+      "after_block": 5,
+      "lost_flag": false
+    },
+    {
+      "kind": "lose_hp",
+      "block": 5,
+      "amount": 1,
+      "lost": 1,
+      "hp": 10,
+      "after_block": 5,
+      "lost_flag": true
+    },
+    {
+      "kind": "lose_hp",
+      "block": 5,
+      "amount": 3,
+      "lost": 3,
+      "hp": 10,
+      "after_block": 5,
+      "lost_flag": true
+    }
+  ]
+}

@@ -385,6 +385,7 @@ defmodule Spire.Combat do
   end
 
   defp advance(%{phase: :setup} = combat, trace, mode) do
+    combat = %{combat | state: %{combat.state | combat_stats: %{}}}
     zones = State.zones!(combat.state, combat.player)
     # Initial setup shuffles the supplied deck once; no draw-order preview is exposed.
     if mode == :preview and length(zones.draw) > 1 do

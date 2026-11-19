@@ -11,6 +11,7 @@ defmodule Spire.Codec do
     Choices,
     Catalog,
     Combat,
+    CombatStats,
     Condition,
     Die,
     DieControl,
@@ -286,6 +287,8 @@ defmodule Spire.Codec do
         die_control_uses: state.die_control_uses,
         pending_choice: choice_data(state.pending_choice),
         turn_stats: Map.new(state.turn_stats, fn {id, stats} -> {id, Map.from_struct(stats)} end),
+        combat_stats:
+          Map.new(state.combat_stats, fn {id, stats} -> {id, Map.from_struct(stats)} end),
         powers:
           Map.new(state.powers, fn {owner, powers} ->
             {owner,
@@ -298,12 +301,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      13
+      14
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 13)
+    data = envelope!(json, "state", 14)
 
     keys!(data, [
       "actors",
@@ -315,7 +318,8 @@ defmodule Spire.Codec do
       "die_control_uses",
       "powers",
       "pending_choice",
-      "turn_stats"
+      "turn_stats",
+      "combat_stats"
     ])
 
     actors =
@@ -383,6 +387,16 @@ defmodule Spire.Codec do
             {actor,
              TurnStats.new(
                Enum.map(TurnStats.fields(), &{&1, Map.fetch!(fields, Atom.to_string(&1))})
+             )}
+          end),
+        combat_stats:
+          Map.new(data["combat_stats"], fn {actor, fields} ->
+            _ = State.actor!(state, actor)
+            keys!(fields, Enum.map(CombatStats.fields(), &Atom.to_string/1))
+
+            {actor,
+             CombatStats.new(
+               Enum.map(CombatStats.fields(), &{&1, Map.fetch!(fields, Atom.to_string(&1))})
              )}
           end),
         powers:
@@ -539,6 +553,13 @@ defmodule Spire.Codec do
     keys!(node, ["op", "unit", "actor", "field"])
 
     Quantity.turn_stat(target!(node["actor"]), enum!(node["field"], TurnStats.fields()))
+    |> unit!(node["unit"])
+  end
+
+  defp quantity!(%{"op" => "combat_stat"} = node) do
+    keys!(node, ["op", "unit", "actor", "field"])
+
+    Quantity.combat_stat(target!(node["actor"]), enum!(node["field"], CombatStats.fields()))
     |> unit!(node["unit"])
   end
 

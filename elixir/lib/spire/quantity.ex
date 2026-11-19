@@ -62,6 +62,13 @@ defmodule Spire.Quantity do
     %__MODULE__{unit: :count, expression: {:turn_stat, actor, field}}
   end
 
+  def combat_stat(actor, field) do
+    unless Target.valid?(actor) and field in Spire.CombatStats.fields(),
+      do: raise(ArgumentError, "invalid combat resource reference")
+
+    %__MODULE__{unit: Spire.CombatStats.unit(field), expression: {:combat_stat, actor, field}}
+  end
+
   def shared(:die_face), do: %__MODULE__{unit: :die_face, expression: {:shared, :die_face}}
 
   def shared(:living_enemy_count),
@@ -123,6 +130,7 @@ defmodule Spire.Quantity do
 
   def bind(%__MODULE__{expression: {:resource, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:turn_stat, _, _}} = quantity, _amount), do: quantity
+  def bind(%__MODULE__{expression: {:combat_stat, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:shared, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:played_card, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:power, _}} = quantity, _amount), do: quantity
@@ -140,6 +148,9 @@ defmodule Spire.Quantity do
 
   def bind_targets(%__MODULE__{expression: {:turn_stat, id, name}}, bindings),
     do: turn_stat(Target.bind(id, bindings), name)
+
+  def bind_targets(%__MODULE__{expression: {:combat_stat, id, name}}, bindings),
+    do: combat_stat(Target.bind(id, bindings), name)
 
   def bind_targets(%__MODULE__{expression: {:as, quantity}, unit: unit}, bindings),
     do: as(unit, bind_targets(quantity, bindings))
@@ -159,6 +170,9 @@ defmodule Spire.Quantity do
 
   def evaluate(%__MODULE__{expression: {:turn_stat, actor, field}}, state),
     do: state |> Spire.TurnStats.get(actor) |> Map.fetch!(field)
+
+  def evaluate(%__MODULE__{expression: {:combat_stat, actor, field}}, state),
+    do: state |> Spire.CombatStats.get(actor) |> Map.fetch!(field)
 
   def evaluate(%__MODULE__{expression: {:shared, :die_face}}, %State{die: %{face: face}})
       when face in 1..6, do: face
@@ -210,6 +224,9 @@ defmodule Spire.Quantity do
 
         {:turn_stat, id, field} ->
           %{op: :turn_stat, actor: Target.mechanics(id), field: field}
+
+        {:combat_stat, id, field} ->
+          %{op: :combat_stat, actor: Target.mechanics(id), field: field}
 
         {:as, quantity} ->
           %{op: :as, input: mechanics(quantity)}
