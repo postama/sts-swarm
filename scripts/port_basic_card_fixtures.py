@@ -48,12 +48,21 @@ def fixtures(name):
             document["terminal_examples"].append({"key": card.key, "python_block": after.block,
                 "enemy_hp": after.enemy_hp, "corrected_block": 19,
                 "classification": "official_immediate_victory_correction"})
+    if name == "flash_of_steel":
+        document["terminal_examples"] = []
+        for card in (module.CARD, module.UPGRADED):
+            cards = {card.key: card, "hidden": CardDefinition("hidden", 0, ())}
+            state = new_game(deck=(), cards=cards, enemy_hp=1, enemy_attack=0)
+            state.hand, state.draw_pile, state.energy = [card.key], ["hidden"], 0
+            after = step(state, PlayCard(0))
+            document["terminal_examples"].append({"key": card.key, "python_hand": after.hand,
+                "enemy_hp": after.enemy_hp, "classification": "official_immediate_victory_correction"})
     return document
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse"))
+    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")
