@@ -14,6 +14,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Survivor | Python/Java values; printed check pending | Python/Java values; printed check pending | [Discard choices and cleanup-order correction](survivor.md) |
 | Reflex | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Manual discard, reshuffles and Survivor interaction](reflex.md) |
 | Tactician | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Self-Exhaust, Energy and chained draws](tactician.md) |
+| Bash | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Hit/debuff order and status tokens](bash.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

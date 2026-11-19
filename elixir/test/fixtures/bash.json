@@ -1,0 +1,3366 @@
+{
+  "schema_version": 1,
+  "reference": "cards.bash; step/PlayCard",
+  "cases": [
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 2,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 2,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 34,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 34,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 28,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 28,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 31,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 31,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 28,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 28,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 31,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 31,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 34,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 34,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 1,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 34,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 34,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGBash+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 3,
+        "strength": 2,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGBash+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    }
+  ]
+}

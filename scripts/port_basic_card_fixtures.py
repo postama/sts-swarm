@@ -1,0 +1,47 @@
+"""Actual Python catalog plays for individually maintained compositional cards."""
+import argparse
+import importlib
+import json
+from itertools import product
+from pathlib import Path
+from spire_rl.game import CardDefinition, PlayCard, new_game, step
+from spire_rl.game.rng import RNG
+
+
+def fixtures(name):
+    module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{name}")
+    cases = []
+    for card in (module.CARD, module.UPGRADED):
+        if card.is_attack:
+            scenarios = product((0, 2), (0, 1), (0, 1, 3), (0, 3), (0,), (False,), (0, 42))
+        else:
+            scenarios = product((0,), (0,), (0,), (0,), (0, 19), (False, True), (0, 42))
+        for strength, weak, vulnerable, enemy_block, block, blocked, seed in scenarios:
+            other = ["idle", "draw-a", "discard-a", "discard-b"]
+            cards = {key: CardDefinition(key, 0, ()) for key in other}
+            cards[card.key] = card
+            state = new_game(deck=(), cards=cards, enemy_hp=40, enemy_attack=0)
+            state.hand, state.draw_pile, state.discard_pile = [card.key, "idle"], ["draw-a"], ["discard-a", "discard-b"]
+            state.energy, state.block, state.no_draw = 3, block, blocked
+            state.player_strength, state.player_weak = strength, weak
+            state.enemy_vulnerable, state.enemy_block, state.rng = vulnerable, enemy_block, RNG(seed)
+            result = step(state, PlayCard(0))
+            cases.append({"key": card.key, "seed": seed,
+                "before": {"strength": strength, "weak": weak, "vulnerable": vulnerable,
+                           "enemy_block": enemy_block, "block": block, "draw_blocked": blocked},
+                "after": {"hp": result.enemy_hp, "enemy_block": result.enemy_block,
+                          "vulnerable": result.enemy_vulnerable, "strength": result.player_strength,
+                          "weak": result.player_weak, "energy": result.energy,
+                          "python_block": result.block, "block": min(20, result.block),
+                          "hand": result.hand, "draw": result.draw_pile, "discard": result.discard_pile,
+                          "rng_state": result.rng.state},
+                "classification": "official_block_cap_correction" if result.block > 20 else "python_catalog_parity"})
+    return {"schema_version": 1, "reference": f"cards.{name}; step/PlayCard", "cases": cases}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off"))
+    args = parser.parse_args()
+    destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
+    destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")

@@ -1,0 +1,86 @@
+defmodule Spire.CatalogFixture do
+  @moduledoc false
+  import ExUnit.Assertions
+  alias Spire.{Action, Actor, Card, CardPlay, Catalog, Codec, Program, Quantity, State, Zones}
+
+  def verify(module, name) do
+    fixtures =
+      __DIR__ |> Path.join("../fixtures/" <> name <> ".json") |> File.read!() |> :json.decode()
+
+    idle = Card.new("idle", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
+
+    for example <- fixtures["cases"] do
+      card = Enum.find(module.definitions(), &(&1.key == example["key"]))
+
+      copies =
+        Map.new(["idle", "draw-a", "discard-a", "discard-b"], &{&1, "idle"})
+        |> Map.put(card.key, card.key)
+
+      catalog = Catalog.new(module.definitions() ++ [idle], copies)
+      before = example["before"]
+
+      initial =
+        State.new(
+          %{
+            "p" =>
+              Actor.new(:player, 10, 10,
+                energy: 3,
+                block: before["block"],
+                strength: before["strength"],
+                weak: before["weak"]
+              ),
+            "e" =>
+              Actor.new(:enemy, 40, 40,
+                block: before["enemy_block"],
+                vulnerable: before["vulnerable"]
+              )
+          },
+          example["seed"]
+        )
+        |> State.put_zones(
+          "p",
+          Zones.new(
+            hand: [card.key, "idle"],
+            draw: ["draw-a"],
+            discard: ["discard-a", "discard-b"],
+            draw_blocked: before["draw_blocked"]
+          )
+        )
+
+      action = Action.play_card(card.key, if(card.target == :enemy, do: "e", else: nil))
+      assert action in CardPlay.legal_actions(initial, catalog, "p")
+      {next, trace} = CardPlay.play(initial, catalog, "p", action)
+      after_case = example["after"]
+      player = State.actor!(next, "p")
+      enemy = State.actor!(next, "e")
+
+      assert {enemy.hp, enemy.block, enemy.vulnerable} ==
+               {after_case["hp"], after_case["enemy_block"], after_case["vulnerable"]}
+
+      assert {player.strength, player.weak, player.energy, player.block} ==
+               {after_case["strength"], after_case["weak"], after_case["energy"],
+                after_case["block"]}
+
+      zones = State.zones!(next, "p")
+      assert zones.hand == after_case["hand"]
+      assert zones.draw == after_case["draw"]
+      assert zones.discard == after_case["discard"]
+      assert zones.playing == []
+      assert next.rng.state == after_case["rng_state"]
+      preview = CardPlay.preview(initial, catalog, "p", action)
+
+      if Map.get(preview, :status) == :requires_chance do
+        assert preview.observation.actors == State.observe(next).actors
+        assert preview.observation.zones["p"].playing == [card.key]
+      else
+        assert preview == %{observation: State.observe(next), trace: trace}
+      end
+
+      assert Card.mechanics(%{card | key: "unfamiliar"}) == Card.mechanics(card)
+      assert Codec.decode_card(Codec.encode_card(card)) == card
+      assert State.zones!(initial, "p").hand == [card.key, "idle"]
+    end
+
+    length(fixtures["cases"])
+  end
+end
