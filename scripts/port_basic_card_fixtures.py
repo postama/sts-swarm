@@ -37,12 +37,22 @@ def fixtures(name):
                           "hand": result.hand, "draw": result.draw_pile, "discard": result.discard_pile,
                           "rng_state": result.rng.state},
                 "classification": "official_block_cap_correction" if result.block > 20 else "python_catalog_parity"})
-    return {"schema_version": 1, "reference": f"cards.{name}; step/PlayCard", "cases": cases}
+    document = {"schema_version": 1, "reference": f"cards.{name}; step/PlayCard", "cases": cases}
+    if name == "dash":
+        document["terminal_examples"] = []
+        for card in (module.CARD, module.UPGRADED):
+            state = new_game(deck=(), cards={card.key: card}, enemy_hp=1, enemy_attack=0)
+            state.hand, state.energy, state.block = [card.key], 2, 19
+            after = step(state, PlayCard(0))
+            document["terminal_examples"].append({"key": card.key, "python_block": after.block,
+                "enemy_hp": after.enemy_hp, "corrected_block": 19,
+                "classification": "official_immediate_victory_correction"})
+    return document
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip"))
+    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")
