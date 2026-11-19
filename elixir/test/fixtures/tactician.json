@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.tactician and engine._discard_chosen_hand",
+  "cases": [
+    {
+      "key": "BGTactician",
+      "energy": 0,
+      "after_energy": 2,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "BGTactician"
+      ]
+    },
+    {
+      "key": "BGTactician",
+      "energy": 3,
+      "after_energy": 5,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "BGTactician"
+      ]
+    },
+    {
+      "key": "BGTactician",
+      "energy": 5,
+      "after_energy": 6,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "BGTactician"
+      ]
+    },
+    {
+      "key": "BGTactician",
+      "energy": 6,
+      "after_energy": 6,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "BGTactician"
+      ]
+    },
+    {
+      "key": "BGTactician+",
+      "energy": 0,
+      "after_energy": 3,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "BGTactician+"
+      ]
+    },
+    {
+      "key": "BGTactician+",
+      "energy": 3,
+      "after_energy": 6,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "BGTactician+"
+      ]
+    },
+    {
+      "key": "BGTactician+",
+      "energy": 5,
+      "after_energy": 6,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "BGTactician+"
+      ]
+    },
+    {
+      "key": "BGTactician+",
+      "energy": 6,
+      "after_energy": 6,
+      "hand": [
+        "idle"
+      ],
+      "discard": [],
+      "exhaust": [
+        "BGTactician+"
+      ]
+    }
+  ]
+}
