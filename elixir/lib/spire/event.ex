@@ -1,0 +1,82 @@
+defmodule Spire.Event do
+  @moduledoc "Typed facts produced by execution, before deferred abilities resolve."
+  alias Spire.Quantity
+
+  @types [
+    :block_gained,
+    :block_broken,
+    :hp_lost,
+    :damage_hp_lost,
+    :healed,
+    :energy_gained,
+    :card_drawn,
+    :draw_pile_shuffled,
+    :card_played,
+    :attack_played,
+    :skill_played,
+    :power_played,
+    :card_exhausted,
+    :card_discarded,
+    :turn_start,
+    :turn_end,
+    :combat_start,
+    :combat_end
+  ]
+  @enforce_keys [:type, :actor, :amount]
+  defstruct [:type, :actor, :amount, :card]
+
+  @type t :: %__MODULE__{
+          type: atom(),
+          actor: String.t(),
+          amount: Quantity.t(),
+          card: String.t() | nil
+        }
+  def types, do: @types
+
+  def new(type, actor, %Quantity{expression: {:literal, _}} = amount, card \\ nil)
+      when type in @types and is_binary(actor) and (is_binary(card) or is_nil(card)),
+      do: build(type, actor, amount, card)
+
+  def unit(type) when type in [:block_gained, :block_broken], do: :block
+  def unit(type) when type in [:hp_lost, :damage_hp_lost, :healed], do: :hp
+  def unit(:energy_gained), do: :energy
+  def unit(type) when type in @types, do: :count
+
+  defp build(type, actor, amount, card) do
+    unless amount.unit == unit(type),
+      do: raise(ArgumentError, "event quantity has incompatible units")
+
+    %__MODULE__{type: type, actor: actor, amount: amount, card: card}
+  end
+
+  def from_consequence(%{op: :damage} = result) do
+    hp_events(result, true) ++
+      if result.before.block > 0 and result.after.block == 0 do
+        [new(:block_broken, result.target, Quantity.literal(:block, result.before.block))]
+      else
+        []
+      end
+  end
+
+  def from_consequence(%{op: :lose_hp} = result), do: hp_events(result, false)
+
+  def from_consequence(%{op: :gain_block} = result),
+    do: positive(:block_gained, result.target, :block, result.block_gained)
+
+  def from_consequence(%{op: :heal} = result),
+    do: positive(:healed, result.target, :hp, result.hp_gained)
+
+  def from_consequence(%{op: :gain_energy} = result),
+    do: positive(:energy_gained, result.target, :energy, result.energy_change)
+
+  # Draw records its events internally at each intermediate state.
+  def from_consequence(_), do: []
+
+  defp hp_events(result, damage?) do
+    positive(:hp_lost, result.target, :hp, result.hp_lost) ++
+      if damage?, do: positive(:damage_hp_lost, result.target, :hp, result.hp_lost), else: []
+  end
+
+  defp positive(event, actor, unit, value),
+    do: if(value > 0, do: [new(event, actor, Quantity.literal(unit, value))], else: [])
+end

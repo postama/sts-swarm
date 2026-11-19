@@ -58,12 +58,12 @@ coverage. Their individual notes record pending interactions.
 | Healing | [Bounded actual recovery; restrictions pending](heal.md) |
 | Energy | [Gain, loss and affordable payment; cost modifiers pending](energy.md) |
 | Composition | [Ordered rules, conditions and repetition](composition.md) |
+| Reactions | [Deferred events, simultaneous choices, limits and bound quantities](reactions.md) |
 | Draw | [Python draw/shuffle parity and conservative chance boundary](draw.md) |
 | Exchange | [Versioned JSON for the current core, not full game state](serialization.md) |
 
-Next: deferred triggers and reaction ordering, then card/action and combat-phase
-integration. Verify these representative interactions before broad catalog
-conversion. Statuses, hit modifiers, legal action enumeration, full replays and
+Next: card/action and combat-phase integration. Verify these representative
+interactions before broad catalog conversion. Statuses, hit modifiers, legal action enumeration, full replays and
 run systems remain unported. No training has started.
 
 Each mechanic commit must add focused execution tests and record its evidence

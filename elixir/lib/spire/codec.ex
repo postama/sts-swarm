@@ -1,6 +1,18 @@
 defmodule Spire.Codec do
   @moduledoc "Versioned, canonical JSON for worker state and compositional rule exchange."
-  alias Spire.{Actor, Condition, Effect, Program, Quantity, State, Zones}
+  alias Spire.{
+    Actor,
+    Condition,
+    Effect,
+    Event,
+    Program,
+    Quantity,
+    ReactionState,
+    Reactions,
+    State,
+    Trigger,
+    Zones
+  }
 
   @effects [
     :damage,
@@ -14,7 +26,16 @@ defmodule Spire.Codec do
     :draw
   ]
   @units [:damage, :hp, :block, :energy, :count]
-  @resources [:hp, :max_hp, :block, :energy]
+  @resources [
+    :hp,
+    :max_hp,
+    :block,
+    :energy,
+    :hand_count,
+    :draw_count,
+    :discard_count,
+    :exhaust_count
+  ]
   @comparisons [:eq, :lt, :lte, :gt, :gte]
   @zone_fields [:draw, :hand, :discard, :exhaust, :playing, :powers, :draw_blocked]
 
@@ -22,18 +43,26 @@ defmodule Spire.Codec do
 
   def decode_rule(json), do: json |> envelope!("rule") |> rule!()
 
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger))
+  def decode_trigger(json), do: json |> envelope!("trigger") |> trigger!()
+
   @doc "Complete simulator state for trusted workers and replay tests, never a model observation."
   def encode_state(%State{} = state) do
-    encode("state", %{
-      actors: Map.new(state.actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
-      rng: state.rng.state,
-      zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end)
-    })
+    encode(
+      "state",
+      %{
+        actors: Map.new(state.actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
+        rng: state.rng.state,
+        zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
+        reactions: Reactions.observe(state.reactions)
+      },
+      2
+    )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state")
-    keys!(data, ["actors", "rng", "zones"])
+    data = envelope!(json, "state", 2)
+    keys!(data, ["actors", "rng", "zones", "reactions"])
 
     actors =
       Map.new(data["actors"], fn {id, fields} ->
@@ -53,25 +82,28 @@ defmodule Spire.Codec do
     unless is_integer(seed) and seed >= 0 and seed < 18_446_744_073_709_551_616,
       do: raise(ArgumentError, "invalid RNG state")
 
-    Enum.reduce(data["zones"], State.new(actors, seed), fn {id, fields}, state ->
-      keys!(fields, Enum.map(@zone_fields, &Atom.to_string/1))
-      zones = Zones.new(Enum.map(@zone_fields, &{&1, Map.fetch!(fields, Atom.to_string(&1))}))
-      State.put_zones(state, id, zones)
-    end)
+    state =
+      Enum.reduce(data["zones"], State.new(actors, seed), fn {id, fields}, state ->
+        keys!(fields, Enum.map(@zone_fields, &Atom.to_string/1))
+        zones = Zones.new(Enum.map(@zone_fields, &{&1, Map.fetch!(fields, Atom.to_string(&1))}))
+        State.put_zones(state, id, zones)
+      end)
+
+    %{state | reactions: reactions!(data["reactions"])}
   end
 
-  defp encode(kind, payload) do
-    %{schema_version: 1, kind: kind, payload: payload}
+  defp encode(kind, payload, version \\ 1) do
+    %{schema_version: version, kind: kind, payload: payload}
     |> data()
     |> canonical()
     |> IO.iodata_to_binary()
   end
 
-  defp envelope!(json, kind) do
+  defp envelope!(json, kind, version \\ 1) do
     document = :json.decode(json)
     keys!(document, ["schema_version", "kind", "payload"])
 
-    unless document["schema_version"] == 1 and document["kind"] == kind,
+    unless document["schema_version"] == version and document["kind"] == kind,
       do: raise(ArgumentError, "unsupported schema version or document kind")
 
     document["payload"]
@@ -101,6 +133,11 @@ defmodule Spire.Codec do
   defp quantity!(%{"op" => "literal"} = node) do
     keys!(node, ["op", "unit", "value"])
     Quantity.literal(enum!(node["unit"], @units), node["value"])
+  end
+
+  defp quantity!(%{"op" => "event_amount"} = node) do
+    keys!(node, ["op", "unit"])
+    Quantity.event_amount(enum!(node["unit"], @units))
   end
 
   defp quantity!(%{"op" => "resource"} = node) do
@@ -157,6 +194,74 @@ defmodule Spire.Codec do
     Enum.find(allowed, &(Atom.to_string(&1) == value)) ||
       raise ArgumentError, "unknown enum value"
   end
+
+  defp trigger!(node) do
+    keys!(node, [
+      "event",
+      "actor",
+      "body",
+      "condition",
+      "resolution_condition",
+      "max_per_turn",
+      "max_per_combat"
+    ])
+
+    Trigger.new(enum!(node["event"], Event.types()), rule!(node["body"]),
+      actor: nullable(node["actor"]),
+      condition: condition!(node["condition"]),
+      resolution_condition: condition!(node["resolution_condition"]),
+      max_per_turn: nullable(node["max_per_turn"]),
+      max_per_combat: nullable(node["max_per_combat"])
+    )
+  end
+
+  defp reactions!(node) do
+    keys!(node, ["triggers", "pending", "turn_uses", "combat_uses", "next_id", "next_batch"])
+    triggers = Map.new(node["triggers"], fn {id, trigger} -> {id, trigger!(trigger)} end)
+
+    pending =
+      Enum.map(node["pending"], fn entry ->
+        keys!(entry, ["id", "batch", "trigger", "body", "condition"])
+
+        unless is_binary(entry["trigger"]),
+          do: raise(ArgumentError, "invalid trigger instance ID")
+
+        %{
+          id: nonnegative!(entry["id"]),
+          batch: nonnegative!(entry["batch"]),
+          trigger: entry["trigger"],
+          body: rule!(entry["body"]),
+          condition: condition!(entry["condition"])
+        }
+      end)
+
+    next_id = nonnegative!(node["next_id"])
+    next_batch = nonnegative!(node["next_batch"])
+    ids = Enum.map(pending, & &1.id)
+    batches = Enum.map(pending, & &1.batch)
+
+    unless length(ids) == length(Enum.uniq(ids)) and ids == Enum.sort(ids) and
+             batches == Enum.sort(batches) and
+             Enum.all?(pending, &(&1.id < next_id and &1.batch < next_batch)),
+           do: raise(ArgumentError, "inconsistent reaction queue")
+
+    %ReactionState{
+      triggers: triggers,
+      pending: pending,
+      next_id: next_id,
+      next_batch: next_batch,
+      turn_uses: usage!(node["turn_uses"]),
+      combat_uses: usage!(node["combat_uses"])
+    }
+  end
+
+  defp usage!(map) when is_map(map),
+    do: Map.new(map, fn {id, count} -> {id, nonnegative!(count)} end)
+
+  defp nonnegative!(value) when is_integer(value) and value >= 0, do: value
+  defp nonnegative!(_value), do: raise(ArgumentError, "expected a nonnegative integer")
+  defp nullable(:null), do: nil
+  defp nullable(value), do: value
 
   defp keys!(map, keys) when is_map(map) do
     unless Enum.sort(Map.keys(map)) == Enum.sort(keys),

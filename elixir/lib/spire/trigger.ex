@@ -1,0 +1,51 @@
+defmodule Spire.Trigger do
+  @moduledoc "Shared deterministic triggered ability, independent of its card/relic/power source."
+  alias Spire.{Condition, Event, Program, Quantity}
+  @enforce_keys [:event, :body]
+  defstruct [
+    :event,
+    :body,
+    :actor,
+    :max_per_turn,
+    :max_per_combat,
+    condition: %Condition{op: :all, arguments: []},
+    resolution_condition: %Condition{op: :all, arguments: []}
+  ]
+
+  @type t :: %__MODULE__{}
+
+  def new(event, body, options \\ []) do
+    # Validate that the body has a supported structural representation.
+    _ = Program.mechanics(body)
+    trigger = struct!(__MODULE__, Keyword.merge(options, event: event, body: body))
+
+    unless event in Event.types() and (is_nil(trigger.actor) or is_binary(trigger.actor)) and
+             is_struct(trigger.condition, Condition) and
+             is_struct(trigger.resolution_condition, Condition) and
+             limit?(trigger.max_per_turn) and limit?(trigger.max_per_combat) do
+      raise ArgumentError, "invalid triggered ability"
+    end
+
+    # Type-check event-amount expressions without replacing the stored definition.
+    amount = Quantity.literal(Event.unit(event), 1)
+    _ = Program.bind(trigger.body, amount)
+    _ = Condition.bind(trigger.condition, amount)
+    _ = Condition.bind(trigger.resolution_condition, amount)
+    trigger
+  end
+
+  def mechanics(%__MODULE__{} = trigger) do
+    %{
+      event: trigger.event,
+      actor: trigger.actor,
+      body: Program.mechanics(trigger.body),
+      condition: Condition.mechanics(trigger.condition),
+      resolution_condition: Condition.mechanics(trigger.resolution_condition),
+      max_per_turn: trigger.max_per_turn,
+      max_per_combat: trigger.max_per_combat
+    }
+  end
+
+  defp limit?(nil), do: true
+  defp limit?(value), do: is_integer(value) and value > 0
+end

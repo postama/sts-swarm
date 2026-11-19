@@ -1,7 +1,9 @@
 # Core state and rule exchange
 
-`Spire.Codec` implements version 1 JSON envelopes with `kind`, `schema_version`
-and `payload`. Keys are sorted recursively, ordered lists stay ordered, and
+`Spire.Codec` implements JSON envelopes with `kind`, `schema_version`
+and `payload`. Rules and triggers use version 1; state uses version 2 to include
+deferred reactions, bound bodies and usage counters. Version 1 state is explicitly
+rejected. Keys are sorted recursively, ordered lists stay ordered, and
 integer quantities/RNG states remain exact JSON integers. Consumers must use
 an integer-safe parser (not JavaScript Number for 64-bit RNG state).
 

@@ -22,6 +22,16 @@ defmodule Spire.Condition do
 
   def negate(%__MODULE__{} = condition), do: %__MODULE__{op: :not, arguments: [condition]}
 
+  def bind(%__MODULE__{} = condition, amount) do
+    arguments =
+      Enum.map(condition.arguments, fn
+        %__MODULE__{} = nested -> bind(nested, amount)
+        %Quantity{} = quantity -> Quantity.bind(quantity, amount)
+      end)
+
+    %{condition | arguments: arguments}
+  end
+
   def evaluate(%__MODULE__{op: :all, arguments: conditions}, state),
     do: Enum.all?(conditions, &evaluate(&1, state))
 

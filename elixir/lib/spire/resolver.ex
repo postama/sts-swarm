@@ -1,9 +1,16 @@
 defmodule Spire.Resolver do
   @moduledoc "Exact atomic resolution and its consequences use a single execution path."
-  alias Spire.{Draw, Effect, Quantity, State}
+  alias Spire.{Draw, Effect, Event, Quantity, Reactions, State}
 
-  @doc "Resolves unmodified damage; hit modifiers and triggers are separate pending mechanics."
-  def resolve(%State{} = state, %Effect{op: :damage, amount: %Quantity{unit: :damage}} = effect) do
+  def resolve(%State{} = state, %Effect{} = effect) do
+    {state, consequence} = apply_effect(state, effect)
+    {Reactions.record_all(state, Event.from_consequence(consequence)), consequence}
+  end
+
+  defp apply_effect(
+         %State{} = state,
+         %Effect{op: :damage, amount: %Quantity{unit: :damage}} = effect
+       ) do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
     blocked = min(before.block, amount)
@@ -25,10 +32,10 @@ defmodule Spire.Resolver do
     {state, consequence}
   end
 
-  def resolve(
-        %State{} = state,
-        %Effect{op: :gain_block, amount: %Quantity{unit: :block}} = effect
-      ) do
+  defp apply_effect(
+         %State{} = state,
+         %Effect{op: :gain_block, amount: %Quantity{unit: :block}} = effect
+       ) do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
 
@@ -48,10 +55,10 @@ defmodule Spire.Resolver do
      }}
   end
 
-  def resolve(
-        %State{} = state,
-        %Effect{op: :lose_block, amount: %Quantity{unit: :block}} = effect
-      ) do
+  defp apply_effect(
+         %State{} = state,
+         %Effect{op: :lose_block, amount: %Quantity{unit: :block}} = effect
+       ) do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
     lost = min(before.block, amount)
@@ -68,7 +75,10 @@ defmodule Spire.Resolver do
      }}
   end
 
-  def resolve(%State{} = state, %Effect{op: :lose_hp, amount: %Quantity{unit: :hp}} = effect) do
+  defp apply_effect(
+         %State{} = state,
+         %Effect{op: :lose_hp, amount: %Quantity{unit: :hp}} = effect
+       ) do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
     hp_lost = min(before.hp, amount)
@@ -87,7 +97,7 @@ defmodule Spire.Resolver do
      }}
   end
 
-  def resolve(%State{} = state, %Effect{op: :heal, amount: %Quantity{unit: :hp}} = effect) do
+  defp apply_effect(%State{} = state, %Effect{op: :heal, amount: %Quantity{unit: :hp}} = effect) do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
     hp = min(before.max_hp, before.hp + amount)
@@ -104,8 +114,8 @@ defmodule Spire.Resolver do
      }}
   end
 
-  def resolve(%State{} = state, %Effect{op: op, amount: %Quantity{unit: :energy}} = effect)
-      when op in [:gain_energy, :spend_energy, :lose_energy] do
+  defp apply_effect(%State{} = state, %Effect{op: op, amount: %Quantity{unit: :energy}} = effect)
+       when op in [:gain_energy, :spend_energy, :lose_energy] do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)
 
@@ -130,8 +140,11 @@ defmodule Spire.Resolver do
      }}
   end
 
-  def resolve(%State{} = state, %Effect{op: :draw, amount: %Quantity{unit: :count}} = effect),
-    do: Draw.resolve(state, effect)
+  defp apply_effect(
+         %State{} = state,
+         %Effect{op: :draw, amount: %Quantity{unit: :count}} = effect
+       ),
+       do: Draw.resolve(state, effect)
 
   def uncertain?(state, %Effect{op: :draw} = effect), do: Draw.uncertain?(state, effect)
   def uncertain?(_state, %Effect{}), do: false

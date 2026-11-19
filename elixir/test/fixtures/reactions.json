@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "reference": "engine.step/PlayCard deferred enemy HP-loss relic",
+  "cases": [
+    {
+      "initial_block": 0,
+      "first_damage": 1,
+      "limit": null,
+      "enemy_hp": 47,
+      "block": 4
+    },
+    {
+      "initial_block": 0,
+      "first_damage": 1,
+      "limit": 1,
+      "enemy_hp": 47,
+      "block": 1
+    },
+    {
+      "initial_block": 0,
+      "first_damage": 2,
+      "limit": null,
+      "enemy_hp": 46,
+      "block": 5
+    },
+    {
+      "initial_block": 0,
+      "first_damage": 2,
+      "limit": 1,
+      "enemy_hp": 46,
+      "block": 2
+    },
+    {
+      "initial_block": 5,
+      "first_damage": 1,
+      "limit": null,
+      "enemy_hp": 47,
+      "block": 9
+    },
+    {
+      "initial_block": 5,
+      "first_damage": 1,
+      "limit": 1,
+      "enemy_hp": 47,
+      "block": 6
+    },
+    {
+      "initial_block": 5,
+      "first_damage": 2,
+      "limit": null,
+      "enemy_hp": 46,
+      "block": 10
+    },
+    {
+      "initial_block": 5,
+      "first_damage": 2,
+      "limit": 1,
+      "enemy_hp": 46,
+      "block": 7
+    }
+  ]
+}

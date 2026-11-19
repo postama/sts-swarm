@@ -2,7 +2,16 @@ defmodule Spire.Quantity do
   @moduledoc "Typed numerical expressions shared by execution and mechanic representation."
   alias Spire.State
   @units [:damage, :hp, :block, :energy, :count]
-  @resource_units %{hp: :hp, max_hp: :hp, block: :block, energy: :energy}
+  @resource_units %{
+    hp: :hp,
+    max_hp: :hp,
+    block: :block,
+    energy: :energy,
+    hand_count: :count,
+    draw_count: :count,
+    discard_count: :count,
+    exhaust_count: :count
+  }
   @enforce_keys [:unit, :expression]
   defstruct [:unit, :expression]
   @type unit :: :damage | :hp | :block | :energy | :count
@@ -33,7 +42,44 @@ defmodule Spire.Quantity do
     %__MODULE__{unit: unit, expression: {:scale, quantity, factor}}
   end
 
+  def event_amount(unit) when unit in @units,
+    do: %__MODULE__{unit: unit, expression: {:event_amount}}
+
+  @doc "Snapshots the triggering quantity while leaving state resource reads live."
+  def bind(
+        %__MODULE__{unit: unit, expression: {:event_amount}},
+        %__MODULE__{unit: unit} = amount
+      ),
+      do: amount
+
+  def bind(%__MODULE__{expression: {:as, quantity}, unit: unit}, amount),
+    do: as(unit, bind(quantity, amount))
+
+  def bind(%__MODULE__{expression: {:add, left, right}}, amount),
+    do: add(bind(left, amount), bind(right, amount))
+
+  def bind(%__MODULE__{expression: {:scale, quantity, factor}}, amount),
+    do: scale(bind(quantity, amount), factor)
+
+  def bind(%__MODULE__{expression: {kind, _}} = quantity, _amount) when kind == :literal,
+    do: quantity
+
+  def bind(%__MODULE__{expression: {:resource, _, _}} = quantity, _amount), do: quantity
+
   def evaluate(%__MODULE__{expression: {:literal, value}}, %State{}), do: value
+
+  def evaluate(%__MODULE__{expression: {:resource, id, resource}}, state)
+      when resource in [:hand_count, :draw_count, :discard_count, :exhaust_count] do
+    field =
+      case resource do
+        :hand_count -> :hand
+        :draw_count -> :draw
+        :discard_count -> :discard
+        :exhaust_count -> :exhaust
+      end
+
+    state |> State.zones!(id) |> Map.fetch!(field) |> length()
+  end
 
   def evaluate(%__MODULE__{expression: {:resource, id, resource}}, state),
     do: state |> State.actor!(id) |> Map.fetch!(resource)
@@ -55,6 +101,7 @@ defmodule Spire.Quantity do
         {:as, quantity} -> %{op: :as, input: mechanics(quantity)}
         {:add, left, right} -> %{op: :add, left: mechanics(left), right: mechanics(right)}
         {:scale, quantity, factor} -> %{op: :scale, input: mechanics(quantity), factor: factor}
+        {:event_amount} -> %{op: :event_amount}
       end
 
     Map.put(node, :unit, unit)

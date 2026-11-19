@@ -1,6 +1,6 @@
 defmodule Spire.Draw do
   @moduledoc false
-  alias Spire.{Quantity, RNG, State}
+  alias Spire.{Event, Quantity, Reactions, RNG, State}
 
   def uncertain?(state, effect) do
     zones = State.zones!(state, effect.target)
@@ -10,17 +10,12 @@ defmodule Spire.Draw do
   end
 
   def resolve(state, effect) do
-    zones = State.zones!(state, effect.target)
     count = Quantity.evaluate(effect.amount, state)
 
-    {zones, rng, cards, reshuffles} =
-      if zones.draw_blocked do
-        {zones, state.rng, [], 0}
-      else
-        draw(zones, state.rng, count, [], 0)
-      end
-
-    state = State.put_zones(%{state | rng: rng}, effect.target, zones)
+    {state, cards, reshuffles} =
+      if State.zones!(state, effect.target).draw_blocked,
+        do: {state, [], 0},
+        else: draw(state, effect.target, count, [], 0)
 
     {state,
      %{
@@ -33,20 +28,33 @@ defmodule Spire.Draw do
      }}
   end
 
-  defp draw(zones, rng, 0, cards, reshuffles),
-    do: {zones, rng, Enum.reverse(cards), reshuffles}
+  defp draw(state, _id, 0, cards, reshuffles),
+    do: {state, Enum.reverse(cards), reshuffles}
 
-  defp draw(%{draw: [], discard: []} = zones, rng, _count, cards, reshuffles),
-    do: {zones, rng, Enum.reverse(cards), reshuffles}
+  defp draw(state, id, count, cards, reshuffles) do
+    zones = State.zones!(state, id)
 
-  defp draw(%{draw: [], discard: discard} = zones, rng, count, cards, reshuffles) do
-    {pile, rng} = RNG.shuffle(rng, discard)
-    draw(%{zones | draw: pile, discard: []}, rng, count, cards, reshuffles + 1)
-  end
+    case {zones.draw, zones.discard} do
+      {[], []} ->
+        {state, Enum.reverse(cards), reshuffles}
 
-  defp draw(zones, rng, count, cards, reshuffles) do
-    {card, pile} = List.pop_at(zones.draw, -1)
-    zones = %{zones | draw: pile, hand: zones.hand ++ [card]}
-    draw(zones, rng, count - 1, [card | cards], reshuffles)
+      {[], discard} ->
+        {pile, rng} = RNG.shuffle(state.rng, discard)
+        state = State.put_zones(%{state | rng: rng}, id, %{zones | draw: pile, discard: []})
+
+        state =
+          Reactions.record(state, Event.new(:draw_pile_shuffled, id, Quantity.literal(:count, 1)))
+
+        draw(state, id, count, cards, reshuffles + 1)
+
+      {_draw, _discard} ->
+        {card, pile} = List.pop_at(zones.draw, -1)
+        state = State.put_zones(state, id, %{zones | draw: pile, hand: zones.hand ++ [card]})
+
+        state =
+          Reactions.record(state, Event.new(:card_drawn, id, Quantity.literal(:count, 1), card))
+
+        draw(state, id, count - 1, [card | cards], reshuffles)
+    end
   end
 end

@@ -1,0 +1,144 @@
+defmodule Spire.Reactions do
+  @moduledoc "Queues matched abilities without resolving them inside printed card text."
+  alias Spire.{Condition, Event, Program, State, Trigger}
+
+  def register(%State{} = state, id, %Trigger{} = trigger) when is_binary(id) do
+    if Map.has_key?(state.reactions.triggers, id),
+      do: raise(ArgumentError, "duplicate trigger instance")
+
+    triggers = Map.put(state.reactions.triggers, id, trigger)
+    %{state | reactions: %{state.reactions | triggers: triggers}}
+  end
+
+  @doc "Stops future matching; already queued abilities keep their bound rule and conditions."
+  def unregister(%State{} = state, id) do
+    %{state | reactions: %{state.reactions | triggers: Map.delete(state.reactions.triggers, id)}}
+  end
+
+  def record_all(state, events), do: Enum.reduce(events, state, &record(&2, &1))
+
+  def record(%State{} = state, %Event{} = event) do
+    record_window(state, [event])
+  end
+
+  @doc "Queues events from one simultaneous timing window, including first-turn start/combat abilities."
+  def record_window(%State{} = state, events) when is_list(events) do
+    # Sorting makes storage reproducible; no resolution order is selected here.
+    batch = state.reactions.next_batch
+    state = %{state | reactions: %{state.reactions | next_batch: batch + 1}}
+    Enum.reduce(events, state, fn event, state -> queue_event(state, event, batch) end)
+  end
+
+  defp queue_event(state, %Event{} = event, batch) do
+    _ = State.actor!(state, event.actor)
+
+    Enum.reduce(Enum.sort(state.reactions.triggers), state, fn {id, trigger}, state ->
+      if matches?(trigger, event) and eligible?(state, id, trigger) and
+           Condition.evaluate(Condition.bind(trigger.condition, event.amount), state) do
+        reaction = %{
+          id: state.reactions.next_id,
+          batch: batch,
+          trigger: id,
+          body: Program.bind(trigger.body, event.amount),
+          condition: Condition.bind(trigger.resolution_condition, event.amount)
+        }
+
+        reactions = state.reactions
+
+        %{
+          state
+          | reactions: %{
+              reactions
+              | pending: reactions.pending ++ [reaction],
+                next_id: reactions.next_id + 1,
+                turn_uses: Map.update(reactions.turn_uses, id, 1, &(&1 + 1)),
+                combat_uses: Map.update(reactions.combat_uses, id, 1, &(&1 + 1))
+            }
+        }
+      else
+        state
+      end
+    end)
+  end
+
+  @doc "All reactions to the earliest unresolved event; the caller chooses among simultaneous abilities."
+  def available(%State{reactions: %{pending: []}}), do: []
+
+  def available(%State{reactions: %{pending: [first | rest]}}),
+    do: [first | Enum.take_while(rest, &(&1.batch == first.batch))] |> Enum.map(& &1.id)
+
+  def resolve(%State{} = state, id) do
+    {state, pending} = take!(state, id)
+
+    if Condition.evaluate(pending.condition, state) do
+      {next, trace} = Program.run(state, pending.body)
+      {next, [%{op: :reaction_resolved, id: id, trigger: pending.trigger} | trace]}
+    else
+      {state, [%{op: :reaction_skipped, id: id, trigger: pending.trigger}]}
+    end
+  end
+
+  def preview(%State{} = state, id) do
+    {state, pending} = take!(state, id)
+
+    if Condition.evaluate(pending.condition, state) do
+      result = Program.preview(state, pending.body)
+
+      %{
+        result
+        | trace: [%{op: :reaction_resolved, id: id, trigger: pending.trigger} | result.trace]
+      }
+    else
+      %{
+        observation: State.observe(state),
+        trace: [%{op: :reaction_skipped, id: id, trigger: pending.trigger}]
+      }
+    end
+  end
+
+  def reset_turn(%State{} = state) do
+    if state.reactions.pending != [],
+      do: raise(ArgumentError, "resolve pending reactions before turn reset")
+
+    %{state | reactions: %{state.reactions | turn_uses: %{}}}
+  end
+
+  def observe(reactions) do
+    %{
+      triggers:
+        Map.new(reactions.triggers, fn {id, trigger} -> {id, Trigger.mechanics(trigger)} end),
+      pending:
+        Enum.map(reactions.pending, fn pending ->
+          %{
+            id: pending.id,
+            batch: pending.batch,
+            trigger: pending.trigger,
+            body: Program.mechanics(pending.body),
+            condition: Condition.mechanics(pending.condition)
+          }
+        end),
+      turn_uses: reactions.turn_uses,
+      combat_uses: reactions.combat_uses,
+      next_id: reactions.next_id,
+      next_batch: reactions.next_batch
+    }
+  end
+
+  defp take!(state, id) do
+    unless id in available(state), do: raise(ArgumentError, "reaction is not currently available")
+    pending = Enum.find(state.reactions.pending, &(&1.id == id))
+    reactions = %{state.reactions | pending: Enum.reject(state.reactions.pending, &(&1.id == id))}
+    {%{state | reactions: reactions}, pending}
+  end
+
+  defp matches?(trigger, event),
+    do: trigger.event == event.type and (is_nil(trigger.actor) or trigger.actor == event.actor)
+
+  defp eligible?(state, id, trigger) do
+    within?(Map.get(state.reactions.turn_uses, id, 0), trigger.max_per_turn) and
+      within?(Map.get(state.reactions.combat_uses, id, 0), trigger.max_per_combat)
+  end
+
+  defp within?(_count, nil), do: true
+  defp within?(count, limit), do: count < limit
+end
