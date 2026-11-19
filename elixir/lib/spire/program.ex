@@ -57,7 +57,13 @@ defmodule Spire.Program do
       do: raise(ArgumentError, "resolve the pending choice before running another program")
 
     rule!(rule)
-    mode = if Keyword.get(options, :combat, false), do: :combat, else: :execute
+
+    mode = %{
+      combat: Keyword.get(options, :combat, false),
+      preview: false,
+      catalog: Keyword.get(options, :catalog)
+    }
+
     {state, reverse_trace} = execute(state, rule, [], mode)
     {state, Enum.reverse(reverse_trace)}
   end
@@ -83,7 +89,12 @@ defmodule Spire.Program do
       do: raise(ArgumentError, "resolve the pending choice before previewing another program")
 
     rule!(rule)
-    mode = if Keyword.get(options, :combat, false), do: :combat_preview, else: :preview
+
+    mode = %{
+      combat: Keyword.get(options, :combat, false),
+      preview: true,
+      catalog: Keyword.get(options, :catalog)
+    }
 
     case execute(state, rule, [], mode) do
       {next, trace} -> {next, Enum.reverse(trace)}
@@ -216,13 +227,13 @@ defmodule Spire.Program do
     }
 
   defp execute(state, rule, trace, mode) do
-    if mode in [:combat, :combat_preview] and State.outcome(state) != :ongoing,
+    if mode.combat and State.outcome(state) != :ongoing,
       do: {state, trace},
       else: execute_rule(state, rule, trace, mode)
   end
 
   defp execute_rule(state, %Effect{} = effect, trace, mode) do
-    if mode in [:preview, :combat_preview] and Resolver.uncertain?(state, effect) do
+    if mode.preview and Resolver.uncertain?(state, effect) do
       {:chance, state, trace, Resolver.chance(effect)}
     else
       {state, consequence} = Resolver.resolve(state, effect)
@@ -231,7 +242,7 @@ defmodule Spire.Program do
   end
 
   defp execute_rule(state, %CardMove{} = move, trace, mode) do
-    if mode in [:preview, :combat_preview] and CardMove.uncertain?(move) do
+    if mode.preview and CardMove.uncertain?(move) do
       {:chance, state, trace, CardMove.mechanics(move)}
     else
       {state, result} = CardMove.resolve(state, move)
@@ -244,8 +255,8 @@ defmodule Spire.Program do
     {state, [result | trace]}
   end
 
-  defp execute_rule(state, %ChooseCards{} = choice, trace, _mode) do
-    {state, result} = Choices.suspend(state, choice)
+  defp execute_rule(state, %ChooseCards{} = choice, trace, mode) do
+    {state, result} = Choices.suspend(state, choice, mode.catalog)
     {state, [result | trace]}
   end
 
@@ -279,9 +290,7 @@ defmodule Spire.Program do
          mode
        ) do
     {state, hit_trace} =
-      Hits.resolve(state, source, targets, amounts, count,
-        combat: mode in [:combat, :combat_preview]
-      )
+      Hits.resolve(state, source, targets, amounts, count, combat: mode.combat)
 
     {state, Enum.reverse(hit_trace, trace)}
   end

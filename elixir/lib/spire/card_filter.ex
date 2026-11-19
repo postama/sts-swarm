@@ -1,0 +1,45 @@
+defmodule Spire.CardFilter do
+  @moduledoc "Typed predicates over immutable card traits, never names or definition keys."
+  @flags [:recoverable_from_exhaust, :playable, :retain, :ethereal, :contains_strike]
+  @kinds [:attack, :skill, :power, :status, :curse]
+  @enforce_keys [:op, :arguments]
+  defstruct [:op, :arguments]
+  def flags, do: @flags
+  def kinds, do: @kinds
+
+  def flag(name, value \\ true) when name in @flags and is_boolean(value),
+    do: %__MODULE__{op: :flag, arguments: [name, value]}
+
+  def kind(kind) when kind in @kinds, do: %__MODULE__{op: :kind, arguments: [kind]}
+  def all(filters), do: group(:all, filters)
+  def any(filters), do: group(:any, filters)
+  def negate(%__MODULE__{} = filter), do: %__MODULE__{op: :not, arguments: [filter]}
+
+  defp group(op, filters) when is_list(filters) do
+    unless Enum.all?(filters, &is_struct(&1, __MODULE__)),
+      do: raise(ArgumentError, "invalid card filters")
+
+    %__MODULE__{op: op, arguments: filters}
+  end
+
+  def evaluate(%__MODULE__{op: :flag, arguments: [name, value]}, card),
+    do: Map.fetch!(card, name) == value
+
+  def evaluate(%__MODULE__{op: :kind, arguments: [kind]}, card), do: card.kind == kind
+
+  def evaluate(%__MODULE__{op: :all, arguments: filters}, card),
+    do: Enum.all?(filters, &evaluate(&1, card))
+
+  def evaluate(%__MODULE__{op: :any, arguments: filters}, card),
+    do: Enum.any?(filters, &evaluate(&1, card))
+
+  def evaluate(%__MODULE__{op: :not, arguments: [filter]}, card), do: not evaluate(filter, card)
+
+  def mechanics(%__MODULE__{op: :flag, arguments: [name, value]}),
+    do: %{op: :flag, flag: name, value: value}
+
+  def mechanics(%__MODULE__{op: :kind, arguments: [kind]}), do: %{op: :kind, kind: kind}
+
+  def mechanics(%__MODULE__{op: op, arguments: filters}),
+    do: %{op: op, arguments: Enum.map(filters, &mechanics/1)}
+end

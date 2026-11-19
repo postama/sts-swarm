@@ -17,7 +17,8 @@ defmodule Spire.Card do
     ethereal: false,
     intrinsic: [],
     tags: [],
-    contains_strike: false
+    contains_strike: false,
+    recoverable_from_exhaust: true
   ]
 
   @type t :: %__MODULE__{}
@@ -41,6 +42,7 @@ defmodule Spire.Card do
     unless card.rarity in [nil, :basic, :common, :uncommon, :rare, :special, :curse] and
              card.character in [nil, :ironclad, :silent, :defect, :watcher] and
              is_boolean(card.contains_strike) and
+             is_boolean(card.recoverable_from_exhaust) and
              is_list(card.tags) and length(Enum.uniq(card.tags)) == length(card.tags) and
              Enum.all?(
                card.tags,
@@ -100,6 +102,7 @@ defmodule Spire.Card do
       character: card.character,
       tags: card.tags,
       contains_strike: card.contains_strike,
+      recoverable_from_exhaust: card.recoverable_from_exhaust,
       upgrade: if(is_nil(card.upgrade), do: nil, else: mechanics(card.upgrade))
     }
   end

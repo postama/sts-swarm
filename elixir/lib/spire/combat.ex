@@ -293,8 +293,9 @@ defmodule Spire.Combat do
   defp act(combat, {:reaction, id}, mode) do
     result =
       if mode == :execute,
-        do: Reactions.resolve(combat.state, id, combat: true),
-        else: Reactions.preview_transition(combat.state, id, combat: true)
+        do: Reactions.resolve(combat.state, id, combat: true, catalog: combat.catalog),
+        else:
+          Reactions.preview_transition(combat.state, id, combat: true, catalog: combat.catalog)
 
     track_end_turn(combat, id, result)
   end
@@ -302,8 +303,12 @@ defmodule Spire.Combat do
   defp act(combat, {:choose_cards, selected}, mode) do
     result =
       if mode == :execute,
-        do: Choices.resolve(combat.state, selected, combat: true),
-        else: Choices.preview_transition(combat.state, selected, combat: true)
+        do: Choices.resolve(combat.state, selected, combat: true, catalog: combat.catalog),
+        else:
+          Choices.preview_transition(combat.state, selected,
+            combat: true,
+            catalog: combat.catalog
+          )
 
     track_end_turn(combat, :choice, result)
   end
@@ -487,8 +492,9 @@ defmodule Spire.Combat do
 
       result =
         if mode == :execute,
-          do: Program.run(combat.state, rule, combat: true),
-          else: Program.preview_transition(combat.state, rule, combat: true)
+          do: Program.run(combat.state, rule, combat: true, catalog: combat.catalog),
+          else:
+            Program.preview_transition(combat.state, rule, combat: true, catalog: combat.catalog)
 
       continue(combat, result, trace, mode)
     end
@@ -575,8 +581,9 @@ defmodule Spire.Combat do
 
       result =
         if mode == :execute,
-          do: Program.run(combat.state, rule, combat: true),
-          else: Program.preview_transition(combat.state, rule, combat: true)
+          do: Program.run(combat.state, rule, combat: true, catalog: combat.catalog),
+          else:
+            Program.preview_transition(combat.state, rule, combat: true, catalog: combat.catalog)
 
       continue(%{combat | phase: :enemy_after}, result, trace, mode)
     end

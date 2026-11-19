@@ -6,6 +6,7 @@ defmodule Spire.Codec do
     Card,
     CardMove,
     CardRef,
+    CardFilter,
     ChooseCards,
     Choices,
     Catalog,
@@ -66,25 +67,25 @@ defmodule Spire.Codec do
   @comparisons [:eq, :lt, :lte, :gt, :gte]
   @zone_fields [:draw, :hand, :discard, :exhaust, :playing, :powers, :draw_blocked, :retained]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 2)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 3)
 
-  def decode_rule(json), do: json |> envelope!("rule", 2) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 3) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 3)
-  def decode_trigger(json), do: json |> envelope!("trigger", 3) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 4)
+  def decode_trigger(json), do: json |> envelope!("trigger", 4) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 1)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 2)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 1) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 2) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
     do: encode("die_control", DieControl.mechanics(control), 1)
 
   def decode_die_control(json), do: json |> envelope!("die_control", 1) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 5)
-  def decode_card(json), do: json |> envelope!("card", 5) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 6)
+  def decode_card(json), do: json |> envelope!("card", 6) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -93,12 +94,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      5
+      6
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 5)
+    node = envelope!(json, "catalog", 6)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -285,12 +286,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      10
+      11
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 10)
+    data = envelope!(json, "state", 11)
 
     keys!(data, [
       "actors",
@@ -449,14 +450,15 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => "choose_cards"} = node) do
-    keys!(node, ["op", "owner", "zone", "minimum", "maximum", "body"])
+    keys!(node, ["op", "owner", "zone", "minimum", "maximum", "body", "filter"])
 
     ChooseCards.new(
       target!(node["owner"]),
       enum!(node["zone"], [:hand, :discard, :exhaust]),
       quantity!(node["minimum"]),
       quantity!(node["maximum"]),
-      rule!(node["body"])
+      rule!(node["body"]),
+      filter: card_filter!(node["filter"])
     )
   end
 
@@ -597,6 +599,10 @@ defmodule Spire.Codec do
   defp choice_data(choice) do
     Choices.observe(choice)
     |> Map.put(
+      :catalog,
+      if(choice.catalog, do: :json.decode(encode_catalog(choice.catalog)), else: nil)
+    )
+    |> Map.put(
       :completion,
       if(choice.completion, do: Map.update!(choice.completion, :card, &card_data/1), else: nil)
     )
@@ -612,7 +618,8 @@ defmodule Spire.Codec do
       "candidates",
       "continuation",
       "completion",
-      "ethereal"
+      "ethereal",
+      "catalog"
     ])
 
     spec = rule!(node["spec"])
@@ -647,7 +654,12 @@ defmodule Spire.Codec do
       candidates: candidates,
       continuation: Enum.map(node["continuation"], &rule!/1),
       completion: completion,
-      ethereal: node["ethereal"]
+      ethereal: node["ethereal"],
+      catalog:
+        if(node["catalog"] == :null,
+          do: nil,
+          else: node["catalog"] |> canonical() |> IO.iodata_to_binary() |> decode_catalog()
+        )
     }
   end
 
@@ -727,7 +739,8 @@ defmodule Spire.Codec do
       "rarity",
       "character",
       "tags",
-      "contains_strike"
+      "contains_strike",
+      "recoverable_from_exhaust"
     ])
 
     Card.new(
@@ -757,7 +770,8 @@ defmodule Spire.Codec do
           node["tags"],
           &enum!(&1, [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv])
         ),
-      contains_strike: node["contains_strike"]
+      contains_strike: node["contains_strike"],
+      recoverable_from_exhaust: node["recoverable_from_exhaust"]
     )
   end
 
@@ -808,6 +822,33 @@ defmodule Spire.Codec do
   defp nonnegative!(_value), do: raise(ArgumentError, "expected a nonnegative integer")
   defp nullable(:null), do: nil
   defp nullable(value), do: value
+
+  defp card_filter!(%{"op" => "flag"} = node) do
+    keys!(node, ["op", "flag", "value"])
+    CardFilter.flag(enum!(node["flag"], CardFilter.flags()), node["value"])
+  end
+
+  defp card_filter!(%{"op" => "kind"} = node) do
+    keys!(node, ["op", "kind"])
+    CardFilter.kind(enum!(node["kind"], CardFilter.kinds()))
+  end
+
+  defp card_filter!(node) do
+    keys!(node, ["op", "arguments"])
+    arguments = Enum.map(node["arguments"], &card_filter!/1)
+
+    case enum!(node["op"], [:all, :any, :not]) do
+      :all ->
+        CardFilter.all(arguments)
+
+      :any ->
+        CardFilter.any(arguments)
+
+      :not ->
+        [arg] = arguments
+        CardFilter.negate(arg)
+    end
+  end
 
   defp card_ref!(id) when is_binary(id), do: id
 

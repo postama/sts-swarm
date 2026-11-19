@@ -29,11 +29,13 @@ path and stop before hidden draws. Combat exposes tagged
 `{:choose_cards, copies}` actions. Deterministic previews that reach another
 decision report `requires_choice`; uncertain draws report `requires_chance`.
 
-State schema 10 stores the choice spec, evaluated bounds, public candidates,
+State schema 11 stores the choice spec, evaluated bounds, public candidates,
 ordered continuation, optional frozen playing-card completion and Ethereal
 causal flag. Decoding verifies candidates and bounds against the actual source
 zone and checks that a pending playing-card completion has a physical copy.
-No hidden draw-zone selection is supported or exposed.
+No hidden draw-zone selection is supported or exposed. Shared
+[card eligibility predicates](card_filters.md) filter public copies before
+count clamping, using catalog context preserved privately with the continuation.
 
 ## Evidence and verification
 
@@ -59,7 +61,7 @@ generalization.
 
 ## Remaining scope
 
-Eligibility predicates over card attributes, user-selected resolution order,
+User-selected resolution order,
 draw-pile inspection, Scry, target-choice continuations, copy/replay choices and
 mixed card/orb decisions remain unported. This is the continuation core for
 public-zone card subsets, not the full Python choice inventory.

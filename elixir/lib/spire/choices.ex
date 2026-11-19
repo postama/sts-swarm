@@ -1,9 +1,18 @@
 defmodule Spire.Choices do
   @moduledoc "Explicit choice suspension and resumption, independent of card names."
-  alias Spire.{CardPlay, ChooseCards, PendingChoice, Program, Quantity, State}
+  alias Spire.{
+    CardFilter,
+    CardPlay,
+    Catalog,
+    ChooseCards,
+    PendingChoice,
+    Program,
+    Quantity,
+    State
+  }
 
-  def suspend(%State{pending_choice: nil} = state, %ChooseCards{} = spec) do
-    candidates = Map.fetch!(State.zones!(state, spec.owner), spec.zone)
+  def suspend(%State{pending_choice: nil} = state, %ChooseCards{} = spec, catalog \\ nil) do
+    candidates = candidates(state, spec, catalog)
     minimum = Quantity.evaluate(spec.minimum, state)
     maximum = Quantity.evaluate(spec.maximum, state)
     unless minimum <= maximum, do: raise(ArgumentError, "choice minimum exceeds maximum")
@@ -17,7 +26,8 @@ defmodule Spire.Choices do
         spec: spec,
         minimum: minimum,
         maximum: maximum,
-        candidates: candidates
+        candidates: candidates,
+        catalog: catalog
       }
 
       {%{state | pending_choice: pending},
@@ -73,6 +83,7 @@ defmodule Spire.Choices do
     _ = validate_state!(state)
     unless selected in available(state), do: raise(ArgumentError, "illegal card selection")
     pending = state.pending_choice
+    options = Keyword.put(options, :catalog, pending.catalog || Keyword.get(options, :catalog))
     live = Map.fetch!(State.zones!(state, pending.spec.owner), pending.spec.zone)
 
     unless Enum.all?(selected, &(&1 in live)),
@@ -135,7 +146,7 @@ defmodule Spire.Choices do
   def validate_state!(%State{pending_choice: nil} = state), do: state
 
   def validate_state!(%State{pending_choice: %PendingChoice{} = choice} = state) do
-    live = Map.fetch!(State.zones!(state, choice.spec.owner), choice.spec.zone)
+    live = candidates(state, choice.spec, choice.catalog)
     raw_maximum = Quantity.evaluate(choice.spec.maximum, state)
     raw_minimum = Quantity.evaluate(choice.spec.minimum, state)
     maximum = min(raw_maximum, length(live))
@@ -154,5 +165,18 @@ defmodule Spire.Choices do
     end
 
     state
+  end
+
+  defp candidates(state, spec, catalog) do
+    copies = Map.fetch!(State.zones!(state, spec.owner), spec.zone)
+
+    if spec.filter == CardFilter.all([]) do
+      copies
+    else
+      unless is_struct(catalog, Catalog),
+        do: raise(ArgumentError, "filtered choices require catalog context")
+
+      Enum.filter(copies, &CardFilter.evaluate(spec.filter, Catalog.card!(catalog, &1)))
+    end
   end
 end

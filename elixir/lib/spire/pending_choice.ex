@@ -8,6 +8,7 @@ defmodule Spire.PendingChoice do
     :candidates,
     continuation: [],
     completion: nil,
+    catalog: nil,
     ethereal: false
   ]
 

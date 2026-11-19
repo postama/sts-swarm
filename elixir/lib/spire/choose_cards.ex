@@ -1,15 +1,40 @@
 defmodule Spire.ChooseCards do
   @moduledoc "A bounded public-zone choice whose body binds each selected physical copy."
-  alias Spire.{CardRef, Program, Quantity, Target}
+  alias Spire.{CardFilter, CardRef, Program, Quantity, Target}
   @enforce_keys [:owner, :zone, :minimum, :maximum, :body]
-  defstruct [:owner, :zone, :minimum, :maximum, :body]
+  defstruct [
+    :owner,
+    :zone,
+    :minimum,
+    :maximum,
+    :body,
+    filter: %CardFilter{op: :all, arguments: []}
+  ]
+
   @type t :: %__MODULE__{}
 
-  def new(owner, zone, %Quantity{unit: :count} = minimum, %Quantity{unit: :count} = maximum, body)
+  def new(
+        owner,
+        zone,
+        %Quantity{unit: :count} = minimum,
+        %Quantity{unit: :count} = maximum,
+        body,
+        options \\ []
+      )
       when zone in [:hand, :discard, :exhaust] do
     unless Target.valid?(owner), do: raise(ArgumentError, "invalid choice owner")
     _ = Program.mechanics(body)
-    %__MODULE__{owner: owner, zone: zone, minimum: minimum, maximum: maximum, body: body}
+    filter = Keyword.get(options, :filter, CardFilter.all([]))
+    unless is_struct(filter, CardFilter), do: raise(ArgumentError, "invalid choice filter")
+
+    %__MODULE__{
+      owner: owner,
+      zone: zone,
+      minimum: minimum,
+      maximum: maximum,
+      body: body,
+      filter: filter
+    }
   end
 
   def bind_targets(choice, bindings) do
@@ -49,6 +74,7 @@ defmodule Spire.ChooseCards do
       zone: choice.zone,
       minimum: Quantity.mechanics(choice.minimum),
       maximum: Quantity.mechanics(choice.maximum),
-      body: Program.mechanics(choice.body)
+      body: Program.mechanics(choice.body),
+      filter: CardFilter.mechanics(choice.filter)
     }
 end

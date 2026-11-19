@@ -42,7 +42,7 @@ defmodule Spire.CardPlay do
 
   def play(%State{} = state, %Catalog{} = catalog, player, %Action{} = action) do
     {state, card, body, trace} = prepare!(state, catalog, player, action)
-    {state, body_trace} = Program.run(state, body, combat: true)
+    {state, body_trace} = Program.run(state, body, combat: true, catalog: catalog)
     {state, cleanup} = complete_or_wait(state, player, action.copy, card)
     {state, trace ++ body_trace ++ [cleanup]}
   end
@@ -66,7 +66,7 @@ defmodule Spire.CardPlay do
   def preview_transition(%State{} = state, %Catalog{} = catalog, player, %Action{} = action) do
     {state, card, body, trace} = prepare!(state, catalog, player, action)
 
-    case Program.preview_transition(state, body, combat: true) do
+    case Program.preview_transition(state, body, combat: true, catalog: catalog) do
       {state, body_trace} ->
         {state, cleanup} = complete_or_wait(state, player, action.copy, card)
         {state, trace ++ body_trace ++ [cleanup]}
