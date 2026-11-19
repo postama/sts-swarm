@@ -14,6 +14,12 @@ stack unregisters future matches; already queued snapshots remain. Turn/combat
 usage limits remain attached to the owner/group/ability slot across stack changes.
 Applying a conflicting definition to an active group is rejected.
 
+The typed shared `living_enemy_count` expression counts current living enemy
+actors without naming a target. Conditions can use it both when an event occurs
+and when the ability resolves. This supports source restrictions such as
+`requires_living_enemy` without substituting a hard-coded enemy ID or leaking
+future actions. On-death summoning remains separate scope.
+
 Group keys identify which applications combine; they do not dispatch execution.
 `Power.mechanics/1` excludes the key, while application rules carry its grouping
 reference beside the structured definition. A future encoder must treat that

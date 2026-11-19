@@ -451,7 +451,7 @@ defmodule Spire.Codec do
 
   defp quantity!(%{"op" => "shared"} = node) do
     keys!(node, ["op", "unit", "resource"])
-    quantity = Quantity.shared(enum!(node["resource"], [:die_face]))
+    quantity = Quantity.shared(enum!(node["resource"], [:die_face, :living_enemy_count]))
     unit!(quantity, node["unit"])
   end
 

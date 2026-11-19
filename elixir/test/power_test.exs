@@ -153,4 +153,31 @@ defmodule Spire.PowerTest do
       Codec.decode_state(IO.iodata_to_binary(:json.encode(bad)))
     end
   end
+
+  test "public living-enemy counts guard Power matching and recheck before resolution" do
+    living =
+      Condition.compare(:gt, Quantity.shared(:living_enemy_count), Quantity.literal(:count, 0))
+
+    p =
+      Power.new("alive-only", [
+        Trigger.new(
+          :card_exhausted,
+          Effect.gain_energy(Target.relative(:self), Quantity.literal(:energy, 1)),
+          condition: living,
+          resolution_condition: living
+        )
+      ])
+
+    {applied, _} = Program.run(state(), change(p, 1))
+    queued = Reactions.record(applied, event())
+    [id] = Reactions.available(queued)
+    {dead, _} = Program.run(queued, Effect.lose_hp("e", Quantity.literal(:hp, 20)))
+    {skipped, trace} = Reactions.resolve(dead, id)
+    assert Enum.any?(trace, &match?(%{op: :reaction_skipped}, &1))
+    assert State.actor!(skipped, "p").energy == 0
+    assert Reactions.record(skipped, event()).reactions.pending == []
+    assert Codec.decode_state(Codec.encode_state(queued)) == queued
+    more = %{applied | actors: Map.put(applied.actors, "extra", Actor.new(:enemy, 1, 1))}
+    assert Quantity.evaluate(Quantity.shared(:living_enemy_count), more) == 2
+  end
 end

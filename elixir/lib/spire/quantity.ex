@@ -53,6 +53,9 @@ defmodule Spire.Quantity do
 
   def shared(:die_face), do: %__MODULE__{unit: :die_face, expression: {:shared, :die_face}}
 
+  def shared(:living_enemy_count),
+    do: %__MODULE__{unit: :count, expression: {:shared, :living_enemy_count}}
+
   def played_card(:retained_last_turn),
     do: %__MODULE__{unit: :count, expression: {:played_card, :retained_last_turn}}
 
@@ -119,6 +122,9 @@ defmodule Spire.Quantity do
 
   def evaluate(%__MODULE__{expression: {:shared, :die_face}}, %State{die: %{face: face}})
       when face in 1..6, do: face
+
+  def evaluate(%__MODULE__{expression: {:shared, :living_enemy_count}}, %State{actors: actors}),
+    do: Enum.count(actors, fn {_id, actor} -> actor.role == :enemy and actor.hp > 0 end)
 
   def evaluate(%__MODULE__{expression: {:resource, id, resource}}, state)
       when resource in [:hand_count, :draw_count, :discard_count, :exhaust_count] do
