@@ -1,12 +1,32 @@
 defmodule Spire.Draw do
   @moduledoc false
-  alias Spire.{Event, Quantity, Reactions, RNG, State}
+  alias Spire.{Effect, Event, Quantity, Reactions, RNG, State}
 
   def uncertain?(state, effect) do
     zones = State.zones!(state, effect.target)
 
-    not zones.draw_blocked and Quantity.evaluate(effect.amount, state) > 0 and
-      (zones.draw != [] or zones.discard != [])
+    known = length(zones.known_top)
+
+    not zones.draw_blocked and Quantity.evaluate(effect.amount, state) > known and
+      length(zones.draw) + length(zones.discard) > known
+  end
+
+  def preview_transition(state, effect) do
+    if uncertain?(state, effect) do
+      count = Quantity.evaluate(effect.amount, state)
+      known = length(State.zones!(state, effect.target).known_top)
+
+      if known == 0 do
+        {:chance, state, [], Effect.mechanics(effect)}
+      else
+        {next, result} = resolve(state, %{effect | amount: Quantity.literal(:count, known)})
+        remaining = %{effect | amount: Quantity.literal(:count, count - known)}
+        {:chance, next, [result], Effect.mechanics(remaining)}
+      end
+    else
+      {next, result} = resolve(state, effect)
+      {next, [result]}
+    end
   end
 
   def resolve(state, effect) do
@@ -40,7 +60,14 @@ defmodule Spire.Draw do
 
       {[], discard} ->
         {pile, rng} = RNG.shuffle(state.rng, discard)
-        state = State.put_zones(%{state | rng: rng}, id, %{zones | draw: pile, discard: []})
+
+        state =
+          State.put_zones(%{state | rng: rng}, id, %{
+            zones
+            | draw: pile,
+              discard: [],
+              known_top: []
+          })
 
         state =
           Reactions.record(state, Event.new(:draw_pile_shuffled, id, Quantity.literal(:count, 1)))
@@ -49,7 +76,14 @@ defmodule Spire.Draw do
 
       {_draw, _discard} ->
         {card, pile} = List.pop_at(zones.draw, -1)
-        state = State.put_zones(state, id, %{zones | draw: pile, hand: zones.hand ++ [card]})
+
+        state =
+          State.put_zones(state, id, %{
+            zones
+            | draw: pile,
+              hand: zones.hand ++ [card],
+              known_top: Enum.drop(zones.known_top, 1)
+          })
 
         state =
           Reactions.record(state, Event.new(:card_drawn, id, Quantity.literal(:count, 1), card))

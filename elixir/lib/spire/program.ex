@@ -7,6 +7,7 @@ defmodule Spire.Program do
     CardMove,
     ChooseCards,
     Choices,
+    Draw,
     Condition,
     Effect,
     Hits,
@@ -232,6 +233,13 @@ defmodule Spire.Program do
       else: execute_rule(state, rule, trace, mode)
   end
 
+  defp execute_rule(state, %Effect{op: :draw} = effect, trace, %{preview: true}) do
+    case Draw.preview_transition(state, effect) do
+      {next, results} -> {next, Enum.reverse(results, trace)}
+      {:chance, next, results, blocked} -> {:chance, next, Enum.reverse(results, trace), blocked}
+    end
+  end
+
   defp execute_rule(state, %Effect{} = effect, trace, mode) do
     if mode.preview and Resolver.uncertain?(state, effect) do
       {:chance, state, trace, Resolver.chance(effect)}
@@ -242,7 +250,7 @@ defmodule Spire.Program do
   end
 
   defp execute_rule(state, %CardMove{} = move, trace, mode) do
-    if mode.preview and CardMove.uncertain?(move) do
+    if mode.preview and CardMove.uncertain?(state, move) do
       {:chance, state, trace, CardMove.mechanics(move)}
     else
       {state, result} = CardMove.resolve(state, move)

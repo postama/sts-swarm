@@ -182,6 +182,24 @@ defmodule Spire.Resolver do
   def uncertain?(_state, %Effect{}), do: false
 
   @doc "Exact consequences for public deterministic effects; hidden draws return a chance boundary."
+  def preview(%State{} = state, %Effect{op: :draw} = effect) do
+    case Draw.preview_transition(state, effect) do
+      {_next, [result]} ->
+        result
+
+      {:chance, _next, [], blocked} ->
+        %{status: :requires_chance, effect: blocked}
+
+      {:chance, next, [result], blocked} ->
+        %{
+          status: :requires_chance,
+          effect: blocked,
+          known_prefix: result,
+          observation: State.observe(next)
+        }
+    end
+  end
+
   def preview(%State{} = state, %Effect{} = effect) do
     if uncertain?(state, effect) do
       %{status: :requires_chance, effect: chance(effect)}

@@ -7,7 +7,8 @@ defmodule Spire.Zones do
             playing: [],
             powers: [],
             draw_blocked: false,
-            retained: []
+            retained: [],
+            known_top: []
 
   @type t :: %__MODULE__{}
 
@@ -33,6 +34,10 @@ defmodule Spire.Zones do
              Enum.all?(zones.retained, &(&1 in zones.hand)),
            do: raise(ArgumentError, "retained markers must identify unique hand copies")
 
+    unless is_list(zones.known_top) and
+             zones.known_top == Enum.take(Enum.reverse(zones.draw), length(zones.known_top)),
+           do: raise(ArgumentError, "known top cards must be the actual top-first draw prefix")
+
     %{zones | retained: Enum.sort(zones.retained)}
   end
 
@@ -51,7 +56,8 @@ defmodule Spire.Zones do
       playing: zones.playing,
       powers: zones.powers,
       draw_blocked: zones.draw_blocked,
-      retained: zones.retained
+      retained: zones.retained,
+      known_top: zones.known_top
     }
   end
 end

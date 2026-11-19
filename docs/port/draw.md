@@ -20,7 +20,8 @@ return `status: :requires_chance`, its mechanics, and only the deterministic
 prefix's observation/trace. Later effects are not executed or presented as
 known consequences. Nested conditions and repeats honor the same boundary.
 This conservative preview also stops at draws whose identities might later be
-known through Scry; knowledge tracking and chance sampling remain pending.
+known through Scry. Explicit [known top prefixes](draw_knowledge.md) now support
+exact and mixed-prefix previews; Scry and chance sampling remain pending.
 
 This ports the base draw primitive. On-draw/shuffle triggers, pending target
 choices, Scry, card-definition lookup, full legal actions, multiplayer hand

@@ -5,7 +5,7 @@ and `payload`. Rules use version 3; triggers version 4; cards/catalogs version 6
 (including intrinsic abilities, Ethereal and recovery eligibility); enemy patterns
 use version 2. Combat version 3 includes
 end-turn protected copies and causal reaction IDs;
-state version 11 includes filtered chosen-card continuations and their private
+state version 12 adds known draw-top prefixes to filtered chosen-card continuations and their private
 catalog snapshots, alongside stacked Powers and reactions
 with physical-copy filters, actor bindings,
 statuses, die controls and per-copy retention. Earlier schemas are

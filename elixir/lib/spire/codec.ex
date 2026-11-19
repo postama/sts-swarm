@@ -65,7 +65,17 @@ defmodule Spire.Codec do
     :exhaust_count
   ]
   @comparisons [:eq, :lt, :lte, :gt, :gte]
-  @zone_fields [:draw, :hand, :discard, :exhaust, :playing, :powers, :draw_blocked, :retained]
+  @zone_fields [
+    :draw,
+    :hand,
+    :discard,
+    :exhaust,
+    :playing,
+    :powers,
+    :draw_blocked,
+    :retained,
+    :known_top
+  ]
 
   def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 3)
 
@@ -286,12 +296,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      11
+      12
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 11)
+    data = envelope!(json, "state", 12)
 
     keys!(data, [
       "actors",

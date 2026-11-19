@@ -41,9 +41,10 @@ defmodule Spire.CardMove do
       reason: move.reason
     }
 
-  # A conservative boundary until explicit draw-order knowledge is ported.
-  def uncertain?(%__MODULE__{from: :draw}), do: true
-  def uncertain?(%__MODULE__{}), do: false
+  def uncertain?(state, %__MODULE__{from: :draw} = move),
+    do: move.card not in State.zones!(state, move.owner).known_top
+
+  def uncertain?(_state, %__MODULE__{}), do: false
 
   def resolve(state, move) do
     {state, result, events} = transition(state, move)
@@ -63,6 +64,11 @@ defmodule Spire.CardMove do
         else: Map.update!(before, move.from, &List.delete(&1, move.card))
 
     zones = Map.update!(zones, move.to, &(&1 ++ [move.card]))
+
+    known =
+      if move.from == :draw, do: List.delete(before.known_top, move.card), else: before.known_top
+
+    zones = %{zones | known_top: if(move.to == :draw, do: [move.card | known], else: known)}
     state = State.put_zones(state, move.owner, zones)
 
     result =

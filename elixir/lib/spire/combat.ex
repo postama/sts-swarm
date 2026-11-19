@@ -248,7 +248,10 @@ defmodule Spire.Combat do
 
   def observe(%__MODULE__{} = combat) do
     zones = State.zones!(combat.state, combat.player)
-    visible = zones.hand ++ zones.discard ++ zones.exhaust ++ zones.playing ++ zones.powers
+
+    visible =
+      zones.hand ++
+        zones.discard ++ zones.exhaust ++ zones.playing ++ zones.powers ++ zones.known_top
 
     %{
       state: State.observe(combat.state),
@@ -388,7 +391,14 @@ defmodule Spire.Combat do
       {:chance, combat, trace, %{op: :shuffle, target: combat.player}}
     else
       {draw, rng} = RNG.shuffle(combat.state.rng, zones.draw)
-      state = State.put_zones(%{combat.state | rng: rng}, combat.player, %{zones | draw: draw})
+
+      state =
+        State.put_zones(%{combat.state | rng: rng}, combat.player, %{
+          zones
+          | draw: draw,
+            known_top: []
+        })
+
       settle(%{combat | state: state, phase: :start_turn}, trace ++ [%{op: :combat_setup}], mode)
     end
   end
@@ -413,8 +423,8 @@ defmodule Spire.Combat do
     draw = Effect.draw(combat.player, Quantity.literal(:count, combat.hand_size))
 
     result =
-      if mode == :preview and Resolver.uncertain?(state, draw),
-        do: {:chance, state, [], Effect.mechanics(draw)},
+      if mode == :preview,
+        do: Program.preview_transition(state, draw, catalog: combat.catalog),
         else:
           (fn ->
              {state, result} = Resolver.resolve(state, draw)

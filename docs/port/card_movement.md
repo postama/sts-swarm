@@ -38,10 +38,10 @@ Additional tests cover event distinctions, self-movement during play, typed
 bindings, conditional movement, JSON exchange, and immutable simulations.
 
 Exact consequences use the transition implementation. Previews of movement
-from draw stop at an uncertainty boundary before checking hidden membership.
+from unknown draw positions stop before checking hidden membership.
 Other movement previews expose only public piles and draw count, never hidden
-draw order. Explicit knowledge of cards placed on draw-top remains unported;
-subsequent draws conservatively remain uncertain.
+draw order. [Known top prefixes](draw_knowledge.md) now support exact previews of
+publicly placed cards; unknown draws retain the conservative boundary.
 
 ## Remaining scope
 
