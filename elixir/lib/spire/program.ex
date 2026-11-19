@@ -40,6 +40,12 @@ defmodule Spire.Program do
     %__MODULE__{op: :repeat, arguments: [count, body]}
   end
 
+  @doc "Evaluates once on entry; saved quantities in the body refer to this typed value."
+  def snapshot(%Quantity{} = quantity, body) do
+    rule!(body)
+    %__MODULE__{op: :snapshot, arguments: [quantity, body]}
+  end
+
   def hits(source, targets, amounts, count \\ Quantity.literal(:count, 1)) do
     unless Target.valid?(source) and is_list(targets) and targets != [] and
              Enum.all?(targets, &Target.valid?/1) and
@@ -126,6 +132,9 @@ defmodule Spire.Program do
   def bind_targets(%__MODULE__{op: :repeat, arguments: [count, body]}, bindings),
     do: repeat(Quantity.bind_targets(count, bindings), bind_targets(body, bindings))
 
+  def bind_targets(%__MODULE__{op: :snapshot, arguments: [quantity, body]}, bindings),
+    do: snapshot(Quantity.bind_targets(quantity, bindings), bind_targets(body, bindings))
+
   def bind_targets(
         %__MODULE__{op: :hits, arguments: [source, targets, amounts, count]},
         bindings
@@ -155,6 +164,9 @@ defmodule Spire.Program do
 
   def bind(%__MODULE__{op: :repeat, arguments: [count, body]}, amount),
     do: repeat(Quantity.bind(count, amount), bind(body, amount))
+
+  def bind(%__MODULE__{op: :snapshot, arguments: [quantity, body]}, amount),
+    do: snapshot(Quantity.bind(quantity, amount), bind(body, amount))
 
   def bind(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}, amount),
     do:
@@ -190,6 +202,13 @@ defmodule Spire.Program do
   def bind_play(%__MODULE__{op: :repeat, arguments: [count, body]}, context),
     do: repeat(Quantity.bind_play(count, context), bind_play(body, context))
 
+  def bind_play(%__MODULE__{op: :snapshot, arguments: [quantity, body]}, context),
+    do:
+      snapshot(
+        Quantity.bind_play(quantity, context),
+        bind_play(body, Map.delete(context, :saved_quantity))
+      )
+
   def bind_play(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}, context),
     do:
       hits(
@@ -217,6 +236,9 @@ defmodule Spire.Program do
 
   def mechanics(%__MODULE__{op: :repeat, arguments: [count, body]}),
     do: %{op: :repeat, count: Quantity.mechanics(count), body: mechanics(body)}
+
+  def mechanics(%__MODULE__{op: :snapshot, arguments: [quantity, body]}),
+    do: %{op: :snapshot, quantity: Quantity.mechanics(quantity), body: mechanics(body)}
 
   def mechanics(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}),
     do: %{
@@ -270,6 +292,11 @@ defmodule Spire.Program do
 
   defp execute_rule(state, %__MODULE__{op: :sequence, arguments: rules}, trace, mode) do
     execute_sequence(state, rules, trace, mode)
+  end
+
+  defp execute_rule(state, %__MODULE__{op: :snapshot, arguments: [quantity, body]}, trace, mode) do
+    saved = Quantity.literal(quantity.unit, Quantity.evaluate(quantity, state))
+    execute(state, bind_context(body, %{saved_quantity: saved}), trace, mode)
   end
 
   defp execute_rule(

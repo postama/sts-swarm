@@ -79,7 +79,18 @@ defmodule Spire.Quantity do
 
   def power(:stacks), do: %__MODULE__{unit: :count, expression: {:power, :stacks}}
 
+  @doc "The typed value captured by the nearest enclosing Program.snapshot/2."
+  def saved(unit) when unit in @units, do: %__MODULE__{unit: unit, expression: {:saved}}
+
   def bind_context(quantity, context), do: bind_play(quantity, context)
+
+  def bind_play(%__MODULE__{expression: {:saved}, unit: unit} = quantity, context) do
+    case Map.fetch(context, :saved_quantity) do
+      :error -> quantity
+      {:ok, %__MODULE__{unit: ^unit} = saved} -> saved
+      {:ok, _} -> raise ArgumentError, "snapshot quantity unit mismatch"
+    end
+  end
 
   def bind_play(%__MODULE__{expression: {:power, :stacks}}, context),
     do: literal(:count, Map.fetch!(context, :power_stacks))
@@ -134,6 +145,7 @@ defmodule Spire.Quantity do
   def bind(%__MODULE__{expression: {:shared, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:played_card, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:power, _}} = quantity, _amount), do: quantity
+  def bind(%__MODULE__{expression: {:saved}} = quantity, _amount), do: quantity
 
   def bind_targets(%__MODULE__{expression: {:resource, id, name}}, bindings),
     do: resource(Target.bind(id, bindings), name)
@@ -164,6 +176,9 @@ defmodule Spire.Quantity do
   def bind_targets(%__MODULE__{} = quantity, _bindings), do: quantity
 
   def evaluate(%__MODULE__{expression: {:literal, value}}, %State{}), do: value
+
+  def evaluate(%__MODULE__{expression: {:saved}}, %State{}),
+    do: raise(ArgumentError, "saved quantity requires an enclosing snapshot")
 
   def evaluate(%__MODULE__{expression: {:conditional, condition, yes, no}}, state),
     do: evaluate(if(Spire.Condition.evaluate(condition, state), do: yes, else: no), state)
@@ -239,6 +254,9 @@ defmodule Spire.Quantity do
 
         {:event_amount} ->
           %{op: :event_amount}
+
+        {:saved} ->
+          %{op: :saved}
 
         {:shared, resource} ->
           %{op: :shared, resource: resource}
