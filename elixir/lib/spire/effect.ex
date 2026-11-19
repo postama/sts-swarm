@@ -1,0 +1,14 @@
+defmodule Spire.Effect do
+  @moduledoc "Atomic typed operation; shared by every content source."
+  alias Spire.Quantity
+  @enforce_keys [:op, :target, :amount]
+  defstruct [:op, :target, :amount]
+  @type t :: %__MODULE__{op: atom(), target: String.t(), amount: Quantity.t()}
+
+  def damage(target, %Quantity{unit: :damage} = amount) when is_binary(target),
+    do: %__MODULE__{op: :damage, target: target, amount: amount}
+
+  def mechanics(%__MODULE__{} = effect) do
+    %{op: effect.op, target: effect.target, amount: Quantity.mechanics(effect.amount)}
+  end
+end
