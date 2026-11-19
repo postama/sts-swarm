@@ -76,8 +76,8 @@ defmodule Spire.Codec do
 
   def decode_die_control(json), do: json |> envelope!("die_control", 1) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 2)
-  def decode_card(json), do: json |> envelope!("card", 2) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 3)
+  def decode_card(json), do: json |> envelope!("card", 3) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -86,12 +86,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      2
+      3
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 2)
+    node = envelope!(json, "catalog", 3)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -461,7 +461,12 @@ defmodule Spire.Codec do
     )
   end
 
-  defp card_data(card), do: Map.put(Card.mechanics(card), :key, card.key)
+  defp card_data(card) do
+    card
+    |> Card.mechanics()
+    |> Map.put(:key, card.key)
+    |> Map.put(:upgrade, if(is_nil(card.upgrade), do: nil, else: card_data(card.upgrade)))
+  end
 
   defp die_control!(node) do
     keys!(node, ["mode", "delta", "max_uses", "condition"])
@@ -524,7 +529,21 @@ defmodule Spire.Codec do
   end
 
   defp card!(node) do
-    keys!(node, ["key", "cost", "kind", "body", "target", "destination", "playable", "retain"])
+    keys!(node, [
+      "key",
+      "cost",
+      "kind",
+      "body",
+      "target",
+      "destination",
+      "playable",
+      "retain",
+      "upgrade",
+      "rarity",
+      "character",
+      "tags",
+      "contains_strike"
+    ])
 
     Card.new(
       node["key"],
@@ -534,7 +553,24 @@ defmodule Spire.Codec do
       target: enum!(node["target"], [:none, :enemy]),
       destination: enum!(node["destination"], [:discard, :exhaust, :powers, :draw]),
       playable: node["playable"],
-      retain: node["retain"]
+      retain: node["retain"],
+      upgrade: if(node["upgrade"] == :null, do: nil, else: card!(node["upgrade"])),
+      rarity:
+        if(node["rarity"] == :null,
+          do: nil,
+          else: enum!(node["rarity"], [:basic, :common, :uncommon, :rare, :special, :curse])
+        ),
+      character:
+        if(node["character"] == :null,
+          do: nil,
+          else: enum!(node["character"], [:ironclad, :silent, :defect, :watcher])
+        ),
+      tags:
+        Enum.map(
+          node["tags"],
+          &enum!(&1, [:starter_strike, :claw_2, :starter_defend, :board_game_status, :shiv])
+        ),
+      contains_strike: node["contains_strike"]
     )
   end
 

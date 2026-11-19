@@ -11,7 +11,7 @@ Definitions have typed Energy costs, kind, compositional body, targeting,
 playability and destination. `Card.mechanics/1` excludes the definition key;
 renaming has no mechanical effect. Catalog keys identify definitions and
 physical copies independently. Cards, catalogs and explicit play actions have
-versioned JSON envelopes (cards/catalogs version 2, actions version 1); nested rules use typed actor references.
+versioned JSON envelopes (see [serialization](serialization.md)); nested rules use typed actor references.
 The catalog does not dispatch behavior by card name.
 
 `CardPlay` is a lifecycle service for the upcoming combat phase engine. It does

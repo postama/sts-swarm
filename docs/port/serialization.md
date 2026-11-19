@@ -1,8 +1,8 @@
 # Core state and rule exchange
 
 `Spire.Codec` implements JSON envelopes with `kind`, `schema_version`
-and `payload`. Rules, triggers, cards and catalogs use version 2; state uses
-version 7, including reactions, actor bindings, statuses, die controls and
+and `payload`. Rules/triggers use version 2; cards/catalogs version 3; state
+version 7 includes reactions, actor bindings, statuses, die controls and
 per-copy retention. Earlier schemas are
 explicitly rejected. Keys are sorted recursively, ordered lists stay ordered, and
 integer quantities/RNG states remain exact JSON integers. Consumers must use

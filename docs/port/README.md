@@ -70,6 +70,7 @@ coverage. Their individual notes record pending interactions.
 | Enemy patterns | [Die actions, opening scripts, loops, jumps and intent timing](enemy_patterns.md) |
 | Die controls | [Tentative changes, rerolls, usage commitment and lock timing](die_controls.md) |
 | Retain | [Per-copy memory and compositional play-context snapshots](retain.md) |
+| Card upgrades | [Explicit metadata, upgrade trees and physical-copy mapping](card_upgrades.md) |
 
 Next: Ethereal and ongoing powers. Verify these interactions before
 broad catalog conversion.

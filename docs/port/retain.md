@@ -26,8 +26,9 @@ face and RNG. Other tests verify drawing the full count, excluding retained
 copies from discard choices, conditional costs per copy, serialized definitions
 and memory loss when a triggered draw returns the played copy immediately.
 
-Card and catalog envelopes are version 2; core state is version 7 for retention
-markers. Existing rules/conditions keep their compositional representation.
+Card/catalog version 2 introduced Retain; see [serialization](serialization.md)
+for current versions. Core state version 7 includes retention markers.
+Existing rules/conditions keep their compositional representation.
 Older incompatible payloads are rejected explicitly.
 
 Remaining: Ethereal ordering, chosen/temporary/forced retention, retention-based
