@@ -4,6 +4,8 @@ defmodule Spire.Program do
   This is the rule interpreter, not yet the combat phase or legal-action engine.
   """
   alias Spire.{
+    CardFilter,
+    Catalog,
     CardMove,
     ChooseCards,
     Choices,
@@ -47,7 +49,7 @@ defmodule Spire.Program do
   end
 
   @doc "Automatically transfers every copy in a public zone as one simultaneous batch."
-  def transfer_all(owner, from, to, reason \\ :effect) do
+  def transfer_all(owner, from, to, reason \\ :effect, options \\ []) do
     unless from in [:hand, :discard, :exhaust] and to in [:discard, :exhaust] and from != to,
       do:
         raise(
@@ -56,7 +58,9 @@ defmodule Spire.Program do
         )
 
     _ = CardMove.new(owner, Spire.CardRef.relative(:chosen), from, to, reason)
-    %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason]}
+    filter = Keyword.get(options, :filter, CardFilter.all([]))
+    unless is_struct(filter, CardFilter), do: raise(ArgumentError, "invalid bulk-transfer filter")
+    %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter]}
   end
 
   def hits(source, targets, amounts, count \\ Quantity.literal(:count, 1)) do
@@ -149,10 +153,10 @@ defmodule Spire.Program do
     do: snapshot(Quantity.bind_targets(quantity, bindings), bind_targets(body, bindings))
 
   def bind_targets(
-        %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason]},
+        %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter]},
         bindings
       ),
-      do: transfer_all(Target.bind(owner, bindings), from, to, reason)
+      do: transfer_all(Target.bind(owner, bindings), from, to, reason, filter: filter)
 
   def bind_targets(
         %__MODULE__{op: :hits, arguments: [source, targets, amounts, count]},
@@ -263,14 +267,15 @@ defmodule Spire.Program do
   def mechanics(%__MODULE__{op: :snapshot, arguments: [quantity, body]}),
     do: %{op: :snapshot, quantity: Quantity.mechanics(quantity), body: mechanics(body)}
 
-  def mechanics(%__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason]}),
+  def mechanics(%__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter]}),
     do: %{
       op: :transfer_all,
       owner: Target.mechanics(owner),
       from: from,
       to: to,
       reason: reason,
-      timing: :simultaneous
+      timing: :simultaneous,
+      filter: CardFilter.mechanics(filter)
     }
 
   def mechanics(%__MODULE__{op: :hits, arguments: [source, targets, amounts, count]}),
@@ -339,14 +344,21 @@ defmodule Spire.Program do
 
   defp execute_rule(
          state,
-         %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason]},
+         %__MODULE__{op: :transfer_all, arguments: [owner, from, to, reason, filter]},
          trace,
-         _mode
+         mode
        ) do
+    if filter != CardFilter.all([]) and not is_struct(mode.catalog, Catalog),
+      do: raise(ArgumentError, "filtered bulk transfers require catalog context")
+
     moves =
       state
       |> State.zones!(owner)
       |> Map.fetch!(from)
+      |> Enum.filter(fn copy ->
+        filter == CardFilter.all([]) or
+          CardFilter.evaluate(filter, Catalog.card!(mode.catalog, copy))
+      end)
       |> Enum.map(&CardMove.new(owner, &1, from, to, reason))
 
     {next, results} = CardMove.resolve_batch(state, moves)

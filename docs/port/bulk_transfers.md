@@ -1,10 +1,17 @@
 # Automatic public-zone transfers
 
-`Program.transfer_all(owner, from, to, reason)` snapshots the physical copies in
+`Program.transfer_all(owner, from, to, reason, options)` snapshots the physical copies in
 a public source zone and moves them as one simultaneous batch. Sources are hand,
 discard and exhaust; destinations are discard and exhaust, distinct from the
 source. Hidden draw piles and movement into Power zones are outside this
 operation. Their visibility and lifecycle rules need separate support.
+
+An optional `filter` uses the same `CardFilter` trait predicates as player
+choices. The default matches every copy. Filtered transfers require a catalog
+context and inspect immutable kinds/flags rather than names. The mechanics
+tree and codec preserve the predicate. Before/after public zone counts can be
+combined with a quantity snapshot to derive how many copies moved, without a
+special per-card counter or redundant player choice.
 
 `CardMove.resolve_batch/2` is shared with simultaneous chosen-card transfers.
 It moves every selected copy, clears hand retention memory, then records all
@@ -25,3 +32,9 @@ codec exchange and combat termination. Mixed rules, duplicate copies and hidden
 sources are rejected. Source evidence for a card's use of this generic capability
 is recorded with its catalog entry; broader replacement effects and arbitrary
 simultaneous programs remain outside this operation.
+
+Filtered behavior tests cover non-Attack Exhaust including Skills, Powers,
+Statuses and Curses, retained Attacks remaining in hand, empty matches, another
+public source zone, derived moved counts, exact previews, required catalog
+context and strict serialized filter presence. Deliberately misleading names
+verify that traits rather than text determine membership.
