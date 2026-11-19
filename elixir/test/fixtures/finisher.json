@@ -1,0 +1,1863 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.finisher and actual prior step/PlayCard sequences",
+  "cases": [
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 99,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 2,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 98,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 1,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 99,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 2,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 98,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 1,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 91,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 82,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 85,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 91,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher",
+      "prior": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 1,
+      "cards": 1,
+      "discard": [
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 98,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 1,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 96,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 99,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 99,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 2,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 98,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 1,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 96,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 99,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 92,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 95,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 96,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 99,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 2,
+      "cards": 2,
+      "discard": [
+        "prior-0",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 88,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 91,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 88,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 91,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 76,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 79,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 91,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 88,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    },
+    {
+      "key": "BGFinisher+",
+      "prior": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 91,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0,
+      "after_energy": 2,
+      "attacks": 4,
+      "cards": 4,
+      "discard": [
+        "prior-0",
+        "prior-1",
+        "prior-2",
+        "BGFinisher+"
+      ]
+    }
+  ]
+}
