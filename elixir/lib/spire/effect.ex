@@ -11,6 +11,9 @@ defmodule Spire.Effect do
   def gain_block(target, %Quantity{unit: :block} = amount) when is_binary(target),
     do: %__MODULE__{op: :gain_block, target: target, amount: amount}
 
+  def lose_hp(target, %Quantity{unit: :hp} = amount) when is_binary(target),
+    do: %__MODULE__{op: :lose_hp, target: target, amount: amount}
+
   def mechanics(%__MODULE__{} = effect) do
     %{op: effect.op, target: effect.target, amount: Quantity.mechanics(effect.amount)}
   end

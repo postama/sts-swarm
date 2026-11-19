@@ -48,6 +48,25 @@ defmodule Spire.Resolver do
      }}
   end
 
+  def resolve(%State{} = state, %Effect{op: :lose_hp, amount: %Quantity{unit: :hp}} = effect) do
+    before = State.actor!(state, effect.target)
+    amount = Quantity.evaluate(effect.amount, state)
+    hp_lost = min(before.hp, amount)
+    after_actor = %{before | hp: before.hp - hp_lost}
+
+    {State.put_actor(state, effect.target, after_actor),
+     %{
+       op: :lose_hp,
+       target: effect.target,
+       amount: amount,
+       hp_lost: hp_lost,
+       block_consumed: 0,
+       defeated: before.hp > 0 and after_actor.hp == 0,
+       before: Map.from_struct(before),
+       after: Map.from_struct(after_actor)
+     }}
+  end
+
   @doc "For the current deterministic resource operations, preview is exact execution on immutable state."
   def preview(%State{} = state, %Effect{} = effect) do
     {_state, consequence} = resolve(state, effect)
