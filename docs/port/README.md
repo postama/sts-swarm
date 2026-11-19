@@ -67,8 +67,9 @@ coverage. Their individual notes record pending interactions.
 | Hit groups | [Attack-wide modifiers, token consumption and enemy corrections](hits.md) |
 | Combat phases | [Fixed-intent turn cycles, discard choices and replay checkpoints](combat.md) |
 | Shared die | [One roll per round, observable face and explicit chance boundary](die.md) |
+| Enemy patterns | [Die actions, opening scripts, loops, jumps and intent timing](enemy_patterns.md) |
 
-Next: die-pattern/scripted enemies and die manipulation, then retention/Ethereal and
+Next: die manipulation, then retention/Ethereal and
 ongoing powers. Verify these interactions before broad catalog conversion.
 Advanced statuses, complete legal action enumeration, full-scope replays and
 run systems remain unported. No training has started.

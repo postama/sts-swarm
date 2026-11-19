@@ -10,6 +10,9 @@ defmodule Spire.Codec do
     Die,
     Effect,
     Event,
+    EnemyMove,
+    EnemyPattern,
+    EnemyTrack,
     Program,
     Quantity,
     ReactionState,
@@ -62,6 +65,11 @@ defmodule Spire.Codec do
   def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 2)
   def decode_trigger(json), do: json |> envelope!("trigger", 2) |> trigger!()
 
+  def encode_enemy_pattern(%EnemyPattern{} = pattern),
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 1)
+
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 1) |> enemy_pattern!()
+
   def encode_card(%Card{} = card), do: encode("card", card_data(card), 1)
   def decode_card(json), do: json |> envelope!("card", 1) |> card!()
 
@@ -109,7 +117,12 @@ defmodule Spire.Codec do
         player: combat.player,
         enemy_order: combat.enemy_order,
         enemy_rules:
-          Map.new(combat.enemy_rules, fn {id, rule} -> {id, Program.mechanics(rule)} end),
+          Map.new(combat.enemy_rules, fn {id, pattern} ->
+            {id, EnemyPattern.mechanics(pattern)}
+          end),
+        enemy_tracks:
+          Map.new(combat.enemy_tracks, fn {id, track} -> {id, Map.from_struct(track)} end),
+        pending_intents: combat.pending_intents,
         phase: combat.phase,
         turn: combat.turn,
         hand_size: combat.hand_size,
@@ -117,12 +130,12 @@ defmodule Spire.Codec do
         remaining_enemies: combat.remaining_enemies,
         acting_enemy: combat.acting_enemy
       },
-      1
+      2
     )
   end
 
   def decode_combat(json) do
-    node = envelope!(json, "combat", 1)
+    node = envelope!(json, "combat", 2)
 
     keys!(node, [
       "state",
@@ -130,6 +143,8 @@ defmodule Spire.Codec do
       "player",
       "enemy_order",
       "enemy_rules",
+      "enemy_tracks",
+      "pending_intents",
       "phase",
       "turn",
       "hand_size",
@@ -140,7 +155,12 @@ defmodule Spire.Codec do
 
     state = node["state"] |> canonical() |> IO.iodata_to_binary() |> decode_state()
     catalog = node["catalog"] |> canonical() |> IO.iodata_to_binary() |> decode_catalog()
-    rules = Map.new(node["enemy_rules"], fn {id, rule} -> {id, rule!(rule)} end)
+    rules = Map.new(node["enemy_rules"], fn {id, pattern} -> {id, enemy_pattern!(pattern)} end)
+
+    tracks =
+      Map.new(node["enemy_tracks"], fn {id, track} ->
+        {id, enemy_track!(track, Map.fetch!(rules, id))}
+      end)
 
     Combat.new(state, catalog, node["player"], node["enemy_order"], rules,
       phase: enum!(node["phase"], Combat.phases()),
@@ -148,7 +168,9 @@ defmodule Spire.Codec do
       hand_size: node["hand_size"],
       energy_per_turn: node["energy_per_turn"],
       remaining_enemies: node["remaining_enemies"],
-      acting_enemy: nullable(node["acting_enemy"])
+      acting_enemy: nullable(node["acting_enemy"]),
+      enemy_tracks: tracks,
+      pending_intents: node["pending_intents"]
     )
   end
 
@@ -399,6 +421,56 @@ defmodule Spire.Codec do
   end
 
   defp card_data(card), do: Map.put(Card.mechanics(card), :key, card.key)
+
+  defp enemy_pattern!(node) do
+    keys!(node, ["script", "die_moves", "loop_start"])
+
+    EnemyPattern.new(
+      script: Enum.map(node["script"], &enemy_move!/1),
+      die_moves: Enum.map(node["die_moves"], &enemy_move!/1),
+      loop_start: nullable(node["loop_start"])
+    )
+  end
+
+  defp enemy_move!(node) do
+    keys!(node, ["body", "intent", "faces", "next_index", "branches", "acts_last"])
+
+    branches =
+      Enum.map(node["branches"], fn branch ->
+        keys!(branch, ["condition", "next_index"])
+        {condition!(branch["condition"]), branch["next_index"]}
+      end)
+
+    EnemyMove.new(rule!(node["body"]),
+      intent: rule!(node["intent"]),
+      faces: node["faces"],
+      next_index: nullable(node["next_index"]),
+      branches: branches,
+      acts_last: node["acts_last"]
+    )
+  end
+
+  defp enemy_track!(node, pattern) do
+    keys!(node, ["turns_taken", "forced_index", "selection"])
+
+    selection =
+      if node["selection"] == :null do
+        nil
+      else
+        keys!(node["selection"], ["kind", "index"])
+
+        %{
+          kind: enum!(node["selection"]["kind"], [:script, :die]),
+          index: node["selection"]["index"]
+        }
+      end
+
+    EnemyPattern.validate_track!(pattern, %EnemyTrack{
+      turns_taken: node["turns_taken"],
+      forced_index: nullable(node["forced_index"]),
+      selection: selection
+    })
+  end
 
   defp card!(node) do
     keys!(node, ["key", "cost", "kind", "body", "target", "destination", "playable"])

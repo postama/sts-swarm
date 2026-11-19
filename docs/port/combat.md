@@ -40,7 +40,7 @@ phase checkpoints and independent worker execution. Preview advances only
 through deterministic prefixes and stops before future draws. Exact transition
 helpers are shared with execution; no separate damage arithmetic is used.
 
-Complete core combat checkpoints and tagged actions use version 1 envelopes,
+Complete core combat checkpoints use version 2 and tagged actions version 1 envelopes,
 containing versioned state/catalog envelopes and structured enemy rules.
 Pending phase, remaining enemies, acting enemy and reaction queue survive a
 round-trip. Full private checkpoints are for trusted replay/worker use only.
@@ -48,10 +48,10 @@ round-trip. Full private checkpoints are for trusted replay/worker use only.
 ## Remaining scope
 
 [Shared die rolls](die.md) have a separate verified port. Die manipulation,
-scripted and conditional enemy patterns, boss/row
+special enemy transitions and boss/row
 ordering derivation, prebattle rules, retention/Ethereal, ongoing powers,
 status duration and immunities, copying, Scry/target continuations, fatal rescue,
 on-death summons/revival, combat-end resets/rewards and run integration remain
-pending. Current encounters still use fixed intents; die-pattern selection is
-next. The broad catalog remains unported and
+pending. [Die-selected/scripted patterns](enemy_patterns.md) now have their own
+verified port. The broad catalog remains unported and
 model training has not started.

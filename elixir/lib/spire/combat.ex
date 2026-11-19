@@ -4,8 +4,12 @@ defmodule Spire.Combat do
     Action,
     CardPlay,
     Catalog,
+    Condition,
     Die,
     Effect,
+    EnemyPattern,
+    EnemyTrack,
+    EnemyMove,
     Event,
     Program,
     Quantity,
@@ -28,7 +32,9 @@ defmodule Spire.Combat do
     turn: 0,
     hand_size: 5,
     energy_per_turn: 3,
-    remaining_enemies: []
+    remaining_enemies: [],
+    enemy_tracks: %{},
+    pending_intents: []
   ]
 
   @type t :: %__MODULE__{}
@@ -37,6 +43,7 @@ defmodule Spire.Combat do
     :start_turn,
     :roll,
     :die_lock,
+    :intent_effects,
     :start_window,
     :play,
     :discard,
@@ -50,6 +57,22 @@ defmodule Spire.Combat do
   def phases, do: @phases
 
   def new(%State{} = state, %Catalog{} = catalog, player, enemy_order, enemy_rules, options \\ []) do
+    enemy_rules = Map.new(enemy_rules, fn {id, rule} -> {id, EnemyPattern.coerce(rule)} end)
+
+    tracks =
+      Map.new(enemy_rules, fn {id, pattern} ->
+        track = %EnemyTrack{}
+
+        track =
+          if state.die.locked,
+            do: EnemyPattern.select(pattern, track, state.die.face),
+            else: track
+
+        {id, track}
+      end)
+
+    options = Keyword.put_new(options, :enemy_tracks, tracks)
+
     combat =
       struct!(
         __MODULE__,
@@ -72,6 +95,8 @@ defmodule Spire.Combat do
     unless players == [combat.player] and Enum.sort(enemies) == Enum.sort(combat.enemy_order) and
              length(Enum.uniq(combat.enemy_order)) == length(combat.enemy_order) and enemies != [] and
              Enum.sort(Map.keys(combat.enemy_rules)) == Enum.sort(enemies) and
+             Enum.sort(Map.keys(combat.enemy_tracks)) == Enum.sort(enemies) and
+             Enum.all?(combat.pending_intents, &(&1 in enemies)) and
              combat.phase in @phases and is_integer(combat.turn) and combat.turn >= 0 and
              is_integer(combat.hand_size) and combat.hand_size > 0 and
              is_integer(combat.energy_per_turn) and combat.energy_per_turn in 1..6 and
@@ -100,9 +125,35 @@ defmodule Spire.Combat do
 
     _ = State.zones!(combat.state, combat.player)
 
-    Enum.each(combat.enemy_rules, fn {id, rule} ->
-      _ = Program.bind_targets(rule, %{self: id, target: combat.player})
+    Enum.each(combat.enemy_rules, fn {id, pattern} ->
+      _ = EnemyPattern.validate_track!(pattern, Map.fetch!(combat.enemy_tracks, id))
+
+      Enum.each(pattern.script ++ pattern.die_moves, fn move ->
+        _ = Program.bind_targets(move.body, %{self: id, target: combat.player})
+        _ = Program.bind_targets(move.intent, %{self: id, target: combat.player})
+
+        Enum.each(move.branches, fn {condition, _index} ->
+          _ = Condition.bind_targets(condition, %{self: id, target: combat.player})
+        end)
+      end)
     end)
+
+    selected_phase =
+      combat.phase in [
+        :intent_effects,
+        :start_window,
+        :play,
+        :discard,
+        :enemy_reset,
+        :enemy_next,
+        :enemy_body,
+        :enemy_after
+      ]
+
+    unless not selected_phase or
+             (combat.state.die.locked and
+                Enum.all?(combat.enemy_tracks, fn {_id, track} -> not is_nil(track.selection) end)),
+           do: raise(ArgumentError, "combat phase requires selected, locked enemy intents")
 
     combat
   end
@@ -175,7 +226,18 @@ defmodule Spire.Combat do
           {copy, Spire.Card.mechanics(Catalog.card!(combat.catalog, copy))}
         end),
       enemy_rules:
-        Map.new(combat.enemy_rules, fn {id, rule} -> {id, Program.mechanics(rule)} end),
+        Map.new(combat.enemy_rules, fn {id, pattern} -> {id, EnemyPattern.mechanics(pattern)} end),
+      enemy_tracks:
+        Map.new(combat.enemy_tracks, fn {id, track} -> {id, Map.from_struct(track)} end),
+      pending_intents: combat.pending_intents,
+      enemy_intents:
+        Map.new(combat.enemy_tracks, fn {id, track} ->
+          {id,
+           if(is_nil(track.selection),
+             do: nil,
+             else: EnemyMove.mechanics(EnemyPattern.move(combat.enemy_rules[id], track))
+           )}
+        end),
       remaining_enemies: combat.remaining_enemies,
       acting_enemy: combat.acting_enemy,
       legal_actions: legal_actions(combat)
@@ -275,7 +337,8 @@ defmodule Spire.Combat do
       after: Map.from_struct(next_actor)
     }
 
-    combat = %{combat | state: state, turn: combat.turn + 1, phase: :roll}
+    tracks = Map.new(combat.enemy_tracks, fn {id, track} -> {id, %{track | selection: nil}} end)
+    combat = %{combat | state: state, enemy_tracks: tracks, turn: combat.turn + 1, phase: :roll}
     draw = Effect.draw(combat.player, Quantity.literal(:count, combat.hand_size))
 
     result =
@@ -318,11 +381,44 @@ defmodule Spire.Combat do
   defp advance(%{phase: :die_lock} = combat, trace, mode) do
     state = %{combat.state | die: Die.lock(combat.state.die)}
 
+    tracks =
+      Map.new(combat.enemy_rules, fn {id, pattern} ->
+        {id, EnemyPattern.select(pattern, combat.enemy_tracks[id], state.die.face)}
+      end)
+
     settle(
-      %{combat | state: state, phase: :start_window},
+      %{
+        combat
+        | state: state,
+          enemy_tracks: tracks,
+          pending_intents: combat.enemy_order,
+          phase: :intent_effects
+      },
       trace ++ [%{op: :die_locked, face: state.die.face}],
       mode
     )
+  end
+
+  defp advance(%{phase: :intent_effects, pending_intents: []} = combat, trace, mode),
+    do: settle(%{combat | phase: :start_window}, trace, mode)
+
+  defp advance(%{phase: :intent_effects, pending_intents: [id | rest]} = combat, trace, mode) do
+    combat = %{combat | pending_intents: rest}
+
+    if State.actor!(combat.state, id).hp == 0 do
+      settle(combat, trace, mode)
+    else
+      rule =
+        EnemyPattern.move(combat.enemy_rules[id], combat.enemy_tracks[id]).intent
+        |> Program.bind_targets(%{self: id, target: combat.player})
+
+      result =
+        if mode == :execute,
+          do: Program.run(combat.state, rule, combat: true),
+          else: Program.preview_transition(combat.state, rule, combat: true)
+
+      continue(combat, result, trace, mode)
+    end
   end
 
   defp advance(%{phase: :discard} = combat, trace, mode) do
@@ -339,7 +435,15 @@ defmodule Spire.Combat do
       end)
 
     settle(
-      %{combat | state: state, phase: :enemy_next, remaining_enemies: combat.enemy_order},
+      %{
+        combat
+        | state: state,
+          phase: :enemy_next,
+          remaining_enemies:
+            Enum.sort_by(combat.enemy_order, fn id ->
+              EnemyPattern.move(combat.enemy_rules[id], combat.enemy_tracks[id]).acts_last
+            end)
+      },
       trace ++ reset_trace,
       mode
     )
@@ -372,7 +476,10 @@ defmodule Spire.Combat do
     else
       rule =
         Program.bind_targets(
-          Map.fetch!(combat.enemy_rules, combat.acting_enemy),
+          EnemyPattern.move(
+            combat.enemy_rules[combat.acting_enemy],
+            combat.enemy_tracks[combat.acting_enemy]
+          ).body,
           %{self: combat.acting_enemy, target: combat.player}
         )
 
@@ -386,6 +493,16 @@ defmodule Spire.Combat do
   end
 
   defp advance(%{phase: :enemy_after} = combat, trace, mode) do
+    id = combat.acting_enemy
+
+    track =
+      EnemyPattern.advance(combat.enemy_rules[id], combat.enemy_tracks[id], combat.state, %{
+        self: id,
+        target: combat.player
+      })
+
+    combat = %{combat | enemy_tracks: Map.put(combat.enemy_tracks, id, track)}
+
     state =
       if State.actor!(combat.state, combat.acting_enemy).hp > 0,
         do:

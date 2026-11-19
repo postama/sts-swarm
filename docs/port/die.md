@@ -24,6 +24,7 @@ conditions, simultaneous die/start abilities, cross-RNG preview invariance,
 phase timing and serialization. State schema version 5 includes the die; earlier
 schemas are rejected rather than silently discarding the shared result.
 
-Outstanding: active die adjustments/rerolls/selections, their use limits, die
-ability copying, enemy die-pattern selection and scripted-pattern transitions.
+Enemy die-pattern selection and scripted transitions have [separate evidence](enemy_patterns.md).
+Outstanding: active die adjustments/rerolls/selections, their use limits and die
+ability copying.
 No die-dependent catalog item is considered ported by these synthetic tests.
