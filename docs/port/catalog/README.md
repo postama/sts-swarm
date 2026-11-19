@@ -12,6 +12,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Dark Embrace card | Python/Java cost/application parity; printed check pending | Python/Java cost parity; printed check pending | [Card play and full Ethereal interaction](dark_embrace_card.md) |
 | True Grit | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Choices, interactions and solo limit](true_grit.md) |
 | Survivor | Python/Java values; printed check pending | Python/Java values; printed check pending | [Discard choices and cleanup-order correction](survivor.md) |
+| Reflex | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Manual discard, reshuffles and Survivor interaction](reflex.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

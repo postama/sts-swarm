@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.reflex and engine._discard_chosen_hand",
+  "cases": [
+    {
+      "key": "BGReflex",
+      "draw": [],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 0,
+      "hand": [
+        "idle",
+        "BGReflex",
+        "old-a"
+      ],
+      "after_draw": [
+        "old-b"
+      ],
+      "discard": [],
+      "rng_state": 4354685564936845354
+    },
+    {
+      "key": "BGReflex",
+      "draw": [],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 42,
+      "hand": [
+        "idle",
+        "BGReflex",
+        "old-a"
+      ],
+      "after_draw": [
+        "old-b"
+      ],
+      "discard": [],
+      "rng_state": 4354685564936845396
+    },
+    {
+      "key": "BGReflex",
+      "draw": [
+        "0"
+      ],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 0,
+      "hand": [
+        "idle",
+        "0",
+        "BGReflex"
+      ],
+      "after_draw": [
+        "old-b",
+        "old-a"
+      ],
+      "discard": [],
+      "rng_state": 4354685564936845354
+    },
+    {
+      "key": "BGReflex",
+      "draw": [
+        "0"
+      ],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 42,
+      "hand": [
+        "idle",
+        "0",
+        "BGReflex"
+      ],
+      "after_draw": [
+        "old-b",
+        "old-a"
+      ],
+      "discard": [],
+      "rng_state": 4354685564936845396
+    },
+    {
+      "key": "BGReflex",
+      "draw": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 0,
+      "hand": [
+        "idle",
+        "3",
+        "2"
+      ],
+      "after_draw": [
+        "0",
+        "1"
+      ],
+      "discard": [
+        "old-a",
+        "old-b",
+        "BGReflex"
+      ],
+      "rng_state": 0
+    },
+    {
+      "key": "BGReflex",
+      "draw": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 42,
+      "hand": [
+        "idle",
+        "3",
+        "2"
+      ],
+      "after_draw": [
+        "0",
+        "1"
+      ],
+      "discard": [
+        "old-a",
+        "old-b",
+        "BGReflex"
+      ],
+      "rng_state": 42
+    },
+    {
+      "key": "BGReflex+",
+      "draw": [],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 0,
+      "hand": [
+        "idle",
+        "BGReflex+",
+        "old-a",
+        "old-b"
+      ],
+      "after_draw": [],
+      "discard": [],
+      "rng_state": 4354685564936845354
+    },
+    {
+      "key": "BGReflex+",
+      "draw": [],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 42,
+      "hand": [
+        "idle",
+        "BGReflex+",
+        "old-a",
+        "old-b"
+      ],
+      "after_draw": [],
+      "discard": [],
+      "rng_state": 4354685564936845396
+    },
+    {
+      "key": "BGReflex+",
+      "draw": [
+        "0"
+      ],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 0,
+      "hand": [
+        "idle",
+        "0",
+        "BGReflex+",
+        "old-a"
+      ],
+      "after_draw": [
+        "old-b"
+      ],
+      "discard": [],
+      "rng_state": 4354685564936845354
+    },
+    {
+      "key": "BGReflex+",
+      "draw": [
+        "0"
+      ],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 42,
+      "hand": [
+        "idle",
+        "0",
+        "BGReflex+",
+        "old-a"
+      ],
+      "after_draw": [
+        "old-b"
+      ],
+      "discard": [],
+      "rng_state": 4354685564936845396
+    },
+    {
+      "key": "BGReflex+",
+      "draw": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 0,
+      "hand": [
+        "idle",
+        "3",
+        "2",
+        "1"
+      ],
+      "after_draw": [
+        "0"
+      ],
+      "discard": [
+        "old-a",
+        "old-b",
+        "BGReflex+"
+      ],
+      "rng_state": 0
+    },
+    {
+      "key": "BGReflex+",
+      "draw": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "before_discard": [
+        "old-a",
+        "old-b"
+      ],
+      "seed": 42,
+      "hand": [
+        "idle",
+        "3",
+        "2",
+        "1"
+      ],
+      "after_draw": [
+        "0"
+      ],
+      "discard": [
+        "old-a",
+        "old-b",
+        "BGReflex+"
+      ],
+      "rng_state": 42
+    }
+  ]
+}
