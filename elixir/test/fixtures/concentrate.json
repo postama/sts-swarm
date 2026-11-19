@@ -1,0 +1,1453 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.concentrate; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGConcentrate",
+      "hand": [],
+      "costs": {},
+      "energy": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 0,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate",
+      "hand": [],
+      "costs": {},
+      "energy": 4,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 4,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate",
+      "hand": [],
+      "costs": {},
+      "energy": 6,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate",
+      "hand": [
+        "held-0"
+      ],
+      "costs": {
+        "held-0": 1
+      },
+      "energy": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 0,
+          "manual_discards": 0,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 1,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate",
+      "hand": [
+        "held-0"
+      ],
+      "costs": {
+        "held-0": 1
+      },
+      "energy": 4,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 4,
+          "manual_discards": 0,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 5,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate",
+      "hand": [
+        "held-0"
+      ],
+      "costs": {
+        "held-0": 1
+      },
+      "energy": 6,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 0,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "costs": {
+        "held-0": 1,
+        "held-1": 2,
+        "held-2": 0
+      },
+      "energy": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 0,
+          "manual_discards": 0,
+          "retained": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [
+            "held-1",
+            "held-2"
+          ],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 1,
+          "manual_discards": 1,
+          "retained": [
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hand": [
+            "held-0",
+            "held-2"
+          ],
+          "discard": [
+            "held-1"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 1,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 1,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "hand": [
+            "held-2"
+          ],
+          "discard": [
+            "held-1",
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 2,
+          "manual_discards": 2,
+          "retained": [
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 2,
+          "manual_discards": 2,
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "held-1",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 2,
+          "manual_discards": 2,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "hand": [],
+          "discard": [
+            "held-1",
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 3,
+          "manual_discards": 3,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "costs": {
+        "held-0": 1,
+        "held-1": 2,
+        "held-2": 0
+      },
+      "energy": 4,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 4,
+          "manual_discards": 0,
+          "retained": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [
+            "held-1",
+            "held-2"
+          ],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 5,
+          "manual_discards": 1,
+          "retained": [
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hand": [
+            "held-0",
+            "held-2"
+          ],
+          "discard": [
+            "held-1"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 5,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 5,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "hand": [
+            "held-2"
+          ],
+          "discard": [
+            "held-1",
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "held-1",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "hand": [],
+          "discard": [
+            "held-1",
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 3,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "costs": {
+        "held-0": 1,
+        "held-1": 2,
+        "held-2": 0
+      },
+      "energy": 6,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 0,
+          "retained": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [
+            "held-1",
+            "held-2"
+          ],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": [
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hand": [
+            "held-0",
+            "held-2"
+          ],
+          "discard": [
+            "held-1"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "hand": [
+            "held-2"
+          ],
+          "discard": [
+            "held-1",
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "held-1",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "hand": [],
+          "discard": [
+            "held-1",
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate"
+          ],
+          "energy": 6,
+          "manual_discards": 3,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate+",
+      "hand": [],
+      "costs": {},
+      "energy": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 1,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate+",
+      "hand": [],
+      "costs": {},
+      "energy": 4,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 5,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate+",
+      "hand": [],
+      "costs": {},
+      "energy": 6,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate+",
+      "hand": [
+        "held-0"
+      ],
+      "costs": {
+        "held-0": 1
+      },
+      "energy": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 1,
+          "manual_discards": 0,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 2,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate+",
+      "hand": [
+        "held-0"
+      ],
+      "costs": {
+        "held-0": 1
+      },
+      "energy": 4,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 5,
+          "manual_discards": 0,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate+",
+      "hand": [
+        "held-0"
+      ],
+      "costs": {
+        "held-0": 1
+      },
+      "energy": 6,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 0,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "costs": {
+        "held-0": 1,
+        "held-1": 2,
+        "held-2": 0
+      },
+      "energy": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 1,
+          "manual_discards": 0,
+          "retained": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [
+            "held-1",
+            "held-2"
+          ],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 2,
+          "manual_discards": 1,
+          "retained": [
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hand": [
+            "held-0",
+            "held-2"
+          ],
+          "discard": [
+            "held-1"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 2,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 2,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "hand": [
+            "held-2"
+          ],
+          "discard": [
+            "held-1",
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 3,
+          "manual_discards": 2,
+          "retained": [
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 3,
+          "manual_discards": 2,
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "held-1",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 3,
+          "manual_discards": 2,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "hand": [],
+          "discard": [
+            "held-1",
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 4,
+          "manual_discards": 3,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "costs": {
+        "held-0": 1,
+        "held-1": 2,
+        "held-2": 0
+      },
+      "energy": 4,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 5,
+          "manual_discards": 0,
+          "retained": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [
+            "held-1",
+            "held-2"
+          ],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": [
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hand": [
+            "held-0",
+            "held-2"
+          ],
+          "discard": [
+            "held-1"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "hand": [
+            "held-2"
+          ],
+          "discard": [
+            "held-1",
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "held-1",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "hand": [],
+          "discard": [
+            "held-1",
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 3,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGConcentrate+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "costs": {
+        "held-0": 1,
+        "held-1": 2,
+        "held-2": 0
+      },
+      "energy": 6,
+      "results": [
+        {
+          "selected": [],
+          "hand": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 0,
+          "retained": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hand": [
+            "held-1",
+            "held-2"
+          ],
+          "discard": [
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": [
+            "held-1",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hand": [
+            "held-0",
+            "held-2"
+          ],
+          "discard": [
+            "held-1"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 1,
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "hand": [
+            "held-2"
+          ],
+          "discard": [
+            "held-1",
+            "held-0"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-2"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "held-1",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 2,
+          "retained": [
+            "held-0"
+          ]
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1",
+            "held-2"
+          ],
+          "hand": [],
+          "discard": [
+            "held-1",
+            "held-0",
+            "held-2"
+          ],
+          "exhaust": [
+            "BGConcentrate+"
+          ],
+          "energy": 6,
+          "manual_discards": 3,
+          "retained": []
+        }
+      ]
+    }
+  ]
+}
