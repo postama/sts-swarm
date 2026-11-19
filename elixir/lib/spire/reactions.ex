@@ -15,7 +15,35 @@ defmodule Spire.Reactions do
 
   @doc "Stops future matching; already queued abilities keep their bound rule and conditions."
   def unregister(%State{} = state, id) do
-    %{state | reactions: %{state.reactions | triggers: Map.delete(state.reactions.triggers, id)}}
+    %{
+      state
+      | reactions: %{
+          state.reactions
+          | triggers: Map.delete(state.reactions.triggers, id),
+            one_shots: List.delete(state.reactions.one_shots, id)
+        }
+    }
+  end
+
+  @doc "Registers a fresh ability that is removed as soon as its first eligible occurrence queues."
+  def schedule(%State{} = state, %Trigger{} = trigger) do
+    number =
+      Stream.iterate(state.reactions.next_schedule, &(&1 + 1))
+      |> Enum.find(fn n ->
+        not Map.has_key?(state.reactions.triggers, "@scheduled/" <> Integer.to_string(n))
+      end)
+
+    id = "@scheduled/" <> Integer.to_string(number)
+    state = register(state, id, trigger)
+
+    {%{
+       state
+       | reactions: %{
+           state.reactions
+           | next_schedule: number + 1,
+             one_shots: Enum.sort([id | state.reactions.one_shots])
+         }
+     }, id}
   end
 
   def record_all(state, events), do: Enum.reduce(events, state, &record(&2, &1))
@@ -50,7 +78,7 @@ defmodule Spire.Reactions do
 
         reactions = state.reactions
 
-        %{
+        state = %{
           state
           | reactions: %{
               reactions
@@ -60,6 +88,8 @@ defmodule Spire.Reactions do
                 combat_uses: Map.update(reactions.combat_uses, id, 1, &(&1 + 1))
             }
         }
+
+        if id in reactions.one_shots, do: unregister(state, id), else: state
       else
         state
       end
@@ -139,7 +169,9 @@ defmodule Spire.Reactions do
       turn_uses: reactions.turn_uses,
       combat_uses: reactions.combat_uses,
       next_id: reactions.next_id,
-      next_batch: reactions.next_batch
+      next_batch: reactions.next_batch,
+      one_shots: reactions.one_shots,
+      next_schedule: reactions.next_schedule
     }
   end
 
@@ -160,6 +192,7 @@ defmodule Spire.Reactions do
     observe(%{
       reactions
       | triggers: Map.drop(reactions.triggers, hidden_ids),
+        one_shots: reactions.one_shots -- hidden_ids,
         turn_uses: Map.drop(reactions.turn_uses, hidden_ids),
         combat_uses: Map.drop(reactions.combat_uses, hidden_ids)
     })

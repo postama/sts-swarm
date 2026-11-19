@@ -14,6 +14,7 @@ defmodule Spire.Codec do
     CombatStats,
     Condition,
     Die,
+    Deferred,
     DieControl,
     Effect,
     Event,
@@ -79,25 +80,25 @@ defmodule Spire.Codec do
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 10)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 11)
 
-  def decode_rule(json), do: json |> envelope!("rule", 10) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 11) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 11)
-  def decode_trigger(json), do: json |> envelope!("trigger", 11) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 12)
+  def decode_trigger(json), do: json |> envelope!("trigger", 12) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 9)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 10)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 9) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 10) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
     do: encode("die_control", DieControl.mechanics(control), 1)
 
   def decode_die_control(json), do: json |> envelope!("die_control", 1) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 14)
-  def decode_card(json), do: json |> envelope!("card", 14) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 15)
+  def decode_card(json), do: json |> envelope!("card", 15) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -106,12 +107,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      14
+      15
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 14)
+    node = envelope!(json, "catalog", 15)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -301,12 +302,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      22
+      23
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 22)
+    data = envelope!(json, "state", 23)
 
     keys!(data, [
       "actors",
@@ -440,6 +441,12 @@ defmodule Spire.Codec do
   defp rule!(%{"op" => "sequence"} = node) do
     keys!(node, ["op", "effects"])
     Program.sequence(Enum.map(node["effects"], &rule!/1))
+  end
+
+  defp rule!(%{"op" => "defer"} = node) do
+    keys!(node, ["op", "lifetime", "trigger"])
+    _ = enum!(node["lifetime"], [:once])
+    Deferred.new(trigger!(node["trigger"]))
   end
 
   defp rule!(%{"op" => "conditional"} = node) do
@@ -888,7 +895,17 @@ defmodule Spire.Codec do
   end
 
   defp reactions!(node) do
-    keys!(node, ["triggers", "pending", "turn_uses", "combat_uses", "next_id", "next_batch"])
+    keys!(node, [
+      "triggers",
+      "pending",
+      "turn_uses",
+      "combat_uses",
+      "next_id",
+      "next_batch",
+      "one_shots",
+      "next_schedule"
+    ])
+
     triggers = Map.new(node["triggers"], fn {id, trigger} -> {id, trigger!(trigger)} end)
 
     pending =
@@ -909,6 +926,24 @@ defmodule Spire.Codec do
 
     next_id = nonnegative!(node["next_id"])
     next_batch = nonnegative!(node["next_batch"])
+    next_schedule = nonnegative!(node["next_schedule"])
+    one_shots = node["one_shots"]
+
+    unless is_list(one_shots) and one_shots == Enum.sort(Enum.uniq(one_shots)) and
+             Enum.all?(one_shots, fn id ->
+               is_binary(id) and Map.has_key?(triggers, id) and
+                 String.starts_with?(id, "@scheduled/") and
+                 case Integer.parse(String.replace_prefix(id, "@scheduled/", "")) do
+                   {number, ""} ->
+                     number >= 0 and number < next_schedule and
+                       id == "@scheduled/" <> Integer.to_string(number)
+
+                   _ ->
+                     false
+                 end
+             end),
+           do: raise(ArgumentError, "inconsistent one-shot ability registry")
+
     ids = Enum.map(pending, & &1.id)
     batches = Enum.map(pending, & &1.batch)
 
@@ -922,6 +957,8 @@ defmodule Spire.Codec do
       pending: pending,
       next_id: next_id,
       next_batch: next_batch,
+      one_shots: one_shots,
+      next_schedule: next_schedule,
       turn_uses: usage!(node["turn_uses"]),
       combat_uses: usage!(node["combat_uses"])
     }
