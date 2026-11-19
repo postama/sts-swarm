@@ -1,0 +1,24 @@
+# Core state and rule exchange
+
+`Spire.Codec` implements version 1 JSON envelopes with `kind`, `schema_version`
+and `payload`. Keys are sorted recursively, ordered lists stay ordered, and
+integer quantities/RNG states remain exact JSON integers. Consumers must use
+an integer-safe parser (not JavaScript Number for 64-bit RNG state).
+
+Full-state payloads contain actors, physical-copy zones and private RNG state.
+They are for trusted workers and replay harnesses only. Model observations
+still come from `State.observe/1`. Rule payloads contain the same mechanics
+tree the interpreter exposes: typed quantities, conditions, nested sequences,
+repetition and effect targets. No Python or Java runtime is invoked by Elixir.
+
+Decoding uses fixed enum and operation whitelists, exact field checking, typed
+constructors and resource/zone validation. No input string is converted to an
+arbitrary atom or executed as code. Unknown schema versions are rejected.
+Tests round-trip state and nested rules, reject missing semantic fields or
+inconsistent units, and execute serialized inputs in independent tasks.
+
+The schema covers only the currently implemented core. Full card definitions,
+statuses, actions, phases, pending choices, run state, knowledge state and
+network-worker orchestration follow their mechanic ports. Version changes will
+be explicit; do not silently drop new fields. This codec is not a complete
+replay runner or an untrusted network-service boundary.
