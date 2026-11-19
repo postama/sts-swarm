@@ -38,7 +38,10 @@ defmodule Spire.RetainTest do
         "keep",
         Quantity.literal(:energy, 1),
         :attack,
-        Program.hits(own, [target], [amount]), target: :enemy, retain: true)
+        Program.hits(own, [target], [amount]),
+        target: :enemy,
+        retain: true
+      )
 
     idle = Card.new("idle", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
 
