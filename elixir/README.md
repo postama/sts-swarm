@@ -17,6 +17,11 @@ patterns share compositional programs. Pre-lock controls support tentative
 changes and rerolls; Retain keeps per-copy memory and snapshots it for play.
 Ethereal, advanced powers and full catalog/run coverage remain pending.
 
+Individually converted content begins in `Spire.Content.BoardGame.Cards`.
+Its registry currently contains Heavy Blade and its explicit upgrade. Base
+printed evidence and the upgrade's remaining printed check are recorded in
+`../docs/port/catalog/`; registration alone does not establish completeness.
+
 `State.observe/1` excludes RNG and hidden draw order. `Codec.encode_state/1`
 serializes complete core state for trusted workers, including private data;
 it must never be used as model observation. Rules serialize separately with

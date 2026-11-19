@@ -71,6 +71,7 @@ coverage. Their individual notes record pending interactions.
 | Die controls | [Tentative changes, rerolls, usage commitment and lock timing](die_controls.md) |
 | Retain | [Per-copy memory and compositional play-context snapshots](retain.md) |
 | Card upgrades | [Explicit metadata, upgrade trees and physical-copy mapping](card_upgrades.md) |
+| Catalog | [Individually converted entries and source-verification status](catalog/README.md) |
 
 Next: Ethereal and ongoing powers. Verify these interactions before
 broad catalog conversion.
