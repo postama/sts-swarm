@@ -15,12 +15,29 @@ order, and reactions generated during resolution join later windows. This
 ordering is explicit engine plumbing; card-specific replacement/priorities
 still require review and are not inferred from sorted source identifiers.
 
-Trigger definitions contain event/actor matching, event-time conditions,
+Trigger definitions contain event/actor/optional physical-copy matching, event-time conditions,
 resolution-time conditions, compositional bodies and turn/combat limits. Limits
 reserve uses when queued; turn resets retain combat uses. Event-amount quantity
 expressions snapshot actual gains/losses with their units, while ordinary
 resource reads remain live until resolution. Unregistering stops future matches
 without deleting previously queued snapshots. No probability is modeled yet.
+
+An optional `card` filter matches the event's physical-copy ID. A missing
+filter matches all cards; a specified filter excludes other copies and events
+without a card. Nonmatches do not reserve turn/combat uses. Source-copy bindings
+in filters, bodies and location conditions bind together before registration.
+Unbound filters are rejected at registration. Definition names are never used
+to identify the event's source copy.
+
+This is the selection primitive needed for intrinsic card abilities. The pinned
+Java reference attaches `BGSentinel.triggerOnExhaust` and
+`BGReflex.triggerOnManualDiscard` to a card instance; Python invokes the
+selected card's definition hooks in `_exhaust_card` and `_on_manual_discard`.
+These are secondary implementation references, not printed-card verification.
+No Sentinel, Reflex or automatic intrinsic-hook installation is claimed here.
+Focused tests exercise two physical copies, actor/event mismatches, missing
+event card, matching-only limits, bound movement bodies, stale location guards,
+unregistering queued snapshots, previews and strict serialization.
 
 Python references: `_trigger`, `_flush_deferred_effects`, `_draw`, and
 `TriggeredEffect` in definitions. `scripts.port_reaction_fixtures` generates
@@ -34,7 +51,7 @@ State exchange added reactions in version 2. See [serialization](serialization.m
 for current state and definition versions. Earlier schemas are rejected rather
 than silently dropping reactions or target structure.
 
-Outstanding: card/action and phase integration, definition-specific intrinsic
+Base card/action and phase integration have separate ports. Outstanding: definition-specific intrinsic
 on-draw effects, replacement/coalescing, power stacks, die predicates, chance,
 duration cleanup, target-choice continuations, fatal prevention and terminal
 interruption. Queue tests do not claim full triggered-card or combat parity.

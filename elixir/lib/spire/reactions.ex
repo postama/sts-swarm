@@ -3,6 +3,9 @@ defmodule Spire.Reactions do
   alias Spire.{Condition, Event, Program, State, Trigger}
 
   def register(%State{} = state, id, %Trigger{} = trigger) when is_binary(id) do
+    unless is_nil(trigger.card) or is_binary(trigger.card),
+      do: raise(ArgumentError, "bind a trigger's card filter before registration")
+
     if Map.has_key?(state.reactions.triggers, id),
       do: raise(ArgumentError, "duplicate trigger instance")
 
@@ -145,7 +148,9 @@ defmodule Spire.Reactions do
   end
 
   defp matches?(trigger, event),
-    do: trigger.event == event.type and (is_nil(trigger.actor) or trigger.actor == event.actor)
+    do:
+      trigger.event == event.type and (is_nil(trigger.actor) or trigger.actor == event.actor) and
+        (is_nil(trigger.card) or trigger.card == event.card)
 
   defp eligible?(state, id, trigger) do
     within?(Map.get(state.reactions.turn_uses, id, 0), trigger.max_per_turn) and

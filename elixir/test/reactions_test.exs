@@ -3,6 +3,8 @@ defmodule Spire.ReactionsTest do
 
   alias Spire.{
     Actor,
+    CardMove,
+    CardRef,
     Codec,
     Condition,
     Effect,
@@ -12,6 +14,7 @@ defmodule Spire.ReactionsTest do
     Reactions,
     Resolver,
     State,
+    Target,
     Trigger,
     Zones
   }
@@ -246,11 +249,110 @@ defmodule Spire.ReactionsTest do
     assert Reactions.preview(state, id).status == :requires_chance
     assert Codec.decode_state(Codec.encode_state(state)) == state
     document = Codec.encode_state(state) |> :json.decode()
-    assert document["schema_version"] == 7
+    assert document["schema_version"] == 8
     document = Map.put(document, "schema_version", 1)
 
     assert_raise ArgumentError, fn ->
       Codec.decode_state(IO.iodata_to_binary(:json.encode(document)))
+    end
+  end
+
+  test "copy filters match physical events and reserve limits only for matching copies" do
+    gain = Effect.gain_energy("player", Quantity.literal(:energy, 1))
+    own = Trigger.new(:card_exhausted, gain, card: "copy-a", actor: "player", max_per_turn: 1)
+
+    state =
+      state()
+      |> Reactions.register("own", own)
+      |> Reactions.register("all", Trigger.new(:card_exhausted, gain))
+
+    count = Quantity.literal(:count, 1)
+
+    state =
+      Reactions.record_all(state, [
+        Event.new(:card_exhausted, "player", count, "copy-b"),
+        Event.new(:card_exhausted, "enemy", count, "copy-a"),
+        Event.new(:card_exhausted, "player", count),
+        Event.new(:card_drawn, "player", count, "copy-a")
+      ])
+
+    assert Enum.all?(state.reactions.pending, &(&1.trigger == "all"))
+    assert Map.get(state.reactions.turn_uses, "own", 0) == 0
+
+    state =
+      state
+      |> Reactions.record(Event.new(:card_exhausted, "player", count, "copy-a"))
+      |> Reactions.record(Event.new(:card_exhausted, "player", count, "copy-a"))
+
+    assert Enum.count(state.reactions.pending, &(&1.trigger == "own")) == 1
+    assert state.reactions.turn_uses["own"] == 1
+    assert Codec.decode_trigger(Codec.encode_trigger(own)) == own
+    assert Codec.decode_state(Codec.encode_state(state)) == state
+  end
+
+  test "source-copy filters and bodies bind together without using definition names" do
+    owner = Target.relative(:self)
+    source = CardRef.relative(:source)
+
+    template =
+      Trigger.new(
+        :card_drawn,
+        CardMove.new(owner, source, :hand, :exhaust),
+        actor: owner,
+        card: source,
+        resolution_condition: Condition.card_in(owner, source, :hand)
+      )
+
+    assert Codec.decode_trigger(Codec.encode_trigger(template)) == template
+    assert Trigger.mechanics(template).card == %{binding: :source}
+    assert_raise ArgumentError, fn -> Reactions.register(state(), "unbound", template) end
+    bound = Trigger.bind_targets(template, %{self: "player", source_card: "copy-a"})
+
+    initial =
+      state()
+      |> State.put_zones("player", Zones.new(hand: ["copy-a", "copy-b"]))
+      |> Reactions.register("on-own-draw", bound)
+
+    queued =
+      Reactions.record_all(initial, [
+        Event.new(:card_drawn, "player", Quantity.literal(:count, 1), "copy-b"),
+        Event.new(:card_drawn, "player", Quantity.literal(:count, 1), "copy-a")
+      ])
+
+    [id] = Reactions.available(queued)
+
+    assert queued.reactions.pending |> hd() |> Map.fetch!(:body) ==
+             CardMove.new("player", "copy-a", :hand, :exhaust)
+
+    {next, trace} = Reactions.resolve(queued, id)
+    assert State.zones!(next, "player").hand == ["copy-b"]
+    assert State.zones!(next, "player").exhaust == ["copy-a"]
+    assert Reactions.preview(queued, id) == %{observation: State.observe(next), trace: trace}
+    {moved, _} = CardMove.resolve(queued, CardMove.new("player", "copy-a", :hand, :discard))
+    moved = Reactions.unregister(moved, "on-own-draw")
+    {skipped, skipped_trace} = Reactions.resolve(moved, id)
+    assert [%{op: :reaction_skipped}] = skipped_trace
+    assert State.zones!(skipped, "player").discard == ["copy-a"]
+  end
+
+  test "serialized copy filters are required rather than silently widened to all cards" do
+    trigger = Trigger.new(:card_exhausted, Program.sequence([]), card: "c")
+    document = Codec.encode_trigger(trigger) |> :json.decode()
+    assert document["schema_version"] == 3
+    missing = put_in(document, ["payload"], Map.delete(document["payload"], "card"))
+
+    assert_raise ArgumentError, fn ->
+      Codec.decode_trigger(IO.iodata_to_binary(:json.encode(missing)))
+    end
+
+    old = Map.put(document, "schema_version", 2)
+
+    assert_raise ArgumentError, fn ->
+      Codec.decode_trigger(IO.iodata_to_binary(:json.encode(old)))
+    end
+
+    assert_raise ArgumentError, fn ->
+      Trigger.new(:card_exhausted, Program.sequence([]), card: 42)
     end
   end
 end

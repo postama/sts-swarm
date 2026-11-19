@@ -65,8 +65,8 @@ defmodule Spire.Codec do
 
   def decode_rule(json), do: json |> envelope!("rule", 2) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 2)
-  def decode_trigger(json), do: json |> envelope!("trigger", 2) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 3)
+  def decode_trigger(json), do: json |> envelope!("trigger", 3) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
     do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 1)
@@ -249,12 +249,12 @@ defmodule Spire.Codec do
           Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
         die_control_uses: state.die_control_uses
       },
-      7
+      8
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 7)
+    data = envelope!(json, "state", 8)
 
     keys!(data, ["actors", "rng", "zones", "reactions", "die", "die_controls", "die_control_uses"])
 
@@ -469,6 +469,7 @@ defmodule Spire.Codec do
     keys!(node, [
       "event",
       "actor",
+      "card",
       "body",
       "condition",
       "resolution_condition",
@@ -478,6 +479,7 @@ defmodule Spire.Codec do
 
     Trigger.new(enum!(node["event"], Event.types()), rule!(node["body"]),
       actor: if(node["actor"] == :null, do: nil, else: target!(node["actor"])),
+      card: if(node["card"] == :null, do: nil, else: card_ref!(node["card"])),
       condition: condition!(node["condition"]),
       resolution_condition: condition!(node["resolution_condition"]),
       max_per_turn: nullable(node["max_per_turn"]),
