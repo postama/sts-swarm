@@ -20,6 +20,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Shrug It Off | Python/Java values; printed check pending | Python/Java values; printed check pending | [Block-before-draw and cap correction](shrug_it_off.md) |
 | Exhume | Costs/Exhaust from Python/Java; exclusion from Python; printed check pending | Same evidence limits | [Filtered recovery and source limitations](exhume.md) |
 | Headbutt | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Discard-to-top choices and exact known draws](headbutt.md) |
+| Warcry | Python/Java values; printed check pending | Python/Java values; printed check pending | [Draw-then-topdeck and Dark Embrace timing correction](warcry.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

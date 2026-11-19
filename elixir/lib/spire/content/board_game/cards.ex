@@ -13,6 +13,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.ShrugItOff
   alias Spire.Content.BoardGame.Cards.Exhume
   alias Spire.Content.BoardGame.Cards.Headbutt
+  alias Spire.Content.BoardGame.Cards.Warcry
 
   def definitions,
     do:
@@ -26,7 +27,8 @@ defmodule Spire.Content.BoardGame.Cards do
         Bash.definitions() ++
         TwinStrike.definitions() ++
         PommelStrike.definitions() ++
-        ShrugItOff.definitions() ++ Exhume.definitions() ++ Headbutt.definitions()
+        ShrugItOff.definitions() ++
+        Exhume.definitions() ++ Headbutt.definitions() ++ Warcry.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

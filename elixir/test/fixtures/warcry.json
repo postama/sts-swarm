@@ -1,0 +1,2729 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.warcry; step/PlayCard and PutHandCardOnDrawTop",
+  "cases": [
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [
+            "old"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old",
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [
+            "old"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old",
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a",
+            "draw-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "draw-0"
+          ],
+          "draw": [
+            "discard-a",
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a",
+            "draw-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "draw-0"
+          ],
+          "draw": [
+            "discard-a",
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a",
+            "old"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a",
+            "draw-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old",
+            "draw-0"
+          ],
+          "draw": [
+            "discard-a",
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a",
+            "old"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a",
+            "draw-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old",
+            "draw-0"
+          ],
+          "draw": [
+            "discard-a",
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "draw-3"
+          ],
+          "hand": [
+            "draw-2"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "draw-3"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "draw-3"
+          ],
+          "hand": [
+            "draw-2"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "draw-3"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw-3",
+            "draw-2"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-3"
+          ],
+          "hand": [
+            "old",
+            "draw-2"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old",
+            "draw-3"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw-3",
+            "draw-2"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-3"
+          ],
+          "hand": [
+            "old",
+            "draw-2"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old",
+            "draw-3"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2",
+            "draw-3",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2",
+            "draw-3",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [
+            "old"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old",
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [
+            "old"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old",
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [
+            "old"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old",
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198485,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw-0",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [
+            "old"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-0"
+          ],
+          "hand": [
+            "old",
+            "discard-b",
+            "discard-a"
+          ],
+          "draw": [
+            "draw-0"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "discard-b"
+          ],
+          "hand": [
+            "old",
+            "draw-0",
+            "discard-a"
+          ],
+          "draw": [
+            "discard-b"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "discard-a"
+          ],
+          "hand": [
+            "old",
+            "draw-0",
+            "discard-b"
+          ],
+          "draw": [
+            "discard-a"
+          ],
+          "discard": [],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 11400714819323198527,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "draw-3"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "draw-3",
+            "draw-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "draw-3",
+            "draw-2"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "draw-3"
+          ],
+          "hand": [
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "draw-3",
+            "draw-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "draw-3",
+            "draw-2"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw-3",
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [
+            "draw-0",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-3"
+          ],
+          "hand": [
+            "old",
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old",
+            "draw-3",
+            "draw-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "old",
+            "draw-3",
+            "draw-2"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": false,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [
+            "draw-3",
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [
+            "draw-0",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        },
+        {
+          "selected": [
+            "draw-3"
+          ],
+          "hand": [
+            "old",
+            "draw-2",
+            "draw-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-3"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "draw-2"
+          ],
+          "hand": [
+            "old",
+            "draw-3",
+            "draw-1"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-2"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": [
+            "old"
+          ]
+        },
+        {
+          "selected": [
+            "draw-1"
+          ],
+          "hand": [
+            "old",
+            "draw-3",
+            "draw-2"
+          ],
+          "draw": [
+            "draw-0",
+            "draw-1"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 0,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2",
+            "draw-3",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 0,
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGWarcry+",
+      "before_hand": [
+        "old"
+      ],
+      "before_draw": [
+        "draw-0",
+        "draw-1",
+        "draw-2",
+        "draw-3"
+      ],
+      "before_discard": [
+        "discard-a",
+        "discard-b"
+      ],
+      "blocked": true,
+      "seed": 42,
+      "results": [
+        {
+          "selected": [
+            "old"
+          ],
+          "hand": [],
+          "draw": [
+            "draw-0",
+            "draw-1",
+            "draw-2",
+            "draw-3",
+            "old"
+          ],
+          "discard": [
+            "discard-a",
+            "discard-b"
+          ],
+          "exhaust": [
+            "BGWarcry+"
+          ],
+          "energy": 1,
+          "rng_state": 42,
+          "retained": []
+        }
+      ]
+    }
+  ],
+  "dark_embrace_timing": {
+    "classification": "official_timing_correction",
+    "python_hand_before_topdeck": [
+      "old",
+      "c",
+      "b",
+      "a"
+    ],
+    "python_exhaust_before_topdeck": [
+      "BGWarcry"
+    ],
+    "python_topdeck_choices": [
+      "old",
+      "c",
+      "b",
+      "a"
+    ]
+  }
+}
