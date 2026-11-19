@@ -43,6 +43,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Second Wind | Python body; Java values/metadata; printed check pending | Same evidence limits | [Filtered Exhaust, derived counts and deferred draws](second_wind.md) |
 | Purity | Python choices; Java values/metadata; printed check pending | Same evidence limits | [Optional Exhaust bounds and distinct physical-copy abilities](purity.md) |
 | Sever Soul | Python/Java values and choice bounds; printed check pending | Same evidence limits | [Hit before bounded Exhaust and terminal correction](sever_soul.md) |
+| Clash | Python/Java legality and values; printed check pending | Same evidence limits | [Shared all-Attacks hand requirement and public movement](clash.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
