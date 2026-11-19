@@ -54,6 +54,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Blur | Python/Java values and condition; printed check pending | Same evidence limits | [Separate Block grants from current-turn discard history](blur.md) |
 | Battle Trance | Python lifecycle; Java values/order; printed check pending | Same evidence limits | [Draw restriction, deferred abilities and opening-draw reset](battle_trance.md) |
 | Impervious | Python/Java values; official Block cap applied; printed card pending | Same evidence limits | [Capped Block, Exhaust and Body Slam consequences](impervious.md) |
+| Clothesline | Python/Java values/order; defeated-token correction; printed card pending | Same evidence limits | [Hit before Weak and the next enemy multi-hit](clothesline.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

@@ -32,6 +32,7 @@ defmodule Spire.CatalogFixture do
             "e" =>
               Actor.new(:enemy, 40, 40,
                 block: before["enemy_block"],
+                weak: Map.get(before, "enemy_weak", 0),
                 vulnerable: before["vulnerable"]
               )
           },
@@ -56,6 +57,8 @@ defmodule Spire.CatalogFixture do
 
       assert {enemy.hp, enemy.block, enemy.vulnerable} ==
                {after_case["hp"], after_case["enemy_block"], after_case["vulnerable"]}
+
+      assert enemy.weak == Map.get(after_case, "enemy_weak", 0)
 
       assert {player.strength, player.weak, player.energy, player.block} ==
                {after_case["strength"], after_case["weak"], after_case["energy"],

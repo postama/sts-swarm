@@ -46,6 +46,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Blur
   alias Spire.Content.BoardGame.Cards.BattleTrance
   alias Spire.Content.BoardGame.Cards.Impervious
+  alias Spire.Content.BoardGame.Cards.Clothesline
 
   def definitions,
     do:
@@ -92,7 +93,8 @@ defmodule Spire.Content.BoardGame.Cards do
         FlashOfSteel.definitions() ++
         Flex.definitions() ++
         Outmaneuver.definitions() ++
-        Blur.definitions() ++ BattleTrance.definitions() ++ Impervious.definitions()
+        Blur.definitions() ++
+        BattleTrance.definitions() ++ Impervious.definitions() ++ Clothesline.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
