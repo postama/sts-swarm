@@ -1,0 +1,2439 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "cards.fiend_fire and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 82,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 85,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [],
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 1
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0"
+      ],
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 2
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 76,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 79,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    },
+    {
+      "key": "BGFiend Fire+",
+      "hand": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "exhaust": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "BGFiend Fire+"
+        ],
+        "discard": [],
+        "exhausted": 4
+      }
+    }
+  ]
+}
