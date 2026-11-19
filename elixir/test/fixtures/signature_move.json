@@ -1,0 +1,3558 @@
+{
+  "schema_version": 1,
+  "reference": "cards.signature_move; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGSignatureMove",
+      "held": [],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 34,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 37,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 32,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 35,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 34,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 37,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 32,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 35,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 34,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 37,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 32,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 35,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 34,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 37,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 32,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 35,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 34,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 37,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 32,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 35,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 32,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 35,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 30,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 33,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 32,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 35,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 30,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 33,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 32,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 35,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 30,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 33,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 32,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 35,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 30,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 33,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 32,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 35,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": true,
+      "after": {
+        "hp": 30,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": true,
+      "after": {
+        "hp": 33,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    },
+    {
+      "key": "BGSignatureMove+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "played": false,
+      "after": {
+        "hp": 40,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "energy": 2,
+        "hand": [
+          "copy",
+          "held-0",
+          "held-1"
+        ],
+        "discard": []
+      }
+    }
+  ]
+}

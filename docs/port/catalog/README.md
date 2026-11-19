@@ -44,6 +44,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Purity | Python choices; Java values/metadata; printed check pending | Same evidence limits | [Optional Exhaust bounds and distinct physical-copy abilities](purity.md) |
 | Sever Soul | Python/Java values and choice bounds; printed check pending | Same evidence limits | [Hit before bounded Exhaust and terminal correction](sever_soul.md) |
 | Clash | Python/Java legality and values; printed check pending | Same evidence limits | [Shared all-Attacks hand requirement and public movement](clash.md) |
+| Signature Move | Python/Java legality and values; printed check pending | Same evidence limits | [Inverse hand requirement and interaction with Clash](signature_move.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
