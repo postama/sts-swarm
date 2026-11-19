@@ -8,6 +8,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | --- | --- | --- | --- |
 | Heavy Blade | Printed rulebook p.7 inspected | Python/Java verified; printed image pending | [Behavior, tests and limits](heavy_blade.md) |
 | Sentinel | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Solo behavior and multiplayer limit](sentinel.md) |
+| Dark Embrace Power | Exhaust draw/exception confirmed by rulebook p.18; stacking/guard from references | Not a separate upgraded Power | [Behavior and evidence limits](dark_embrace_power.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

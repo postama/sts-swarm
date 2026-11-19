@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "classification": "python_catalog_parity",
+  "reference": "powers.dark_embrace.POWER; _resolve/APPLY_POWER and _exhaust_card",
+  "cases": [
+    {
+      "stacks": 1,
+      "draw": [
+        "0",
+        "1"
+      ],
+      "after_hand": [
+        "1"
+      ],
+      "after_draw": [
+        "0"
+      ],
+      "after_exhaust": [
+        "source"
+      ]
+    },
+    {
+      "stacks": 1,
+      "draw": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "after_hand": [
+        "4"
+      ],
+      "after_draw": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "after_exhaust": [
+        "source"
+      ]
+    },
+    {
+      "stacks": 2,
+      "draw": [
+        "0",
+        "1"
+      ],
+      "after_hand": [
+        "1",
+        "0"
+      ],
+      "after_draw": [],
+      "after_exhaust": [
+        "source"
+      ]
+    },
+    {
+      "stacks": 2,
+      "draw": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "after_hand": [
+        "4",
+        "3"
+      ],
+      "after_draw": [
+        "0",
+        "1",
+        "2"
+      ],
+      "after_exhaust": [
+        "source"
+      ]
+    },
+    {
+      "stacks": 3,
+      "draw": [
+        "0",
+        "1"
+      ],
+      "after_hand": [
+        "1",
+        "0"
+      ],
+      "after_draw": [],
+      "after_exhaust": [
+        "source"
+      ]
+    },
+    {
+      "stacks": 3,
+      "draw": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "after_hand": [
+        "4",
+        "3",
+        "2"
+      ],
+      "after_draw": [
+        "0",
+        "1"
+      ],
+      "after_exhaust": [
+        "source"
+      ]
+    }
+  ]
+}
