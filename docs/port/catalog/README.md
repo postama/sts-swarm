@@ -34,6 +34,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Fiend Fire | Python/Java values; official multi-hit rule applied; printed card pending | Same evidence limits | [Snapshot-counted Exhaust and grouped hits](fiend_fire.md) |
 | Burning Pact | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Chosen Exhaust followed by printed draws and deferred abilities](burning_pact.md) |
 | Concentrate | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Selected-count Energy, optional discards and explicit pile order](concentrate.md) |
+| Body Slam | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Live Block-to-damage composition and shared hit consequences](body_slam.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

@@ -13,7 +13,8 @@ def fixtures(name):
     cases = []
     for card in (module.CARD, module.UPGRADED):
         if card.is_attack:
-            scenarios = product((0, 2), (0, 1), (0, 1, 3), (0, 3), (0,), (False,), (0, 42))
+            blocks = (0, 1, 7, 20) if name == "body_slam" else (0,)
+            scenarios = product((0, 2), (0, 1), (0, 1, 3), (0, 3), blocks, (False,), (0, 42))
         else:
             scenarios = product((0,), (0,), (0,), (0,), (0, 19), (False, True), (0, 42))
         for strength, weak, vulnerable, enemy_block, block, blocked, seed in scenarios:
@@ -41,7 +42,7 @@ def fixtures(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off"))
+    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")
