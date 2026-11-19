@@ -30,4 +30,20 @@ defmodule Spire.BlockTest do
     assert State.actor!(next, "player").block == 20
     assert State.actor!(state, "player").block == 7
   end
+
+  test "Block removal floors at zero and clearing composes a current-resource read" do
+    for role <- [:player, :enemy], block <- 0..20, amount <- [0, 1, 5, 30] do
+      state = State.new(%{"target" => Actor.new(role, 5, 10, block: block)})
+      effect = Effect.lose_block("target", Quantity.literal(:block, amount))
+      {next, result} = Resolver.resolve(state, effect)
+      assert State.actor!(next, "target").block == max(0, block - amount)
+      assert State.actor!(next, "target").hp == 5
+      assert result.block_lost == min(block, amount)
+      assert Resolver.preview(state, effect) == result
+      clear = Effect.lose_block("target", Quantity.resource("target", :block))
+      {cleared, _} = Resolver.resolve(state, clear)
+      assert State.actor!(cleared, "target").block == 0
+      assert Spire.Codec.decode_rule(Spire.Codec.encode_rule(clear)) == clear
+    end
+  end
 end

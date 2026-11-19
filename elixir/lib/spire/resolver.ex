@@ -48,6 +48,26 @@ defmodule Spire.Resolver do
      }}
   end
 
+  def resolve(
+        %State{} = state,
+        %Effect{op: :lose_block, amount: %Quantity{unit: :block}} = effect
+      ) do
+    before = State.actor!(state, effect.target)
+    amount = Quantity.evaluate(effect.amount, state)
+    lost = min(before.block, amount)
+    after_actor = %{before | block: before.block - lost}
+
+    {State.put_actor(state, effect.target, after_actor),
+     %{
+       op: :lose_block,
+       target: effect.target,
+       amount: amount,
+       block_lost: lost,
+       before: Map.from_struct(before),
+       after: Map.from_struct(after_actor)
+     }}
+  end
+
   def resolve(%State{} = state, %Effect{op: :lose_hp, amount: %Quantity{unit: :hp}} = effect) do
     before = State.actor!(state, effect.target)
     amount = Quantity.evaluate(effect.amount, state)

@@ -5,6 +5,7 @@ defmodule Spire.Codec do
   @effects [
     :damage,
     :gain_block,
+    :lose_block,
     :lose_hp,
     :heal,
     :gain_energy,
