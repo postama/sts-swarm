@@ -23,6 +23,14 @@ defmodule Spire.State do
 
   def zones!(%__MODULE__{zones: zones}, id), do: Map.fetch!(zones, id)
 
+  def outcome(%__MODULE__{actors: actors}) do
+    cond do
+      Enum.any?(actors, fn {_id, actor} -> actor.role == :player and actor.hp == 0 end) -> :lost
+      not Enum.any?(actors, fn {_id, actor} -> actor.role == :enemy and actor.hp > 0 end) -> :won
+      true -> :ongoing
+    end
+  end
+
   def put_zones(%__MODULE__{} = state, id, %Zones{} = zones) do
     _ = actor!(state, id)
     %{state | zones: Map.put(state.zones, id, Zones.validate!(zones))}

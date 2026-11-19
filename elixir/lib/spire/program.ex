@@ -26,26 +26,36 @@ defmodule Spire.Program do
     %__MODULE__{op: :repeat, arguments: [count, body]}
   end
 
-  def run(%State{} = state, rule) do
+  def run(%State{} = state, rule, options \\ []) do
     rule!(rule)
-    {state, reverse_trace} = execute(state, rule, [], :execute)
+    mode = if Keyword.get(options, :combat, false), do: :combat, else: :execute
+    {state, reverse_trace} = execute(state, rule, [], mode)
     {state, Enum.reverse(reverse_trace)}
   end
 
-  def preview(%State{} = state, rule) do
-    rule!(rule)
-
-    case execute(state, rule, [], :preview) do
+  def preview(%State{} = state, rule, options \\ []) do
+    case preview_transition(state, rule, options) do
       {next, trace} ->
-        %{observation: State.observe(next), trace: Enum.reverse(trace)}
+        %{observation: State.observe(next), trace: trace}
 
       {:chance, next, trace, effect} ->
         %{
           status: :requires_chance,
           observation: State.observe(next),
-          trace: Enum.reverse(trace),
+          trace: trace,
           blocked_effect: effect
         }
+    end
+  end
+
+  @doc false
+  def preview_transition(%State{} = state, rule, options \\ []) do
+    rule!(rule)
+    mode = if Keyword.get(options, :combat, false), do: :combat_preview, else: :preview
+
+    case execute(state, rule, [], mode) do
+      {next, trace} -> {next, Enum.reverse(trace)}
+      {:chance, next, trace, effect} -> {:chance, next, Enum.reverse(trace), effect}
     end
   end
 
@@ -93,8 +103,14 @@ defmodule Spire.Program do
   def mechanics(%__MODULE__{op: :repeat, arguments: [count, body]}),
     do: %{op: :repeat, count: Quantity.mechanics(count), body: mechanics(body)}
 
-  defp execute(state, %Effect{} = effect, trace, mode) do
-    if mode == :preview and Resolver.uncertain?(state, effect) do
+  defp execute(state, rule, trace, mode) do
+    if mode in [:combat, :combat_preview] and State.outcome(state) != :ongoing,
+      do: {state, trace},
+      else: execute_rule(state, rule, trace, mode)
+  end
+
+  defp execute_rule(state, %Effect{} = effect, trace, mode) do
+    if mode in [:preview, :combat_preview] and Resolver.uncertain?(state, effect) do
       {:chance, state, trace, Effect.mechanics(effect)}
     else
       {state, consequence} = Resolver.resolve(state, effect)
@@ -102,15 +118,20 @@ defmodule Spire.Program do
     end
   end
 
-  defp execute(state, %__MODULE__{op: :sequence, arguments: rules}, trace, mode) do
+  defp execute_rule(state, %__MODULE__{op: :sequence, arguments: rules}, trace, mode) do
     execute_sequence(state, rules, trace, mode)
   end
 
-  defp execute(state, %__MODULE__{op: :conditional, arguments: [condition, yes, no]}, trace, mode) do
+  defp execute_rule(
+         state,
+         %__MODULE__{op: :conditional, arguments: [condition, yes, no]},
+         trace,
+         mode
+       ) do
     execute(state, if(Condition.evaluate(condition, state), do: yes, else: no), trace, mode)
   end
 
-  defp execute(state, %__MODULE__{op: :repeat, arguments: [count, body]}, trace, mode) do
+  defp execute_rule(state, %__MODULE__{op: :repeat, arguments: [count, body]}, trace, mode) do
     case Quantity.evaluate(count, state) do
       0 ->
         {state, trace}

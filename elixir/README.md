@@ -7,10 +7,11 @@ model training runs here.
 
 The current core includes immutable resources and card zones, Python-compatible
 RNG, typed quantities, atomic resource effects, ordered composition, conditions,
-repetition, draws and reshuffles. `Resolver` returns consequences from execution.
+repetition, draws, reshuffles and deferred reactions. `Resolver` returns consequences from execution.
 `Program.preview` returns exact deterministic prefixes and stops before unknown
-draws. This is a primitive interface; legal combat actions, reaction timing,
-statuses and phases are not yet implemented.
+draws. `CardPlay` adds base legal plays, costs, physical-card placement, cleanup
+and terminal interruption. Full combat phases, statuses and advanced reaction
+interactions are not yet implemented.
 
 `State.observe/1` excludes RNG and hidden draw order. `Codec.encode_state/1`
 serializes complete core state for trusted workers, including private data;

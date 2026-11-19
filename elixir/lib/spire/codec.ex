@@ -2,6 +2,9 @@ defmodule Spire.Codec do
   @moduledoc "Versioned, canonical JSON for worker state and compositional rule exchange."
   alias Spire.{
     Actor,
+    Action,
+    Card,
+    Catalog,
     Condition,
     Effect,
     Event,
@@ -46,6 +49,44 @@ defmodule Spire.Codec do
 
   def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 2)
   def decode_trigger(json), do: json |> envelope!("trigger", 2) |> trigger!()
+
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 1)
+  def decode_card(json), do: json |> envelope!("card", 1) |> card!()
+
+  def encode_catalog(%Catalog{} = catalog) do
+    encode(
+      "catalog",
+      %{
+        definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
+        copies: catalog.copies
+      },
+      1
+    )
+  end
+
+  def decode_catalog(json) do
+    node = envelope!(json, "catalog", 1)
+    keys!(node, ["definitions", "copies"])
+
+    cards =
+      Enum.map(node["definitions"], fn {id, data} ->
+        card = card!(data)
+        unless card.key == id, do: raise(ArgumentError, "definition key mismatch")
+        card
+      end)
+
+    Catalog.new(cards, node["copies"])
+  end
+
+  def encode_action(%Action{} = action),
+    do: encode("action", %{op: :play_card, copy: action.copy, target: action.target}, 1)
+
+  def decode_action(json) do
+    node = envelope!(json, "action", 1)
+    keys!(node, ["op", "copy", "target"])
+    unless node["op"] == "play_card", do: raise(ArgumentError, "unknown action")
+    Action.play_card(node["copy"], nullable(node["target"]))
+  end
 
   @doc "Complete simulator state for trusted workers and replay tests, never a model observation."
   def encode_state(%State{} = state) do
@@ -213,6 +254,22 @@ defmodule Spire.Codec do
       resolution_condition: condition!(node["resolution_condition"]),
       max_per_turn: nullable(node["max_per_turn"]),
       max_per_combat: nullable(node["max_per_combat"])
+    )
+  end
+
+  defp card_data(card), do: Map.put(Card.mechanics(card), :key, card.key)
+
+  defp card!(node) do
+    keys!(node, ["key", "cost", "kind", "body", "target", "destination", "playable"])
+
+    Card.new(
+      node["key"],
+      quantity!(node["cost"]),
+      enum!(node["kind"], [:attack, :skill, :power, :status, :curse]),
+      rule!(node["body"]),
+      target: enum!(node["target"], [:none, :enemy]),
+      destination: enum!(node["destination"], [:discard, :exhaust, :powers, :draw]),
+      playable: node["playable"]
     )
   end
 

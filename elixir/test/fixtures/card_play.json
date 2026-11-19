@@ -1,0 +1,2004 @@
+{
+  "schema_version": 1,
+  "reference": "engine.legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "name": "damage",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          3,
+          "enemy"
+        ]
+      ],
+      "energy": 0,
+      "seed": 0,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "damage",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          3,
+          "enemy"
+        ]
+      ],
+      "energy": 0,
+      "seed": 42,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "damage",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          3,
+          "enemy"
+        ]
+      ],
+      "energy": 1,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 2,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "damage",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          3,
+          "enemy"
+        ]
+      ],
+      "energy": 1,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 2,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "damage",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          3,
+          "enemy"
+        ]
+      ],
+      "energy": 3,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 2,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "damage",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          3,
+          "enemy"
+        ]
+      ],
+      "energy": 3,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 2,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "draw",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "draw",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 0,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "draw",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "draw",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 42,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "draw",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "draw",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked",
+          "a",
+          "c",
+          "b"
+        ],
+        "draw": [],
+        "discard": [
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 11400714819323198485,
+        "winner": null
+      }
+    },
+    {
+      "name": "draw",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "draw",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked",
+          "a",
+          "c",
+          "b"
+        ],
+        "draw": [],
+        "discard": [
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 11400714819323198527,
+        "winner": null
+      }
+    },
+    {
+      "name": "draw",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "draw",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked",
+          "a",
+          "c",
+          "b"
+        ],
+        "draw": [],
+        "discard": [
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 11400714819323198485,
+        "winner": null
+      }
+    },
+    {
+      "name": "draw",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "draw",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked",
+          "a",
+          "c",
+          "b"
+        ],
+        "draw": [],
+        "discard": [
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 11400714819323198527,
+        "winner": null
+      }
+    },
+    {
+      "name": "exhaust",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "exhaust",
+      "effects": [
+        [
+          "draw",
+          1,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 0,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "exhaust",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "exhaust",
+      "effects": [
+        [
+          "draw",
+          1,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 42,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "exhaust",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "exhaust",
+      "effects": [
+        [
+          "draw",
+          1,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "play"
+        ],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "exhaust",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "exhaust",
+      "effects": [
+        [
+          "draw",
+          1,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "play"
+        ],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "exhaust",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "exhaust",
+      "effects": [
+        [
+          "draw",
+          1,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "play"
+        ],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "exhaust",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "exhaust",
+      "effects": [
+        [
+          "draw",
+          1,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [
+          "play"
+        ],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "power",
+      "cost": 1,
+      "kind": "power",
+      "target": "none",
+      "destination": "powers",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 0,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "power",
+      "cost": 1,
+      "kind": "power",
+      "target": "none",
+      "destination": "powers",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 42,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "power",
+      "cost": 1,
+      "kind": "power",
+      "target": "none",
+      "destination": "powers",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 2,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [
+          "play"
+        ],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "power",
+      "cost": 1,
+      "kind": "power",
+      "target": "none",
+      "destination": "powers",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 2,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [
+          "play"
+        ],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "power",
+      "cost": 1,
+      "kind": "power",
+      "target": "none",
+      "destination": "powers",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 2,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [
+          "play"
+        ],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "power",
+      "cost": 1,
+      "kind": "power",
+      "target": "none",
+      "destination": "powers",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 2,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [
+          "play"
+        ],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "rebound",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "draw",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 0,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "rebound",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "draw",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 42,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "rebound",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "draw",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 2,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a",
+          "play"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "rebound",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "draw",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 2,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a",
+          "play"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "rebound",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "draw",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 2,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a",
+          "play"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "rebound",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "draw",
+      "effects": [
+        [
+          "gain_block",
+          2,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 2,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a",
+          "play"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "lose_hp",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "lose_hp",
+          2,
+          "self"
+        ],
+        [
+          "heal",
+          5,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 0,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "lose_hp",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "lose_hp",
+          2,
+          "self"
+        ],
+        [
+          "heal",
+          5,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 42,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "lose_hp",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "lose_hp",
+          2,
+          "self"
+        ],
+        [
+          "heal",
+          5,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "official_rule_correction",
+      "correction": {
+        "player_hp": 0,
+        "winner": "enemy"
+      },
+      "after": {
+        "player_hp": 5,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "lose_hp",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "lose_hp",
+          2,
+          "self"
+        ],
+        [
+          "heal",
+          5,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "official_rule_correction",
+      "correction": {
+        "player_hp": 0,
+        "winner": "enemy"
+      },
+      "after": {
+        "player_hp": 5,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "lose_hp",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "lose_hp",
+          2,
+          "self"
+        ],
+        [
+          "heal",
+          5,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "official_rule_correction",
+      "correction": {
+        "player_hp": 0,
+        "winner": "enemy"
+      },
+      "after": {
+        "player_hp": 5,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "lose_hp",
+      "cost": 1,
+      "kind": "skill",
+      "target": "none",
+      "destination": "discard",
+      "effects": [
+        [
+          "lose_hp",
+          2,
+          "self"
+        ],
+        [
+          "heal",
+          5,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "official_rule_correction",
+      "correction": {
+        "player_hp": 0,
+        "winner": "enemy"
+      },
+      "after": {
+        "player_hp": 5,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "kill",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          10,
+          "enemy"
+        ],
+        [
+          "gain_block",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 0,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": null
+      }
+    },
+    {
+      "name": "kill",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          10,
+          "enemy"
+        ],
+        [
+          "gain_block",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 0,
+      "seed": 42,
+      "legal": [
+        "idle"
+      ],
+      "played": false,
+      "classification": "python_parity",
+      "correction": {},
+      "after": {
+        "player_hp": 2,
+        "block": 0,
+        "enemy_hp": 5,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "play",
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": null
+      }
+    },
+    {
+      "name": "kill",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          10,
+          "enemy"
+        ],
+        [
+          "gain_block",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "official_rule_correction",
+      "correction": {
+        "block": 0
+      },
+      "after": {
+        "player_hp": 2,
+        "block": 3,
+        "enemy_hp": 0,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": "player"
+      }
+    },
+    {
+      "name": "kill",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          10,
+          "enemy"
+        ],
+        [
+          "gain_block",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 1,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "official_rule_correction",
+      "correction": {
+        "block": 0
+      },
+      "after": {
+        "player_hp": 2,
+        "block": 3,
+        "enemy_hp": 0,
+        "enemy_block": 0,
+        "energy": 0,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": "player"
+      }
+    },
+    {
+      "name": "kill",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          10,
+          "enemy"
+        ],
+        [
+          "gain_block",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 0,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "official_rule_correction",
+      "correction": {
+        "block": 0
+      },
+      "after": {
+        "player_hp": 2,
+        "block": 3,
+        "enemy_hp": 0,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 0,
+        "winner": "player"
+      }
+    },
+    {
+      "name": "kill",
+      "cost": 1,
+      "kind": "attack",
+      "target": "enemy",
+      "destination": "discard",
+      "effects": [
+        [
+          "damage",
+          10,
+          "enemy"
+        ],
+        [
+          "gain_block",
+          3,
+          "self"
+        ]
+      ],
+      "energy": 3,
+      "seed": 42,
+      "legal": [
+        "play",
+        "idle"
+      ],
+      "played": true,
+      "classification": "official_rule_correction",
+      "correction": {
+        "block": 0
+      },
+      "after": {
+        "player_hp": 2,
+        "block": 3,
+        "enemy_hp": 0,
+        "enemy_block": 0,
+        "energy": 2,
+        "hand": [
+          "idle",
+          "locked"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "b",
+          "c",
+          "play"
+        ],
+        "exhaust": [],
+        "powers": [],
+        "rng_state": 42,
+        "winner": "player"
+      }
+    }
+  ]
+}

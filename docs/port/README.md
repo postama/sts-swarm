@@ -61,9 +61,11 @@ coverage. Their individual notes record pending interactions.
 | Reactions | [Deferred events, simultaneous choices, limits and bound quantities](reactions.md) |
 | Draw | [Python draw/shuffle parity and conservative chance boundary](draw.md) |
 | Exchange | [Versioned JSON for the current core, not full game state](serialization.md) |
+| Targets | [Typed actor bindings through all rule structures](targets.md) |
+| Card play | [Base costs, legal plays, zones and terminal corrections](card_play.md) |
 
-Next: card/action and combat-phase integration. Verify these representative
-interactions before broad catalog conversion. Statuses, hit modifiers, legal action enumeration, full replays and
+Next: combat-phase integration and hit modifiers. Verify these representative
+interactions before broad catalog conversion. Statuses, complete legal action enumeration, full replays and
 run systems remain unported. No training has started.
 
 Each mechanic commit must add focused execution tests and record its evidence
