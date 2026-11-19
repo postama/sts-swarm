@@ -1,0 +1,3318 @@
+{
+  "schema_version": 1,
+  "reference": "cards.pommel_strike; step/PlayCard",
+  "cases": [
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 2,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 2,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-b",
+          "BGPommel Strike"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 2,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 2,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 38,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 1,
+        "vulnerable": 2,
+        "strength": 0,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 32,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 0,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 35,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 37,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 0,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 1,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 36,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 0,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPommel Strike+",
+      "seed": 42,
+      "before": {
+        "strength": 2,
+        "weak": 1,
+        "vulnerable": 3,
+        "enemy_block": 3,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 39,
+        "enemy_block": 0,
+        "vulnerable": 2,
+        "strength": 2,
+        "weak": 0,
+        "energy": 2,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGPommel Strike+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    }
+  ]
+}

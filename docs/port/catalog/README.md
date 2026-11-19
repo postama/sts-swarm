@@ -16,6 +16,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Tactician | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Self-Exhaust, Energy and chained draws](tactician.md) |
 | Bash | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Hit/debuff order and status tokens](bash.md) |
 | Twin Strike | Printed rulebook p.14 inspected and example tested | Python/Java reference parity; printed check pending | [Grouped hits and official example](twin_strike.md) |
+| Pommel Strike | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Hit-then-draw order and terminal boundary](pommel_strike.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
