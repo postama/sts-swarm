@@ -26,6 +26,7 @@ defmodule Spire.Reactions do
 
   @doc "Queues events from one simultaneous timing window, including first-turn start/combat abilities."
   def record_window(%State{} = state, events) when is_list(events) do
+    state = Spire.TurnStats.record_window(state, events)
     # Sorting makes storage reproducible; no resolution order is selected here.
     batch = state.reactions.next_batch
     state = %{state | reactions: %{state.reactions | next_batch: batch + 1}}
@@ -114,10 +115,10 @@ defmodule Spire.Reactions do
   end
 
   def reset_turn(%State{} = state) do
-    if state.reactions.pending != [],
+    if state.reactions.pending != [] or not is_nil(state.pending_choice),
       do: raise(ArgumentError, "resolve pending reactions before turn reset")
 
-    %{state | reactions: %{state.reactions | turn_uses: %{}}}
+    %{state | reactions: %{state.reactions | turn_uses: %{}}, turn_stats: %{}}
   end
 
   def observe(reactions) do

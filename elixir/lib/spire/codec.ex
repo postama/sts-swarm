@@ -29,6 +29,7 @@ defmodule Spire.Codec do
     State,
     Target,
     Trigger,
+    TurnStats,
     Zones
   }
 
@@ -284,6 +285,7 @@ defmodule Spire.Codec do
           Map.new(state.die_controls, fn {id, control} -> {id, DieControl.mechanics(control)} end),
         die_control_uses: state.die_control_uses,
         pending_choice: choice_data(state.pending_choice),
+        turn_stats: Map.new(state.turn_stats, fn {id, stats} -> {id, Map.from_struct(stats)} end),
         powers:
           Map.new(state.powers, fn {owner, powers} ->
             {owner,
@@ -296,12 +298,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      12
+      13
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 12)
+    data = envelope!(json, "state", 13)
 
     keys!(data, [
       "actors",
@@ -312,7 +314,8 @@ defmodule Spire.Codec do
       "die_controls",
       "die_control_uses",
       "powers",
-      "pending_choice"
+      "pending_choice",
+      "turn_stats"
     ])
 
     actors =
@@ -372,6 +375,16 @@ defmodule Spire.Codec do
         die_controls: controls,
         die_control_uses: usage!(data["die_control_uses"]),
         pending_choice: choice!(data["pending_choice"]),
+        turn_stats:
+          Map.new(data["turn_stats"], fn {actor, fields} ->
+            _ = State.actor!(state, actor)
+            keys!(fields, Enum.map(TurnStats.fields(), &Atom.to_string/1))
+
+            {actor,
+             TurnStats.new(
+               Enum.map(TurnStats.fields(), &{&1, Map.fetch!(fields, Atom.to_string(&1))})
+             )}
+          end),
         powers:
           Map.new(data["powers"], fn {owner, powers} ->
             _ = State.actor!(state, owner)
@@ -509,6 +522,13 @@ defmodule Spire.Codec do
     keys!(node, ["op", "unit", "actor", "resource"])
     quantity = Quantity.resource(target!(node["actor"]), enum!(node["resource"], @resources))
     unit!(quantity, node["unit"])
+  end
+
+  defp quantity!(%{"op" => "turn_stat"} = node) do
+    keys!(node, ["op", "unit", "actor", "field"])
+
+    Quantity.turn_stat(target!(node["actor"]), enum!(node["field"], TurnStats.fields()))
+    |> unit!(node["unit"])
   end
 
   defp quantity!(%{"op" => "as"} = node) do

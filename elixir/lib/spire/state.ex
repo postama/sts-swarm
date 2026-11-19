@@ -11,7 +11,8 @@ defmodule Spire.State do
     die_controls: %{},
     die_control_uses: %{},
     powers: %{},
-    pending_choice: nil
+    pending_choice: nil,
+    turn_stats: %{}
   ]
 
   @type t :: %__MODULE__{actors: %{String.t() => Actor.t()}, rng: RNG.t()}
@@ -64,7 +65,8 @@ defmodule Spire.State do
              {key, %{definition: Spire.Power.mechanics(entry.definition), stacks: entry.stacks}}
            end)}
         end),
-      pending_choice: Spire.Choices.observe(state.pending_choice)
+      pending_choice: Spire.Choices.observe(state.pending_choice),
+      turn_stats: Spire.TurnStats.observe(state)
     }
   end
 end

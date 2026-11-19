@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "classification": "python_parity",
+  "reference": "step/PlayCard and _discard_chosen_hand",
+  "cases": [
+    {
+      "plays": [],
+      "discards": 0,
+      "cards_played": 0,
+      "attacks_played": 0,
+      "manual_discards": 0
+    },
+    {
+      "plays": [],
+      "discards": 1,
+      "cards_played": 0,
+      "attacks_played": 0,
+      "manual_discards": 1
+    },
+    {
+      "plays": [],
+      "discards": 2,
+      "cards_played": 0,
+      "attacks_played": 0,
+      "manual_discards": 2
+    },
+    {
+      "plays": [
+        [
+          "skill-0",
+          "skill"
+        ]
+      ],
+      "discards": 0,
+      "cards_played": 1,
+      "attacks_played": 0,
+      "manual_discards": 0
+    },
+    {
+      "plays": [
+        [
+          "skill-0",
+          "skill"
+        ]
+      ],
+      "discards": 1,
+      "cards_played": 1,
+      "attacks_played": 0,
+      "manual_discards": 1
+    },
+    {
+      "plays": [
+        [
+          "skill-0",
+          "skill"
+        ]
+      ],
+      "discards": 2,
+      "cards_played": 1,
+      "attacks_played": 0,
+      "manual_discards": 2
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ]
+      ],
+      "discards": 0,
+      "cards_played": 1,
+      "attacks_played": 1,
+      "manual_discards": 0
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ]
+      ],
+      "discards": 1,
+      "cards_played": 1,
+      "attacks_played": 1,
+      "manual_discards": 1
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ]
+      ],
+      "discards": 2,
+      "cards_played": 1,
+      "attacks_played": 1,
+      "manual_discards": 2
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ],
+        [
+          "skill-0",
+          "skill"
+        ]
+      ],
+      "discards": 0,
+      "cards_played": 2,
+      "attacks_played": 1,
+      "manual_discards": 0
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ],
+        [
+          "skill-0",
+          "skill"
+        ]
+      ],
+      "discards": 1,
+      "cards_played": 2,
+      "attacks_played": 1,
+      "manual_discards": 1
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ],
+        [
+          "skill-0",
+          "skill"
+        ]
+      ],
+      "discards": 2,
+      "cards_played": 2,
+      "attacks_played": 1,
+      "manual_discards": 2
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ],
+        [
+          "attack-1",
+          "attack"
+        ]
+      ],
+      "discards": 0,
+      "cards_played": 2,
+      "attacks_played": 2,
+      "manual_discards": 0
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ],
+        [
+          "attack-1",
+          "attack"
+        ]
+      ],
+      "discards": 1,
+      "cards_played": 2,
+      "attacks_played": 2,
+      "manual_discards": 1
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ],
+        [
+          "attack-1",
+          "attack"
+        ]
+      ],
+      "discards": 2,
+      "cards_played": 2,
+      "attacks_played": 2,
+      "manual_discards": 2
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ],
+        [
+          "attack-1",
+          "attack"
+        ],
+        [
+          "skill-0",
+          "skill"
+        ]
+      ],
+      "discards": 0,
+      "cards_played": 3,
+      "attacks_played": 2,
+      "manual_discards": 0
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ],
+        [
+          "attack-1",
+          "attack"
+        ],
+        [
+          "skill-0",
+          "skill"
+        ]
+      ],
+      "discards": 1,
+      "cards_played": 3,
+      "attacks_played": 2,
+      "manual_discards": 1
+    },
+    {
+      "plays": [
+        [
+          "attack-0",
+          "attack"
+        ],
+        [
+          "attack-1",
+          "attack"
+        ],
+        [
+          "skill-0",
+          "skill"
+        ]
+      ],
+      "discards": 2,
+      "cards_played": 3,
+      "attacks_played": 2,
+      "manual_discards": 2
+    }
+  ]
+}

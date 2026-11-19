@@ -51,6 +51,13 @@ defmodule Spire.Quantity do
   def event_amount(unit) when unit in @units,
     do: %__MODULE__{unit: unit, expression: {:event_amount}}
 
+  def turn_stat(actor, field) do
+    unless Target.valid?(actor) and field in Spire.TurnStats.fields(),
+      do: raise(ArgumentError, "invalid turn counter reference")
+
+    %__MODULE__{unit: :count, expression: {:turn_stat, actor, field}}
+  end
+
   def shared(:die_face), do: %__MODULE__{unit: :die_face, expression: {:shared, :die_face}}
 
   def shared(:living_enemy_count),
@@ -100,12 +107,16 @@ defmodule Spire.Quantity do
     do: quantity
 
   def bind(%__MODULE__{expression: {:resource, _, _}} = quantity, _amount), do: quantity
+  def bind(%__MODULE__{expression: {:turn_stat, _, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:shared, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:played_card, _}} = quantity, _amount), do: quantity
   def bind(%__MODULE__{expression: {:power, _}} = quantity, _amount), do: quantity
 
   def bind_targets(%__MODULE__{expression: {:resource, id, name}}, bindings),
     do: resource(Target.bind(id, bindings), name)
+
+  def bind_targets(%__MODULE__{expression: {:turn_stat, id, name}}, bindings),
+    do: turn_stat(Target.bind(id, bindings), name)
 
   def bind_targets(%__MODULE__{expression: {:as, quantity}, unit: unit}, bindings),
     do: as(unit, bind_targets(quantity, bindings))
@@ -119,6 +130,9 @@ defmodule Spire.Quantity do
   def bind_targets(%__MODULE__{} = quantity, _bindings), do: quantity
 
   def evaluate(%__MODULE__{expression: {:literal, value}}, %State{}), do: value
+
+  def evaluate(%__MODULE__{expression: {:turn_stat, actor, field}}, state),
+    do: state |> Spire.TurnStats.get(actor) |> Map.fetch!(field)
 
   def evaluate(%__MODULE__{expression: {:shared, :die_face}}, %State{die: %{face: face}})
       when face in 1..6, do: face
@@ -159,6 +173,9 @@ defmodule Spire.Quantity do
 
         {:resource, id, resource} ->
           %{op: :resource, actor: Target.mechanics(id), resource: resource}
+
+        {:turn_stat, id, field} ->
+          %{op: :turn_stat, actor: Target.mechanics(id), field: field}
 
         {:as, quantity} ->
           %{op: :as, input: mechanics(quantity)}
