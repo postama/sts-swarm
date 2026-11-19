@@ -49,6 +49,28 @@ defmodule Spire.Effect do
     }
   end
 
+  def gain_strength(target, %Quantity{unit: :strength} = amount),
+    do: status(:gain_strength, target, amount)
+
+  def lose_strength(target, %Quantity{unit: :strength} = amount),
+    do: status(:lose_strength, target, amount)
+
+  def apply_weak(target, %Quantity{unit: :weak} = amount), do: status(:apply_weak, target, amount)
+
+  def remove_weak(target, %Quantity{unit: :weak} = amount),
+    do: status(:remove_weak, target, amount)
+
+  def apply_vulnerable(target, %Quantity{unit: :vulnerable} = amount),
+    do: status(:apply_vulnerable, target, amount)
+
+  def remove_vulnerable(target, %Quantity{unit: :vulnerable} = amount),
+    do: status(:remove_vulnerable, target, amount)
+
+  defp status(op, target, amount) do
+    unless Target.valid?(target), do: raise(ArgumentError, "invalid status target")
+    %__MODULE__{op: op, target: target, amount: amount}
+  end
+
   def bind_targets(%__MODULE__{} = effect, bindings),
     do: %{
       effect

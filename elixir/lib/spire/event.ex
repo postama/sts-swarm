@@ -4,6 +4,8 @@ defmodule Spire.Event do
 
   @types [
     :block_gained,
+    :strength_gained,
+    :debuff_applied,
     :block_broken,
     :hp_lost,
     :damage_hp_lost,
@@ -40,6 +42,7 @@ defmodule Spire.Event do
   def unit(type) when type in [:block_gained, :block_broken], do: :block
   def unit(type) when type in [:hp_lost, :damage_hp_lost, :healed], do: :hp
   def unit(:energy_gained), do: :energy
+  def unit(:strength_gained), do: :strength
   def unit(type) when type in @types, do: :count
 
   defp build(type, actor, amount, card) do
@@ -68,6 +71,12 @@ defmodule Spire.Event do
 
   def from_consequence(%{op: :gain_energy} = result),
     do: positive(:energy_gained, result.target, :energy, result.energy_change)
+
+  def from_consequence(%{op: :gain_strength} = result),
+    do: positive(:strength_gained, result.target, :strength, result.change)
+
+  def from_consequence(%{op: op} = result) when op in [:apply_weak, :apply_vulnerable],
+    do: positive(:debuff_applied, result.target, :count, result.change)
 
   # Draw records its events internally at each intermediate state.
   def from_consequence(_), do: []

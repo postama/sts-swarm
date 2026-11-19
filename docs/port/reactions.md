@@ -30,8 +30,8 @@ simultaneous-order choices, nested reactions, intermediate draw conditions,
 limits, stale resolution conditions, source removal, serialization and previews
 that stop at unknown draws.
 
-State exchange added reactions in version 2; it is now version 3 with typed
-relative actor bindings. Rule/trigger envelopes are version 2. Earlier schemas
+State exchange added reactions in version 2; it is now version 4 with typed
+relative actor bindings and combat statuses. Rule/trigger envelopes are version 2. Earlier schemas
 are rejected rather than silently dropping reactions or target structure.
 
 Outstanding: card/action and phase integration, definition-specific intrinsic

@@ -1,12 +1,15 @@
 defmodule Spire.Quantity do
   @moduledoc "Typed numerical expressions shared by execution and mechanic representation."
   alias Spire.{State, Target}
-  @units [:damage, :hp, :block, :energy, :count]
+  @units [:damage, :hp, :block, :energy, :count, :strength, :weak, :vulnerable]
   @resource_units %{
     hp: :hp,
     max_hp: :hp,
     block: :block,
     energy: :energy,
+    strength: :strength,
+    weak: :weak,
+    vulnerable: :vulnerable,
     hand_count: :count,
     draw_count: :count,
     discard_count: :count,
@@ -14,7 +17,7 @@ defmodule Spire.Quantity do
   }
   @enforce_keys [:unit, :expression]
   defstruct [:unit, :expression]
-  @type unit :: :damage | :hp | :block | :energy | :count
+  @type unit :: :damage | :hp | :block | :energy | :count | :strength | :weak | :vulnerable
   @type t :: %__MODULE__{unit: unit(), expression: tuple()}
 
   def literal(unit, value) when unit in @units and is_integer(value) and value >= 0 do

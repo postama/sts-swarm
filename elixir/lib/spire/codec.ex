@@ -19,6 +19,12 @@ defmodule Spire.Codec do
   }
 
   @effects [
+    :gain_strength,
+    :lose_strength,
+    :apply_weak,
+    :remove_weak,
+    :apply_vulnerable,
+    :remove_vulnerable,
     :damage,
     :gain_block,
     :lose_block,
@@ -29,8 +35,11 @@ defmodule Spire.Codec do
     :spend_energy,
     :draw
   ]
-  @units [:damage, :hp, :block, :energy, :count]
+  @units [:damage, :hp, :block, :energy, :count, :strength, :weak, :vulnerable]
   @resources [
+    :strength,
+    :weak,
+    :vulnerable,
     :hp,
     :max_hp,
     :block,
@@ -98,22 +107,34 @@ defmodule Spire.Codec do
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
         reactions: Reactions.observe(state.reactions)
       },
-      3
+      4
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 3)
+    data = envelope!(json, "state", 4)
     keys!(data, ["actors", "rng", "zones", "reactions"])
 
     actors =
       Map.new(data["actors"], fn {id, fields} ->
-        keys!(fields, ["role", "hp", "max_hp", "block", "energy"])
+        keys!(fields, [
+          "role",
+          "hp",
+          "max_hp",
+          "block",
+          "energy",
+          "strength",
+          "weak",
+          "vulnerable"
+        ])
 
         actor =
           Actor.new(enum!(fields["role"], [:player, :enemy]), fields["hp"], fields["max_hp"],
             block: fields["block"],
-            energy: fields["energy"]
+            energy: fields["energy"],
+            strength: fields["strength"],
+            weak: fields["weak"],
+            vulnerable: fields["vulnerable"]
           )
 
         {id, actor}

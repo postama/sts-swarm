@@ -63,6 +63,7 @@ coverage. Their individual notes record pending interactions.
 | Exchange | [Versioned JSON for the current core, not full game state](serialization.md) |
 | Targets | [Typed actor bindings through all rule structures](targets.md) |
 | Card play | [Base costs, legal plays, zones and terminal corrections](card_play.md) |
+| Status resources | [Ordinary Strength, Weak and Vulnerable arithmetic](status.md) |
 
 Next: combat-phase integration and hit modifiers. Verify these representative
 interactions before broad catalog conversion. Statuses, complete legal action enumeration, full replays and

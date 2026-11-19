@@ -13,7 +13,7 @@ and round-trip unbound definitions. Actor selection legality and row/area target
 belong to the combat engine and remain pending.
 
 Rule and trigger schema version 2 adds tagged actor-binding objects. State schema
-version 3 includes those nested definitions. Older schema versions are rejected
+version 4 includes those nested definitions and ordinary combat statuses. Older schema versions are rejected
 explicitly. References are represented structurally for model input, not as
 learned entity-name embeddings. These tests establish mechanics preservation,
 not learned transfer.

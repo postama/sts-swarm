@@ -1,0 +1,582 @@
+{
+  "schema_version": 1,
+  "reference": "engine._resolve ordinary statuses",
+  "cases": [
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 0,
+      "amount": 0,
+      "after": 0
+    },
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 0,
+      "amount": 1,
+      "after": 1
+    },
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 0,
+      "amount": 5,
+      "after": 5
+    },
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 0,
+      "amount": 15,
+      "after": 8
+    },
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 7,
+      "amount": 0,
+      "after": 7
+    },
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 7,
+      "amount": 1,
+      "after": 8
+    },
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 7,
+      "amount": 5,
+      "after": 8
+    },
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 7,
+      "amount": 15,
+      "after": 8
+    },
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 8,
+      "amount": 0,
+      "after": 8
+    },
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 8,
+      "amount": 1,
+      "after": 8
+    },
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 8,
+      "amount": 5,
+      "after": 8
+    },
+    {
+      "role": "player",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 8,
+      "amount": 15,
+      "after": 8
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 0,
+      "amount": 0,
+      "after": 0
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 0,
+      "amount": 1,
+      "after": 1
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 0,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 0,
+      "amount": 15,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 2,
+      "amount": 0,
+      "after": 2
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 2,
+      "amount": 1,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 2,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 2,
+      "amount": 15,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 3,
+      "amount": 0,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 3,
+      "amount": 1,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 3,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 3,
+      "amount": 15,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 0,
+      "amount": 0,
+      "after": 0
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 0,
+      "amount": 1,
+      "after": 1
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 0,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 0,
+      "amount": 15,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 2,
+      "amount": 0,
+      "after": 2
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 2,
+      "amount": 1,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 2,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 2,
+      "amount": 15,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 3,
+      "amount": 0,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 3,
+      "amount": 1,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 3,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "player",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 3,
+      "amount": 15,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 0,
+      "amount": 0,
+      "after": 0
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 0,
+      "amount": 1,
+      "after": 1
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 0,
+      "amount": 5,
+      "after": 5
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 0,
+      "amount": 15,
+      "after": 8
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 7,
+      "amount": 0,
+      "after": 7
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 7,
+      "amount": 1,
+      "after": 8
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 7,
+      "amount": 5,
+      "after": 8
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 7,
+      "amount": 15,
+      "after": 8
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 8,
+      "amount": 0,
+      "after": 8
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 8,
+      "amount": 1,
+      "after": 8
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 8,
+      "amount": 5,
+      "after": 8
+    },
+    {
+      "role": "enemy",
+      "op": "gain_strength",
+      "resource": "strength",
+      "initial": 8,
+      "amount": 15,
+      "after": 8
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 0,
+      "amount": 0,
+      "after": 0
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 0,
+      "amount": 1,
+      "after": 1
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 0,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 0,
+      "amount": 15,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 2,
+      "amount": 0,
+      "after": 2
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 2,
+      "amount": 1,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 2,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 2,
+      "amount": 15,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 3,
+      "amount": 0,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 3,
+      "amount": 1,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 3,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_weak",
+      "resource": "weak",
+      "initial": 3,
+      "amount": 15,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 0,
+      "amount": 0,
+      "after": 0
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 0,
+      "amount": 1,
+      "after": 1
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 0,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 0,
+      "amount": 15,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 2,
+      "amount": 0,
+      "after": 2
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 2,
+      "amount": 1,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 2,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 2,
+      "amount": 15,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 3,
+      "amount": 0,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 3,
+      "amount": 1,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 3,
+      "amount": 5,
+      "after": 3
+    },
+    {
+      "role": "enemy",
+      "op": "apply_vulnerable",
+      "resource": "vulnerable",
+      "initial": 3,
+      "amount": 15,
+      "after": 3
+    }
+  ]
+}

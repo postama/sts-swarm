@@ -1,6 +1,6 @@
 defmodule Spire.Resolver do
   @moduledoc "Exact atomic resolution and its consequences use a single execution path."
-  alias Spire.{Draw, Effect, Event, Quantity, Reactions, State}
+  alias Spire.{Draw, Effect, Event, Quantity, Reactions, State, Status}
 
   def resolve(%State{} = state, %Effect{} = effect) do
     {state, consequence} = apply_effect(state, effect)
@@ -145,6 +145,17 @@ defmodule Spire.Resolver do
          %Effect{op: :draw, amount: %Quantity{unit: :count}} = effect
        ),
        do: Draw.resolve(state, effect)
+
+  defp apply_effect(%State{} = state, %Effect{op: op} = effect)
+       when op in [
+              :gain_strength,
+              :lose_strength,
+              :apply_weak,
+              :remove_weak,
+              :apply_vulnerable,
+              :remove_vulnerable
+            ],
+       do: Status.resolve(state, effect)
 
   def uncertain?(state, %Effect{op: :draw} = effect), do: Draw.uncertain?(state, effect)
   def uncertain?(_state, %Effect{}), do: false
