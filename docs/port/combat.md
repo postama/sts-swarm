@@ -47,10 +47,11 @@ round-trip. Full private checkpoints are for trusted replay/worker use only.
 
 ## Remaining scope
 
-Die rolls/manipulation, scripted and conditional enemy patterns, boss/row
+[Shared die rolls](die.md) have a separate verified port. Die manipulation,
+scripted and conditional enemy patterns, boss/row
 ordering derivation, prebattle rules, retention/Ethereal, ongoing powers,
 status duration and immunities, copying, Scry/target continuations, fatal rescue,
 on-death summons/revival, combat-end resets/rewards and run integration remain
-pending. Until die support is added, only fixed-intent encounters without
-die-dependent abilities are covered. The broad catalog remains unported and
+pending. Current encounters still use fixed intents; die-pattern selection is
+next. The broad catalog remains unported and
 model training has not started.

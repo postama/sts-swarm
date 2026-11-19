@@ -17,5 +17,5 @@ finite shared token supplies, uncapped Strength exceptions and timed/temporary
 Strength remain unported. Actor validation currently enforces ordinary caps;
 it must be extended explicitly for verified exceptional mechanics.
 
-State schema version 4 adds the three resources. Earlier state versions are
-rejected instead of silently defaulting missing gameplay state.
+State schema version 4 introduced the three resources. See [serialization](serialization.md)
+for the current version; old versions are rejected instead of silently defaulting gameplay state.

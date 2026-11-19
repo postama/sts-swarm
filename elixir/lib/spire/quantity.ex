@@ -1,7 +1,7 @@
 defmodule Spire.Quantity do
   @moduledoc "Typed numerical expressions shared by execution and mechanic representation."
   alias Spire.{State, Target}
-  @units [:damage, :hp, :block, :energy, :count, :strength, :weak, :vulnerable]
+  @units [:damage, :hp, :block, :energy, :count, :strength, :weak, :vulnerable, :die_face]
   @resource_units %{
     hp: :hp,
     max_hp: :hp,
@@ -17,7 +17,9 @@ defmodule Spire.Quantity do
   }
   @enforce_keys [:unit, :expression]
   defstruct [:unit, :expression]
-  @type unit :: :damage | :hp | :block | :energy | :count | :strength | :weak | :vulnerable
+
+  @type unit ::
+          :damage | :hp | :block | :energy | :count | :strength | :weak | :vulnerable | :die_face
   @type t :: %__MODULE__{unit: unit(), expression: tuple()}
 
   def literal(unit, value) when unit in @units and is_integer(value) and value >= 0 do
@@ -49,6 +51,8 @@ defmodule Spire.Quantity do
   def event_amount(unit) when unit in @units,
     do: %__MODULE__{unit: unit, expression: {:event_amount}}
 
+  def shared(:die_face), do: %__MODULE__{unit: :die_face, expression: {:shared, :die_face}}
+
   @doc "Snapshots the triggering quantity while leaving state resource reads live."
   def bind(
         %__MODULE__{unit: unit, expression: {:event_amount}},
@@ -69,6 +73,7 @@ defmodule Spire.Quantity do
     do: quantity
 
   def bind(%__MODULE__{expression: {:resource, _, _}} = quantity, _amount), do: quantity
+  def bind(%__MODULE__{expression: {:shared, _}} = quantity, _amount), do: quantity
 
   def bind_targets(%__MODULE__{expression: {:resource, id, name}}, bindings),
     do: resource(Target.bind(id, bindings), name)
@@ -85,6 +90,9 @@ defmodule Spire.Quantity do
   def bind_targets(%__MODULE__{} = quantity, _bindings), do: quantity
 
   def evaluate(%__MODULE__{expression: {:literal, value}}, %State{}), do: value
+
+  def evaluate(%__MODULE__{expression: {:shared, :die_face}}, %State{die: %{face: face}})
+      when face in 1..6, do: face
 
   def evaluate(%__MODULE__{expression: {:resource, id, resource}}, state)
       when resource in [:hand_count, :draw_count, :discard_count, :exhaust_count] do
@@ -131,6 +139,9 @@ defmodule Spire.Quantity do
 
         {:event_amount} ->
           %{op: :event_amount}
+
+        {:shared, resource} ->
+          %{op: :shared, resource: resource}
       end
 
     Map.put(node, :unit, unit)

@@ -1,8 +1,8 @@
 # Core state and rule exchange
 
 `Spire.Codec` implements JSON envelopes with `kind`, `schema_version`
-and `payload`. Rules and triggers use version 2; state uses version 4, including
-deferred reactions, typed relative actor bindings and ordinary combat statuses. Earlier schemas are
+and `payload`. Rules and triggers use version 2; state uses version 5, including
+deferred reactions, typed actor bindings, combat statuses and the shared die. Earlier schemas are
 explicitly rejected. Keys are sorted recursively, ordered lists stay ordered, and
 integer quantities/RNG states remain exact JSON integers. Consumers must use
 an integer-safe parser (not JavaScript Number for 64-bit RNG state).

@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 
 from spire_rl.game import (CardDefinition, CardKind, Effect, EffectType, EndTurn,
-                           PlayCard, Target, legal_actions, new_game, step)
+                           EnemyDefinition, PlayCard, Target, legal_actions, new_game, step)
+from spire_rl.game.definitions import EnemyMove
 
 DECK = ("hit", "block", "draw", "idle", "locked", "heal")
 CARDS = {
@@ -28,15 +29,20 @@ def snapshot(state):
             "enemy_hp": state.enemy_hp, "enemy_block": state.enemy_block,
             "hand": list(state.hand), "draw": list(state.draw_pile), "discard": list(state.discard_pile),
             "exhaust": list(state.exhaust_pile), "powers": list(state.active_powers),
-            "rng_state": state.rng.state, "winner": state.winner, "legal": actions(state)}
+            "rng_state": state.rng.state, "die_face": state.enemy_roll,
+            "die_locked": state.die_roll_locked, "winner": state.winner, "legal": actions(state)}
 
 
 def fixtures():
     cases = []
     for seed in (0, 1, 42):
         for hp in (3, 10):
+            # Python skips rolls for fixed enemies. An identical action on all six
+            # faces explicitly couples its RNG to the official once-per-round roll.
+            enemy = EnemyDefinition("fixed-roll-coupling", 12, 0, moves=(
+                EnemyMove("hit", (1, 2, 3, 4, 5, 6), (Effect(EffectType.DEAL_DAMAGE, 2, Target.PLAYER),)),))
             state = new_game(deck=DECK, cards=CARDS, hand_size=3, player_hp=hp,
-                             player_max_hp=10, enemy_hp=12, enemy_attack=2, seed=seed)
+                             player_max_hp=10, enemy=enemy, seed=seed)
             initial = snapshot(state)
             steps = []
             for _ in range(4):
@@ -56,7 +62,8 @@ def fixtures():
                 if state.terminal:
                     break
             cases.append({"seed": seed, "hp": hp, "deck": DECK, "initial": initial, "steps": steps})
-    return {"schema_version": 1, "classification": "python_parity", "cases": cases}
+    return {"schema_version": 1, "classification": "python_parity_with_explicit_roll_coupling",
+            "coupling": "Identical enemy actions on all six faces make Python consume the official shared roll", "cases": cases}
 
 
 if __name__ == "__main__":

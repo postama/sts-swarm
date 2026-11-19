@@ -154,7 +154,7 @@ defmodule Spire.Program do
 
   defp execute_rule(state, %Effect{} = effect, trace, mode) do
     if mode in [:preview, :combat_preview] and Resolver.uncertain?(state, effect) do
-      {:chance, state, trace, Effect.mechanics(effect)}
+      {:chance, state, trace, Resolver.chance(effect)}
     else
       {state, consequence} = Resolver.resolve(state, effect)
       {state, [consequence | trace]}

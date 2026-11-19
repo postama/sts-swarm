@@ -1,6 +1,6 @@
 defmodule Spire.Resolver do
   @moduledoc "Exact atomic resolution and its consequences use a single execution path."
-  alias Spire.{Draw, Effect, Event, Quantity, Reactions, State, Status}
+  alias Spire.{Die, Draw, Effect, Event, Quantity, Reactions, State, Status}
 
   def resolve(%State{} = state, %Effect{} = effect) do
     {state, consequence} = apply_effect(state, effect)
@@ -157,13 +157,34 @@ defmodule Spire.Resolver do
             ],
        do: Status.resolve(state, effect)
 
+  defp apply_effect(
+         %State{} = state,
+         %Effect{op: :roll_die, amount: %Quantity{expression: {:literal, 6}}} = effect
+       ) do
+    _ = State.actor!(state, effect.target)
+    if state.die.locked, do: raise(ArgumentError, "the round die is locked")
+    {die, rng} = Die.roll(state.rng)
+    {%{state | die: die, rng: rng}, %{op: :roll_die, target: effect.target, face: die.face}}
+  end
+
+  def chance(%Effect{op: :roll_die} = effect),
+    do: Map.put(Effect.mechanics(effect), :outcomes, Die.outcomes())
+
+  def chance(%Effect{} = effect), do: Effect.mechanics(effect)
+
+  def uncertain?(state, %Effect{op: :roll_die} = effect) do
+    _ = State.actor!(state, effect.target)
+    if state.die.locked, do: raise(ArgumentError, "the round die is locked")
+    true
+  end
+
   def uncertain?(state, %Effect{op: :draw} = effect), do: Draw.uncertain?(state, effect)
   def uncertain?(_state, %Effect{}), do: false
 
   @doc "Exact consequences for public deterministic effects; hidden draws return a chance boundary."
   def preview(%State{} = state, %Effect{} = effect) do
     if uncertain?(state, effect) do
-      %{status: :requires_chance, effect: Effect.mechanics(effect)}
+      %{status: :requires_chance, effect: chance(effect)}
     else
       {_state, consequence} = resolve(state, effect)
       consequence

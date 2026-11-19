@@ -4,6 +4,7 @@ defmodule Spire.Combat do
     Action,
     CardPlay,
     Catalog,
+    Die,
     Effect,
     Event,
     Program,
@@ -34,6 +35,8 @@ defmodule Spire.Combat do
   @phases [
     :setup,
     :start_turn,
+    :roll,
+    :die_lock,
     :start_window,
     :play,
     :discard,
@@ -261,7 +264,7 @@ defmodule Spire.Combat do
     state = Reactions.reset_turn(combat.state)
     actor = State.actor!(state, combat.player)
     next_actor = %{actor | energy: combat.energy_per_turn, block: 0}
-    state = State.put_actor(state, combat.player, next_actor)
+    state = State.put_actor(%{state | die: %Die{}}, combat.player, next_actor)
     zones = State.zones!(state, combat.player)
     state = State.put_zones(state, combat.player, %{zones | draw_blocked: false})
 
@@ -272,7 +275,7 @@ defmodule Spire.Combat do
       after: Map.from_struct(next_actor)
     }
 
-    combat = %{combat | state: state, turn: combat.turn + 1, phase: :start_window}
+    combat = %{combat | state: state, turn: combat.turn + 1, phase: :roll}
     draw = Effect.draw(combat.player, Quantity.literal(:count, combat.hand_size))
 
     result =
@@ -289,13 +292,37 @@ defmodule Spire.Combat do
 
   defp advance(%{phase: :start_window} = combat, trace, mode) do
     events =
-      [Event.new(:turn_start, combat.player, Quantity.literal(:count, 1))] ++
+      [
+        Event.new(:turn_start, combat.player, Quantity.literal(:count, 1)),
+        Event.new(:die_locked, combat.player, Quantity.literal(:die_face, combat.state.die.face))
+      ] ++
         if combat.turn == 1,
           do: [Event.new(:combat_start, combat.player, Quantity.literal(:count, 1))],
           else: []
 
     state = Reactions.record_window(combat.state, events)
     settle(%{combat | state: state, phase: :play}, trace, mode)
+  end
+
+  defp advance(%{phase: :roll} = combat, trace, mode) do
+    effect = Effect.roll_die(combat.player)
+
+    if mode == :preview do
+      {:chance, combat, trace, Resolver.chance(effect)}
+    else
+      {state, result} = Resolver.resolve(combat.state, effect)
+      settle(%{combat | state: state, phase: :die_lock}, trace ++ [result], mode)
+    end
+  end
+
+  defp advance(%{phase: :die_lock} = combat, trace, mode) do
+    state = %{combat.state | die: Die.lock(combat.state.die)}
+
+    settle(
+      %{combat | state: state, phase: :start_window},
+      trace ++ [%{op: :die_locked, face: state.die.face}],
+      mode
+    )
   end
 
   defp advance(%{phase: :discard} = combat, trace, mode) do

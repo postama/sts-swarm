@@ -26,7 +26,8 @@ defmodule Spire.Event do
     :combat_start,
     :combat_end,
     :enemy_turn_start,
-    :enemy_turn_end
+    :enemy_turn_end,
+    :die_locked
   ]
   @enforce_keys [:type, :actor, :amount]
   defstruct [:type, :actor, :amount, :card]
@@ -47,6 +48,7 @@ defmodule Spire.Event do
   def unit(type) when type in [:hp_lost, :damage_hp_lost, :healed], do: :hp
   def unit(:energy_gained), do: :energy
   def unit(:strength_gained), do: :strength
+  def unit(:die_locked), do: :die_face
   def unit(type) when type in [:hit_dealt, :hit_received], do: :damage
   def unit(type) when type in @types, do: :count
 

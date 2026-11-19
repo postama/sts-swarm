@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
-  "classification": "python_parity",
+  "classification": "python_parity_with_explicit_roll_coupling",
+  "coupling": "Identical enemy actions on all six faces make Python consume the official shared roll",
   "cases": [
     {
       "seed": 0,
@@ -33,7 +34,9 @@
         "discard": [],
         "exhaust": [],
         "powers": [],
-        "rng_state": 1663341875487337577,
+        "rng_state": 13064056694810536062,
+        "die_face": 2,
+        "die_locked": true,
         "winner": null,
         "legal": [
           {
@@ -84,7 +87,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337577,
+            "rng_state": 13064056694810536062,
+            "die_face": 2,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -130,7 +135,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337577,
+            "rng_state": 13064056694810536062,
+            "die_face": 2,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -158,17 +165,19 @@
             "hand": [
               "idle",
               "block",
-              "draw"
+              "heal"
             ],
             "draw": [
-              "hit",
+              "draw",
               "locked",
-              "heal"
+              "hit"
             ],
             "discard": [],
             "exhaust": [],
             "powers": [],
-            "rng_state": 17418742259747381416,
+            "rng_state": 3326683750974675154,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -183,7 +192,7 @@
               },
               {
                 "op": "play",
-                "copy": "draw",
+                "copy": "heal",
                 "target": null
               },
               {
@@ -207,19 +216,21 @@
             "enemy_block": 0,
             "hand": [
               "block",
-              "draw"
+              "heal"
             ],
             "draw": [
-              "hit",
+              "draw",
               "locked",
-              "heal"
+              "hit"
             ],
             "discard": [
               "idle"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 17418742259747381416,
+            "rng_state": 3326683750974675154,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -229,7 +240,7 @@
               },
               {
                 "op": "play",
-                "copy": "draw",
+                "copy": "heal",
                 "target": null
               },
               {
@@ -252,12 +263,12 @@
             "enemy_hp": 12,
             "enemy_block": 0,
             "hand": [
-              "draw"
+              "heal"
             ],
             "draw": [
-              "hit",
+              "draw",
               "locked",
-              "heal"
+              "hit"
             ],
             "discard": [
               "idle",
@@ -265,12 +276,14 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 17418742259747381416,
+            "rng_state": 3326683750974675154,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
-                "copy": "draw",
+                "copy": "heal",
                 "target": null
               },
               {
@@ -291,70 +304,32 @@
             "enemy_hp": 12,
             "enemy_block": 0,
             "hand": [
-              "heal",
+              "hit",
               "locked",
-              "hit"
-            ],
-            "draw": [],
-            "discard": [
-              "idle",
-              "block",
               "draw"
             ],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 17418742259747381416,
-            "winner": null,
-            "legal": [
-              {
-                "op": "play",
-                "copy": "heal",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "hit",
-                "target": "enemy"
-              },
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
-            "op": "play",
-            "copy": "heal",
-            "target": null
-          },
-          "after": {
-            "turn": 3,
-            "hp": 3,
-            "block": 0,
-            "energy": 2,
-            "enemy_hp": 12,
-            "enemy_block": 0,
-            "hand": [
-              "locked",
-              "hit"
-            ],
             "draw": [],
             "discard": [
               "idle",
               "block",
-              "draw",
               "heal"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 17418742259747381416,
+            "rng_state": 14727398570297873639,
+            "die_face": 3,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
                 "copy": "hit",
                 "target": "enemy"
+              },
+              {
+                "op": "play",
+                "copy": "draw",
+                "target": null
               },
               {
                 "op": "end_turn"
@@ -370,178 +345,27 @@
           },
           "after": {
             "turn": 3,
-            "hp": 3,
+            "hp": 2,
             "block": 0,
-            "energy": 1,
-            "enemy_hp": 10,
-            "enemy_block": 0,
-            "hand": [
-              "locked"
-            ],
-            "draw": [],
-            "discard": [
-              "idle",
-              "block",
-              "draw",
-              "heal",
-              "hit"
-            ],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 17418742259747381416,
-            "winner": null,
-            "legal": [
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
-            "op": "end_turn"
-          },
-          "after": {
-            "turn": 4,
-            "hp": 1,
-            "block": 0,
-            "energy": 3,
-            "enemy_hp": 10,
-            "enemy_block": 0,
-            "hand": [
-              "block",
-              "hit",
-              "locked"
-            ],
-            "draw": [
-              "idle",
-              "heal",
-              "draw"
-            ],
-            "discard": [],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 635340061525167377,
-            "winner": null,
-            "legal": [
-              {
-                "op": "play",
-                "copy": "block",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "hit",
-                "target": "enemy"
-              },
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
-            "op": "play",
-            "copy": "block",
-            "target": null
-          },
-          "after": {
-            "turn": 4,
-            "hp": 1,
-            "block": 2,
             "energy": 2,
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "hit",
-              "locked"
-            ],
-            "draw": [
-              "idle",
-              "heal",
+              "locked",
               "draw"
             ],
+            "draw": [],
             "discard": [
-              "block"
-            ],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 635340061525167377,
-            "winner": null,
-            "legal": [
-              {
-                "op": "play",
-                "copy": "hit",
-                "target": "enemy"
-              },
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
-            "op": "play",
-            "copy": "hit",
-            "target": "enemy"
-          },
-          "after": {
-            "turn": 4,
-            "hp": 1,
-            "block": 2,
-            "energy": 1,
-            "enemy_hp": 8,
-            "enemy_block": 0,
-            "hand": [
-              "locked"
-            ],
-            "draw": [
               "idle",
-              "heal",
-              "draw"
-            ],
-            "discard": [
               "block",
+              "heal",
               "hit"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 635340061525167377,
-            "winner": null,
-            "legal": [
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
-            "op": "end_turn"
-          },
-          "after": {
-            "turn": 5,
-            "hp": 1,
-            "block": 0,
-            "energy": 3,
-            "enemy_hp": 8,
-            "enemy_block": 0,
-            "hand": [
-              "draw",
-              "heal",
-              "idle"
-            ],
-            "draw": [],
-            "discard": [
-              "block",
-              "hit",
-              "locked"
-            ],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 635340061525167377,
+            "rng_state": 14727398570297873639,
+            "die_face": 3,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -550,19 +374,83 @@
                 "target": null
               },
               {
-                "op": "play",
-                "copy": "heal",
-                "target": null
-              },
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "play",
+            "copy": "draw",
+            "target": null
+          },
+          "after": {
+            "turn": 3,
+            "hp": 2,
+            "block": 0,
+            "energy": 1,
+            "enemy_hp": 10,
+            "enemy_block": 0,
+            "hand": [
+              "locked",
+              "hit"
+            ],
+            "draw": [
+              "idle",
+              "heal",
+              "block"
+            ],
+            "discard": [
+              "draw"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 12036054880848365862,
+            "die_face": 3,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
               {
                 "op": "play",
-                "copy": "idle",
-                "target": null
+                "copy": "hit",
+                "target": "enemy"
               },
               {
                 "op": "end_turn"
               }
             ]
+          }
+        },
+        {
+          "action": {
+            "op": "end_turn"
+          },
+          "after": {
+            "turn": 3,
+            "hp": 0,
+            "block": 0,
+            "energy": 1,
+            "enemy_hp": 10,
+            "enemy_block": 0,
+            "hand": [],
+            "draw": [
+              "idle",
+              "heal",
+              "block"
+            ],
+            "discard": [
+              "draw",
+              "locked",
+              "hit"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 12036054880848365862,
+            "die_face": 3,
+            "die_locked": true,
+            "winner": "enemy",
+            "legal": []
           }
         }
       ]
@@ -598,7 +486,9 @@
         "discard": [],
         "exhaust": [],
         "powers": [],
-        "rng_state": 1663341875487337577,
+        "rng_state": 13064056694810536062,
+        "die_face": 2,
+        "die_locked": true,
         "winner": null,
         "legal": [
           {
@@ -649,7 +539,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337577,
+            "rng_state": 13064056694810536062,
+            "die_face": 2,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -695,7 +587,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337577,
+            "rng_state": 13064056694810536062,
+            "die_face": 2,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -723,17 +617,19 @@
             "hand": [
               "idle",
               "block",
-              "draw"
+              "heal"
             ],
             "draw": [
-              "hit",
+              "draw",
               "locked",
-              "heal"
+              "hit"
             ],
             "discard": [],
             "exhaust": [],
             "powers": [],
-            "rng_state": 17418742259747381416,
+            "rng_state": 3326683750974675154,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -748,7 +644,7 @@
               },
               {
                 "op": "play",
-                "copy": "draw",
+                "copy": "heal",
                 "target": null
               },
               {
@@ -772,19 +668,21 @@
             "enemy_block": 0,
             "hand": [
               "block",
-              "draw"
+              "heal"
             ],
             "draw": [
-              "hit",
+              "draw",
               "locked",
-              "heal"
+              "hit"
             ],
             "discard": [
               "idle"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 17418742259747381416,
+            "rng_state": 3326683750974675154,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -794,7 +692,7 @@
               },
               {
                 "op": "play",
-                "copy": "draw",
+                "copy": "heal",
                 "target": null
               },
               {
@@ -817,12 +715,12 @@
             "enemy_hp": 12,
             "enemy_block": 0,
             "hand": [
-              "draw"
+              "heal"
             ],
             "draw": [
-              "hit",
+              "draw",
               "locked",
-              "heal"
+              "hit"
             ],
             "discard": [
               "idle",
@@ -830,12 +728,14 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 17418742259747381416,
+            "rng_state": 3326683750974675154,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
-                "copy": "draw",
+                "copy": "heal",
                 "target": null
               },
               {
@@ -856,70 +756,32 @@
             "enemy_hp": 12,
             "enemy_block": 0,
             "hand": [
-              "heal",
+              "hit",
               "locked",
-              "hit"
-            ],
-            "draw": [],
-            "discard": [
-              "idle",
-              "block",
               "draw"
             ],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 17418742259747381416,
-            "winner": null,
-            "legal": [
-              {
-                "op": "play",
-                "copy": "heal",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "hit",
-                "target": "enemy"
-              },
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
-            "op": "play",
-            "copy": "heal",
-            "target": null
-          },
-          "after": {
-            "turn": 3,
-            "hp": 9,
-            "block": 0,
-            "energy": 2,
-            "enemy_hp": 12,
-            "enemy_block": 0,
-            "hand": [
-              "locked",
-              "hit"
-            ],
             "draw": [],
             "discard": [
               "idle",
               "block",
-              "draw",
               "heal"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 17418742259747381416,
+            "rng_state": 14727398570297873639,
+            "die_face": 3,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
                 "copy": "hit",
                 "target": "enemy"
+              },
+              {
+                "op": "play",
+                "copy": "draw",
+                "target": null
               },
               {
                 "op": "end_turn"
@@ -935,27 +797,77 @@
           },
           "after": {
             "turn": 3,
-            "hp": 9,
+            "hp": 8,
             "block": 0,
-            "energy": 1,
+            "energy": 2,
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "locked"
+              "locked",
+              "draw"
             ],
             "draw": [],
             "discard": [
               "idle",
               "block",
-              "draw",
               "heal",
               "hit"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 17418742259747381416,
+            "rng_state": 14727398570297873639,
+            "die_face": 3,
+            "die_locked": true,
             "winner": null,
             "legal": [
+              {
+                "op": "play",
+                "copy": "draw",
+                "target": null
+              },
+              {
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "play",
+            "copy": "draw",
+            "target": null
+          },
+          "after": {
+            "turn": 3,
+            "hp": 8,
+            "block": 0,
+            "energy": 1,
+            "enemy_hp": 10,
+            "enemy_block": 0,
+            "hand": [
+              "locked",
+              "hit"
+            ],
+            "draw": [
+              "idle",
+              "heal",
+              "block"
+            ],
+            "discard": [
+              "draw"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 12036054880848365862,
+            "die_face": 3,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "play",
+                "copy": "hit",
+                "target": "enemy"
+              },
               {
                 "op": "end_turn"
               }
@@ -968,25 +880,27 @@
           },
           "after": {
             "turn": 4,
-            "hp": 7,
+            "hp": 6,
             "block": 0,
             "energy": 3,
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
               "block",
-              "hit",
-              "locked"
-            ],
-            "draw": [
-              "idle",
               "heal",
-              "draw"
+              "idle"
             ],
-            "discard": [],
+            "draw": [],
+            "discard": [
+              "draw",
+              "locked",
+              "hit"
+            ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 635340061525167377,
+            "rng_state": 4990025626462012731,
+            "die_face": 5,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -996,8 +910,13 @@
               },
               {
                 "op": "play",
-                "copy": "hit",
-                "target": "enemy"
+                "copy": "heal",
+                "target": null
+              },
+              {
+                "op": "play",
+                "copy": "idle",
+                "target": null
               },
               {
                 "op": "end_turn"
@@ -1013,32 +932,38 @@
           },
           "after": {
             "turn": 4,
-            "hp": 7,
+            "hp": 6,
             "block": 2,
             "energy": 2,
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "hit",
-              "locked"
-            ],
-            "draw": [
-              "idle",
               "heal",
-              "draw"
+              "idle"
             ],
+            "draw": [],
             "discard": [
+              "draw",
+              "locked",
+              "hit",
               "block"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 635340061525167377,
+            "rng_state": 4990025626462012731,
+            "die_face": 5,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
-                "copy": "hit",
-                "target": "enemy"
+                "copy": "heal",
+                "target": null
+              },
+              {
+                "op": "play",
+                "copy": "idle",
+                "target": null
               },
               {
                 "op": "end_turn"
@@ -1049,33 +974,39 @@
         {
           "action": {
             "op": "play",
-            "copy": "hit",
-            "target": "enemy"
+            "copy": "heal",
+            "target": null
           },
           "after": {
             "turn": 4,
             "hp": 7,
             "block": 2,
             "energy": 1,
-            "enemy_hp": 8,
+            "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "locked"
+              "idle"
             ],
-            "draw": [
-              "idle",
-              "heal",
-              "draw"
-            ],
+            "draw": [],
             "discard": [
+              "draw",
+              "locked",
+              "hit",
               "block",
-              "hit"
+              "heal"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 635340061525167377,
+            "rng_state": 4990025626462012731,
+            "die_face": 5,
+            "die_locked": true,
             "winner": null,
             "legal": [
+              {
+                "op": "play",
+                "copy": "idle",
+                "target": null
+              },
               {
                 "op": "end_turn"
               }
@@ -1091,33 +1022,35 @@
             "hp": 7,
             "block": 0,
             "energy": 3,
-            "enemy_hp": 8,
+            "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "draw",
-              "heal",
-              "idle"
-            ],
-            "draw": [],
-            "discard": [
               "block",
               "hit",
-              "locked"
+              "idle"
             ],
+            "draw": [
+              "heal",
+              "locked",
+              "draw"
+            ],
+            "discard": [],
             "exhaust": [],
             "powers": [],
-            "rng_state": 635340061525167377,
+            "rng_state": 18054082321272548793,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
-                "copy": "draw",
+                "copy": "block",
                 "target": null
               },
               {
                 "op": "play",
-                "copy": "heal",
-                "target": null
+                "copy": "hit",
+                "target": "enemy"
               },
               {
                 "op": "play",
@@ -1163,7 +1096,9 @@
         "discard": [],
         "exhaust": [],
         "powers": [],
-        "rng_state": 1663341875487337578,
+        "rng_state": 13064056694810536063,
+        "die_face": 5,
+        "die_locked": true,
         "winner": null,
         "legal": [
           {
@@ -1209,7 +1144,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337578,
+            "rng_state": 13064056694810536063,
+            "die_face": 5,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1250,7 +1187,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337578,
+            "rng_state": 13064056694810536063,
+            "die_face": 5,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1283,7 +1222,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337578,
+            "rng_state": 6018027440424182932,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1333,7 +1274,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337578,
+            "rng_state": 6018027440424182932,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1378,7 +1321,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337578,
+            "rng_state": 6018027440424182932,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1404,19 +1349,162 @@
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "hit",
-              "draw",
-              "locked"
-            ],
-            "draw": [
               "block",
               "heal",
-              "idle"
+              "draw"
+            ],
+            "draw": [
+              "idle",
+              "locked",
+              "hit"
             ],
             "discard": [],
             "exhaust": [],
             "powers": [],
-            "rng_state": 3326683750974675155,
+            "rng_state": 635340061525167378,
+            "die_face": 3,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "play",
+                "copy": "block",
+                "target": null
+              },
+              {
+                "op": "play",
+                "copy": "heal",
+                "target": null
+              },
+              {
+                "op": "play",
+                "copy": "draw",
+                "target": null
+              },
+              {
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "play",
+            "copy": "block",
+            "target": null
+          },
+          "after": {
+            "turn": 3,
+            "hp": 2,
+            "block": 2,
+            "energy": 2,
+            "enemy_hp": 10,
+            "enemy_block": 0,
+            "hand": [
+              "heal",
+              "draw"
+            ],
+            "draw": [
+              "idle",
+              "locked",
+              "hit"
+            ],
+            "discard": [
+              "block"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 635340061525167378,
+            "die_face": 3,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "play",
+                "copy": "heal",
+                "target": null
+              },
+              {
+                "op": "play",
+                "copy": "draw",
+                "target": null
+              },
+              {
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "play",
+            "copy": "heal",
+            "target": null
+          },
+          "after": {
+            "turn": 3,
+            "hp": 3,
+            "block": 2,
+            "energy": 1,
+            "enemy_hp": 10,
+            "enemy_block": 0,
+            "hand": [
+              "draw"
+            ],
+            "draw": [
+              "idle",
+              "locked",
+              "hit"
+            ],
+            "discard": [
+              "block",
+              "heal"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 635340061525167378,
+            "die_face": 3,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "play",
+                "copy": "draw",
+                "target": null
+              },
+              {
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "end_turn"
+          },
+          "after": {
+            "turn": 4,
+            "hp": 3,
+            "block": 0,
+            "energy": 3,
+            "enemy_hp": 10,
+            "enemy_block": 0,
+            "hand": [
+              "hit",
+              "locked",
+              "idle"
+            ],
+            "draw": [],
+            "discard": [
+              "block",
+              "heal",
+              "draw"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 12036054880848365863,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1426,7 +1514,7 @@
               },
               {
                 "op": "play",
-                "copy": "draw",
+                "copy": "idle",
                 "target": null
               },
               {
@@ -1442,68 +1530,28 @@
             "target": "enemy"
           },
           "after": {
-            "turn": 3,
-            "hp": 2,
+            "turn": 4,
+            "hp": 3,
             "block": 0,
             "energy": 2,
-            "enemy_hp": 8,
-            "enemy_block": 0,
-            "hand": [
-              "draw",
-              "locked"
-            ],
-            "draw": [
-              "block",
-              "heal",
-              "idle"
-            ],
-            "discard": [
-              "hit"
-            ],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 3326683750974675155,
-            "winner": null,
-            "legal": [
-              {
-                "op": "play",
-                "copy": "draw",
-                "target": null
-              },
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
-            "op": "play",
-            "copy": "draw",
-            "target": null
-          },
-          "after": {
-            "turn": 3,
-            "hp": 2,
-            "block": 0,
-            "energy": 1,
             "enemy_hp": 8,
             "enemy_block": 0,
             "hand": [
               "locked",
               "idle"
             ],
-            "draw": [
-              "block",
-              "heal"
-            ],
+            "draw": [],
             "discard": [
-              "hit",
-              "draw"
+              "block",
+              "heal",
+              "draw",
+              "hit"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 3326683750974675155,
+            "rng_state": 12036054880848365863,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1519,31 +1567,84 @@
         },
         {
           "action": {
-            "op": "end_turn"
+            "op": "play",
+            "copy": "idle",
+            "target": null
           },
           "after": {
-            "turn": 3,
-            "hp": 0,
+            "turn": 4,
+            "hp": 3,
             "block": 0,
-            "energy": 1,
+            "energy": 2,
             "enemy_hp": 8,
             "enemy_block": 0,
-            "hand": [],
-            "draw": [
-              "block",
-              "heal"
+            "hand": [
+              "locked"
             ],
+            "draw": [],
             "discard": [
-              "hit",
+              "block",
+              "heal",
               "draw",
-              "locked",
+              "hit",
               "idle"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 3326683750974675155,
-            "winner": "enemy",
-            "legal": []
+            "rng_state": 12036054880848365863,
+            "die_face": 4,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "end_turn"
+          },
+          "after": {
+            "turn": 5,
+            "hp": 1,
+            "block": 0,
+            "energy": 3,
+            "enemy_hp": 8,
+            "enemy_block": 0,
+            "hand": [
+              "draw",
+              "block",
+              "locked"
+            ],
+            "draw": [
+              "idle",
+              "heal",
+              "hit"
+            ],
+            "discard": [],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 6653367501949350309,
+            "die_face": 6,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "play",
+                "copy": "draw",
+                "target": null
+              },
+              {
+                "op": "play",
+                "copy": "block",
+                "target": null
+              },
+              {
+                "op": "end_turn"
+              }
+            ]
           }
         }
       ]
@@ -1579,7 +1680,9 @@
         "discard": [],
         "exhaust": [],
         "powers": [],
-        "rng_state": 1663341875487337578,
+        "rng_state": 13064056694810536063,
+        "die_face": 5,
+        "die_locked": true,
         "winner": null,
         "legal": [
           {
@@ -1625,7 +1728,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337578,
+            "rng_state": 13064056694810536063,
+            "die_face": 5,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1666,7 +1771,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337578,
+            "rng_state": 13064056694810536063,
+            "die_face": 5,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1699,7 +1806,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337578,
+            "rng_state": 6018027440424182932,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1749,7 +1858,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337578,
+            "rng_state": 6018027440424182932,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1794,7 +1905,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337578,
+            "rng_state": 6018027440424182932,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -1820,146 +1933,28 @@
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "hit",
-              "draw",
-              "locked"
-            ],
-            "draw": [
               "block",
               "heal",
-              "idle"
-            ],
-            "discard": [],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 3326683750974675155,
-            "winner": null,
-            "legal": [
-              {
-                "op": "play",
-                "copy": "hit",
-                "target": "enemy"
-              },
-              {
-                "op": "play",
-                "copy": "draw",
-                "target": null
-              },
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
-            "op": "play",
-            "copy": "hit",
-            "target": "enemy"
-          },
-          "after": {
-            "turn": 3,
-            "hp": 8,
-            "block": 0,
-            "energy": 2,
-            "enemy_hp": 8,
-            "enemy_block": 0,
-            "hand": [
-              "draw",
-              "locked"
+              "draw"
             ],
             "draw": [
-              "block",
-              "heal",
-              "idle"
-            ],
-            "discard": [
+              "idle",
+              "locked",
               "hit"
-            ],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 3326683750974675155,
-            "winner": null,
-            "legal": [
-              {
-                "op": "play",
-                "copy": "draw",
-                "target": null
-              },
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
-            "op": "play",
-            "copy": "draw",
-            "target": null
-          },
-          "after": {
-            "turn": 3,
-            "hp": 8,
-            "block": 0,
-            "energy": 1,
-            "enemy_hp": 8,
-            "enemy_block": 0,
-            "hand": [
-              "locked",
-              "idle"
-            ],
-            "draw": [
-              "block",
-              "heal"
-            ],
-            "discard": [
-              "hit",
-              "draw"
-            ],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 3326683750974675155,
-            "winner": null,
-            "legal": [
-              {
-                "op": "play",
-                "copy": "idle",
-                "target": null
-              },
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
-            "op": "end_turn"
-          },
-          "after": {
-            "turn": 4,
-            "hp": 6,
-            "block": 0,
-            "energy": 3,
-            "enemy_hp": 8,
-            "enemy_block": 0,
-            "hand": [
-              "heal",
-              "block",
-              "draw"
-            ],
-            "draw": [
-              "locked",
-              "hit",
-              "idle"
             ],
             "discard": [],
             "exhaust": [],
             "powers": [],
             "rng_state": 635340061525167378,
+            "die_face": 3,
+            "die_locked": true,
             "winner": null,
             "legal": [
+              {
+                "op": "play",
+                "copy": "block",
+                "target": null
+              },
               {
                 "op": "play",
                 "copy": "heal",
@@ -1967,7 +1962,50 @@
               },
               {
                 "op": "play",
-                "copy": "block",
+                "copy": "draw",
+                "target": null
+              },
+              {
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "play",
+            "copy": "block",
+            "target": null
+          },
+          "after": {
+            "turn": 3,
+            "hp": 8,
+            "block": 2,
+            "energy": 2,
+            "enemy_hp": 10,
+            "enemy_block": 0,
+            "hand": [
+              "heal",
+              "draw"
+            ],
+            "draw": [
+              "idle",
+              "locked",
+              "hit"
+            ],
+            "discard": [
+              "block"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 635340061525167378,
+            "die_face": 3,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "play",
+                "copy": "heal",
                 "target": null
               },
               {
@@ -1988,73 +2026,29 @@
             "target": null
           },
           "after": {
-            "turn": 4,
-            "hp": 7,
-            "block": 0,
-            "energy": 2,
-            "enemy_hp": 8,
+            "turn": 3,
+            "hp": 9,
+            "block": 2,
+            "energy": 1,
+            "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "block",
               "draw"
             ],
             "draw": [
+              "idle",
               "locked",
-              "hit",
-              "idle"
+              "hit"
             ],
             "discard": [
+              "block",
               "heal"
             ],
             "exhaust": [],
             "powers": [],
             "rng_state": 635340061525167378,
-            "winner": null,
-            "legal": [
-              {
-                "op": "play",
-                "copy": "block",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "draw",
-                "target": null
-              },
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
-            "op": "play",
-            "copy": "block",
-            "target": null
-          },
-          "after": {
-            "turn": 4,
-            "hp": 7,
-            "block": 2,
-            "energy": 1,
-            "enemy_hp": 8,
-            "enemy_block": 0,
-            "hand": [
-              "draw"
-            ],
-            "draw": [
-              "locked",
-              "hit",
-              "idle"
-            ],
-            "discard": [
-              "heal",
-              "block"
-            ],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 635340061525167378,
+            "die_face": 3,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2073,26 +2067,75 @@
             "op": "end_turn"
           },
           "after": {
-            "turn": 5,
-            "hp": 7,
+            "turn": 4,
+            "hp": 9,
             "block": 0,
             "energy": 3,
-            "enemy_hp": 8,
+            "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "idle",
               "hit",
-              "locked"
+              "locked",
+              "idle"
             ],
             "draw": [],
             "discard": [
-              "heal",
               "block",
+              "heal",
               "draw"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 635340061525167378,
+            "rng_state": 12036054880848365863,
+            "die_face": 4,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "play",
+                "copy": "hit",
+                "target": "enemy"
+              },
+              {
+                "op": "play",
+                "copy": "idle",
+                "target": null
+              },
+              {
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "play",
+            "copy": "hit",
+            "target": "enemy"
+          },
+          "after": {
+            "turn": 4,
+            "hp": 9,
+            "block": 0,
+            "energy": 2,
+            "enemy_hp": 8,
+            "enemy_block": 0,
+            "hand": [
+              "locked",
+              "idle"
+            ],
+            "draw": [],
+            "discard": [
+              "block",
+              "heal",
+              "draw",
+              "hit"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 12036054880848365863,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2101,9 +2144,86 @@
                 "target": null
               },
               {
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "play",
+            "copy": "idle",
+            "target": null
+          },
+          "after": {
+            "turn": 4,
+            "hp": 9,
+            "block": 0,
+            "energy": 2,
+            "enemy_hp": 8,
+            "enemy_block": 0,
+            "hand": [
+              "locked"
+            ],
+            "draw": [],
+            "discard": [
+              "block",
+              "heal",
+              "draw",
+              "hit",
+              "idle"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 12036054880848365863,
+            "die_face": 4,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "end_turn"
+          },
+          "after": {
+            "turn": 5,
+            "hp": 7,
+            "block": 0,
+            "energy": 3,
+            "enemy_hp": 8,
+            "enemy_block": 0,
+            "hand": [
+              "draw",
+              "block",
+              "locked"
+            ],
+            "draw": [
+              "idle",
+              "heal",
+              "hit"
+            ],
+            "discard": [],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 6653367501949350309,
+            "die_face": 6,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
                 "op": "play",
-                "copy": "hit",
-                "target": "enemy"
+                "copy": "draw",
+                "target": null
+              },
+              {
+                "op": "play",
+                "copy": "block",
+                "target": null
               },
               {
                 "op": "end_turn"
@@ -2144,7 +2264,9 @@
         "discard": [],
         "exhaust": [],
         "powers": [],
-        "rng_state": 1663341875487337619,
+        "rng_state": 13064056694810536104,
+        "die_face": 6,
+        "die_locked": true,
         "winner": null,
         "legal": [
           {
@@ -2190,7 +2312,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337619,
+            "rng_state": 13064056694810536104,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2231,7 +2355,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337619,
+            "rng_state": 13064056694810536104,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2264,7 +2390,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337619,
+            "rng_state": 6018027440424182973,
+            "die_face": 2,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2314,7 +2442,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337619,
+            "rng_state": 6018027440424182973,
+            "die_face": 2,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2359,7 +2489,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337619,
+            "rng_state": 6018027440424182973,
+            "die_face": 2,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2385,34 +2517,31 @@
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "draw",
+              "heal",
               "block",
-              "idle"
+              "locked"
             ],
             "draw": [
-              "hit",
-              "locked",
-              "heal"
+              "draw",
+              "idle",
+              "hit"
             ],
             "discard": [],
             "exhaust": [],
             "powers": [],
-            "rng_state": 3326683750974675196,
+            "rng_state": 635340061525167419,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
-                "copy": "draw",
+                "copy": "heal",
                 "target": null
               },
               {
                 "op": "play",
                 "copy": "block",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "idle",
                 "target": null
               },
               {
@@ -2424,46 +2553,38 @@
         {
           "action": {
             "op": "play",
-            "copy": "draw",
+            "copy": "heal",
             "target": null
           },
           "after": {
             "turn": 3,
-            "hp": 2,
+            "hp": 3,
             "block": 0,
             "energy": 2,
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
               "block",
-              "idle",
-              "heal"
-            ],
-            "draw": [
-              "hit",
               "locked"
             ],
+            "draw": [
+              "draw",
+              "idle",
+              "hit"
+            ],
             "discard": [
-              "draw"
+              "heal"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 3326683750974675196,
+            "rng_state": 635340061525167419,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
                 "copy": "block",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "idle",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "heal",
                 "target": null
               },
               {
@@ -2480,38 +2601,30 @@
           },
           "after": {
             "turn": 3,
-            "hp": 2,
+            "hp": 3,
             "block": 2,
             "energy": 1,
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "idle",
-              "heal"
-            ],
-            "draw": [
-              "hit",
               "locked"
             ],
-            "discard": [
+            "draw": [
               "draw",
+              "idle",
+              "hit"
+            ],
+            "discard": [
+              "heal",
               "block"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 3326683750974675196,
+            "rng_state": 635340061525167419,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
-              {
-                "op": "play",
-                "copy": "idle",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "heal",
-                "target": null
-              },
               {
                 "op": "end_turn"
               }
@@ -2524,31 +2637,38 @@
           },
           "after": {
             "turn": 4,
-            "hp": 2,
+            "hp": 3,
             "block": 0,
             "energy": 3,
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "locked",
               "hit",
+              "idle",
               "draw"
             ],
-            "draw": [
+            "draw": [],
+            "discard": [
               "heal",
-              "idle",
-              "block"
+              "block",
+              "locked"
             ],
-            "discard": [],
             "exhaust": [],
             "powers": [],
-            "rng_state": 635340061525167419,
+            "rng_state": 12036054880848365904,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
                 "copy": "hit",
                 "target": "enemy"
+              },
+              {
+                "op": "play",
+                "copy": "idle",
+                "target": null
               },
               {
                 "op": "play",
@@ -2569,26 +2689,74 @@
           },
           "after": {
             "turn": 4,
-            "hp": 2,
+            "hp": 3,
             "block": 0,
             "energy": 2,
             "enemy_hp": 8,
             "enemy_block": 0,
             "hand": [
-              "locked",
+              "idle",
               "draw"
             ],
-            "draw": [
-              "heal",
-              "idle",
-              "block"
-            ],
+            "draw": [],
             "discard": [
+              "heal",
+              "block",
+              "locked",
               "hit"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 635340061525167419,
+            "rng_state": 12036054880848365904,
+            "die_face": 4,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "play",
+                "copy": "idle",
+                "target": null
+              },
+              {
+                "op": "play",
+                "copy": "draw",
+                "target": null
+              },
+              {
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "play",
+            "copy": "idle",
+            "target": null
+          },
+          "after": {
+            "turn": 4,
+            "hp": 3,
+            "block": 0,
+            "energy": 2,
+            "enemy_hp": 8,
+            "enemy_block": 0,
+            "hand": [
+              "draw"
+            ],
+            "draw": [],
+            "discard": [
+              "heal",
+              "block",
+              "locked",
+              "hit",
+              "idle"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 12036054880848365904,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2604,72 +2772,52 @@
         },
         {
           "action": {
-            "op": "play",
-            "copy": "draw",
-            "target": null
+            "op": "end_turn"
           },
           "after": {
-            "turn": 4,
-            "hp": 2,
+            "turn": 5,
+            "hp": 1,
             "block": 0,
-            "energy": 1,
+            "energy": 3,
             "enemy_hp": 8,
             "enemy_block": 0,
             "hand": [
-              "locked",
-              "block"
+              "hit",
+              "block",
+              "heal"
             ],
             "draw": [
-              "heal",
+              "locked",
+              "draw",
               "idle"
             ],
-            "discard": [
-              "hit",
-              "draw"
-            ],
+            "discard": [],
             "exhaust": [],
             "powers": [],
-            "rng_state": 635340061525167419,
+            "rng_state": 6653367501949350350,
+            "die_face": 5,
+            "die_locked": true,
             "winner": null,
             "legal": [
+              {
+                "op": "play",
+                "copy": "hit",
+                "target": "enemy"
+              },
               {
                 "op": "play",
                 "copy": "block",
                 "target": null
               },
               {
+                "op": "play",
+                "copy": "heal",
+                "target": null
+              },
+              {
                 "op": "end_turn"
               }
             ]
-          }
-        },
-        {
-          "action": {
-            "op": "end_turn"
-          },
-          "after": {
-            "turn": 4,
-            "hp": 0,
-            "block": 0,
-            "energy": 1,
-            "enemy_hp": 8,
-            "enemy_block": 0,
-            "hand": [],
-            "draw": [
-              "heal",
-              "idle"
-            ],
-            "discard": [
-              "hit",
-              "draw",
-              "locked",
-              "block"
-            ],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 635340061525167419,
-            "winner": "enemy",
-            "legal": []
           }
         }
       ]
@@ -2705,7 +2853,9 @@
         "discard": [],
         "exhaust": [],
         "powers": [],
-        "rng_state": 1663341875487337619,
+        "rng_state": 13064056694810536104,
+        "die_face": 6,
+        "die_locked": true,
         "winner": null,
         "legal": [
           {
@@ -2751,7 +2901,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337619,
+            "rng_state": 13064056694810536104,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2792,7 +2944,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337619,
+            "rng_state": 13064056694810536104,
+            "die_face": 6,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2825,7 +2979,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337619,
+            "rng_state": 6018027440424182973,
+            "die_face": 2,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2875,7 +3031,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337619,
+            "rng_state": 6018027440424182973,
+            "die_face": 2,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2920,7 +3078,9 @@
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 1663341875487337619,
+            "rng_state": 6018027440424182973,
+            "die_face": 2,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -2946,34 +3106,31 @@
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "draw",
+              "heal",
               "block",
-              "idle"
+              "locked"
             ],
             "draw": [
-              "hit",
-              "locked",
-              "heal"
+              "draw",
+              "idle",
+              "hit"
             ],
             "discard": [],
             "exhaust": [],
             "powers": [],
-            "rng_state": 3326683750974675196,
+            "rng_state": 635340061525167419,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
-                "copy": "draw",
+                "copy": "heal",
                 "target": null
               },
               {
                 "op": "play",
                 "copy": "block",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "idle",
                 "target": null
               },
               {
@@ -2985,46 +3142,38 @@
         {
           "action": {
             "op": "play",
-            "copy": "draw",
+            "copy": "heal",
             "target": null
           },
           "after": {
             "turn": 3,
-            "hp": 8,
+            "hp": 9,
             "block": 0,
             "energy": 2,
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
               "block",
-              "idle",
-              "heal"
-            ],
-            "draw": [
-              "hit",
               "locked"
             ],
+            "draw": [
+              "draw",
+              "idle",
+              "hit"
+            ],
             "discard": [
-              "draw"
+              "heal"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 3326683750974675196,
+            "rng_state": 635340061525167419,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
                 "copy": "block",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "idle",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "heal",
                 "target": null
               },
               {
@@ -3041,38 +3190,30 @@
           },
           "after": {
             "turn": 3,
-            "hp": 8,
+            "hp": 9,
             "block": 2,
             "energy": 1,
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "idle",
-              "heal"
-            ],
-            "draw": [
-              "hit",
               "locked"
             ],
-            "discard": [
+            "draw": [
               "draw",
+              "idle",
+              "hit"
+            ],
+            "discard": [
+              "heal",
               "block"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 3326683750974675196,
+            "rng_state": 635340061525167419,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
-              {
-                "op": "play",
-                "copy": "idle",
-                "target": null
-              },
-              {
-                "op": "play",
-                "copy": "heal",
-                "target": null
-              },
               {
                 "op": "end_turn"
               }
@@ -3085,31 +3226,38 @@
           },
           "after": {
             "turn": 4,
-            "hp": 8,
+            "hp": 9,
             "block": 0,
             "energy": 3,
             "enemy_hp": 10,
             "enemy_block": 0,
             "hand": [
-              "locked",
               "hit",
+              "idle",
               "draw"
             ],
-            "draw": [
+            "draw": [],
+            "discard": [
               "heal",
-              "idle",
-              "block"
+              "block",
+              "locked"
             ],
-            "discard": [],
             "exhaust": [],
             "powers": [],
-            "rng_state": 635340061525167419,
+            "rng_state": 12036054880848365904,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
                 "copy": "hit",
                 "target": "enemy"
+              },
+              {
+                "op": "play",
+                "copy": "idle",
+                "target": null
               },
               {
                 "op": "play",
@@ -3130,26 +3278,74 @@
           },
           "after": {
             "turn": 4,
-            "hp": 8,
+            "hp": 9,
             "block": 0,
             "energy": 2,
             "enemy_hp": 8,
             "enemy_block": 0,
             "hand": [
-              "locked",
+              "idle",
               "draw"
             ],
-            "draw": [
-              "heal",
-              "idle",
-              "block"
-            ],
+            "draw": [],
             "discard": [
+              "heal",
+              "block",
+              "locked",
               "hit"
             ],
             "exhaust": [],
             "powers": [],
-            "rng_state": 635340061525167419,
+            "rng_state": 12036054880848365904,
+            "die_face": 4,
+            "die_locked": true,
+            "winner": null,
+            "legal": [
+              {
+                "op": "play",
+                "copy": "idle",
+                "target": null
+              },
+              {
+                "op": "play",
+                "copy": "draw",
+                "target": null
+              },
+              {
+                "op": "end_turn"
+              }
+            ]
+          }
+        },
+        {
+          "action": {
+            "op": "play",
+            "copy": "idle",
+            "target": null
+          },
+          "after": {
+            "turn": 4,
+            "hp": 9,
+            "block": 0,
+            "energy": 2,
+            "enemy_hp": 8,
+            "enemy_block": 0,
+            "hand": [
+              "draw"
+            ],
+            "draw": [],
+            "discard": [
+              "heal",
+              "block",
+              "locked",
+              "hit",
+              "idle"
+            ],
+            "exhaust": [],
+            "powers": [],
+            "rng_state": 12036054880848365904,
+            "die_face": 4,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
@@ -3165,75 +3361,41 @@
         },
         {
           "action": {
-            "op": "play",
-            "copy": "draw",
-            "target": null
-          },
-          "after": {
-            "turn": 4,
-            "hp": 8,
-            "block": 0,
-            "energy": 1,
-            "enemy_hp": 8,
-            "enemy_block": 0,
-            "hand": [
-              "locked",
-              "block"
-            ],
-            "draw": [
-              "heal",
-              "idle"
-            ],
-            "discard": [
-              "hit",
-              "draw"
-            ],
-            "exhaust": [],
-            "powers": [],
-            "rng_state": 635340061525167419,
-            "winner": null,
-            "legal": [
-              {
-                "op": "play",
-                "copy": "block",
-                "target": null
-              },
-              {
-                "op": "end_turn"
-              }
-            ]
-          }
-        },
-        {
-          "action": {
             "op": "end_turn"
           },
           "after": {
             "turn": 5,
-            "hp": 6,
+            "hp": 7,
             "block": 0,
             "energy": 3,
             "enemy_hp": 8,
             "enemy_block": 0,
             "hand": [
-              "idle",
-              "heal",
-              "locked"
+              "hit",
+              "block",
+              "heal"
             ],
             "draw": [
-              "block",
-              "hit",
-              "draw"
+              "locked",
+              "draw",
+              "idle"
             ],
             "discard": [],
             "exhaust": [],
             "powers": [],
-            "rng_state": 16390740445785211258,
+            "rng_state": 6653367501949350350,
+            "die_face": 5,
+            "die_locked": true,
             "winner": null,
             "legal": [
               {
                 "op": "play",
-                "copy": "idle",
+                "copy": "hit",
+                "target": "enemy"
+              },
+              {
+                "op": "play",
+                "copy": "block",
                 "target": null
               },
               {

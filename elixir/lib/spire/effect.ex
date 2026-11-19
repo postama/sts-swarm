@@ -49,6 +49,14 @@ defmodule Spire.Effect do
     }
   end
 
+  def roll_die(
+        target,
+        %Quantity{unit: :count, expression: {:literal, 6}} = sides \\ Quantity.literal(:count, 6)
+      ) do
+    unless Target.valid?(target), do: raise(ArgumentError, "invalid die owner")
+    %__MODULE__{op: :roll_die, target: target, amount: sides}
+  end
+
   def gain_strength(target, %Quantity{unit: :strength} = amount),
     do: status(:gain_strength, target, amount)
 

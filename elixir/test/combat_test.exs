@@ -99,6 +99,8 @@ defmodule Spire.CombatTest do
 
     assert combat.turn == expected["turn"]
     assert combat.state.rng.state == expected["rng_state"]
+    assert combat.state.die.face == expected["die_face"]
+    assert combat.state.die.locked == expected["die_locked"]
 
     for field <- [:hand, :draw, :discard, :exhaust, :powers],
         do: assert(Map.fetch!(zones, field) == expected[Atom.to_string(field)])

@@ -7,6 +7,7 @@ defmodule Spire.Codec do
     Catalog,
     Combat,
     Condition,
+    Die,
     Effect,
     Event,
     Program,
@@ -20,6 +21,7 @@ defmodule Spire.Codec do
   }
 
   @effects [
+    :roll_die,
     :gain_strength,
     :lose_strength,
     :apply_weak,
@@ -36,7 +38,7 @@ defmodule Spire.Codec do
     :spend_energy,
     :draw
   ]
-  @units [:damage, :hp, :block, :energy, :count, :strength, :weak, :vulnerable]
+  @units [:damage, :hp, :block, :energy, :count, :strength, :weak, :vulnerable, :die_face]
   @resources [
     :strength,
     :weak,
@@ -195,15 +197,16 @@ defmodule Spire.Codec do
         actors: Map.new(state.actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
         rng: state.rng.state,
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
-        reactions: Reactions.observe(state.reactions)
+        reactions: Reactions.observe(state.reactions),
+        die: Die.observe(state.die)
       },
-      4
+      5
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 4)
-    keys!(data, ["actors", "rng", "zones", "reactions"])
+    data = envelope!(json, "state", 5)
+    keys!(data, ["actors", "rng", "zones", "reactions", "die"])
 
     actors =
       Map.new(data["actors"], fn {id, fields} ->
@@ -242,7 +245,17 @@ defmodule Spire.Codec do
         State.put_zones(state, id, zones)
       end)
 
-    %{state | reactions: reactions!(data["reactions"])}
+    die = data["die"]
+    keys!(die, ["face", "initial", "locked"])
+
+    die =
+      Die.validate!(%Die{
+        face: nullable(die["face"]),
+        initial: nullable(die["initial"]),
+        locked: die["locked"]
+      })
+
+    %{state | reactions: reactions!(data["reactions"]), die: die}
   end
 
   defp encode(kind, payload, version) do
@@ -302,6 +315,12 @@ defmodule Spire.Codec do
   defp quantity!(%{"op" => "event_amount"} = node) do
     keys!(node, ["op", "unit"])
     Quantity.event_amount(enum!(node["unit"], @units))
+  end
+
+  defp quantity!(%{"op" => "shared"} = node) do
+    keys!(node, ["op", "unit", "resource"])
+    quantity = Quantity.shared(enum!(node["resource"], [:die_face]))
+    unit!(quantity, node["unit"])
   end
 
   defp quantity!(%{"op" => "resource"} = node) do
