@@ -49,6 +49,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Scrawl | Python/Java reference parity; printed check pending | Same evidence limits | [Fixed five-card draw, cost upgrade and large hands](scrawl.md) |
 | Finesse | Python/Java reference parity; printed check pending | Same evidence limits | [Block/draw order and upgrade-only Exhaust removal](finesse.md) |
 | Flash of Steel | Python/Java values; immediate-victory correction; printed card pending | Same evidence limits | [Hit/draw order and upgrade-dependent Exhaust behavior](flash_of_steel.md) |
+| Flex | Python expiration parity; Java cap-aware gain; printed check pending | Same evidence limits | [Captured actual Strength gain and one-shot expiration](flex.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

@@ -41,6 +41,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Scrawl
   alias Spire.Content.BoardGame.Cards.Finesse
   alias Spire.Content.BoardGame.Cards.FlashOfSteel
+  alias Spire.Content.BoardGame.Cards.Flex
 
   def definitions,
     do:
@@ -82,7 +83,8 @@ defmodule Spire.Content.BoardGame.Cards do
         Clash.definitions() ++
         SignatureMove.definitions() ++
         MasterOfStrategy.definitions() ++
-        Scrawl.definitions() ++ Finesse.definitions() ++ FlashOfSteel.definitions()
+        Scrawl.definitions() ++
+        Finesse.definitions() ++ FlashOfSteel.definitions() ++ Flex.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

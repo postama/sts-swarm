@@ -1,0 +1,1507 @@
+{
+  "schema_version": 1,
+  "reference": "cards.flex/Twin Strike; PlayCard, shared gain resolver, EndTurn",
+  "comparison_scope": "printed plays and Strength expiration; not complete EndTurn replay parity",
+  "cases": [
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 1,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 3,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 1,
+        "temporary": 1,
+        "enemy_hp": 96,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 3,
+        "temporary": 1,
+        "enemy_hp": 96,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 1,
+        "temporary": 1,
+        "enemy_hp": 92,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 3,
+        "temporary": 1,
+        "enemy_hp": 92,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 2,
+        "temporary": 2,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 4,
+        "temporary": 2,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 2,
+        "temporary": 2,
+        "enemy_hp": 94,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 4,
+        "temporary": 2,
+        "enemy_hp": 94,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 2,
+        "temporary": 2,
+        "enemy_hp": 88,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 4,
+        "temporary": 2,
+        "enemy_hp": 88,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": [
+          "BGFlex",
+          "BGFlex"
+        ]
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 1,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 3,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 1,
+        "temporary": 1,
+        "enemy_hp": 96,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 3,
+        "temporary": 1,
+        "enemy_hp": 96,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 1,
+        "temporary": 1,
+        "enemy_hp": 92,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 3,
+        "temporary": 1,
+        "enemy_hp": 92,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 2,
+        "temporary": 2,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 4,
+        "temporary": 2,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 2,
+        "temporary": 2,
+        "enemy_hp": 94,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 4,
+        "temporary": 2,
+        "enemy_hp": 94,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 2,
+        "temporary": 2,
+        "enemy_hp": 88,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 0,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 0,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 4,
+        "temporary": 2,
+        "enemy_hp": 88,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 2,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 7,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 1,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 7,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 1,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 0,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 100,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 1,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 82,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 0,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    },
+    {
+      "key": "BGFlex+",
+      "strength": 8,
+      "copies": 2,
+      "attacks": 2,
+      "permanent": 2,
+      "before_expiration": {
+        "strength": 8,
+        "temporary": 0,
+        "enemy_hp": 64,
+        "energy": 0,
+        "discard": [
+          "BGFlex+",
+          "BGFlex+",
+          "BGTwin Strike",
+          "BGTwin Strike"
+        ],
+        "exhaust": []
+      },
+      "after_strength": 8,
+      "after_temporary": 0
+    }
+  ]
+}
