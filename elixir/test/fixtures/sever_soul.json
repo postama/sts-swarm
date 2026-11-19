@@ -1,0 +1,6094 @@
+{
+  "schema_version": 1,
+  "reference": "cards.sever_soul; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 40,
+            "block": 1,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 30,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 33,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 1,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 30,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 33,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 1,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 1,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 1,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 30,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 30,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 30,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 33,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 33,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 33,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 32,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 28,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 31,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 32,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 28,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 31,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 32,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 32,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 32,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 32,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 32,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 32,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 40,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 36,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 39,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 28,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 28,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 28,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 28,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 28,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 28,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 31,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 31,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 31,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 31,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 31,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 31,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 35,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 38,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 34,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "BGSever Soul+",
+      "held": [
+        "held-0",
+        "held-1",
+        "held-2"
+      ],
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "after": {
+            "hand": [
+              "held-1",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0",
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0",
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-1"
+          ],
+          "after": {
+            "hand": [
+              "held-2"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-1"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-2"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-0",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-1"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-0",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-1"
+            ]
+          }
+        },
+        {
+          "selected": [
+            "held-1",
+            "held-2"
+          ],
+          "after": {
+            "hand": [
+              "held-0"
+            ],
+            "discard": [
+              "BGSever Soul+"
+            ],
+            "exhaust": [
+              "held-1",
+              "held-2"
+            ],
+            "energy": 0,
+            "hp": 37,
+            "block": 0,
+            "weak": 0,
+            "vulnerable": 0,
+            "retained": [
+              "held-0"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "lethal": [
+    {
+      "key": "BGSever Soul",
+      "python": {
+        "hand": [],
+        "discard": [
+          "BGSever Soul"
+        ],
+        "exhaust": [
+          "held"
+        ],
+        "energy": 0,
+        "hp": 0,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "retained": []
+      },
+      "correction": "immediate victory skips the later Exhaust selection"
+    },
+    {
+      "key": "BGSever Soul+",
+      "python": {
+        "hand": [],
+        "discard": [
+          "BGSever Soul+"
+        ],
+        "exhaust": [
+          "held"
+        ],
+        "energy": 0,
+        "hp": 0,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "retained": []
+      },
+      "correction": "immediate victory skips the later Exhaust selection"
+    }
+  ]
+}
