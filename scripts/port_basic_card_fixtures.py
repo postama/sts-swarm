@@ -35,6 +35,7 @@ def fixtures(name):
                           "weak": result.player_weak, "energy": result.energy,
                           "python_block": result.block, "block": min(20, result.block),
                           "hand": result.hand, "draw": result.draw_pile, "discard": result.discard_pile,
+                          "exhaust": result.exhaust_pile,
                           "rng_state": result.rng.state},
                 "classification": "official_block_cap_correction" if result.block > 20 else "python_catalog_parity"})
     document = {"schema_version": 1, "reference": f"cards.{name}; step/PlayCard", "cases": cases}
@@ -52,7 +53,7 @@ def fixtures(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash"))
+    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")

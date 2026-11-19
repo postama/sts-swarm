@@ -1,0 +1,582 @@
+{
+  "schema_version": 1,
+  "reference": "cards.master_of_strategy; step/PlayCard",
+  "cases": [
+    {
+      "key": "BGMaster of Strategy",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGMaster of Strategy"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGMaster of Strategy"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGMaster of Strategy"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGMaster of Strategy"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 19,
+        "block": 19,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGMaster of Strategy"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 19,
+        "block": 19,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGMaster of Strategy"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 19,
+        "block": 19,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGMaster of Strategy"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 19,
+        "block": 19,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGMaster of Strategy"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGMaster of Strategy+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGMaster of Strategy+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGMaster of Strategy+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 0,
+        "block": 0,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGMaster of Strategy+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 19,
+        "block": 19,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGMaster of Strategy+"
+        ],
+        "rng_state": 11400714819323198485
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 19,
+        "block": 19,
+        "hand": [
+          "idle",
+          "draw-a",
+          "discard-b",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [],
+        "exhaust": [
+          "BGMaster of Strategy+"
+        ],
+        "rng_state": 11400714819323198527
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 19,
+        "block": 19,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGMaster of Strategy+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGMaster of Strategy+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 3,
+        "python_block": 19,
+        "block": 19,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGMaster of Strategy+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    }
+  ]
+}
