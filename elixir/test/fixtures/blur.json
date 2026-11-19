@@ -1,0 +1,967 @@
+{
+  "schema_version": 1,
+  "reference": "cards.blur; manual discard, legal_actions and step/PlayCard",
+  "correction": "official player Block cap 20",
+  "cases": [
+    {
+      "key": "BGBlur",
+      "discarded": [],
+      "block": 0,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [],
+        "python_block": 0,
+        "block": 0,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [],
+      "block": 0,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGBlur"
+        ],
+        "python_block": 2,
+        "block": 2,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [],
+      "block": 18,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [],
+        "python_block": 18,
+        "block": 18,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [],
+      "block": 18,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGBlur"
+        ],
+        "python_block": 20,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [],
+      "block": 19,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [],
+        "python_block": 19,
+        "block": 19,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [],
+      "block": 19,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGBlur"
+        ],
+        "python_block": 21,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [],
+      "block": 20,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [],
+        "python_block": 20,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [],
+      "block": 20,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGBlur"
+        ],
+        "python_block": 22,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 0,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [
+          "discard-0"
+        ],
+        "python_block": 0,
+        "block": 0,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 0,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "BGBlur"
+        ],
+        "python_block": 3,
+        "block": 3,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 18,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [
+          "discard-0"
+        ],
+        "python_block": 18,
+        "block": 18,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 18,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "BGBlur"
+        ],
+        "python_block": 21,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 19,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [
+          "discard-0"
+        ],
+        "python_block": 19,
+        "block": 19,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 19,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "BGBlur"
+        ],
+        "python_block": 22,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 20,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [
+          "discard-0"
+        ],
+        "python_block": 20,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 20,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "BGBlur"
+        ],
+        "python_block": 23,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 0,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "python_block": 0,
+        "block": 0,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 0,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBlur"
+        ],
+        "python_block": 3,
+        "block": 3,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 18,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "python_block": 18,
+        "block": 18,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 18,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBlur"
+        ],
+        "python_block": 21,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 19,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "python_block": 19,
+        "block": 19,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 19,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBlur"
+        ],
+        "python_block": 22,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 20,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "python_block": 20,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 20,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBlur"
+        ],
+        "python_block": 23,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [],
+      "block": 0,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [],
+        "python_block": 0,
+        "block": 0,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [],
+      "block": 0,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGBlur+"
+        ],
+        "python_block": 3,
+        "block": 3,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [],
+      "block": 18,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [],
+        "python_block": 18,
+        "block": 18,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [],
+      "block": 18,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGBlur+"
+        ],
+        "python_block": 21,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [],
+      "block": 19,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [],
+        "python_block": 19,
+        "block": 19,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [],
+      "block": 19,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGBlur+"
+        ],
+        "python_block": 22,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [],
+      "block": 20,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [],
+        "python_block": 20,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [],
+      "block": 20,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "BGBlur+"
+        ],
+        "python_block": 23,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 0
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 0,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [
+          "discard-0"
+        ],
+        "python_block": 0,
+        "block": 0,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 0,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "BGBlur+"
+        ],
+        "python_block": 4,
+        "block": 4,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 18,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [
+          "discard-0"
+        ],
+        "python_block": 18,
+        "block": 18,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 18,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "BGBlur+"
+        ],
+        "python_block": 22,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 19,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [
+          "discard-0"
+        ],
+        "python_block": 19,
+        "block": 19,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 19,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "BGBlur+"
+        ],
+        "python_block": 23,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 20,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [
+          "discard-0"
+        ],
+        "python_block": 20,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0"
+      ],
+      "block": 20,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "BGBlur+"
+        ],
+        "python_block": 24,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 1
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 0,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "python_block": 0,
+        "block": 0,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 0,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBlur+"
+        ],
+        "python_block": 4,
+        "block": 4,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 18,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "python_block": 18,
+        "block": 18,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 18,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBlur+"
+        ],
+        "python_block": 22,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 19,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "python_block": 19,
+        "block": 19,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 19,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBlur+"
+        ],
+        "python_block": 23,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 20,
+      "energy": 0,
+      "played": false,
+      "after": {
+        "hand": [
+          "BGBlur+"
+        ],
+        "discard": [
+          "discard-0",
+          "discard-1"
+        ],
+        "python_block": 20,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    },
+    {
+      "key": "BGBlur+",
+      "discarded": [
+        "discard-0",
+        "discard-1"
+      ],
+      "block": 20,
+      "energy": 1,
+      "played": true,
+      "after": {
+        "hand": [],
+        "discard": [
+          "discard-0",
+          "discard-1",
+          "BGBlur+"
+        ],
+        "python_block": 24,
+        "block": 20,
+        "energy": 0,
+        "manual_discards": 2
+      }
+    }
+  ]
+}
