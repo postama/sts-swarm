@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "reference": "powers.after_image; APPLY_POWER and _discard_chosen_hand",
+  "cases": [
+    {
+      "stacks": 1,
+      "selected": [],
+      "block": 0,
+      "python_block": 0,
+      "after_block": 0,
+      "hand": [
+        "a",
+        "b"
+      ],
+      "discard": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 1,
+      "selected": [],
+      "block": 19,
+      "python_block": 19,
+      "after_block": 19,
+      "hand": [
+        "a",
+        "b"
+      ],
+      "discard": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 1,
+      "selected": [
+        "a"
+      ],
+      "block": 0,
+      "python_block": 1,
+      "after_block": 1,
+      "hand": [
+        "b"
+      ],
+      "discard": [
+        "a"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 1,
+      "selected": [
+        "a"
+      ],
+      "block": 19,
+      "python_block": 20,
+      "after_block": 20,
+      "hand": [
+        "b"
+      ],
+      "discard": [
+        "a"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 1,
+      "selected": [
+        "a",
+        "b"
+      ],
+      "block": 0,
+      "python_block": 1,
+      "after_block": 1,
+      "hand": [],
+      "discard": [
+        "a",
+        "b"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 1,
+      "selected": [
+        "a",
+        "b"
+      ],
+      "block": 19,
+      "python_block": 20,
+      "after_block": 20,
+      "hand": [],
+      "discard": [
+        "a",
+        "b"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 2,
+      "selected": [],
+      "block": 0,
+      "python_block": 0,
+      "after_block": 0,
+      "hand": [
+        "a",
+        "b"
+      ],
+      "discard": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 2,
+      "selected": [],
+      "block": 19,
+      "python_block": 19,
+      "after_block": 19,
+      "hand": [
+        "a",
+        "b"
+      ],
+      "discard": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 2,
+      "selected": [
+        "a"
+      ],
+      "block": 0,
+      "python_block": 2,
+      "after_block": 2,
+      "hand": [
+        "b"
+      ],
+      "discard": [
+        "a"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 2,
+      "selected": [
+        "a"
+      ],
+      "block": 19,
+      "python_block": 21,
+      "after_block": 20,
+      "hand": [
+        "b"
+      ],
+      "discard": [
+        "a"
+      ],
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "stacks": 2,
+      "selected": [
+        "a",
+        "b"
+      ],
+      "block": 0,
+      "python_block": 2,
+      "after_block": 2,
+      "hand": [],
+      "discard": [
+        "a",
+        "b"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 2,
+      "selected": [
+        "a",
+        "b"
+      ],
+      "block": 19,
+      "python_block": 21,
+      "after_block": 20,
+      "hand": [],
+      "discard": [
+        "a",
+        "b"
+      ],
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "stacks": 3,
+      "selected": [],
+      "block": 0,
+      "python_block": 0,
+      "after_block": 0,
+      "hand": [
+        "a",
+        "b"
+      ],
+      "discard": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 3,
+      "selected": [],
+      "block": 19,
+      "python_block": 19,
+      "after_block": 19,
+      "hand": [
+        "a",
+        "b"
+      ],
+      "discard": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 3,
+      "selected": [
+        "a"
+      ],
+      "block": 0,
+      "python_block": 3,
+      "after_block": 3,
+      "hand": [
+        "b"
+      ],
+      "discard": [
+        "a"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 3,
+      "selected": [
+        "a"
+      ],
+      "block": 19,
+      "python_block": 22,
+      "after_block": 20,
+      "hand": [
+        "b"
+      ],
+      "discard": [
+        "a"
+      ],
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "stacks": 3,
+      "selected": [
+        "a",
+        "b"
+      ],
+      "block": 0,
+      "python_block": 3,
+      "after_block": 3,
+      "hand": [],
+      "discard": [
+        "a",
+        "b"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 3,
+      "selected": [
+        "a",
+        "b"
+      ],
+      "block": 19,
+      "python_block": 22,
+      "after_block": 20,
+      "hand": [],
+      "discard": [
+        "a",
+        "b"
+      ],
+      "classification": "official_block_cap_correction"
+    }
+  ]
+}

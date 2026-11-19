@@ -26,6 +26,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Masterful Stab | Python fixed-cost reference; Java cap TODO; printed check pending | Same evidence limits | [Combat HP history and conditional cost](masterful_stab.md) |
 | Blood for Blood | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Fixed discounts from shared HP history](blood_for_blood.md) |
 | Prepared | Python/Java values; printed check pending | Python/Java values; printed check pending | [Draw-then-discard batches and cleanup correction](prepared.md) |
+| After Image Power | Python/Java reference parity; printed check pending | Not a separate upgraded Power | [One trigger per discard action and stack scaling](after_image_power.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
