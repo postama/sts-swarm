@@ -1,6 +1,6 @@
 defmodule Spire.Card do
   @moduledoc "Immutable base card rules. Identity is excluded from mechanic representation."
-  alias Spire.{CardRef, Program, Quantity, Target, Trigger}
+  alias Spire.{CardFilter, CardRef, Program, Quantity, Target, Trigger}
   @enforce_keys [:key, :cost, :kind, :body]
   defstruct [
     :key,
@@ -13,6 +13,7 @@ defmodule Spire.Card do
     target: :none,
     destination: :discard,
     playable: true,
+    other_hand_filter: %CardFilter{op: :all, arguments: []},
     retain: false,
     ethereal: false,
     intrinsic: [],
@@ -34,7 +35,8 @@ defmodule Spire.Card do
 
     unless kind in [:attack, :skill, :power, :status, :curse] and card.target in [:none, :enemy] and
              card.destination in [:discard, :exhaust, :powers, :draw] and
-             is_boolean(card.playable) and is_boolean(card.retain) and is_boolean(card.ethereal) and
+             is_boolean(card.playable) and is_struct(card.other_hand_filter, CardFilter) and
+             is_boolean(card.retain) and is_boolean(card.ethereal) and
              kind == :power == (card.destination == :powers) do
       raise ArgumentError, "invalid card definition"
     end
@@ -95,6 +97,7 @@ defmodule Spire.Card do
       target: card.target,
       destination: card.destination,
       playable: card.playable,
+      other_hand_filter: CardFilter.mechanics(card.other_hand_filter),
       retain: card.retain,
       ethereal: card.ethereal,
       intrinsic: Enum.map(card.intrinsic, &Trigger.mechanics/1),

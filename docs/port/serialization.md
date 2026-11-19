@@ -1,11 +1,12 @@
 # Core state and rule exchange
 
 `Spire.Codec` implements JSON envelopes with `kind`, `schema_version`
-and `payload`. Rules use version 10; triggers version 11; cards/catalogs version 13
+and `payload`. Rules use version 10; triggers version 11; cards/catalogs version 14
 (including intrinsic abilities, Ethereal and recovery eligibility); enemy patterns
 use version 9. Combat version 3 includes
 end-turn protected copies and causal reaction IDs;
-state version 21 includes trait-filtered automatic transfers, typed zero-floored
+state version 22 includes other-hand trait requirements in card definitions,
+trait-filtered automatic transfers, typed zero-floored
 subtraction, explicit selected-copy ordering,
 scoped selection counts and post-selection effects,
 automatic public-zone bulk transfers and scoped quantity snapshots in nested rules,

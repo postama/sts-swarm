@@ -96,8 +96,8 @@ defmodule Spire.Codec do
 
   def decode_die_control(json), do: json |> envelope!("die_control", 1) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 13)
-  def decode_card(json), do: json |> envelope!("card", 13) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 14)
+  def decode_card(json), do: json |> envelope!("card", 14) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -106,12 +106,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      13
+      14
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 13)
+    node = envelope!(json, "catalog", 14)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -301,12 +301,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      21
+      22
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 21)
+    data = envelope!(json, "state", 22)
 
     keys!(data, [
       "actors",
@@ -842,6 +842,7 @@ defmodule Spire.Codec do
       "target",
       "destination",
       "playable",
+      "other_hand_filter",
       "retain",
       "ethereal",
       "intrinsic",
@@ -861,6 +862,7 @@ defmodule Spire.Codec do
       target: enum!(node["target"], [:none, :enemy]),
       destination: enum!(node["destination"], [:discard, :exhaust, :powers, :draw]),
       playable: node["playable"],
+      other_hand_filter: card_filter!(node["other_hand_filter"]),
       retain: node["retain"],
       ethereal: node["ethereal"],
       intrinsic: Enum.map(node["intrinsic"], &trigger!/1),
