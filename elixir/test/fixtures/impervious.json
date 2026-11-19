@@ -1,0 +1,598 @@
+{
+  "schema_version": 1,
+  "reference": "cards.impervious; step/PlayCard",
+  "cases": [
+    {
+      "key": "BGImpervious",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 6,
+        "block": 6,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGImpervious",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 6,
+        "block": 6,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGImpervious",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 6,
+        "block": 6,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGImpervious",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 6,
+        "block": 6,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGImpervious",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 25,
+        "block": 20,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGImpervious",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 25,
+        "block": 20,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGImpervious",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 25,
+        "block": 20,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGImpervious",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 25,
+        "block": 20,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGImpervious+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 8,
+        "block": 8,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGImpervious+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 8,
+        "block": 8,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGImpervious+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 8,
+        "block": 8,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGImpervious+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 0,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 8,
+        "block": 8,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGImpervious+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 27,
+        "block": 20,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGImpervious+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": false
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 27,
+        "block": 20,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGImpervious+",
+      "seed": 0,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 27,
+        "block": 20,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGImpervious+",
+      "seed": 42,
+      "before": {
+        "strength": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_block": 0,
+        "block": 19,
+        "draw_blocked": true
+      },
+      "after": {
+        "hp": 40,
+        "enemy_block": 0,
+        "vulnerable": 0,
+        "strength": 0,
+        "weak": 0,
+        "energy": 1,
+        "python_block": 27,
+        "block": 20,
+        "hand": [
+          "idle"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-b"
+        ],
+        "exhaust": [
+          "BGImpervious+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    }
+  ]
+}
