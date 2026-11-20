@@ -9,7 +9,8 @@ from spire_rl.game.rng import RNG
 
 
 def fixtures(name):
-    module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{name}")
+    module_name = "feel_no_pain" if name == "feel_no_pain_card" else name
+    module = importlib.import_module(f"spire_rl.game.content.board_game.cards.{module_name}")
     cases = []
     for card in (module.CARD, module.UPGRADED):
         if card.is_attack:
@@ -46,7 +47,7 @@ def fixtures(name):
                           "rng_state": result.rng.state},
                 "classification": "official_defeat_token_cleanup_correction" if result.enemy_hp == 0 and (result.enemy_vulnerable or result.enemy_weak) else
                     "official_block_cap_correction" if result.block > 20 else "python_catalog_parity"})
-    document = {"schema_version": 1, "reference": f"cards.{name}; step/PlayCard", "cases": cases}
+    document = {"schema_version": 1, "reference": f"cards.{module_name}; step/PlayCard", "cases": cases}
     if name == "dash":
         document["terminal_examples"] = []
         for card in (module.CARD, module.UPGRADED):
@@ -79,7 +80,7 @@ def fixtures(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame"))
+    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")

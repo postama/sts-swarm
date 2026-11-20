@@ -10,6 +10,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Sentinel | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Solo behavior and multiplayer limit](sentinel.md) |
 | Dark Embrace Power | Exhaust draw/exception confirmed by rulebook p.18; stacking/guard from references | Not a separate upgraded Power | [Behavior and evidence limits](dark_embrace_power.md) |
 | Feel No Pain Power | Python callback/localized text; printed check pending | Not a separate upgraded Power | [Per-Exhaust Block, stack snapshots and cap correction](feel_no_pain_power.md) |
+| Feel No Pain card | Python/Java costs/application; printed check pending | Same evidence limits | [Physical copies, stacked ability and Fiend Fire interaction](feel_no_pain_card.md) |
 | Dark Embrace card | Python/Java cost/application parity; printed check pending | Python/Java cost parity; printed check pending | [Card play and full Ethereal interaction](dark_embrace_card.md) |
 | True Grit | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Choices, interactions and solo limit](true_grit.md) |
 | Survivor | Python/Java values; printed check pending | Python/Java values; printed check pending | [Discard choices and cleanup-order correction](survivor.md) |
