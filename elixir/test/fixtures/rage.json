@@ -1,0 +1,3942 @@
+{
+  "schema_version": 1,
+  "reference": "cards.rage; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 1,
+        "block": 1,
+        "energy": 2,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 1,
+        "block": 1,
+        "energy": 2,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 2,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 2,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 1,
+        "block": 1,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 1,
+        "block": 1,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 5,
+        "block": 5,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 5,
+        "block": 5,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 25,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 25,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 5,
+        "block": 5,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 5,
+        "block": 5,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 25,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 25,
+        "block": 20,
+        "energy": 2,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 0,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-1",
+          "kind": "power"
+        },
+        {
+          "copy": "held-2",
+          "kind": "status"
+        },
+        {
+          "copy": "held-3",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 1,
+        "block": 1,
+        "energy": 3,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 1,
+        "block": 1,
+        "energy": 3,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 3,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 3,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 1,
+        "block": 1,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 1,
+        "block": 1,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 1,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-2",
+          "kind": "power"
+        },
+        {
+          "copy": "held-3",
+          "kind": "status"
+        },
+        {
+          "copy": "held-4",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 3,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-4",
+          "kind": "power"
+        },
+        {
+          "copy": "held-5",
+          "kind": "status"
+        },
+        {
+          "copy": "held-6",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 5,
+        "block": 5,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 5,
+        "block": 5,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 25,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 25,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 5,
+        "block": 5,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 5,
+        "block": 5,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 25,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGRage+",
+      "attacks": 5,
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-2",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-3",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-4",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-5",
+          "kind": "skill"
+        },
+        {
+          "copy": "held-6",
+          "kind": "power"
+        },
+        {
+          "copy": "held-7",
+          "kind": "status"
+        },
+        {
+          "copy": "held-8",
+          "kind": "curse"
+        }
+      ],
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 25,
+        "block": 20,
+        "energy": 3,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "held-3",
+          "held-4",
+          "held-5",
+          "held-6",
+          "held-7",
+          "held-8"
+        ],
+        "discard": [
+          "BGRage+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    }
+  ]
+}
