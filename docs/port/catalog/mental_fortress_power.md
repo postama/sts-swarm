@@ -27,6 +27,6 @@ owner scope, no extra Block-gained fact at the cap, and simultaneous Mental
 Fortress/Rushdown abilities resolved in either order. Later stance changes
 continue to produce Block after Rushdown's turn limit is spent. Previews and
 serialized queued state agree with execution, and renaming preserves mechanics.
-No codec changes are needed. The playable card is a separate conversion.
+No codec changes are needed. The [playable card](mental_fortress_card.md) is a separate conversion.
 Copy/replay, passive modifiers and end-of-combat cleanup remain outside this
 coverage; no learned transfer is claimed.
