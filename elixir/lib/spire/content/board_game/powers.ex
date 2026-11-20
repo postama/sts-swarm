@@ -3,9 +3,15 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.DarkEmbrace
   alias Spire.Content.BoardGame.Powers.AfterImage
   alias Spire.Content.BoardGame.Powers.FeelNoPain
+  alias Spire.Content.BoardGame.Powers.Metallicize
 
   def definitions,
-    do: [DarkEmbrace.definition(), AfterImage.definition(), FeelNoPain.definition()]
+    do: [
+      DarkEmbrace.definition(),
+      AfterImage.definition(),
+      FeelNoPain.definition(),
+      Metallicize.definition()
+    ]
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

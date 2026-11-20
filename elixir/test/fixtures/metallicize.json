@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "reference": "GAIN_METALLICIZE; step/EndTurn with a fixed 3-damage enemy",
+  "classification": "python_resource_parity",
+  "comparison_scope": "HP, Block reset, Energy and persistence; not RNG or complete combat parity",
+  "cases": [
+    {
+      "stacks": 1,
+      "block": 0,
+      "checkpoints": [
+        {
+          "hp": 18,
+          "block": 0,
+          "energy": 3,
+          "stacks": 1
+        },
+        {
+          "hp": 16,
+          "block": 0,
+          "energy": 3,
+          "stacks": 1
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "block": 2,
+      "checkpoints": [
+        {
+          "hp": 20,
+          "block": 0,
+          "energy": 3,
+          "stacks": 1
+        },
+        {
+          "hp": 18,
+          "block": 0,
+          "energy": 3,
+          "stacks": 1
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "block": 19,
+      "checkpoints": [
+        {
+          "hp": 20,
+          "block": 0,
+          "energy": 3,
+          "stacks": 1
+        },
+        {
+          "hp": 18,
+          "block": 0,
+          "energy": 3,
+          "stacks": 1
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "block": 0,
+      "checkpoints": [
+        {
+          "hp": 19,
+          "block": 0,
+          "energy": 3,
+          "stacks": 2
+        },
+        {
+          "hp": 18,
+          "block": 0,
+          "energy": 3,
+          "stacks": 2
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "block": 2,
+      "checkpoints": [
+        {
+          "hp": 20,
+          "block": 0,
+          "energy": 3,
+          "stacks": 2
+        },
+        {
+          "hp": 19,
+          "block": 0,
+          "energy": 3,
+          "stacks": 2
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "block": 19,
+      "checkpoints": [
+        {
+          "hp": 20,
+          "block": 0,
+          "energy": 3,
+          "stacks": 2
+        },
+        {
+          "hp": 19,
+          "block": 0,
+          "energy": 3,
+          "stacks": 2
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "block": 0,
+      "checkpoints": [
+        {
+          "hp": 20,
+          "block": 0,
+          "energy": 3,
+          "stacks": 3
+        },
+        {
+          "hp": 20,
+          "block": 0,
+          "energy": 3,
+          "stacks": 3
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "block": 2,
+      "checkpoints": [
+        {
+          "hp": 20,
+          "block": 0,
+          "energy": 3,
+          "stacks": 3
+        },
+        {
+          "hp": 20,
+          "block": 0,
+          "energy": 3,
+          "stacks": 3
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "block": 19,
+      "checkpoints": [
+        {
+          "hp": 20,
+          "block": 0,
+          "energy": 3,
+          "stacks": 3
+        },
+        {
+          "hp": 20,
+          "block": 0,
+          "energy": 3,
+          "stacks": 3
+        }
+      ]
+    }
+  ]
+}
