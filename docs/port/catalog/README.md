@@ -73,6 +73,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Rupture | Repository-recorded printed order; Python/localization agree; Java reverses | Same evidence limits | [Strength before direct HP loss and shared cost history](rupture.md) |
 | Entrench | Python arithmetic; official cap correction; printed card pending | Same evidence limits | [Live Block doubling, Exhaust removal and later Body Slam](entrench.md) |
 | Rage | Python/Java per-Attack grants; official cap correction; printed card pending | Same evidence limits | [Filtered Attack counts and separate Block gains](rage.md) |
+| Disarm | Python/Java Weak values; printed check pending | Same evidence limits | [Capped Weak, Exhaust and later multi-hit protection](disarm.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
