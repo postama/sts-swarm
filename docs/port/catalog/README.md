@@ -98,6 +98,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Tantrum | Python/Java hits and placement; official Rushdown FAQ verified; printed values pending | Two-hit upgrade; same evidence limits | [Printed placement before triggered redraw and victory correction](tantrum.md) |
 | Mental Fortress Power | Python inline Power/localized text; Java delegates externally; printed check pending | Stacks are runtime state | [Per-change Block, cap correction and simultaneous Rushdown window](mental_fortress_power.md) |
 | Mental Fortress card | Python/Java cost and one-stack application; printed check pending | Two-stack application; same evidence limits | [Block-derived Body Slam damage and Wrath/enemy absorption](mental_fortress_card.md) |
+| Like Water Power | Python/pinned conditional end-turn Block; recorded reference stack bound; printed check pending | Stacks are runtime state | [Calm eligibility, Block cap and selectable end-turn order](like_water_power.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
