@@ -1,0 +1,3499 @@
+{
+  "schema_version": 1,
+  "reference": "cards.crescendo; legal_actions and step/PlayCard",
+  "classification": "python_catalog_parity",
+  "cases": [
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "blocked": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrescendo+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "blocked": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "wrath",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b"
+        ],
+        "exhaust": [
+          "BGCrescendo+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    }
+  ]
+}
