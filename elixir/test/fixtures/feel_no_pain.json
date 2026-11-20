@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "reference": "cards.feel_no_pain.POWER; APPLY_POWER and _exhaust_card after source removal",
+  "comparison_scope": "Power callback and resources; not full card/combat replay",
+  "cases": [
+    {
+      "stacks": 1,
+      "sources": [],
+      "block": 0,
+      "python_block": 0,
+      "after_block": 0,
+      "exhaust": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 1,
+      "sources": [],
+      "block": 19,
+      "python_block": 19,
+      "after_block": 19,
+      "exhaust": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 1,
+      "sources": [
+        "source-0"
+      ],
+      "block": 0,
+      "python_block": 1,
+      "after_block": 1,
+      "exhaust": [
+        "source-0"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 1,
+      "sources": [
+        "source-0"
+      ],
+      "block": 19,
+      "python_block": 20,
+      "after_block": 20,
+      "exhaust": [
+        "source-0"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 1,
+      "sources": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "block": 0,
+      "python_block": 3,
+      "after_block": 3,
+      "exhaust": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 1,
+      "sources": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "block": 19,
+      "python_block": 22,
+      "after_block": 20,
+      "exhaust": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "stacks": 2,
+      "sources": [],
+      "block": 0,
+      "python_block": 0,
+      "after_block": 0,
+      "exhaust": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 2,
+      "sources": [],
+      "block": 19,
+      "python_block": 19,
+      "after_block": 19,
+      "exhaust": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 2,
+      "sources": [
+        "source-0"
+      ],
+      "block": 0,
+      "python_block": 2,
+      "after_block": 2,
+      "exhaust": [
+        "source-0"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 2,
+      "sources": [
+        "source-0"
+      ],
+      "block": 19,
+      "python_block": 21,
+      "after_block": 20,
+      "exhaust": [
+        "source-0"
+      ],
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "stacks": 2,
+      "sources": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "block": 0,
+      "python_block": 6,
+      "after_block": 6,
+      "exhaust": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 2,
+      "sources": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "block": 19,
+      "python_block": 25,
+      "after_block": 20,
+      "exhaust": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "stacks": 3,
+      "sources": [],
+      "block": 0,
+      "python_block": 0,
+      "after_block": 0,
+      "exhaust": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 3,
+      "sources": [],
+      "block": 19,
+      "python_block": 19,
+      "after_block": 19,
+      "exhaust": [],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 3,
+      "sources": [
+        "source-0"
+      ],
+      "block": 0,
+      "python_block": 3,
+      "after_block": 3,
+      "exhaust": [
+        "source-0"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 3,
+      "sources": [
+        "source-0"
+      ],
+      "block": 19,
+      "python_block": 22,
+      "after_block": 20,
+      "exhaust": [
+        "source-0"
+      ],
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "stacks": 3,
+      "sources": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "block": 0,
+      "python_block": 9,
+      "after_block": 9,
+      "exhaust": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "classification": "python_catalog_parity"
+    },
+    {
+      "stacks": 3,
+      "sources": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "block": 19,
+      "python_block": 28,
+      "after_block": 20,
+      "exhaust": [
+        "source-0",
+        "source-1",
+        "source-2"
+      ],
+      "classification": "official_block_cap_correction"
+    }
+  ]
+}
