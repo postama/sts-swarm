@@ -57,7 +57,7 @@ defmodule Spire.EnemyLayoutTest do
 
     refute Map.has_key?(State.observe(initial), :rng)
     document = :json.decode(encoded)
-    assert document["schema_version"] == 30
+    assert document["schema_version"] == 31
 
     invalid = [
       Map.put(document, "schema_version", 27),

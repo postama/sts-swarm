@@ -38,6 +38,11 @@ defmodule Spire.PowerChange do
     amount = Quantity.evaluate(change.amount, state)
     after_count = if change.op == :apply_power, do: before + amount, else: max(0, before - amount)
 
+    after_count =
+      if change.op == :apply_power and not is_nil(change.power.max_stacks),
+        do: min(change.power.max_stacks, after_count),
+        else: after_count
+
     powers =
       if after_count == 0,
         do: Map.delete(powers, change.power.key),
@@ -92,18 +97,30 @@ defmodule Spire.PowerChange do
         Base.url_encode64(key, padding: false) <> "/"
 
   def validate_state!(%State{} = state) do
+    Enum.each(state.powers, fn {owner, powers} ->
+      _ = State.actor!(state, owner)
+
+      Enum.each(powers, fn {key, entry} ->
+        _ =
+          Power.new(entry.definition.key, entry.definition.triggers,
+            max_stacks: entry.definition.max_stacks
+          )
+
+        unless entry.definition.key == key and is_integer(entry.stacks) and entry.stacks > 0 and
+                 (is_nil(entry.definition.max_stacks) or
+                    entry.stacks <= entry.definition.max_stacks),
+               do: raise(ArgumentError, "invalid Power instance")
+      end)
+    end)
+
     expected =
       for {owner, powers} <- state.powers,
           {key, entry} <- powers,
           {trigger, index} <- Enum.with_index(entry.definition.triggers),
-          into: %{} do
-        _ = State.actor!(state, owner)
-
-        unless entry.definition.key == key and is_integer(entry.stacks) and entry.stacks > 0,
-          do: raise(ArgumentError, "invalid Power instance")
-
-        {prefix(owner, key) <> Integer.to_string(index), Power.bind(trigger, owner, entry.stacks)}
-      end
+          into: %{},
+          do:
+            {prefix(owner, key) <> Integer.to_string(index),
+             Power.bind(trigger, owner, entry.stacks)}
 
     actual =
       state.reactions.triggers
