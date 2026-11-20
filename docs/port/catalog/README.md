@@ -11,6 +11,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Dark Embrace Power | Exhaust draw/exception confirmed by rulebook p.18; stacking/guard from references | Not a separate upgraded Power | [Behavior and evidence limits](dark_embrace_power.md) |
 | Feel No Pain Power | Python callback/localized text; printed check pending | Not a separate upgraded Power | [Per-Exhaust Block, stack snapshots and cap correction](feel_no_pain_power.md) |
 | Metallicize Power | Python resource parity/localized text; printed check pending | Not a separate upgraded Power | [End-turn ordering, protection and Block reset](metallicize_power.md) |
+| Demon Form Power | Python resource parity; official timing correction; printed card pending | Not a separate upgraded Power | [Post-draw Strength gain and cap](demon_form_power.md) |
 | Metallicize card | Python/Java costs/application; printed check pending | Same evidence limits | [Persistent Power copies and repeated-turn protection](metallicize_card.md) |
 | Feel No Pain card | Python/Java costs/application; printed check pending | Same evidence limits | [Physical copies, stacked ability and Fiend Fire interaction](feel_no_pain_card.md) |
 | Dark Embrace card | Python/Java cost/application parity; printed check pending | Python/Java cost parity; printed check pending | [Card play and full Ethereal interaction](dark_embrace_card.md) |
