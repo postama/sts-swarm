@@ -102,6 +102,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Like Water card | Python/Java cost and one-stack application; printed check pending | Two-stack application; same evidence limits | [Calm-only protection over full turns and at-cap physical copies](like_water_card.md) |
 | Simmering Fury Power | Python/pinned Wrath modifier and localization; printed check pending | Stacks are runtime state | [Passive per-stack damage, live removal and unchanged Strength](simmering_fury_power.md) |
 | Simmering Fury card | Python/Java cost and one-stack application; printed check pending | Two-stack application; same evidence limits | [Wrath multi-hits, stance exit and stacked bonuses beyond Strength](simmering_fury_card.md) |
+| Halt | Python/Java ordered Block and Wrath condition; printed check pending | Larger conditional grant; same evidence limits | [Separate grants, caps, delayed stance changes and Body Slam](halt.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
