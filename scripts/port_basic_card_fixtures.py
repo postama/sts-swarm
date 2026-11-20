@@ -19,7 +19,8 @@ def fixtures(name):
             scenarios = product((0, 2), (0, 1), (0, 1, 3), (0, 3), blocks, (False,), (0, 42), enemy_weaks)
         else:
             strengths = (0, 1, 4, 7, 8) if name in ("inflame", "rupture") else (0,)
-            scenarios = product(strengths, (0,), (0,), (0,), (0, 19), (False, True), (0, 42), (0,))
+            blocks = (0, 1, 4, 10, 11, 19, 20) if name == "entrench" else (0, 19)
+            scenarios = product(strengths, (0,), (0,), (0,), blocks, (False, True), (0, 42), (0,))
         for strength, weak, vulnerable, enemy_block, block, blocked, seed, enemy_weak in scenarios:
             other = ["idle", "draw-a", "discard-a", "discard-b"]
             cards = {key: CardDefinition(key, 0, ()) for key in other}
@@ -80,7 +81,7 @@ def fixtures(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture"))
+    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")
