@@ -76,6 +76,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Disarm | Python/Java Weak values; printed check pending | Same evidence limits | [Capped Weak, Exhaust and later multi-hit protection](disarm.md) |
 | Terror | Python/Java Vulnerable/cleanup; printed check pending | Same evidence limits | [Vulnerable cancellation and upgrade-dependent Exhaust](terror.md) |
 | Spot Weakness | Python solo parity; Java rolled thresholds; printed check pending | Same evidence limits | [Shared die guard, numeric thresholds and later hit bonuses](spot_weakness.md) |
+| Spirit Shield | Python/Java separate grants; official cap correction; printed card pending | Same evidence limits | [Hand-count repetition and cleanup-triggered reactions](spirit_shield.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
