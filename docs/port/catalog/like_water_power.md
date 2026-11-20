@@ -34,6 +34,6 @@ ability in either order before discard, producing different legal outcomes.
 
 The shared Power definition includes a typed count maximum; no identity-based
 arithmetic or new engine rule is needed. Renaming preserves mechanics. The
-playable card is a separate conversion. Other Power modifiers, copy/replay,
+playable [card](like_water_card.md) is a separate conversion. Other Power modifiers, copy/replay,
 multiplayer and end-of-combat cleanup remain outside coverage; no learned
 transfer is claimed.
