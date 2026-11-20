@@ -1,0 +1,7647 @@
+{
+  "schema_version": 1,
+  "reference": "cards.impatience; legal_actions and step/PlayCard",
+  "classification": "python_catalog_parity",
+  "cases": [
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "draw-c",
+          "draw-b"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "draw-a",
+          "discard-attack"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "draw-c",
+          "draw-b"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "draw-a",
+          "discard-attack"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack"
+        ],
+        "draw": [
+          "discard-a"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "draw-c",
+          "draw-b",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "draw-a",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "draw-c",
+          "draw-b",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "draw-a",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "power"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "status"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198485
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-c",
+          "draw-b",
+          "draw-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "draw-a",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "discard-attack",
+          "discard-a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 11400714819323198527
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "curse"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": false,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 0,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a",
+        "draw-b",
+        "draw-c"
+      ],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a",
+          "draw-b",
+          "draw-c"
+        ],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [
+        "draw-a"
+      ],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [
+          "draw-a"
+        ],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [
+        "discard-a",
+        "discard-attack"
+      ],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "discard-a",
+          "discard-attack",
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGImpatience+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack"
+        },
+        {
+          "copy": "held-1",
+          "kind": "attack"
+        }
+      ],
+      "blocked": true,
+      "seed": 42,
+      "draw": [],
+      "discard": [],
+      "after": {
+        "hand": [
+          "held-0",
+          "held-1"
+        ],
+        "draw": [],
+        "discard": [
+          "BGImpatience+"
+        ],
+        "energy": 0,
+        "rng_state": 42
+      }
+    }
+  ]
+}

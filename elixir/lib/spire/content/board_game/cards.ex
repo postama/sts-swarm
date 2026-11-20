@@ -52,6 +52,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Bludgeon
   alias Spire.Content.BoardGame.Cards.Carnage
   alias Spire.Content.BoardGame.Cards.Inflame
+  alias Spire.Content.BoardGame.Cards.Impatience
 
   def definitions,
     do:
@@ -105,7 +106,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Uppercut.definitions() ++
         Rampage.definitions() ++
         Bludgeon.definitions() ++
-        Carnage.definitions() ++ Inflame.definitions()
+        Carnage.definitions() ++ Inflame.definitions() ++ Impatience.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

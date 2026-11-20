@@ -60,6 +60,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Bludgeon | Python/Java reference parity; printed check pending | Same evidence limits | [Large numeric hits, affordability, absorption and overkill](bludgeon.md) |
 | Carnage | Python/Java values/Ethereal; printed card pending | Same evidence limits | [Played cleanup and Dark Embrace end-turn protection](carnage.md) |
 | Inflame | Python/Java grant/costs; printed card pending | Same evidence limits | [Permanent capped Strength, Power placement and Flex expiration](inflame.md) |
+| Impatience | Python condition; Java counts/metadata; printed card pending | Same evidence limits | [Conditional draw from a filtered public-hand count](impatience.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
