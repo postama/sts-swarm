@@ -77,6 +77,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Terror | Python/Java Vulnerable/cleanup; printed check pending | Same evidence limits | [Vulnerable cancellation and upgrade-dependent Exhaust](terror.md) |
 | Spot Weakness | Python solo parity; Java rolled thresholds; printed check pending | Same evidence limits | [Shared die guard, numeric thresholds and later hit bonuses](spot_weakness.md) |
 | Spirit Shield | Python/Java separate grants; official cap correction; printed card pending | Same evidence limits | [Hand-count repetition and cleanup-triggered reactions](spirit_shield.md) |
+| Windmill Strike | Python/Java ordinary-play Retain bonus; printed check pending | Same evidence limits | [Per-copy Retain damage, physical movement and memory](windmill_strike.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

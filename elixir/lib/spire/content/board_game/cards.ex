@@ -66,6 +66,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Terror
   alias Spire.Content.BoardGame.Cards.SpotWeakness
   alias Spire.Content.BoardGame.Cards.SpiritShield
+  alias Spire.Content.BoardGame.Cards.WindmillStrike
 
   def definitions,
     do:
@@ -132,7 +133,8 @@ defmodule Spire.Content.BoardGame.Cards do
         Entrench.definitions() ++
         Rage.definitions() ++
         Disarm.definitions() ++
-        Terror.definitions() ++ SpotWeakness.definitions() ++ SpiritShield.definitions()
+        Terror.definitions() ++
+        SpotWeakness.definitions() ++ SpiritShield.definitions() ++ WindmillStrike.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
