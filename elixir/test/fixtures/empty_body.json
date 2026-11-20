@@ -1,0 +1,4038 @@
+{
+  "schema_version": 1,
+  "reference": "cards.empty_body; legal_actions and step/PlayCard (solo)",
+  "cases": [
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 18,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 18,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 18,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 18,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 18,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 18,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 18,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 18,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 19,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 19,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 19,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 19,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 19,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 19,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 19,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 19,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 20,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 20,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 20,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 20,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 20,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 20,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 20,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody",
+      "stance": "calm",
+      "block": 20,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 18,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 19,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "neutral",
+      "block": 20,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": false,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 18,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 19,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "wrath",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 1,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "wrath",
+      "block": 20,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 5,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 0,
+        "block": 0,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 18,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 18,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 18,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 18,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 18,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 18,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 18,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 18,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 19,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 19,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 19,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 19,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 19,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 19,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 19,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 19,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 20,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 20,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "stance": "calm",
+        "changed": false,
+        "energy": 0,
+        "hand": [
+          "BGEmptyBody+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 20,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 20,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 20,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 20,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 3,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 20,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGEmptyBody+",
+      "stance": "calm",
+      "block": 20,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "stance": "neutral",
+        "changed": true,
+        "energy": 6,
+        "hand": [],
+        "discard": [
+          "BGEmptyBody+"
+        ],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    }
+  ]
+}

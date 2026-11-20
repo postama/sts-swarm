@@ -88,6 +88,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Vigilance | Python/Java solo Block/Calm; teammate targeting and printed check pending | Same evidence limits | [Block before stance entry and later Wrath/enemy absorption](vigilance.md) |
 | Empty Fist | Python/Java hit-before-Neutral; immediate-victory correction; printed check pending | Same evidence limits | [Old-stance hit, later bonus removal and Calm exit](empty_fist.md) |
 | Crescendo | Python/Java Wrath before upgraded draw, Retain/Exhaust; printed check pending | Same evidence limits | [Public stance before hidden draw and delayed Exhaust abilities](crescendo.md) |
+| Empty Body | Python/Java Block before Neutral; capped Block correction; printed check pending | Same evidence limits | [Calm refund, delayed re-entry and later Wrath removal](empty_body.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
