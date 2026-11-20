@@ -1,12 +1,14 @@
 # Core state and rule exchange
 
 `Spire.Codec` implements JSON envelopes with `kind`, `schema_version`
-and `payload`. Rules use version 16; triggers version 17; cards/catalogs version 20
+and `payload`. Rules use version 17; triggers version 18; cards/catalogs version 21
 (including intrinsic abilities, Ethereal and recovery eligibility); enemy patterns
-use version 15. Combat version 4 includes
+use version 16. Combat version 4 includes
 the pending Wrath end-damage boundary, end-turn protected copies and causal reaction IDs;
-Die-control version 3 supports stance predicates alongside explicit die-availability conditions.
-State version 29 adds shared row/all-enemy selectors in effects and hit groups;
+Die-control version 4 includes the expanded fixed actor-binding grammar.
+Combat-action version 2 adds enemy/row choices; base card-play actions remain version 1.
+State version 30 adds scoped chosen-enemy decisions and their printed continuations;
+it includes shared row/all-enemy selectors in effects and hit groups from version 29;
 it preserves complete public enemy row assignments and an optional shared Boss from version 28;
 it includes player stances, shared transition facts and stance-change counts,
 shared die-availability guards and filtered public-zone card-count snapshots,

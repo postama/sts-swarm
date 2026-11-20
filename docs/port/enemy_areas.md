@@ -54,11 +54,11 @@ after all targets change, captured numerical inputs, terminal stopping,
 8 Strength plus Wrath, per-target Vulnerable, row binding through cards,
 event-bound queued rules, snapshots and strict malformed-rule rejection.
 
-Rule schema 16, trigger 17, card/catalog 20, enemy-pattern 15 and state 29
+Rule schema 17, trigger 18, card/catalog 21, enemy-pattern 16 and state 30
 carry the new grammar and reject older versions. Combat schema 4 retains its
-payload shape and embeds the versioned state and catalog. Die-control schema 3
-is unchanged because it has no effect body. No catalog entry is converted by
-this mechanic commit. Conditional target selection, dedicated chosen-row
-actions, encounter setup, summons and full enemy ordering remain required
+payload shape and embeds the versioned state and catalog. Die-control schema 4
+carries the expanded actor-binding grammar. No catalog entry was converted by
+the area mechanic commit. [Enemy/row choices](enemy_choices.md) now provide
+conditional target decisions. Encounter setup, summons and full enemy ordering remain required
 port work. These tests establish execution and representation consistency,
 not learned transfer.

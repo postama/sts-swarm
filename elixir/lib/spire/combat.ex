@@ -202,7 +202,7 @@ defmodule Spire.Combat do
         []
 
       not is_nil(combat.state.pending_choice) ->
-        Enum.map(Choices.available(combat.state), &{:choose_cards, &1})
+        Enum.map(Choices.available(combat.state), &{Choices.action_tag(combat.state), &1})
 
       combat.state.reactions.pending != [] ->
         Enum.map(Reactions.available(combat.state), &{:reaction, &1})
@@ -312,7 +312,7 @@ defmodule Spire.Combat do
     track_end_turn(combat, id, result)
   end
 
-  defp act(combat, {:choose_cards, selected}, mode) do
+  defp act(combat, {tag, selected}, mode) when tag in [:choose_cards, :choose_enemy] do
     result =
       if mode == :execute,
         do: Choices.resolve(combat.state, selected, combat: true, catalog: combat.catalog),

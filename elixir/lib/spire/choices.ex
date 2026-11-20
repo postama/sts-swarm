@@ -6,13 +6,16 @@ defmodule Spire.Choices do
     CardPlay,
     Catalog,
     ChooseCards,
+    ChooseEnemy,
     PendingChoice,
     Program,
     Quantity,
     State
   }
 
-  def suspend(%State{pending_choice: nil} = state, %ChooseCards{} = spec, catalog \\ nil) do
+  def suspend(state, spec, catalog \\ nil)
+
+  def suspend(%State{pending_choice: nil} = state, %ChooseCards{} = spec, catalog) do
     if spec.order_by == :energy_desc and not is_struct(catalog, Catalog),
       do: raise(ArgumentError, "energy-ordered choices require catalog context")
 
@@ -46,7 +49,34 @@ defmodule Spire.Choices do
     end
   end
 
+  def suspend(%State{pending_choice: nil} = state, %ChooseEnemy{} = spec, catalog) do
+    candidates = ChooseEnemy.candidates(state, spec)
+
+    if candidates == [] do
+      {state, %{op: :choice_skipped, owner: spec.owner, scope: spec.scope}}
+    else
+      pending = %PendingChoice{
+        spec: spec,
+        candidates: candidates,
+        minimum: 1,
+        maximum: 1,
+        catalog: catalog
+      }
+
+      {%{state | pending_choice: pending},
+       %{
+         op: :enemy_choice_requested,
+         owner: spec.owner,
+         scope: spec.scope,
+         candidates: candidates
+       }}
+    end
+  end
+
   def available(%State{pending_choice: nil}), do: []
+
+  def available(%State{pending_choice: %{spec: %ChooseEnemy{}, candidates: candidates}}),
+    do: candidates
 
   def available(%State{pending_choice: pending}),
     do: Enum.flat_map(pending.minimum..pending.maximum, &combinations(pending.candidates, &1))
@@ -56,6 +86,9 @@ defmodule Spire.Choices do
 
   defp combinations([first | rest], count),
     do: Enum.map(combinations(rest, count - 1), &[first | &1]) ++ combinations(rest, count)
+
+  def action_tag(%State{pending_choice: %{spec: %ChooseEnemy{}}}), do: :choose_enemy
+  def action_tag(%State{pending_choice: %{spec: %ChooseCards{}}}), do: :choose_cards
 
   def resolve(%State{} = state, selected, options \\ []),
     do: resume(state, selected, options, :execute)
@@ -81,6 +114,37 @@ defmodule Spire.Choices do
   def result(state, trace) do
     base = %{observation: State.observe(state), trace: trace}
     if state.pending_choice, do: Map.put(base, :status, :requires_choice), else: base
+  end
+
+  defp resume(%State{pending_choice: %{spec: %ChooseEnemy{}}} = state, selected, options, mode) do
+    _ = validate_state!(state)
+    unless selected in available(state), do: raise(ArgumentError, "illegal enemy selection")
+    pending = state.pending_choice
+    options = Keyword.put(options, :catalog, pending.catalog || Keyword.get(options, :catalog))
+    body = Program.bind_targets(pending.spec.body, %{chosen_enemy: selected})
+    rule = Program.sequence([body | pending.continuation])
+    cleared = %{state | pending_choice: nil}
+
+    result =
+      if mode == :execute,
+        do: Program.run(cleared, rule, options),
+        else: Program.preview_transition(cleared, rule, options)
+
+    marker = %{
+      op: :enemy_chosen,
+      owner: pending.spec.owner,
+      scope: pending.spec.scope,
+      target: selected
+    }
+
+    case result do
+      {next, trace} ->
+        {next, cleanup} = complete(next, pending)
+        {next, [marker | trace] ++ cleanup}
+
+      {:chance, next, trace, effect} ->
+        {:chance, next, [marker | trace], effect}
+    end
   end
 
   defp resume(state, selected, options, mode) do
@@ -188,7 +252,7 @@ defmodule Spire.Choices do
 
   def observe(%PendingChoice{} = choice),
     do: %{
-      spec: ChooseCards.mechanics(choice.spec),
+      spec: Program.mechanics(choice.spec),
       minimum: choice.minimum,
       maximum: choice.maximum,
       candidates: choice.candidates,
@@ -199,6 +263,18 @@ defmodule Spire.Choices do
     }
 
   def validate_state!(%State{pending_choice: nil} = state), do: state
+
+  def validate_state!(
+        %State{pending_choice: %PendingChoice{spec: %ChooseEnemy{}} = choice} = state
+      ) do
+    unless choice.candidates == ChooseEnemy.candidates(state, choice.spec) and
+             choice.candidates != [] and choice.minimum == 1 and choice.maximum == 1 and
+             is_boolean(choice.ethereal),
+           do: raise(ArgumentError, "enemy choice snapshot disagrees with living targets")
+
+    validate_completion!(state, choice)
+    state
+  end
 
   def validate_state!(%State{pending_choice: %PendingChoice{} = choice} = state) do
     if choice.spec.order_by == :energy_desc and not is_struct(choice.catalog, Catalog),
@@ -214,6 +290,11 @@ defmodule Spire.Choices do
              choice.minimum == minimum and maximum > 0 and is_boolean(choice.ethereal),
            do: raise(ArgumentError, "choice snapshot disagrees with its source or bounds")
 
+    validate_completion!(state, choice)
+    state
+  end
+
+  defp validate_completion!(state, choice) do
     if choice.completion do
       completion = choice.completion
       zones = State.zones!(state, completion.owner)
@@ -221,8 +302,6 @@ defmodule Spire.Choices do
       unless Enum.any?(Spire.CardMove.zones(), &(completion.copy in Map.fetch!(zones, &1))),
         do: raise(ArgumentError, "pending card completion has no physical copy")
     end
-
-    state
   end
 
   defp candidates(state, spec, catalog) do
