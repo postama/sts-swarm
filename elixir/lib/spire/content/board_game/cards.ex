@@ -58,6 +58,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.FeelNoPain
   alias Spire.Content.BoardGame.Cards.Metallicize
   alias Spire.Content.BoardGame.Cards.DemonForm
+  alias Spire.Content.BoardGame.Cards.Adrenaline
 
   def definitions,
     do:
@@ -117,7 +118,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Flechettes.definitions() ++
         MindBlast.definitions() ++
         FeelNoPain.definitions() ++
-        Metallicize.definitions() ++ DemonForm.definitions()
+        Metallicize.definitions() ++ DemonForm.definitions() ++ Adrenaline.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
