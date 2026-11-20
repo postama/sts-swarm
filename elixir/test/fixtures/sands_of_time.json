@@ -1,0 +1,8007 @@
+{
+  "schema_version": 1,
+  "reference": "cards.sands_of_time; legal_actions and step/PlayCard",
+  "classification": "python_catalog_parity",
+  "cases": [
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 78,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 78,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 81,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 81,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 78,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 78,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 81,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 81,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 84,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 84,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 87,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 87,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 84,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 84,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 87,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 87,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 72,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 72,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 75,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 75,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": false,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 72,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 72,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 75,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 75,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSandsOfTime+",
+      "held": [
+        {
+          "copy": "held-0",
+          "kind": "attack",
+          "retain": true
+        },
+        {
+          "copy": "held-1",
+          "kind": "skill",
+          "retain": true
+        },
+        {
+          "copy": "held-2",
+          "kind": "power",
+          "retain": true
+        },
+        {
+          "copy": "normal",
+          "kind": "skill",
+          "retain": false
+        }
+      ],
+      "memory": true,
+      "count": 3,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "discard": [
+          "BGSandsOfTime+"
+        ],
+        "retained": [
+          "held-0",
+          "held-1",
+          "held-2",
+          "normal"
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}
