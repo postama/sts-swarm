@@ -54,6 +54,7 @@ defmodule Spire.CatalogFixture do
       after_case = example["after"]
       player = State.actor!(next, "p")
       enemy = State.actor!(next, "e")
+      assert player.hp == Map.get(after_case, "player_hp", 10)
 
       assert {enemy.hp, enemy.block, enemy.vulnerable} ==
                {after_case["hp"], after_case["enemy_block"], after_case["vulnerable"]}

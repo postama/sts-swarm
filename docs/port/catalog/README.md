@@ -70,6 +70,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Flechettes | Python/Java hit counts; printed card pending | Same evidence limits | [Filtered Skill counts and one grouped multi-hit Attack](flechettes.md) |
 | Mind Blast | Python/Java direct-play values; printed card pending | Same evidence limits | [Live hand-size damage and physical-copy exclusion](mind_blast.md) |
 | Adrenaline | Python/Java values/order; printed check pending | Same evidence limits | [Energy before draw and cleanup-triggered abilities](adrenaline.md) |
+| Rupture | Repository-recorded printed order; Python/localization agree; Java reverses | Same evidence limits | [Strength before direct HP loss and shared cost history](rupture.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

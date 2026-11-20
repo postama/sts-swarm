@@ -18,13 +18,13 @@ def fixtures(name):
             enemy_weaks = (0, 1, 3) if name in ("clothesline", "uppercut") else (0,)
             scenarios = product((0, 2), (0, 1), (0, 1, 3), (0, 3), blocks, (False,), (0, 42), enemy_weaks)
         else:
-            strengths = (0, 1, 4, 7, 8) if name == "inflame" else (0,)
+            strengths = (0, 1, 4, 7, 8) if name in ("inflame", "rupture") else (0,)
             scenarios = product(strengths, (0,), (0,), (0,), (0, 19), (False, True), (0, 42), (0,))
         for strength, weak, vulnerable, enemy_block, block, blocked, seed, enemy_weak in scenarios:
             other = ["idle", "draw-a", "discard-a", "discard-b"]
             cards = {key: CardDefinition(key, 0, ()) for key in other}
             cards[card.key] = card
-            state = new_game(deck=(), cards=cards, enemy_hp=40, enemy_attack=0)
+            state = new_game(deck=(), cards=cards, player_hp=10, enemy_hp=40, enemy_attack=0)
             state.hand, state.draw_pile, state.discard_pile = [card.key, "idle"], ["draw-a"], ["discard-a", "discard-b"]
             state.energy, state.block, state.no_draw = 3, block, blocked
             state.player_strength, state.player_weak = strength, weak
@@ -34,7 +34,7 @@ def fixtures(name):
             cases.append({"key": card.key, "seed": seed,
                 "before": {"strength": strength, "weak": weak, "vulnerable": vulnerable,
                            "enemy_block": enemy_block, "enemy_weak": enemy_weak, "block": block, "draw_blocked": blocked},
-                "after": {"hp": result.enemy_hp, "enemy_block": result.enemy_block,
+                "after": {"hp": result.enemy_hp, "player_hp": result.player_hp, "enemy_block": result.enemy_block,
                           "python_vulnerable": result.enemy_vulnerable,
                           "python_enemy_weak": result.enemy_weak,
                           "enemy_weak": 0 if result.enemy_hp == 0 else result.enemy_weak,
@@ -80,7 +80,7 @@ def fixtures(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline"))
+    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")
