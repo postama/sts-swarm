@@ -1,4 +1,4 @@
-"""Actual Eruption plays cover up-front payment, old-stance hits and later Wrath entry."""
+"""Shared actual hit-then-stance plays, defaulting to Eruption's printed definitions."""
 import json
 from itertools import product
 from pathlib import Path
@@ -7,10 +7,10 @@ from spire_rl.game.content.board_game.cards.eruption import CARD, UPGRADED
 from spire_rl.game.rng import RNG
 
 
-def fixtures():
+def fixtures(cards=(CARD, UPGRADED), reference="cards.eruption"):
     cases, terminal = [], []
     for card, stance, modifiers, block, energy, seed in product(
-            (CARD, UPGRADED), Stance, ((0, 0, 0), (2, 0, 1), (2, 1, 1), (0, 1, 0)),
+            cards, Stance, ((0, 0, 0), (2, 0, 1), (2, 1, 1), (0, 1, 0)),
             (0, 3), (0, 1, 2, 6), (0, 42)):
         state = new_game(deck=(), cards={card.key: card}, player_hp=10, enemy_hp=100, enemy_attack=0)
         state.hand, state.energy, state.stance = [card.key], energy, stance
@@ -28,7 +28,7 @@ def fixtures():
                                 "changed": after.stance_changed_this_turn,
                                 "hand": after.hand, "discard": after.discard_pile,
                                 "rng_state": after.rng.state}})
-    for card in (CARD, UPGRADED):
+    for card in cards:
         state = new_game(deck=(), cards={card.key: card}, player_hp=10, enemy_hp=1, enemy_attack=0)
         state.hand, state.energy, state.stance = [card.key], card.cost, Stance.CALM
         after = step(state, PlayCard(0))
@@ -36,7 +36,7 @@ def fixtures():
                          "python_energy": after.energy, "enemy_hp": after.enemy_hp,
                          "corrected_stance": "calm", "corrected_energy": 0,
                          "classification": "official_immediate_victory_correction"})
-    return {"schema_version": 1, "reference": "cards.eruption; legal_actions and step/PlayCard",
+    return {"schema_version": 1, "reference": f"{reference}; legal_actions and step/PlayCard",
             "cases": cases, "terminal_examples": terminal}
 
 

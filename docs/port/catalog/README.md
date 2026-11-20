@@ -86,6 +86,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Sash Whip | Python/Java Calm-conditioned Weak; defeated-target correction; printed check pending | Same evidence limits | [Printed stance conditions before queued reactions](sash_whip.md) |
 | Crush Joints | Python/Java Wrath-conditioned Vulnerable; defeated-target correction; printed check pending | Same evidence limits | [Hit consumption before conditional Vulnerable application](crush_joints.md) |
 | Vigilance | Python/Java solo Block/Calm; teammate targeting and printed check pending | Same evidence limits | [Block before stance entry and later Wrath/enemy absorption](vigilance.md) |
+| Empty Fist | Python/Java hit-before-Neutral; immediate-victory correction; printed check pending | Same evidence limits | [Old-stance hit, later bonus removal and Calm exit](empty_fist.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

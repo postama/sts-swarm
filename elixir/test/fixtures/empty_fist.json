@@ -1,0 +1,9626 @@
+{
+  "schema_version": 1,
+  "reference": "cards.empty_fist; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 1,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 0,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 1,
+        "vulnerable": 0,
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyFist+"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 1,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 2,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 3,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyFist+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "energy": 6,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "discard": [
+          "BGEmptyFist+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ],
+  "terminal_examples": [
+    {
+      "key": "BGEmptyFist",
+      "python_stance": "neutral",
+      "python_energy": 2,
+      "enemy_hp": 0,
+      "corrected_stance": "calm",
+      "corrected_energy": 0,
+      "classification": "official_immediate_victory_correction"
+    },
+    {
+      "key": "BGEmptyFist+",
+      "python_stance": "neutral",
+      "python_energy": 2,
+      "enemy_hp": 0,
+      "corrected_stance": "calm",
+      "corrected_energy": 0,
+      "classification": "official_immediate_victory_correction"
+    }
+  ]
+}
