@@ -1,0 +1,3416 @@
+{
+  "schema_version": 1,
+  "reference": "powers.rushdown; _resolve APPLY_POWER/CHANGE_STANCE callbacks",
+  "classification": "python_callback_result_parity",
+  "comparison_scope": "state after draining deferred Elixir abilities; not identical callback timing",
+  "cases": [
+    {
+      "stacks": 1,
+      "initial": "neutral",
+      "blocked": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "initial": "neutral",
+      "blocked": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "initial": "neutral",
+      "blocked": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "initial": "neutral",
+      "blocked": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "initial": "wrath",
+      "blocked": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "initial": "wrath",
+      "blocked": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "initial": "wrath",
+      "blocked": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "initial": "wrath",
+      "blocked": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "initial": "calm",
+      "blocked": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "initial": "calm",
+      "blocked": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "initial": "calm",
+      "blocked": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "initial": "calm",
+      "blocked": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "neutral",
+      "blocked": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "neutral",
+      "blocked": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "neutral",
+      "blocked": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "neutral",
+      "blocked": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "wrath",
+      "blocked": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "wrath",
+      "blocked": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "wrath",
+      "blocked": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "wrath",
+      "blocked": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "calm",
+      "blocked": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "calm",
+      "blocked": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d"
+          ],
+          "draw": [
+            "a",
+            "b",
+            "c"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "calm",
+      "blocked": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "initial": "calm",
+      "blocked": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "neutral",
+      "blocked": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "neutral",
+      "blocked": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "neutral",
+      "blocked": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "neutral",
+      "blocked": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "wrath",
+      "blocked": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "wrath",
+      "blocked": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "wrath",
+      "blocked": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "wrath",
+      "blocked": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 3,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "calm",
+      "blocked": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "calm",
+      "blocked": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [
+            "e",
+            "d",
+            "c"
+          ],
+          "draw": [
+            "a",
+            "b"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "calm",
+      "blocked": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "initial": "calm",
+      "blocked": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "calm",
+          "stance": "calm",
+          "energy": 5,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "neutral",
+          "stance": "neutral",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        },
+        {
+          "requested": "wrath",
+          "stance": "wrath",
+          "energy": 6,
+          "hand": [],
+          "draw": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rng_state": 42
+        }
+      ]
+    }
+  ]
+}
