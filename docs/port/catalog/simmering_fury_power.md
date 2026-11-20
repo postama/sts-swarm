@@ -27,6 +27,6 @@ triggers, previews, worker exchange and mechanics invariance under renaming.
 The core tests verify unchanged raw/incoming/end-turn damage and captured
 amounts across hit groups.
 
-The playable card is converted separately. Other passive modifiers,
+The [playable card](simmering_fury_card.md) is converted separately. Other passive modifiers,
 copy/replay, multiplayer and end-of-combat cleanup remain outside this coverage;
 no learned transfer is claimed.
