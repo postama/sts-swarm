@@ -82,6 +82,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Perseverance | Python/Java separate Retain grants; printed check pending | Same evidence limits | [Per-copy conditional Block and independent gain events](perseverance.md) |
 | Flying Sleeves | Python/Java multi-hit/Retain values; printed check pending | Same evidence limits | [Retain without a damage bonus and upgraded hit count](flying_sleeves.md) |
 | Tranquility | Python/Java Calm/Retain/Exhaust; printed check pending | Same evidence limits | [Ignored Calm re-entry and delayed Exhaust abilities](tranquility.md) |
+| Eruption | Python/Java hit-before-Wrath; immediate-victory correction; printed check pending | Same evidence limits | [Up-front payment, old-stance hit and later Calm refund](eruption.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
