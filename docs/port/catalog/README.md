@@ -79,6 +79,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Spirit Shield | Python/Java separate grants; official cap correction; printed card pending | Same evidence limits | [Hand-count repetition and cleanup-triggered reactions](spirit_shield.md) |
 | Windmill Strike | Python/Java ordinary-play Retain bonus; printed check pending | Same evidence limits | [Per-copy Retain damage, physical movement and memory](windmill_strike.md) |
 | Sands of Time | Python/Java Retain-trait counts; printed check pending | Same evidence limits | [Trait counts distinct from prior-turn retention memory](sands_of_time.md) |
+| Perseverance | Python/Java separate Retain grants; printed check pending | Same evidence limits | [Per-copy conditional Block and independent gain events](perseverance.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

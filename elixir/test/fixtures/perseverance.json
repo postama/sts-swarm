@@ -1,0 +1,870 @@
+{
+  "schema_version": 1,
+  "reference": "cards.perseverance; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 1,
+        "block": 1,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 1,
+        "block": 1,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 16,
+      "seed": 0,
+      "after": {
+        "python_block": 17,
+        "block": 17,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 16,
+      "seed": 42,
+      "after": {
+        "python_block": 17,
+        "block": 17,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 17,
+      "seed": 0,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 17,
+      "seed": 42,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 19,
+      "seed": 0,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 19,
+      "seed": 42,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": false,
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 3,
+        "block": 3,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 16,
+      "seed": 0,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 16,
+      "seed": 42,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 17,
+      "seed": 0,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 17,
+      "seed": 42,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 19,
+      "seed": 0,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 19,
+      "seed": 42,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance",
+      "retained": true,
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 2,
+        "block": 2,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 16,
+      "seed": 0,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 16,
+      "seed": 42,
+      "after": {
+        "python_block": 18,
+        "block": 18,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 17,
+      "seed": 0,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 17,
+      "seed": 42,
+      "after": {
+        "python_block": 19,
+        "block": 19,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 19,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 19,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": false,
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "python_block": 4,
+        "block": 4,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "python_block": 4,
+        "block": 4,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 16,
+      "seed": 0,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 16,
+      "seed": 42,
+      "after": {
+        "python_block": 20,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "python_catalog_parity"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 17,
+      "seed": 0,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 17,
+      "seed": 42,
+      "after": {
+        "python_block": 21,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 18,
+      "seed": 0,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 18,
+      "seed": 42,
+      "after": {
+        "python_block": 22,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 19,
+      "seed": 0,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 19,
+      "seed": 42,
+      "after": {
+        "python_block": 23,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 20,
+      "seed": 0,
+      "after": {
+        "python_block": 24,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      },
+      "classification": "official_block_cap_correction"
+    },
+    {
+      "key": "BGPerseverance+",
+      "retained": true,
+      "block": 20,
+      "seed": 42,
+      "after": {
+        "python_block": 24,
+        "block": 20,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "BGPerseverance+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      },
+      "classification": "official_block_cap_correction"
+    }
+  ]
+}
