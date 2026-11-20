@@ -21,6 +21,8 @@ defmodule Spire.Codec do
     Event,
     EnemyMove,
     EnemyLayout,
+    EnemyEffect,
+    EnemySelection,
     EnemyPattern,
     EnemyTrack,
     Program,
@@ -84,25 +86,25 @@ defmodule Spire.Codec do
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 15)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 16)
 
-  def decode_rule(json), do: json |> envelope!("rule", 15) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 16) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 16)
-  def decode_trigger(json), do: json |> envelope!("trigger", 16) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 17)
+  def decode_trigger(json), do: json |> envelope!("trigger", 17) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 14)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 15)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 14) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 15) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
     do: encode("die_control", DieControl.mechanics(control), 3)
 
   def decode_die_control(json), do: json |> envelope!("die_control", 3) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 19)
-  def decode_card(json), do: json |> envelope!("card", 19) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 20)
+  def decode_card(json), do: json |> envelope!("card", 20) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -111,12 +113,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      19
+      20
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 19)
+    node = envelope!(json, "catalog", 20)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -311,12 +313,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      28
+      29
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 28)
+    data = envelope!(json, "state", 29)
 
     keys!(data, [
       "actors",
@@ -476,6 +478,18 @@ defmodule Spire.Codec do
     Program.sequence(Enum.map(node["effects"], &rule!/1))
   end
 
+  defp rule!(%{"op" => "enemy_effect"} = node) do
+    keys!(node, ["op", "selection", "effect"])
+    effect = node["effect"]
+    keys!(effect, ["op", "amount"])
+
+    EnemyEffect.new(
+      enemy_selection!(node["selection"]),
+      enum!(effect["op"], EnemyEffect.operations()),
+      quantity!(effect["amount"])
+    )
+  end
+
   defp rule!(%{"op" => "change_stance"} = node) do
     keys!(node, ["op", "owner", "stance"])
     stance = enum!(node["stance"]["stance"], Stance.values())
@@ -540,7 +554,7 @@ defmodule Spire.Codec do
 
     Program.hits(
       target!(node["source"]),
-      Enum.map(node["targets"], &target!/1),
+      hit_targets!(node["targets"]),
       Enum.map(node["amounts"], &quantity!/1),
       quantity!(node["count"])
     )
@@ -1074,6 +1088,21 @@ defmodule Spire.Codec do
     keys!(reference, ["binding"])
     CardRef.relative(enum!(name, [:source, :chosen, :drawn]))
   end
+
+  defp enemy_selection!(%{"scope" => "all_enemies"} = node) do
+    keys!(node, ["scope"])
+    EnemySelection.all()
+  end
+
+  defp enemy_selection!(%{"scope" => "enemy_row"} = node) do
+    keys!(node, ["scope", "anchor"])
+    EnemySelection.row(target!(node["anchor"]))
+  end
+
+  defp enemy_selection!(_), do: raise(ArgumentError, "invalid enemy set selector")
+
+  defp hit_targets!(targets) when is_list(targets), do: Enum.map(targets, &target!/1)
+  defp hit_targets!(targets), do: enemy_selection!(targets)
 
   defp target!(id) when is_binary(id), do: id
 

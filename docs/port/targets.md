@@ -11,7 +11,8 @@ string substitution, entity-name dispatch or duplicated operations. Tests execut
 one structured rule with different owners and amounts, verify trigger matching,
 and round-trip unbound definitions. Card play supports living enemy selection.
 [Enemy row state](enemy_rows.md) and row-plus-Boss membership are available;
-row/area effect execution and selection remain pending.
+[shared row/area effect execution](enemy_areas.md) is implemented. Conditional
+target selection and dedicated row-choice actions remain pending.
 
 Rule and trigger schema version 2 adds tagged actor-binding objects. State schema
 includes those nested definitions; see [serialization](serialization.md) for its current version. Older schema versions are rejected

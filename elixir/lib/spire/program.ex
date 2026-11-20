@@ -14,6 +14,8 @@ defmodule Spire.Program do
     Deferred,
     Condition,
     Effect,
+    EnemyEffect,
+    EnemySelection,
     Hits,
     PowerChange,
     Quantity,
@@ -28,6 +30,7 @@ defmodule Spire.Program do
 
   @type rule ::
           Effect.t()
+          | EnemyEffect.t()
           | CardMove.t()
           | PowerChange.t()
           | ChooseCards.t()
@@ -85,9 +88,14 @@ defmodule Spire.Program do
   end
 
   def hits(source, targets, amounts, count \\ Quantity.literal(:count, 1)) do
-    unless Target.valid?(source) and is_list(targets) and targets != [] and
-             Enum.all?(targets, &Target.valid?/1) and
-             length(Enum.uniq(targets)) == length(targets) and
+    valid_targets =
+      is_struct(targets, EnemySelection) or
+        (is_list(targets) and targets != [] and Enum.all?(targets, &Target.valid?/1) and
+           length(Enum.uniq(targets)) == length(targets))
+
+    if is_struct(targets, EnemySelection), do: EnemySelection.mechanics(targets)
+
+    unless Target.valid?(source) and valid_targets and
              is_list(amounts) and amounts != [] and
              Enum.all?(amounts, &match?(%Quantity{unit: :damage}, &1)) and
              match?(%Quantity{unit: :count}, count) do
@@ -149,6 +157,9 @@ defmodule Spire.Program do
 
   def bind_targets(%Effect{} = effect, bindings), do: Effect.bind_targets(effect, bindings)
 
+  def bind_targets(%EnemyEffect{} = effect, bindings),
+    do: EnemyEffect.bind_targets(effect, bindings)
+
   def bind_targets(%StanceChange{} = rule, bindings),
     do: StanceChange.bind_targets(rule, bindings)
 
@@ -204,13 +215,15 @@ defmodule Spire.Program do
       do:
         hits(
           Target.bind(source, bindings),
-          Enum.map(targets, &Target.bind(&1, bindings)),
+          bind_hit_targets(targets, bindings),
           Enum.map(amounts, &Quantity.bind_targets(&1, bindings)),
           Quantity.bind_targets(count, bindings)
         )
 
   def bind(%Effect{} = effect, amount),
     do: %{effect | amount: Quantity.bind(effect.amount, amount)}
+
+  def bind(%EnemyEffect{} = effect, amount), do: EnemyEffect.bind(effect, amount)
 
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
   def bind(%DrawControl{} = rule, _amount), do: rule
@@ -252,6 +265,8 @@ defmodule Spire.Program do
 
   def bind_play(%Effect{} = effect, context),
     do: %{effect | amount: Quantity.bind_play(effect.amount, context)}
+
+  def bind_play(%EnemyEffect{} = effect, context), do: EnemyEffect.bind_context(effect, context)
 
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
   def bind_play(%DrawControl{} = rule, _context), do: rule
@@ -308,6 +323,7 @@ defmodule Spire.Program do
       )
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
+  def mechanics(%EnemyEffect{} = effect), do: EnemyEffect.mechanics(effect)
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
   def mechanics(%DrawControl{} = rule), do: DrawControl.mechanics(rule)
@@ -356,7 +372,7 @@ defmodule Spire.Program do
     do: %{
       op: :hits,
       source: Target.mechanics(source),
-      targets: Enum.map(targets, &Target.mechanics/1),
+      targets: hit_target_mechanics(targets),
       amounts: Enum.map(amounts, &Quantity.mechanics/1),
       count: Quantity.mechanics(count)
     }
@@ -381,6 +397,11 @@ defmodule Spire.Program do
       {state, consequence} = Resolver.resolve(state, effect)
       {state, [consequence | trace]}
     end
+  end
+
+  defp execute_rule(state, %EnemyEffect{} = effect, trace, _mode) do
+    {next, results} = EnemyEffect.resolve(state, effect)
+    {next, Enum.reverse(results, trace)}
   end
 
   defp execute_rule(state, %CardMove{} = move, trace, mode) do
@@ -535,6 +556,7 @@ defmodule Spire.Program do
   end
 
   defp rule!(%Effect{}), do: :ok
+  defp rule!(%EnemyEffect{}), do: :ok
   defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
   defp rule!(%DrawControl{}), do: :ok
@@ -543,4 +565,14 @@ defmodule Spire.Program do
   defp rule!(%ChooseCards{}), do: :ok
   defp rule!(%__MODULE__{}), do: :ok
   defp rule!(_), do: raise(ArgumentError, "expected a typed effect or program")
+
+  defp bind_hit_targets(%EnemySelection{} = selection, bindings),
+    do: EnemySelection.bind_targets(selection, bindings)
+
+  defp bind_hit_targets(targets, bindings), do: Enum.map(targets, &Target.bind(&1, bindings))
+
+  defp hit_target_mechanics(%EnemySelection{} = selection),
+    do: EnemySelection.mechanics(selection)
+
+  defp hit_target_mechanics(targets), do: Enum.map(targets, &Target.mechanics/1)
 end

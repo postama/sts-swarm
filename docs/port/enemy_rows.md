@@ -23,10 +23,11 @@ operations, not effect resolutions: they consume no RNG and emit no reaction
 facts. No actor movement mechanic or summons are implemented by these setters.
 
 The public observation includes row and Boss metadata. Trusted state schema 28
-requires it and rejects older states, missing enemy assignments, player or
+introduced it; current schema 29 also supports [area effects](enemy_areas.md).
+The decoder rejects older states, missing enemy assignments, player or
 unknown actors in the layout, invalid row values and invalid Boss designations.
 Combat schema 4 contains the explicitly versioned state envelope and requires
-the nested state to use version 28; its own payload fields are unchanged.
+the nested state to use the current state schema; its own payload fields are unchanged.
 Combat validation also checks the layout. Rule/card grammars are unchanged.
 
 Tests cover row-plus-Boss membership, defeated actors, removing the Boss
@@ -35,6 +36,7 @@ independent Task simulations, canonical ordering and unchanged RNG/resources.
 The Python reference stores `EnemyMember.row`, `enemy_row`, and
 `boss_enemy_index`; its row targeting includes the shared Boss. This change
 does not claim full action/replay parity with that targeting implementation.
-Shared row effects, conditional target selection, encounter setup, enemy turn
+Shared row effects are implemented separately in [area execution](enemy_areas.md).
+Conditional target selection, encounter setup, enemy turn
 ordering, summons and multiplayer player-row state remain required work in
 the original port scope. No model training or learned transfer is claimed.

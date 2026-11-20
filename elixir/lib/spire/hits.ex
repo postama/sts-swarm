@@ -3,6 +3,13 @@ defmodule Spire.Hits do
   alias Spire.{Effect, Event, Quantity, Reactions, Resolver, State}
 
   def resolve(state, source, targets, amounts, count, options \\ []) do
+    area = is_struct(targets, Spire.EnemySelection)
+
+    targets =
+      if is_struct(targets, Spire.EnemySelection),
+        do: Spire.EnemySelection.resolve(state, targets),
+        else: targets
+
     attacker = State.actor!(state, source)
 
     stance_bonus =
@@ -15,11 +22,13 @@ defmodule Spire.Hits do
     values = Enum.map(amounts, &Quantity.evaluate(&1, state))
     vulnerability = Map.new(targets, &{&1, State.actor!(state, &1).vulnerable > 0})
 
+    waves = if area, do: [targets], else: Enum.map(targets, &[&1])
+
     steps =
       for _ <- List.duplicate(:repeat, count),
           value <- values,
-          target <- targets,
-          do: {value, target}
+          wave <- waves,
+          do: {value, wave}
 
     # Zero hits still form a declared Attack, but generate no hit or damage facts.
     initial_targets =
@@ -28,39 +37,69 @@ defmodule Spire.Hits do
         else: MapSet.new()
 
     {state, trace, affected} =
-      Enum.reduce_while(steps, {state, [], initial_targets}, fn {base, target},
+      Enum.reduce_while(steps, {state, [], initial_targets}, fn {base, wave},
                                                                 {state, trace, affected} ->
         if Keyword.get(options, :combat, false) and State.outcome(state) != :ongoing do
           {:halt, {state, trace, affected}}
         else
-          if State.actor!(state, target).hp == 0 do
+          living = Enum.filter(wave, &(State.actor!(state, &1).hp > 0))
+
+          if living == [] do
             {:cont, {state, trace, affected}}
           else
             weak = attacker.weak > 0
-            vulnerable = Map.fetch!(vulnerability, target)
-            damage = modified(base + attacker.strength + stance_bonus, weak, vulnerable)
 
-            {state, result} =
-              Resolver.resolve(state, Effect.damage(target, Quantity.literal(:damage, damage)))
+            effects =
+              Enum.map(living, fn target ->
+                damage =
+                  modified(
+                    base + attacker.strength + stance_bonus,
+                    weak,
+                    Map.fetch!(vulnerability, target)
+                  )
+
+                Effect.damage(target, Quantity.literal(:damage, damage))
+              end)
+
+            {state, results} =
+              if area do
+                Resolver.resolve_batch(state, effects)
+              else
+                {next, result} = Resolver.resolve(state, hd(effects))
+                {next, [result]}
+              end
 
             state =
-              Reactions.record_window(state, [
-                Event.new(:hit_dealt, source, Quantity.literal(:damage, damage)),
-                Event.new(:hit_received, target, Quantity.literal(:damage, damage))
-              ])
+              Reactions.record_window(
+                state,
+                Enum.flat_map(results, fn result ->
+                  [
+                    Event.new(:hit_dealt, source, Quantity.literal(:damage, result.amount)),
+                    Event.new(
+                      :hit_received,
+                      result.target,
+                      Quantity.literal(:damage, result.amount)
+                    )
+                  ]
+                end)
+              )
 
-            result =
-              Map.merge(result, %{
-                op: :hit,
-                source: source,
-                base_amount: base,
-                strength_bonus: attacker.strength,
-                stance_bonus: stance_bonus,
-                attacker_weak: weak,
-                target_vulnerable: vulnerable
-              })
+            results =
+              Enum.map(results, fn result ->
+                Map.merge(result, %{
+                  op: :hit,
+                  source: source,
+                  base_amount: base,
+                  strength_bonus: attacker.strength,
+                  stance_bonus: stance_bonus,
+                  attacker_weak: weak,
+                  target_vulnerable: Map.fetch!(vulnerability, result.target)
+                })
+              end)
 
-            {:cont, {state, [result | trace], MapSet.put(affected, target)}}
+            {:cont,
+             {state, Enum.reverse(results, trace),
+              Enum.reduce(living, affected, &MapSet.put(&2, &1))}}
           end
         end
       end)

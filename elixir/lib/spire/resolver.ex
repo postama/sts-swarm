@@ -7,6 +7,22 @@ defmodule Spire.Resolver do
     {Reactions.record_all(state, Event.from_consequence(consequence)), consequence}
   end
 
+  @doc false
+  def resolve_batch(%State{} = state, effects) when is_list(effects) do
+    unless Enum.all?(effects, &(is_struct(&1, Effect) and &1.op not in [:draw, :roll_die])),
+      do: raise(ArgumentError, "resource batches cannot contain draw or random effects")
+
+    {results, next} =
+      Enum.map_reduce(effects, state, fn effect, current ->
+        {after_effect, result} = apply_effect(current, effect)
+        {result, after_effect}
+      end)
+
+    events = Enum.flat_map(results, &Event.from_consequence/1)
+    next = if events == [], do: next, else: Reactions.record_window(next, events)
+    {next, results}
+  end
+
   defp apply_effect(
          %State{} = state,
          %Effect{op: :damage, amount: %Quantity{unit: :damage}} = effect
