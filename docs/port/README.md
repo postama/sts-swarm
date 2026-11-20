@@ -72,6 +72,7 @@ coverage. Their individual notes record pending interactions.
 | Retain | [Per-copy memory and compositional play-context snapshots](retain.md) |
 | Card upgrades | [Explicit metadata, upgrade trees and physical-copy mapping](card_upgrades.md) |
 | Card counts | [Filtered public-zone counts and scoped numerical values](card_counts.md) |
+| Die availability | [Explicit public guard before numerical face reads](die_guard.md) |
 | Catalog | [Individually converted entries and source-verification status](catalog/README.md) |
 
 Next: Ethereal and ongoing powers. Verify these interactions before

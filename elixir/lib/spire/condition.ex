@@ -6,6 +6,9 @@ defmodule Spire.Condition do
   defstruct [:op, :arguments]
   @type t :: %__MODULE__{op: atom(), arguments: list()}
 
+  @doc "Whether the public shared die has a face, including a tentative roll."
+  def die_rolled, do: %__MODULE__{op: :die_rolled, arguments: []}
+
   def compare(op, %Quantity{unit: unit} = left, %Quantity{unit: unit} = right)
       when op in @comparisons,
       do: %__MODULE__{op: op, arguments: [left, right]}
@@ -73,6 +76,9 @@ defmodule Spire.Condition do
 
   def evaluate(%__MODULE__{op: :all, arguments: conditions}, state),
     do: Enum.all?(conditions, &evaluate(&1, state))
+
+  def evaluate(%__MODULE__{op: :die_rolled, arguments: []}, %State{die: die}),
+    do: die.face in 1..6
 
   def evaluate(%__MODULE__{op: :any, arguments: conditions}, state),
     do: Enum.any?(conditions, &evaluate(&1, state))
