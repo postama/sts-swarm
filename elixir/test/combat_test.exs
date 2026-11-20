@@ -248,7 +248,12 @@ defmodule Spire.CombatTest do
     {base, _} = Combat.start(build())
     zones = State.zones!(base.state, "player")
     state = State.put_zones(base.state, "player", %{zones | hand: [], discard: zones.hand})
-    state = %{state | actors: Map.put(state.actors, "second", Actor.new(:enemy, 5, 5))}
+
+    state = %{
+      state
+      | actors: Map.put(state.actors, "second", Actor.new(:enemy, 5, 5)),
+        enemy_layout: %{state.enemy_layout | rows: Map.put(state.enemy_layout.rows, "second", 0)}
+    }
 
     state =
       Reactions.register(

@@ -20,6 +20,7 @@ defmodule Spire.Codec do
     Effect,
     Event,
     EnemyMove,
+    EnemyLayout,
     EnemyPattern,
     EnemyTrack,
     Program,
@@ -286,6 +287,7 @@ defmodule Spire.Codec do
       %{
         actors: Map.new(state.actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
         stances: state.stances,
+        enemy_layout: EnemyLayout.observe(state),
         rng: state.rng.state,
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
         reactions: Reactions.observe(state.reactions),
@@ -309,16 +311,17 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      27
+      28
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 27)
+    data = envelope!(json, "state", 28)
 
     keys!(data, [
       "actors",
       "stances",
+      "enemy_layout",
       "rng",
       "zones",
       "reactions",
@@ -376,6 +379,18 @@ defmodule Spire.Codec do
       Enum.reduce(data["stances"], state, fn {owner, stance}, current ->
         State.put_stance(current, owner, enum!(stance, Stance.values()))
       end)
+
+    layout = data["enemy_layout"]
+    keys!(layout, ["rows", "boss"])
+
+    state = %{
+      state
+      | enemy_layout:
+          EnemyLayout.validate!(
+            %EnemyLayout{rows: layout["rows"], boss: nullable(layout["boss"])},
+            actors
+          )
+    }
 
     die = data["die"]
     keys!(die, ["face", "initial", "locked", "pending"])

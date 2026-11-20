@@ -1,10 +1,11 @@
 defmodule Spire.State do
   @moduledoc "Immutable core state. Full combat phase and card-zone state is not yet ported."
-  alias Spire.{Actor, Die, DieControl, RNG, Zones, ReactionState, Reactions}
+  alias Spire.{Actor, Die, DieControl, EnemyLayout, RNG, Zones, ReactionState, Reactions}
   @enforce_keys [:actors, :rng]
   defstruct [
     :actors,
     :rng,
+    enemy_layout: %EnemyLayout{},
     stances: %{},
     zones: %{},
     reactions: %ReactionState{},
@@ -26,7 +27,13 @@ defmodule Spire.State do
     end)
 
     stances = for {id, actor} <- actors, actor.role == :player, into: %{}, do: {id, :neutral}
-    %__MODULE__{actors: actors, rng: RNG.new(seed), stances: stances}
+
+    %__MODULE__{
+      actors: actors,
+      rng: RNG.new(seed),
+      stances: stances,
+      enemy_layout: EnemyLayout.new(actors)
+    }
   end
 
   def stance!(state, owner) do
@@ -68,6 +75,7 @@ defmodule Spire.State do
   def observe(%__MODULE__{actors: actors, zones: zones, die: die} = state) do
     %{
       actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
+      enemy_layout: EnemyLayout.observe(state),
       stances:
         Map.new(state.stances, fn {id, stance} -> {id, Spire.Stance.mechanics(stance)} end),
       zones: Map.new(zones, fn {id, piles} -> {id, Zones.observe(piles)} end),

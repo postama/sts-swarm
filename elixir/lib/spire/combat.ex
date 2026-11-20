@@ -98,6 +98,7 @@ defmodule Spire.Combat do
   end
 
   def validate!(%__MODULE__{} = combat) do
+    _ = Spire.EnemyLayout.validate!(combat.state.enemy_layout, combat.state.actors)
     _ = Spire.Stance.validate_state!(combat.state)
     _ = Die.validate!(combat.state.die)
     _ = DieControl.validate_state!(combat.state)

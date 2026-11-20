@@ -191,7 +191,13 @@ defmodule Spire.CardPlayTest do
     {state, _catalog, card} = setup_case(example)
     catalog = Catalog.new([card], %{"copy1" => "play", "copy2" => "play"})
     state = State.put_zones(state, "player", Zones.new(hand: ["copy1", "copy2"]))
-    state = %{state | actors: Map.put(state.actors, "dead", Actor.new(:enemy, 0, 5))}
+
+    state = %{
+      state
+      | actors: Map.put(state.actors, "dead", Actor.new(:enemy, 0, 5)),
+        enemy_layout: %{state.enemy_layout | rows: Map.put(state.enemy_layout.rows, "dead", 0)}
+    }
+
     actions = CardPlay.legal_actions(state, catalog, "player")
     assert actions == [Action.play_card("copy1", "enemy"), Action.play_card("copy2", "enemy")]
 

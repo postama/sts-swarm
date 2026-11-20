@@ -6,7 +6,8 @@ and `payload`. Rules use version 15; triggers version 16; cards/catalogs version
 use version 14. Combat version 4 includes
 the pending Wrath end-damage boundary, end-turn protected copies and causal reaction IDs;
 Die-control version 3 supports stance predicates alongside explicit die-availability conditions.
-State version 27 includes player stances, shared transition facts and stance-change counts,
+State version 28 adds complete public enemy row assignments and an optional shared Boss;
+it includes player stances, shared transition facts and stance-change counts,
 shared die-availability guards and filtered public-zone card-count snapshots,
 explicit draw-control rules and their reset boundary,
 one-shot deferred abilities and their monotonic IDs,

@@ -177,7 +177,16 @@ defmodule Spire.PowerTest do
     assert State.actor!(skipped, "p").energy == 0
     assert Reactions.record(skipped, event()).reactions.pending == []
     assert Codec.decode_state(Codec.encode_state(queued)) == queued
-    more = %{applied | actors: Map.put(applied.actors, "extra", Actor.new(:enemy, 1, 1))}
+
+    more = %{
+      applied
+      | actors: Map.put(applied.actors, "extra", Actor.new(:enemy, 1, 1)),
+        enemy_layout: %{
+          applied.enemy_layout
+          | rows: Map.put(applied.enemy_layout.rows, "extra", 0)
+        }
+    }
+
     assert Quantity.evaluate(Quantity.shared(:living_enemy_count), more) == 2
   end
 end

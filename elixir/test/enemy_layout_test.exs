@@ -1,0 +1,143 @@
+defmodule Spire.EnemyLayoutTest do
+  use ExUnit.Case, async: true
+  alias Spire.{Actor, Card, Catalog, Codec, Combat, EnemyLayout, Program, Quantity, State, Zones}
+
+  defp state do
+    State.new(
+      %{
+        "p" => Actor.new(:player, 10, 10),
+        "a" => Actor.new(:enemy, 5, 5),
+        "b" => Actor.new(:enemy, 5, 5),
+        "c" => Actor.new(:enemy, 5, 5),
+        "boss" => Actor.new(:enemy, 20, 20)
+      },
+      42
+    )
+    |> EnemyLayout.put_row("c", 1)
+    |> EnemyLayout.put_row("boss", 2)
+    |> EnemyLayout.put_boss("boss")
+    |> State.put_zones("p", Zones.new())
+  end
+
+  test "row membership includes a living Boss once and excludes defeated enemies" do
+    initial = state()
+    assert EnemyLayout.members(initial, 0) == ["a", "b", "boss"]
+    assert EnemyLayout.members(initial, 1) == ["boss", "c"]
+    assert EnemyLayout.members(initial, 2) == ["boss"]
+    assert EnemyLayout.members(initial, 99) == ["boss"]
+    assert EnemyLayout.row!(initial, "c") == 1
+
+    defeated =
+      initial
+      |> State.put_actor("a", Actor.new(:enemy, 0, 5))
+      |> State.put_actor("boss", Actor.new(:enemy, 0, 20))
+
+    assert EnemyLayout.members(defeated, 0) == ["b"]
+    assert EnemyLayout.members(defeated, 1) == ["c"]
+    assert EnemyLayout.members(defeated, 2) == []
+    assert EnemyLayout.observe(defeated).rows == EnemyLayout.observe(initial).rows
+    assert EnemyLayout.observe(defeated).boss == "boss"
+
+    no_boss = EnemyLayout.put_boss(initial, nil)
+    assert EnemyLayout.members(no_boss, 0) == ["a", "b"]
+    assert EnemyLayout.members(no_boss, 2) == ["boss"]
+    assert EnemyLayout.members(no_boss, 99) == []
+  end
+
+  test "trusted state and combat exchange preserve public layout while rejecting malformed or old payloads" do
+    initial = state()
+    encoded = Codec.encode_state(initial)
+    assert Codec.decode_state(encoded) == initial
+    assert Codec.encode_state(Codec.decode_state(encoded)) == encoded
+
+    assert State.observe(initial).enemy_layout == %{
+             rows: %{"a" => 0, "b" => 0, "c" => 1, "boss" => 2},
+             boss: "boss"
+           }
+
+    refute Map.has_key?(State.observe(initial), :rng)
+    document = :json.decode(encoded)
+    assert document["schema_version"] == 28
+
+    invalid = [
+      Map.put(document, "schema_version", 27),
+      update_in(document, ["payload"], &Map.delete(&1, "enemy_layout")),
+      put_in(document, ["payload", "enemy_layout", "rows"], %{}),
+      put_in(document, ["payload", "enemy_layout", "rows", "p"], 0),
+      put_in(document, ["payload", "enemy_layout", "rows", "c"], -1),
+      put_in(document, ["payload", "enemy_layout", "rows", "c"], 1.0),
+      put_in(document, ["payload", "enemy_layout", "boss"], "p"),
+      put_in(document, ["payload", "enemy_layout", "boss"], "unknown"),
+      put_in(document, ["payload", "enemy_layout", "unknown"], true)
+    ]
+
+    for bad <- invalid do
+      assert_raise ArgumentError, fn ->
+        Codec.decode_state(IO.iodata_to_binary(:json.encode(bad)))
+      end
+    end
+
+    idle = Card.new("idle", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
+    catalog = Catalog.new([idle], %{})
+    enemies = ["a", "b", "c", "boss"]
+
+    combat =
+      Combat.new(initial, catalog, "p", enemies, Map.new(enemies, &{&1, Program.sequence([])}))
+
+    assert Codec.decode_combat(Codec.encode_combat(combat)) == combat
+    bad = %{initial | enemy_layout: %EnemyLayout{rows: %{}, boss: nil}}
+    assert_raise ArgumentError, fn -> Codec.encode_state(bad) end
+    assert_raise ArgumentError, fn -> Combat.validate!(%{combat | state: bad}) end
+  end
+
+  test "independent row and Boss assignments preserve resources, RNG and the original simulation" do
+    initial = state()
+    encoded = Codec.encode_state(initial)
+
+    tasks =
+      for {row, boss} <- [{0, "a"}, {1, "c"}, {7, nil}] do
+        Task.async(fn ->
+          Codec.decode_state(encoded)
+          |> EnemyLayout.put_row("a", row)
+          |> EnemyLayout.put_boss(boss)
+        end)
+      end
+
+    [first, second, third] = Task.await_many(tasks)
+    assert first.enemy_layout.boss == "a"
+    assert second.enemy_layout.boss == "c"
+    assert EnemyLayout.row!(third, "a") == 7
+    assert third.enemy_layout.boss == nil
+
+    for changed <- [first, second, third] do
+      assert changed.actors == initial.actors
+      assert changed.rng == initial.rng
+      assert changed.reactions == initial.reactions
+    end
+
+    assert Codec.encode_state(initial) == encoded
+    assert EnemyLayout.row!(initial, "a") == 0
+    assert initial.enemy_layout.boss == "boss"
+    reversed = %{initial | actors: Map.new(Enum.reverse(Map.to_list(initial.actors)))}
+    assert EnemyLayout.members(reversed, 0) == EnemyLayout.members(initial, 0)
+    assert Codec.encode_state(reversed) == encoded
+  end
+
+  test "defaults place all enemies in row zero; only enemies can own rows or be the Boss" do
+    initial = State.new(%{"p" => Actor.new(:player, 10, 10), "e" => Actor.new(:enemy, 5, 5)})
+    assert EnemyLayout.observe(initial) == %{rows: %{"e" => 0}, boss: nil}
+    assert EnemyLayout.members(initial, 0) == ["e"]
+
+    for row <- [-1, 0.0, true, nil, "0"] do
+      assert_raise ArgumentError, fn -> EnemyLayout.put_row(initial, "e", row) end
+      assert_raise ArgumentError, fn -> EnemyLayout.members(initial, row) end
+    end
+
+    assert_raise KeyError, fn -> EnemyLayout.put_row(initial, "p", 0) end
+    assert_raise KeyError, fn -> EnemyLayout.row!(initial, "missing") end
+    assert_raise ArgumentError, fn -> EnemyLayout.put_boss(initial, "p") end
+    assert_raise ArgumentError, fn -> EnemyLayout.put_boss(initial, "missing") end
+    players_only = State.new(%{"p" => Actor.new(:player, 10, 10)})
+    assert EnemyLayout.observe(players_only) == %{rows: %{}, boss: nil}
+  end
+end

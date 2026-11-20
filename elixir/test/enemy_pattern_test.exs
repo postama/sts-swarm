@@ -130,7 +130,11 @@ defmodule Spire.EnemyPatternTest do
 
     state = %{
       combat.state
-      | actors: Map.put(combat.state.actors, "second", Actor.new(:enemy, 30, 30))
+      | actors: Map.put(combat.state.actors, "second", Actor.new(:enemy, 30, 30)),
+        enemy_layout: %{
+          combat.state.enemy_layout
+          | rows: Map.put(combat.state.enemy_layout.rows, "second", 0)
+        }
     }
 
     combat =

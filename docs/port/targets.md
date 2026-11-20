@@ -9,8 +9,9 @@ Concrete instance IDs remain distinct from relative bindings; the literal ID
 This supports reusable card, relic, power and enemy definitions without closures,
 string substitution, entity-name dispatch or duplicated operations. Tests execute
 one structured rule with different owners and amounts, verify trigger matching,
-and round-trip unbound definitions. Actor selection legality and row/area targets
-belong to the combat engine and remain pending.
+and round-trip unbound definitions. Card play supports living enemy selection.
+[Enemy row state](enemy_rows.md) and row-plus-Boss membership are available;
+row/area effect execution and selection remain pending.
 
 Rule and trigger schema version 2 adds tagged actor-binding objects. State schema
 includes those nested definitions; see [serialization](serialization.md) for its current version. Older schema versions are rejected
