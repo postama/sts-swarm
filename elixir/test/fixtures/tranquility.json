@@ -1,0 +1,1387 @@
+{
+  "schema_version": 1,
+  "reference": "cards.tranquility; legal_actions and step/PlayCard",
+  "classification": "python_catalog_parity",
+  "cases": [
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [
+          "BGTranquility"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [
+          "BGTranquility"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [
+          "BGTranquility"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [
+          "BGTranquility"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [
+          "BGTranquility"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGTranquility"
+        ],
+        "exhaust": [],
+        "retained": [
+          "BGTranquility"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 0,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 1,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "neutral",
+      "energy": 6,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 0,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 1,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "wrath",
+      "energy": 6,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 0,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 1,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 1,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGTranquility+",
+      "stance": "calm",
+      "energy": 6,
+      "retained": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 6,
+        "changed": false,
+        "hand": [],
+        "exhaust": [
+          "BGTranquility+"
+        ],
+        "retained": [],
+        "rng_state": 42
+      }
+    }
+  ]
+}

@@ -81,6 +81,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Sands of Time | Python/Java Retain-trait counts; printed check pending | Same evidence limits | [Trait counts distinct from prior-turn retention memory](sands_of_time.md) |
 | Perseverance | Python/Java separate Retain grants; printed check pending | Same evidence limits | [Per-copy conditional Block and independent gain events](perseverance.md) |
 | Flying Sleeves | Python/Java multi-hit/Retain values; printed check pending | Same evidence limits | [Retain without a damage bonus and upgraded hit count](flying_sleeves.md) |
+| Tranquility | Python/Java Calm/Retain/Exhaust; printed check pending | Same evidence limits | [Ignored Calm re-entry and delayed Exhaust abilities](tranquility.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
