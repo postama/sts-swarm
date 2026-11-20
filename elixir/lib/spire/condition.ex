@@ -9,6 +9,13 @@ defmodule Spire.Condition do
   @doc "Whether the public shared die has a face, including a tentative roll."
   def die_rolled, do: %__MODULE__{op: :die_rolled, arguments: []}
 
+  def stance_is(owner, stance) do
+    unless Target.valid?(owner) and stance in Spire.Stance.values(),
+      do: raise(ArgumentError, "invalid stance predicate")
+
+    %__MODULE__{op: :stance_is, arguments: [owner, stance]}
+  end
+
   def compare(op, %Quantity{unit: unit} = left, %Quantity{unit: unit} = right)
       when op in @comparisons,
       do: %__MODULE__{op: op, arguments: [left, right]}
@@ -36,6 +43,7 @@ defmodule Spire.Condition do
     do: raise(ArgumentError, "card-location predicates require a public zone")
 
   def bind(%__MODULE__{op: :card_in} = condition, _amount), do: condition
+  def bind(%__MODULE__{op: :stance_is} = condition, _amount), do: condition
 
   def bind(%__MODULE__{} = condition, amount) do
     arguments =
@@ -50,6 +58,9 @@ defmodule Spire.Condition do
   def bind_targets(%__MODULE__{op: :card_in, arguments: [owner, card, zone]}, bindings),
     do: card_in(Target.bind(owner, bindings), CardRef.bind(card, bindings), zone)
 
+  def bind_targets(%__MODULE__{op: :stance_is, arguments: [owner, stance]}, bindings),
+    do: stance_is(Target.bind(owner, bindings), stance)
+
   def bind_targets(%__MODULE__{} = condition, bindings) do
     arguments =
       Enum.map(condition.arguments, fn
@@ -63,6 +74,7 @@ defmodule Spire.Condition do
   def bind_context(condition, context), do: bind_play(condition, context)
 
   def bind_play(%__MODULE__{op: :card_in} = condition, _context), do: condition
+  def bind_play(%__MODULE__{op: :stance_is} = condition, _context), do: condition
 
   def bind_play(%__MODULE__{} = condition, context) do
     arguments =
@@ -79,6 +91,9 @@ defmodule Spire.Condition do
 
   def evaluate(%__MODULE__{op: :die_rolled, arguments: []}, %State{die: die}),
     do: die.face in 1..6
+
+  def evaluate(%__MODULE__{op: :stance_is, arguments: [owner, stance]}, state),
+    do: State.stance!(state, owner) == stance
 
   def evaluate(%__MODULE__{op: :any, arguments: conditions}, state),
     do: Enum.any?(conditions, &evaluate(&1, state))
@@ -104,6 +119,9 @@ defmodule Spire.Condition do
 
   def mechanics(%__MODULE__{op: :card_in, arguments: [owner, card, zone]}),
     do: %{op: :card_in, owner: Target.mechanics(owner), card: CardRef.mechanics(card), zone: zone}
+
+  def mechanics(%__MODULE__{op: :stance_is, arguments: [owner, stance]}),
+    do: %{op: :stance_is, owner: Target.mechanics(owner), stance: stance}
 
   def mechanics(%__MODULE__{op: op, arguments: arguments}) do
     arguments =

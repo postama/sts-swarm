@@ -1,0 +1,1170 @@
+{
+  "schema_version": 1,
+  "reference": "CHANGE_STANCE; actual grouped PlayCard; EndTurn",
+  "classification": "python_resource_parity",
+  "comparison_scope": "transition resources/RNG, grouped hit resources and end-turn HP/reset; not full combat RNG parity",
+  "transitions": [
+    {
+      "before": "neutral",
+      "after": "neutral",
+      "energy": 0,
+      "seed": 0,
+      "after_energy": 0,
+      "changed": false,
+      "rng_state": 0
+    },
+    {
+      "before": "neutral",
+      "after": "neutral",
+      "energy": 0,
+      "seed": 42,
+      "after_energy": 0,
+      "changed": false,
+      "rng_state": 42
+    },
+    {
+      "before": "neutral",
+      "after": "neutral",
+      "energy": 5,
+      "seed": 0,
+      "after_energy": 5,
+      "changed": false,
+      "rng_state": 0
+    },
+    {
+      "before": "neutral",
+      "after": "neutral",
+      "energy": 5,
+      "seed": 42,
+      "after_energy": 5,
+      "changed": false,
+      "rng_state": 42
+    },
+    {
+      "before": "neutral",
+      "after": "neutral",
+      "energy": 6,
+      "seed": 0,
+      "after_energy": 6,
+      "changed": false,
+      "rng_state": 0
+    },
+    {
+      "before": "neutral",
+      "after": "neutral",
+      "energy": 6,
+      "seed": 42,
+      "after_energy": 6,
+      "changed": false,
+      "rng_state": 42
+    },
+    {
+      "before": "neutral",
+      "after": "wrath",
+      "energy": 0,
+      "seed": 0,
+      "after_energy": 0,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "neutral",
+      "after": "wrath",
+      "energy": 0,
+      "seed": 42,
+      "after_energy": 0,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "neutral",
+      "after": "wrath",
+      "energy": 5,
+      "seed": 0,
+      "after_energy": 5,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "neutral",
+      "after": "wrath",
+      "energy": 5,
+      "seed": 42,
+      "after_energy": 5,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "neutral",
+      "after": "wrath",
+      "energy": 6,
+      "seed": 0,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "neutral",
+      "after": "wrath",
+      "energy": 6,
+      "seed": 42,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "neutral",
+      "after": "calm",
+      "energy": 0,
+      "seed": 0,
+      "after_energy": 0,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "neutral",
+      "after": "calm",
+      "energy": 0,
+      "seed": 42,
+      "after_energy": 0,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "neutral",
+      "after": "calm",
+      "energy": 5,
+      "seed": 0,
+      "after_energy": 5,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "neutral",
+      "after": "calm",
+      "energy": 5,
+      "seed": 42,
+      "after_energy": 5,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "neutral",
+      "after": "calm",
+      "energy": 6,
+      "seed": 0,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "neutral",
+      "after": "calm",
+      "energy": 6,
+      "seed": 42,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "wrath",
+      "after": "neutral",
+      "energy": 0,
+      "seed": 0,
+      "after_energy": 0,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "wrath",
+      "after": "neutral",
+      "energy": 0,
+      "seed": 42,
+      "after_energy": 0,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "wrath",
+      "after": "neutral",
+      "energy": 5,
+      "seed": 0,
+      "after_energy": 5,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "wrath",
+      "after": "neutral",
+      "energy": 5,
+      "seed": 42,
+      "after_energy": 5,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "wrath",
+      "after": "neutral",
+      "energy": 6,
+      "seed": 0,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "wrath",
+      "after": "neutral",
+      "energy": 6,
+      "seed": 42,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "wrath",
+      "after": "wrath",
+      "energy": 0,
+      "seed": 0,
+      "after_energy": 0,
+      "changed": false,
+      "rng_state": 0
+    },
+    {
+      "before": "wrath",
+      "after": "wrath",
+      "energy": 0,
+      "seed": 42,
+      "after_energy": 0,
+      "changed": false,
+      "rng_state": 42
+    },
+    {
+      "before": "wrath",
+      "after": "wrath",
+      "energy": 5,
+      "seed": 0,
+      "after_energy": 5,
+      "changed": false,
+      "rng_state": 0
+    },
+    {
+      "before": "wrath",
+      "after": "wrath",
+      "energy": 5,
+      "seed": 42,
+      "after_energy": 5,
+      "changed": false,
+      "rng_state": 42
+    },
+    {
+      "before": "wrath",
+      "after": "wrath",
+      "energy": 6,
+      "seed": 0,
+      "after_energy": 6,
+      "changed": false,
+      "rng_state": 0
+    },
+    {
+      "before": "wrath",
+      "after": "wrath",
+      "energy": 6,
+      "seed": 42,
+      "after_energy": 6,
+      "changed": false,
+      "rng_state": 42
+    },
+    {
+      "before": "wrath",
+      "after": "calm",
+      "energy": 0,
+      "seed": 0,
+      "after_energy": 0,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "wrath",
+      "after": "calm",
+      "energy": 0,
+      "seed": 42,
+      "after_energy": 0,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "wrath",
+      "after": "calm",
+      "energy": 5,
+      "seed": 0,
+      "after_energy": 5,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "wrath",
+      "after": "calm",
+      "energy": 5,
+      "seed": 42,
+      "after_energy": 5,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "wrath",
+      "after": "calm",
+      "energy": 6,
+      "seed": 0,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "wrath",
+      "after": "calm",
+      "energy": 6,
+      "seed": 42,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "calm",
+      "after": "neutral",
+      "energy": 0,
+      "seed": 0,
+      "after_energy": 2,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "calm",
+      "after": "neutral",
+      "energy": 0,
+      "seed": 42,
+      "after_energy": 2,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "calm",
+      "after": "neutral",
+      "energy": 5,
+      "seed": 0,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "calm",
+      "after": "neutral",
+      "energy": 5,
+      "seed": 42,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "calm",
+      "after": "neutral",
+      "energy": 6,
+      "seed": 0,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "calm",
+      "after": "neutral",
+      "energy": 6,
+      "seed": 42,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "calm",
+      "after": "wrath",
+      "energy": 0,
+      "seed": 0,
+      "after_energy": 2,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "calm",
+      "after": "wrath",
+      "energy": 0,
+      "seed": 42,
+      "after_energy": 2,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "calm",
+      "after": "wrath",
+      "energy": 5,
+      "seed": 0,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "calm",
+      "after": "wrath",
+      "energy": 5,
+      "seed": 42,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "calm",
+      "after": "wrath",
+      "energy": 6,
+      "seed": 0,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 0
+    },
+    {
+      "before": "calm",
+      "after": "wrath",
+      "energy": 6,
+      "seed": 42,
+      "after_energy": 6,
+      "changed": true,
+      "rng_state": 42
+    },
+    {
+      "before": "calm",
+      "after": "calm",
+      "energy": 0,
+      "seed": 0,
+      "after_energy": 0,
+      "changed": false,
+      "rng_state": 0
+    },
+    {
+      "before": "calm",
+      "after": "calm",
+      "energy": 0,
+      "seed": 42,
+      "after_energy": 0,
+      "changed": false,
+      "rng_state": 42
+    },
+    {
+      "before": "calm",
+      "after": "calm",
+      "energy": 5,
+      "seed": 0,
+      "after_energy": 5,
+      "changed": false,
+      "rng_state": 0
+    },
+    {
+      "before": "calm",
+      "after": "calm",
+      "energy": 5,
+      "seed": 42,
+      "after_energy": 5,
+      "changed": false,
+      "rng_state": 42
+    },
+    {
+      "before": "calm",
+      "after": "calm",
+      "energy": 6,
+      "seed": 0,
+      "after_energy": 6,
+      "changed": false,
+      "rng_state": 0
+    },
+    {
+      "before": "calm",
+      "after": "calm",
+      "energy": 6,
+      "seed": 42,
+      "after_energy": 6,
+      "changed": false,
+      "rng_state": 42
+    }
+  ],
+  "hits": [
+    {
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 73,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 76,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 46,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 49,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 76,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 79,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 73,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 76,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 88,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 91,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 70,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 73,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 40,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 43,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 73,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 76,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 70,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 73,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 94,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 3,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 97,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 100,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 73,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 76,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 46,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 49,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "after_hp": 76,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "after_hp": 79,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "after_hp": 73,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    },
+    {
+      "stance": "calm",
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "after_hp": 76,
+      "after_block": 0,
+      "after_weak": 0,
+      "after_vulnerable": 0
+    }
+  ],
+  "turns": [
+    {
+      "stance": "neutral",
+      "hp": 1,
+      "block": 0,
+      "after_hp": 1,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "neutral",
+      "hp": 1,
+      "block": 1,
+      "after_hp": 1,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "neutral",
+      "hp": 1,
+      "block": 2,
+      "after_hp": 1,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "neutral",
+      "hp": 10,
+      "block": 0,
+      "after_hp": 10,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "neutral",
+      "hp": 10,
+      "block": 1,
+      "after_hp": 10,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "neutral",
+      "hp": 10,
+      "block": 2,
+      "after_hp": 10,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "wrath",
+      "hp": 1,
+      "block": 0,
+      "after_hp": 0,
+      "after_block": 0,
+      "lost": true
+    },
+    {
+      "stance": "wrath",
+      "hp": 1,
+      "block": 1,
+      "after_hp": 1,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "wrath",
+      "hp": 1,
+      "block": 2,
+      "after_hp": 1,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "wrath",
+      "hp": 10,
+      "block": 0,
+      "after_hp": 9,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "wrath",
+      "hp": 10,
+      "block": 1,
+      "after_hp": 10,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "wrath",
+      "hp": 10,
+      "block": 2,
+      "after_hp": 10,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "calm",
+      "hp": 1,
+      "block": 0,
+      "after_hp": 1,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "calm",
+      "hp": 1,
+      "block": 1,
+      "after_hp": 1,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "calm",
+      "hp": 1,
+      "block": 2,
+      "after_hp": 1,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "calm",
+      "hp": 10,
+      "block": 0,
+      "after_hp": 10,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "calm",
+      "hp": 10,
+      "block": 1,
+      "after_hp": 10,
+      "after_block": 0,
+      "lost": false
+    },
+    {
+      "stance": "calm",
+      "hp": 10,
+      "block": 2,
+      "after_hp": 10,
+      "after_block": 0,
+      "lost": false
+    }
+  ]
+}

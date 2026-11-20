@@ -5,6 +5,7 @@ defmodule Spire.State do
   defstruct [
     :actors,
     :rng,
+    stances: %{},
     zones: %{},
     reactions: %ReactionState{},
     die: %Die{},
@@ -24,7 +25,21 @@ defmodule Spire.State do
       Actor.validate!(actor)
     end)
 
-    %__MODULE__{actors: actors, rng: RNG.new(seed)}
+    stances = for {id, actor} <- actors, actor.role == :player, into: %{}, do: {id, :neutral}
+    %__MODULE__{actors: actors, rng: RNG.new(seed), stances: stances}
+  end
+
+  def stance!(state, owner) do
+    unless actor!(state, owner).role == :player,
+      do: raise(ArgumentError, "only players have stances")
+
+    Map.fetch!(state.stances, owner)
+  end
+
+  def put_stance(state, owner, stance) do
+    _ = stance!(state, owner)
+    unless stance in Spire.Stance.values(), do: raise(ArgumentError, "unknown stance")
+    %{state | stances: Map.put(state.stances, owner, stance)}
   end
 
   def actor!(%__MODULE__{actors: actors}, id), do: Map.fetch!(actors, id)
@@ -53,6 +68,8 @@ defmodule Spire.State do
   def observe(%__MODULE__{actors: actors, zones: zones, die: die} = state) do
     %{
       actors: Map.new(actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
+      stances:
+        Map.new(state.stances, fn {id, stance} -> {id, Spire.Stance.mechanics(stance)} end),
       zones: Map.new(zones, fn {id, piles} -> {id, Zones.observe(piles)} end),
       reactions: Reactions.observe_public(state),
       die: Die.observe(die),

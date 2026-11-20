@@ -9,7 +9,8 @@ defmodule Spire.TurnStats do
     :discard_actions,
     :cards_exhausted,
     :cards_drawn,
-    :hits_dealt
+    :hits_dealt,
+    :stance_changes
   ]
   @events %{
     card_played: :cards_played,
@@ -20,7 +21,8 @@ defmodule Spire.TurnStats do
     discard_action: :discard_actions,
     card_exhausted: :cards_exhausted,
     card_drawn: :cards_drawn,
-    hit_dealt: :hits_dealt
+    hit_dealt: :hits_dealt,
+    stance_changed: :stance_changes
   }
   defstruct cards_played: 0,
             attacks_played: 0,
@@ -30,7 +32,8 @@ defmodule Spire.TurnStats do
             discard_actions: 0,
             cards_exhausted: 0,
             cards_drawn: 0,
-            hits_dealt: 0
+            hits_dealt: 0,
+            stance_changes: 0
 
   def fields, do: @fields
 

@@ -4,6 +4,12 @@ defmodule Spire.Hits do
 
   def resolve(state, source, targets, amounts, count, options \\ []) do
     attacker = State.actor!(state, source)
+
+    stance_bonus =
+      if attacker.role == :player,
+        do: Spire.Stance.rules(State.stance!(state, source)).hit_bonus,
+        else: 0
+
     if attacker.hp == 0, do: raise(ArgumentError, "a dead actor cannot attack")
     count = Quantity.evaluate(count, state)
     values = Enum.map(amounts, &Quantity.evaluate(&1, state))
@@ -32,7 +38,7 @@ defmodule Spire.Hits do
           else
             weak = attacker.weak > 0
             vulnerable = Map.fetch!(vulnerability, target)
-            damage = modified(base + attacker.strength, weak, vulnerable)
+            damage = modified(base + attacker.strength + stance_bonus, weak, vulnerable)
 
             {state, result} =
               Resolver.resolve(state, Effect.damage(target, Quantity.literal(:damage, damage)))
@@ -49,6 +55,7 @@ defmodule Spire.Hits do
                 source: source,
                 base_amount: base,
                 strength_bonus: attacker.strength,
+                stance_bonus: stance_bonus,
                 attacker_weak: weak,
                 target_vulnerable: vulnerable
               })

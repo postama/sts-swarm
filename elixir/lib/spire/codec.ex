@@ -30,6 +30,8 @@ defmodule Spire.Codec do
     ReactionState,
     Reactions,
     State,
+    Stance,
+    StanceChange,
     Target,
     Trigger,
     TurnStats,
@@ -81,25 +83,25 @@ defmodule Spire.Codec do
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 14)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 15)
 
-  def decode_rule(json), do: json |> envelope!("rule", 14) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 15) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 15)
-  def decode_trigger(json), do: json |> envelope!("trigger", 15) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 16)
+  def decode_trigger(json), do: json |> envelope!("trigger", 16) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 13)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 14)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 13) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 14) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
-    do: encode("die_control", DieControl.mechanics(control), 2)
+    do: encode("die_control", DieControl.mechanics(control), 3)
 
-  def decode_die_control(json), do: json |> envelope!("die_control", 2) |> die_control!()
+  def decode_die_control(json), do: json |> envelope!("die_control", 3) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 18)
-  def decode_card(json), do: json |> envelope!("card", 18) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 19)
+  def decode_card(json), do: json |> envelope!("card", 19) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -108,12 +110,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      18
+      19
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 18)
+    node = envelope!(json, "catalog", 19)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -158,14 +160,15 @@ defmodule Spire.Codec do
         remaining_enemies: combat.remaining_enemies,
         acting_enemy: combat.acting_enemy,
         end_protected: combat.end_protected,
-        ethereal_reactions: combat.ethereal_reactions
+        ethereal_reactions: combat.ethereal_reactions,
+        wrath_end_pending: combat.wrath_end_pending
       },
-      3
+      4
     )
   end
 
   def decode_combat(json) do
-    node = envelope!(json, "combat", 3)
+    node = envelope!(json, "combat", 4)
 
     keys!(node, [
       "state",
@@ -182,7 +185,8 @@ defmodule Spire.Codec do
       "remaining_enemies",
       "acting_enemy",
       "end_protected",
-      "ethereal_reactions"
+      "ethereal_reactions",
+      "wrath_end_pending"
     ])
 
     state = node["state"] |> canonical() |> IO.iodata_to_binary() |> decode_state()
@@ -204,7 +208,8 @@ defmodule Spire.Codec do
       enemy_tracks: tracks,
       pending_intents: node["pending_intents"],
       end_protected: node["end_protected"],
-      ethereal_reactions: node["ethereal_reactions"]
+      ethereal_reactions: node["ethereal_reactions"],
+      wrath_end_pending: node["wrath_end_pending"]
     )
   end
 
@@ -280,6 +285,7 @@ defmodule Spire.Codec do
       "state",
       %{
         actors: Map.new(state.actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
+        stances: state.stances,
         rng: state.rng.state,
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
         reactions: Reactions.observe(state.reactions),
@@ -303,15 +309,16 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      26
+      27
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 26)
+    data = envelope!(json, "state", 27)
 
     keys!(data, [
       "actors",
+      "stances",
       "rng",
       "zones",
       "reactions",
@@ -359,6 +366,15 @@ defmodule Spire.Codec do
         keys!(fields, Enum.map(@zone_fields, &Atom.to_string/1))
         zones = Zones.new(Enum.map(@zone_fields, &{&1, Map.fetch!(fields, Atom.to_string(&1))}))
         State.put_zones(state, id, zones)
+      end)
+
+    unless is_map(data["stances"]) and
+             Enum.sort(Map.keys(data["stances"])) == Enum.sort(Map.keys(state.stances)),
+           do: raise(ArgumentError, "stances must cover exactly the player actors")
+
+    state =
+      Enum.reduce(data["stances"], state, fn {owner, stance}, current ->
+        State.put_stance(current, owner, enum!(stance, Stance.values()))
       end)
 
     die = data["die"]
@@ -419,6 +435,7 @@ defmodule Spire.Codec do
           end)
     })
     |> PowerChange.validate_state!()
+    |> Stance.validate_state!()
     |> Choices.validate_state!()
   end
 
@@ -442,6 +459,14 @@ defmodule Spire.Codec do
   defp rule!(%{"op" => "sequence"} = node) do
     keys!(node, ["op", "effects"])
     Program.sequence(Enum.map(node["effects"], &rule!/1))
+  end
+
+  defp rule!(%{"op" => "change_stance"} = node) do
+    keys!(node, ["op", "owner", "stance"])
+    stance = enum!(node["stance"]["stance"], Stance.values())
+    expected = Stance.mechanics(stance) |> canonical() |> IO.iodata_to_binary() |> :json.decode()
+    unless node["stance"] == expected, do: raise(ArgumentError, "incorrect shared stance rules")
+    StanceChange.new(target!(node["owner"]), stance)
   end
 
   defp rule!(%{"op" => "defer"} = node) do
@@ -663,6 +688,11 @@ defmodule Spire.Codec do
   defp power!(node) do
     keys!(node, ["key", "triggers"])
     Power.new(node["key"], Enum.map(node["triggers"], &trigger!/1))
+  end
+
+  defp condition!(%{"op" => "stance_is"} = node) do
+    keys!(node, ["op", "owner", "stance"])
+    Condition.stance_is(target!(node["owner"]), enum!(node["stance"], Stance.values()))
   end
 
   defp condition!(%{"op" => "die_rolled"} = node) do

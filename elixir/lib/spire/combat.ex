@@ -40,7 +40,8 @@ defmodule Spire.Combat do
     enemy_tracks: %{},
     pending_intents: [],
     end_protected: [],
-    ethereal_reactions: []
+    ethereal_reactions: [],
+    wrath_end_pending: false
   ]
 
   @type t :: %__MODULE__{}
@@ -97,6 +98,7 @@ defmodule Spire.Combat do
   end
 
   def validate!(%__MODULE__{} = combat) do
+    _ = Spire.Stance.validate_state!(combat.state)
     _ = Die.validate!(combat.state.die)
     _ = DieControl.validate_state!(combat.state)
     _ = Spire.PowerChange.validate_state!(combat.state)
@@ -129,7 +131,12 @@ defmodule Spire.Combat do
       raise ArgumentError, "invalid single-player combat configuration"
     end
 
-    unless (combat.phase != :setup or (combat.turn == 0 and combat.state.reactions.pending == [])) and
+    unless is_boolean(combat.wrath_end_pending) and
+             (not combat.wrath_end_pending or combat.phase in [:discard, :won, :lost]) and
+             (not combat.wrath_end_pending or combat.phase in [:won, :lost] or
+                combat.state.reactions.pending != [] or not is_nil(combat.state.pending_choice)) and
+             (combat.phase != :setup or
+                (combat.turn == 0 and combat.state.reactions.pending == [])) and
              (combat.phase in [:setup, :won, :lost] or combat.turn > 0) and
              (combat.phase not in [:enemy_body, :enemy_after] or not is_nil(combat.acting_enemy)) and
              (combat.phase not in [:won, :lost] or State.outcome(combat.state) == combat.phase) do
@@ -270,6 +277,7 @@ defmodule Spire.Combat do
       pending_intents: combat.pending_intents,
       end_protected: combat.end_protected,
       ethereal_reactions: combat.ethereal_reactions,
+      wrath_end_pending: combat.wrath_end_pending,
       enemy_intents:
         Map.new(combat.enemy_tracks, fn {id, track} ->
           {id,
@@ -333,8 +341,14 @@ defmodule Spire.Combat do
         events
       )
 
-    {%{combat | state: state, phase: :discard, end_protected: [], ethereal_reactions: []},
-     [%{op: :end_turn, turn: combat.turn}]}
+    {%{
+       combat
+       | state: state,
+         phase: :discard,
+         end_protected: [],
+         ethereal_reactions: [],
+         wrath_end_pending: true
+     }, [%{op: :end_turn, turn: combat.turn}]}
   end
 
   defp act(combat, {:discard, copy}, _mode) do
@@ -376,6 +390,9 @@ defmodule Spire.Combat do
       combat.phase == :die_modify ->
         {combat, trace}
 
+      combat.phase == :discard and combat.wrath_end_pending ->
+        finish_end_damage(combat, trace, mode)
+
       combat.phase == :discard and discardable(combat) != [] ->
         {combat, trace}
 
@@ -384,8 +401,28 @@ defmodule Spire.Combat do
     end
   end
 
+  defp finish_end_damage(combat, trace, mode) do
+    amount = Spire.Stance.rules(State.stance!(combat.state, combat.player)).end_turn_damage
+    combat = %{combat | wrath_end_pending: false}
+
+    if amount == 0 do
+      settle(combat, trace, mode)
+    else
+      rule = Effect.damage(combat.player, Quantity.literal(:damage, amount))
+
+      result =
+        if mode == :execute,
+          do: Program.run(combat.state, rule, combat: true, catalog: combat.catalog),
+          else:
+            Program.preview_transition(combat.state, rule, combat: true, catalog: combat.catalog)
+
+      continue(combat, result, trace, mode)
+    end
+  end
+
   defp advance(%{phase: :setup} = combat, trace, mode) do
-    combat = %{combat | state: %{combat.state | combat_stats: %{}}}
+    state = State.put_stance(combat.state, combat.player, :neutral)
+    combat = %{combat | state: %{state | combat_stats: %{}}}
     zones = State.zones!(combat.state, combat.player)
     # Initial setup shuffles the supplied deck once; no draw-order preview is exposed.
     if mode == :preview and length(zones.draw) > 1 do

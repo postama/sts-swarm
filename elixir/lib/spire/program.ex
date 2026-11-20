@@ -19,6 +19,7 @@ defmodule Spire.Program do
     Quantity,
     Resolver,
     State,
+    StanceChange,
     Target
   }
 
@@ -32,6 +33,7 @@ defmodule Spire.Program do
           | ChooseCards.t()
           | Deferred.t()
           | DrawControl.t()
+          | StanceChange.t()
           | t()
   @type t :: %__MODULE__{op: atom(), arguments: list()}
 
@@ -146,6 +148,10 @@ defmodule Spire.Program do
   end
 
   def bind_targets(%Effect{} = effect, bindings), do: Effect.bind_targets(effect, bindings)
+
+  def bind_targets(%StanceChange{} = rule, bindings),
+    do: StanceChange.bind_targets(rule, bindings)
+
   def bind_targets(%DrawControl{} = rule, bindings), do: DrawControl.bind_targets(rule, bindings)
   def bind_targets(%Deferred{} = rule, bindings), do: Deferred.bind_targets(rule, bindings)
   def bind_targets(%CardMove{} = move, bindings), do: CardMove.bind_targets(move, bindings)
@@ -208,6 +214,7 @@ defmodule Spire.Program do
 
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
   def bind(%DrawControl{} = rule, _amount), do: rule
+  def bind(%StanceChange{} = rule, _amount), do: rule
 
   def bind(%CardMove{} = move, _amount), do: move
   def bind(%ChooseCards{} = choice, amount), do: ChooseCards.bind(choice, amount)
@@ -248,6 +255,7 @@ defmodule Spire.Program do
 
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
   def bind_play(%DrawControl{} = rule, _context), do: rule
+  def bind_play(%StanceChange{} = rule, _context), do: rule
 
   def bind_play(%PowerChange{} = change, context),
     do: %{change | amount: Quantity.bind_context(change.amount, context)}
@@ -300,6 +308,7 @@ defmodule Spire.Program do
       )
 
   def mechanics(%Effect{} = effect), do: Effect.mechanics(effect)
+  def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
   def mechanics(%DrawControl{} = rule), do: DrawControl.mechanics(rule)
   def mechanics(%CardMove{} = move), do: CardMove.mechanics(move)
@@ -396,6 +405,11 @@ defmodule Spire.Program do
   defp execute_rule(state, %DrawControl{} = rule, trace, _mode) do
     {next, result} = DrawControl.resolve(state, rule)
     {next, [result | trace]}
+  end
+
+  defp execute_rule(state, %StanceChange{} = rule, trace, _mode) do
+    {next, results} = StanceChange.resolve(state, rule)
+    {next, Enum.reverse(results, trace)}
   end
 
   defp execute_rule(state, %ChooseCards{} = choice, trace, mode) do
@@ -521,6 +535,7 @@ defmodule Spire.Program do
   end
 
   defp rule!(%Effect{}), do: :ok
+  defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
   defp rule!(%DrawControl{}), do: :ok
   defp rule!(%CardMove{}), do: :ok

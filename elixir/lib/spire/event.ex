@@ -5,6 +5,7 @@ defmodule Spire.Event do
   @types [
     :block_gained,
     :strength_gained,
+    :stance_changed,
     :debuff_applied,
     :block_broken,
     :hp_lost,
