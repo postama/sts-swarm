@@ -6,6 +6,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.Metallicize
   alias Spire.Content.BoardGame.Powers.DemonForm
   alias Spire.Content.BoardGame.Powers.Rushdown
+  alias Spire.Content.BoardGame.Powers.MentalFortress
 
   def definitions,
     do: [
@@ -14,7 +15,8 @@ defmodule Spire.Content.BoardGame.Powers do
       FeelNoPain.definition(),
       Metallicize.definition(),
       DemonForm.definition(),
-      Rushdown.definition()
+      Rushdown.definition(),
+      MentalFortress.definition()
     ]
 
   def all, do: Map.new(definitions(), &{&1.key, &1})

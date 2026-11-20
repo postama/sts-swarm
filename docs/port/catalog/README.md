@@ -96,6 +96,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Rushdown Power | Python/pinned Power callbacks; official delayed-draw FAQ; printed card check pending | Stacks are runtime state | [Once-per-turn Wrath entry, stack snapshots and owner scope](rushdown_power.md) |
 | Rushdown card | Python/Java cost and two-stack application; printed check pending | Three-stack application; same evidence limits | [Combined physical Powers and next-turn draw reactivation](rushdown_card.md) |
 | Tantrum | Python/Java hits and placement; official Rushdown FAQ verified; printed values pending | Two-hit upgrade; same evidence limits | [Printed placement before triggered redraw and victory correction](tantrum.md) |
+| Mental Fortress Power | Python inline Power/localized text; Java delegates externally; printed check pending | Stacks are runtime state | [Per-change Block, cap correction and simultaneous Rushdown window](mental_fortress_power.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
