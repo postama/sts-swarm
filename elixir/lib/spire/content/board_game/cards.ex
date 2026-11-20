@@ -54,6 +54,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Inflame
   alias Spire.Content.BoardGame.Cards.Impatience
   alias Spire.Content.BoardGame.Cards.Flechettes
+  alias Spire.Content.BoardGame.Cards.MindBlast
 
   def definitions,
     do:
@@ -110,7 +111,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Carnage.definitions() ++
         Inflame.definitions() ++
         Impatience.definitions() ++
-        Flechettes.definitions()
+        Flechettes.definitions() ++ MindBlast.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)

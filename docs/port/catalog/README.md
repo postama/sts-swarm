@@ -62,6 +62,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Inflame | Python/Java grant/costs; printed card pending | Same evidence limits | [Permanent capped Strength, Power placement and Flex expiration](inflame.md) |
 | Impatience | Python condition; Java counts/metadata; printed card pending | Same evidence limits | [Conditional draw from a filtered public-hand count](impatience.md) |
 | Flechettes | Python/Java hit counts; printed card pending | Same evidence limits | [Filtered Skill counts and one grouped multi-hit Attack](flechettes.md) |
+| Mind Blast | Python/Java direct-play values; printed card pending | Same evidence limits | [Live hand-size damage and physical-copy exclusion](mind_blast.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
