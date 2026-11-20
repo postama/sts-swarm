@@ -74,6 +74,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Eruption
   alias Spire.Content.BoardGame.Cards.SashWhip
   alias Spire.Content.BoardGame.Cards.CrushJoints
+  alias Spire.Content.BoardGame.Cards.Vigilance
 
   def definitions,
     do:
@@ -148,7 +149,8 @@ defmodule Spire.Content.BoardGame.Cards do
         Perseverance.definitions() ++
         FlyingSleeves.definitions() ++
         Tranquility.definitions() ++
-        Eruption.definitions() ++ SashWhip.definitions() ++ CrushJoints.definitions()
+        Eruption.definitions() ++
+        SashWhip.definitions() ++ CrushJoints.definitions() ++ Vigilance.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
