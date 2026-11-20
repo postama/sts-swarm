@@ -7,7 +7,7 @@ from spire_rl.game.content.board_game.cards.eruption import CARD, UPGRADED
 from spire_rl.game.rng import RNG
 
 
-def fixtures(cards=(CARD, UPGRADED), reference="cards.eruption"):
+def fixtures(cards=(CARD, UPGRADED), reference="cards.eruption", terminal_stance=Stance.CALM):
     cases, terminal = [], []
     for card, stance, modifiers, block, energy, seed in product(
             cards, Stance, ((0, 0, 0), (2, 0, 1), (2, 1, 1), (0, 1, 0)),
@@ -30,11 +30,11 @@ def fixtures(cards=(CARD, UPGRADED), reference="cards.eruption"):
                                 "rng_state": after.rng.state}})
     for card in cards:
         state = new_game(deck=(), cards={card.key: card}, player_hp=10, enemy_hp=1, enemy_attack=0)
-        state.hand, state.energy, state.stance = [card.key], card.cost, Stance.CALM
+        state.hand, state.energy, state.stance = [card.key], card.cost, terminal_stance
         after = step(state, PlayCard(0))
         terminal.append({"key": card.key, "python_stance": after.stance.name.lower(),
                          "python_energy": after.energy, "enemy_hp": after.enemy_hp,
-                         "corrected_stance": "calm", "corrected_energy": 0,
+                         "corrected_stance": terminal_stance.name.lower(), "corrected_energy": 0,
                          "classification": "official_immediate_victory_correction"})
     return {"schema_version": 1, "reference": f"{reference}; legal_actions and step/PlayCard",
             "cases": cases, "terminal_examples": terminal}

@@ -80,6 +80,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.EmptyBody
   alias Spire.Content.BoardGame.Cards.EmptyMind
   alias Spire.Content.BoardGame.Cards.InnerPeace
+  alias Spire.Content.BoardGame.Cards.FearNoEvil
 
   def definitions,
     do:
@@ -160,7 +161,8 @@ defmodule Spire.Content.BoardGame.Cards do
         Vigilance.definitions() ++
         EmptyFist.definitions() ++
         Crescendo.definitions() ++
-        EmptyBody.definitions() ++ EmptyMind.definitions() ++ InnerPeace.definitions()
+        EmptyBody.definitions() ++
+        EmptyMind.definitions() ++ InnerPeace.definitions() ++ FearNoEvil.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
