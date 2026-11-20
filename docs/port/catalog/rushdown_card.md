@@ -23,6 +23,7 @@ chance. The physical Powers stay in their area across both turns.
 
 Definitions, state and queued combat checkpoints round-trip through current
 codecs; the standard verifier checks renaming invariance. No new simulator
-grammar is needed. Concrete Tantrum ordering is verified in its own conversion.
+grammar is needed. Concrete Tantrum ordering is verified in its
+[own conversion](tantrum.md).
 Copy/replay, passive modifiers and end-of-combat cleanup remain outside this
 coverage; no learned transfer is claimed.

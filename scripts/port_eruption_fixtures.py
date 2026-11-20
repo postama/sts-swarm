@@ -7,7 +7,7 @@ from spire_rl.game.content.board_game.cards.eruption import CARD, UPGRADED
 from spire_rl.game.rng import RNG
 
 
-def fixtures(cards=(CARD, UPGRADED), reference="cards.eruption", terminal_stance=Stance.CALM):
+def fixtures(cards=(CARD, UPGRADED), reference="cards.eruption", terminal_stance=Stance.CALM, include_draw=False):
     cases, terminal = [], []
     for card, stance, modifiers, block, energy, seed in product(
             cards, Stance, ((0, 0, 0), (2, 0, 1), (2, 1, 1), (0, 1, 0)),
@@ -27,7 +27,8 @@ def fixtures(cards=(CARD, UPGRADED), reference="cards.eruption", terminal_stance
                                 "stance": after.stance.name.lower(), "energy": after.energy,
                                 "changed": after.stance_changed_this_turn,
                                 "hand": after.hand, "discard": after.discard_pile,
-                                "rng_state": after.rng.state}})
+                                "rng_state": after.rng.state,
+                                **({"draw": after.draw_pile} if include_draw else {})}})
     for card in cards:
         state = new_game(deck=(), cards={card.key: card}, player_hp=10, enemy_hp=1, enemy_attack=0)
         state.hand, state.energy, state.stance = [card.key], card.cost, terminal_stance
@@ -35,7 +36,9 @@ def fixtures(cards=(CARD, UPGRADED), reference="cards.eruption", terminal_stance
         terminal.append({"key": card.key, "python_stance": after.stance.name.lower(),
                          "python_energy": after.energy, "enemy_hp": after.enemy_hp,
                          "corrected_stance": terminal_stance.name.lower(), "corrected_energy": 0,
-                         "classification": "official_immediate_victory_correction"})
+                         "classification": "official_immediate_victory_correction",
+                         **({"python_draw": after.draw_pile, "python_discard": after.discard_pile}
+                            if include_draw else {})})
     return {"schema_version": 1, "reference": f"{reference}; legal_actions and step/PlayCard",
             "cases": cases, "terminal_examples": terminal}
 
