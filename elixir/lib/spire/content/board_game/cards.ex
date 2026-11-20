@@ -88,6 +88,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.LikeWater
   alias Spire.Content.BoardGame.Cards.SimmeringFury
   alias Spire.Content.BoardGame.Cards.Halt
+  alias Spire.Content.BoardGame.Cards.Wallop
 
   def definitions,
     do:
@@ -176,7 +177,8 @@ defmodule Spire.Content.BoardGame.Cards do
         Rushdown.definitions() ++
         Tantrum.definitions() ++
         MentalFortress.definitions() ++
-        LikeWater.definitions() ++ SimmeringFury.definitions() ++ Halt.definitions()
+        LikeWater.definitions() ++
+        SimmeringFury.definitions() ++ Halt.definitions() ++ Wallop.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
