@@ -69,6 +69,7 @@ defmodule Spire.CatalogFixture do
       assert zones.draw == after_case["draw"]
       assert zones.discard == after_case["discard"]
       assert zones.exhaust == Map.get(after_case, "exhaust", [])
+      assert zones.powers == Map.get(after_case, "powers", [])
       assert zones.playing == []
       assert next.rng.state == after_case["rng_state"]
       preview = CardPlay.preview(initial, catalog, "p", action)
