@@ -103,7 +103,8 @@ defmodule Spire.PowerChange do
       Enum.each(powers, fn {key, entry} ->
         _ =
           Power.new(entry.definition.key, entry.definition.triggers,
-            max_stacks: entry.definition.max_stacks
+            max_stacks: entry.definition.max_stacks,
+            hit_bonuses: entry.definition.hit_bonuses
           )
 
         unless entry.definition.key == key and is_integer(entry.stacks) and entry.stacks > 0 and

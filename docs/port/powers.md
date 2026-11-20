@@ -7,6 +7,8 @@ and physical Power-card placement. Repeated applications to one owner/group
 combine stacks rather than installing duplicate trigger instances.
 Optional [stack limits](power_caps.md) are explicit typed definition metadata;
 additive applications saturate through the same shared Power-change path.
+[Passive conditional hit bonuses](hit_bonuses.md) reuse typed conditions and
+damage quantities independently of triggered abilities.
 
 `Quantity.power(:stacks)` is a meaningful count expression. Binding the Power
 instance snapshots this source count in its trigger body and predicates.

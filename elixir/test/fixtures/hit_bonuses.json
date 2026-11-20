@@ -1,0 +1,4039 @@
+{
+  "schema_version": 1,
+  "reference": "Simmering Fury's wrath_normal_damage_bonus_per_stack; generic step/PlayCard",
+  "classification": "python_passive_hit_bonus_parity",
+  "cases": [
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 60,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 60,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 63,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 63,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 0,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 56,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 56,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 59,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 59,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 1,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 52,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 52,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 55,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 55,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 2,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 48,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 48,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 51,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 51,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 64,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 8,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 67,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "stacks": 3,
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "vulnerable": 0,
+        "weak": 0,
+        "energy": 2,
+        "hand": [],
+        "discard": [
+          "two-hit"
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}

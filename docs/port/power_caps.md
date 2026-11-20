@@ -30,7 +30,7 @@ renaming, previews and strict worker exchange. Validation now checks every
 Power instance before iterating triggers, so triggerless groups cannot bypass
 definition/count/maximum validation.
 
-Rule schema 18, trigger 19, card/catalog 22, enemy-pattern 17 and state 31
+Rule schema 19, trigger 20, card/catalog 23, enemy-pattern 18 and state 32
 require the explicit maximum metadata. Decoders reject missing, zero,
 non-count or non-literal maxima and instances above their cap. Combat envelope
 4 embeds the versioned state/catalog; die-control 4 and action schemas are

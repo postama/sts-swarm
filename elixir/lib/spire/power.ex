@@ -1,16 +1,26 @@
 defmodule Spire.Power do
   @moduledoc "Immutable stacked triggered abilities; identity groups applications, never dispatches rules."
-  alias Spire.{Condition, Program, Quantity, Target, Trigger}
+  alias Spire.{Condition, HitBonus, Program, Quantity, Target, Trigger}
   @enforce_keys [:key, :triggers]
-  defstruct [:key, :triggers, :max_stacks]
+  defstruct [:key, :triggers, :max_stacks, hit_bonuses: []]
   @type t :: %__MODULE__{}
 
   def new(key, triggers, options \\ []) when is_binary(key) and is_list(triggers) do
     max_stacks = Keyword.get(options, :max_stacks)
+    hit_bonuses = Keyword.get(options, :hit_bonuses, [])
 
-    unless Enum.all?(Keyword.keys(options), &(&1 == :max_stacks)) and
+    unless Enum.all?(Keyword.keys(options), &(&1 in [:max_stacks, :hit_bonuses])) and
              (is_nil(max_stacks) or (is_integer(max_stacks) and max_stacks > 0)),
            do: raise(ArgumentError, "Power maximum stacks must be a positive integer or nil")
+
+    unless is_list(hit_bonuses) and Enum.all?(hit_bonuses, &is_struct(&1, HitBonus)),
+      do: raise(ArgumentError, "Power hit bonuses must be typed modifier definitions")
+
+    Enum.each(hit_bonuses, fn bonus ->
+      bonus
+      |> HitBonus.bind_targets(%{self: "owner"})
+      |> HitBonus.bind_context(%{power_stacks: 1})
+    end)
 
     Enum.each(triggers, fn
       %Trigger{card: nil} = trigger ->
@@ -23,7 +33,7 @@ defmodule Spire.Power do
         raise ArgumentError, "expected an owner-scoped Power trigger"
     end)
 
-    %__MODULE__{key: key, triggers: triggers, max_stacks: max_stacks}
+    %__MODULE__{key: key, triggers: triggers, max_stacks: max_stacks, hit_bonuses: hit_bonuses}
   end
 
   def bind(trigger, owner, stacks) do
@@ -41,10 +51,27 @@ defmodule Spire.Power do
   def mechanics(%__MODULE__{} = power),
     do: %{
       triggers: Enum.map(power.triggers, &Trigger.mechanics/1),
+      hit_bonuses: Enum.map(power.hit_bonuses, &HitBonus.mechanics/1),
       max_stacks:
         if(is_nil(power.max_stacks),
           do: nil,
           else: Quantity.mechanics(Quantity.literal(:count, power.max_stacks))
         )
     }
+
+  @doc "Captures all live owner-bound passive bonuses without changing state or consulting content IDs."
+  def hit_bonus(state, owner) do
+    state.powers
+    |> Map.get(owner, %{})
+    |> Enum.reduce(0, fn {_key, entry}, sum ->
+      Enum.reduce(entry.definition.hit_bonuses, sum, fn bonus, current ->
+        bound =
+          bonus
+          |> HitBonus.bind_targets(%{self: owner})
+          |> HitBonus.bind_context(%{power_stacks: entry.stacks})
+
+        current + HitBonus.evaluate(bound, state)
+      end)
+    end)
+  end
 end

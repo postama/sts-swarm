@@ -23,7 +23,7 @@ operations, not effect resolutions: they consume no RNG and emit no reaction
 facts. No actor movement mechanic or summons are implemented by these setters.
 
 The public observation includes row and Boss metadata. Trusted state schema 28
-introduced it; current schema 31 also supports [area effects](enemy_areas.md)
+introduced it; current schema 32 also supports [area effects](enemy_areas.md)
 and [chosen enemy decisions](enemy_choices.md).
 The decoder rejects older states, missing enemy assignments, player or
 unknown actors in the layout, invalid row values and invalid Boss designations.

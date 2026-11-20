@@ -43,8 +43,8 @@ the same continuation and stop before unknown draws after applying any public
 selected effects. Decoding checks candidates against living actors and row
 assignments, and rejects stale or malformed snapshots.
 
-Rule schema 18, trigger 19, card/catalog 22, enemy-pattern 17, die-control 4 and
-state 31 carry the actor-binding/decision grammar and explicit Power maxima. Combat-action 2
+Rule schema 19, trigger 20, card/catalog 23, enemy-pattern 18, die-control 4 and
+state 32 carry the decision grammar, Power maxima and hit bonuses. Combat-action 2
 adds the enemy-choice tag. Base card-action 1 and combat envelope 4 retain their
 shapes; the latter embeds explicitly versioned state and catalog envelopes.
 Earlier versions are rejected rather than silently dropping the new behavior.

@@ -54,7 +54,7 @@ after all targets change, captured numerical inputs, terminal stopping,
 8 Strength plus Wrath, per-target Vulnerable, row binding through cards,
 event-bound queued rules, snapshots and strict malformed-rule rejection.
 
-Rule schema 18, trigger 19, card/catalog 22, enemy-pattern 17 and state 31
+Rule schema 19, trigger 20, card/catalog 23, enemy-pattern 18 and state 32
 carry the new grammar and reject older versions. Combat schema 4 retains its
 payload shape and embeds the versioned state and catalog. Die-control schema 4
 carries the expanded actor-binding grammar. No catalog entry was converted by

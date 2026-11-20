@@ -11,6 +11,7 @@ defmodule Spire.Hits do
         else: targets
 
     attacker = State.actor!(state, source)
+    power_bonus = Spire.Power.hit_bonus(state, source)
 
     stance_bonus =
       if attacker.role == :player,
@@ -53,7 +54,7 @@ defmodule Spire.Hits do
               Enum.map(living, fn target ->
                 damage =
                   modified(
-                    base + attacker.strength + stance_bonus,
+                    base + attacker.strength + stance_bonus + power_bonus,
                     weak,
                     Map.fetch!(vulnerability, target)
                   )
@@ -92,6 +93,7 @@ defmodule Spire.Hits do
                   base_amount: base,
                   strength_bonus: attacker.strength,
                   stance_bonus: stance_bonus,
+                  power_bonus: power_bonus,
                   attacker_weak: weak,
                   target_vulnerable: Map.fetch!(vulnerability, result.target)
                 })
