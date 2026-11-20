@@ -1,0 +1,1267 @@
+{
+  "schema_version": 1,
+  "reference": "cards.spot_weakness; legal_actions and step/PlayCard",
+  "classification": "python_catalog_parity",
+  "cases": [
+    {
+      "key": "BGSpot Weakness",
+      "face": 0,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 0,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 0,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 0,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 0,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 0,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 1,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 1,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 1,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 1,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 1,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 1,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 2,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 2,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 2,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 2,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 2,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 2,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 3,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 3,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 3,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 3,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 3,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 3,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 4,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 4,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 4,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 4,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 4,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 4,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 5,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 5,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 5,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 5,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 5,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 5,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 6,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 6,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 6,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 6,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 6,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness",
+      "face": 6,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 0,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 0,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 0,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 0,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 0,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 0,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 1,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 1,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 1,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 1,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 1,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 1,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 2,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 2,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 2,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 2,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 2,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 2,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 3,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 3,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 3,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 3,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 3,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 3,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 4,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 4,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 4,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 4,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 4,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 4,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 5,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 5,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 5,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 5,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 5,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 5,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 6,
+      "strength": 0,
+      "seed": 0,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 6,
+      "strength": 0,
+      "seed": 42,
+      "after": {
+        "strength": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 6,
+      "strength": 7,
+      "seed": 0,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 6,
+      "strength": 7,
+      "seed": 42,
+      "after": {
+        "strength": 7,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 6,
+      "strength": 8,
+      "seed": 0,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSpot Weakness+",
+      "face": 6,
+      "strength": 8,
+      "seed": 42,
+      "after": {
+        "strength": 8,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSpot Weakness+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}
