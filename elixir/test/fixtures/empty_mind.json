@@ -1,0 +1,3187 @@
+{
+  "schema_version": 1,
+  "reference": "cards.empty_mind; legal_actions and step/PlayCard",
+  "classification": "python_catalog_parity",
+  "cases": [
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGEmptyMind+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 2,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c"
+        ],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGEmptyMind+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "neutral",
+        "energy": 6,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGEmptyMind+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}

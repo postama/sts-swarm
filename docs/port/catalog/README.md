@@ -89,6 +89,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Empty Fist | Python/Java hit-before-Neutral; immediate-victory correction; printed check pending | Same evidence limits | [Old-stance hit, later bonus removal and Calm exit](empty_fist.md) |
 | Crescendo | Python/Java Wrath before upgraded draw, Retain/Exhaust; printed check pending | Same evidence limits | [Public stance before hidden draw and delayed Exhaust abilities](crescendo.md) |
 | Empty Body | Python/Java Block before Neutral; capped Block correction; printed check pending | Same evidence limits | [Calm refund, delayed re-entry and later Wrath removal](empty_body.md) |
+| Empty Mind | Python/Java draw before Neutral; printed check pending | Same evidence limits | [Hidden draw boundary, blocked draws and delayed stance abilities](empty_mind.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
