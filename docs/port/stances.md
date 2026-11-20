@@ -29,7 +29,8 @@ Secondary references: Python `STANCE_RULES`, `CHANGE_STANCE`, `_outgoing_damage`
 and `EndTurn`; inspected Java `stances/BGCalmStance.java` and
 `stances/BGWrathStance.java` at
 `6001b5c26cca103085d9cf36eb44b5f405c52cb9`. The Java Wrath implementation also
-consults Simmering Fury; that Power is not ported. Full passive-modifier, stance
+consults Simmering Fury; its [Power](catalog/simmering_fury_power.md) now uses
+the shared passive hit-bonus path. Full passive-modifier, stance
 card and run/end-of-combat integration remains in the original port scope.
 
 Fixtures compare 54 actual Python transitions (all stance pairs, Energy caps
