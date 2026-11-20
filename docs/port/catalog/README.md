@@ -92,6 +92,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Empty Mind | Python/Java draw before Neutral; printed check pending | Same evidence limits | [Hidden draw boundary, blocked draws and delayed stance abilities](empty_mind.md) |
 | Inner Peace | Python/Java Calm draw versus entry branch; printed check pending | Same evidence limits | [Branch visibility and delayed draw-triggered stance changes](inner_peace.md) |
 | Fear No Evil | Python/Java hit then Wrath-only Calm; immediate-victory correction; printed check pending | Same evidence limits | [Old-stance hit, delayed abilities and final-enemy termination](fear_no_evil.md) |
+| Indignation | Python and recorded printed-row correction differ from Java's upgraded all-enemy action; fresh physical check pending | Same evidence limits | [Conditional enemy/row decisions and later multi-hit Vulnerable](indignation.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
