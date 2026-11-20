@@ -1,0 +1,8086 @@
+{
+  "schema_version": 1,
+  "reference": "cards.crush_joints; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGCrushJoints+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGCrushJoints+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ],
+  "terminal_examples": [
+    {
+      "key": "BGCrushJoints",
+      "enemy_hp": 0,
+      "python_vulnerable": 1,
+      "corrected_vulnerable": 0,
+      "classification": "official_victory_and_defeat_token_cleanup_correction"
+    },
+    {
+      "key": "BGCrushJoints+",
+      "enemy_hp": 0,
+      "python_vulnerable": 1,
+      "corrected_vulnerable": 0,
+      "classification": "official_victory_and_defeat_token_cleanup_correction"
+    }
+  ]
+}
