@@ -58,6 +58,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Uppercut | Python values; Java order/metadata; printed check pending | Java Weak argument ambiguity remains | [Ordered debuffs, later Attack and source limitations](uppercut.md) |
 | Rampage | Python/Java live-count values/order; printed check pending | Same evidence limits | [Exhaust-pile damage after chosen movement](rampage.md) |
 | Bludgeon | Python/Java reference parity; printed check pending | Same evidence limits | [Large numeric hits, affordability, absorption and overkill](bludgeon.md) |
+| Carnage | Python/Java values/Ethereal; printed card pending | Same evidence limits | [Played cleanup and Dark Embrace end-turn protection](carnage.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
