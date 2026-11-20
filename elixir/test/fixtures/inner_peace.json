@@ -1,0 +1,3251 @@
+{
+  "schema_version": 1,
+  "reference": "cards.inner_peace; legal_actions and step/PlayCard",
+  "classification": "python_catalog_parity",
+  "cases": [
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "d",
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "d",
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [
+          "d",
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [
+          "d",
+          "c",
+          "b"
+        ],
+        "draw": [
+          "a"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "neutral",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "neutral",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "wrath",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "wrath",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": true,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 0,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": false,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "BGInnerPeace+"
+        ],
+        "draw": [],
+        "discard": [],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "d",
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [
+          "d",
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 1,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 0,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [
+          "d",
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [
+          "d",
+          "c",
+          "b",
+          "a"
+        ],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": false,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": false,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 0,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGInnerPeace+",
+      "stance": "calm",
+      "energy": 6,
+      "blocked": true,
+      "empty": true,
+      "seed": 42,
+      "played": true,
+      "after": {
+        "stance": "calm",
+        "energy": 5,
+        "changed": false,
+        "hand": [],
+        "draw": [],
+        "discard": [
+          "BGInnerPeace+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}
