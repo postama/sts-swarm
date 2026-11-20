@@ -74,6 +74,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Entrench | Python arithmetic; official cap correction; printed card pending | Same evidence limits | [Live Block doubling, Exhaust removal and later Body Slam](entrench.md) |
 | Rage | Python/Java per-Attack grants; official cap correction; printed card pending | Same evidence limits | [Filtered Attack counts and separate Block gains](rage.md) |
 | Disarm | Python/Java Weak values; printed check pending | Same evidence limits | [Capped Weak, Exhaust and later multi-hit protection](disarm.md) |
+| Terror | Python/Java Vulnerable/cleanup; printed check pending | Same evidence limits | [Vulnerable cancellation and upgrade-dependent Exhaust](terror.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

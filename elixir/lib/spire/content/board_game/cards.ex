@@ -63,6 +63,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Entrench
   alias Spire.Content.BoardGame.Cards.Rage
   alias Spire.Content.BoardGame.Cards.Disarm
+  alias Spire.Content.BoardGame.Cards.Terror
 
   def definitions,
     do:
@@ -126,7 +127,8 @@ defmodule Spire.Content.BoardGame.Cards do
         DemonForm.definitions() ++
         Adrenaline.definitions() ++
         Rupture.definitions() ++
-        Entrench.definitions() ++ Rage.definitions() ++ Disarm.definitions()
+        Entrench.definitions() ++
+        Rage.definitions() ++ Disarm.definitions() ++ Terror.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
