@@ -26,6 +26,7 @@ queueing, persistence of captured draws after leaving Wrath or removing the
 Power, previews and mechanics invariance under renaming.
 
 The Power key groups its stacks and installed triggers; it never selects engine
-behavior. No codec change is needed. Card conversion and the concrete Tantrum
-interaction are separate catalog work. Copy/replay, passive modifiers and
+behavior. No codec change is needed. The [playable card](rushdown_card.md)
+is converted separately; the concrete Tantrum interaction remains separate
+catalog work. Copy/replay, passive modifiers and
 end-of-combat cleanup remain outside this coverage; no learned transfer is claimed.

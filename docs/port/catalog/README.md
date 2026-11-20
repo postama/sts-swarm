@@ -94,6 +94,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Fear No Evil | Python/Java hit then Wrath-only Calm; immediate-victory correction; printed check pending | Same evidence limits | [Old-stance hit, delayed abilities and final-enemy termination](fear_no_evil.md) |
 | Indignation | Python and recorded printed-row correction differ from Java's upgraded all-enemy action; fresh physical check pending | Same evidence limits | [Conditional enemy/row decisions and later multi-hit Vulnerable](indignation.md) |
 | Rushdown Power | Python/pinned Power callbacks; official delayed-draw FAQ; printed card check pending | Stacks are runtime state | [Once-per-turn Wrath entry, stack snapshots and owner scope](rushdown_power.md) |
+| Rushdown card | Python/Java cost and two-stack application; printed check pending | Three-stack application; same evidence limits | [Combined physical Powers and next-turn draw reactivation](rushdown_card.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
