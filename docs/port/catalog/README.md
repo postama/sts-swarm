@@ -83,6 +83,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Flying Sleeves | Python/Java multi-hit/Retain values; printed check pending | Same evidence limits | [Retain without a damage bonus and upgraded hit count](flying_sleeves.md) |
 | Tranquility | Python/Java Calm/Retain/Exhaust; printed check pending | Same evidence limits | [Ignored Calm re-entry and delayed Exhaust abilities](tranquility.md) |
 | Eruption | Python/Java hit-before-Wrath; immediate-victory correction; printed check pending | Same evidence limits | [Up-front payment, old-stance hit and later Calm refund](eruption.md) |
+| Sash Whip | Python/Java Calm-conditioned Weak; defeated-target correction; printed check pending | Same evidence limits | [Printed stance conditions before queued reactions](sash_whip.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are

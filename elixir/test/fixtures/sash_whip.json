@@ -1,0 +1,6646 @@
+{
+  "schema_version": 1,
+  "reference": "cards.sash_whip; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 1,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "neutral",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "wrath",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 2,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 2,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSashWhip+",
+      "stance": "calm",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "enemy_weak": 3,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "enemy_weak": 3,
+        "energy": 0,
+        "hand": [],
+        "discard": [
+          "BGSashWhip+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ],
+  "terminal_examples": [
+    {
+      "key": "BGSashWhip",
+      "enemy_hp": 0,
+      "python_weak": 2,
+      "corrected_weak": 0,
+      "classification": "official_victory_and_defeat_token_cleanup_correction"
+    },
+    {
+      "key": "BGSashWhip+",
+      "enemy_hp": 0,
+      "python_weak": 3,
+      "corrected_weak": 0,
+      "classification": "official_victory_and_defeat_token_cleanup_correction"
+    }
+  ]
+}
