@@ -1,0 +1,5790 @@
+{
+  "schema_version": 1,
+  "reference": "cards.rampage; legal_actions and step/PlayCard",
+  "cases": [
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 36,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 36,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 36,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 32,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 32,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 32,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0",
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": [
+            "held-0",
+            "held-1"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 36,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 40,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 40,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 40,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 40,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 40,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 40,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 40,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 40,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 40,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 32,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 33,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 36,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 30,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 33,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 33,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 40,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 36,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 36,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 39,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 26,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 29,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 35,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 38,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 24,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 33,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 36,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": []
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 24,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 24,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 27,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 34,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 37,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 33,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 33,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGRampage+",
+      "held": [
+        "held-0",
+        "held-1"
+      ],
+      "exhaust": [
+        "exhaust-0",
+        "exhaust-1",
+        "exhaust-2",
+        "exhaust-3",
+        "exhaust-4"
+      ],
+      "strength": 1,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "results": [
+        {
+          "selected": [
+            "held-0"
+          ],
+          "hp": 36,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-1"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-0"
+          ],
+          "retained": [
+            "held-1"
+          ]
+        },
+        {
+          "selected": [
+            "held-1"
+          ],
+          "hp": 36,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "hand": [
+            "held-0"
+          ],
+          "discard": [
+            "BGRampage+"
+          ],
+          "exhaust": [
+            "exhaust-0",
+            "exhaust-1",
+            "exhaust-2",
+            "exhaust-3",
+            "exhaust-4",
+            "held-1"
+          ],
+          "retained": [
+            "held-0"
+          ]
+        }
+      ]
+    }
+  ]
+}

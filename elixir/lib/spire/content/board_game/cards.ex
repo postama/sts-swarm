@@ -48,6 +48,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Impervious
   alias Spire.Content.BoardGame.Cards.Clothesline
   alias Spire.Content.BoardGame.Cards.Uppercut
+  alias Spire.Content.BoardGame.Cards.Rampage
 
   def definitions,
     do:
@@ -96,7 +97,8 @@ defmodule Spire.Content.BoardGame.Cards do
         Outmaneuver.definitions() ++
         Blur.definitions() ++
         BattleTrance.definitions() ++
-        Impervious.definitions() ++ Clothesline.definitions() ++ Uppercut.definitions()
+        Impervious.definitions() ++
+        Clothesline.definitions() ++ Uppercut.definitions() ++ Rampage.definitions()
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
   def fetch!(key), do: Map.fetch!(all(), key)
