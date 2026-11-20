@@ -83,7 +83,7 @@ def fixtures(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror"))
+    parser.add_argument("card", choices=("bash", "twin_strike", "pommel_strike", "shrug_it_off", "body_slam", "backflip", "dash", "master_of_strategy", "scrawl", "finesse", "flash_of_steel", "impervious", "clothesline", "uppercut", "bludgeon", "carnage", "inflame", "feel_no_pain_card", "metallicize_card", "demon_form_card", "adrenaline", "rupture", "entrench", "disarm", "terror", "flying_sleeves"))
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / f"elixir/test/fixtures/{args.card}.json"
     destination.write_text(json.dumps(fixtures(args.card), indent=2) + "\n")

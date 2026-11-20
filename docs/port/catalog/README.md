@@ -80,6 +80,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Windmill Strike | Python/Java ordinary-play Retain bonus; printed check pending | Same evidence limits | [Per-copy Retain damage, physical movement and memory](windmill_strike.md) |
 | Sands of Time | Python/Java Retain-trait counts; printed check pending | Same evidence limits | [Trait counts distinct from prior-turn retention memory](sands_of_time.md) |
 | Perseverance | Python/Java separate Retain grants; printed check pending | Same evidence limits | [Per-copy conditional Block and independent gain events](perseverance.md) |
+| Flying Sleeves | Python/Java multi-hit/Retain values; printed check pending | Same evidence limits | [Retain without a damage bonus and upgraded hit count](flying_sleeves.md) |
 
 This list covers only entries in the Elixir registry. The frozen
 `../python_inventory.json` remains the full completion scope. Missing rows are
