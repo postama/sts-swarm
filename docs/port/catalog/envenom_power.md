@@ -29,6 +29,6 @@ queued recipients retain the old stack quantity through reapplication/removal,
 and that renaming preserves mechanics. The shared event-binding suite separately
 checks target death before resolution, Shiv hits and non-hit exclusions.
 
-The playable Envenom card is a separate conversion. This does not establish
+The [playable Envenom card](envenom_card.md) has separate lifecycle evidence. This does not establish
 full multiplayer source attribution, unported Attack/copy lifecycles, incoming
 Poison prevention or learned transfer.

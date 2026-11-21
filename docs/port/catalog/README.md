@@ -28,6 +28,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Crippling Cloud | Recorded printed same-row correction; Python outcomes; fresh printed check pending | Two Poison instead of one | [Poison then Weak, scarcity continuation and Exhaust](crippling_cloud.md) |
 | Bouncing Flask | Python/Java sequential chosen targets; fresh printed check pending | Three placements instead of two | [Repeated fresh choices, shared cap and deferred cleanup](bouncing_flask.md) |
 | Envenom Power | Python callback parity; Java hit-recipient reference; fresh printed check pending | Stack-scaled Poison | [Captured per-hit recipients and deferred liveness guards](envenom_power.md) |
+| Envenom card | Python/Java cost and Power grant; fresh printed check pending | Cost two instead of three | [Stacked physical copies, deferred hit reactions and Shiv persistence](envenom_card.md) |
 | Distraction Power | Python callback parity; recorded printed token-addition interpretation; fresh printed check pending | Fixed two Block; stacked-copy interpretation pending | [Enemy recipients and once-per-turn actual additions](distraction_power.md) |
 | Distraction card | Python/Java cost and Power grant; printed card pending | Cost one instead of two | [Physical persistence, deferred Block and next-turn reset](distraction_card.md) |
 | Heavy Blade | Printed rulebook p.7 inspected | Python/Java verified; printed image pending | [Behavior, tests and limits](heavy_blade.md) |
