@@ -4,6 +4,8 @@ defmodule Spire.Program do
   This is the rule interpreter, not yet the combat phase or legal-action engine.
   """
   alias Spire.{
+    Autoplay,
+    FinishCard,
     CardFilter,
     Catalog,
     CardMove,
@@ -32,7 +34,9 @@ defmodule Spire.Program do
   defstruct [:op, :arguments]
 
   @type rule ::
-          Effect.t()
+          Autoplay.t()
+          | FinishCard.t()
+          | Effect.t()
           | EnemyEffect.t()
           | CardMove.t()
           | CardRetention.t()
@@ -169,6 +173,9 @@ defmodule Spire.Program do
   def bind_targets(%StanceChange{} = rule, bindings),
     do: StanceChange.bind_targets(rule, bindings)
 
+  def bind_targets(%Autoplay{} = rule, bindings), do: Autoplay.bind_targets(rule, bindings)
+  def bind_targets(%FinishCard{} = rule, bindings), do: FinishCard.bind_targets(rule, bindings)
+
   def bind_targets(%Scry{} = rule, bindings), do: Scry.bind_targets(rule, bindings)
 
   def bind_targets(%CardRetention{} = rule, bindings),
@@ -240,6 +247,9 @@ defmodule Spire.Program do
   def bind(%EnemyEffect{} = effect, amount), do: EnemyEffect.bind(effect, amount)
 
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
+  def bind(%Autoplay{} = rule, amount), do: Autoplay.bind(rule, amount)
+  def bind(%FinishCard{} = rule, _amount), do: rule
+
   def bind(%Scry{} = rule, amount), do: Scry.bind(rule, amount)
 
   def bind(%CardRetention{} = rule, _amount), do: rule
@@ -288,6 +298,9 @@ defmodule Spire.Program do
   def bind_play(%EnemyEffect{} = effect, context), do: EnemyEffect.bind_context(effect, context)
 
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
+  def bind_play(%Autoplay{} = rule, context), do: Autoplay.bind_context(rule, context)
+  def bind_play(%FinishCard{} = rule, _context), do: rule
+
   def bind_play(%Scry{} = rule, context), do: Scry.bind_context(rule, context)
 
   def bind_play(%CardRetention{} = rule, _context), do: rule
@@ -350,6 +363,9 @@ defmodule Spire.Program do
   def mechanics(%EnemyEffect{} = effect), do: EnemyEffect.mechanics(effect)
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
+  def mechanics(%Autoplay{} = rule), do: Autoplay.mechanics(rule)
+  def mechanics(%FinishCard{} = rule), do: FinishCard.mechanics(rule)
+
   def mechanics(%Scry{} = rule), do: Scry.mechanics(rule)
 
   def mechanics(%CardRetention{} = rule), do: CardRetention.mechanics(rule)
@@ -406,6 +422,9 @@ defmodule Spire.Program do
       count: Quantity.mechanics(count)
     }
 
+  defp execute(state, %FinishCard{} = rule, trace, mode),
+    do: execute_rule(state, rule, trace, mode)
+
   defp execute(state, rule, trace, mode) do
     if mode.combat and State.outcome(state) != :ongoing,
       do: {state, trace},
@@ -449,6 +468,16 @@ defmodule Spire.Program do
 
   defp execute_rule(state, %Deferred{} = rule, trace, _mode) do
     {next, result} = Deferred.resolve(state, rule)
+    {next, [result | trace]}
+  end
+
+  defp execute_rule(state, %Autoplay{} = rule, trace, mode) do
+    {next, body, marker} = Autoplay.expand(state, rule, mode.catalog)
+    execute(next, body, [marker | trace], mode)
+  end
+
+  defp execute_rule(state, %FinishCard{} = rule, trace, _mode) do
+    {next, result} = FinishCard.resolve(state, rule)
     {next, [result | trace]}
   end
 
@@ -607,6 +636,8 @@ defmodule Spire.Program do
   defp rule!(%EnemyEffect{}), do: :ok
   defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
+  defp rule!(%Autoplay{}), do: :ok
+  defp rule!(%FinishCard{}), do: :ok
   defp rule!(%Scry{}), do: :ok
   defp rule!(%CardRetention{}), do: :ok
   defp rule!(%DrawControl{}), do: :ok

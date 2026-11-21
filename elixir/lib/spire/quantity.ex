@@ -117,6 +117,9 @@ defmodule Spire.Quantity do
         bind_play(no, context)
       )
 
+  def bind_play(%__MODULE__{expression: {:played_card, _}} = quantity, %{defer_card_context: true}),
+      do: quantity
+
   def bind_play(%__MODULE__{expression: {:played_card, resource}, unit: unit}, context),
     do: literal(unit, Map.fetch!(context, resource))
 

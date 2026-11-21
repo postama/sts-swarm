@@ -87,21 +87,35 @@ defmodule Spire.CardPlay do
       do: raise(ArgumentError, "illegal card play")
 
     card = Catalog.card!(catalog, action.copy)
-    state = CardAbilities.sync(state, catalog, player)
     bindings = bindings(player, action.target, action.copy)
     context = play_context(state, player, action.copy)
     cost = card.cost |> Quantity.bind_targets(bindings) |> Quantity.bind_play(context)
     {state, payment} = Resolver.resolve(state, Effect.spend_energy(player, cost))
-    zones = State.zones!(state, player) |> Zones.remove_hand(action.copy)
+    {state, body} = begin(state, catalog, player, action.copy, :hand, action.target)
+    {state, card, body, [payment, %{op: :card_started, card: action.copy}]}
+  end
 
-    state =
-      State.put_zones(state, player, %{
-        zones
-        | playing: zones.playing ++ [action.copy]
-      })
+  @doc false
+  def begin(state, catalog, owner, copy, from, target, override \\ nil) do
+    state = CardAbilities.sync(state, catalog, owner)
+    card = Catalog.card!(catalog, copy)
+    context = play_context(state, owner, copy)
+    zones = State.zones!(state, owner)
+    unless copy in Map.fetch!(zones, from), do: raise(ArgumentError, "card is not in play source")
 
-    {state, card, card.body |> Program.bind_targets(bindings) |> Program.bind_play(context),
-     [payment, %{op: :card_started, card: action.copy}]}
+    zones =
+      if from == :hand,
+        do: Zones.remove_hand(zones, copy),
+        else: Map.update!(zones, from, &List.delete(&1, copy))
+
+    state = State.put_zones(state, owner, %{zones | playing: zones.playing ++ [copy]})
+
+    body =
+      (override || card.body)
+      |> Program.bind_targets(bindings(owner, target, copy))
+      |> Program.bind_play(context)
+
+    {state, body}
   end
 
   defp complete_or_wait(%State{pending_choice: nil} = state, player, copy, card),
