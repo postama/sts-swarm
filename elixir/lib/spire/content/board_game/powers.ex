@@ -17,6 +17,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.NoxiousFumes
   alias Spire.Content.BoardGame.Powers.Distraction
   alias Spire.Content.BoardGame.Powers.NoxiousFumesArea
+  alias Spire.Content.BoardGame.Powers.Envenom
 
   def definitions,
     do: [
@@ -36,7 +37,8 @@ defmodule Spire.Content.BoardGame.Powers do
       InfiniteBlades.definition(),
       NoxiousFumes.definition(),
       Distraction.definition(),
-      NoxiousFumesArea.definition()
+      NoxiousFumesArea.definition(),
+      Envenom.definition()
     ]
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
