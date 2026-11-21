@@ -21,10 +21,10 @@ def snapshot(state):
         "discard": state.discard_pile, "rng_state": state.rng.state}
 
 
-def fixtures():
+def fixtures(card_definitions=(CARD, UPGRADED), target_counts=(0, 1, 29, 30), other_counts=(0, 1, 10), snapshot_fn=snapshot):
     cases = []
     enemies = tuple(EnemyDefinition(f"e{i}", 100, 0) for i in range(2))
-    for card, target, other, energy, seed in itertools.product((CARD, UPGRADED), (0, 1, 29, 30), (0, 1, 10), (0, 1), (0, 42)):
+    for card, target, other, energy, seed in itertools.product(card_definitions, target_counts, other_counts, (0, 1), (0, 42)):
         if target + other > 30:
             continue
         state = new_game(deck=(), cards={card.key: card}, enemies=enemies)
@@ -38,10 +38,10 @@ def fixtures():
         played = PlayCard(0, enemy_index=0) in legal_actions(state)
         if played:
             state = step(state, PlayCard(0, enemy_index=0))
-        after_play = snapshot(state)
+        after_play = snapshot_fn(state)
         _trigger(state, Trigger.END_TURN_BEFORE_CARDS)
         cases.append({"key": card.key, "target": target, "other": other, "energy": energy,
-            "seed": seed, "played": played, "after_play": after_play, "after_proc": snapshot(state)})
+            "seed": seed, "played": played, "after_play": after_play, "after_proc": snapshot_fn(state)})
     return {"schema_version": 1, "reference": "actual Deadly Poison CARD/UPGRADED; legal_actions, PlayCard and Poison callback",
         "classification": "python_catalog_and_poison_resource_parity", "cases": cases}
 

@@ -58,7 +58,8 @@ serialized inputs.
 [Deadly Poison](catalog/deadly_poison.md) has separate named-card and lifecycle
 evidence. [Poisoned Stab](catalog/poisoned_stab.md) covers a preceding ordinary
 hit, defeated-target handling and Exhaust timing. Other Poison-producing cards
-and Powers remain separate conversions. Area
+and Powers remain separate conversions. [Catalyst](catalog/catalyst.md) composes
+live Poison reads with scaled applications to multiply tokens under the cap. Area
 application allocation when tokens are scarce, Poison transfer, incoming HP-loss
 prevention, instant death responses, multi-phase enemies and complete
 multiplayer/run lifecycles need their own behavior ports and source checks.

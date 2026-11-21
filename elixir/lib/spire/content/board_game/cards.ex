@@ -13,6 +13,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.DaggerSpray
   alias Spire.Content.BoardGame.Cards.DeadlyPoison
   alias Spire.Content.BoardGame.Cards.PoisonedStab
+  alias Spire.Content.BoardGame.Cards.Catalyst
   alias Spire.Content.BoardGame.Cards.Meditate
   alias Spire.Content.BoardGame.Cards.Conclude
   alias Spire.Content.BoardGame.Cards.ThirdEye
@@ -125,6 +126,7 @@ defmodule Spire.Content.BoardGame.Cards do
         DaggerSpray.definitions() ++
         DeadlyPoison.definitions() ++
         PoisonedStab.definitions() ++
+        Catalyst.definitions() ++
         Sentinel.definitions() ++
         DarkEmbrace.definitions() ++
         TrueGrit.definitions() ++

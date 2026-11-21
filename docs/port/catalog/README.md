@@ -20,6 +20,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Dagger Spray | Recorded printed row correction/Python; Java hits all rows; fresh printed check pending | Three hits; same evidence limits | [One chosen row, grouped modifiers and Boss waves](dagger_spray.md) |
 | Deadly Poison | Python/Java one-token application; official shared pool and tick; printed card pending | Zero Energy; same evidence limits | [Shared-cap contention and later HP loss](deadly_poison.md) |
 | Poisoned Stab | Python/Java hit then Poison and Exhaust; terminal correction; printed card pending | Two Poison; same evidence limits | [Ordered effects, Exhaust draws and lethal cleanup](poisoned_stab.md) |
+| Catalyst | Python/Java doubling through resource addition; printed card pending | Tripling; same evidence limits | [Live typed quantities and shared-cap multiplication](catalyst.md) |
 | Heavy Blade | Printed rulebook p.7 inspected | Python/Java verified; printed image pending | [Behavior, tests and limits](heavy_blade.md) |
 | Sentinel | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Solo behavior and multiplayer limit](sentinel.md) |
 | Dark Embrace Power | Exhaust draw/exception confirmed by rulebook p.18; stacking/guard from references | Not a separate upgraded Power | [Behavior and evidence limits](dark_embrace_power.md) |
