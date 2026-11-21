@@ -19,9 +19,9 @@ def snapshot(state):
             "discard": state.discard_pile, "rng_state": state.rng.state}
 
 
-def fixtures():
+def fixtures(card_definitions=(CARD, UPGRADED)):
     cases = []
-    for card, initial, policy, accuracy, seed in itertools.product((CARD, UPGRADED), (0, 3, 4, 5), ("use", "skip", "alternate"), (0, 2), (0, 42)):
+    for card, initial, policy, accuracy, seed in itertools.product(card_definitions, (0, 3, 4, 5), ("use", "skip", "alternate"), (0, 2), (0, 42)):
         cards = {card.key: card, "idle": CardDefinition("idle", 0, ())}
         state = new_game(deck=(), cards=cards, enemy_hp=100, enemy_attack=0)
         state.hand, state.shivs, state.rng = [card.key, "idle"], initial, RNG(seed)

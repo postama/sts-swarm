@@ -83,6 +83,8 @@ the ordinary turn-start trigger and supports excess decisions at that boundary.
 without spending a token or becoming a token Attack.
 [Deflect](catalog/deflect.md) uses the same live resource comparison for a
 separate conditional Block grant.
+[Riddle with Holes](catalog/riddle_with_holes.md) covers four/five-token gains
+and lethal overflow cleanup from a physical Skill.
 Other Shiv-producing cards,
 the surrogate catalog entries and replay/copy interactions need their own
 ports and evidence. The token rules are not a claim of complete Silent or
