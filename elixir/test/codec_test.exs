@@ -30,7 +30,7 @@ defmodule Spire.CodecTest do
     encoded = Codec.encode_rule(rule())
     assert Codec.decode_rule(encoded) == rule()
     assert Codec.encode_rule(Codec.decode_rule(encoded)) == encoded
-    assert :json.decode(encoded)["schema_version"] == 25
+    assert :json.decode(encoded)["schema_version"] == 26
     assert Program.mechanics(Codec.decode_rule(encoded)) == Program.mechanics(rule())
   end
 

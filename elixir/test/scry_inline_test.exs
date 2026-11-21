@@ -62,12 +62,15 @@ defmodule Spire.ScryInlineTest do
           CardFilter.all([]),
           Effect.gain_block(own(), Quantity.as(:block, Quantity.saved(:count)))
         ),
-        Autoplay.new(own(), CardRef.relative(:source), :discard, body: hit.(6))
+        Autoplay.new(own(), CardRef.relative(:source), :scry, body: hit.(6))
       ])
 
     Card.new("auto", Quantity.literal(:energy, 0), :attack, hit.(1),
       target: :enemy,
-      on_scry_discard: inline
+      on_scry_discard: inline,
+      intrinsic: [
+        Spire.Trigger.new(:scry_discarded, Effect.lose_hp(own(), Quantity.literal(:hp, 9)))
+      ]
     )
   end
 
@@ -95,14 +98,14 @@ defmodule Spire.ScryInlineTest do
     {looking, _} = Combat.step(combat, {:play, Action.play_card("p")})
     {targeting, _} = Combat.step(looking, {:choose_scry_discards, ["auto", "later"]})
     zones = State.zones!(targeting.state, "p")
-    assert zones.scry == ["later"]
+    assert zones.scry == ["auto", "later"]
     assert zones.draw == ["hidden"]
-    assert zones.discard == ["auto"]
+    assert zones.discard == []
     assert zones.playing == ["p"]
-    assert State.actor!(targeting.state, "p").block == 1
+    assert State.actor!(targeting.state, "p").block == 2
     assert Condition.evaluate(Condition.card_in("p", "later", :scry), targeting.state)
     assert Enum.sort(Map.keys(Combat.observe(targeting).cards)) == ["auto", "later", "p"]
-    assert Combat.observe(targeting).state.zones["p"].scry == ["later"]
+    assert Combat.observe(targeting).state.zones["p"].scry == ["auto", "later"]
     assert Combat.legal_actions(targeting) == [{:choose_enemy, "e1"}, {:choose_enemy, "e2"}]
     targeting = Codec.decode_combat(Codec.encode_combat(targeting))
     preview = Combat.preview(targeting, {:choose_enemy, "e2"})
@@ -119,6 +122,7 @@ defmodule Spire.ScryInlineTest do
     assert State.zones!(done.state, "p").scry == []
     assert TurnStats.get(done.state, "p").cards_played == 2
     assert TurnStats.get(done.state, "p").attacks_played == 1
+    assert done.state.reactions.pending == []
 
     assert Enum.find_index(trace, &match?(%{op: :card_cleanup, card: "auto"}, &1)) <
              Enum.find_index(trace, &match?(%{op: :move_card, card: "later"}, &1))
@@ -146,7 +150,7 @@ defmodule Spire.ScryInlineTest do
            }
 
     assert State.outcome(won) == :won
-    assert State.actor!(won, "p").block == 1
+    assert State.actor!(won, "p").block == 2
     assert State.zones!(won, "p").discard == ["auto", "later", "p"]
     assert State.zones!(won, "p").scry == []
     assert State.zones!(won, "p").playing == []
@@ -160,9 +164,7 @@ defmodule Spire.ScryInlineTest do
     nested =
       Card.new("nested", Quantity.literal(:energy, 0), :skill, Program.sequence([]),
         on_scry_discard:
-          Autoplay.new(own(), CardRef.relative(:source), :discard,
-            body: Scry.new(own(), count(1))
-          )
+          Autoplay.new(own(), CardRef.relative(:source), :scry, body: Scry.new(own(), count(1)))
       )
 
     inner =
@@ -198,7 +200,7 @@ defmodule Spire.ScryInlineTest do
 
   test "play blocks leave an inline autoplay discarded while remaining discards and the parent continuation finish" do
     catalog = Catalog.new([auto(), idle()], %{"auto" => "auto", "later" => "idle"})
-    initial = state(Zones.new(draw: ["later", "auto"]))
+    initial = state(Zones.new(draw: ["later", "auto"])) |> Spire.CardAbilities.sync(catalog, "p")
     block = Power.new("block", [], blocks_card_play: true)
     {initial, _} = Program.run(initial, PowerChange.new(:apply_power, "p", block, count(1)))
 
@@ -216,6 +218,7 @@ defmodule Spire.ScryInlineTest do
     assert State.actor!(done, "e1").hp == 40
     assert TurnStats.get(done, "p").cards_played == 0
     assert Enum.any?(trace, &match?(%{op: :autoplay_skipped, reason: :card_play_blocked}, &1))
+    assert length(done.reactions.pending) == 1
   end
 
   test "strict card and state exchange preserves inline mechanics and unique physical holding copies" do

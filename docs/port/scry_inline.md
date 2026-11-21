@@ -3,14 +3,17 @@
 Card definitions may carry `on_scry_discard`, an optional structured rule that
 executes while resolving a selected Scry discard. Its timing is distinct from
 ordinary deferred intrinsic triggers: it finishes before processing the next
-selected copy and before resuming the originating card's remaining text. Owner,
+selected copy and before resuming the originating card's remaining text. The
+rule runs before physical discard so it can replace that discard with play. Owner,
 physical source copy and a one-count event quantity bind through shared rules.
 The callback may use ordinary effects, choices or the free-play lifecycle.
 
 When a selection contains such a definition, all selected copies leave the
 draw pile together and enter the public `scry` holding zone. Their order is the
-revealed top-first order. Each copy then moves from that zone to discard before
-its immediate rule executes. Later selections remain outside draw/discard while
+revealed top-first order. Each copy's immediate rule executes from that holding
+zone. If the copy remains there afterward, its per-copy finish boundary moves
+it to discard. A replacement play instead moves directly to playing and normal
+cleanup, without a false Scry-discard fact. Later selections remain outside draw/discard while
 earlier callbacks or forced plays suspend. They cannot accidentally appear in
 an earlier callback's draw, reshuffle or discard recovery. The holding zone is
 observable with copy mechanics; unknown draw cards remain private. Public-zone

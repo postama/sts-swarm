@@ -1,6 +1,7 @@
 # Free physical-card play
 
-`Autoplay` plays one owned physical copy from hand, discard or Exhaust without
+`Autoplay` plays one owned physical copy from hand, discard, Exhaust or the
+public Scry holding zone without
 paying its ordinary Energy cost. It reuses ordinary card-start binding and
 cleanup rather than executing a hit as though it were a complete card play.
 The played definition supplies kind, target policy, eligibility and destination.

@@ -13,7 +13,7 @@ defmodule Spire.Autoplay do
     Target
   }
 
-  @sources [:hand, :discard, :exhaust]
+  @sources [:hand, :discard, :exhaust, :scry]
   @enforce_keys [:owner, :card, :from]
   defstruct [:owner, :card, :from, :target, :body]
   @type t :: %__MODULE__{}

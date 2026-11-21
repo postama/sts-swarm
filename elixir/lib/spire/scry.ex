@@ -109,17 +109,16 @@ defmodule Spire.Scry do
 
       rules =
         Enum.flat_map(cards, fn copy ->
-          move = CardMove.new(rule.owner, copy, :scry, :discard, :scry)
           inline = Catalog.card!(catalog, copy).on_scry_discard
 
           if is_nil(inline),
-            do: [move],
+            do: [FinishScry.new(rule.owner, [copy])],
             else: [
-              move,
               inline
               |> Program.bind_targets(%{self: rule.owner, source_card: copy})
               |> Program.bind(Quantity.literal(:count, 1))
-              |> Program.bind_context(%{retained_last_turn: 0, selection_count: length(cards)})
+              |> Program.bind_context(%{retained_last_turn: 0, selection_count: length(cards)}),
+              FinishScry.new(rule.owner, [copy])
             ]
         end)
 

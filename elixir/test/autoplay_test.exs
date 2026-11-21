@@ -46,7 +46,7 @@ defmodule Spire.AutoplayTest do
   defp idle, do: Card.new("idle", Quantity.literal(:energy, 0), :skill, Program.sequence([]))
 
   test "public source zones play freely through ordinary hit modifiers, cleanup and lifecycle facts" do
-    for from <- [:hand, :discard, :exhaust] do
+    for from <- [:hand, :discard, :exhaust, :scry] do
       catalog = Catalog.new([attack()], %{"copy" => "attack"})
       zones = Zones.new([{from, ["copy"]}])
 
