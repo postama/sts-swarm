@@ -41,7 +41,7 @@ compare HP, Block, statuses, effective bonuses, stored tokens, Attack/card
 counters, Energy, piles and RNG, alongside exact previews and worker state
 round trips. These are shared modifier comparisons. The
 [registered Accuracy Power](catalog/accuracy_power.md) has separate entity tests;
-the playable card remains a separate conversion.
+the [playable card](catalog/accuracy_card.md) has separate lifecycle evidence.
 
 Native tests cover combining global and scoped modifiers without duplication,
 live caps/removal and owner scope, conditional stance eligibility, overflow

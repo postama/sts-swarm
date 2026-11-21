@@ -1,6 +1,7 @@
 defmodule Spire.Content.BoardGame.Cards do
   @moduledoc "Individually maintained board-game cards; registration does not prove printed verification."
   alias Spire.Content.BoardGame.Cards.HeavyBlade
+  alias Spire.Content.BoardGame.Cards.Accuracy
   alias Spire.Content.BoardGame.Cards.Meditate
   alias Spire.Content.BoardGame.Cards.Conclude
   alias Spire.Content.BoardGame.Cards.ThirdEye
@@ -101,6 +102,7 @@ defmodule Spire.Content.BoardGame.Cards do
   def definitions,
     do:
       HeavyBlade.definitions() ++
+        Accuracy.definitions() ++
         Sentinel.definitions() ++
         DarkEmbrace.definitions() ++
         TrueGrit.definitions() ++

@@ -22,6 +22,6 @@ token/card/Attack counts, piles and RNG, with preview and worker round trips.
 Additional tests cover additive stacks, removal, owner scope and combined
 Accuracy/Simmering Fury overflow damage in Wrath.
 
-The playable Accuracy card is a separate conversion. Potion/copy/replay
+The [playable Accuracy card](accuracy_card.md) has separate conversion evidence. Potion/copy/replay
 interactions, multiplayer component availability and complete run progression
 remain separate work. Passing these checks does not establish learned transfer.
