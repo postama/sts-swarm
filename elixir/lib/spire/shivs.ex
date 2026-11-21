@@ -2,7 +2,14 @@ defmodule Spire.Shivs do
   @moduledoc "Player Shiv tokens, separate non-card Attacks and immediate overflow decisions."
   alias Spire.{ChooseEnemy, PendingChoice, Program, Quantity, State, Target, VirtualAttack}
   @enforce_keys [:op, :owner]
-  defstruct [:op, :owner, :count, :target]
+  defstruct [
+    :op,
+    :owner,
+    :count,
+    :target,
+    bonus_damage: %Quantity{unit: :damage, expression: {:literal, 0}}
+  ]
+
   @type t :: %__MODULE__{}
 
   def gain(owner, %Quantity{unit: :count} = count), do: new(:gain_shivs, owner, count, nil)
@@ -10,8 +17,14 @@ defmodule Spire.Shivs do
   def overflow(owner, count) when is_integer(count) and count > 0,
     do: new(:shiv_overflow, owner, Quantity.literal(:count, count), nil)
 
-  def use(owner, target), do: new(:use_shiv, owner, nil, target)
-  def use_excess(owner, target), do: new(:use_excess_shiv, owner, nil, target)
+  def use(owner, target, bonus \\ Quantity.literal(:damage, 0)),
+    do: with_bonus(new(:use_shiv, owner, nil, target), bonus)
+
+  def use_excess(owner, target, bonus \\ Quantity.literal(:damage, 0)),
+    do: with_bonus(new(:use_excess_shiv, owner, nil, target), bonus)
+
+  defp with_bonus(rule, %Quantity{unit: :damage} = bonus), do: %{rule | bonus_damage: bonus}
+  defp with_bonus(_rule, _bonus), do: raise(ArgumentError, "Shiv bonus must be a damage quantity")
 
   defp new(op, owner, count, target) do
     unless Target.valid?(owner) and
@@ -27,14 +40,23 @@ defmodule Spire.Shivs do
       rule
       | owner: Target.bind(rule.owner, bindings),
         target: if(rule.target, do: Target.bind(rule.target, bindings)),
-        count: if(rule.count, do: Quantity.bind_targets(rule.count, bindings))
+        count: if(rule.count, do: Quantity.bind_targets(rule.count, bindings)),
+        bonus_damage: Quantity.bind_targets(rule.bonus_damage, bindings)
     }
 
   def bind(rule, amount),
-    do: %{rule | count: if(rule.count, do: Quantity.bind(rule.count, amount))}
+    do: %{
+      rule
+      | count: if(rule.count, do: Quantity.bind(rule.count, amount)),
+        bonus_damage: Quantity.bind(rule.bonus_damage, amount)
+    }
 
   def bind_context(rule, context),
-    do: %{rule | count: if(rule.count, do: Quantity.bind_context(rule.count, context))}
+    do: %{
+      rule
+      | count: if(rule.count, do: Quantity.bind_context(rule.count, context)),
+        bonus_damage: Quantity.bind_context(rule.bonus_damage, context)
+    }
 
   def mechanics(%{op: op} = rule) when op in [:gain_shivs, :shiv_overflow],
     do: %{
@@ -50,7 +72,8 @@ defmodule Spire.Shivs do
       op: rule.op,
       owner: Target.mechanics(rule.owner),
       target: Target.mechanics(rule.target),
-      attack: Program.mechanics(attack(rule.owner, rule.target)),
+      bonus_damage: Quantity.mechanics(rule.bonus_damage),
+      attack: Program.mechanics(attack(rule.owner, rule.target, rule.bonus_damage)),
       tokens_spent:
         Quantity.mechanics(Quantity.literal(:count, if(rule.op == :use_shiv, do: 1, else: 0)))
     }
@@ -138,7 +161,7 @@ defmodule Spire.Shivs do
     if op == :use_shiv and before == 0, do: raise(ArgumentError, "no Shiv token to spend")
     next = if op == :use_shiv, do: put(state, rule.owner, before - 1), else: state
 
-    {next, attack(rule.owner, rule.target),
+    {next, attack(rule.owner, rule.target, rule.bonus_damage),
      %{
        op: op,
        owner: rule.owner,
@@ -161,11 +184,15 @@ defmodule Spire.Shivs do
     attack ++ if remaining > 0, do: [overflow(rule.owner, remaining)], else: []
   end
 
-  defp attack(owner, target),
+  defp attack(owner, target, bonus),
     do:
       VirtualAttack.new(
         owner,
-        Program.hits(owner, [target], [Quantity.literal(:damage, 1)], Quantity.literal(:count, 1),
+        Program.hits(
+          owner,
+          [target],
+          [Quantity.add(Quantity.literal(:damage, 1), bonus)],
+          Quantity.literal(:count, 1),
           kind: :shiv_token
         )
       )

@@ -98,25 +98,25 @@ defmodule Spire.Codec do
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 31)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 32)
 
-  def decode_rule(json), do: json |> envelope!("rule", 31) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 32) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 32)
-  def decode_trigger(json), do: json |> envelope!("trigger", 32) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 33)
+  def decode_trigger(json), do: json |> envelope!("trigger", 33) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 30)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 31)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 30) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 31) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
     do: encode("die_control", DieControl.mechanics(control), 7)
 
   def decode_die_control(json), do: json |> envelope!("die_control", 7) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 35)
-  def decode_card(json), do: json |> envelope!("card", 35) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 36)
+  def decode_card(json), do: json |> envelope!("card", 36) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -125,12 +125,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      35
+      36
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 35)
+    node = envelope!(json, "catalog", 36)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -357,12 +357,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      44
+      45
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 44)
+    data = envelope!(json, "state", 45)
 
     keys!(data, [
       "actors",
@@ -596,12 +596,14 @@ defmodule Spire.Codec do
   end
 
   defp rule!(%{"op" => op} = node) when op in ["use_shiv", "use_excess_shiv"] do
-    keys!(node, ["op", "owner", "target", "attack", "tokens_spent"])
+    keys!(node, ["op", "owner", "target", "bonus_damage", "attack", "tokens_spent"])
     owner = target!(node["owner"])
     target = target!(node["target"])
 
     rule =
-      if op == "use_shiv", do: Shivs.use(owner, target), else: Shivs.use_excess(owner, target)
+      if op == "use_shiv",
+        do: Shivs.use(owner, target, quantity!(node["bonus_damage"])),
+        else: Shivs.use_excess(owner, target, quantity!(node["bonus_damage"]))
 
     expected = Shivs.mechanics(rule) |> canonical() |> IO.iodata_to_binary() |> :json.decode()
     unless node == expected, do: raise(ArgumentError, "incorrect Shiv Attack or spending rule")

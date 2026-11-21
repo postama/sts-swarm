@@ -71,6 +71,8 @@ execution checks, not evidence of learned understanding.
 ## Remaining scope
 
 [Scoped Shiv damage bonuses](shiv_bonuses.md) have separate primitive evidence.
+[Per-use damage bonuses](shiv_use_bonuses.md) compose temporary quantities with
+that same hit lifecycle without changing future uses.
 The [Accuracy Power](catalog/accuracy_power.md) is registered separately.
 [Blade Dance](catalog/blade_dance.md) has named gain and overflow evidence.
 [Cloak and Dagger](catalog/cloak_and_dagger.md) verifies overflow before later

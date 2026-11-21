@@ -1,0 +1,1831 @@
+{
+  "schema_version": 1,
+  "reference": "actual Shiv CARD, Accuracy POWER; _use_shiv bonus_damage",
+  "classification": "python_bonus_hit_resource_parity",
+  "cases": [
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 0,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 1,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 88,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 91,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 86,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 84,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 89,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 87,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "neutral",
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "stance": "wrath",
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "neutral",
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    },
+    {
+      "bonus": 2,
+      "accuracy": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "stance": "wrath",
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "shivs": 0,
+        "cards": 0,
+        "attacks": 1,
+        "energy": 0,
+        "rng_state": 0
+      }
+    }
+  ]
+}

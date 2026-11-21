@@ -401,7 +401,8 @@ defmodule Spire.ShivsTest do
     assert use.tokens_spent == %{op: :literal, unit: :count, value: 1}
     assert use.attack.card_plays.value == 0
     assert use.attack.attack_plays.value == 1
-    assert use.attack.body.amounts == [%{op: :literal, unit: :damage, value: 1}]
+    assert use.bonus_damage == %{op: :literal, unit: :damage, value: 0}
+    assert hd(use.attack.body.amounts).op == :add
     document = Codec.encode_rule(Shivs.use("p", "e")) |> :json.decode()
 
     for bad <- [
