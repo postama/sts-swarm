@@ -47,8 +47,9 @@ Weak state, suppress plays under Conclusion, and return unprocessed selected
 copies after immediate victory without playing them. Model mechanics preserve
 source-copy binding, free play, target scope and the two typed damage addends.
 
-Budget-based restrictions such as Time Warp still require their shared budget
-mechanic; their Python Weave tests are not claimed covered by the generic block.
+[Budget-based restrictions](../play_budgets.md) and the
+[Time Warp Power](time_warp_power.md) now cover its allowance-1/2 Weave cases
+separately from the generic block. Virtual Shiv budgets remain unported.
 Arbitrary source-card trigger timing and pending attack-status cleanup are
 subject to the existing reference distinctions documented for Scry and Cut
 Through Fate. Copies/replays, broader replacements and multiplayer remain

@@ -48,7 +48,8 @@ Weaves at allowances 1/2/3, zero persistence/removal/expiry, owner/group scope,
 Shiv spending exemption, queued bodies across depletion, strict zero-state
 exchange and fixed typed budget metadata.
 
-Time Warp's registered Power remains a separate entity conversion. Actual
+The [registered Time Warp Power](catalog/time_warp_power.md) has separate
+entity evidence. Actual
 virtual Shivs, copied/replayed cards and arbitrary mid-body allowance changes
 need their own lifecycle evidence. These execution checks are not learning
 evidence or completion of the full port.
