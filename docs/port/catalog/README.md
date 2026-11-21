@@ -30,6 +30,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Envenom Power | Python callback parity; Java hit-recipient reference; fresh printed check pending | Stack-scaled Poison | [Captured per-hit recipients and deferred liveness guards](envenom_power.md) |
 | Envenom card | Python/Java cost and Power grant; fresh printed check pending | Cost two instead of three | [Stacked physical copies, deferred hit reactions and Shiv persistence](envenom_card.md) |
 | Malaise | Python/Java X quantities and Exhaust; fresh printed check pending | X+1 of both tokens | [Weak then Poison, chosen payment, caps and zero-X cleanup](malaise.md) |
+| Skewer | Python/Java repeat and zero-hit paths; fresh printed check pending | Two damage X times, replacing one damage X+1 times | [Grouped X hits, modifier cleanup and no fake zero-hit reactions](skewer.md) |
 | Distraction Power | Python callback parity; recorded printed token-addition interpretation; fresh printed check pending | Fixed two Block; stacked-copy interpretation pending | [Enemy recipients and once-per-turn actual additions](distraction_power.md) |
 | Distraction card | Python/Java cost and Power grant; printed card pending | Cost one instead of two | [Physical persistence, deferred Block and next-turn reset](distraction_card.md) |
 | Heavy Blade | Printed rulebook p.7 inspected | Python/Java verified; printed image pending | [Behavior, tests and limits](heavy_blade.md) |

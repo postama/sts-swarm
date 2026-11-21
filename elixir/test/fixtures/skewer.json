@@ -1,0 +1,5383 @@
+{
+  "schema_version": 1,
+  "reference": "actual Skewer CARD/UPGRADED; every legal X payment",
+  "classification": "python_hit_group_and_zero_hit_status_parity",
+  "cases": [
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 190,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 190,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 0,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 182,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 182,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 185,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 185,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 190,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 180,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 170,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 190,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 180,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 170,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 183,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 173,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 2,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 183,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 173,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 195,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 195,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 2,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 190,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 186,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 190,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 186,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 195,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 189,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 195,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 189,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 182,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 176,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 170,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 164,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 158,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 182,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 176,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 170,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 164,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 158,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 185,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 179,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 173,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 167,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 161,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 185,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 179,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 173,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 167,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 161,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 190,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 180,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 170,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 160,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 150,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 140,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 130,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 190,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 180,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 170,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 160,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 150,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 140,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 130,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 183,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 173,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 163,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 153,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 143,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 133,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer",
+      "energy": 6,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 183,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 173,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 163,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 153,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 143,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 133,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 0,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 184,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 184,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 195,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 187,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 195,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 187,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 189,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 178,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 189,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 178,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 181,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 2,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 181,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 190,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 198,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 196,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 190,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 195,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 199,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 195,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 193,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 185,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 182,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 185,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 182,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 185,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 197,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 194,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 191,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 188,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 185,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 184,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 176,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 168,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 160,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 152,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 184,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 176,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 168,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 160,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 152,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 195,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 187,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 179,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 171,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 163,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 155,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "stance": "neutral",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 195,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 187,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 179,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 171,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 163,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 155,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 189,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 178,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 167,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 156,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 145,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 134,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 189,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 178,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 167,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 156,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 145,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 134,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "hp": 181,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "hp": 170,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "hp": 159,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "hp": 148,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "hp": 137,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGSkewer+",
+      "energy": 6,
+      "strength": 8,
+      "weak": 1,
+      "vulnerable": 1,
+      "stance": "wrath",
+      "block": 3,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "hp": 200,
+          "block": 3,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 6,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "hp": 192,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 5,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "hp": 181,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 4,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "hp": 170,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 3,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "hp": 159,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 2,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "hp": 148,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 1,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "hp": 137,
+          "block": 0,
+          "weak": 0,
+          "vulnerable": 0,
+          "energy": 0,
+          "discard": [
+            "BGSkewer+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    }
+  ]
+}
