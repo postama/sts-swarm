@@ -75,6 +75,8 @@ The [Accuracy Power](catalog/accuracy_power.md) is registered separately.
 [Blade Dance](catalog/blade_dance.md) has named gain and overflow evidence.
 [Cloak and Dagger](catalog/cloak_and_dagger.md) verifies overflow before later
 printed Block, including lethal interruption.
+[Storm of Steel](catalog/storm_of_steel.md) derives gains from an optional
+discard selection and preserves deferred discard abilities across overflow.
 Other Shiv-producing cards,
 the surrogate catalog entries and replay/copy interactions need their own
 ports and evidence. The token rules are not a claim of complete Silent or

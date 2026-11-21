@@ -4,6 +4,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Accuracy
   alias Spire.Content.BoardGame.Cards.BladeDance
   alias Spire.Content.BoardGame.Cards.CloakAndDagger
+  alias Spire.Content.BoardGame.Cards.StormOfSteel
   alias Spire.Content.BoardGame.Cards.Meditate
   alias Spire.Content.BoardGame.Cards.Conclude
   alias Spire.Content.BoardGame.Cards.ThirdEye
@@ -107,6 +108,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Accuracy.definitions() ++
         BladeDance.definitions() ++
         CloakAndDagger.definitions() ++
+        StormOfSteel.definitions() ++
         Sentinel.definitions() ++
         DarkEmbrace.definitions() ++
         TrueGrit.definitions() ++
