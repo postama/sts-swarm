@@ -24,7 +24,7 @@ caps. Native checks cover reapplication, turn reset, queued removal, previews,
 serialization and mechanics invariant to renaming. Triggered Block stays deferred
 until the printed effect program completes through the shared reaction scheduler.
 
-The playable card is a separate conversion. Source-player credit is not part of
+The [playable card](distraction_card.md) has separate lifecycle evidence. Source-player credit is not part of
 token events yet; this definition is supported for solo applications, not a
 claim of multiplayer attribution. Corpse Explosion and Heart Invulnerable tokens
 remain unsupported. Correctness tests do not demonstrate learned transfer.

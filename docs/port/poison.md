@@ -33,6 +33,12 @@ the Python Poison or proccer Power keys.
 
 ## Reference comparisons and limits
 
+For a future area-application port, the user selected a simulator convention
+for scarce tokens: allocate left-to-right when physical positions exist,
+otherwise randomly with the controlled RNG. Current enemy layout records rows
+and a Boss, not left-to-right positions. This is a user-selected convention,
+not an official clarification. Area allocation is not implemented yet.
+
 `scripts.port_poison_fixtures` executes Python's `APPLY_POISON` and actual
 `END_TURN_BEFORE_CARDS` Poison-proccer callbacks. Its 72 scenarios vary three
 application amounts and seeds across three enemies, checking applications and

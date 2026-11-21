@@ -24,6 +24,7 @@ Upgrades are explicit definitions and registered separately from their base.
 | Bane | Python/Java single hit with target-Poison bonus; printed card pending | Three base damage; same evidence limits | [Target-specific conditional damage without token consumption](bane.md) |
 | Noxious Fumes Power | Python/Java chosen-enemy stack grant; official start-window ordering; printed card pending | Area Power remains separate | [Captured gain and selectable target after draw/die](noxious_fumes_power.md) |
 | Distraction Power | Python callback parity; recorded printed token-addition interpretation; fresh printed check pending | Fixed two Block; stacked-copy interpretation pending | [Enemy recipients and once-per-turn actual additions](distraction_power.md) |
+| Distraction card | Python/Java cost and Power grant; printed card pending | Cost one instead of two | [Physical persistence, deferred Block and next-turn reset](distraction_card.md) |
 | Heavy Blade | Printed rulebook p.7 inspected | Python/Java verified; printed image pending | [Behavior, tests and limits](heavy_blade.md) |
 | Sentinel | Python/Java reference parity; printed check pending | Python/Java reference parity; printed check pending | [Solo behavior and multiplayer limit](sentinel.md) |
 | Dark Embrace Power | Exhaust draw/exception confirmed by rulebook p.18; stacking/guard from references | Not a separate upgraded Power | [Behavior and evidence limits](dark_embrace_power.md) |

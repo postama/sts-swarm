@@ -15,6 +15,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.PoisonedStab
   alias Spire.Content.BoardGame.Cards.Catalyst
   alias Spire.Content.BoardGame.Cards.Bane
+  alias Spire.Content.BoardGame.Cards.Distraction
   alias Spire.Content.BoardGame.Cards.Meditate
   alias Spire.Content.BoardGame.Cards.Conclude
   alias Spire.Content.BoardGame.Cards.ThirdEye
@@ -129,6 +130,7 @@ defmodule Spire.Content.BoardGame.Cards do
         PoisonedStab.definitions() ++
         Catalyst.definitions() ++
         Bane.definitions() ++
+        Distraction.definitions() ++
         Sentinel.definitions() ++
         DarkEmbrace.definitions() ++
         TrueGrit.definitions() ++
