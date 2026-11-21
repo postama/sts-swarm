@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Offering do
-  @moduledoc """
-  Offering and upgrade; pinned BGRed/BGOffering.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/offering.py.
-  Independent printed checks remain pending.
-  """
+  @moduledoc "Offering and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGOffering", 3, upgrade: upgraded())
   def upgraded, do: definition("BGOffering+", 5, [])

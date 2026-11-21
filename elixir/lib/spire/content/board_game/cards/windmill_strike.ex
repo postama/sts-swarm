@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.WindmillStrike do
-  @moduledoc """
-  Windmill Strike and upgrade; Python cards/windmill_strike.py and pinned
-  BGPurple/BGWindmillStrike.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card checks and Play Twice interactions remain pending.
-  """
+  @moduledoc "Windmill Strike and upgrade; printed-card verification pending."
   alias Spire.{Card, Condition, Program, Quantity, Target}
   def base, do: definition("BGWindmillStrike", 3, upgrade: upgraded())
   def upgraded, do: definition("BGWindmillStrike+", 5, [])

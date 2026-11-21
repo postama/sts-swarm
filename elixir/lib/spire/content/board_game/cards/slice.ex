@@ -1,8 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Slice do
-  @moduledoc """
-  Slice and upgrade; Python cards/slice.py and pinned BGGreen/BGSlice.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. Printed-card checks remain pending.
-  """
+  @moduledoc "Slice and upgrade; printed-card verification pending."
   alias Spire.{Card, Condition, Program, Quantity, Target}
   def base, do: definition("BGSlice", 1, upgrade: upgraded())
   def upgraded, do: definition("BGSlice+", 2, [])

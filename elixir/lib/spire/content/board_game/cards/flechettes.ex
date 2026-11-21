@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Flechettes do
-  @moduledoc """
-  Flechettes and upgrade; Python cards/flechettes.py and pinned BGGreen/BGFlechettes.java
-  plus actions/BGFlechetteAction.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card verification remains pending.
-  """
+  @moduledoc "Flechettes and upgrade; printed-card verification pending."
   alias Spire.{Card, CardFilter, Program, Quantity, Target}
   def base, do: definition("BGFlechettes", 0, upgrade: upgraded())
   def upgraded, do: definition("BGFlechettes+", 1, [])

@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SecondWind do
-  @moduledoc """
-  Second Wind and upgrade; pinned BGRed/BGSecondWind.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/second_wind.py.
-  Printed checks and delegated Java action inspection remain pending.
-  """
+  @moduledoc "Second Wind and upgrade; printed-card verification pending."
   alias Spire.{Card, CardFilter, Effect, Program, Quantity, Target}
   def base, do: definition("BGSecond Wind", 1, upgrade: upgraded())
   def upgraded, do: definition("BGSecond Wind+", 2, [])

@@ -1,10 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Indignation do
-  @moduledoc """
-  Indignation and upgrade; Python cards/indignation.py and pinned BGPurple/BGIndignation.java
-  plus actions/BGIndignationAction.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  The repository's printed-rule record corrects Java's upgraded all-enemy behavior to one chosen row.
-  A new independent physical-card inspection remains pending.
-  """
+  @moduledoc "Indignation and upgrade (upgraded chosen-row targeting); printed-card verification pending."
   alias Spire.{
     Card,
     ChooseEnemy,

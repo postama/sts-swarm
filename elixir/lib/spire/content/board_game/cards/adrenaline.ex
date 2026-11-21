@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Adrenaline do
-  @moduledoc """
-  Adrenaline and upgrade; Python cards/adrenaline.py and pinned
-  BGGreen/BGAdrenaline.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card verification remains pending.
-  """
+  @moduledoc "Adrenaline and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGAdrenaline", 1, upgrade: upgraded())
   def upgraded, do: definition("BGAdrenaline+", 2, [])

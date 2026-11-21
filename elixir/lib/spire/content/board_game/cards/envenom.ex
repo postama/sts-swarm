@@ -1,8 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Envenom do
-  @moduledoc """
-  Envenom and cost upgrade; Python cards/envenom.py and pinned BGGreen/BGEnvenom.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. Fresh printed checks remain pending.
-  """
+  @moduledoc "Envenom and upgrade; printed-card verification pending."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Envenom, as: Ability
   def base, do: definition("BGEnvenom", 3, upgrade: upgraded())

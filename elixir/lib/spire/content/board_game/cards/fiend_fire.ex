@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.FiendFire do
-  @moduledoc """
-  Fiend Fire and upgrade; pinned BGRed/BGFiendFire.java and actions/BGFiendFireAction.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/fiend_fire.py.
-  Printed card checks remain pending; rulebook p.14 supplies grouped-hit rules.
-  """
+  @moduledoc "Fiend Fire and upgrade (grouped-hit rules per rulebook v2.30 p.14); printed-card verification pending."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGFiend Fire", 1, upgrade: upgraded())
   def upgraded, do: definition("BGFiend Fire+", 2, [])

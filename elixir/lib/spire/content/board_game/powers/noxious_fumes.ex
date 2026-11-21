@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.NoxiousFumes do
-  @moduledoc """
-  Single-target Noxious Fumes; Python powers/noxious_fumes.py and pinned
-  powers/BGNoxiousFumesPower.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Ordinary turn timing follows the official rulebook; printed-card checks remain pending.
-  """
+  @moduledoc "Single-target start-of-turn Poison (timing per rulebook v2.30); printed-card verification pending."
   alias Spire.{ChooseEnemy, Condition, Effect, Power, Quantity, Target, Trigger}
 
   def definition do

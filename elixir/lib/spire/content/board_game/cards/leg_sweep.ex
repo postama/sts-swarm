@@ -1,8 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.LegSweep do
-  @moduledoc """
-  Leg Sweep and upgrade; Python cards/leg_sweep.py and pinned BGGreen/BGLegSweep.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. Fresh printed checks remain pending.
-  """
+  @moduledoc "Leg Sweep and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGLegSweep", 3, upgrade: upgraded())
   def upgraded, do: definition("BGLegSweep+", 4, [])

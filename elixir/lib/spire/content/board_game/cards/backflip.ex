@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Backflip do
-  @moduledoc """
-  Backflip and upgrade; pinned BGGreen/BGBackflip.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/backflip.py.
-  Independent printed checks remain pending.
-  """
+  @moduledoc "Backflip and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGBackflip", 1, upgrade: upgraded())
   def upgraded, do: definition("BGBackflip+", 2, [])

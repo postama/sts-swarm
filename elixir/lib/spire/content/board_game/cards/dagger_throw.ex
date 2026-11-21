@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.DaggerThrow do
-  @moduledoc """
-  Dagger Throw and upgrade; pinned BGGreen/BGDaggerThrow.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/dagger_throw.py.
-  Independent printed checks remain pending.
-  """
+  @moduledoc "Dagger Throw and upgrade; printed-card verification pending."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Effect, Program, Quantity, Target}
   def base, do: definition("BGDaggerThrow", 2, upgrade: upgraded())
   def upgraded, do: definition("BGDaggerThrow+", 3, [])

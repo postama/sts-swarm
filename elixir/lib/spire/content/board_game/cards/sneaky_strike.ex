@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SneakyStrike do
-  @moduledoc """
-  Sneaky Strike and upgrade; pinned BGGreen/BGSneakyStrike.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/sneaky_strike.py.
-  Independent printed checks remain pending.
-  """
+  @moduledoc "Sneaky Strike and upgrade; printed-card verification pending."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Target}
   def base, do: definition("BGSneakyStrike", 3, upgrade: upgraded())
   def upgraded, do: definition("BGSneakyStrike+", 4, [])

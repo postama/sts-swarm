@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SandsOfTime do
-  @moduledoc """
-  Sands of Time and upgrade; Python cards/sands_of_time.py and pinned
-  BGPurple/BGSandsOfTime.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card checks remain pending.
-  """
+  @moduledoc "Sands of Time and upgrade; printed-card verification pending."
   alias Spire.{Card, CardFilter, Program, Quantity, Target}
   def base, do: definition("BGSandsOfTime", 2, upgrade: upgraded())
   def upgraded, do: definition("BGSandsOfTime+", 3, [])

@@ -1,10 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.MasterfulStab do
-  @moduledoc """
-  Masterful Stab and upgrade; Python cards/masterful_stab.py and pinned
-  BGGreen/BGMasterfulStab.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Java's changed-cost cap has a TODO; fixed conditional costs follow Python's recorded rule.
-  Independent printed verification remains pending.
-  """
+  @moduledoc "Masterful Stab and upgrade; printed-card verification pending."
   alias Spire.{Card, Condition, Program, Quantity, Target}
   def base, do: definition("BGMasterful Stab", 2, 2, upgrade: upgraded())
   def upgraded, do: definition("BGMasterful Stab+", 3, 1, [])

@@ -1,8 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Skewer do
-  @moduledoc """
-  Skewer and upgrade; Python cards/skewer.py and pinned card/action Java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9. Fresh printed verification remains pending.
-  """
+  @moduledoc "Skewer and upgrade; printed-card verification pending."
   alias Spire.{Card, CardCost, Program, Quantity, Target}
   def base, do: definition("BGSkewer", 1, 1, upgrade: upgraded())
   def upgraded, do: definition("BGSkewer+", 2, 0, [])

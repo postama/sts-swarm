@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.CutThroughFate do
-  @moduledoc """
-  Cut Through Fate and upgrade; Python cards/cut_through_fate.py, imported localization
-  and pinned BGPurple/BGCutThroughFate.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card inspection remains pending.
-  """
+  @moduledoc "Cut Through Fate and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Program, Quantity, Scry, Target}
   def base, do: definition("BGCutThroughFate", 1, 2, upgrade: upgraded())
   def upgraded, do: definition("BGCutThroughFate+", 2, 3, [])

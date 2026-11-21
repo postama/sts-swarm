@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Metallicize do
-  @moduledoc """
-  Player-end-turn Block from Python Metallicize state and pinned BGMetallicize localization.
-  External MetallicizePower implementation and independent printed-card checks remain pending.
-  Shared timing/cap: official rulebook v2.30 pp.12/24.
-  """
+  @moduledoc "End-of-turn Block (timing/cap per rulebook v2.30 pp.12, 24); printed-card verification pending."
   alias Spire.{Effect, Power, Quantity, Target, Trigger}
 
   def definition do

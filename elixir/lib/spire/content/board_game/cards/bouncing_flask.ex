@@ -1,8 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.BouncingFlask do
-  @moduledoc """
-  Bouncing Flask and upgrade; Python cards/bouncing_flask.py and pinned card/action
-  Java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. Printed verification remains pending.
-  """
+  @moduledoc "Bouncing Flask and upgrade; printed-card verification pending."
   alias Spire.{Card, ChooseEnemy, Effect, Program, Quantity, Target}
   def base, do: definition("BGBouncingFlask", 2, upgrade: upgraded())
   def upgraded, do: definition("BGBouncingFlask+", 3, [])

@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Warcry do
-  @moduledoc """
-  Warcry and upgrade; pinned BGRed/BGWarcry.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/warcry.py.
-  Independent printed checks remain pending.
-  """
+  @moduledoc "Warcry and upgrade; printed-card verification pending."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Effect, Program, Quantity, Target}
   def base, do: definition("BGWarcry", 2, upgrade: upgraded())
   def upgraded, do: definition("BGWarcry+", 3, [])

@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.DaggerSpray do
-  @moduledoc """
-  Dagger Spray and upgrade; Python cards/dagger_spray.py and recorded printed row correction
-  to pinned BGGreen/BGDaggerSpray.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  New independent printed-card inspection remains pending.
-  """
+  @moduledoc "Dagger Spray and upgrade (chosen-row targeting); printed-card verification pending."
   alias Spire.{Card, ChooseEnemy, EnemySelection, Program, Quantity, Target}
   def base, do: definition("BGDaggerSpray", 2, upgrade: upgraded())
   def upgraded, do: definition("BGDaggerSpray+", 3, [])

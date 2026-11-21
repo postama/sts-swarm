@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SpotWeakness do
-  @moduledoc """
-  Solo Spot Weakness and upgrade; Python cards/spot_weakness.py and pinned
-  BGRed/BGSpotWeakness.java plus actions/BGSpotWeaknessAction.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9. Printed checks and teammate selection pending.
-  """
+  @moduledoc "Solo Spot Weakness and upgrade (teammate selection unported); printed-card verification pending."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Target}
   def base, do: definition("BGSpot Weakness", 3, upgrade: upgraded())
   def upgraded, do: definition("BGSpot Weakness+", 4, [])

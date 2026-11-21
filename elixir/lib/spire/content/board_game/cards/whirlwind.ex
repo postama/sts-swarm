@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Whirlwind do
-  @moduledoc """
-  Whirlwind and upgrade; recorded printed row correction to pinned BGRed/BGWhirlwind.java
-  and actions/BGWhirlwindAction.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Fresh printed verification remains pending; zero-X uses shared Attack status cleanup.
-  """
+  @moduledoc "Whirlwind and upgrade (chosen-row targeting); printed-card verification pending."
   alias Spire.{Card, CardCost, ChooseEnemy, EnemySelection, Program, Quantity, Target}
   def base, do: definition("BGWhirlwind", 0, upgrade: upgraded())
   def upgraded, do: definition("BGWhirlwind+", 1, [])

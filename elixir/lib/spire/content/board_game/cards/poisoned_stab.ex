@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.PoisonedStab do
-  @moduledoc """
-  Poisoned Stab and upgrade; Python cards/poisoned_stab.py and pinned
-  BGGreen/BGPoisonedStab.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card checks remain pending.
-  """
+  @moduledoc "Poisoned Stab and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGPoisonedStab", 1, upgrade: upgraded())
   def upgraded, do: definition("BGPoisonedStab+", 2, [])

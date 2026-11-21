@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Perseverance do
-  @moduledoc """
-  Perseverance and upgrade; Python cards/perseverance.py and pinned
-  BGPurple/BGPerseverance.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card checks, passive modifiers and Play Twice interactions remain pending.
-  """
+  @moduledoc "Perseverance and upgrade; printed-card verification pending."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Target}
   def base, do: definition("BGPerseverance", 1, upgrade: upgraded())
   def upgraded, do: definition("BGPerseverance+", 2, [])

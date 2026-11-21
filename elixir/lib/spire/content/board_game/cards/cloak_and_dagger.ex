@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.CloakAndDagger do
-  @moduledoc """
-  Cloak and Dagger and upgrade; Python cards/cloak_and_dagger.py and pinned
-  BGGreen/BGCloakAndDagger.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card verification remains pending.
-  """
+  @moduledoc "Cloak and Dagger and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Program, Quantity, Shivs, Target}
   def base, do: definition("BGCloakAndDagger", 1, upgrade: upgraded())
   def upgraded, do: definition("BGCloakAndDagger+", 2, [])

@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.HeavyBlade do
-  @moduledoc """
-  Heavy Blade. Base printed card: official rulebook v2.30 p.7.
-  Upgrade reference: pinned cards/BGRed/BGHeavyBlade.java, commit
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9; printed upgrade check remains pending.
-  """
+  @moduledoc "Heavy Blade and upgrade (base printed card per rulebook v2.30 p.7; upgrade verification pending)."
   alias Spire.{Card, Program, Quantity, Target}
 
   def base do

@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Rage do
-  @moduledoc """
-  Rage and upgrade; Python cards/rage.py, pinned BGRed/BGRage.java and
-  actions/BGRageAction.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card checks remain pending.
-  """
+  @moduledoc "Rage and upgrade; printed-card verification pending."
   alias Spire.{Card, CardFilter, Effect, Program, Quantity, Target}
   def base, do: definition("BGRage", 1, upgrade: upgraded())
   def upgraded, do: definition("BGRage+", 0, [])

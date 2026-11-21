@@ -1,8 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Accuracy do
-  @moduledoc """
-  Accuracy and upgrade; Python cards/accuracy.py and pinned BGGreen/BGAccuracy.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. Printed-card verification remains pending.
-  """
+  @moduledoc "Accuracy and upgrade; printed-card verification pending."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.Accuracy, as: Ability
   def base, do: definition("BGAccuracy", 1, upgrade: upgraded())

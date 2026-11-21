@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Uppercut do
-  @moduledoc """
-  Uppercut and upgrade; pinned BGRed/BGUppercut.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/uppercut.py.
-  Printed checks and Java upgraded-Weak action argument ambiguity remain pending.
-  """
+  @moduledoc "Uppercut and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGUppercut", 1, upgrade: upgraded())
   def upgraded, do: definition("BGUppercut+", 2, [])

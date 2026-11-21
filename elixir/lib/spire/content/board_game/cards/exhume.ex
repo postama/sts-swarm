@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Exhume do
-  @moduledoc """
-  Exhume and upgrade; pinned BGRed/BGExhume.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/exhume.py.
-  Recovery exclusion follows Python metadata; independent printed checks remain pending.
-  """
+  @moduledoc "Exhume and upgrade; printed-card verification pending."
   alias Spire.{Card, CardFilter, CardMove, CardRef, ChooseCards, Quantity, Target}
   def base, do: definition("BGExhume", 1, upgrade: upgraded())
   def upgraded, do: definition("BGExhume+", 0, [])

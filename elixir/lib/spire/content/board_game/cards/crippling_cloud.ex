@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.CripplingCloud do
-  @moduledoc """
-  Crippling Cloud and upgrade; Python cards/crippling_cloud.py and the recorded printed
-  row correction to BGGreen/BGCripplingCloud.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9. Fresh printed checks remain pending.
-  """
+  @moduledoc "Crippling Cloud and upgrade (chosen-row targeting); printed-card verification pending."
   alias Spire.{Card, ChooseEnemy, EnemyEffect, EnemySelection, Program, Quantity, Target}
   def base, do: definition("BGCripplingCloud", 1, upgrade: upgraded())
   def upgraded, do: definition("BGCripplingCloud+", 2, [])

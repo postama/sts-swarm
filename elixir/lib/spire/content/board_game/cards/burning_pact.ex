@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.BurningPact do
-  @moduledoc """
-  Burning Pact and upgrade; pinned BGRed/BGBurningPact.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/burning_pact.py.
-  Independent printed checks remain pending.
-  """
+  @moduledoc "Burning Pact and upgrade; printed-card verification pending."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Effect, Program, Quantity, Target}
   def base, do: definition("BGBurning Pact", 2, upgrade: upgraded())
   def upgraded, do: definition("BGBurning Pact+", 3, [])

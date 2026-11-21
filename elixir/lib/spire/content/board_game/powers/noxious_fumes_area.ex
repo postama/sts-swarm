@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.NoxiousFumesArea do
-  @moduledoc """
-  Upgraded Noxious Fumes; Python powers/noxious_fumes_aoe.py and pinned
-  powers/BGNoxiousFumesAOEPower.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Preserves the recorded printed row correction; fresh printed checks remain pending.
-  """
+  @moduledoc "Upgraded Noxious Fumes chosen-row start-of-turn Poison; printed-card verification pending."
   alias Spire.{
     ChooseEnemy,
     Condition,

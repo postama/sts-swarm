@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Flex do
-  @moduledoc """
-  Flex and upgrade; pinned BGRed/BGFlex.java and actions/GainTemporaryStrengthIfNotCappedAction.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/flex.py.
-  Printed checks and delegated LoseStrengthPower implementation inspection remain pending.
-  """
+  @moduledoc "Flex and upgrade; printed-card verification pending."
   alias Spire.{Card, Condition, Deferred, Effect, Program, Quantity, Target, Trigger}
   def base, do: definition("BGFlex", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGFlex+", :discard, [])

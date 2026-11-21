@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Outmaneuver do
-  @moduledoc """
-  Outmaneuver and upgrade; pinned BGGreen/BGOutmaneuver.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/outmaneuver.py.
-  Printed checks and copy/replay mechanics remain in the final audit.
-  """
+  @moduledoc "Outmaneuver and upgrade; printed-card verification pending."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Target}
   def base, do: definition("BGOutmaneuver", 2, upgrade: upgraded())
   def upgraded, do: definition("BGOutmaneuver+", 3, [])

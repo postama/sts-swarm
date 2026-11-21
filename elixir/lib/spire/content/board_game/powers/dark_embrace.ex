@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.DarkEmbrace do
-  @moduledoc """
-  Exhaust-triggered draw: official rulebook v2.30 p.18 FAQ.
-  Stack scaling and living-enemy guard: pinned BGDarkEmbracePower.java,
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python powers/dark_embrace.py.
-  """
+  @moduledoc "Exhaust-triggered draw (official rulebook v2.30 p.18 FAQ); printed-card verification pending."
   alias Spire.{Condition, Effect, Power, Quantity, Target, Trigger}
 
   def definition do

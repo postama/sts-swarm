@@ -26,8 +26,11 @@ errata/clarifications taking precedence when identified. Catalog card editions
 and individual printed checks must be recorded when verified. Sources:
 
 - [Official rulebook v2.30](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf)
-- Java reference commit `6001b5c26cca103085d9cf36eb44b5f405c52cb9`
-- Python starting revision `6f3d9ce0` (the frozen hashes identify exact content)
+- Python starting revision `6f3d9ce0` (the frozen hashes identify exact content), plus `known_gameplay_gaps.json` and imported card text in `spire_rl/assets/board_game_mod`
+
+Do not consult Java mod source files during the port; if Python is incomplete
+or ambiguous and official written rules, errata, and imported card text do not
+resolve a question, record and raise it as an unresolved ambiguity.
 
 ## Checklist
 
@@ -93,14 +96,18 @@ coverage. Their individual notes record pending interactions.
 | Stances | [Neutral/Calm/Wrath transitions, shared hit bonus and end damage](stances.md) |
 | Catalog | [Individually converted entries and source-verification status](catalog/README.md) |
 
-Next: Ethereal and ongoing powers. Verify these interactions before
-broad catalog conversion.
-Advanced statuses, complete legal action enumeration, full-scope replays and
-run systems remain unported. No training has started.
+Remaining major areas: remaining non-Defect cards/powers, Defect Orbs and
+cards, Potions, Relics, Monsters/Encounters, Run systems/Events, full-scope
+replays, and final audit. No training has started.
 
-Each mechanic commit must add focused execution tests and record its evidence
-and limitations. This checklist is a navigation aid, not a replacement for the
-full inventory or the completion criteria in `ELIXIR_PORT_GOAL.md`.
+Follow the lightweight workflow in `ELIXIR_PORT_GOAL.md`: keep separate commits
+for shared behaviors and complex entities (batching straightforward catalog
+entities that reuse existing primitives), record routine catalog provenance in
+`docs/port/catalog/README.md` without standalone per-entity essays, reuse
+parameterized fixture generators, and keep `Spire.Codec` on a single
+development schema version while core mechanics are actively ported. This
+checklist is a navigation aid, not a replacement for the full inventory or the
+completion criteria in `ELIXIR_PORT_GOAL.md`.
 
 ## Replay contract (version 1)
 

@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.CrushJoints do
-  @moduledoc """
-  Crush Joints and upgrade; Python cards/crush_joints.py and pinned BGPurple/BGCrushJoints.java
-  plus actions/BGCrushJointsAction.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card checks remain pending.
-  """
+  @moduledoc "Crush Joints and upgrade; printed-card verification pending."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Target}
   def base, do: definition("BGCrushJoints", 1, upgrade: upgraded())
   def upgraded, do: definition("BGCrushJoints+", 2, [])

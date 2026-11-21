@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Carnage do
-  @moduledoc """
-  Carnage and upgrade; pinned BGRed/BGCarnage.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/carnage.py.
-  Independent printed-card checks remain pending.
-  """
+  @moduledoc "Carnage and upgrade; printed-card verification pending."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGCarnage", 4, upgrade: upgraded())
   def upgraded, do: definition("BGCarnage+", 6, [])

@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.TwinStrike do
-  @moduledoc """
-  Base printed Twin Strike: official rulebook v2.30 p.14 (cost 1, two 1-damage hits).
-  Upgrade: pinned BGRed/BGTwinStrike.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9;
-  independent printed upgrade verification remains pending.
-  """
+  @moduledoc "Twin Strike and upgrade (base printed card per rulebook v2.30 p.14; upgrade verification pending)."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGTwin Strike", 1, upgrade: upgraded())
   def upgraded, do: definition("BGTwin Strike+", 2, [])

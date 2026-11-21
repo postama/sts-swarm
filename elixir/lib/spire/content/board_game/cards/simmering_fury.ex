@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.SimmeringFury do
-  @moduledoc """
-  Simmering Fury and upgrade; Python cards/simmering_fury.py and pinned
-  BGPurple/BGSimmeringFury.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card checks remain pending.
-  """
+  @moduledoc "Simmering Fury and upgrade; printed-card verification pending."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.SimmeringFury, as: Ability
   def base, do: definition("BGSimmeringFury", 1, upgrade: upgraded())

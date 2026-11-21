@@ -87,6 +87,23 @@ hidden draw order, RNG state, or a future random outcome as if the player knew
 it. Represent or sample uncertainty when a consequence is not observable and
 deterministic.
 
+## Deployment and migration
+
+Elixir is required for the deployed simulator and the model training pipeline,
+including supervised mechanics experiments and reinforcement learning through
+self-play. Complete and verify the simulator port before starting any model
+training.
+Use the existing Python simulator as a reference for implemented behavior.
+Verify parity with deterministic replays that cover legal actions, state
+transitions, and player-visible observations. Document intentional rule
+corrections and carry forward known gameplay gaps so parity remains distinct
+from catalog completeness.
+
+Preserve the interface between the simulator and the model so they can evolve
+independently. The existing PyTorch encoder is a reference for the Elixir
+implementation. The choice of Elixir machine learning libraries and how the
+trained model is served remain open decisions.
+
 ## Model direction
 
 Use a small shared Transformer or similar attention-based encoder to combine
@@ -122,16 +139,18 @@ targets is not evidence that the network learned the underlying relationship.
 Use separate experiments and clear baselines to assess arithmetic learning,
 transfer, and decision quality.
 
-Use Python, PyTorch, typed domain structures, and pytest. Add frameworks or
-performance infrastructure only to meet a demonstrated need. Build useful
-components incrementally; avoid speculative empty modules.
+Use typed domain structures and automated tests in each implementation. Add
+frameworks or performance infrastructure only to meet a demonstrated need.
+Build useful components incrementally.
 
 ## Content fidelity and provenance
 
-Implement board-game behavior. The video game and its board-game mod are useful
-references, but differences, source limitations, and unresolved rules must be
-made explicit. Record source provenance for playable definitions and verify
-their behavior with focused simulation tests.
+Official written board-game rules, errata, and applicable official
+clarifications are the source of truth. The Python implementation is a starting
+reference, not an authority. Make differences, source limitations, and
+unresolved ambiguities explicit and raise them for clarification. Record source
+provenance for playable definitions and verify their behavior with focused
+simulation tests.
 
 Imported text and images are reference assets. Their presence does not establish
 playable coverage. Completion requires the necessary rules, state, decisions,

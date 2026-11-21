@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.InfiniteBlades do
-  @moduledoc """
-  Turn-start Shiv gain; Python powers/infinite_blades.py and pinned
-  powers/BGInfiniteBladesPower.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Shared turn timing follows the official rulebook; printed-card checks remain pending.
-  """
+  @moduledoc "Start-of-turn Shiv gain (timing per rulebook v2.30); printed-card verification pending."
   alias Spire.{Condition, Power, Quantity, Shivs, Target, Trigger}
 
   def definition do

@@ -1,8 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.NoxiousFumes do
-  @moduledoc """
-  Noxious Fumes and upgrade; Python cards/noxious_fumes.py and pinned BGGreen/BGNoxiousFumes.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. See notes for the row correction and source limits.
-  """
+  @moduledoc "Noxious Fumes and upgrade; printed-card verification pending."
   alias Spire.{Card, PowerChange, Quantity, Target}
   alias Spire.Content.BoardGame.Powers.{NoxiousFumes, NoxiousFumesArea}
   def base, do: definition("BGNoxiousFumes", NoxiousFumes.definition(), upgrade: upgraded())

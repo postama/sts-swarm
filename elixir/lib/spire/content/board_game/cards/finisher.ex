@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Finisher do
-  @moduledoc """
-  Finisher and upgrade; pinned BGGreen/BGFinisher.java and
-  BGDamagePerAttackPlayedAction.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed checks remain pending; Shivs/replays remain separate ports.
-  """
+  @moduledoc "Finisher and upgrade; printed-card verification pending."
   alias Spire.{Card, Program, Quantity, Target}
   def base, do: definition("BGFinisher", 1, upgrade: upgraded())
   def upgraded, do: definition("BGFinisher+", 2, [])

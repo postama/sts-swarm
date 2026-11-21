@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Powers.Foresight do
-  @moduledoc """
-  Before-draw Scry; Python powers/foresight.py, imported card localization and pinned
-  BGForesightPower.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Explicit before-draw timing follows the card text; fresh printed inspection remains pending.
-  """
+  @moduledoc "Before-draw Scry; printed-card verification pending."
   alias Spire.{Power, Quantity, Scry, Target, Trigger}
 
   def definition do

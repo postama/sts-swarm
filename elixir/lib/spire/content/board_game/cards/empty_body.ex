@@ -1,8 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.EmptyBody do
-  @moduledoc """
-  Empty Body and upgrade; Python cards/empty_body.py and pinned BGPurple/BGEmptyBody.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. Printed-card inspection remains pending.
-  """
+  @moduledoc "Empty Body and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Program, Quantity, StanceChange, Target}
   def base, do: definition("BGEmptyBody", 2, upgrade: upgraded())
   def upgraded, do: definition("BGEmptyBody+", 3, [])

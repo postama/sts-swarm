@@ -1,8 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Disarm do
-  @moduledoc """
-  Disarm and upgrade; Python cards/disarm.py and pinned BGRed/BGDisarm.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. Independent printed-card checks pending.
-  """
+  @moduledoc "Disarm and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGDisarm", 2, upgrade: upgraded())
   def upgraded, do: definition("BGDisarm+", 3, [])

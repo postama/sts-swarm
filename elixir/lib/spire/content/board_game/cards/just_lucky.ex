@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.JustLucky do
-  @moduledoc """
-  Just Lucky and upgrade; Python cards/just_lucky.py, imported localization and pinned
-  BGPurple/BGJustLucky.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  Independent printed-card inspection remains pending.
-  """
+  @moduledoc "Just Lucky and upgrade; printed-card verification pending."
   alias Spire.{Card, Condition, Effect, Program, Quantity, Scry, Target}
   def base, do: definition("BGJustLucky", 1, 1, upgrade: upgraded())
   def upgraded, do: definition("BGJustLucky+", 2, 2, [])

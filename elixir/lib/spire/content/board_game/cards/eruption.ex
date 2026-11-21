@@ -1,8 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Eruption do
-  @moduledoc """
-  Eruption and upgrade; Python cards/eruption.py and pinned BGPurple/BGEruption.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. Independent printed-card checks pending.
-  """
+  @moduledoc "Eruption and upgrade; printed-card verification pending."
   alias Spire.{Card, Program, Quantity, StanceChange, Target}
   def base, do: definition("BGEruption", 2, upgrade: upgraded())
   def upgraded, do: definition("BGEruption+", 1, [])

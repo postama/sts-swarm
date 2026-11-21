@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Meditate do
-  @moduledoc """
-  Meditate and upgrade; Python cards/meditate.py, imported localization and pinned
-  BGPurple/BGMeditate.java at 6001b5c26cca103085d9cf36eb44b5f405c52cb9.
-  External Java MeditateAction and independent printed-card checks remain pending.
-  """
+  @moduledoc "Meditate and upgrade; printed-card verification pending."
   alias Spire.{
     Card,
     CardMove,

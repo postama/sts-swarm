@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Entrench do
-  @moduledoc """
-  Entrench and upgrade; Python cards/entrench.py and pinned BGRed/BGEntrench.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. Rulebook v2.30 p.24 supplies the Block cap.
-  External DoubleYourBlockAction and independent printed-card checks remain pending.
-  """
+  @moduledoc "Entrench and upgrade (Block cap per rulebook v2.30 p.24); printed-card verification pending."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGEntrench", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGEntrench+", :discard, [])

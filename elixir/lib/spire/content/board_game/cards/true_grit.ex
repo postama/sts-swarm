@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.TrueGrit do
-  @moduledoc """
-  Solo True Grit and upgrade; pinned cards/BGRed/BGTrueGrit.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/true_grit.py.
-  Both variants choose the exhausted card. Printed checks and multiplayer Block selection remain pending.
-  """
+  @moduledoc "Solo True Grit and upgrade (multiplayer Block selection unported); printed-card verification pending."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Effect, Program, Quantity, Target}
   def base, do: definition("BGTrue Grit", 1, upgrade: upgraded())
   def upgraded, do: definition("BGTrue Grit+", 2, [])

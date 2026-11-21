@@ -219,6 +219,8 @@ raw_card_strings = load_catalog("cards")
 raw_bestiary = load_catalog("monsters")
 ```
 
-The encoder is untrained. The next milestone is a supervised mechanics sanity
-experiment, followed by a variable sized state encoder and masked policy/value
-heads. Search and self-play should follow only after those components are tested.
+The encoder is untrained. The next milestone is the Elixir simulator port and
+replay parity with the Python reference. The supervised mechanics experiment
+follows the port, ahead of the state encoder, masked policy/value heads, search,
+and self-play. All model training will run in Elixir. See the
+[project specification](PROJECT_SPEC.md) for the deployment and training decisions.

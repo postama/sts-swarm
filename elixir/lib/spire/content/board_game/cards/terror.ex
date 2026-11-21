@@ -1,8 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Terror do
-  @moduledoc """
-  Terror and upgrade; Python cards/terror.py and pinned BGGreen/BGTerror.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. Independent printed-card checks pending.
-  """
+  @moduledoc "Terror and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Quantity, Target}
   def base, do: definition("BGTerror", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGTerror+", :discard, [])

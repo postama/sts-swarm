@@ -10,20 +10,25 @@ Follow PROJECT_SPEC.md and AGENTS.md throughout.
 
 ## Rule authority
 
-Use official Slay the Spire: The Board Game rules, errata, and applicable
-official clarifications as the source of truth. Identify the edition and
-supported player counts and variants when establishing the port inventory.
-The Python implementation and Java board game mod are secondary references,
-not authorities. Record source provenance, intentional corrections, and
-unresolved ambiguities. Do not silently substitute video-game rules.
+Use official written Slay the Spire: The Board Game rules, errata, and
+applicable official clarifications as the source of truth. Identify the edition
+and supported player counts and variants when establishing the port inventory.
+Use the Python implementation (together with
+[known gameplay gaps](spire_rl/game/content/board_game/known_gameplay_gaps.json)
+and imported card text in `spire_rl/assets/board_game_mod`) as the starting
+reference, not an authority. Do not consult Java board-game mod source files
+during the port; if Python is incomplete or ambiguous and official written
+rules, errata, and imported card text do not resolve the question, record and
+raise it as an unresolved ambiguity instead. Record source provenance and
+intentional corrections. Do not silently substitute video-game rules.
 
 ## Existing catalog provenance
 
-The Python catalog primarily derives from LuaViper's
+Historically, the Python catalog derived from LuaViper's
 [StSBoardGameMod](https://github.com/LuaViper/StSBoardGameMod), pinned to commit
 `6001b5c26cca103085d9cf36eb44b5f405c52cb9`. Imported English localization JSON
 supplied names and descriptions; individual Java implementations supplied
-details such as timing, targeting, and upgrades. See the
+initial details such as timing, targeting, and upgrades. See the
 [catalog provenance](spire_rl/game/content/board_game/README.md).
 
 Printed board-game cards and the rulebook resolved selected discrepancies,
@@ -33,8 +38,8 @@ printed set. For example, the
 record that Fire Breathing uses the printed eligible draws and chosen-row
 targeting instead of the mod's video-game power behavior.
 
-The port inventory must distinguish mod-derived behavior, behavior checked
-against printed or official sources, and unresolved behavior. Python/Java
+The port inventory must distinguish Python/mod-derived behavior, behavior
+checked against printed or official sources, and unresolved behavior. Python
 agreement and replay parity alone do not establish board-game correctness.
 Record the evidence for each verification claim; missing printed evidence must
 remain explicit rather than being reported as verified.
@@ -71,14 +76,28 @@ remain explicit rather than being reported as verified.
 2. Establish the Elixir project and compositional core. Verify representative
    damage/Block/HP, draw, trigger, condition, repetition, and sequencing
    interactions before broad catalog conversion.
-3. Port the inventory incrementally, with focused behavioral coverage and
-   separate commits for each shared behavior or catalog entity. Verify behavior
-   against board game sources and document corrections.
-4. Verify deterministic replay parity for legal actions, transitions, and
+3. Port the inventory incrementally, with focused behavioral coverage. Keep
+   separate commits for each shared behavior and complex entity; straightforward
+   catalog entities that only compose already-ported primitives may be grouped
+   into small logical batches. Verify behavior against written board game
+   sources (using Python as the starting reference, without consulting Java mod
+   source files), document corrections, and raise unresolved ambiguities.
+4. Keep port documentation, fixtures, and schema maintenance lightweight:
+   - Track per-entity provenance in a single summary table (such as
+     `docs/port/catalog/README.md`); write detailed notes only for intentional
+     rule corrections, non-obvious interactions, or unresolved ambiguities
+     rather than creating a standalone markdown file for every routine entity.
+   - Prefer shared, parameterized Python replay/fixture generators over writing
+     a new one-off script per entity.
+   - Keep serialized state, rule, and catalog schemas on a single development
+     version while core mechanics are actively being ported rather than bumping
+     schema versions on every mechanic commit; freeze and version schemas once
+     the simulator representation stabilizes.
+5. Verify deterministic replay parity for legal actions, transitions, and
    observations where Python is correct. For intentional corrections, test
    documented rule-based expectations instead. Couple chance outcomes explicitly
    where runtime RNG algorithms differ; distinguish this from seed parity.
-5. Verify the model-facing representation and consequence interface, document
+6. Verify the model-facing representation and consequence interface, document
    supported behavior and remaining gaps, and run the required checks. Complete
    simulator verification before any supervised or reinforcement training.
 

@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Rampage do
-  @moduledoc """
-  Rampage and upgrade; pinned BGRed/BGRampage.java and actions/BGRampageAction.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/rampage.py.
-  Independent printed checks remain pending.
-  """
+  @moduledoc "Rampage and upgrade; printed-card verification pending."
   alias Spire.{Card, CardMove, CardRef, ChooseCards, Program, Quantity, Target}
   def base, do: definition("BGRampage", false, upgrade: upgraded())
   def upgraded, do: definition("BGRampage+", true, [])

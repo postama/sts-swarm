@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.CalculatedGamble do
-  @moduledoc """
-  Calculated Gamble and upgrade; pinned BGGreen/BGCalculatedGamble.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/calculated_gamble.py.
-  Printed checks and delegated Java action inspection remain pending.
-  """
+  @moduledoc "Calculated Gamble and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGCalculatedGamble", :exhaust, upgrade: upgraded())
   def upgraded, do: definition("BGCalculatedGamble+", :discard, [])

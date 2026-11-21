@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Clash do
-  @moduledoc """
-  Clash and upgrade; pinned BGRed/BGClash.java at
-  6001b5c26cca103085d9cf36eb44b5f405c52cb9 and Python cards/clash.py.
-  Independent printed checks remain pending.
-  """
+  @moduledoc "Clash and upgrade; printed-card verification pending."
   alias Spire.{Card, CardFilter, Program, Quantity, Target}
   def base, do: definition("BGClash", 3, upgrade: upgraded())
   def upgraded, do: definition("BGClash+", 4, [])

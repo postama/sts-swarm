@@ -1,9 +1,5 @@
 defmodule Spire.Content.BoardGame.Cards.Wallop do
-  @moduledoc """
-  Wallop and upgrade; Python cards/wallop.py and pinned BGPurple/BGWallop.java
-  at 6001b5c26cca103085d9cf36eb44b5f405c52cb9. External WallopAction was not inspected.
-  Printed-card and overkill-rule verification remain pending.
-  """
+  @moduledoc "Wallop and upgrade; printed-card verification pending."
   alias Spire.{Card, Effect, Program, Quantity, Target}
   def base, do: definition("BGWallop", 2, upgrade: upgraded())
   def upgraded, do: definition("BGWallop+", 3, [])
