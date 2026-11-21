@@ -1,0 +1,6991 @@
+{
+  "schema_version": 1,
+  "reference": "actual Bouncing Flask CARD/UPGRADED and all sequential choices",
+  "classification": "python_resource_parity_with_parent_count_and_cleanup_timing_distinction",
+  "cases": [
+    {
+      "key": "BGBouncingFlask",
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 29,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 29,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 29,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 29,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 29,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 29,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 29,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 29,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 30,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 30,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 30,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 30,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 30,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 30,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 30,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask",
+      "existing": 30,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 0,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 0,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 3
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 3
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 0,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 3
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 3
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 3
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 0,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 2
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 3
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 29,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 29,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 29,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 29,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 29,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 29,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 29,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 29
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 1
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 29,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 29
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 30,
+      "energy": 1,
+      "seed": 0,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 30,
+      "energy": 1,
+      "seed": 0,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 30,
+      "energy": 1,
+      "seed": 42,
+      "dead": null,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 30,
+      "energy": 1,
+      "seed": 42,
+      "dead": 1,
+      "played": false,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 1,
+        "hand": [
+          "BGBouncingFlask+"
+        ],
+        "discard": [],
+        "targets": []
+      },
+      "paths": []
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 30,
+      "energy": 2,
+      "seed": 0,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 30,
+      "energy": 2,
+      "seed": 0,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 0,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 0,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 30,
+      "energy": 2,
+      "seed": 42,
+      "dead": null,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0,
+          1
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            0,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            0,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        },
+        {
+          "targets": [
+            1,
+            1,
+            1
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0,
+                1
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "BGBouncingFlask+",
+      "existing": 30,
+      "energy": 2,
+      "seed": 42,
+      "dead": 1,
+      "played": true,
+      "waiting": {
+        "enemies": [
+          {
+            "hp": 100,
+            "block": 0,
+            "poison": 30
+          },
+          {
+            "hp": 0,
+            "block": 0,
+            "poison": 0
+          }
+        ],
+        "rng_state": 42,
+        "energy": 0,
+        "hand": [],
+        "discard": [],
+        "targets": [
+          0
+        ]
+      },
+      "paths": [
+        {
+          "targets": [
+            0,
+            0,
+            0
+          ],
+          "checkpoints": [
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [],
+              "targets": [
+                0
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "hp": 100,
+                  "block": 0,
+                  "poison": 30
+                },
+                {
+                  "hp": 0,
+                  "block": 0,
+                  "poison": 0
+                }
+              ],
+              "rng_state": 42,
+              "energy": 0,
+              "hand": [],
+              "discard": [
+                "BGBouncingFlask+"
+              ],
+              "targets": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

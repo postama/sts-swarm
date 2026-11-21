@@ -18,6 +18,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.Distraction
   alias Spire.Content.BoardGame.Cards.NoxiousFumes
   alias Spire.Content.BoardGame.Cards.CripplingCloud
+  alias Spire.Content.BoardGame.Cards.BouncingFlask
   alias Spire.Content.BoardGame.Cards.Meditate
   alias Spire.Content.BoardGame.Cards.Conclude
   alias Spire.Content.BoardGame.Cards.ThirdEye
@@ -135,6 +136,7 @@ defmodule Spire.Content.BoardGame.Cards do
         Distraction.definitions() ++
         NoxiousFumes.definitions() ++
         CripplingCloud.definitions() ++
+        BouncingFlask.definitions() ++
         Sentinel.definitions() ++
         DarkEmbrace.definitions() ++
         TrueGrit.definitions() ++
