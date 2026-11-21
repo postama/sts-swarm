@@ -4,7 +4,9 @@
 preserves the existing unbounded behavior; no default 999 limit is invented.
 `PowerChange` saturates additive applications at the declared maximum while
 reporting the requested amount and the actual stack change separately. A zero
-result removes the instance as before. The ordinary trigger synchronization
+result removes an ordinary instance as before. A consumed
+[play-budget](play_budgets.md) instance instead stays present at zero as a gate.
+The ordinary trigger synchronization
 binds the capped live stack count, while already queued bodies keep their
 captured count. Existing partial-removal semantics are unchanged by this work.
 

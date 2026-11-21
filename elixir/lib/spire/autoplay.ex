@@ -105,7 +105,7 @@ defmodule Spire.Autoplay do
         choice =
           ChooseEnemy.new(rule.owner, :enemy, %{rule | target: Target.relative(:chosen_enemy)})
 
-        {state, choice, %{op: :autoplay_target_requested, card: rule.card}}
+        {state, choice, [%{op: :autoplay_target_requested, card: rule.card}]}
 
       card.target == :enemy and (rule.target || List.first(enemies)) not in enemies ->
         skip(state, rule, :target_unavailable)
@@ -116,13 +116,13 @@ defmodule Spire.Autoplay do
       true ->
         target = if(card.target == :enemy, do: rule.target || hd(enemies), else: nil)
 
-        {state, body} =
+        {state, body, budgets} =
           CardPlay.begin(state, catalog, rule.owner, rule.card, rule.from, target, rule.body)
 
         cleanup = FinishCard.new(rule.owner, rule.card, card.kind, card.destination)
 
         {state, Program.sequence([body, cleanup]),
-         %{op: :card_started, card: rule.card, mode: :free}}
+         budgets ++ [%{op: :card_started, card: rule.card, mode: :free}]}
     end
   end
 
@@ -130,5 +130,5 @@ defmodule Spire.Autoplay do
     do: raise(ArgumentError, "free card play requires catalog context")
 
   defp skip(state, rule, reason),
-    do: {state, Program.sequence([]), %{op: :autoplay_skipped, card: rule.card, reason: reason}}
+    do: {state, Program.sequence([]), [%{op: :autoplay_skipped, card: rule.card, reason: reason}]}
 end

@@ -49,39 +49,11 @@ defmodule Spire.PowerChange do
         do: min(change.power.max_stacks, after_count),
         else: after_count
 
-    powers =
-      if after_count == 0,
-        do: Map.delete(powers, change.power.key),
-        else: Map.put(powers, change.power.key, %{definition: change.power, stacks: after_count})
+    present =
+      after_count > 0 or
+        (change.op == :apply_power and not is_nil(current) and change.power.card_play_budget)
 
-    owners =
-      if map_size(powers) == 0,
-        do: Map.delete(state.powers, change.owner),
-        else: Map.put(state.powers, change.owner, powers)
-
-    state = %{state | powers: owners}
-    prefix = prefix(change.owner, change.power.key)
-
-    triggers =
-      state.reactions.triggers
-      |> Enum.reject(fn {id, _} -> String.starts_with?(id, prefix) end)
-      |> Map.new()
-
-    triggers =
-      if after_count == 0,
-        do: triggers,
-        else:
-          change.power.triggers
-          |> Enum.with_index()
-          |> Enum.reduce(triggers, fn {trigger, index}, acc ->
-            Map.put(
-              acc,
-              prefix <> Integer.to_string(index),
-              Power.bind(trigger, change.owner, after_count)
-            )
-          end)
-
-    state = %{state | reactions: %{state.reactions | triggers: triggers}}
+    state = put_instance(state, change.owner, change.power, after_count, present)
 
     {state,
      %{
@@ -93,6 +65,68 @@ defmodule Spire.PowerChange do
        after_stacks: after_count,
        stack_change: after_count - before
      }}
+  end
+
+  @doc "Reserves one play at card start from every active owner budget; zero remains an active gate."
+  def consume_card_play(state, owner, card) do
+    if :shiv in card.tags do
+      {state, []}
+    else
+      state.powers
+      |> Map.get(owner, %{})
+      |> Enum.sort()
+      |> Enum.filter(fn {_key, entry} ->
+        entry.definition.card_play_budget and entry.stacks > 0
+      end)
+      |> Enum.reduce({state, []}, fn {_key, entry}, {state, trace} ->
+        after_count = entry.stacks - 1
+        state = put_instance(state, owner, entry.definition, after_count, true)
+
+        result = %{
+          op: :card_play_budget_spent,
+          owner: owner,
+          power: Map.put(Power.mechanics(entry.definition), :key, entry.definition.key),
+          amount: 1,
+          before_stacks: entry.stacks,
+          after_stacks: after_count
+        }
+
+        {state, trace ++ [result]}
+      end)
+    end
+  end
+
+  defp put_instance(state, owner, power, stacks, present) do
+    powers = Map.get(state.powers, owner, %{})
+
+    powers =
+      if present,
+        do: Map.put(powers, power.key, %{definition: power, stacks: stacks}),
+        else: Map.delete(powers, power.key)
+
+    owners =
+      if map_size(powers) == 0,
+        do: Map.delete(state.powers, owner),
+        else: Map.put(state.powers, owner, powers)
+
+    prefix = prefix(owner, power.key)
+
+    triggers =
+      state.reactions.triggers
+      |> Enum.reject(fn {id, _} -> String.starts_with?(id, prefix) end)
+      |> Map.new()
+
+    triggers =
+      if not present or stacks == 0,
+        do: triggers,
+        else:
+          power.triggers
+          |> Enum.with_index()
+          |> Enum.reduce(triggers, fn {trigger, index}, acc ->
+            Map.put(acc, prefix <> Integer.to_string(index), Power.bind(trigger, owner, stacks))
+          end)
+
+    %{state | powers: owners, reactions: %{state.reactions | triggers: triggers}}
   end
 
   def expiring_after_end_turn?(state, owner),
@@ -135,11 +169,13 @@ defmodule Spire.PowerChange do
             max_stacks: entry.definition.max_stacks,
             hit_bonuses: entry.definition.hit_bonuses,
             replace_stacks_on_apply: entry.definition.replace_stacks_on_apply,
+            card_play_budget: entry.definition.card_play_budget,
             blocks_card_play: entry.definition.blocks_card_play,
             expires_after_end_turn: entry.definition.expires_after_end_turn
           )
 
-        unless entry.definition.key == key and is_integer(entry.stacks) and entry.stacks > 0 and
+        unless entry.definition.key == key and is_integer(entry.stacks) and entry.stacks >= 0 and
+                 (entry.stacks > 0 or entry.definition.card_play_budget) and
                  (is_nil(entry.definition.max_stacks) or
                     entry.stacks <= entry.definition.max_stacks),
                do: raise(ArgumentError, "invalid Power instance")
@@ -149,6 +185,7 @@ defmodule Spire.PowerChange do
     expected =
       for {owner, powers} <- state.powers,
           {key, entry} <- powers,
+          entry.stacks > 0,
           {trigger, index} <- Enum.with_index(entry.definition.triggers),
           into: %{},
           do:

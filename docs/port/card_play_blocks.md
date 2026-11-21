@@ -41,7 +41,8 @@ ability order; it does not independently verify every temporary-Power expiry
 edge case. These timing distinctions are recorded, not presented as full
 Java/Python replay parity or printed-card verification.
 
-Card-play budgets, selective card restrictions, forced/automatic card plays,
+Shared [card-play budgets](play_budgets.md) and [free play](autoplay.md) now have
+separate evidence. Selective card restrictions, other forced-play lifecycles,
 free-play counters and other expiry boundaries remain unported. The Conclusion
 Power entity and Meditate card have [separate](catalog/conclusion_power.md)
 [conversion evidence](catalog/meditate.md).

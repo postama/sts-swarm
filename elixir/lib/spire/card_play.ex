@@ -11,6 +11,7 @@ defmodule Spire.CardPlay do
     Event,
     Program,
     Power,
+    PowerChange,
     Quantity,
     Reactions,
     Resolver,
@@ -91,8 +92,8 @@ defmodule Spire.CardPlay do
     context = play_context(state, player, action.copy)
     cost = card.cost |> Quantity.bind_targets(bindings) |> Quantity.bind_play(context)
     {state, payment} = Resolver.resolve(state, Effect.spend_energy(player, cost))
-    {state, body} = begin(state, catalog, player, action.copy, :hand, action.target)
-    {state, card, body, [payment, %{op: :card_started, card: action.copy}]}
+    {state, body, budgets} = begin(state, catalog, player, action.copy, :hand, action.target)
+    {state, card, body, [payment] ++ budgets ++ [%{op: :card_started, card: action.copy}]}
   end
 
   @doc false
@@ -100,6 +101,7 @@ defmodule Spire.CardPlay do
     state = CardAbilities.sync(state, catalog, owner)
     card = Catalog.card!(catalog, copy)
     context = play_context(state, owner, copy)
+    {state, budgets} = PowerChange.consume_card_play(state, owner, card)
     zones = State.zones!(state, owner)
     unless copy in Map.fetch!(zones, from), do: raise(ArgumentError, "card is not in play source")
 
@@ -115,7 +117,7 @@ defmodule Spire.CardPlay do
       |> Program.bind_targets(bindings(owner, target, copy))
       |> Program.bind_play(context)
 
-    {state, body}
+    {state, body, budgets}
   end
 
   defp complete_or_wait(%State{pending_choice: nil} = state, player, copy, card),

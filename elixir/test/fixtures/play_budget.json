@@ -1,0 +1,6711 @@
+{
+  "schema_version": 1,
+  "classification": "python_play_budget_parity",
+  "reference": "PowerDefinition.card_play_budget; actual APPLY_POWER, legal_actions and PlayCard",
+  "cases": [
+    {
+      "initial": 1,
+      "reapply": null,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 1,
+      "reapply": null,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "initial": 1,
+      "reapply": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 1,
+      "reapply": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "initial": 1,
+      "reapply": 1,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 1,
+      "reapply": 1,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "initial": 1,
+      "reapply": 4,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 1,
+      "reapply": 4,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "initial": 2,
+      "reapply": null,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 2,
+      "reapply": null,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "initial": 2,
+      "reapply": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 2,
+      "reapply": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "initial": 2,
+      "reapply": 1,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 2,
+      "reapply": 1,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "initial": 2,
+      "reapply": 4,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c5"
+            ],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c5"
+            ],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "block": 6,
+            "cards": 6,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 2,
+      "reapply": 4,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c5"
+            ],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c5"
+            ],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "block": 6,
+            "cards": 6,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "initial": 5,
+      "reapply": null,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 5,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 5,
+      "reapply": null,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 5,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "initial": 5,
+      "reapply": 0,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 5,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 5,
+      "reapply": 0,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 5,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "initial": 5,
+      "reapply": 1,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 5,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 5,
+      "reapply": 1,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 5,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": false,
+          "before": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "initial": 5,
+      "reapply": 4,
+      "seed": 0,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 5,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c5"
+            ],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c5"
+            ],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 0
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "block": 6,
+            "cards": 6,
+            "energy": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "initial": 5,
+      "reapply": 4,
+      "seed": 42,
+      "steps": [
+        {
+          "played": true,
+          "before": {
+            "remaining": 5,
+            "present": true,
+            "legal": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [],
+            "block": 0,
+            "cards": 0,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0"
+            ],
+            "block": 1,
+            "cards": 1,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 4,
+            "present": true,
+            "legal": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1"
+            ],
+            "block": 2,
+            "cards": 2,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 3,
+            "present": true,
+            "legal": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2"
+            ],
+            "block": 3,
+            "cards": 3,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 2,
+            "present": true,
+            "legal": [
+              "c4",
+              "c5"
+            ],
+            "hand": [
+              "c4",
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3"
+            ],
+            "block": 4,
+            "cards": 4,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c5"
+            ],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "played": true,
+          "before": {
+            "remaining": 1,
+            "present": true,
+            "legal": [
+              "c5"
+            ],
+            "hand": [
+              "c5"
+            ],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "block": 5,
+            "cards": 5,
+            "energy": 3,
+            "rng_state": 42
+          },
+          "after": {
+            "remaining": 0,
+            "present": true,
+            "legal": [],
+            "hand": [],
+            "discard": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "block": 6,
+            "cards": 6,
+            "energy": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    }
+  ]
+}

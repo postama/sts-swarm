@@ -481,8 +481,8 @@ defmodule Spire.Program do
   end
 
   defp execute_rule(state, %Autoplay{} = rule, trace, mode) do
-    {next, body, marker} = Autoplay.expand(state, rule, mode.catalog)
-    execute(next, body, [marker | trace], mode)
+    {next, body, markers} = Autoplay.expand(state, rule, mode.catalog)
+    execute(next, body, Enum.reverse(markers, trace), mode)
   end
 
   defp execute_rule(state, %FinishScry{} = rule, trace, _mode) do

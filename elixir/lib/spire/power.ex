@@ -8,6 +8,7 @@ defmodule Spire.Power do
     :max_stacks,
     hit_bonuses: [],
     replace_stacks_on_apply: false,
+    card_play_budget: false,
     blocks_card_play: false,
     expires_after_end_turn: false
   ]
@@ -20,6 +21,7 @@ defmodule Spire.Power do
     blocks_card_play = Keyword.get(options, :blocks_card_play, false)
     expires_after_end_turn = Keyword.get(options, :expires_after_end_turn, false)
     replace_stacks_on_apply = Keyword.get(options, :replace_stacks_on_apply, false)
+    card_play_budget = Keyword.get(options, :card_play_budget, false)
 
     unless Enum.all?(
              Keyword.keys(options),
@@ -28,7 +30,8 @@ defmodule Spire.Power do
                  :hit_bonuses,
                  :blocks_card_play,
                  :expires_after_end_turn,
-                 :replace_stacks_on_apply
+                 :replace_stacks_on_apply,
+                 :card_play_budget
                ])
            ) and
              (is_nil(max_stacks) or (is_integer(max_stacks) and max_stacks > 0)),
@@ -42,6 +45,9 @@ defmodule Spire.Power do
 
     unless is_boolean(replace_stacks_on_apply),
       do: raise(ArgumentError, "Power replacement policy must be boolean")
+
+    unless is_boolean(card_play_budget),
+      do: raise(ArgumentError, "Power play-budget policy must be boolean")
 
     Enum.each(hit_bonuses, fn bonus ->
       bonus
@@ -66,6 +72,7 @@ defmodule Spire.Power do
       max_stacks: max_stacks,
       hit_bonuses: hit_bonuses,
       replace_stacks_on_apply: replace_stacks_on_apply,
+      card_play_budget: card_play_budget,
       blocks_card_play: blocks_card_play,
       expires_after_end_turn: expires_after_end_turn
     }
@@ -88,6 +95,7 @@ defmodule Spire.Power do
       triggers: Enum.map(power.triggers, &Trigger.mechanics/1),
       hit_bonuses: Enum.map(power.hit_bonuses, &HitBonus.mechanics/1),
       replace_stacks_on_apply: power.replace_stacks_on_apply,
+      card_play_budget: if(power.card_play_budget, do: budget_mechanics(), else: nil),
       blocks_card_play: power.blocks_card_play,
       expires_after_end_turn: power.expires_after_end_turn,
       max_stacks:
@@ -102,12 +110,24 @@ defmodule Spire.Power do
       state.powers
       |> Map.get(owner, %{})
       |> Map.values()
-      |> Enum.any?(& &1.definition.blocks_card_play)
+      |> Enum.any?(
+        &(&1.definition.blocks_card_play or (&1.definition.card_play_budget and &1.stacks == 0))
+      )
+
+  def budget_mechanics,
+    do: %{
+      resource: :card_plays_remaining,
+      spend: Quantity.mechanics(Quantity.literal(:count, 1)),
+      minimum_to_play: Quantity.mechanics(Quantity.literal(:count, 1)),
+      consume_at: :card_start,
+      exempt_tags: [:shiv]
+    }
 
   @doc "Captures all live owner-bound passive bonuses without changing state or consulting content IDs."
   def hit_bonus(state, owner) do
     state.powers
     |> Map.get(owner, %{})
+    |> Enum.filter(fn {_key, entry} -> entry.stacks > 0 end)
     |> Enum.reduce(0, fn {_key, entry}, sum ->
       Enum.reduce(entry.definition.hit_bonuses, sum, fn bonus, current ->
         bound =
