@@ -33,6 +33,7 @@ defmodule Spire.Resolver do
     hp_lost = min(before.hp, amount - blocked)
     after_actor = %{before | block: before.block - blocked, hp: before.hp - hp_lost}
     {after_actor, cleared} = Actor.finish_hp_change(before, after_actor)
+    cleared = Spire.Poison.cleared_tokens(state, effect.target, after_actor, cleared)
     state = State.put_actor(state, effect.target, after_actor)
 
     consequence = %{
@@ -49,6 +50,9 @@ defmodule Spire.Resolver do
 
     {state, consequence}
   end
+
+  defp apply_effect(state, %Effect{op: :apply_poison, amount: %Quantity{unit: :poison}} = effect),
+    do: Spire.Poison.apply(state, effect)
 
   defp apply_effect(
          %State{} = state,
@@ -109,6 +113,7 @@ defmodule Spire.Resolver do
     hp_lost = min(before.hp, amount)
     after_actor = %{before | hp: before.hp - hp_lost}
     {after_actor, cleared} = Actor.finish_hp_change(before, after_actor)
+    cleared = Spire.Poison.cleared_tokens(state, effect.target, after_actor, cleared)
 
     {State.put_actor(state, effect.target, after_actor),
      %{

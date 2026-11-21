@@ -90,8 +90,9 @@ defmodule Spire.Event do
   def from_consequence(%{op: :gain_strength} = result),
     do: positive(:strength_gained, result.target, :strength, result.change)
 
-  def from_consequence(%{op: op} = result) when op in [:apply_weak, :apply_vulnerable],
-    do: positive(:debuff_applied, result.target, :count, result.change)
+  def from_consequence(%{op: op} = result)
+      when op in [:apply_weak, :apply_vulnerable, :apply_poison],
+      do: positive(:debuff_applied, result.target, :count, result.change)
 
   # Draw records its events internally at each intermediate state.
   def from_consequence(_), do: []

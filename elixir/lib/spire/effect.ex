@@ -83,6 +83,9 @@ defmodule Spire.Effect do
   def remove_vulnerable(target, %Quantity{unit: :vulnerable} = amount),
     do: status(:remove_vulnerable, target, amount)
 
+  def apply_poison(target, %Quantity{unit: :poison} = amount),
+    do: status(:apply_poison, target, amount)
+
   defp status(op, target, amount) do
     unless Target.valid?(target), do: raise(ArgumentError, "invalid status target")
     %__MODULE__{op: op, target: target, amount: amount}

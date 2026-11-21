@@ -8,6 +8,7 @@ defmodule Spire.State do
     enemy_layout: %EnemyLayout{},
     stances: %{},
     shivs: %{},
+    poison: %{},
     zones: %{},
     reactions: %ReactionState{},
     die: %Die{},
@@ -55,7 +56,11 @@ defmodule Spire.State do
 
   def put_actor(%__MODULE__{} = state, id, actor) do
     _ = Map.fetch!(state.actors, id)
-    %{state | actors: Map.put(state.actors, id, Actor.validate!(actor))}
+    state = %{state | actors: Map.put(state.actors, id, Actor.validate!(actor))}
+
+    if actor.role == :enemy and actor.hp == 0,
+      do: Spire.Poison.clear_defeated(state, id),
+      else: state
   end
 
   def zones!(%__MODULE__{zones: zones}, id), do: Map.fetch!(zones, id)
@@ -81,6 +86,8 @@ defmodule Spire.State do
       stances:
         Map.new(state.stances, fn {id, stance} -> {id, Spire.Stance.mechanics(stance)} end),
       shivs: state.shivs,
+      poison: state.poison,
+      poison_rules: Spire.Poison.rules(),
       zones: Map.new(zones, fn {id, piles} -> {id, Zones.observe(piles)} end),
       reactions: Reactions.observe_public(state),
       die: Die.observe(die),

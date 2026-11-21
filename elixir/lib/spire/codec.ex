@@ -5,6 +5,7 @@ defmodule Spire.Codec do
     Autoplay,
     VirtualAttack,
     Shivs,
+    Poison,
     FinishCard,
     FinishScry,
     Action,
@@ -51,6 +52,7 @@ defmodule Spire.Codec do
   }
 
   @effects [
+    :apply_poison,
     :roll_die,
     :gain_strength,
     :lose_strength,
@@ -68,8 +70,20 @@ defmodule Spire.Codec do
     :spend_energy,
     :draw
   ]
-  @units [:damage, :hp, :block, :energy, :count, :strength, :weak, :vulnerable, :die_face]
+  @units [
+    :damage,
+    :hp,
+    :block,
+    :energy,
+    :count,
+    :strength,
+    :weak,
+    :vulnerable,
+    :poison,
+    :die_face
+  ]
   @resources [
+    :poison,
     :shivs,
     :strength,
     :weak,
@@ -98,25 +112,25 @@ defmodule Spire.Codec do
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 32)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 33)
 
-  def decode_rule(json), do: json |> envelope!("rule", 32) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 33) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 33)
-  def decode_trigger(json), do: json |> envelope!("trigger", 33) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 34)
+  def decode_trigger(json), do: json |> envelope!("trigger", 34) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 31)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 32)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 31) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 32) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
-    do: encode("die_control", DieControl.mechanics(control), 7)
+    do: encode("die_control", DieControl.mechanics(control), 8)
 
-  def decode_die_control(json), do: json |> envelope!("die_control", 7) |> die_control!()
+  def decode_die_control(json), do: json |> envelope!("die_control", 8) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 36)
-  def decode_card(json), do: json |> envelope!("card", 36) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 37)
+  def decode_card(json), do: json |> envelope!("card", 37) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -125,12 +139,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      36
+      37
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 36)
+    node = envelope!(json, "catalog", 37)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -333,6 +347,7 @@ defmodule Spire.Codec do
         actors: Map.new(state.actors, fn {id, actor} -> {id, Map.from_struct(actor)} end),
         stances: state.stances,
         shivs: state.shivs,
+        poison: state.poison,
         enemy_layout: EnemyLayout.observe(state),
         rng: state.rng.state,
         zones: Map.new(state.zones, fn {id, zones} -> {id, Map.from_struct(zones)} end),
@@ -357,17 +372,18 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      45
+      46
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 45)
+    data = envelope!(json, "state", 46)
 
     keys!(data, [
       "actors",
       "stances",
       "shivs",
+      "poison",
       "enemy_layout",
       "rng",
       "zones",
@@ -457,6 +473,7 @@ defmodule Spire.Codec do
     DieControl.validate_state!(%{
       state
       | reactions: reactions!(data["reactions"]),
+        poison: data["poison"],
         die: die,
         die_controls: controls,
         die_control_uses: usage!(data["die_control_uses"]),
@@ -500,6 +517,7 @@ defmodule Spire.Codec do
           end)
     })
     |> PowerChange.validate_state!()
+    |> Poison.validate_state!()
     |> Stance.validate_state!()
     |> Choices.validate_state!()
   end
@@ -550,6 +568,14 @@ defmodule Spire.Codec do
     keys!(node, ["op", "lifetime", "trigger"])
     _ = enum!(node["lifetime"], [:once])
     Deferred.new(trigger!(node["trigger"]))
+  end
+
+  defp rule!(%{"op" => "proc_poison"} = node) do
+    expected =
+      Poison.mechanics(Poison.proc()) |> canonical() |> IO.iodata_to_binary() |> :json.decode()
+
+    unless node == expected, do: raise(ArgumentError, "invalid Poison HP-loss rule")
+    Poison.proc()
   end
 
   defp rule!(%{"op" => "virtual_attack"} = node) do

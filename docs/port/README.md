@@ -78,6 +78,7 @@ coverage. Their individual notes record pending interactions.
 | Shiv tokens | [Capped storage, separate Attacks, immediate overflow choices and combat lifetime](shivs.md) |
 | Scoped hit bonuses | [Shared hit kinds, token-only passive modifiers and ordinary modifier composition](shiv_bonuses.md) |
 | Per-use Shiv bonuses | [Typed temporary damage and separate targeted token uses](shiv_use_bonuses.md) |
+| Poison | [Shared thirty-token pool, persistent HP loss and selectable end-turn ability](poison.md) |
 | Power replacement | [Explicit positive-application assignment versus addition and zero no-op](power_replacement.md) |
 | Card-play budgets | [Typed remaining allowance, zero gates, reservation and free-play interaction](play_budgets.md) |
 | Immediate Scry discard | [Ordered callback timing, public holding copies and nested/victory cleanup](scry_inline.md) |

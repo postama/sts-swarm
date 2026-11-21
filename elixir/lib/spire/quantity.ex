@@ -1,7 +1,19 @@
 defmodule Spire.Quantity do
   @moduledoc "Typed numerical expressions shared by execution and mechanic representation."
   alias Spire.{State, Target}
-  @units [:damage, :hp, :block, :energy, :count, :strength, :weak, :vulnerable, :die_face]
+
+  @units [
+    :damage,
+    :hp,
+    :block,
+    :energy,
+    :count,
+    :strength,
+    :weak,
+    :vulnerable,
+    :poison,
+    :die_face
+  ]
   @resource_units %{
     hp: :hp,
     max_hp: :hp,
@@ -11,6 +23,7 @@ defmodule Spire.Quantity do
     weak: :weak,
     vulnerable: :vulnerable,
     shivs: :count,
+    poison: :poison,
     hand_count: :count,
     draw_count: :count,
     discard_count: :count,
@@ -20,7 +33,16 @@ defmodule Spire.Quantity do
   defstruct [:unit, :expression]
 
   @type unit ::
-          :damage | :hp | :block | :energy | :count | :strength | :weak | :vulnerable | :die_face
+          :damage
+          | :hp
+          | :block
+          | :energy
+          | :count
+          | :strength
+          | :weak
+          | :vulnerable
+          | :poison
+          | :die_face
   @type t :: %__MODULE__{unit: unit(), expression: tuple()}
 
   def literal(unit, value) when unit in @units and is_integer(value) and value >= 0 do
@@ -241,6 +263,9 @@ defmodule Spire.Quantity do
 
   def evaluate(%__MODULE__{expression: {:resource, id, :shivs}}, state),
     do: Spire.Shivs.count(state, id)
+
+  def evaluate(%__MODULE__{expression: {:resource, id, :poison}}, state),
+    do: Spire.Poison.count(state, id)
 
   def evaluate(%__MODULE__{expression: {:resource, id, resource}}, state),
     do: state |> State.actor!(id) |> Map.fetch!(resource)

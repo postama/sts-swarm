@@ -1,16 +1,17 @@
 # Core state and rule exchange
 
 `Spire.Codec` implements JSON envelopes with `kind`, `schema_version`
-and `payload`. Rules use version 32; triggers version 33; cards/catalogs version 36
+and `payload`. Rules use version 33; triggers version 34; cards/catalogs version 37
 (including intrinsic abilities, Ethereal and recovery eligibility); enemy patterns
-use version 31. Combat version 5 adds a resumable before-draw ability boundary;
+use version 32. Combat version 5 adds a resumable before-draw ability boundary;
 it preserves
 the pending Wrath end-damage boundary, end-turn protected copies and causal reaction IDs;
-Die-control version 7 includes the typed Shiv resource in conditions and preserves public Scry holding-zone location predicates alongside the
+Die-control version 8 includes typed Poison resources in conditions and preserves the Shiv resource and public Scry holding-zone location predicates alongside the
 expanded fixed actor-binding grammar.
 Combat-action version 4 adds token use and excess-Shiv attack/skip choices, preserving Scry subset and enemy/row choices;
 base card-play actions remain version 1.
-State version 45 adds explicit typed per-use Shiv damage bonuses;
+State version 46 adds the shared Poison pool and derived end-turn HP-loss ability;
+it preserves explicit typed per-use Shiv damage bonuses from version 45;
 it preserves explicit hit kinds and passive bonus scopes from version 44;
 it preserves capped player Shiv pools, typed token rules and pending excess decisions from version 43;
 it preserves scoped non-card Attack bodies and their resumable finish boundaries from version 42;

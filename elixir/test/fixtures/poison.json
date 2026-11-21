@@ -1,0 +1,7927 @@
+{
+  "schema_version": 1,
+  "reference": "APPLY_POISON and actual Poison proccer END_TURN_BEFORE_CARDS callback",
+  "classification": "python_poison_pool_and_hp_callback_parity",
+  "cases": [
+    {
+      "amounts": [
+        0,
+        0,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        0,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        0,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        0,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        0,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        0,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        5,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        5,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        5,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        5,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        5,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 25
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 75,
+              "block": 7,
+              "poison": 25
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 50,
+              "block": 7,
+              "poison": 25
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        5,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 25
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 75,
+              "block": 7,
+              "poison": 25
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 50,
+              "block": 7,
+              "poison": 25
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        20,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        20,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        20,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        20,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        20,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        0,
+        20,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        0,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        0,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        0,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        0,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        0,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 29
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 71,
+              "block": 7,
+              "poison": 29
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 42,
+              "block": 7,
+              "poison": 29
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        0,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 29
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 71,
+              "block": 7,
+              "poison": 29
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 42,
+              "block": 7,
+              "poison": 29
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        5,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        5,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        5,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        5,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        5,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 24
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 76,
+              "block": 7,
+              "poison": 24
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 52,
+              "block": 7,
+              "poison": 24
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        5,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 24
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 76,
+              "block": 7,
+              "poison": 24
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 52,
+              "block": 7,
+              "poison": 24
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        20,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        20,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        20,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        20,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        20,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 9
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 91,
+              "block": 7,
+              "poison": 9
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 82,
+              "block": 7,
+              "poison": 9
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        1,
+        20,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 9
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 99,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 91,
+              "block": 7,
+              "poison": 9
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 98,
+              "block": 7,
+              "poison": 1
+            },
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 82,
+              "block": 7,
+              "poison": 9
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        0,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        0,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        0,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        0,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        0,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        0,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 10
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        5,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        5,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        5,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        5,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        5,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        5,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 95,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 5
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        20,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        20,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        20,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        20,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        20,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        20,
+        20,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 90,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 60,
+              "block": 7,
+              "poison": 20
+            },
+            {
+              "hp": 80,
+              "block": 7,
+              "poison": 10
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        0,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        0,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        0,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        0,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        0,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        0,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        5,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        5,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        5,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        5,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        5,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        5,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        20,
+        0
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        20,
+        0
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        20,
+        5
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        20,
+        5
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        20,
+        30
+      ],
+      "seed": 0,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "amounts": [
+        30,
+        20,
+        30
+      ],
+      "seed": 42,
+      "checkpoints": [
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 70,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        },
+        {
+          "enemies": [
+            {
+              "hp": 40,
+              "block": 7,
+              "poison": 30
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            },
+            {
+              "hp": 100,
+              "block": 7,
+              "poison": 0
+            }
+          ],
+          "rng_state": 42
+        }
+      ]
+    }
+  ]
+}

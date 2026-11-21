@@ -103,6 +103,7 @@ defmodule Spire.Combat do
     _ = Spire.EnemyLayout.validate!(combat.state.enemy_layout, combat.state.actors)
     _ = Spire.Stance.validate_state!(combat.state)
     _ = Shivs.validate_state!(combat.state)
+    _ = Spire.Poison.validate_state!(combat.state)
     _ = Die.validate!(combat.state.die)
     _ = DieControl.validate_state!(combat.state)
     _ = Spire.PowerChange.validate_state!(combat.state)
