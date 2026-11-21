@@ -8,6 +8,7 @@ defmodule Spire.Zones do
             powers: [],
             draw_blocked: false,
             retained: [],
+            retain_grants: [],
             known_top: []
 
   @type t :: %__MODULE__{}
@@ -38,13 +39,24 @@ defmodule Spire.Zones do
              zones.known_top == Enum.take(Enum.reverse(zones.draw), length(zones.known_top)),
            do: raise(ArgumentError, "known top cards must be the actual top-first draw prefix")
 
-    %{zones | retained: Enum.sort(zones.retained)}
+    unless is_list(zones.retain_grants) and
+             length(Enum.uniq(zones.retain_grants)) == length(zones.retain_grants) and
+             Enum.all?(zones.retain_grants, &(&1 in zones.hand)),
+           do: raise(ArgumentError, "Retain grants must identify unique hand copies")
+
+    %{zones | retained: Enum.sort(zones.retained), retain_grants: Enum.sort(zones.retain_grants)}
   end
 
   @doc "Leaving hand clears per-copy retention memory before the copy enters another zone."
   def remove_hand(%__MODULE__{} = zones, copy) do
     unless copy in zones.hand, do: raise(ArgumentError, "card copy is not in hand")
-    %{zones | hand: List.delete(zones.hand, copy), retained: List.delete(zones.retained, copy)}
+
+    %{
+      zones
+      | hand: List.delete(zones.hand, copy),
+        retained: List.delete(zones.retained, copy),
+        retain_grants: List.delete(zones.retain_grants, copy)
+    }
   end
 
   def observe(%__MODULE__{} = zones) do
@@ -57,6 +69,7 @@ defmodule Spire.Zones do
       powers: zones.powers,
       draw_blocked: zones.draw_blocked,
       retained: zones.retained,
+      retain_grants: zones.retain_grants,
       known_top: zones.known_top
     }
   end

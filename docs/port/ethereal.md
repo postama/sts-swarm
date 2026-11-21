@@ -14,7 +14,9 @@ events and one card-end-turn event for each copy then in hand. Players choose
 ability order. Each card-end-turn ability checks that its copy is still in hand
 when resolving, so a card moved by another ability is not exhausted twice and
 its hand-only text does not execute from another zone. Ethereal applies even
-when the same card also has Retain.
+when the same card also has inherent Retain. A
+[temporary per-copy grant](retain_grants.md) suppresses Ethereal under the
+documented Python-derived precedence; that overlap lacks printed verification.
 
 An Ethereal movement's generated reactions, and reactions they generate, carry
 causal tracking in the combat checkpoint. Cards drawn by these abilities are

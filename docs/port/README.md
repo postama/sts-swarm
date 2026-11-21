@@ -70,6 +70,7 @@ coverage. Their individual notes record pending interactions.
 | Enemy patterns | [Die actions, opening scripts, loops, jumps and intent timing](enemy_patterns.md) |
 | Die controls | [Tentative changes, rerolls, usage commitment and lock timing](die_controls.md) |
 | Retain | [Per-copy memory and compositional play-context snapshots](retain.md) |
+| Temporary Retain | [Per-copy grants, discard expiry and explicit Ethereal source limitation](retain_grants.md) |
 | Card upgrades | [Explicit metadata, upgrade trees and physical-copy mapping](card_upgrades.md) |
 | Card counts | [Filtered public-zone counts and scoped numerical values](card_counts.md) |
 | Die availability | [Explicit public guard before numerical face reads](die_guard.md) |

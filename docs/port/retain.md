@@ -31,7 +31,9 @@ for current versions. Core state version 7 includes retention markers.
 Existing rules/conditions keep their compositional representation.
 Older incompatible payloads are rejected explicitly.
 
-Remaining: Ethereal ordering, chosen/temporary/forced retention, retention-based
+Ethereal ordering is covered in [Ethereal](ethereal.md), and temporary per-copy
+grants in [temporary Retain](retain_grants.md), with source limitations explicit.
+Remaining: chosen end-turn retention, Retain-all, retention-based
 cost reductions and growing card instances, copies/replays carrying original
 play context, and the named card/power catalog. Tests establish execution and
 representation preservation, not learned transfer.

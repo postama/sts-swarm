@@ -1,0 +1,1796 @@
+{
+  "schema_version": 1,
+  "classification": "python_checkpoint_parity",
+  "reference": "engine._resolve_end_turn_events; enemy phase paused at each cleanup",
+  "scope": "32 cases, two physical copies sharing a definition, two cleanup boundaries; temporary Retain versus Ethereal precedence is Python-derived, not printed-verified",
+  "cases": [
+    {
+      "ethereal": false,
+      "inherent": false,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": []
+      },
+      "first": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "a",
+          "b",
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "a",
+          "b",
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": false,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "a"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "permanent"
+        ],
+        "discard": [
+          "b",
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "b",
+          "normal",
+          "a"
+        ],
+        "exhaust": [],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": false,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "a",
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "a",
+          "normal",
+          "b"
+        ],
+        "exhaust": [],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": false,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "a",
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal",
+          "a",
+          "b"
+        ],
+        "exhaust": [],
+        "hp": 6,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": false,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": []
+      },
+      "first": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "a",
+          "b",
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "a",
+          "b",
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": false,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "a"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "permanent"
+        ],
+        "discard": [
+          "b",
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "b",
+          "normal",
+          "a"
+        ],
+        "exhaust": [],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": false,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "a",
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "a",
+          "normal",
+          "b"
+        ],
+        "exhaust": [],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": false,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "a",
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal",
+          "a",
+          "b"
+        ],
+        "exhaust": [],
+        "hp": 6,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": true,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": []
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 6,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": true,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "a"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 6,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": true,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 6,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": true,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "a",
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 6,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": true,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": []
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 6,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": true,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "a"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 6,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": true,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 6,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": false,
+      "inherent": true,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "a",
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 6,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": false,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": []
+      },
+      "first": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": false,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "a"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "a",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "b",
+          "a"
+        ],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": false,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a"
+        ],
+        "hp": 8,
+        "retained": [
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": false,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "a",
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 6,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": false,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": []
+      },
+      "first": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": false,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "a"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "a",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "b",
+          "a"
+        ],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": false,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a"
+        ],
+        "hp": 8,
+        "retained": [
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": false,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "a",
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 6,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": true,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": []
+      },
+      "first": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": true,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "a"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "a",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "b",
+          "a"
+        ],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": true,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a"
+        ],
+        "hp": 8,
+        "retained": [
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": true,
+      "prior": false,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [],
+        "retain_grants": [
+          "a",
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 6,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": true,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": []
+      },
+      "first": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": true,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "a"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "b"
+        ],
+        "hp": 8,
+        "retained": [
+          "a",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "b",
+          "a"
+        ],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": true,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a"
+        ],
+        "hp": 8,
+        "retained": [
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 7,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    },
+    {
+      "ethereal": true,
+      "inherent": true,
+      "prior": true,
+      "initial": {
+        "hand": [
+          "a",
+          "b",
+          "normal",
+          "permanent"
+        ],
+        "discard": [],
+        "exhaust": [],
+        "hp": 10,
+        "retained": [
+          "a",
+          "b"
+        ],
+        "retain_grants": [
+          "a",
+          "b"
+        ]
+      },
+      "first": {
+        "hand": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [],
+        "hp": 8,
+        "retained": [
+          "a",
+          "b",
+          "permanent"
+        ],
+        "retain_grants": []
+      },
+      "second": {
+        "hand": [
+          "permanent"
+        ],
+        "discard": [
+          "normal"
+        ],
+        "exhaust": [
+          "a",
+          "b"
+        ],
+        "hp": 6,
+        "retained": [
+          "permanent"
+        ],
+        "retain_grants": []
+      }
+    }
+  ]
+}

@@ -555,7 +555,8 @@ defmodule Spire.Combat do
     state =
       State.put_zones(combat.state, combat.player, %{
         zones
-        | retained: Enum.sort(zones.hand -- combat.end_protected)
+        | retained: Enum.sort(zones.hand -- combat.end_protected),
+          retain_grants: []
       })
 
     retained_trace =
@@ -667,12 +668,15 @@ defmodule Spire.Combat do
         {id, EnemyPattern.select(pattern, combat.enemy_tracks[id], state.die.face)}
       end)
 
-  defp discardable(combat),
-    do:
-      Enum.reject(
-        State.zones!(combat.state, combat.player).hand,
-        &(Catalog.card!(combat.catalog, &1).retain or &1 in combat.end_protected)
-      )
+  defp discardable(combat) do
+    zones = State.zones!(combat.state, combat.player)
+
+    Enum.reject(
+      zones.hand,
+      &(Catalog.card!(combat.catalog, &1).retain or &1 in combat.end_protected or
+          &1 in zones.retain_grants)
+    )
+  end
 
   defp track_end_turn(%{phase: :discard} = combat, id, result) do
     {state, trace} =

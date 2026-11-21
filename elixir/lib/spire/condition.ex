@@ -42,6 +42,14 @@ defmodule Spire.Condition do
   def card_in(_owner, _card, _zone),
     do: raise(ArgumentError, "card-location predicates require a public zone")
 
+  def card_retention_granted(owner, card) do
+    unless Target.valid?(owner) and CardRef.valid?(card),
+      do: raise(ArgumentError, "invalid card Retain predicate")
+
+    %__MODULE__{op: :card_retention_granted, arguments: [owner, card]}
+  end
+
+  def bind(%__MODULE__{op: :card_retention_granted} = condition, _amount), do: condition
   def bind(%__MODULE__{op: :card_in} = condition, _amount), do: condition
   def bind(%__MODULE__{op: :stance_is} = condition, _amount), do: condition
 
@@ -61,6 +69,9 @@ defmodule Spire.Condition do
   def bind_targets(%__MODULE__{op: :stance_is, arguments: [owner, stance]}, bindings),
     do: stance_is(Target.bind(owner, bindings), stance)
 
+  def bind_targets(%__MODULE__{op: :card_retention_granted, arguments: [owner, card]}, bindings),
+    do: card_retention_granted(Target.bind(owner, bindings), CardRef.bind(card, bindings))
+
   def bind_targets(%__MODULE__{} = condition, bindings) do
     arguments =
       Enum.map(condition.arguments, fn
@@ -75,6 +86,7 @@ defmodule Spire.Condition do
 
   def bind_play(%__MODULE__{op: :card_in} = condition, _context), do: condition
   def bind_play(%__MODULE__{op: :stance_is} = condition, _context), do: condition
+  def bind_play(%__MODULE__{op: :card_retention_granted} = condition, _context), do: condition
 
   def bind_play(%__MODULE__{} = condition, context) do
     arguments =
@@ -116,6 +128,16 @@ defmodule Spire.Condition do
 
   def evaluate(%__MODULE__{op: :card_in, arguments: [owner, card, zone]}, state),
     do: card in Map.fetch!(State.zones!(state, owner), zone)
+
+  def evaluate(%__MODULE__{op: :card_retention_granted, arguments: [owner, card]}, state),
+    do: card in State.zones!(state, owner).retain_grants
+
+  def mechanics(%__MODULE__{op: :card_retention_granted, arguments: [owner, card]}),
+    do: %{
+      op: :card_retention_granted,
+      owner: Target.mechanics(owner),
+      card: CardRef.mechanics(card)
+    }
 
   def mechanics(%__MODULE__{op: :card_in, arguments: [owner, card, zone]}),
     do: %{op: :card_in, owner: Target.mechanics(owner), card: CardRef.mechanics(card), zone: zone}
