@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "classification": "python_checkpoint_parity",
+  "reference": "powers.conclusion.POWER; actual apply/remove and end-turn cleanup; enemy phase paused",
+  "cases": [
+    {
+      "initial": 0,
+      "addition": 0,
+      "removal": false,
+      "applied": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      },
+      "removed": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    },
+    {
+      "initial": 0,
+      "addition": 0,
+      "removal": true,
+      "applied": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      },
+      "removed": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    },
+    {
+      "initial": 0,
+      "addition": 1,
+      "removal": false,
+      "applied": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "removed": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    },
+    {
+      "initial": 0,
+      "addition": 1,
+      "removal": true,
+      "applied": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "removed": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    },
+    {
+      "initial": 0,
+      "addition": 3,
+      "removal": false,
+      "applied": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "removed": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    },
+    {
+      "initial": 0,
+      "addition": 3,
+      "removal": true,
+      "applied": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "removed": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    },
+    {
+      "initial": 1,
+      "addition": 0,
+      "removal": false,
+      "applied": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "removed": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    },
+    {
+      "initial": 1,
+      "addition": 0,
+      "removal": true,
+      "applied": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "removed": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    },
+    {
+      "initial": 1,
+      "addition": 1,
+      "removal": false,
+      "applied": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "removed": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    },
+    {
+      "initial": 1,
+      "addition": 1,
+      "removal": true,
+      "applied": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "removed": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    },
+    {
+      "initial": 1,
+      "addition": 3,
+      "removal": false,
+      "applied": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "removed": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    },
+    {
+      "initial": 1,
+      "addition": 3,
+      "removal": true,
+      "applied": {
+        "stacks": 1,
+        "energy": 3,
+        "playable": []
+      },
+      "removed": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      },
+      "ended": {
+        "stacks": 0,
+        "energy": 3,
+        "playable": [
+          "free",
+          "paid"
+        ]
+      }
+    }
+  ]
+}

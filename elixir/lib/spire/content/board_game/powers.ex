@@ -9,6 +9,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.MentalFortress
   alias Spire.Content.BoardGame.Powers.LikeWater
   alias Spire.Content.BoardGame.Powers.SimmeringFury
+  alias Spire.Content.BoardGame.Powers.Conclusion
 
   def definitions,
     do: [
@@ -20,7 +21,8 @@ defmodule Spire.Content.BoardGame.Powers do
       Rushdown.definition(),
       MentalFortress.definition(),
       LikeWater.definition(),
-      SimmeringFury.definition()
+      SimmeringFury.definition(),
+      Conclusion.definition()
     ]
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
