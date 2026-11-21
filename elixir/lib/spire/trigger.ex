@@ -6,6 +6,7 @@ defmodule Spire.Trigger do
     :event,
     :body,
     :actor,
+    :actor_role,
     :card,
     :max_per_turn,
     :max_per_combat,
@@ -21,6 +22,7 @@ defmodule Spire.Trigger do
     trigger = struct!(__MODULE__, Keyword.merge(options, event: event, body: body))
 
     unless event in Event.types() and (is_nil(trigger.actor) or Target.valid?(trigger.actor)) and
+             trigger.actor_role in [nil, :player, :enemy] and
              (is_nil(trigger.card) or CardRef.valid?(trigger.card)) and
              is_struct(trigger.condition, Condition) and
              is_struct(trigger.resolution_condition, Condition) and
@@ -40,6 +42,7 @@ defmodule Spire.Trigger do
     %{
       event: trigger.event,
       actor: if(is_nil(trigger.actor), do: nil, else: Target.mechanics(trigger.actor)),
+      actor_role: trigger.actor_role,
       card: if(is_nil(trigger.card), do: nil, else: CardRef.mechanics(trigger.card)),
       body: Program.mechanics(trigger.body),
       condition: Condition.mechanics(trigger.condition),

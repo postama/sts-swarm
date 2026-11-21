@@ -22,6 +22,21 @@ expressions snapshot actual gains/losses with their units, while ordinary
 resource reads remain live until resolution. Unregistering stops future matches
 without deleting previously queued snapshots. No probability is modeled yet.
 
+An optional `actor_role` filter accepts `player` or `enemy`; nil accepts either.
+It tests the role of the event actor and combines with actor identity and card
+filters. For `debuff_applied`, that actor is the recipient, not the source of the
+application. Rejected events do not reserve uses. The role is included in the
+shared mechanics tree and strict worker exchange, rather than inferred from IDs.
+
+`scripts.port_enemy_debuff_trigger_fixtures` exercises actual Python Distraction
+callbacks in 12 scenarios with 60 resource checkpoints, including capped token
+attempts and player debuffs. Elixir tests compare a generic enemy-filtered
+trigger, applying the documented player Block cap correction. Separate tests
+cover combined filters, captured Power quantities, reapplication, turn reset,
+previews and serialization. This shared primitive does not register Distraction
+as a playable Power or establish printed-card verification. Multiplayer credit
+for which player applied a token remains unsupported.
+
 An optional `card` filter matches the event's physical-copy ID. A missing
 filter matches all cards; a specified filter excludes other copies and events
 without a card. Nonmatches do not reserve turn/combat uses. Source-copy bindings

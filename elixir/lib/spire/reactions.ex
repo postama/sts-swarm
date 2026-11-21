@@ -66,7 +66,7 @@ defmodule Spire.Reactions do
     _ = State.actor!(state, event.actor)
 
     Enum.reduce(Enum.sort(state.reactions.triggers), state, fn {id, trigger}, state ->
-      if matches?(trigger, event) and eligible?(state, id, trigger) and
+      if matches?(state, trigger, event) and eligible?(state, id, trigger) and
            Condition.evaluate(Condition.bind(trigger.condition, event.amount), state) do
         reaction = %{
           id: state.reactions.next_id,
@@ -205,9 +205,10 @@ defmodule Spire.Reactions do
     {%{state | reactions: reactions}, pending}
   end
 
-  defp matches?(trigger, event),
+  defp matches?(state, trigger, event),
     do:
       trigger.event == event.type and (is_nil(trigger.actor) or trigger.actor == event.actor) and
+        (is_nil(trigger.actor_role) or State.actor!(state, event.actor).role == trigger.actor_role) and
         (is_nil(trigger.card) or trigger.card == event.card)
 
   defp eligible?(state, id, trigger) do

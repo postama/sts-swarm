@@ -1,0 +1,631 @@
+{
+  "schema_version": 1,
+  "reference": "actual Distraction POWER and positive token-application callbacks",
+  "classification": "python_callback_parity_with_official_block_cap_expectations",
+  "cases": [
+    {
+      "block": 0,
+      "capped": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 2,
+          "block": 2,
+          "player_weak": 1,
+          "weak": 1,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 2,
+          "block": 2,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 2,
+          "block": 2,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 2,
+          "block": 2,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 1,
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "block": 0,
+      "capped": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 2,
+          "block": 2,
+          "player_weak": 1,
+          "weak": 1,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 2,
+          "block": 2,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 2,
+          "block": 2,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 2,
+          "block": 2,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 1,
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "block": 0,
+      "capped": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "block": 0,
+      "capped": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 0,
+          "block": 0,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "block": 19,
+      "capped": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 21,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 1,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 21,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 21,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 21,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 1,
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "block": 19,
+      "capped": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 21,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 1,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 21,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 21,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 21,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 1,
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "block": 19,
+      "capped": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "block": 19,
+      "capped": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 19,
+          "block": 19,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "block": 20,
+      "capped": false,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 22,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 1,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 22,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 22,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 0,
+          "rng_state": 0
+        },
+        {
+          "python_block": 22,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 1,
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "block": 20,
+      "capped": false,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 0,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 22,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 1,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 22,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 0,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 22,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 0,
+          "rng_state": 42
+        },
+        {
+          "python_block": 22,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 2,
+          "vulnerable": 1,
+          "poison": 1,
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "block": 20,
+      "capped": true,
+      "seed": 0,
+      "checkpoints": [
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        },
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "block": 20,
+      "capped": true,
+      "seed": 42,
+      "checkpoints": [
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        },
+        {
+          "python_block": 20,
+          "block": 20,
+          "player_weak": 1,
+          "weak": 3,
+          "vulnerable": 3,
+          "poison": 30,
+          "rng_state": 42
+        }
+      ]
+    }
+  ]
+}

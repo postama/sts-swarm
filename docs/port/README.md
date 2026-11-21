@@ -59,6 +59,7 @@ coverage. Their individual notes record pending interactions.
 | Energy | [Gain, loss and affordable payment; cost modifiers pending](energy.md) |
 | Composition | [Ordered rules, conditions and repetition](composition.md) |
 | Reactions | [Deferred events, simultaneous choices, limits and bound quantities](reactions.md) |
+| Trigger actor roles | [Recipient roles, conjunctive filters and matching-only use limits](reactions.md) |
 | Draw | [Python draw/shuffle parity and conservative chance boundary](draw.md) |
 | Exchange | [Versioned JSON for the current core, not full game state](serialization.md) |
 | Targets | [Typed actor bindings through all rule structures](targets.md) |
