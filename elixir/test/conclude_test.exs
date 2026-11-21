@@ -79,7 +79,7 @@ defmodule Spire.ConcludeTest do
         preview = CardPlay.preview(initial, catalog, "p", action)
         assert preview.observation == State.observe(waiting)
         assert preview.trace == trace
-        # Python completes its card placement before the follow-up target choice.
+        # Both implementations keep the resolving card outside hand/discard during the choice.
         assert State.actor!(waiting, "p").energy == example["energy"] - 1
         assert Choices.available(waiting) == Enum.map(example["targets"], &"e#{&1}")
         assert State.zones!(waiting, "p").playing == [key]

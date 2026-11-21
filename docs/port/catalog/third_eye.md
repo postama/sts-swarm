@@ -20,11 +20,10 @@ on/off, Energy 0/1 and two seeds, enumerating every resulting Scry selection.
 Tests preserve raw Python Block beside corrected expectations and compare
 affordability, costs, Block, revealed copies, subset choices, final piles,
 Skill/draw facts, RNG and worker exchange. Hidden previews stop after Block
-and before inspection; revealed choices preview exactly. Python places the
-card before its target/inspection follow-up; Elixir's pending-card lifecycle
-keeps it in playing until completion, so parity claims cover the stated
-resources, revealed decision and completed outcomes rather than identical
-intermediate card placement.
+and before inspection; revealed choices preview exactly. Both implementations
+keep the resolving card out of hand and discard during inspection. Python
+holds its continuation outside the piles; Elixir records the physical copy in
+the explicit playing zone until completion.
 
 A native interaction starts at 19 Block: upgraded Third Eye gains exactly one
 actual Block before its Scry decision. A deferred Block-gained ability cannot
