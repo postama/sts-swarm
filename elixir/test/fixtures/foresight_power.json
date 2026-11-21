@@ -1,0 +1,5874 @@
+{
+  "schema_version": 1,
+  "reference": "powers.foresight; APPLY_POWER and isolated TURN_START callback",
+  "comparison_scope": "callback reveal/choice/piles, not full turn timing or normal draw",
+  "classification": "python_callback_parity",
+  "cases": [
+    {
+      "stacks": 0,
+      "draw": [],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 0,
+        "rng_state": 0
+      },
+      "results": []
+    },
+    {
+      "stacks": 0,
+      "draw": [],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 0,
+        "rng_state": 42
+      },
+      "results": []
+    },
+    {
+      "stacks": 0,
+      "draw": [
+        "d0"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 0,
+        "rng_state": 0
+      },
+      "results": []
+    },
+    {
+      "stacks": 0,
+      "draw": [
+        "d0"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 0,
+        "rng_state": 42
+      },
+      "results": []
+    },
+    {
+      "stacks": 0,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 0,
+        "rng_state": 0
+      },
+      "results": []
+    },
+    {
+      "stacks": 0,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 0,
+        "rng_state": 42
+      },
+      "results": []
+    },
+    {
+      "stacks": 0,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 0,
+        "rng_state": 0
+      },
+      "results": []
+    },
+    {
+      "stacks": 0,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 0,
+        "rng_state": 42
+      },
+      "results": []
+    },
+    {
+      "stacks": 1,
+      "draw": [],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 1,
+        "rng_state": 0
+      },
+      "results": []
+    },
+    {
+      "stacks": 1,
+      "draw": [],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 1,
+        "rng_state": 42
+      },
+      "results": []
+    },
+    {
+      "stacks": 1,
+      "draw": [
+        "d0"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d0"
+        ],
+        "stacks": 1,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "draw": [
+        "d0"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d0"
+        ],
+        "stacks": 1,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d2"
+        ],
+        "stacks": 1,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d2"
+        ],
+        "stacks": 1,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d4"
+        ],
+        "stacks": 1,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 1,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d4"
+        ],
+        "stacks": 1,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4"
+            ],
+            "revealed": [],
+            "stacks": 1,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "draw": [],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 2,
+        "rng_state": 0
+      },
+      "results": []
+    },
+    {
+      "stacks": 2,
+      "draw": [],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 2,
+        "rng_state": 42
+      },
+      "results": []
+    },
+    {
+      "stacks": 2,
+      "draw": [
+        "d0"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d0"
+        ],
+        "stacks": 2,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "draw": [
+        "d0"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d0"
+        ],
+        "stacks": 2,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d2",
+          "d1"
+        ],
+        "stacks": 2,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d2",
+          "d1"
+        ],
+        "stacks": 2,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d4",
+          "d3"
+        ],
+        "stacks": 2,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 2,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d4",
+          "d3"
+        ],
+        "stacks": 2,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 2,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "draw": [],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 3,
+        "rng_state": 0
+      },
+      "results": []
+    },
+    {
+      "stacks": 3,
+      "draw": [],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 3,
+        "rng_state": 42
+      },
+      "results": []
+    },
+    {
+      "stacks": 3,
+      "draw": [
+        "d0"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d0"
+        ],
+        "stacks": 3,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "draw": [
+        "d0"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d0"
+        ],
+        "stacks": 3,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d2",
+          "d1",
+          "d0"
+        ],
+        "stacks": 3,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d2",
+          "d1",
+          "d0"
+        ],
+        "stacks": 3,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d4",
+          "d3",
+          "d2"
+        ],
+        "stacks": 3,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 3,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d4",
+          "d3",
+          "d2"
+        ],
+        "stacks": 3,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 3,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 4,
+      "draw": [],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 4,
+        "rng_state": 0
+      },
+      "results": []
+    },
+    {
+      "stacks": 4,
+      "draw": [],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 4,
+        "rng_state": 42
+      },
+      "results": []
+    },
+    {
+      "stacks": 4,
+      "draw": [
+        "d0"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d0"
+        ],
+        "stacks": 4,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 4,
+      "draw": [
+        "d0"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d0"
+        ],
+        "stacks": 4,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 4,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d2",
+          "d1",
+          "d0"
+        ],
+        "stacks": 4,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 4,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d2",
+          "d1",
+          "d0"
+        ],
+        "stacks": 4,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 4,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d4",
+          "d3",
+          "d2",
+          "d1"
+        ],
+        "stacks": 4,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 4,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d4",
+          "d3",
+          "d2",
+          "d1"
+        ],
+        "stacks": 4,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 4,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 99,
+      "draw": [],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 99,
+        "rng_state": 0
+      },
+      "results": []
+    },
+    {
+      "stacks": 99,
+      "draw": [],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [],
+        "discard": [
+          "old"
+        ],
+        "revealed": [],
+        "stacks": 99,
+        "rng_state": 42
+      },
+      "results": []
+    },
+    {
+      "stacks": 99,
+      "draw": [
+        "d0"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d0"
+        ],
+        "stacks": 99,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 99,
+      "draw": [
+        "d0"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d0"
+        ],
+        "stacks": 99,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 99,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d2",
+          "d1",
+          "d0"
+        ],
+        "stacks": 99,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 99,
+      "draw": [
+        "d0",
+        "d1",
+        "d2"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d2",
+          "d1",
+          "d0"
+        ],
+        "stacks": 99,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 99,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 0,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d4",
+          "d3",
+          "d2",
+          "d1",
+          "d0"
+        ],
+        "stacks": 99,
+        "rng_state": 0
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 0
+          }
+        }
+      ]
+    },
+    {
+      "stacks": 99,
+      "draw": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ],
+      "seed": 42,
+      "waiting": {
+        "hand": [
+          "held"
+        ],
+        "draw": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4"
+        ],
+        "discard": [
+          "old"
+        ],
+        "revealed": [
+          "d4",
+          "d3",
+          "d2",
+          "d1",
+          "d0"
+        ],
+        "stacks": 99,
+        "rng_state": 42
+      },
+      "results": [
+        {
+          "selected": [],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2",
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2",
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d3",
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2",
+            "d1"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d0"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2",
+              "d1"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d1"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d2"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d3"
+            ],
+            "discard": [
+              "old",
+              "d4",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d3",
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [
+              "d4"
+            ],
+            "discard": [
+              "old",
+              "d3",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        },
+        {
+          "selected": [
+            "d4",
+            "d3",
+            "d2",
+            "d1",
+            "d0"
+          ],
+          "after": {
+            "hand": [
+              "held"
+            ],
+            "draw": [],
+            "discard": [
+              "old",
+              "d4",
+              "d3",
+              "d2",
+              "d1",
+              "d0"
+            ],
+            "revealed": [],
+            "stacks": 99,
+            "rng_state": 42
+          }
+        }
+      ]
+    }
+  ]
+}
