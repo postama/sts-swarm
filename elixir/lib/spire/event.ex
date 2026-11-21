@@ -29,6 +29,7 @@ defmodule Spire.Event do
     :card_moved,
     :card_turn_end,
     :turn_start,
+    :turn_start_before_draw,
     :turn_end,
     :combat_start,
     :combat_end,

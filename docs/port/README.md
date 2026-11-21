@@ -72,6 +72,7 @@ coverage. Their individual notes record pending interactions.
 | Retain | [Per-copy memory and compositional play-context snapshots](retain.md) |
 | Temporary Retain | [Per-copy grants, discard expiry and explicit Ethereal source limitation](retain_grants.md) |
 | Scry | [Bounded inspection, subset discard, known prefixes and hidden preview boundary](scry.md) |
+| Before-draw timing | [Explicit exception window, reset, inspection and normal draw/roll order](before_draw.md) |
 | Card-play blocking Powers | [Owner-scoped gates and expiry after end-turn abilities](card_play_blocks.md) |
 | Card upgrades | [Explicit metadata, upgrade trees and physical-copy mapping](card_upgrades.md) |
 | Card counts | [Filtered public-zone counts and scoped numerical values](card_counts.md) |

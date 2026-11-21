@@ -19,6 +19,8 @@ after drawing, matching the printed order. Python `_start_turn` executes its
 TURN_START trigger before drawing; source-specific effects depending on that
 ordering need corrected expectations, not blind parity. The current source
 tests establish the printed timing with a hand-count-dependent start ability.
+[Explicit before-draw abilities](before_draw.md) have a separate event and
+resumable phase after reset; only definitions with that explicit timing use it.
 
 End-of-turn abilities finish before discard choices. Discard order is a legal
 choice because it can affect future pile behavior. Python exposes a combined
@@ -41,7 +43,7 @@ phase checkpoints and independent worker execution. Preview advances only
 through deterministic prefixes and stops before future draws. Exact transition
 helpers are shared with execution; no separate damage arithmetic is used.
 
-Complete core combat checkpoints use version 3 and tagged actions version 1 envelopes,
+Complete core combat checkpoints use the current [versioned schemas](serialization.md),
 containing versioned state/catalog envelopes and structured enemy rules.
 Pending phase, remaining enemies, acting enemy and reaction queue survive a
 round-trip. Full private checkpoints are for trusted replay/worker use only.
@@ -51,7 +53,7 @@ round-trip. Full private checkpoints are for trusted replay/worker use only.
 [Shared die rolls](die.md) have a separate verified port. Die manipulation,
 special enemy transitions and boss/row
 ordering derivation, prebattle rules, retention/Ethereal, ongoing powers,
-status duration and immunities, copying, Scry/target continuations, fatal rescue,
+status duration and immunities, copying, forced plays during Scry, fatal rescue,
 on-death summons/revival, combat-end resets/rewards and run integration remain
 pending. [Die-selected/scripted patterns](enemy_patterns.md) now have their own
 verified port. The broad catalog remains unported and

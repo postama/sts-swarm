@@ -48,6 +48,7 @@ defmodule Spire.Combat do
   @phases [
     :setup,
     :start_turn,
+    :draw,
     :roll,
     :die_modify,
     :die_lock,
@@ -464,7 +465,20 @@ defmodule Spire.Combat do
     }
 
     tracks = Map.new(combat.enemy_tracks, fn {id, track} -> {id, %{track | selection: nil}} end)
-    combat = %{combat | state: state, enemy_tracks: tracks, turn: combat.turn + 1, phase: :roll}
+
+    state =
+      Reactions.record(
+        state,
+        Event.new(:turn_start_before_draw, combat.player, Quantity.literal(:count, 1))
+      )
+
+    combat = %{combat | state: state, enemy_tracks: tracks, turn: combat.turn + 1, phase: :draw}
+    settle(combat, trace ++ [reset], mode)
+  end
+
+  defp advance(%{phase: :draw} = combat, trace, mode) do
+    state = combat.state
+    combat = %{combat | phase: :roll}
     draw = Effect.draw(combat.player, Quantity.literal(:count, combat.hand_size))
 
     result =
@@ -476,7 +490,7 @@ defmodule Spire.Combat do
              {state, [result]}
            end).()
 
-    continue(combat, result, trace ++ [reset], mode)
+    continue(combat, result, trace, mode)
   end
 
   defp advance(%{phase: :start_window} = combat, trace, mode) do
