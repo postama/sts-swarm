@@ -12,6 +12,7 @@ defmodule Spire.Content.BoardGame.Powers do
   alias Spire.Content.BoardGame.Powers.Conclusion
   alias Spire.Content.BoardGame.Powers.Foresight
   alias Spire.Content.BoardGame.Powers.TimeWarp
+  alias Spire.Content.BoardGame.Powers.Accuracy
 
   def definitions,
     do: [
@@ -26,7 +27,8 @@ defmodule Spire.Content.BoardGame.Powers do
       SimmeringFury.definition(),
       Conclusion.definition(),
       Foresight.definition(),
-      TimeWarp.definition()
+      TimeWarp.definition(),
+      Accuracy.definition()
     ]
 
   def all, do: Map.new(definitions(), &{&1.key, &1})
