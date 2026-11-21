@@ -1,0 +1,7127 @@
+{
+  "schema_version": 1,
+  "reference": "actual Malaise CARD/UPGRADED; all legal PlayCard X values and targets",
+  "classification": "python_malaise_token_payment_and_exhaust_parity",
+  "cases": [
+    {
+      "key": "BGMalaise",
+      "energy": 0,
+      "weak": 0,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 0,
+      "weak": 0,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 0,
+      "weak": 0,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 0,
+      "weak": 0,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 0,
+      "weak": 3,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 0,
+      "weak": 3,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 0,
+      "weak": 3,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 0,
+      "weak": 3,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 2,
+      "weak": 0,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 2
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 2,
+      "weak": 0,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 2
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 2,
+      "weak": 0,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 2,
+      "weak": 0,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 2,
+      "weak": 3,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 2
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 2,
+      "weak": 3,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 2
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 2,
+      "weak": 3,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 2,
+      "weak": 3,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 6,
+      "weak": 0,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 2
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 4
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 4
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 5
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 5
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 6
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 6
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 6,
+      "weak": 0,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 2
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 4
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 4
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 5
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 5
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 6
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 6
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 6,
+      "weak": 0,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 6,
+      "weak": 0,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 6,
+      "weak": 3,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 2
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 4
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 4
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 5
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 5
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 6
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 6
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 6,
+      "weak": 3,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 2
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 4
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 4
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 5
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 5
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 6
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 6
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 6,
+      "weak": 3,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise",
+      "energy": 6,
+      "weak": 3,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 0,
+      "weak": 0,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 0,
+      "weak": 0,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 0,
+      "weak": 0,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 0,
+      "weak": 0,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 0,
+      "weak": 3,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 0,
+      "weak": 3,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 0,
+      "weak": 3,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 0,
+      "weak": 3,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 2,
+      "weak": 0,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 2
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 2,
+      "weak": 0,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 2
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 2,
+      "weak": 0,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 2,
+      "weak": 0,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 2,
+      "weak": 3,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 2
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 2,
+      "weak": 3,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 2
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 2,
+      "weak": 3,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 2,
+      "weak": 3,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 6,
+      "weak": 0,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 2
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 4
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 4
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 5
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 5
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 6
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 6
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 7
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 7
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 6,
+      "weak": 0,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 2
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 4
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 4
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 5
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 5
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 6
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 6
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 7
+            },
+            {
+              "weak": 0,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 7
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 6,
+      "weak": 0,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 6,
+      "weak": 0,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 1,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 1,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 2,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 2,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 0,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 0,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 6,
+      "weak": 3,
+      "pool": 0,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 2
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 4
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 4
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 5
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 5
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 6
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 6
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 7
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 7
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 6,
+      "weak": 3,
+      "pool": 0,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 1
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 2
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 2
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 3
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 3
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 4
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 4
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 5
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 5
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 6
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 6
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 7
+            },
+            {
+              "weak": 3,
+              "poison": 0
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 7
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 6,
+      "weak": 3,
+      "pool": 29,
+      "seed": 0,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 0
+        }
+      ]
+    },
+    {
+      "key": "BGMalaise+",
+      "energy": 6,
+      "weak": 3,
+      "pool": 29,
+      "seed": 42,
+      "outcomes": [
+        {
+          "x_energy": 0,
+          "target": 0,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 0,
+          "target": 1,
+          "energy": 6,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 0,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 1,
+          "target": 1,
+          "energy": 5,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 0,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 2,
+          "target": 1,
+          "energy": 4,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 0,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 3,
+          "target": 1,
+          "energy": 3,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 0,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 4,
+          "target": 1,
+          "energy": 2,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 0,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 5,
+          "target": 1,
+          "energy": 1,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 0,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 1
+            },
+            {
+              "weak": 3,
+              "poison": 29
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        },
+        {
+          "x_energy": 6,
+          "target": 1,
+          "energy": 0,
+          "enemies": [
+            {
+              "weak": 3,
+              "poison": 0
+            },
+            {
+              "weak": 3,
+              "poison": 30
+            }
+          ],
+          "exhaust": [
+            "BGMalaise+"
+          ],
+          "rng_state": 42
+        }
+      ]
+    }
+  ]
+}

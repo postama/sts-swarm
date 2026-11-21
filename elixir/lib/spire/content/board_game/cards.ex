@@ -20,6 +20,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.CripplingCloud
   alias Spire.Content.BoardGame.Cards.BouncingFlask
   alias Spire.Content.BoardGame.Cards.Envenom
+  alias Spire.Content.BoardGame.Cards.Malaise
   alias Spire.Content.BoardGame.Cards.Meditate
   alias Spire.Content.BoardGame.Cards.Conclude
   alias Spire.Content.BoardGame.Cards.ThirdEye
@@ -139,6 +140,7 @@ defmodule Spire.Content.BoardGame.Cards do
         CripplingCloud.definitions() ++
         BouncingFlask.definitions() ++
         Envenom.definitions() ++
+        Malaise.definitions() ++
         Sentinel.definitions() ++
         DarkEmbrace.definitions() ++
         TrueGrit.definitions() ++
