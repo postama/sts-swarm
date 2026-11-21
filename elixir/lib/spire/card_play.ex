@@ -10,6 +10,7 @@ defmodule Spire.CardPlay do
     Effect,
     Event,
     Program,
+    Power,
     Quantity,
     Reactions,
     Resolver,
@@ -22,7 +23,7 @@ defmodule Spire.CardPlay do
     if actor.role != :player, do: raise(ArgumentError, "card owner must be a player")
 
     if not is_nil(state.pending_choice) or state.reactions.pending != [] or
-         State.outcome(state) != :ongoing do
+         State.outcome(state) != :ongoing or Power.card_play_blocked?(state, player) do
       []
     else
       for copy <- State.zones!(state, player).hand,

@@ -394,6 +394,11 @@ defmodule Spire.Combat do
       combat.phase == :discard and combat.wrath_end_pending ->
         finish_end_damage(combat, trace, mode)
 
+      combat.phase == :discard and
+          Spire.PowerChange.expiring_after_end_turn?(combat.state, combat.player) ->
+        {state, expiry} = Spire.PowerChange.expire_after_end_turn(combat.state, combat.player)
+        settle(%{combat | state: state}, trace ++ expiry, mode)
+
       combat.phase == :discard and discardable(combat) != [] ->
         {combat, trace}
 

@@ -90,25 +90,25 @@ defmodule Spire.Codec do
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 20)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 21)
 
-  def decode_rule(json), do: json |> envelope!("rule", 20) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 21) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 21)
-  def decode_trigger(json), do: json |> envelope!("trigger", 21) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 22)
+  def decode_trigger(json), do: json |> envelope!("trigger", 22) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 19)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 20)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 19) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 20) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
     do: encode("die_control", DieControl.mechanics(control), 5)
 
   def decode_die_control(json), do: json |> envelope!("die_control", 5) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 24)
-  def decode_card(json), do: json |> envelope!("card", 24) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 25)
+  def decode_card(json), do: json |> envelope!("card", 25) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -117,12 +117,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      24
+      25
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 24)
+    node = envelope!(json, "catalog", 25)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -325,12 +325,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      33
+      34
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 33)
+    data = envelope!(json, "state", 34)
 
     keys!(data, [
       "actors",
@@ -743,7 +743,14 @@ defmodule Spire.Codec do
   end
 
   defp power!(node) do
-    keys!(node, ["key", "triggers", "max_stacks", "hit_bonuses"])
+    keys!(node, [
+      "key",
+      "triggers",
+      "max_stacks",
+      "hit_bonuses",
+      "blocks_card_play",
+      "expires_after_end_turn"
+    ])
 
     limit =
       case node["max_stacks"] do
@@ -759,7 +766,9 @@ defmodule Spire.Codec do
 
     Power.new(node["key"], Enum.map(node["triggers"], &trigger!/1),
       max_stacks: limit,
-      hit_bonuses: Enum.map(node["hit_bonuses"], &hit_bonus!/1)
+      hit_bonuses: Enum.map(node["hit_bonuses"], &hit_bonus!/1),
+      blocks_card_play: node["blocks_card_play"],
+      expires_after_end_turn: node["expires_after_end_turn"]
     )
   end
 

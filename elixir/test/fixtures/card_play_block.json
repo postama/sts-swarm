@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "classification": "python_checkpoint_parity",
+  "reference": "PowerDefinition.blocks_card_play/expires_after_end_turn; legal_actions; END_TURN callback/cleanup",
+  "cases": [
+    {
+      "blocked": false,
+      "expiry": false,
+      "stacks": 0,
+      "before": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 2
+      }
+    },
+    {
+      "blocked": false,
+      "expiry": false,
+      "stacks": 1,
+      "before": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 1,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 1,
+        "energy": 3
+      }
+    },
+    {
+      "blocked": false,
+      "expiry": false,
+      "stacks": 2,
+      "before": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 2,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 2,
+        "energy": 4
+      }
+    },
+    {
+      "blocked": false,
+      "expiry": false,
+      "stacks": 3,
+      "before": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 3,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 3,
+        "energy": 5
+      }
+    },
+    {
+      "blocked": false,
+      "expiry": true,
+      "stacks": 0,
+      "before": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 2
+      }
+    },
+    {
+      "blocked": false,
+      "expiry": true,
+      "stacks": 1,
+      "before": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 1,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 3
+      }
+    },
+    {
+      "blocked": false,
+      "expiry": true,
+      "stacks": 2,
+      "before": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 2,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 4
+      }
+    },
+    {
+      "blocked": false,
+      "expiry": true,
+      "stacks": 3,
+      "before": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 3,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 5
+      }
+    },
+    {
+      "blocked": true,
+      "expiry": false,
+      "stacks": 0,
+      "before": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 2
+      }
+    },
+    {
+      "blocked": true,
+      "expiry": false,
+      "stacks": 1,
+      "before": {
+        "playable": [],
+        "stacks": 1,
+        "energy": 2
+      },
+      "after": {
+        "playable": [],
+        "stacks": 1,
+        "energy": 3
+      }
+    },
+    {
+      "blocked": true,
+      "expiry": false,
+      "stacks": 2,
+      "before": {
+        "playable": [],
+        "stacks": 2,
+        "energy": 2
+      },
+      "after": {
+        "playable": [],
+        "stacks": 2,
+        "energy": 4
+      }
+    },
+    {
+      "blocked": true,
+      "expiry": false,
+      "stacks": 3,
+      "before": {
+        "playable": [],
+        "stacks": 3,
+        "energy": 2
+      },
+      "after": {
+        "playable": [],
+        "stacks": 3,
+        "energy": 5
+      }
+    },
+    {
+      "blocked": true,
+      "expiry": true,
+      "stacks": 0,
+      "before": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 2
+      }
+    },
+    {
+      "blocked": true,
+      "expiry": true,
+      "stacks": 1,
+      "before": {
+        "playable": [],
+        "stacks": 1,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 3
+      }
+    },
+    {
+      "blocked": true,
+      "expiry": true,
+      "stacks": 2,
+      "before": {
+        "playable": [],
+        "stacks": 2,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 4
+      }
+    },
+    {
+      "blocked": true,
+      "expiry": true,
+      "stacks": 3,
+      "before": {
+        "playable": [],
+        "stacks": 3,
+        "energy": 2
+      },
+      "after": {
+        "playable": [
+          "a",
+          "b"
+        ],
+        "stacks": 0,
+        "energy": 5
+      }
+    }
+  ]
+}

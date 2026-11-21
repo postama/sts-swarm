@@ -9,6 +9,8 @@ Optional [stack limits](power_caps.md) are explicit typed definition metadata;
 additive applications saturate through the same shared Power-change path.
 [Passive conditional hit bonuses](hit_bonuses.md) reuse typed conditions and
 damage quantities independently of triggered abilities.
+[Card-play restrictions and temporary expiry](card_play_blocks.md) are explicit
+definition flags, resolved by the shared legality and end-turn lifecycle.
 
 `Quantity.power(:stacks)` is a meaningful count expression. Binding the Power
 instance snapshots this source count in its trigger body and predicates.
@@ -54,7 +56,7 @@ conflicting definitions, preview/execution agreement and serialization.
 
 This port supports deterministic triggered Powers and explicit application/removal.
 It does not claim passive damage/cost modifiers, active-use Power actions,
-temporary durations, special stack caps/replacement rules, on-application
+other duration boundaries, special replacement rules, on-application
 callbacks or end-of-combat cleanup. Immediate printed effects can be composed
 before/after Power application, but catalog-specific ordering must be verified.
 Enemy-source Powers requiring an opposing target or card-copy binding still

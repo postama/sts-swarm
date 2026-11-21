@@ -89,6 +89,29 @@ defmodule Spire.PowerChange do
      }}
   end
 
+  def expiring_after_end_turn?(state, owner),
+    do:
+      Enum.any?(Map.get(state.powers, owner, %{}), fn {_key, entry} ->
+        entry.definition.expires_after_end_turn
+      end)
+
+  @doc "Expires owner-bound Powers after end-turn abilities, before discard and enemy actions."
+  def expire_after_end_turn(state, owner) do
+    state.powers
+    |> Map.get(owner, %{})
+    |> Enum.sort()
+    |> Enum.filter(fn {_key, entry} -> entry.definition.expires_after_end_turn end)
+    |> Enum.reduce({state, []}, fn {_key, entry}, {state, trace} ->
+      {next, result} =
+        resolve(
+          state,
+          new(:remove_power, owner, entry.definition, Quantity.literal(:count, entry.stacks))
+        )
+
+      {next, trace ++ [Map.put(result, :reason, :end_turn_expiry)]}
+    end)
+  end
+
   defp prefix(owner, key),
     do:
       "@power/" <>
@@ -104,7 +127,9 @@ defmodule Spire.PowerChange do
         _ =
           Power.new(entry.definition.key, entry.definition.triggers,
             max_stacks: entry.definition.max_stacks,
-            hit_bonuses: entry.definition.hit_bonuses
+            hit_bonuses: entry.definition.hit_bonuses,
+            blocks_card_play: entry.definition.blocks_card_play,
+            expires_after_end_turn: entry.definition.expires_after_end_turn
           )
 
         unless entry.definition.key == key and is_integer(entry.stacks) and entry.stacks > 0 and
