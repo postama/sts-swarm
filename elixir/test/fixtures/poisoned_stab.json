@@ -1,0 +1,7879 @@
+{
+  "schema_version": 1,
+  "reference": "actual Poisoned Stab CARD/UPGRADED; PlayCard and Poison callback",
+  "classification": "python_catalog_and_poison_resource_parity",
+  "cases": [
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 2,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 2,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 97,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 97,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 1,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 1,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 3,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 3,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 2,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 2,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 96,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 96,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 93,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 93,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 64,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 64,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 64,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 64,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 96,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 96,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 97,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 97,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 1,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 1,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 96,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 96,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 99,
+        "block": 0,
+        "poison": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 97,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 97,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 2,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 2,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 96,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 96,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 1,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 1,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 3,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 3,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 3,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 97,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 97,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 99,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 69,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 2,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 2,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 2,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 95,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 95,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 92,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 92,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 64,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 64,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 64,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 94,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 64,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 95,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 95,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 96,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 96,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 98,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 68,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 1,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 1,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 1,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 95,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 95,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 97,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 67,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 0,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 98,
+        "block": 0,
+        "poison": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 29,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 0,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGPoisonedStab+",
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "poison": 30,
+      "seed": 42,
+      "after_play": {
+        "hp": 100,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      },
+      "after_proc": {
+        "hp": 70,
+        "block": 0,
+        "poison": 30,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [],
+        "exhaust": [
+          "BGPoisonedStab+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}

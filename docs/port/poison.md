@@ -56,7 +56,9 @@ that the global rule's fixed Block-bypass semantics cannot be substituted in
 serialized inputs.
 
 [Deadly Poison](catalog/deadly_poison.md) has separate named-card and lifecycle
-evidence. Other Poison-producing cards and Powers remain separate conversions. Area
+evidence. [Poisoned Stab](catalog/poisoned_stab.md) covers a preceding ordinary
+hit, defeated-target handling and Exhaust timing. Other Poison-producing cards
+and Powers remain separate conversions. Area
 application allocation when tokens are scarce, Poison transfer, incoming HP-loss
 prevention, instant death responses, multi-phase enemies and complete
 multiplayer/run lifecycles need their own behavior ports and source checks.
