@@ -7,6 +7,7 @@ defmodule Spire.Power do
     :triggers,
     :max_stacks,
     hit_bonuses: [],
+    replace_stacks_on_apply: false,
     blocks_card_play: false,
     expires_after_end_turn: false
   ]
@@ -18,10 +19,17 @@ defmodule Spire.Power do
     hit_bonuses = Keyword.get(options, :hit_bonuses, [])
     blocks_card_play = Keyword.get(options, :blocks_card_play, false)
     expires_after_end_turn = Keyword.get(options, :expires_after_end_turn, false)
+    replace_stacks_on_apply = Keyword.get(options, :replace_stacks_on_apply, false)
 
     unless Enum.all?(
              Keyword.keys(options),
-             &(&1 in [:max_stacks, :hit_bonuses, :blocks_card_play, :expires_after_end_turn])
+             &(&1 in [
+                 :max_stacks,
+                 :hit_bonuses,
+                 :blocks_card_play,
+                 :expires_after_end_turn,
+                 :replace_stacks_on_apply
+               ])
            ) and
              (is_nil(max_stacks) or (is_integer(max_stacks) and max_stacks > 0)),
            do: raise(ArgumentError, "Power maximum stacks must be a positive integer or nil")
@@ -31,6 +39,9 @@ defmodule Spire.Power do
 
     unless is_boolean(blocks_card_play) and is_boolean(expires_after_end_turn),
       do: raise(ArgumentError, "Power card-play restriction and end-turn expiry must be booleans")
+
+    unless is_boolean(replace_stacks_on_apply),
+      do: raise(ArgumentError, "Power replacement policy must be boolean")
 
     Enum.each(hit_bonuses, fn bonus ->
       bonus
@@ -54,6 +65,7 @@ defmodule Spire.Power do
       triggers: triggers,
       max_stacks: max_stacks,
       hit_bonuses: hit_bonuses,
+      replace_stacks_on_apply: replace_stacks_on_apply,
       blocks_card_play: blocks_card_play,
       expires_after_end_turn: expires_after_end_turn
     }
@@ -75,6 +87,7 @@ defmodule Spire.Power do
     do: %{
       triggers: Enum.map(power.triggers, &Trigger.mechanics/1),
       hit_bonuses: Enum.map(power.hit_bonuses, &HitBonus.mechanics/1),
+      replace_stacks_on_apply: power.replace_stacks_on_apply,
       blocks_card_play: power.blocks_card_play,
       expires_after_end_turn: power.expires_after_end_turn,
       max_stacks:

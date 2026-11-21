@@ -36,7 +36,13 @@ defmodule Spire.PowerChange do
 
     before = if current, do: current.stacks, else: 0
     amount = Quantity.evaluate(change.amount, state)
-    after_count = if change.op == :apply_power, do: before + amount, else: max(0, before - amount)
+
+    after_count =
+      cond do
+        change.op == :remove_power -> max(0, before - amount)
+        change.power.replace_stacks_on_apply and amount > 0 -> amount
+        true -> before + amount
+      end
 
     after_count =
       if change.op == :apply_power and not is_nil(change.power.max_stacks),
@@ -128,6 +134,7 @@ defmodule Spire.PowerChange do
           Power.new(entry.definition.key, entry.definition.triggers,
             max_stacks: entry.definition.max_stacks,
             hit_bonuses: entry.definition.hit_bonuses,
+            replace_stacks_on_apply: entry.definition.replace_stacks_on_apply,
             blocks_card_play: entry.definition.blocks_card_play,
             expires_after_end_turn: entry.definition.expires_after_end_turn
           )

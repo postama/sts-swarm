@@ -7,6 +7,8 @@ and physical Power-card placement. Repeated applications to one owner/group
 combine stacks rather than installing duplicate trigger instances.
 Optional [stack limits](power_caps.md) are explicit typed definition metadata;
 additive applications saturate through the same shared Power-change path.
+[Replacement applications](power_replacement.md) use explicit definition policy
+while preserving those bounds and queued snapshots.
 [Passive conditional hit bonuses](hit_bonuses.md) reuse typed conditions and
 damage quantities independently of triggered abilities.
 [Card-play restrictions and temporary expiry](card_play_blocks.md) are explicit
