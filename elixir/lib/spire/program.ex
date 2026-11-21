@@ -6,6 +6,7 @@ defmodule Spire.Program do
   alias Spire.{
     Autoplay,
     FinishCard,
+    FinishScry,
     CardFilter,
     Catalog,
     CardMove,
@@ -36,6 +37,7 @@ defmodule Spire.Program do
   @type rule ::
           Autoplay.t()
           | FinishCard.t()
+          | FinishScry.t()
           | Effect.t()
           | EnemyEffect.t()
           | CardMove.t()
@@ -75,7 +77,7 @@ defmodule Spire.Program do
 
   @doc "Captures the number of matching physical copies in a public zone as saved(:count)."
   def snapshot_card_count(owner, zone, %CardFilter{} = filter, body) do
-    unless Target.valid?(owner) and zone in [:hand, :discard, :exhaust, :playing, :powers],
+    unless Target.valid?(owner) and zone in [:hand, :discard, :exhaust, :playing, :powers, :scry],
       do: raise(ArgumentError, "card counts require a valid owner and public zone")
 
     rule!(body)
@@ -174,6 +176,7 @@ defmodule Spire.Program do
     do: StanceChange.bind_targets(rule, bindings)
 
   def bind_targets(%Autoplay{} = rule, bindings), do: Autoplay.bind_targets(rule, bindings)
+  def bind_targets(%FinishScry{} = rule, bindings), do: FinishScry.bind_targets(rule, bindings)
   def bind_targets(%FinishCard{} = rule, bindings), do: FinishCard.bind_targets(rule, bindings)
 
   def bind_targets(%Scry{} = rule, bindings), do: Scry.bind_targets(rule, bindings)
@@ -248,6 +251,7 @@ defmodule Spire.Program do
 
   def bind(%Deferred{} = rule, amount), do: Deferred.bind(rule, amount)
   def bind(%Autoplay{} = rule, amount), do: Autoplay.bind(rule, amount)
+  def bind(%FinishScry{} = rule, _amount), do: rule
   def bind(%FinishCard{} = rule, _amount), do: rule
 
   def bind(%Scry{} = rule, amount), do: Scry.bind(rule, amount)
@@ -299,6 +303,7 @@ defmodule Spire.Program do
 
   def bind_play(%Deferred{} = rule, context), do: Deferred.bind_context(rule, context)
   def bind_play(%Autoplay{} = rule, context), do: Autoplay.bind_context(rule, context)
+  def bind_play(%FinishScry{} = rule, _context), do: rule
   def bind_play(%FinishCard{} = rule, _context), do: rule
 
   def bind_play(%Scry{} = rule, context), do: Scry.bind_context(rule, context)
@@ -364,6 +369,7 @@ defmodule Spire.Program do
   def mechanics(%StanceChange{} = rule), do: StanceChange.mechanics(rule)
   def mechanics(%Deferred{} = rule), do: Deferred.mechanics(rule)
   def mechanics(%Autoplay{} = rule), do: Autoplay.mechanics(rule)
+  def mechanics(%FinishScry{} = rule), do: FinishScry.mechanics(rule)
   def mechanics(%FinishCard{} = rule), do: FinishCard.mechanics(rule)
 
   def mechanics(%Scry{} = rule), do: Scry.mechanics(rule)
@@ -422,6 +428,9 @@ defmodule Spire.Program do
       count: Quantity.mechanics(count)
     }
 
+  defp execute(state, %FinishScry{} = rule, trace, mode),
+    do: execute_rule(state, rule, trace, mode)
+
   defp execute(state, %FinishCard{} = rule, trace, mode),
     do: execute_rule(state, rule, trace, mode)
 
@@ -474,6 +483,11 @@ defmodule Spire.Program do
   defp execute_rule(state, %Autoplay{} = rule, trace, mode) do
     {next, body, marker} = Autoplay.expand(state, rule, mode.catalog)
     execute(next, body, [marker | trace], mode)
+  end
+
+  defp execute_rule(state, %FinishScry{} = rule, trace, _mode) do
+    {next, results} = FinishScry.resolve(state, rule)
+    {next, Enum.reverse(results, trace)}
   end
 
   defp execute_rule(state, %FinishCard{} = rule, trace, _mode) do
@@ -637,6 +651,7 @@ defmodule Spire.Program do
   defp rule!(%StanceChange{}), do: :ok
   defp rule!(%Deferred{}), do: :ok
   defp rule!(%Autoplay{}), do: :ok
+  defp rule!(%FinishScry{}), do: :ok
   defp rule!(%FinishCard{}), do: :ok
   defp rule!(%Scry{}), do: :ok
   defp rule!(%CardRetention{}), do: :ok

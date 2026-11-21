@@ -126,8 +126,16 @@ defmodule Spire.Choices do
     unless selected in available(state), do: raise(ArgumentError, "illegal Scry selection")
     pending = state.pending_choice
     options = Keyword.put(options, :catalog, pending.catalog || Keyword.get(options, :catalog))
-    {cleared, prefix} = Scry.discard(%{state | pending_choice: nil}, pending.spec, selected)
-    rule = Program.sequence(pending.continuation)
+
+    {cleared, inline, prefix} =
+      Scry.prepare_discards(
+        %{state | pending_choice: nil},
+        pending.spec,
+        selected,
+        options[:catalog]
+      )
+
+    rule = Program.sequence(inline ++ pending.continuation)
 
     result =
       if mode == :execute,

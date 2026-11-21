@@ -74,6 +74,7 @@ coverage. Their individual notes record pending interactions.
 | Scry | [Bounded inspection, subset discard, known prefixes and hidden preview boundary](scry.md) |
 | Before-draw timing | [Explicit exception window, reset, inspection and normal draw/roll order](before_draw.md) |
 | Free card play | [Physical lifecycle, scoped body, nested choices and inner cleanup](autoplay.md) |
+| Immediate Scry discard | [Ordered callback timing, public holding copies and nested/victory cleanup](scry_inline.md) |
 | Card-play blocking Powers | [Owner-scoped gates and expiry after end-turn abilities](card_play_blocks.md) |
 | Card upgrades | [Explicit metadata, upgrade trees and physical-copy mapping](card_upgrades.md) |
 | Card counts | [Filtered public-zone counts and scoped numerical values](card_counts.md) |

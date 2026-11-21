@@ -4,6 +4,7 @@ defmodule Spire.Codec do
     Actor,
     Autoplay,
     FinishCard,
+    FinishScry,
     Action,
     Card,
     CardMove,
@@ -87,31 +88,32 @@ defmodule Spire.Codec do
     :exhaust,
     :playing,
     :powers,
+    :scry,
     :draw_blocked,
     :retained,
     :retain_grants,
     :known_top
   ]
 
-  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 24)
+  def encode_rule(rule), do: encode("rule", Program.mechanics(rule), 25)
 
-  def decode_rule(json), do: json |> envelope!("rule", 24) |> rule!()
+  def decode_rule(json), do: json |> envelope!("rule", 25) |> rule!()
 
-  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 25)
-  def decode_trigger(json), do: json |> envelope!("trigger", 25) |> trigger!()
+  def encode_trigger(%Trigger{} = trigger), do: encode("trigger", Trigger.mechanics(trigger), 26)
+  def decode_trigger(json), do: json |> envelope!("trigger", 26) |> trigger!()
 
   def encode_enemy_pattern(%EnemyPattern{} = pattern),
-    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 23)
+    do: encode("enemy_pattern", EnemyPattern.mechanics(pattern), 24)
 
-  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 23) |> enemy_pattern!()
+  def decode_enemy_pattern(json), do: json |> envelope!("enemy_pattern", 24) |> enemy_pattern!()
 
   def encode_die_control(%DieControl{} = control),
-    do: encode("die_control", DieControl.mechanics(control), 5)
+    do: encode("die_control", DieControl.mechanics(control), 6)
 
-  def decode_die_control(json), do: json |> envelope!("die_control", 5) |> die_control!()
+  def decode_die_control(json), do: json |> envelope!("die_control", 6) |> die_control!()
 
-  def encode_card(%Card{} = card), do: encode("card", card_data(card), 28)
-  def decode_card(json), do: json |> envelope!("card", 28) |> card!()
+  def encode_card(%Card{} = card), do: encode("card", card_data(card), 29)
+  def decode_card(json), do: json |> envelope!("card", 29) |> card!()
 
   def encode_catalog(%Catalog{} = catalog) do
     encode(
@@ -120,12 +122,12 @@ defmodule Spire.Codec do
         definitions: Map.new(catalog.definitions, fn {id, card} -> {id, card_data(card)} end),
         copies: catalog.copies
       },
-      28
+      29
     )
   end
 
   def decode_catalog(json) do
-    node = envelope!(json, "catalog", 28)
+    node = envelope!(json, "catalog", 29)
     keys!(node, ["definitions", "copies"])
 
     cards =
@@ -331,12 +333,12 @@ defmodule Spire.Codec do
              end)}
           end)
       },
-      37
+      38
     )
   end
 
   def decode_state(json) do
-    data = envelope!(json, "state", 37)
+    data = envelope!(json, "state", 38)
 
     keys!(data, [
       "actors",
@@ -535,6 +537,11 @@ defmodule Spire.Codec do
     )
   end
 
+  defp rule!(%{"op" => "finish_scry_discards"} = node) do
+    keys!(node, ["op", "owner", "cards"])
+    FinishScry.new(target!(node["owner"]), Enum.map(node["cards"], &card_ref!/1))
+  end
+
   defp rule!(%{"op" => "finish_card"} = node) do
     keys!(node, ["op", "owner", "card", "kind", "destination"])
 
@@ -588,7 +595,7 @@ defmodule Spire.Codec do
 
     Program.snapshot_card_count(
       target!(node["owner"]),
-      enum!(node["zone"], [:hand, :discard, :exhaust, :playing, :powers]),
+      enum!(node["zone"], [:hand, :discard, :exhaust, :playing, :powers, :scry]),
       card_filter!(node["filter"]),
       rule!(node["body"])
     )
@@ -840,7 +847,7 @@ defmodule Spire.Codec do
     Condition.card_in(
       target!(node["owner"]),
       card_ref!(node["card"]),
-      enum!(node["zone"], [:hand, :discard, :exhaust, :playing, :powers])
+      enum!(node["zone"], [:hand, :discard, :exhaust, :playing, :powers, :scry])
     )
   end
 
@@ -1043,6 +1050,7 @@ defmodule Spire.Codec do
       "retain",
       "ethereal",
       "intrinsic",
+      "on_scry_discard",
       "upgrade",
       "rarity",
       "character",
@@ -1063,6 +1071,8 @@ defmodule Spire.Codec do
       retain: node["retain"],
       ethereal: node["ethereal"],
       intrinsic: Enum.map(node["intrinsic"], &trigger!/1),
+      on_scry_discard:
+        if(node["on_scry_discard"] == :null, do: nil, else: rule!(node["on_scry_discard"])),
       upgrade: if(node["upgrade"] == :null, do: nil, else: card!(node["upgrade"])),
       rarity:
         if(node["rarity"] == :null,

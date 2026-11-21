@@ -10,6 +10,7 @@ defmodule Spire.Card do
     :upgrade,
     :rarity,
     :character,
+    :on_scry_discard,
     target: :none,
     destination: :discard,
     playable: true,
@@ -63,6 +64,14 @@ defmodule Spire.Card do
 
     _ = Program.bind_targets(body, bindings)
     _ = Quantity.bind_targets(cost, bindings)
+
+    unless is_nil(card.on_scry_discard) do
+      _ =
+        Program.bind_targets(card.on_scry_discard, %{self: "owner", source_card: "physical-card"})
+
+      _ = Program.bind(card.on_scry_discard, Quantity.literal(:count, 1))
+    end
+
     unless is_list(card.intrinsic), do: raise(ArgumentError, "intrinsic abilities must be a list")
 
     intrinsic =
@@ -102,6 +111,8 @@ defmodule Spire.Card do
       retain: card.retain,
       ethereal: card.ethereal,
       intrinsic: Enum.map(card.intrinsic, &Trigger.mechanics/1),
+      on_scry_discard:
+        if(is_nil(card.on_scry_discard), do: nil, else: Program.mechanics(card.on_scry_discard)),
       rarity: card.rarity,
       character: card.character,
       tags: card.tags,

@@ -6,6 +6,7 @@ defmodule Spire.Zones do
             exhaust: [],
             playing: [],
             powers: [],
+            scry: [],
             draw_blocked: false,
             retained: [],
             retain_grants: [],
@@ -19,7 +20,15 @@ defmodule Spire.Zones do
   end
 
   def validate!(%__MODULE__{} = zones) do
-    piles = [zones.draw, zones.hand, zones.discard, zones.exhaust, zones.playing, zones.powers]
+    piles = [
+      zones.draw,
+      zones.hand,
+      zones.discard,
+      zones.exhaust,
+      zones.playing,
+      zones.powers,
+      zones.scry
+    ]
 
     unless Enum.all?(piles, &is_list/1) and is_boolean(zones.draw_blocked) do
       raise ArgumentError, "invalid card zones"
@@ -67,6 +76,7 @@ defmodule Spire.Zones do
       exhaust: zones.exhaust,
       playing: zones.playing,
       powers: zones.powers,
+      scry: zones.scry,
       draw_blocked: zones.draw_blocked,
       retained: zones.retained,
       retain_grants: zones.retain_grants,

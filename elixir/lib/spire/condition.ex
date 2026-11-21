@@ -32,7 +32,8 @@ defmodule Spire.Condition do
 
   def negate(%__MODULE__{} = condition), do: %__MODULE__{op: :not, arguments: [condition]}
 
-  def card_in(owner, card, zone) when zone in [:hand, :discard, :exhaust, :playing, :powers] do
+  def card_in(owner, card, zone)
+      when zone in [:hand, :discard, :exhaust, :playing, :powers, :scry] do
     unless Target.valid?(owner) and CardRef.valid?(card),
       do: raise(ArgumentError, "invalid card-location predicate")
 

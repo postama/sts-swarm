@@ -1,6 +1,18 @@
 defmodule Spire.Scry do
   @moduledoc "Inspect a bounded draw-top window, discard any subset, preserve the remaining order."
-  alias Spire.{CardMove, Event, PendingChoice, Quantity, Reactions, State, Target}
+  alias Spire.{
+    CardMove,
+    Catalog,
+    Event,
+    FinishScry,
+    PendingChoice,
+    Program,
+    Quantity,
+    Reactions,
+    State,
+    Target
+  }
+
   @enforce_keys [:owner, :count]
   defstruct [:owner, :count]
   @type t :: %__MODULE__{owner: Target.t(), count: Quantity.t()}
@@ -74,5 +86,48 @@ defmodule Spire.Scry do
 
     state = if events == [], do: state, else: Reactions.record_window(state, events)
     {state, trace}
+  end
+
+  def prepare_discards(state, rule, cards, catalog) do
+    inline? =
+      is_struct(catalog, Catalog) and
+        Enum.any?(
+          cards,
+          &(not is_nil(Catalog.card!(catalog, &1).on_scry_discard))
+        )
+
+    if inline? do
+      zones = State.zones!(state, rule.owner)
+
+      state =
+        State.put_zones(state, rule.owner, %{
+          zones
+          | draw: zones.draw -- cards,
+            known_top: zones.known_top -- cards,
+            scry: zones.scry ++ cards
+        })
+
+      rules =
+        Enum.flat_map(cards, fn copy ->
+          move = CardMove.new(rule.owner, copy, :scry, :discard, :scry)
+          inline = Catalog.card!(catalog, copy).on_scry_discard
+
+          if is_nil(inline),
+            do: [move],
+            else: [
+              move,
+              inline
+              |> Program.bind_targets(%{self: rule.owner, source_card: copy})
+              |> Program.bind(Quantity.literal(:count, 1))
+              |> Program.bind_context(%{retained_last_turn: 0, selection_count: length(cards)})
+            ]
+        end)
+
+      {state, rules ++ [FinishScry.new(rule.owner, cards)],
+       [%{op: :scry_discards_staged, owner: rule.owner, cards: cards}]}
+    else
+      {state, trace} = discard(state, rule, cards)
+      {state, [], trace}
+    end
   end
 end

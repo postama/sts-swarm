@@ -260,7 +260,8 @@ defmodule Spire.Combat do
 
     visible =
       zones.hand ++
-        zones.discard ++ zones.exhaust ++ zones.playing ++ zones.powers ++ zones.known_top
+        zones.discard ++
+        zones.exhaust ++ zones.playing ++ zones.powers ++ zones.scry ++ zones.known_top
 
     %{
       state: State.observe(combat.state),

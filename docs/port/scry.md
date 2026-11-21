@@ -49,9 +49,9 @@ worker/combat/action exchange and strict snapshot/schema validation.
 
 Printed continuations and generic facts use the existing deferred reaction
 interpreter. Python's synchronous Scry hooks are not claimed to have identical
-timing in arbitrary synthetic combinations. In particular, Weave's forced
-play during Scry discard and its priority over the printed continuation remain
-unported and require their own forced-play lifecycle. This prerequisite does
-not complete Weave, Foresight or any named Scry card. Arbitrary known deck
+timing in arbitrary synthetic combinations. [Immediate discard rules](scry_inline.md)
+now compose with the [free-play lifecycle](autoplay.md) before the printed
+continuation; their catalog evidence is separate. This base prerequisite alone
+does not establish named-card completeness. Arbitrary known deck
 positions, multiplayer-private knowledge and hidden-information search remain
 separate scope. Execution tests are not evidence of learned transfer.
