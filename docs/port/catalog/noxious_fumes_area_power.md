@@ -28,5 +28,5 @@ token addition queues Distraction once. This follows the user-selected scarcity
 convention, not Python's stored-order allocation or an official clarification.
 
 The [single-target Power](noxious_fumes_power.md) remains distinct. The playable
-base/upgrade cards are separate conversions. Multiplayer source credit,
+base/upgrade [cards have separate lifecycle evidence](noxious_fumes_card.md). Multiplayer source credit,
 prevention and complete run/copy lifecycles remain unsupported.

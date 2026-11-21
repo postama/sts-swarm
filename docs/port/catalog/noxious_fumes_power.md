@@ -33,7 +33,7 @@ Fumes may be ordered before or after Demon Form. Its target decision suspends
 other actions until complete.
 
 The [upgraded chosen-row Power](noxious_fumes_area_power.md) has a separate port;
-the playable base/upgrade card remains a separate conversion.
+the playable [base/upgrade card has separate lifecycle evidence](noxious_fumes_card.md).
 Shared [area allocation under scarce tokens](../area_poison.md) is
 now available; multiplayer component sharing,
 reactive prevention and copy/replay behavior remain separate work. These
