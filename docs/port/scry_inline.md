@@ -51,7 +51,7 @@ previews and state/combat/rule exchange. Existing Scry Python fixtures still
 verify the ordinary subset path. New card fields and zone membership are
 strictly versioned rather than silently dropped during decoding.
 
-This prerequisite does not by itself complete the Weave catalog entry or its
-Python replay comparisons. Broader forced-play replacements, copies/replays,
+The [Weave catalog evidence](catalog/weave.md) separately records its Python
+replay comparisons and remaining budget/trigger limitations. Broader forced-play replacements, copies/replays,
 multiplayer and end-of-combat reset remain separate work. No learned transfer
 is inferred from these execution tests.

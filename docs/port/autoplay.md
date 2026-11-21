@@ -53,7 +53,8 @@ lethal cleanup, previews and worker serialization. They verify the shared
 lifecycle; they are not Python Weave replay parity or learned transfer evidence.
 
 Scry now invokes [immediate card-specific discard rules](scry_inline.md), with
-staging for multiple selections. The Weave entity, hidden draw-pile
+staging for multiple selections. [Weave](catalog/weave.md) has separate catalog
+evidence and limits. Hidden draw-pile
 autoplay, X-cost choices, copies/replays and other replacement rules remain
 unported. Generic deferred reactions keep their existing timing; this primitive
 does not resolve all queued triggers in the middle of an enclosing printed body.
