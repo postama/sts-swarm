@@ -32,8 +32,9 @@ Poison count, the die is locked before ordinary start abilities, and Noxious
 Fumes may be ordered before or after Demon Form. Its target decision suspends
 other actions until complete.
 
-The all-enemy Noxious Fumes Power and the playable base/upgrade card are separate
-conversions. Shared [area allocation under scarce tokens](../area_poison.md) is
+The [upgraded chosen-row Power](noxious_fumes_area_power.md) has a separate port;
+the playable base/upgrade card remains a separate conversion.
+Shared [area allocation under scarce tokens](../area_poison.md) is
 now available; multiplayer component sharing,
 reactive prevention and copy/replay behavior remain separate work. These
 correctness checks do not establish learned transfer or full-port completion.
