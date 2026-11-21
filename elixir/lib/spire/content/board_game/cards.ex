@@ -6,6 +6,7 @@ defmodule Spire.Content.BoardGame.Cards do
   alias Spire.Content.BoardGame.Cards.CloakAndDagger
   alias Spire.Content.BoardGame.Cards.StormOfSteel
   alias Spire.Content.BoardGame.Cards.InfiniteBlades
+  alias Spire.Content.BoardGame.Cards.Slice
   alias Spire.Content.BoardGame.Cards.Meditate
   alias Spire.Content.BoardGame.Cards.Conclude
   alias Spire.Content.BoardGame.Cards.ThirdEye
@@ -111,6 +112,7 @@ defmodule Spire.Content.BoardGame.Cards do
         CloakAndDagger.definitions() ++
         StormOfSteel.definitions() ++
         InfiniteBlades.definitions() ++
+        Slice.definitions() ++
         Sentinel.definitions() ++
         DarkEmbrace.definitions() ++
         TrueGrit.definitions() ++

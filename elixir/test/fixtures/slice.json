@@ -1,0 +1,4615 @@
+{
+  "schema_version": 1,
+  "reference": "actual Slice CARD/UPGRADED; step/PlayCard",
+  "classification": "python_catalog_parity",
+  "cases": [
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 3,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 2,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 92,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 0,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 0,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 1,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 1,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 94,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 1,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 97,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 0,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 100,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 90,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 0,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 93,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 96,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 0,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 99,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 0,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 0,
+      "seed": 42,
+      "after": {
+        "hp": 95,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 0,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 0
+      }
+    },
+    {
+      "key": "BGSlice+",
+      "shivs": 5,
+      "strength": 2,
+      "weak": 1,
+      "vulnerable": 1,
+      "block": 3,
+      "seed": 42,
+      "after": {
+        "hp": 98,
+        "block": 0,
+        "weak": 0,
+        "vulnerable": 0,
+        "energy": 0,
+        "shivs": 5,
+        "cards": 1,
+        "attacks": 1,
+        "hand": [],
+        "discard": [
+          "BGSlice+"
+        ],
+        "rng_state": 42
+      }
+    }
+  ]
+}
